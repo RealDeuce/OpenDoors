@@ -12,8 +12,10 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include "OpenDoor.h"
 #include "ODUnixDisplay.h"
 #include "st_console.h"
+#include "st_codepage.h"
 #include "cp437.h"
 
 #ifdef OD_DISPLAY_QUARTZ
@@ -34,8 +36,15 @@ static int render(st_console_t *console, const tODUnixDisplayFrame *frame)
 {
    static const unsigned int colours[] =
       {0, 4, 2, 6, 1, 5, 3, 7, 8, 12, 10, 14, 9, 13, 11, 15};
-   static const struct st_console_rect rectangle =
-      {0, 0, OD_UNIX_DISPLAY_WIDTH, OD_UNIX_DISPLAY_HEIGHT};
+   struct st_console_rect rectangle = {0, 0};
+   uint32_t columns;
+   uint32_t rows;
+   if(st_console_size(console, &columns, &rows) != 0)
+      return(1);
+   rectangle.width = columns < OD_UNIX_DISPLAY_WIDTH ? columns : OD_UNIX_DISPLAY_WIDTH;
+   rectangle.height = rows < OD_UNIX_DISPLAY_HEIGHT ? rows : OD_UNIX_DISPLAY_HEIGHT;
+   bool cursor_visible = frame->visible && frame->column < rectangle.width
+      && frame->row < rectangle.height;
    struct st_console_cell cells[OD_UNIX_DISPLAY_WIDTH * OD_UNIX_DISPLAY_HEIGHT];
    size_t index;
 
@@ -53,14 +62,62 @@ static int render(st_console_t *console, const tODUnixDisplayFrame *frame)
       return(1);
    int result = st_console_write_complete_cells(console, &rectangle, cells,
       OD_UNIX_DISPLAY_WIDTH);
-   if(result == 0 && frame->visible)
+   if(result == 0 && cursor_visible)
       result = st_console_set_position(console, frame->column, frame->row);
    if(result == 0)
-      result = st_console_set_cursor(console, frame->visible != 0,
+      result = st_console_set_cursor(console, cursor_visible,
          ST_CONSOLE_CURSOR_UNDERLINE);
    if(st_console_end_update(console) != 0 || result != 0)
       return(1);
    return(st_console_present(console) != 0);
+}
+
+static void queue_key(tODUnixDisplayShared *mapping, const struct st_console_event *event)
+{
+   static const uint8_t extended[] = {
+      OD_KEY_UP, OD_KEY_DOWN, OD_KEY_LEFT, OD_KEY_RIGHT, OD_KEY_INSERT,
+      OD_KEY_DELETE, OD_KEY_HOME, OD_KEY_END, OD_KEY_PGUP, OD_KEY_PGDN,
+      OD_KEY_F1, OD_KEY_F2, OD_KEY_F3, OD_KEY_F4, OD_KEY_F5, OD_KEY_F6,
+      OD_KEY_F7, OD_KEY_F8, OD_KEY_F9, OD_KEY_F10, OD_KEY_F11, OD_KEY_F12
+   };
+   uint16_t key = 0;
+   uint8_t character;
+   unsigned write;
+   unsigned next;
+
+   switch(event->type)
+   {
+      case ST_CONSOLE_EVENT_KEY_CODE:
+         if(event->data.key.code == '\t' && (event->data.key.modifiers & ST_CONSOLE_MODIFIER_SHIFT))
+            key = OD_KEY_SHIFTTAB << 8;
+         else if(event->data.key.code < 128)
+            key = event->data.key.code;
+         else if(event->data.key.code >= ST_CONSOLE_KEY_UP
+            && event->data.key.code <= ST_CONSOLE_KEY_F12)
+            key = (uint16_t)extended[event->data.key.code - ST_CONSOLE_KEY_UP] << 8;
+         break;
+      case ST_CONSOLE_EVENT_TEXT:
+         if(st_codepage_from_unicode(&character, ST_CODEPAGE_CP437, event->data.text.codepoint))
+            key = character;
+         break;
+      case ST_CONSOLE_EVENT_DOORWAY_KEY:
+         key = (uint16_t)event->data.doorway_key.scan_code << 8;
+         break;
+      case ST_CONSOLE_EVENT_CODEPAGE_BYTE:
+         key = event->data.codepage_byte;
+         break;
+      default:
+         break;
+   }
+   if(key == 0)
+      return;
+   write = atomic_load_explicit(&mapping->key_write, memory_order_relaxed);
+   next = (write + 1) % OD_UNIX_DISPLAY_KEY_COUNT;
+   if(next != atomic_load_explicit(&mapping->key_read, memory_order_acquire))
+   {
+      mapping->keys[write] = key;
+      atomic_store_explicit(&mapping->key_write, next, memory_order_release);
+   }
 }
 
 static int display_main(int argc, char **argv)
@@ -89,21 +146,22 @@ static int display_main(int argc, char **argv)
    unsigned num_backends = 1;
    unsigned index;
    unsigned read_slot = 1;
-   struct pollfd lifetime = {.fd = STDIN_FILENO, .events = POLLIN};
+   struct pollfd lifetime = {.fd = OD_UNIX_DISPLAY_PIPE_FD, .events = POLLIN};
    tODUnixDisplayShared *mapping;
    st_console_t *console = NULL;
    struct st_console_event event;
    uint16_t font_id;
    struct stat state;
    int result = 0;
-   (void)argc;
+   bool interactive = argc == 3;
 
    if(strcmp(argv[1], "tty") == 0)
    {
       if(!isatty(STDOUT_FILENO))
          return(1);
       backends[0] = ST_CONSOLE_BACKEND_ANSI;
-      display.ansi_io = &ansi;
+      if(!interactive)
+         display.ansi_io = &ansi;
    }
    else if(strcmp(argv[1], "wayland") == 0)
       backends[0] = ST_CONSOLE_BACKEND_WAYLAND;
@@ -146,14 +204,21 @@ static int display_main(int argc, char **argv)
    if(st_console_register_static_font(console, &font, &font_id) != 0
       || font_id != 0)
       result = 1;
-   else if(display.ansi_io == NULL)
-      (void)st_console_set_title(console, "OpenDoors");
+   else
+   {
+      if(display.backend != ST_CONSOLE_BACKEND_ANSI)
+         (void)st_console_set_title(console, "OpenDoors");
+      if(interactive)
+         atomic_store_explicit(&mapping->interactive, 1, memory_order_release);
+   }
    while(result == 0)
    {
       while(st_console_event_try(console, &event) == 0)
       {
          if(event.type == ST_CONSOLE_EVENT_CLOSE)
             goto finished;
+         if(interactive)
+            queue_key(mapping, &event);
       }
       if(atomic_load_explicit(&mapping->pending, memory_order_acquire)
          & OD_UNIX_DISPLAY_READY)
@@ -183,14 +248,14 @@ finished:
 
 int main(int argc, char **argv)
 {
-   if(argc != 2)
+   if(argc != 2 && (argc != 3 || strcmp(argv[2], "local") != 0))
       return(1);
 
    /* All descriptors past the inherited mapping belong to the door. Older
     * posix_spawn implementations do not have a close-from action. */
 #if !defined(__APPLE__) && !defined(OD_HAVE_SPAWN_CLOSEFROM)
    long limit = sysconf(_SC_OPEN_MAX);
-   for(int fd = OD_UNIX_DISPLAY_MEMORY_FD + 1; fd < limit; ++fd)
+   for(int fd = OD_UNIX_DISPLAY_PIPE_FD + 1; fd < limit; ++fd)
       close(fd);
 #endif
 

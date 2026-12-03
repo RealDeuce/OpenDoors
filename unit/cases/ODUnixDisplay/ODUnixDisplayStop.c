@@ -14,14 +14,25 @@ int *utm___error(void) { return(&ut_errno); }
 #define UT_CUSTOM_MOCK_munmap
 #define UT_CUSTOM_MOCK_nanosleep
 #define UT_CUSTOM_MOCK_waitpid
+#define UT_CUSTOM_MOCK_tcsetattr
 
 static tODUnixDisplayShared ut_shared;
 static unsigned ut_closes;
 static unsigned ut_unmaps;
 static unsigned ut_sleeps;
+static unsigned ut_terminal_restores;
 static unsigned ut_waits;
 static int ut_reap;
 static int ut_wait_error;
+
+int utm_tcsetattr(int fd, int action, const struct termios *attributes)
+{
+   UT_ASSERT_EQ_INT(STDIN_FILENO, fd);
+   UT_ASSERT_EQ_INT(TCSANOW, action);
+   UT_ASSERT_EQ_PTR(&DisplayTerminal, attributes);
+   ++ut_terminal_restores;
+   return(0);
+}
 
 int utm_close(int fd)
 {
@@ -63,6 +74,7 @@ pid_t utm_waitpid(pid_t pid, int *status, int flags)
 static void closes_lifetime_pipe_and_reaps_without_waiting_indefinitely(void)
 {
    nDisplayPipe = 13;
+   bRestoreDisplayTerminal = 1;
    pDisplay = &ut_shared;
    DisplayChild = 17;
    bDisplayAttempted = 1;
@@ -71,6 +83,8 @@ static void closes_lifetime_pipe_and_reaps_without_waiting_indefinitely(void)
    UT_ASSERT_EQ_UINT(1, ut_closes);
    UT_ASSERT_EQ_UINT(1, ut_unmaps);
    UT_ASSERT_EQ_UINT(1, ut_sleeps);
+   UT_ASSERT_EQ_UINT(1, ut_terminal_restores);
+   UT_ASSERT_EQ_INT(0, bRestoreDisplayTerminal);
    UT_ASSERT_EQ_INT(0, DisplayChild);
    UT_ASSERT_EQ_INT(0, bDisplayAttempted);
 

@@ -17,8 +17,8 @@ add_subdirectory("${console_source}/src/console"
 add_executable(opendoors-local-display local_display.c)
 target_compile_features(opendoors-local-display PRIVATE c_std_17)
 target_include_directories(opendoors-local-display PRIVATE
-    "${PROJECT_SOURCE_DIR}/src" "${console_source}")
-target_link_libraries(opendoors-local-display PRIVATE st_console)
+    "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/include" "${console_source}")
+target_link_libraries(opendoors-local-display PRIVATE st_console st_codepage)
 if(APPLE)
     target_compile_definitions(opendoors-local-display PRIVATE OD_DISPLAY_QUARTZ=1)
 endif()

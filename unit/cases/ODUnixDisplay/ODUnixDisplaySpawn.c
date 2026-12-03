@@ -20,6 +20,7 @@ static unsigned ut_redirects;
 static unsigned ut_spawn_calls;
 static int ut_failure;
 static const char *ut_mode;
+static int ut_interactive;
 static const char *ut_path = "/opendoors-helper";
 
 int utm_strcmp(const char *left, const char *right) { return(strcmp(left, right)); }
@@ -56,7 +57,7 @@ int utm_posix_spawn_file_actions_addinherit_np(posix_spawn_file_actions_t *actio
    int fd)
 {
    UT_ASSERT(actions != NULL);
-   UT_ASSERT_EQ_INT(STDOUT_FILENO, fd);
+   UT_ASSERT(fd == STDOUT_FILENO || (ut_interactive && fd == STDIN_FILENO));
    return(ut_failure == 6 ? EIO : 0);
 }
 #endif
@@ -64,7 +65,7 @@ int utm_posix_spawn_file_actions_adddup2(posix_spawn_file_actions_t *actions,
    int oldfd, int newfd)
 {
    UT_ASSERT(actions != NULL);
-   UT_ASSERT((oldfd == 14 && newfd == STDIN_FILENO)
+   UT_ASSERT((oldfd == 14 && newfd == OD_UNIX_DISPLAY_PIPE_FD)
       || (oldfd == 15 && newfd == OD_UNIX_DISPLAY_MEMORY_FD));
    ++ut_duplicates;
    return(ut_failure == 3 ? EIO : 0);
@@ -73,9 +74,9 @@ int utm_posix_spawn_file_actions_addopen(posix_spawn_file_actions_t *actions,
    int fd, const char *path, int flags, mode_t mode)
 {
    UT_ASSERT(actions != NULL);
-   UT_ASSERT(fd == STDOUT_FILENO || fd == STDERR_FILENO);
+   UT_ASSERT(fd == STDIN_FILENO || fd == STDOUT_FILENO || fd == STDERR_FILENO);
    UT_ASSERT(strcmp(path, "/dev/null") == 0);
-   UT_ASSERT_EQ_INT(O_WRONLY, flags);
+   UT_ASSERT_EQ_INT(fd == STDIN_FILENO ? O_RDONLY : O_WRONLY, flags);
    UT_ASSERT_EQ_INT(0, mode);
    ++ut_redirects;
    return(0);
@@ -88,7 +89,11 @@ int utm_posix_spawn(pid_t *child, const char *path,
    UT_ASSERT_EQ_PTR(ut_path, path);
    UT_ASSERT_EQ_PTR(path, args[0]);
    UT_ASSERT_EQ_PTR(ut_mode, args[1]);
-   UT_ASSERT_EQ_PTR(NULL, args[2]);
+   if(ut_interactive)
+      UT_ASSERT(strcmp(args[2], "local") == 0);
+   else
+      UT_ASSERT_EQ_PTR(NULL, args[2]);
+   UT_ASSERT_EQ_PTR(NULL, args[3]);
    UT_ASSERT_EQ_PTR(environ, env);
    ++ut_spawn_calls;
    *child = 21;
@@ -98,27 +103,36 @@ int utm_posix_spawn(pid_t *child, const char *path,
 static void passes_only_display_descriptors_and_cleans_up_spawn_state(void)
 {
    ut_mode = "window";
-   UT_ASSERT_EQ_INT(21, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15));
+   UT_ASSERT_EQ_INT(21, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15, ut_interactive));
    UT_ASSERT_EQ_UINT(2, ut_duplicates);
-   UT_ASSERT_EQ_UINT(2, ut_redirects);
+   UT_ASSERT_EQ_UINT(3, ut_redirects);
    UT_ASSERT_EQ_UINT(1, ut_actions);
    UT_ASSERT_EQ_UINT(1, ut_attributes);
 
    ut_mode = "tty";
    ut_redirects = 0;
-   UT_ASSERT_EQ_INT(21, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15));
+   UT_ASSERT_EQ_INT(21, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15, ut_interactive));
+   UT_ASSERT_EQ_UINT(2, ut_redirects);
+   ut_interactive = 1;
+   ut_redirects = 0;
+   UT_ASSERT_EQ_INT(21, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15, ut_interactive));
    UT_ASSERT_EQ_UINT(1, ut_redirects);
+   ut_mode = "window";
+   ut_redirects = 0;
+   UT_ASSERT_EQ_INT(21, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15, ut_interactive));
+   UT_ASSERT_EQ_UINT(3, ut_redirects);
+   ut_mode = "tty";
 
    for(ut_failure = 1; ut_failure <= 4; ++ut_failure)
-      UT_ASSERT_EQ_INT(0, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15));
-   UT_ASSERT_EQ_UINT(5, ut_actions);
-   UT_ASSERT_EQ_UINT(4, ut_attributes);
-   UT_ASSERT_EQ_UINT(3, ut_spawn_calls);
+      UT_ASSERT_EQ_INT(0, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15, ut_interactive));
+   UT_ASSERT_EQ_UINT(7, ut_actions);
+   UT_ASSERT_EQ_UINT(6, ut_attributes);
+   UT_ASSERT_EQ_UINT(5, ut_spawn_calls);
 #ifdef POSIX_SPAWN_CLOEXEC_DEFAULT
-   UT_ASSERT_EQ_INT(0, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15));
+   UT_ASSERT_EQ_INT(0, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15, ut_interactive));
    ut_failure = 6;
-   UT_ASSERT_EQ_INT(0, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15));
-   UT_ASSERT_EQ_UINT(3, ut_spawn_calls);
+   UT_ASSERT_EQ_INT(0, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15, ut_interactive));
+   UT_ASSERT_EQ_UINT(5, ut_spawn_calls);
 #endif
 }
 

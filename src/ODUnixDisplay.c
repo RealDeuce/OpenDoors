@@ -16,6 +16,7 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/wait.h>
+#include <termios.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -33,6 +34,9 @@ static pid_t DisplayChild;
 static int nDisplayPipe = -1;
 static unsigned nWriteSlot;
 static int bDisplayAttempted;
+static int bInteractiveDisplay;
+static int bRestoreDisplayTerminal;
+static struct termios DisplayTerminal;
 
 static int ODUnixDisplayMemory(void)
 {
@@ -61,13 +65,15 @@ static int ODUnixDisplayMemory(void)
 }
 
 static pid_t ODUnixDisplaySpawn(const char *path, const char *mode,
-   int reader, int memory)
+   int reader, int memory, int interactive)
 {
    posix_spawn_file_actions_t actions;
    posix_spawnattr_t attributes;
    pid_t child;
    int result;
-   char *args[] = {(char *)path, (char *)mode, NULL};
+   int terminal = strcmp(mode, "tty") == 0;
+   int terminal_input = terminal && interactive;
+   char *args[] = {(char *)path, (char *)mode, interactive ? "local" : NULL, NULL};
 
    if(posix_spawn_file_actions_init(&actions) != 0)
       return(0);
@@ -81,16 +87,22 @@ static pid_t ODUnixDisplaySpawn(const char *path, const char *mode,
    result = posix_spawnattr_setflags(&attributes, POSIX_SPAWN_CLOEXEC_DEFAULT);
    if(result == 0)
 #endif
-      result = posix_spawn_file_actions_adddup2(&actions, reader, STDIN_FILENO);
+      result = posix_spawn_file_actions_adddup2(&actions, reader,
+         OD_UNIX_DISPLAY_PIPE_FD);
    if(result == 0)
       result = posix_spawn_file_actions_adddup2(&actions, memory,
          OD_UNIX_DISPLAY_MEMORY_FD);
-   if(result == 0 && strcmp(mode, "tty") != 0)
+   if(result == 0 && !terminal)
       result = posix_spawn_file_actions_addopen(&actions, STDOUT_FILENO,
          "/dev/null", O_WRONLY, 0);
+   if(result == 0 && !terminal_input)
+      result = posix_spawn_file_actions_addopen(&actions, STDIN_FILENO,
+         "/dev/null", O_RDONLY, 0);
 #ifdef POSIX_SPAWN_CLOEXEC_DEFAULT
-   if(result == 0 && strcmp(mode, "tty") == 0)
+   if(result == 0 && terminal)
       result = posix_spawn_file_actions_addinherit_np(&actions, STDOUT_FILENO);
+   if(result == 0 && terminal_input)
+      result = posix_spawn_file_actions_addinherit_np(&actions, STDIN_FILENO);
 #endif
    if(result == 0)
       result = posix_spawn_file_actions_addopen(&actions, STDERR_FILENO,
@@ -98,7 +110,7 @@ static pid_t ODUnixDisplaySpawn(const char *path, const char *mode,
 #ifdef OD_HAVE_SPAWN_CLOSEFROM
    if(result == 0)
       result = posix_spawn_file_actions_addclosefrom_np(&actions,
-         OD_UNIX_DISPLAY_MEMORY_FD + 1);
+         OD_UNIX_DISPLAY_PIPE_FD + 1);
 #endif
    if(result == 0)
       result = posix_spawn(&child, path, &actions, &attributes, args, environ);
@@ -107,10 +119,11 @@ static pid_t ODUnixDisplaySpawn(const char *path, const char *mode,
    return(result == 0 ? child : 0);
 }
 
-static void ODUnixDisplayStart(void)
+static void ODUnixDisplayStart(int interactive)
 {
    const char *mode = getenv("OPENDOORS_LOCAL_DISPLAY");
    const char *path = getenv("OPENDOORS_LOCAL_DISPLAY_HELPER");
+   int terminal;
    int pipeEnds[2];
    int reader;
    int writer;
@@ -119,10 +132,22 @@ static void ODUnixDisplayStart(void)
    void *mapping;
 
    if(mode == NULL)
-      return;
-   if(strcmp(mode, "tty") == 0)
    {
-      if(od_control.od_com_method != COM_SOCKET || !isatty(STDOUT_FILENO))
+      if(!interactive)
+         return;
+      mode = isatty(STDIN_FILENO) && isatty(STDOUT_FILENO) ? "tty" : "window";
+   }
+   terminal = strcmp(mode, "tty") == 0;
+   if(terminal)
+   {
+      if(!isatty(STDOUT_FILENO))
+         return;
+      if(interactive)
+      {
+         if(!isatty(STDIN_FILENO) || tcgetattr(STDIN_FILENO, &DisplayTerminal) != 0)
+            return;
+      }
+      else if(od_control.od_com_method != COM_SOCKET)
          return;
    }
    else if(strcmp(mode, "window") != 0 && strcmp(mode, "x11") != 0
@@ -133,8 +158,8 @@ static void ODUnixDisplayStart(void)
    if(path[0] != '/' || pipe(pipeEnds) != 0)
       return;
 
-   reader = fcntl(pipeEnds[0], F_DUPFD_CLOEXEC, OD_UNIX_DISPLAY_MEMORY_FD + 1);
-   writer = fcntl(pipeEnds[1], F_DUPFD_CLOEXEC, OD_UNIX_DISPLAY_MEMORY_FD + 1);
+   reader = fcntl(pipeEnds[0], F_DUPFD_CLOEXEC, OD_UNIX_DISPLAY_PIPE_FD + 1);
+   writer = fcntl(pipeEnds[1], F_DUPFD_CLOEXEC, OD_UNIX_DISPLAY_PIPE_FD + 1);
    close(pipeEnds[0]);
    close(pipeEnds[1]);
    if(reader == -1 || writer == -1)
@@ -147,7 +172,7 @@ static void ODUnixDisplayStart(void)
    fd = ODUnixDisplayMemory();
    if(fd == -1)
       goto done_pipe;
-   memory = fcntl(fd, F_DUPFD_CLOEXEC, OD_UNIX_DISPLAY_MEMORY_FD + 1);
+   memory = fcntl(fd, F_DUPFD_CLOEXEC, OD_UNIX_DISPLAY_PIPE_FD + 1);
    close(fd);
    if(memory == -1)
       goto done_pipe;
@@ -157,10 +182,16 @@ static void ODUnixDisplayStart(void)
    {
       pDisplay = mapping;
       atomic_init(&pDisplay->pending, 2u);
+      atomic_init(&pDisplay->interactive, 0);
+      atomic_init(&pDisplay->key_write, 0);
+      atomic_init(&pDisplay->key_read, 0);
       nWriteSlot = 0;
-      DisplayChild = ODUnixDisplaySpawn(path, mode, reader, memory);
+      DisplayChild = ODUnixDisplaySpawn(path, mode, reader, memory, interactive);
       if(DisplayChild != 0)
+      {
          nDisplayPipe = writer;
+         bRestoreDisplayTerminal = terminal && interactive;
+      }
       else
       {
          munmap(pDisplay, sizeof(*pDisplay));
@@ -175,6 +206,71 @@ done_pipe:
       close(writer);
 }
 
+int ODUnixDisplayStartLocal(void)
+{
+   const struct timespec delay = {0, 10000000};
+   unsigned attempt;
+   pid_t result;
+
+   /* The caller can keep using its terminal when an optional helper fails
+    * to start. Once initialized, an interactive helper owns the session. */
+   ODUnixDisplayStart(1);
+   for(attempt = 0; DisplayChild != 0 && attempt < 100; ++attempt)
+   {
+      if(atomic_load_explicit(&pDisplay->interactive, memory_order_acquire))
+      {
+         bInteractiveDisplay = 1;
+         bDisplayAttempted = 1;
+         return(1);
+      }
+      result = waitpid(DisplayChild, NULL, WNOHANG);
+      if(result == DisplayChild || (result == -1 && errno == ECHILD))
+      {
+         DisplayChild = 0;
+         break;
+      }
+      nanosleep(&delay, NULL);
+   }
+   ODUnixDisplayStop();
+   bDisplayAttempted = 1;
+   return(DisplayChild != 0 ? -1 : 0);
+}
+
+int ODUnixDisplayReadKey(unsigned short *key)
+{
+   unsigned read;
+   unsigned write;
+   pid_t result;
+
+   if(!bInteractiveDisplay)
+      return(0);
+   if(DisplayChild == 0)
+      return(-1);
+   result = waitpid(DisplayChild, NULL, WNOHANG);
+   if(result == DisplayChild || (result == -1 && errno == ECHILD))
+   {
+      DisplayChild = 0;
+      return(-1);
+   }
+
+   read = atomic_load_explicit(&pDisplay->key_read, memory_order_relaxed);
+   write = atomic_load_explicit(&pDisplay->key_write, memory_order_acquire);
+   if(read == write)
+      return(0);
+   *key = pDisplay->keys[read];
+   atomic_store_explicit(&pDisplay->key_read,
+      (read + 1) % OD_UNIX_DISPLAY_KEY_COUNT, memory_order_release);
+   return(1);
+}
+
+int ODUnixDisplaySuspendTerminal(void)
+{
+   if(!bRestoreDisplayTerminal)
+      return(0);
+   ODUnixDisplayStop();
+   return(DisplayChild != 0 ? -1 : 1);
+}
+
 void ODUnixDisplayPublish(const void *cells, unsigned column, unsigned row,
    int visible)
 {
@@ -184,17 +280,20 @@ void ODUnixDisplayPublish(const void *cells, unsigned column, unsigned row,
    if(!bDisplayAttempted)
    {
       bDisplayAttempted = 1;
-      ODUnixDisplayStart();
+      ODUnixDisplayStart(0);
    }
    if(DisplayChild == 0)
       return;
-   result = waitpid(DisplayChild, NULL, WNOHANG);
-   if(result == DisplayChild || (result == -1 && errno == ECHILD))
+   if(!bInteractiveDisplay)
    {
-      DisplayChild = 0;
-      ODUnixDisplayStop();
-      bDisplayAttempted = 1;
-      return;
+      result = waitpid(DisplayChild, NULL, WNOHANG);
+      if(result == DisplayChild || (result == -1 && errno == ECHILD))
+      {
+         DisplayChild = 0;
+         ODUnixDisplayStop();
+         bDisplayAttempted = 1;
+         return;
+      }
    }
 
    if(pDisplay == NULL)
@@ -234,5 +333,12 @@ void ODUnixDisplayStop(void)
       else
          nanosleep(&delay, NULL);
    }
+   /* A killed terminal helper cannot restore the shell's original settings. */
+   if(bRestoreDisplayTerminal)
+   {
+      tcsetattr(STDIN_FILENO, TCSANOW, &DisplayTerminal);
+      bRestoreDisplayTerminal = 0;
+   }
+   bInteractiveDisplay = 0;
    bDisplayAttempted = DisplayChild != 0;
 }

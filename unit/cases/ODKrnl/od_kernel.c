@@ -36,6 +36,31 @@
 #define UT_CUSTOM_MOCK_ODScrnEnableCaret
 #endif
 
+#ifdef OD_UNIX_LOCAL_DISPLAY
+#define UT_CUSTOM_MOCK_ODUnixDisplayReadKey
+#define UT_CUSTOM_MOCK_ODKrnlHandleLocalKey
+static int ut_local_next;
+static unsigned ut_local_reads;
+static WORD ut_local_received;
+
+int utm_ODUnixDisplayReadKey(unsigned short *key)
+{
+   ++ut_local_reads;
+   if(ut_local_next > 0)
+   {
+      *key = (WORD)(OD_KEY_UP << 8);
+      ut_local_next = 0;
+      return(1);
+   }
+   return(ut_local_next);
+}
+
+void utm_ODKrnlHandleLocalKey(WORD key)
+{
+   ut_local_received = key;
+}
+#endif
+
 #ifdef ODPLAT_DOS32
 #define UT_APPLICATION_CALLBACK ODCALL
 #else
@@ -957,7 +982,34 @@ static void gui_mode_skips_the_cooperative_text_interface(void)
 #endif
 #endif
 
+#ifdef OD_UNIX_LOCAL_DISPLAY
+static void dispatches_unix_viewer_input_as_local_keys(void)
+{
+   reset_kernel();
+   ut_local_next = 1;
+   ut_local_reads = 0;
+   ut_local_received = 0;
+   od_control.baud = 0;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(2, ut_local_reads);
+   UT_ASSERT_EQ_UINT(OD_KEY_UP << 8, ut_local_received);
+   UT_ASSERT_EQ_UINT(0, ut_carrier_calls);
+   UT_ASSERT_EQ_UINT(0, ut_received_calls);
+
+   reset_kernel();
+   ut_local_next = -1;
+   od_control.baud = 0;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(1, ut_shutdown_calls);
+   UT_ASSERT_EQ_UINT(ERRORLEVEL_DROPTOBBS, ut_shutdown_reason);
+   ut_local_next = 0;
+}
+#endif
+
 static const UTTestCase ut_cases[] = {
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   {"Unix local viewer", dispatches_unix_viewer_input_as_local_keys},
+#endif
    {"initialization and recursion", initializes_before_rejecting_a_recursive_call},
    {"API boundary", runs_the_optional_hook_inside_the_api_boundary},
    {"initialization hook", continues_initialization_after_the_optional_hook},

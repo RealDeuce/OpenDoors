@@ -61,6 +61,17 @@
 #define UT_CUSTOM_MOCK_tcgetattr
 #define UT_CUSTOM_MOCK_time
 #define UT_CUSTOM_MOCK_difftime
+#ifdef OD_UNIX_LOCAL_DISPLAY
+#define UT_CUSTOM_MOCK_ODUnixDisplayStartLocal
+static int ut_local_available;
+static unsigned ut_local_attempts;
+
+int utm_ODUnixDisplayStartLocal(void)
+{
+   ++ut_local_attempts;
+   return(ut_local_available);
+}
+#endif
 
 static int ut_port_token;
 static tPortHandle ut_port = (tPortHandle)&ut_port_token;
@@ -552,6 +563,10 @@ static void ut_log_callback(void)
 static void reset_part_two_fixture(void)
 {
    unsigned index;
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   ut_local_available = 0;
+   ut_local_attempts = 0;
+#endif
    memset(&od_control, 0, sizeof(od_control));
    od_control.baud = 9600;
    od_control.port = 1;
@@ -1090,6 +1105,84 @@ static void exercises_unix_local_account_and_terminal_paths(void)
 }
 #endif
 
+#ifdef OD_UNIX_LOCAL_DISPLAY
+static void a_local_viewer_owns_the_session_without_a_caller_transport(void)
+{
+   reset_part_two_fixture();
+   od_control.od_force_local = TRUE;
+   od_control.od_silent_mode = FALSE;
+   ut_local_available = 1;
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_UINT(1, ut_local_attempts);
+   UT_ASSERT_EQ_UINT(0, ut_alloc_calls);
+   UT_ASSERT_EQ_INT(0, od_control.baud);
+   UT_ASSERT_EQ_INT(0, od_control.od_com_method);
+   UT_ASSERT_EQ_UINT(1, ut_apply_user_calls);
+}
+
+static void a_locked_rate_can_override_a_display_backed_local_session(void)
+{
+   reset_part_two_fixture();
+   od_control.od_force_local = TRUE;
+   od_control.od_silent_mode = FALSE;
+   od_control.od_disable = DIS_LOCAL_OVERRIDE | DIS_NAME_PROMPT;
+   dwForcedBPS = 4800;
+   ut_local_available = 1;
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_UINT(0, ut_local_attempts);
+   UT_ASSERT_EQ_INT(4800, od_control.baud);
+
+   reset_part_two_fixture();
+   od_control.od_force_local = TRUE;
+   od_control.od_silent_mode = FALSE;
+   od_control.od_disable = DIS_LOCAL_OVERRIDE | DIS_NAME_PROMPT;
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_UINT(1, ut_local_attempts);
+
+   reset_part_two_fixture();
+   od_control.od_force_local = TRUE;
+   od_control.od_silent_mode = FALSE;
+   od_control.od_disable = DIS_NAME_PROMPT;
+   dwForcedBPS = 4800;
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_UINT(1, ut_local_attempts);
+}
+
+static void a_lingering_helper_prevents_reopening_its_terminal(void)
+{
+   reset_part_two_fixture();
+   od_control.od_force_local = TRUE;
+   od_control.od_silent_mode = FALSE;
+   ut_local_available = -1;
+   run_expecting_fatal_exit();
+   UT_ASSERT_EQ_UINT(1, ut_local_attempts);
+   UT_ASSERT_EQ_UINT(0, ut_alloc_calls);
+   UT_ASSERT_EQ_INT(ERR_GENERALFAILURE, od_control.od_error);
+}
+
+static void a_silent_local_session_skips_the_viewer(void)
+{
+   reset_part_two_fixture();
+   od_control.od_force_local = TRUE;
+   od_control.od_silent_mode = TRUE;
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_UINT(0, ut_local_attempts);
+   UT_ASSERT_EQ_UINT(1, ut_alloc_calls);
+}
+
+static void a_stdio_caller_keeps_its_transport_when_a_viewer_is_available(void)
+{
+   reset_part_two_fixture();
+   od_control.od_silent_mode = FALSE;
+   ut_local_available = 1;
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_UINT(0, ut_local_attempts);
+   UT_ASSERT_EQ_UINT(1, ut_alloc_calls);
+   UT_ASSERT_EQ_INT(9600, od_control.baud);
+   UT_ASSERT_EQ_INT(COM_STDIO, od_control.od_com_method);
+}
+#endif
+
 #ifdef ODPLAT_WIN32
 static void reset_windows_gui_fixture(void)
 {
@@ -1263,6 +1356,13 @@ static const UTTestCase ut_cases[] = {
    {"kernel and exit registration", handles_kernel_failure_and_exit_registration}
 #ifdef ODPLAT_NIX
    ,{"UNIX local account", exercises_unix_local_account_and_terminal_paths}
+#endif
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   ,{"local viewer owns session", a_local_viewer_owns_the_session_without_a_caller_transport}
+   ,{"viewer still owns terminal", a_lingering_helper_prevents_reopening_its_terminal}
+   ,{"silent local session skips viewer", a_silent_local_session_skips_the_viewer}
+   ,{"forced rate override", a_locked_rate_can_override_a_display_backed_local_session}
+   ,{"stdio caller owns transport", a_stdio_caller_keeps_its_transport_when_a_viewer_is_available}
 #endif
 #ifdef ODPLAT_WIN32
    ,{"Windows frame", exercises_windows_frame_startup}

@@ -91,6 +91,9 @@
 #include "ODInQue.h"
 #include "ODInEx.h"
 #include "ODSync.h"
+#ifdef OD_UNIX_LOCAL_DISPLAY
+#include "ODUnixDisplay.h"
+#endif
 #ifdef ODPLAT_WIN32
 #include "ODConsole.h"
 #include "ODFrame.h"
@@ -385,6 +388,24 @@ ODAPIDEF void ODCALL od_kernel(void)
          ODMaxMSToWait = 0;
       }
    }
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   else
+   {
+      WORD key;
+      int result;
+
+      while((result = ODUnixDisplayReadKey(&key)) > 0)
+      {
+         ODKrnlHandleLocalKey(key);
+         ODMaxMSToWait = 0;
+      }
+      if(result < 0)
+      {
+         ODKrnlForceOpenDoorsShutdown(ERRORLEVEL_DROPTOBBS);
+         goto kernel_finished;
+      }
+   }
+#endif
 
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32) || defined(ODPLAT_WIN32)
 check_keyboard_again:

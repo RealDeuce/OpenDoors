@@ -253,12 +253,12 @@ before initialization.
 
 On DOS and Windows, local mode sets
 [`od_control.baud`](../reference/control/connection.md#baud) to zero. A
-Unix-like local login uses standard input and output and records the terminal
-speed, with a nominal 19,200 BPS value when that information is unavailable.
-There is no remote carrier or modem object, but the normal screen and input
-functions remain available. Terminal behavior which depends on a real byte
-stream, latency, a particular emulator, Door32, a socket, or FOSSIL I/O must
-still be tested in an appropriate remote environment.
+Unix local login with the [operator display helper](building.md#unix-operator-display)
+uses the same local screen and keyboard model and also sets `baud` to zero.
+A Unix login without the helper uses standard input and output and may record
+a nonzero terminal speed. Terminal behavior that depends on a real byte
+stream, latency, a particular emulator, Door32, a socket, or FOSSIL I/O
+needs a test in an appropriate remote environment.
 
 In remote mode, the BBS normally writes a drop file and then starts the door in
 the corresponding node directory or passes its location on the command line.

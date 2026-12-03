@@ -21,7 +21,11 @@ static int ut_stops;
 static pid_t ut_wait_result;
 static int ut_wait_error;
 
-void utm_ODUnixDisplayStart(void) { ++ut_starts; }
+void utm_ODUnixDisplayStart(int interactive)
+{
+   UT_ASSERT_EQ_INT(0, interactive);
+   ++ut_starts;
+}
 void utm_ODUnixDisplayStop(void) { ++ut_stops; pDisplay = NULL; }
 
 pid_t utm_waitpid(pid_t pid, int *status, int flags)
@@ -64,12 +68,14 @@ static void publishes_two_complete_frames_and_handles_child_exit(void)
    UT_ASSERT_EQ_INT(4, ut_shared.frames[0].row);
    UT_ASSERT_EQ_INT(1, ut_shared.frames[0].visible);
 
+   bInteractiveDisplay = 1;
    cells[0] = 'B';
    utt_ODUnixDisplayPublish(cells, 4, 7, 0);
    UT_ASSERT_EQ_UINT(2 | OD_UNIX_DISPLAY_READY, atomic_load(&ut_shared.pending));
    UT_ASSERT_EQ_INT('B', ut_shared.frames[2].cells[0]);
    UT_ASSERT_EQ_INT(0, ut_shared.frames[2].visible);
 
+   bInteractiveDisplay = 0;
    ut_wait_result = 17;
    utt_ODUnixDisplayPublish(cells, 0, 0, 1);
    UT_ASSERT_EQ_INT(1, ut_stops);

@@ -99,6 +99,9 @@
 #include "ODCore.h"
 #include "ODGen.h"
 #include "ODScrn.h"
+#ifdef OD_UNIX_LOCAL_DISPLAY
+#include "ODUnixDisplay.h"
+#endif
 #include "ODVScrn.h"
 #include "ODInQue.h"
 #include "ODKrnl.h"
@@ -3200,6 +3203,10 @@ static void ODInitPartTwo(void)
 {
    BYTE btCount;
    tODResult Result;
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   int nLocalDisplay = 0;
+   BOOL bLockedLocalRate;
+#endif
 #ifdef ODPLAT_NIX
    struct termios term;
    struct passwd  *uinfo;
@@ -3362,8 +3369,29 @@ static void ODInitPartTwo(void)
       exit(od_control.od_errorlevel[1]);
    }
 
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   bLockedLocalRate = (od_control.od_disable & DIS_LOCAL_OVERRIDE) && dwForcedBPS > 1;
+   if(od_control.od_force_local && !od_control.od_silent_mode && !bLockedLocalRate)
+   {
+      nLocalDisplay = ODUnixDisplayStartLocal();
+      if(nLocalDisplay < 0)
+      {
+         od_control.od_error = ERR_GENERALFAILURE;
+         ODInitError("The OpenDoors local display did not finish starting.");
+         exit(od_control.od_errorlevel[1]);
+      }
+      if(nLocalDisplay > 0)
+      {
+         od_control.baud = 0;
+         od_control.od_com_method = 0;
+      }
+   }
+#endif
+
    /* If we are not operating in local mode, then setup for serial I/O. */
-#ifndef ODPLAT_NIX
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   if(nLocalDisplay == 0)
+#elif !defined(ODPLAT_NIX)
    if(od_control.baud != 0)
 #endif
    {
@@ -3654,14 +3682,19 @@ malloc_error:
 #ifdef ODPLAT_NIX
    if(bPromptForUserName)
    {
-      od_control.od_com_method=COM_STDIO;
-      od_control.baud=19200;
       gethostname(od_control.system_name,sizeof(od_control.system_name));
       od_control.system_name[sizeof(od_control.system_name)-1]=0;
-      if(isatty(STDIN_FILENO) && tcgetattr(STDIN_FILENO, &term) == 0)
+#ifdef OD_UNIX_LOCAL_DISPLAY
+      if(nLocalDisplay == 0)
+#endif
       {
-         od_control.baud = ODInitSelectTerminalBaud(cfgetispeed(&term),
-            cfgetospeed(&term));
+         od_control.od_com_method=COM_STDIO;
+         od_control.baud=19200;
+         if(isatty(STDIN_FILENO) && tcgetattr(STDIN_FILENO, &term) == 0)
+         {
+            od_control.baud = ODInitSelectTerminalBaud(cfgetispeed(&term),
+               cfgetospeed(&term));
+         }
       }
       uinfo=getpwuid(getuid());
       ODInitApplyUserInfo(uinfo);

@@ -2,6 +2,42 @@
 #include "test_support.h"
 
 #include <stdlib.h>
+#include <string.h>
+
+static int RunLocalSession(const char *scenario)
+{
+   tODInputEvent event;
+
+   od_control.od_force_local = TRUE;
+   od_control.od_disable &= ~DIS_LOCAL_INPUT;
+   od_init();
+   OD_TEST_CHECK(od_control.baud == 0);
+   OD_TEST_CHECK(od_control.od_com_method == 0);
+   if(strcmp(scenario, "local-spawn") == 0)
+   {
+      const char *args[] = {"sh", "-c",
+         "printf CHILD-READY; IFS= read -r line; test \"$line\" = child", NULL};
+      OD_TEST_CHECK(od_spawnvpe(P_WAIT, "/bin/sh", args, NULL) == 0);
+   }
+   od_disp_str("LOCAL-READY");
+   od_disp_emu("\x1b[2;1H\x1b[31mLOCAL-ONLY:\xb3", FALSE);
+   if(strcmp(scenario, "local-close") == 0)
+   {
+      OD_TEST_CHECK(!od_get_input(&event, 4000, GETIN_NORMAL));
+      OD_TEST_CHECK(od_control_get() == NULL);
+      return(0);
+   }
+   OD_TEST_CHECK(od_get_input(&event, 4000, GETIN_NORMAL));
+   OD_TEST_CHECK(event.EventType == EVENT_CHARACTER && event.chKeyPress == 'x');
+   OD_TEST_CHECK(!event.bFromRemote);
+   OD_TEST_CHECK(od_get_input(&event, 4000, GETIN_NORMAL));
+   OD_TEST_CHECK(event.EventType == EVENT_EXTENDED_KEY && event.chKeyPress == OD_KEY_UP);
+   OD_TEST_CHECK(!event.bFromRemote);
+   od_disp_str("LOCAL-KEYS-OK");
+   od_sleep(100);
+   od_exit(0, FALSE);
+   return(0);
+}
 
 int main(int argc, char **argv)
 {
@@ -11,6 +47,8 @@ int main(int argc, char **argv)
    od_control.od_nocopyright = TRUE;
    od_control.od_noexit = TRUE;
    od_control.user_ansi = TRUE;
+   if(strncmp(argv[1], "local", 5) == 0)
+      return(RunLocalSession(argv[1]));
    od_control.baud = 38400;
    if(argv[1][0] != '-')
    {
@@ -19,7 +57,6 @@ int main(int argc, char **argv)
    }
    else
    {
-      od_control.od_force_local = TRUE;
       od_control.od_disable |= DIS_CARRIERDETECT;
    }
    od_init();

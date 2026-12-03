@@ -8,6 +8,14 @@
 #define UT_CUSTOM_MOCK_ODDWordDivide
 #define UT_CUSTOM_MOCK_ODInQueueResetLastActivity
 #define UT_CUSTOM_MOCK_od_clear_keybuffer
+#ifdef OD_UNIX_LOCAL_DISPLAY
+#define UT_CUSTOM_MOCK_ODUnixDisplaySuspendTerminal
+#define UT_CUSTOM_MOCK_ODUnixDisplayStartLocal
+#define UT_CUSTOM_MOCK_ODScrnPublish
+#define UT_CUSTOM_MOCK_ODKrnlForceOpenDoorsShutdown
+static int ut_suspend_result, ut_resume_result;
+static unsigned ut_suspend_calls, ut_resume_calls, ut_publish_calls, ut_shutdown_calls;
+#endif
 #if defined(ODPLAT_DOS32)
 #define UT_CUSTOM_MOCK_spawnvpe
 #else
@@ -98,6 +106,34 @@ BOOL utm_ODDWordDivide(DWORD *quotient, DWORD *remainder, DWORD dividend, DWORD 
 void utm_ODInQueueResetLastActivity(tODInQueueHandle queue)
 { UT_ASSERT_EQ_PTR(hODInputQueue, queue); ++ut_reset_activity_calls; }
 void ODCALL utm_od_clear_keybuffer(void) { ++ut_clear_calls; }
+
+#ifdef OD_UNIX_LOCAL_DISPLAY
+int utm_ODUnixDisplaySuspendTerminal(void)
+{
+   UT_ASSERT_EQ_UINT(0, ut_spawn_calls);
+   ++ut_suspend_calls;
+   return(ut_suspend_result);
+}
+
+int utm_ODUnixDisplayStartLocal(void)
+{
+   UT_ASSERT_EQ_UINT(1, ut_spawn_calls);
+   ++ut_resume_calls;
+   return(ut_resume_result);
+}
+
+void utm_ODScrnPublish(void)
+{
+   UT_ASSERT_EQ_UINT(1, ut_resume_calls);
+   ++ut_publish_calls;
+}
+
+void utm_ODKrnlForceOpenDoorsShutdown(BYTE reason)
+{
+   UT_ASSERT_EQ_INT(ERRORLEVEL_DROPTOBBS, reason);
+   ++ut_shutdown_calls;
+}
+#endif
 
 static INT16 ut_spawn_primitive(INT16 mode, const char *path,
    const char *const arguments[], const char *const environment[])
@@ -218,6 +254,11 @@ static void reset_spawnvpe(void)
    ut_api_entry_calls = ut_api_exit_calls = ut_spawn_calls = 0;
    ut_close_calls = ut_open_calls = ut_wait_calls = 0;
    ut_reset_activity_calls = ut_clear_calls = 0;
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   ut_suspend_result = 0;
+   ut_resume_result = 1;
+   ut_suspend_calls = ut_resume_calls = ut_publish_calls = ut_shutdown_calls = 0;
+#endif
 #ifdef OD_THREAD_SUPPORT
    ut_release_calls = ut_reacquire_calls = 0;
 #endif
@@ -375,7 +416,39 @@ static void covers_time_accounting_modes(void)
    UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
    UT_ASSERT(nNextTimeDeductTime == 120);
 }
+#ifdef OD_UNIX_LOCAL_DISPLAY
+static void hands_the_terminal_to_a_blocking_subprocess(void)
+{
+   reset_spawnvpe();
+   ut_suspend_result = 1;
+   UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_UINT(1, ut_suspend_calls);
+   UT_ASSERT_EQ_UINT(1, ut_resume_calls);
+   UT_ASSERT_EQ_UINT(1, ut_publish_calls);
+
+   reset_spawnvpe();
+   ut_suspend_result = -1;
+   UT_ASSERT_EQ_INT(-1, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_UINT(0, ut_spawn_calls);
+   UT_ASSERT_EQ_UINT(1, ut_shutdown_calls);
+
+   reset_spawnvpe();
+   ut_suspend_result = 1;
+   ut_resume_result = 0;
+   UT_ASSERT_EQ_INT(-1, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_UINT(1, ut_shutdown_calls);
+   UT_ASSERT_EQ_UINT(0, ut_publish_calls);
+
+   reset_spawnvpe();
+   UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_NOWAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_UINT(0, ut_suspend_calls);
+}
+#endif
+
 static const UTTestCase ut_cases[] = {
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   {"local terminal handoff", hands_the_terminal_to_a_blocking_subprocess},
+#endif
    {"initialize/result", initializes_and_propagates_primitive_result},
    {"terminal session", rejects_a_terminal_session_after_initialization},
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)

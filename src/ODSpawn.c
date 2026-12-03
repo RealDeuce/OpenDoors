@@ -73,6 +73,9 @@
 #include "ODUtil.h"
 #include "ODKrnl.h"
 #include "ODSwap.h"
+#ifdef OD_UNIX_LOCAL_DISPLAY
+#include "ODUnixDisplay.h"
+#endif
 
 static INT16 ODSpawnVPEInternal(INT16 nModeFlag, const char *pszPath,
    const char *const papszArg[], const char *const papszEnv[]
@@ -454,6 +457,9 @@ static INT16 ODSpawnVPEInternal(INT16 nModeFlag, const char *pszPath,
    INT16 nToReturn;
    time_t nStartUnixTime;
    DWORD dwQuotient;
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   int nDisplaySuspended = 0;
+#endif
 #ifdef OD_THREAD_SUPPORT
    unsigned nSavedAPILevel = 0;
 #endif
@@ -589,6 +595,16 @@ static INT16 ODSpawnVPEInternal(INT16 nModeFlag, const char *pszPath,
 #endif
       }
 
+#ifdef OD_UNIX_LOCAL_DISPLAY
+      nDisplaySuspended = ODUnixDisplaySuspendTerminal();
+      if(nDisplaySuspended < 0)
+      {
+         ODKrnlForceOpenDoorsShutdown(ERRORLEVEL_DROPTOBBS);
+         OD_API_EXIT();
+         return(-1);
+      }
+#endif
+
 #ifdef ODPLAT_WIN32
       /* Send any configured modem command before closing communications. */
       if(od_control.baud != 0)
@@ -626,6 +642,19 @@ after_wait_shutdown:
 #else
    nToReturn = _spawnvpe(nModeFlag, pszPath, papszArg, papszEnv);
 #endif
+#endif
+
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   if(nDisplaySuspended > 0)
+   {
+      if(ODUnixDisplayStartLocal() <= 0)
+      {
+         ODKrnlForceOpenDoorsShutdown(ERRORLEVEL_DROPTOBBS);
+         OD_API_EXIT();
+         return(-1);
+      }
+      ODScrnPublish();
+   }
 #endif
 
 #ifdef OD_THREAD_SUPPORT

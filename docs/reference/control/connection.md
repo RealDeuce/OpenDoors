@@ -165,9 +165,10 @@ override and takes precedence over the speed read from a door-information
 file. The [`-B`](../api/od_parse_cmd_line.md#recognized-options) and `-BPS`
 options provide the same override.
 
-On DOS and Windows, zero after initialization denotes conventional local mode.
-Unix-like builds may use standard input and output as the session transport
-even for an explicitly local launch. When the local-login prompt is used,
+Zero after initialization denotes local mode on DOS, Windows, and Unix
+logins using the [operator display helper](../../guides/building.md#unix-operator-display).
+Unix logins without the helper can use standard input and output as the
+session transport. When that path looks up the local account,
 OpenDoors selects [`COM_STDIO`](../constants/session.md#com_stdio) and records
 the terminal's nonzero input speed, or its output speed when no distinct input
 speed is available. POSIX `speed_t` values are translated to numeric BPS. If

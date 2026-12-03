@@ -92,18 +92,21 @@ The build installs `opendoors-local-display` in `CMAKE_INSTALL_LIBEXECDIR`.
 For an uninstalled build or a relocated install, set
 `OPENDOORS_LOCAL_DISPLAY_HELPER` to the absolute path of that executable.
 
-Set `OPENDOORS_LOCAL_DISPLAY=window` in the door's environment to open a
-separate operator window. On macOS this selects Quartz. On other Unix systems
-it tries Wayland and then X11, depending on the build and the desktop session.
-The values `wayland`, `x11`, and `quartz` select a specific backend.
-`OPENDOORS_LOCAL_DISPLAY=tty` renders to stdout for a socket session when
-stdout is a terminal. A door using stdio for the caller can use a separate
-window. An unset variable or silent mode leaves the operator display off.
+Set `OPENDOORS_LOCAL_DISPLAY=window` to open a separate window. On macOS
+this selects Quartz. On other Unix systems it tries Wayland and then X11,
+depending on the build and desktop session. The values `wayland`, `x11`, and
+`quartz` select a specific backend.
 
-The helper displays the 80×25 OpenDoors local screen with a CP437 bitmap
-font and a cursor. Keyboard input continues through the door's existing
-transport. The display is optional and a failed helper does not end the door
-session.
+For a local login, the helper provides the 80×25 CP437 display and local
+keyboard. When no backend is selected, it uses a terminal if stdin and
+stdout are terminals, or tries a window otherwise. Select `tty` to request
+the terminal explicitly. A silent login or a login without a usable helper
+can still use the legacy stdio path.
+
+For a remote caller, opt in to a separate window, or select `tty` in a
+socket session with an operator terminal on stdout. The remote operator
+display is output-only. A stdio caller keeps its input and output streams,
+and a failed operator display leaves the caller connected.
 
 ## DOS
 
