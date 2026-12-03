@@ -223,9 +223,9 @@ static void ODUnixDisplayStart(int interactive)
 
    if(mode == NULL)
    {
-      if(!interactive)
-         return;
-      mode = isatty(STDIN_FILENO) && isatty(STDOUT_FILENO) ? "tty" : "window";
+      int terminal = interactive ? isatty(STDIN_FILENO)
+         : od_control.od_com_method == COM_SOCKET;
+      mode = terminal && isatty(STDOUT_FILENO) ? "tty" : "window";
    }
    if(strcmp(mode, "tty") == 0)
    {

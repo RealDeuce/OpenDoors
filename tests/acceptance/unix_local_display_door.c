@@ -41,7 +41,14 @@ static int RunLocalSession(const char *scenario)
 
 int main(int argc, char **argv)
 {
-   OD_TEST_CHECK(argc == 2);
+   OD_TEST_CHECK(argc == 2 || argc == 3);
+   if(argc == 3)
+   {
+      char *options[] = {argv[0], argv[2], NULL};
+      OD_TEST_CHECK(strcmp(argv[2], "-SILENT") == 0);
+      od_parse_cmd_line(2, options);
+      OD_TEST_CHECK(od_control.od_silent_mode);
+   }
    od_control.od_disable = DIS_INFOFILE | DIS_NAME_PROMPT | DIS_TIMEOUT |
       DIS_LOCAL_INPUT | DIS_SYSOP_KEYS;
    od_control.od_nocopyright = TRUE;

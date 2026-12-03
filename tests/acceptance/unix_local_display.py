@@ -29,31 +29,40 @@ def read_until(fd, expected, timeout=5):
     return bytes(result)
 
 
-def socket_session(door, helper, cwd, mode="tty", crash_marker=None):
-    env = dict(os.environ, OPENDOORS_LOCAL_DISPLAY=mode,
-               OPENDOORS_LOCAL_DISPLAY_HELPER=str(helper))
+def socket_session(door, helper, cwd, mode=None, crash_marker=None, silent=False):
+    env = dict(os.environ, OPENDOORS_LOCAL_DISPLAY_HELPER=str(helper))
+    if mode is None:
+        env.pop("OPENDOORS_LOCAL_DISPLAY", None)
+    else:
+        env["OPENDOORS_LOCAL_DISPLAY"] = mode
     master, slave = pty.openpty()
     caller, door_end = socket.socketpair()
     try:
+        arguments = [door, str(door_end.fileno())]
+        if silent:
+            arguments.append("-SILENT")
+        suppressed = mode == "off" or silent
         with subprocess.Popen(
-            [door, str(door_end.fileno())], stdin=subprocess.DEVNULL,
+            arguments, stdin=subprocess.DEVNULL,
             stdout=slave, stderr=subprocess.PIPE, pass_fds=(door_end.fileno(),),
             env=env, cwd=cwd,
         ) as process:
             door_end.close()
             try:
                 wire = read_until(caller.fileno(), b"CALLER-READY")
-                if crash_marker is None:
-                    read_until(master, "LOCAL-ONLY:\u2502".encode())
-                else:
+                if crash_marker is not None:
                     deadline = time.monotonic() + 5
                     while not crash_marker.is_file() and time.monotonic() < deadline:
                         time.sleep(0.01)
                     assert crash_marker.is_file(), "Display helper never started"
+                elif not suppressed:
+                    read_until(master, "LOCAL-ONLY:\u2502".encode())
                 caller.sendall(b"x")
                 wire += read_until(caller.fileno(), b"CALLER-DONE")
                 assert b"LOCAL-ONLY" not in wire, wire
                 assert process.wait(timeout=5) == 0, process.stderr.read()
+                if suppressed:
+                    assert not select.select([master], [], [], 0)[0], "Suppressed operator terminal was written"
             finally:
                 if process.poll() is None:
                     process.kill()
@@ -64,14 +73,19 @@ def socket_session(door, helper, cwd, mode="tty", crash_marker=None):
         os.close(slave)
 
 
-def stdio_session(door, helper, cwd, crash_marker):
-    env = dict(os.environ, OPENDOORS_LOCAL_DISPLAY="tty",
-               OPENDOORS_LOCAL_DISPLAY_HELPER=str(helper))
+def stdio_session(door, helper, cwd, crash_marker, mode="tty"):
+    env = dict(os.environ, OPENDOORS_LOCAL_DISPLAY_HELPER=str(helper))
+    if mode is None:
+        for key in ("OPENDOORS_LOCAL_DISPLAY", "DISPLAY", "WAYLAND_DISPLAY",
+                    "WAYLAND_SOCKET", "XDG_RUNTIME_DIR"):
+            env.pop(key, None)
+    else:
+        env["OPENDOORS_LOCAL_DISPLAY"] = mode
     master, slave = pty.openpty()
     try:
         with subprocess.Popen(
             [door, "-"], stdin=subprocess.PIPE, stdout=slave,
-            stderr=subprocess.PIPE, env=env, cwd=cwd,
+            stderr=subprocess.STDOUT, env=env, cwd=cwd,
         ) as process:
             try:
                 wire = read_until(master, b"CALLER-READY")
@@ -79,7 +93,8 @@ def stdio_session(door, helper, cwd, crash_marker):
                 process.stdin.flush()
                 wire += read_until(master, b"CALLER-DONE")
                 assert b"LOCAL-ONLY" not in wire, wire
-                assert process.wait(timeout=5) == 0, process.stderr.read()
+                assert b"XDG_RUNTIME_DIR" not in wire, wire
+                assert process.wait(timeout=5) == 0, wire
                 assert not crash_marker.is_file(), "TTY helper shared the caller terminal"
             finally:
                 if process.poll() is None:
@@ -138,7 +153,10 @@ def main():
         crashing.chmod(0o700)
         local_session(door, crashing, temp, "local-spawn")
         stdio_session(door, crashing, temp, marker)
+        stdio_session(door, Path(temp) / "missing-helper", temp, marker, mode=None)
         socket_session(door, crashing, temp)
+        socket_session(door, crashing, temp, "off")
+        socket_session(door, crashing, temp, silent=True)
         assert not marker.is_file(), "A terminal backend started the helper"
         socket_session(door, crashing, temp, "sdl", marker)
 

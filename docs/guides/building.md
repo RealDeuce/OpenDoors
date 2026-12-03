@@ -108,10 +108,13 @@ stdout are terminals, or tries a window otherwise. Select `tty` to request
 the terminal explicitly. A silent login or a login without a usable backend
 can still use the legacy stdio path.
 
-For a remote caller, opt in to a separate window, or select `tty` in a
-socket session with an operator terminal on stdout. The remote operator
-display is output-only. A stdio caller keeps its input and output streams,
-and a failed operator display leaves the caller connected.
+For a remote caller, OpenDoors uses the operator terminal by default when
+the caller is on a socket and stdout is a terminal. Otherwise it tries a
+separate window. The operator display is output-only. A stdio caller keeps
+its input and output streams, and a failed operator display leaves the
+caller connected. Set `OPENDOORS_LOCAL_DISPLAY=off` to disable the Unix
+operator display, or launch the door with `-SILENT` to suppress local
+presentation on any platform for a remote caller.
 
 ## DOS
 

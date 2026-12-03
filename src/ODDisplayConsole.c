@@ -4,6 +4,7 @@
 
 #include <errno.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "OpenDoor.h"
 #include "ODUnixDisplay.h"
@@ -50,6 +51,17 @@ tODDisplayConsole *ODDisplayConsoleOpen(tODDisplayBackend backend, int interacti
    st_console_t *console;
    uint16_t font_id;
 
+   if(backend == kODDisplayWayland)
+   {
+      const char *name = getenv("WAYLAND_DISPLAY");
+      const char *runtime = getenv("XDG_RUNTIME_DIR");
+      bool absolute_path = name != NULL && name[0] == '/';
+      bool runtime_dir = runtime != NULL && runtime[0] != '\0';
+
+      /* libwayland reports a missing runtime directory on stderr. */
+      if(!absolute_path && !runtime_dir && getenv("WAYLAND_SOCKET") == NULL)
+         return(NULL);
+   }
    display.backend = backends[backend];
    if(backend == kODDisplayTTY && !interactive)
       display.ansi_io = &ansi;

@@ -54,8 +54,6 @@ void utm_ODUnixDisplayStartProcess(const char *mode, int interactive)
 
 static void isolates_terminal_output_and_input(void)
 {
-   ut_mode = NULL;
-   utt_ODUnixDisplayStart(0);
    ut_mode = "invalid";
    utt_ODUnixDisplayStart(0);
    ut_mode = "tty";
@@ -141,7 +139,45 @@ static void directs_native_windows_to_the_door_and_main_thread_backends_to_the_h
    UT_ASSERT(strcmp(ut_helper_mode, "sdl") == 0);
 }
 
+static void chooses_an_operator_destination_by_default_for_remote_calls(void)
+{
+   ut_interactive = 0;
+   ut_opens = ut_spawns = 0;
+   ut_open_failure = 0;
+   ut_mode = NULL;
+   ut_input_terminal = 0;
+   ut_terminal = 1;
+   od_control.od_com_method = COM_SOCKET;
+   utt_ODUnixDisplayStart(0);
+   UT_ASSERT_EQ_UINT(1, ut_opens);
+   UT_ASSERT_EQ_INT(kODDisplayTTY, ut_backend);
+   UT_ASSERT_EQ_INT(1, bOutputOnlyTerminal);
+   UT_ASSERT_EQ_INT(0, bRestoreDisplayTerminal);
+
+   ut_terminal = 0;
+   utt_ODUnixDisplayStart(0);
+   ut_terminal = 1;
+   od_control.od_com_method = COM_STDIO;
+   utt_ODUnixDisplayStart(0);
+#ifdef __APPLE__
+   UT_ASSERT_EQ_UINT(1, ut_opens);
+   UT_ASSERT_EQ_UINT(2, ut_spawns);
+   UT_ASSERT(strcmp(ut_helper_mode, "quartz") == 0);
+#else
+   UT_ASSERT_EQ_UINT(3, ut_opens);
+   UT_ASSERT_EQ_UINT(0, ut_spawns);
+   UT_ASSERT_EQ_INT(kODDisplayWayland, ut_backend);
+#endif
+
+   ut_opens = ut_spawns = 0;
+   ut_mode = "off";
+   utt_ODUnixDisplayStart(0);
+   UT_ASSERT_EQ_UINT(0, ut_opens);
+   UT_ASSERT_EQ_UINT(0, ut_spawns);
+}
+
 static const UTTestCase ut_cases[] = {
    {"in-process terminal routing", isolates_terminal_output_and_input},
-   {"window backend selection", directs_native_windows_to_the_door_and_main_thread_backends_to_the_helper}
+   {"window backend selection", directs_native_windows_to_the_door_and_main_thread_backends_to_the_helper},
+   {"remote operator display defaults", chooses_an_operator_destination_by_default_for_remote_calls}
 };

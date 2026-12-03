@@ -4,16 +4,30 @@ int strcmp(const char *left, const char *right);
 #define UT_CUSTOM_MOCK_st_console_register_static_font
 #define UT_CUSTOM_MOCK_st_console_destroy
 #define UT_CUSTOM_MOCK_st_console_set_title
+#define UT_CUSTOM_MOCK_getenv
 
 static st_console_t *const ut_console = (st_console_t *)1;
 static enum st_console_backend ut_backend;
 static int ut_output_only, ut_create_error, ut_font_error;
 static uint16_t ut_font_id;
 static unsigned ut_titles, ut_destroyed;
+static unsigned ut_creates;
+static const char *ut_wayland_display, *ut_wayland_socket, *ut_runtime_dir;
+
+char *utm_getenv(const char *name)
+{
+   if(strcmp(name, "WAYLAND_DISPLAY") == 0)
+      return((char *)ut_wayland_display);
+   if(strcmp(name, "WAYLAND_SOCKET") == 0)
+      return((char *)ut_wayland_socket);
+   UT_ASSERT(strcmp(name, "XDG_RUNTIME_DIR") == 0);
+   return((char *)ut_runtime_dir);
+}
 
 int utm_st_console_create(st_console_t **console, const struct st_console_display_config *display,
    const struct st_console_config *config)
 {
+   ++ut_creates;
    UT_ASSERT_EQ_INT(ut_backend, display->backend);
    UT_ASSERT_EQ_INT(ut_output_only, display->ansi_io != NULL);
    if(ut_output_only)
@@ -83,7 +97,31 @@ static void destroys_consoles_after_font_failures(void)
    UT_ASSERT_EQ_UINT(2, ut_destroyed);
 }
 
+static void only_probes_wayland_when_a_compositor_socket_can_be_named(void)
+{
+   ut_creates = 0;
+   ut_backend = ST_CONSOLE_BACKEND_WAYLAND;
+   ut_font_id = 0;
+   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplayWayland, 0));
+   ut_wayland_display = "wayland-1";
+   ut_runtime_dir = "";
+   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplayWayland, 0));
+   UT_ASSERT_EQ_UINT(0, ut_creates);
+
+   ut_runtime_dir = "/run/user/1000";
+   ut_wayland_display = NULL;
+   UT_ASSERT_EQ_PTR(ut_console, utt_ODDisplayConsoleOpen(kODDisplayWayland, 0));
+   ut_runtime_dir = NULL;
+   ut_wayland_display = "/tmp/door-wayland";
+   UT_ASSERT_EQ_PTR(ut_console, utt_ODDisplayConsoleOpen(kODDisplayWayland, 0));
+   ut_wayland_display = NULL;
+   ut_wayland_socket = "5";
+   UT_ASSERT_EQ_PTR(ut_console, utt_ODDisplayConsoleOpen(kODDisplayWayland, 0));
+   UT_ASSERT_EQ_UINT(3, ut_creates);
+}
+
 static const UTTestCase ut_cases[] = {
    {"console setup", selects_keyboard_access_and_initializes_the_font},
-   {"failed setup", destroys_consoles_after_font_failures}
+   {"failed setup", destroys_consoles_after_font_failures},
+   {"Wayland socket discovery", only_probes_wayland_when_a_compositor_socket_can_be_named}
 };

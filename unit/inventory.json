@@ -6277,8 +6277,8 @@
         {
           "name": "terminal_write",
           "signature_line": 1,
-          "body_line": 16,
-          "end_line": 22,
+          "body_line": 17,
+          "end_line": 23,
           "platforms": [
             "unix"
           ],
@@ -6286,9 +6286,9 @@
         },
         {
           "name": "ODDisplayConsoleOpen",
-          "signature_line": 22,
-          "body_line": 25,
-          "end_line": 66,
+          "signature_line": 23,
+          "body_line": 26,
+          "end_line": 78,
           "platforms": [
             "unix"
           ],
@@ -6296,9 +6296,9 @@
         },
         {
           "name": "ODDisplayConsoleRender",
-          "signature_line": 66,
-          "body_line": 70,
-          "end_line": 108,
+          "signature_line": 78,
+          "body_line": 82,
+          "end_line": 120,
           "platforms": [
             "unix"
           ],
@@ -6306,9 +6306,9 @@
         },
         {
           "name": "ODDisplayConsoleKey",
-          "signature_line": 108,
-          "body_line": 111,
-          "end_line": 146,
+          "signature_line": 120,
+          "body_line": 123,
+          "end_line": 158,
           "platforms": [
             "unix"
           ],
@@ -6316,9 +6316,9 @@
         },
         {
           "name": "ODDisplayConsoleReadKey",
-          "signature_line": 146,
-          "body_line": 149,
-          "end_line": 161,
+          "signature_line": 158,
+          "body_line": 161,
+          "end_line": 173,
           "platforms": [
             "unix"
           ],
@@ -6326,9 +6326,9 @@
         },
         {
           "name": "ODDisplayConsoleClose",
-          "signature_line": 161,
-          "body_line": 164,
-          "end_line": 170,
+          "signature_line": 173,
+          "body_line": 176,
+          "end_line": 182,
           "platforms": [
             "unix"
           ],
