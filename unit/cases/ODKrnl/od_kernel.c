@@ -22,7 +22,6 @@
 #ifdef __WATCOMC__
 #define UT_CUSTOM_MOCK__bios_keybrd
 #endif
-#define UT_CUSTOM_MOCK_ODKrnlHandleLocalKey
 #define UT_CUSTOM_MOCK_od_disp_str
 #define UT_CUSTOM_MOCK_getenv
 #define UT_CUSTOM_MOCK_od_spawnvpe
@@ -36,14 +35,21 @@
 #define UT_CUSTOM_MOCK_ODScrnEnableCaret
 #endif
 
+#if defined(OD_PERSONALITY_SUPPORT) || defined(OD_UNIX_LOCAL_DISPLAY)
+#define UT_CUSTOM_MOCK_ODKrnlDispatchLocalInput
+static unsigned ut_dispatches;
+static WORD ut_dispatched_key;
+static BOOL ut_allow_hotkeys;
+#endif
+
 #ifdef OD_UNIX_LOCAL_DISPLAY
 #define UT_CUSTOM_MOCK_ODUnixDisplayReadKey
 #define UT_CUSTOM_MOCK_ODUnixDisplayPoll
-#define UT_CUSTOM_MOCK_ODKrnlHandleLocalKey
 static int ut_local_next;
 static unsigned ut_local_reads;
 static unsigned ut_output_polls;
-static WORD ut_local_received;
+static WORD ut_unix_key;
+static int ut_dispatch_exits;
 
 void utm_ODUnixDisplayPoll(void) { ++ut_output_polls; }
 
@@ -52,16 +58,26 @@ int utm_ODUnixDisplayReadKey(unsigned short *key)
    ++ut_local_reads;
    if(ut_local_next > 0)
    {
-      *key = (WORD)(OD_KEY_UP << 8);
+      *key = ut_unix_key;
       ut_local_next = 0;
       return(1);
    }
    return(ut_local_next);
 }
+#endif
 
-void utm_ODKrnlHandleLocalKey(WORD key)
+#if defined(OD_PERSONALITY_SUPPORT) || defined(OD_UNIX_LOCAL_DISPLAY)
+void utm_ODKrnlDispatchLocalInput(WORD key, BOOL allow_hotkeys)
 {
-   ut_local_received = key;
+   ++ut_dispatches;
+   ut_dispatched_key = key;
+   ut_allow_hotkeys = allow_hotkeys;
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   if(ut_dispatch_exits == 1)
+      eODLifecycleState = kODLifecycleExitPending;
+   if(ut_dispatch_exits == 2)
+      bODInitialized = FALSE;
+#endif
 }
 #endif
 
@@ -99,10 +115,6 @@ static WORD ut_bios_keys[UT_KERNEL_MAX_KEYS];
 static BYTE ut_bios_shifts[UT_KERNEL_MAX_KEYS];
 static unsigned ut_bios_count;
 static unsigned ut_bios_index;
-static unsigned ut_local_key_calls;
-static WORD ut_local_key;
-static unsigned ut_local_callback_calls;
-static WORD ut_local_callback_key;
 static unsigned ut_log_calls;
 static INT ut_log_events[4];
 static unsigned ut_before_shell_callback_calls;
@@ -126,7 +138,6 @@ static unsigned ut_caret_calls;
 static BOOL ut_caret_values[2];
 static unsigned ut_personality_calls;
 static BYTE ut_personality_operations[4];
-static unsigned ut_hot_callback_calls;
 #ifdef ODPLAT_WIN32
 static tODWindowsSubsystem ut_subsystem;
 #endif
@@ -295,17 +306,6 @@ static void queue_bios_key(WORD key, BYTE shift)
 #endif
 }
 
-void utm_ODKrnlHandleLocalKey(WORD key)
-{
-   ++ut_local_key_calls;
-   ut_local_key = key;
-}
-
-static void UT_APPLICATION_CALLBACK ut_local_input(INT16 key)
-{
-   ++ut_local_callback_calls;
-   ut_local_callback_key = (WORD)key;
-}
 
 static BOOL ODCALL ut_log(INT event)
 {
@@ -389,10 +389,6 @@ static void UT_APPLICATION_CALLBACK ut_personality(BYTE operation)
    ut_personality_operations[ut_personality_calls++] = operation;
 }
 
-static void UT_APPLICATION_CALLBACK ut_hot_callback(void)
-{
-   ++ut_hot_callback_calls;
-}
 #endif
 
 static void reset_kernel(void)
@@ -420,12 +416,26 @@ static void reset_kernel(void)
    od_control.baud = 0;
    od_control.od_disable = 0;
    od_control.od_user_keyboard_on = TRUE;
+#if defined(OD_PERSONALITY_SUPPORT) || defined(OD_UNIX_LOCAL_DISPLAY)
+   ut_dispatches = 0;
+   ut_dispatched_key = 0;
+   ut_allow_hotkeys = FALSE;
+#endif
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   ut_local_next = 0;
+   ut_local_reads = ut_output_polls = 0;
+   ut_dispatch_exits = 0;
+   nArrowUseCount = 0;
+   ut_unix_key = OD_KEY_UP << 8;
+   od_control.od_num_keys = 0;
+   od_control.od_last_hot = 0;
+   od_control.od_local_input = NULL;
+   od_control.od_silent_mode = FALSE;
+#endif
    for(index = 0; index < sizeof(ut_remote_bytes); ++index)
       ut_remote_bytes[index] = ut_received_bytes[index] = 0;
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32) || defined(ODPLAT_WIN32)
    ut_bios_count = ut_bios_index = 0;
-   ut_local_key_calls = ut_local_callback_calls = 0;
-   ut_local_key = ut_local_callback_key = 0;
    ut_log_calls = 0;
    ut_before_shell_callback_calls = ut_after_shell_callback_calls = 0;
    ut_display_calls = ut_before_shell_calls = ut_after_shell_calls = 0;
@@ -438,7 +448,7 @@ static void reset_kernel(void)
    ut_now = 100;
    ut_time_calls = 0;
    ut_store_calls = ut_restore_calls = ut_boundary_calls = ut_caret_calls = 0;
-   ut_personality_calls = ut_hot_callback_calls = 0;
+   ut_personality_calls = 0;
    nKrnlFuncPending = 0;
    bShellChatActive = FALSE;
    bIsShell = FALSE;
@@ -671,38 +681,45 @@ static void routes_arrow_keys_only_under_the_arrow_policy(void)
    prepare_keyboard();
    queue_bios_key(0x4800, 0);
    utt_od_kernel();
-   UT_ASSERT_EQ_UINT(1, ut_local_key_calls);
+   UT_ASSERT_EQ_UINT(1, ut_dispatches);
+   UT_ASSERT_EQ_UINT(0x4800, ut_dispatched_key);
+   UT_ASSERT_EQ_INT(TRUE, ut_allow_hotkeys);
 
    reset_kernel();
    prepare_keyboard();
    nArrowUseCount = 1;
    queue_bios_key(0x4700, 0);
    utt_od_kernel();
-   UT_ASSERT_EQ_UINT(1, ut_local_key_calls);
+   UT_ASSERT_EQ_UINT(1, ut_dispatches);
+   UT_ASSERT_EQ_UINT(0x4700, ut_dispatched_key);
+   UT_ASSERT_EQ_INT(TRUE, ut_allow_hotkeys);
 
    reset_kernel();
    prepare_keyboard();
    nArrowUseCount = 1;
    queue_bios_key(0x4800, 2);
    utt_od_kernel();
-   UT_ASSERT_EQ_UINT(1, ut_local_key_calls);
+   UT_ASSERT_EQ_UINT(1, ut_dispatches);
+   UT_ASSERT_EQ_UINT(0x4800, ut_dispatched_key);
+   UT_ASSERT_EQ_INT(TRUE, ut_allow_hotkeys);
 
    reset_kernel();
    prepare_keyboard();
    nArrowUseCount = 1;
-   od_control.od_local_input = ut_local_input;
    queue_bios_key(0x4800, 0);
    utt_od_kernel();
-   UT_ASSERT_EQ_UINT(1, ut_local_callback_calls);
-   UT_ASSERT_EQ_UINT(0x4800, ut_local_callback_key);
-   UT_ASSERT_EQ_UINT(1, ut_local_key_calls);
+   UT_ASSERT_EQ_UINT(1, ut_dispatches);
+   UT_ASSERT_EQ_UINT(0x4800, ut_dispatched_key);
+   UT_ASSERT_EQ_INT(FALSE, ut_allow_hotkeys);
 
    reset_kernel();
    prepare_keyboard();
    nArrowUseCount = 1;
    queue_bios_key(0x5000, 0);
    utt_od_kernel();
-   UT_ASSERT_EQ_UINT(1, ut_local_key_calls);
+   UT_ASSERT_EQ_UINT(1, ut_dispatches);
+   UT_ASSERT_EQ_UINT(0x5000, ut_dispatched_key);
+   UT_ASSERT_EQ_INT(FALSE, ut_allow_hotkeys);
 }
 
 static void handles_hangup_and_drop_keys(void)
@@ -886,50 +903,6 @@ static void selects_status_lines_under_the_documented_policy(void)
    utt_od_kernel();
 }
 
-static void dispatches_hotkeys_or_routes_unmatched_local_input(void)
-{
-   reset_kernel();
-   prepare_keyboard();
-   od_control.od_num_keys = 2;
-   od_control.od_hot_key[0] = 0x2101;
-   od_control.od_hot_key[1] = 0x2102;
-   od_control.od_hot_function[0] = NULL;
-   queue_bios_key(0x2101, 0);
-   utt_od_kernel();
-   UT_ASSERT_EQ_UINT(1, ut_personality_calls);
-   UT_ASSERT_EQ_UINT(21, ut_personality_operations[0]);
-   UT_ASSERT_EQ_INT(0x2101, od_control.od_last_hot);
-   UT_ASSERT_EQ_UINT(0, ut_local_key_calls);
-
-   reset_kernel();
-   prepare_keyboard();
-   od_control.od_num_keys = 2;
-   od_control.od_hot_key[0] = 0x2101;
-   od_control.od_hot_key[1] = 0x2102;
-   od_control.od_hot_function[1] = ut_hot_callback;
-   queue_bios_key(0x2102, 0);
-   utt_od_kernel();
-   UT_ASSERT_EQ_UINT(1, ut_hot_callback_calls);
-   UT_ASSERT_EQ_UINT(0, ut_local_key_calls);
-
-   reset_kernel();
-   prepare_keyboard();
-   od_control.od_num_keys = 2;
-   od_control.od_hot_key[0] = 0x2101;
-   od_control.od_hot_key[1] = 0x2102;
-   queue_bios_key(0x2103, 0);
-   utt_od_kernel();
-   UT_ASSERT_EQ_UINT(1, ut_local_key_calls);
-
-   reset_kernel();
-   prepare_keyboard();
-   od_control.od_local_input = ut_local_input;
-   queue_bios_key(0x2103, 0);
-   utt_od_kernel();
-   UT_ASSERT_EQ_UINT(1, ut_local_callback_calls);
-   UT_ASSERT_EQ_UINT(1, ut_local_key_calls);
-}
-
 static void updates_status_only_when_requested_or_due(void)
 {
    reset_kernel();
@@ -999,12 +972,13 @@ static void dispatches_unix_viewer_input_as_local_keys(void)
    ut_local_next = 1;
    ut_local_reads = 0;
    ut_output_polls = 0;
-   ut_local_received = 0;
    od_control.baud = 0;
    utt_od_kernel();
    UT_ASSERT_EQ_UINT(2, ut_local_reads);
    UT_ASSERT_EQ_UINT(0, ut_output_polls);
-   UT_ASSERT_EQ_UINT(OD_KEY_UP << 8, ut_local_received);
+   UT_ASSERT_EQ_UINT(OD_KEY_UP << 8, ut_dispatched_key);
+   UT_ASSERT_EQ_UINT(1, ut_dispatches);
+   UT_ASSERT_EQ_INT(TRUE, ut_allow_hotkeys);
    UT_ASSERT_EQ_UINT(0, ut_carrier_calls);
    UT_ASSERT_EQ_UINT(0, ut_received_calls);
 
@@ -1016,11 +990,72 @@ static void dispatches_unix_viewer_input_as_local_keys(void)
    UT_ASSERT_EQ_UINT(ERRORLEVEL_DROPTOBBS, ut_shutdown_reason);
    ut_local_next = 0;
 }
+
+static void honors_unix_keyboard_policy_and_reserved_arrows(void)
+{
+   reset_kernel();
+   ut_local_next = 1;
+   ut_unix_key = OD_KEY_F1 << 8;
+   nArrowUseCount = 1;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(1, ut_dispatches);
+   UT_ASSERT_EQ_UINT(OD_KEY_F1 << 8, ut_dispatched_key);
+   UT_ASSERT_EQ_INT(TRUE, ut_allow_hotkeys);
+
+   ut_local_next = 1;
+   ut_unix_key = OD_KEY_UP << 8;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(2, ut_dispatches);
+   UT_ASSERT_EQ_INT(FALSE, ut_allow_hotkeys);
+
+   ut_local_next = 1;
+   ut_unix_key = OD_KEY_DOWN << 8;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(3, ut_dispatches);
+   UT_ASSERT_EQ_INT(FALSE, ut_allow_hotkeys);
+
+   ut_local_next = 1;
+   od_control.od_disable = DIS_SYSOP_KEYS;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(3, ut_dispatches);
+
+   ut_local_next = 1;
+   od_control.od_disable = 0;
+   od_control.od_silent_mode = TRUE;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(3, ut_dispatches);
+
+   ut_local_next = -1;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(1, ut_shutdown_calls);
+}
+
+static void stops_reading_unix_keys_when_a_callback_ends_the_session(void)
+{
+   reset_kernel();
+   ut_local_next = 1;
+   ut_unix_key = OD_KEY_F2 << 8;
+   ut_dispatch_exits = 1;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(1, ut_dispatches);
+   UT_ASSERT_EQ_UINT(1, ut_local_reads);
+   UT_ASSERT_EQ_UINT(0, ut_time_update_calls);
+
+   reset_kernel();
+   ut_local_next = 1;
+   ut_dispatch_exits = 2;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(1, ut_dispatches);
+   UT_ASSERT_EQ_UINT(1, ut_local_reads);
+   UT_ASSERT_EQ_UINT(0, ut_time_update_calls);
+}
 #endif
 
 static const UTTestCase ut_cases[] = {
 #ifdef OD_UNIX_LOCAL_DISPLAY
    {"Unix local viewer", dispatches_unix_viewer_input_as_local_keys},
+   {"Unix keyboard policy", honors_unix_keyboard_policy_and_reserved_arrows},
+   {"Unix callback exit", stops_reading_unix_keys_when_a_callback_ends_the_session},
 #endif
    {"initialization and recursion", initializes_before_rejecting_a_recursive_call},
    {"API boundary", runs_the_optional_hook_inside_the_api_boundary},
@@ -1038,7 +1073,6 @@ static const UTTestCase ut_cases[] = {
    {"sysop controls", handles_simple_sysop_control_keys},
    {"time controls", clamps_keyboard_time_adjustments},
    {"status keys", selects_status_lines_under_the_documented_policy},
-   {"hotkeys", dispatches_hotkeys_or_routes_unmatched_local_input},
    {"status updates", updates_status_only_when_requested_or_due}
 #ifdef ODPLAT_WIN32
    ,{"GUI skips text interface", gui_mode_skips_the_cooperative_text_interface}

@@ -135,6 +135,9 @@ static void ODKrnlHandleReceivedChar(char chReceived, BOOL bFromRemote);
 static BOOL ODKrnlTimeUpdate(BOOL bAllowApplicationCallbacks);
 static void ODKrnlChatCleanup(void);
 static void ODKrnlChatMode(void);
+#if defined(OD_PERSONALITY_SUPPORT) || defined(OD_UNIX_LOCAL_DISPLAY)
+static void ODKrnlDispatchLocalInput(WORD wKey, BOOL bAllowHotkeys);
+#endif
 
 /* Helpers used by the asynchronous Windows UI thread. */
 #ifdef ODPLAT_WIN32
@@ -399,8 +402,17 @@ ODAPIDEF void ODCALL od_kernel(void)
 
       while((result = ODUnixDisplayReadKey(&key)) > 0)
       {
-         ODKrnlHandleLocalKey(key);
+         BOOL bReservedArrow;
+
+         if(od_control.od_disable & DIS_SYSOP_KEYS || od_control.od_silent_mode)
+            continue;
+
+         bReservedArrow = nArrowUseCount > 0
+            && (key == (OD_KEY_UP << 8) || key == (OD_KEY_DOWN << 8));
+         ODKrnlDispatchLocalInput(key, !bReservedArrow);
          ODMaxMSToWait = 0;
+         if(!bODInitialized || eODLifecycleState >= kODLifecycleExitPending)
+            goto kernel_finished;
       }
       if(result < 0)
       {
@@ -466,14 +478,7 @@ key_waiting:
       if(nArrowUseCount > 0 && (wKey == 0x4800 || wKey == 0x5000)
          && !(btShiftStatus & 2))
       {
-         /* Pass key on to od_local_input, if it is defined. */
-         if(od_control.od_local_input != NULL)
-         {
-            (*od_control.od_local_input)(wKey);
-         }
-
-         /* Add this key to the local/remote input queue. */
-         ODKrnlHandleLocalKey(wKey);
+         ODKrnlDispatchLocalInput(wKey, FALSE);
       }
 
       /* If hangup key is pressed. */
@@ -652,42 +657,7 @@ chat_pressed:
             }
          }
 
-         /* Look for user-defined hotkeys. */
-         for(nKeyIndex = 0; nKeyIndex < od_control.od_num_keys; ++nKeyIndex)
-         {
-            /* If it matches. */
-            if(wKey == (WORD)od_control.od_hot_key[nKeyIndex])
-            {
-               /* Record keypress. */
-               od_control.od_last_hot = wKey;
-
-               /* Notify the current personality. */
-               (*pfCurrentPersonality)(21);
-
-               /* Check for a hotkey function. */
-               if(od_control.od_hot_function[nKeyIndex] != NULL)
-               {
-                  /* Call it if it exists. */
-                  (*od_control.od_hot_function[nKeyIndex])();
-               }
-
-               /* Stop searching. */
-               break;
-            }
-         }
-
-         /* If no hotkeys found. */
-         if(nKeyIndex >= od_control.od_num_keys)
-         {
-            /* Pass key on to od_local_input, if it is defined. */
-            if(od_control.od_local_input != NULL)
-            {
-               (*od_control.od_local_input)(wKey);
-            }
-
-            /* Add this key to the local/remote input queue. */
-            ODKrnlHandleLocalKey(wKey);
-         }
+         ODKrnlDispatchLocalInput(wKey, TRUE);
       }
    goto check_keyboard_again;
 
@@ -745,6 +715,37 @@ kernel_finished:
    bKernelActive = FALSE;
 }
 
+#if defined(OD_PERSONALITY_SUPPORT) || defined(OD_UNIX_LOCAL_DISPLAY)
+/* Dispatch a key after any built-in operator commands have been considered. */
+static void ODKrnlDispatchLocalInput(WORD wKey, BOOL bAllowHotkeys)
+{
+   INT nKeyIndex;
+
+   if(bAllowHotkeys)
+   {
+      for(nKeyIndex = 0; nKeyIndex < od_control.od_num_keys; ++nKeyIndex)
+      {
+         if(wKey == (WORD)od_control.od_hot_key[nKeyIndex])
+         {
+            od_control.od_last_hot = wKey;
+            if(pfCurrentPersonality != NULL)
+               (*pfCurrentPersonality)(PEROP_CUSTOMKEY);
+            if(od_control.od_hot_function[nKeyIndex] != NULL)
+               (*od_control.od_hot_function[nKeyIndex])();
+            return;
+         }
+      }
+   }
+
+   if(od_control.od_local_input != NULL)
+   {
+      (*od_control.od_local_input)(wKey);
+      if(!bODInitialized || eODLifecycleState >= kODLifecycleExitPending)
+         return;
+   }
+   ODKrnlHandleLocalKey(wKey);
+}
+#endif
 
 /* ----------------------------------------------------------------------------
  * ODKrnlHandleLocalKey()

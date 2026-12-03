@@ -126,6 +126,8 @@ def local_session(door, helper, cwd, scenario="local"):
                     os.write(master, b"child\n")
                 display = read_until(master, "LOCAL-ONLY:\u2502".encode())
                 assert b"\x1b[5m" in display, display
+                if scenario == "local-callbacks":
+                    os.write(master, b"\x1bOP\x1bOQ")
                 os.write(master, b"x\x1b[A")
                 read_until(master, b"LOCAL-KEYS-OK")
                 assert process.wait(timeout=5) == 0, process.stderr.read()
@@ -147,7 +149,7 @@ def main():
         shutil.copy2(door, bundled_door)
         launcher = Path(temp) / "launch-door"
         launcher.symlink_to(bundled_door)
-        local_session(launcher, None, temp)
+        local_session(launcher, None, temp, "local-callbacks")
         env = dict(os.environ, OPENDOORS_LOCAL_DISPLAY="off")
         headless = subprocess.run([launcher, "local-off"], input=b"", capture_output=True,
                                   env=env, cwd=temp, timeout=5)

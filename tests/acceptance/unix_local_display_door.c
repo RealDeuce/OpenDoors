@@ -4,12 +4,30 @@
 #include <stdlib.h>
 #include <string.h>
 
+static unsigned f1_callbacks;
+static unsigned f2_callbacks;
+static unsigned hotkey_callbacks;
+
+static void LocalInput(INT16 key)
+{
+   if(key == (OD_KEY_F1 << 8))
+      ++f1_callbacks;
+   if(key == (OD_KEY_F2 << 8))
+      ++f2_callbacks;
+}
+
+static void LocalHotkey(void)
+{
+   ++hotkey_callbacks;
+}
+
 static int RunLocalSession(const char *scenario)
 {
    tODInputEvent event;
+   int callbacks = strcmp(scenario, "local-callbacks") == 0;
 
    od_control.od_force_local = TRUE;
-   od_control.od_disable &= ~DIS_LOCAL_INPUT;
+   od_control.od_disable &= ~(DIS_LOCAL_INPUT | DIS_SYSOP_KEYS);
    od_init();
    OD_TEST_CHECK(od_control.baud == 0);
    OD_TEST_CHECK(od_control.od_com_method == 0);
@@ -26,6 +44,13 @@ static int RunLocalSession(const char *scenario)
          "printf CHILD-READY; IFS= read -r line; test \"$line\" = child", NULL};
       OD_TEST_CHECK(od_spawnvpe(P_WAIT, "/bin/sh", args, NULL) == 0);
    }
+   if(callbacks)
+   {
+      od_control.od_local_input = LocalInput;
+      od_control.od_num_keys = 1;
+      od_control.od_hot_key[0] = OD_KEY_F2 << 8;
+      od_control.od_hot_function[0] = LocalHotkey;
+   }
    od_disp_str("LOCAL-READY");
    od_disp_emu("\x1b[2;1H\x1b[5;31mLOCAL-ONLY:\xb3", FALSE);
    if(strcmp(scenario, "local-close") == 0)
@@ -34,9 +59,20 @@ static int RunLocalSession(const char *scenario)
       OD_TEST_CHECK(od_control_get() == NULL);
       return(0);
    }
+   if(callbacks)
+   {
+      OD_TEST_CHECK(od_get_input(&event, 4000, GETIN_NORMAL));
+      OD_TEST_CHECK(event.EventType == EVENT_EXTENDED_KEY && event.chKeyPress == OD_KEY_F1);
+      OD_TEST_CHECK(!event.bFromRemote && f1_callbacks == 1);
+   }
    OD_TEST_CHECK(od_get_input(&event, 4000, GETIN_NORMAL));
    OD_TEST_CHECK(event.EventType == EVENT_CHARACTER && event.chKeyPress == 'x');
    OD_TEST_CHECK(!event.bFromRemote);
+   if(callbacks)
+   {
+      OD_TEST_CHECK(f2_callbacks == 0 && hotkey_callbacks == 1);
+      OD_TEST_CHECK(od_control.od_last_hot == (OD_KEY_F2 << 8));
+   }
    OD_TEST_CHECK(od_get_input(&event, 4000, GETIN_NORMAL));
    OD_TEST_CHECK(event.EventType == EVENT_EXTENDED_KEY && event.chKeyPress == OD_KEY_UP);
    OD_TEST_CHECK(!event.bFromRemote);
