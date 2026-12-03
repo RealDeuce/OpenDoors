@@ -15,6 +15,31 @@ int *utm___error(void) { return(&ut_errno); }
 #define UT_CUSTOM_MOCK_waitpid
 #define UT_CUSTOM_MOCK_memcpy
 
+#define UT_CUSTOM_MOCK_ODDisplayConsoleRender
+#define UT_CUSTOM_MOCK_ODDisplayConsoleClose
+static int ut_render_error;
+static unsigned ut_renders, ut_console_closes;
+static unsigned char ut_direct_screen[OD_UNIX_DISPLAY_BYTES];
+
+int utm_ODDisplayConsoleRender(tODDisplayConsole *console, const unsigned char *cells,
+   unsigned column, unsigned row, int visible)
+{
+   UT_ASSERT_EQ_PTR(pLocalConsole, console);
+   UT_ASSERT_EQ_PTR(ut_direct_screen, cells);
+   UT_ASSERT_EQ_UINT(2, column);
+   UT_ASSERT_EQ_UINT(3, row);
+   UT_ASSERT_EQ_INT(1, visible);
+   ++ut_renders;
+   return(ut_render_error);
+}
+
+void utm_ODDisplayConsoleClose(tODDisplayConsole *console, int output_only_terminal)
+{
+   UT_ASSERT_EQ_PTR(pLocalConsole, console);
+   UT_ASSERT_EQ_INT(1, output_only_terminal);
+   ++ut_console_closes;
+}
+
 static tODUnixDisplayShared ut_shared;
 static int ut_starts;
 static int ut_stops;
@@ -99,7 +124,23 @@ static void handles_child_reaped_by_application(void)
    UT_ASSERT_EQ_INT(1, ut_stops);
 }
 
+static void publishes_directly_to_the_in_process_display(void)
+{
+   bDisplayAttempted = 1;
+   bOutputOnlyTerminal = 1;
+   pLocalConsole = (tODDisplayConsole *)1;
+   utt_ODUnixDisplayPublish(ut_direct_screen, 2, 3, 1);
+   UT_ASSERT_EQ_UINT(1, ut_renders);
+   UT_ASSERT_EQ_UINT(0, ut_console_closes);
+   ut_render_error = 1;
+   utt_ODUnixDisplayPublish(ut_direct_screen, 2, 3, 1);
+   UT_ASSERT_EQ_UINT(2, ut_renders);
+   UT_ASSERT_EQ_UINT(1, ut_console_closes);
+   UT_ASSERT_EQ_PTR(NULL, pLocalConsole);
+}
+
 static const UTTestCase ut_cases[] = {
+   {"in-process publication", publishes_directly_to_the_in_process_display},
    {"complete publication", publishes_two_complete_frames_and_handles_child_exit},
    {"external reaper", handles_child_reaped_by_application}
 };

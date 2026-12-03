@@ -36,8 +36,12 @@ def default_build_path(platform: str, toolchain: str,
 
 
 def platform_defines(platform: str) -> list[str]:
+    console = ROOT / "third_party" / "st_console"
     definitions = {
-        "unix": ["-D__unix__", POSIX_API_FLAG, "-U_FORTIFY_SOURCE"],
+        "unix": ["-D__unix__", POSIX_API_FLAG, "-U_FORTIFY_SOURCE",
+                 *(f"-I{console / directory}" for directory in
+                   ("", "src/console", "src/input/controller", "src/graphics/pixels",
+                    "src/text/codepage"))],
         # A renamed CRT declaration must not retain dllimport when its test
         # supplies the corresponding mock definition.
         "windows": ["-D_CRTIMP=", "-DDECLSPEC_IMPORT=",

@@ -7,10 +7,8 @@ int strcmp(const char *left, const char *right);
 #define UT_CUSTOM_MOCK_posix_spawn_file_actions_adddup2
 #define UT_CUSTOM_MOCK_posix_spawn_file_actions_addopen
 #define UT_CUSTOM_MOCK_posix_spawn
-#define UT_CUSTOM_MOCK_strcmp
 #ifdef POSIX_SPAWN_CLOEXEC_DEFAULT
 #define UT_CUSTOM_MOCK_posix_spawnattr_setflags
-#define UT_CUSTOM_MOCK_posix_spawn_file_actions_addinherit_np
 #endif
 
 static unsigned ut_actions;
@@ -23,7 +21,6 @@ static const char *ut_mode;
 static int ut_interactive;
 static const char *ut_path = "/opendoors-helper";
 
-int utm_strcmp(const char *left, const char *right) { return(strcmp(left, right)); }
 int utm_posix_spawn_file_actions_init(posix_spawn_file_actions_t *actions)
 {
    UT_ASSERT(actions != NULL);
@@ -52,13 +49,6 @@ int utm_posix_spawnattr_setflags(posix_spawnattr_t *attributes, short flags)
    UT_ASSERT(attributes != NULL);
    UT_ASSERT_EQ_INT(POSIX_SPAWN_CLOEXEC_DEFAULT, flags);
    return(ut_failure == 5 ? EIO : 0);
-}
-int utm_posix_spawn_file_actions_addinherit_np(posix_spawn_file_actions_t *actions,
-   int fd)
-{
-   UT_ASSERT(actions != NULL);
-   UT_ASSERT(fd == STDOUT_FILENO || (ut_interactive && fd == STDIN_FILENO));
-   return(ut_failure == 6 ? EIO : 0);
 }
 #endif
 int utm_posix_spawn_file_actions_adddup2(posix_spawn_file_actions_t *actions,
@@ -102,37 +92,27 @@ int utm_posix_spawn(pid_t *child, const char *path,
 
 static void passes_only_display_descriptors_and_cleans_up_spawn_state(void)
 {
-   ut_mode = "window";
+   ut_mode = "sdl";
    UT_ASSERT_EQ_INT(21, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15, ut_interactive));
    UT_ASSERT_EQ_UINT(2, ut_duplicates);
    UT_ASSERT_EQ_UINT(3, ut_redirects);
    UT_ASSERT_EQ_UINT(1, ut_actions);
    UT_ASSERT_EQ_UINT(1, ut_attributes);
 
-   ut_mode = "tty";
-   ut_redirects = 0;
-   UT_ASSERT_EQ_INT(21, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15, ut_interactive));
-   UT_ASSERT_EQ_UINT(2, ut_redirects);
+   ut_mode = "quartz";
    ut_interactive = 1;
    ut_redirects = 0;
    UT_ASSERT_EQ_INT(21, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15, ut_interactive));
-   UT_ASSERT_EQ_UINT(1, ut_redirects);
-   ut_mode = "window";
-   ut_redirects = 0;
-   UT_ASSERT_EQ_INT(21, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15, ut_interactive));
    UT_ASSERT_EQ_UINT(3, ut_redirects);
-   ut_mode = "tty";
 
    for(ut_failure = 1; ut_failure <= 4; ++ut_failure)
       UT_ASSERT_EQ_INT(0, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15, ut_interactive));
-   UT_ASSERT_EQ_UINT(7, ut_actions);
-   UT_ASSERT_EQ_UINT(6, ut_attributes);
-   UT_ASSERT_EQ_UINT(5, ut_spawn_calls);
+   UT_ASSERT_EQ_UINT(5, ut_actions);
+   UT_ASSERT_EQ_UINT(4, ut_attributes);
+   UT_ASSERT_EQ_UINT(3, ut_spawn_calls);
 #ifdef POSIX_SPAWN_CLOEXEC_DEFAULT
    UT_ASSERT_EQ_INT(0, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15, ut_interactive));
-   ut_failure = 6;
-   UT_ASSERT_EQ_INT(0, utt_ODUnixDisplaySpawn(ut_path, ut_mode, 14, 15, ut_interactive));
-   UT_ASSERT_EQ_UINT(5, ut_spawn_calls);
+   UT_ASSERT_EQ_UINT(3, ut_spawn_calls);
 #endif
 }
 

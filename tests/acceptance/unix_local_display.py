@@ -5,9 +5,7 @@ import os
 from pathlib import Path
 import pty
 import select
-import shlex
 import shutil
-import signal
 import socket
 import struct
 import subprocess
@@ -31,8 +29,8 @@ def read_until(fd, expected, timeout=5):
     return bytes(result)
 
 
-def socket_session(door, helper, cwd, crash_marker=None):
-    env = dict(os.environ, OPENDOORS_LOCAL_DISPLAY="tty",
+def socket_session(door, helper, cwd, mode="tty", crash_marker=None):
+    env = dict(os.environ, OPENDOORS_LOCAL_DISPLAY=mode,
                OPENDOORS_LOCAL_DISPLAY_HELPER=str(helper))
     master, slave = pty.openpty()
     caller, door_end = socket.socketpair()
@@ -91,7 +89,7 @@ def stdio_session(door, helper, cwd, crash_marker):
         os.close(slave)
 
 
-def local_session(door, helper, cwd, scenario="local", crash_pid=None):
+def local_session(door, helper, cwd, scenario="local"):
     env = dict(os.environ, TERM="xterm")
     if helper is None:
         env.pop("OPENDOORS_LOCAL_DISPLAY", None)
@@ -109,14 +107,11 @@ def local_session(door, helper, cwd, scenario="local", crash_pid=None):
             try:
                 if scenario == "local-spawn":
                     read_until(master, b"CHILD-READY")
-                    assert termios.tcgetattr(slave) == original, "Spawn inherited the helper's terminal settings"
+                    assert termios.tcgetattr(slave) == original, "Spawn inherited the door's terminal settings"
                     os.write(master, b"child\n")
                 read_until(master, "LOCAL-ONLY:\u2502".encode())
-                if crash_pid is None:
-                    os.write(master, b"x\x1b[A")
-                    read_until(master, b"LOCAL-KEYS-OK")
-                else:
-                    os.kill(int(crash_pid.read_text()), signal.SIGKILL)
+                os.write(master, b"x\x1b[A")
+                read_until(master, b"LOCAL-KEYS-OK")
                 assert process.wait(timeout=5) == 0, process.stderr.read()
                 assert termios.tcgetattr(slave) == original, "Terminal settings changed"
             finally:
@@ -128,31 +123,24 @@ def local_session(door, helper, cwd, scenario="local", crash_pid=None):
 
 
 def main():
-    door, helper = (str(Path(arg).resolve()) for arg in sys.argv[1:])
+    door = str(Path(sys.argv[1]).resolve())
     with tempfile.TemporaryDirectory() as temp:
         bundle = Path(temp) / "door bundle"
         bundle.mkdir()
         bundled_door = bundle / "door"
         shutil.copy2(door, bundled_door)
-        shutil.copy2(helper, bundle / "opendoors-local-display")
         launcher = Path(temp) / "launch-door"
         launcher.symlink_to(bundled_door)
         local_session(launcher, None, temp)
-        local_session(door, helper, temp)
-        local_session(door, helper, temp, "local-spawn")
-        helper_pid = Path(temp) / "helper-pid"
-        watched = Path(temp) / "watched-helper"
-        watched.write_text("#!/bin/sh\nprintf '%s' \"$$\" > helper-pid\n"
-                           + f"exec {shlex.quote(helper)} \"$@\"\n")
-        watched.chmod(0o700)
-        local_session(door, watched, temp, "local-close", helper_pid)
-        socket_session(door, helper, temp)
         marker = Path(temp) / "helper-started"
         crashing = Path(temp) / "crashing-helper"
         crashing.write_text("#!/bin/sh\nprintf started > helper-started\nkill -KILL $$\n")
         crashing.chmod(0o700)
+        local_session(door, crashing, temp, "local-spawn")
         stdio_session(door, crashing, temp, marker)
-        socket_session(door, crashing, temp, marker)
+        socket_session(door, crashing, temp)
+        assert not marker.is_file(), "A terminal backend started the helper"
+        socket_session(door, crashing, temp, "sdl", marker)
 
 
 if __name__ == "__main__":

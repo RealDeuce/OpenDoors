@@ -253,9 +253,9 @@ before initialization.
 
 On DOS and Windows, local mode sets
 [`od_control.baud`](../reference/control/connection.md#baud) to zero. A
-Unix local login with the [operator display helper](building.md#unix-operator-display)
+Unix local login with the [operator display](building.md#unix-operator-display)
 uses the same local screen and keyboard model and also sets `baud` to zero.
-A Unix login without the helper uses standard input and output and may record
+A Unix login without a usable display backend uses standard input and output and may record
 a nonzero terminal speed. Terminal behavior that depends on a real byte
 stream, latency, a particular emulator, Door32, a socket, or FOSSIL I/O
 needs a test in an appropriate remote environment.

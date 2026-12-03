@@ -38,10 +38,14 @@
 
 #ifdef OD_UNIX_LOCAL_DISPLAY
 #define UT_CUSTOM_MOCK_ODUnixDisplayReadKey
+#define UT_CUSTOM_MOCK_ODUnixDisplayPoll
 #define UT_CUSTOM_MOCK_ODKrnlHandleLocalKey
 static int ut_local_next;
 static unsigned ut_local_reads;
+static unsigned ut_output_polls;
 static WORD ut_local_received;
+
+void utm_ODUnixDisplayPoll(void) { ++ut_output_polls; }
 
 int utm_ODUnixDisplayReadKey(unsigned short *key)
 {
@@ -580,6 +584,9 @@ static void drains_all_available_remote_input(void)
    ut_remote_bytes[0] = 'a';
    ut_remote_bytes[1] = 'b';
    ut_remote_count = 2;
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   ut_output_polls = 0;
+#endif
    utt_od_kernel();
    UT_ASSERT_EQ_UINT(2, ut_received_calls);
    UT_ASSERT_EQ_INT('a', ut_received_bytes[0]);
@@ -587,6 +594,9 @@ static void drains_all_available_remote_input(void)
    UT_ASSERT_EQ_UINT(3, ut_reserve_calls);
    UT_ASSERT_EQ_UINT(1, ut_cancel_calls);
    UT_ASSERT_EQ_UINT(0, ODMaxMSToWait);
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   UT_ASSERT_EQ_UINT(1, ut_output_polls);
+#endif
 }
 
 static void leaves_remote_input_at_the_source_when_the_queue_is_full(void)
@@ -988,10 +998,12 @@ static void dispatches_unix_viewer_input_as_local_keys(void)
    reset_kernel();
    ut_local_next = 1;
    ut_local_reads = 0;
+   ut_output_polls = 0;
    ut_local_received = 0;
    od_control.baud = 0;
    utt_od_kernel();
    UT_ASSERT_EQ_UINT(2, ut_local_reads);
+   UT_ASSERT_EQ_UINT(0, ut_output_polls);
    UT_ASSERT_EQ_UINT(OD_KEY_UP << 8, ut_local_received);
    UT_ASSERT_EQ_UINT(0, ut_carrier_calls);
    UT_ASSERT_EQ_UINT(0, ut_received_calls);

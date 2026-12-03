@@ -39,6 +39,7 @@ typedef struct {
  * A negative result means the helper may still own the terminal. */
 int ODUnixDisplayStartLocal(void);
 int ODUnixDisplayReadKey(unsigned short *key);
+void ODUnixDisplayPoll(void);
 /* Release an interactive terminal for a blocking child. A positive result
  * requires restarting the local display. A negative result means it is busy. */
 int ODUnixDisplaySuspendTerminal(void);

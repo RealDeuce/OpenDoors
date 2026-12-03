@@ -16,6 +16,7 @@ int *utm___error(void) { return(&ut_errno); }
 #endif
 
 static tODUnixDisplayShared ut_shared;
+static tODDisplayConsole *ut_console;
 static unsigned ut_sleeps;
 static unsigned ut_stops;
 static int ut_starts;
@@ -27,6 +28,7 @@ void utm_ODUnixDisplayStart(int interactive)
 {
    UT_ASSERT_EQ_INT(1, interactive);
    ++ut_starts;
+   pLocalConsole = ut_console;
    DisplayChild = ut_child;
    pDisplay = &ut_shared;
 }
@@ -101,7 +103,20 @@ static void handles_failed_launch_and_early_child_death(void)
    UT_ASSERT_EQ_UINT(3, ut_stops);
 }
 
+static void recognizes_an_in_process_display_without_waiting(void)
+{
+   ut_console = (tODDisplayConsole *)1;
+   ut_sleeps = ut_stops = 0;
+   UT_ASSERT_EQ_INT(1, utt_ODUnixDisplayStartLocal());
+   UT_ASSERT_EQ_UINT(0, ut_sleeps);
+   UT_ASSERT_EQ_UINT(0, ut_stops);
+   UT_ASSERT_EQ_INT(1, bInteractiveDisplay);
+   UT_ASSERT_EQ_INT(1, bDisplayAttempted);
+   ut_console = NULL;
+}
+
 static const UTTestCase ut_cases[] = {
+   {"in-process display", recognizes_an_in_process_display_without_waiting},
    {"viewer readiness", recognizes_a_ready_helper_and_bounds_startup_failure},
    {"early exit", handles_failed_launch_and_early_child_death}
 };

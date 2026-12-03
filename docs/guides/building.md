@@ -88,21 +88,24 @@ cmake --build build --parallel
 cmake --install build
 ```
 
-Bundle `opendoors-local-display` next to the door executable. OpenDoors
-looks there even when the door is launched from another working directory
-or through a symbolic link. CMake builds the helper in `build/bin` and
-installs it in `CMAKE_INSTALL_BINDIR`. For a helper kept elsewhere, set
-`OPENDOORS_LOCAL_DISPLAY_HELPER` to its absolute path.
+The terminal, Wayland, and X11 backends run inside the door process. Quartz
+and SDL run in `opendoors-local-display` so they can use its main thread.
+For those backends, bundle the helper next to the door executable. OpenDoors
+looks there even when the door starts from another working directory or
+through a symbolic link. CMake builds the helper in `build/bin` when Quartz
+or SDL is available and installs it in `CMAKE_INSTALL_BINDIR`. For a helper
+kept elsewhere, set `OPENDOORS_LOCAL_DISPLAY_HELPER` to its absolute path.
 
 Set `OPENDOORS_LOCAL_DISPLAY=window` to open a separate window. On macOS
 this selects Quartz. On other Unix systems it tries Wayland and then X11,
-depending on the build and desktop session. The values `wayland`, `x11`, and
-`quartz` select a specific backend.
+depending on the build and desktop session. The values `wayland`, `x11`,
+`quartz`, and `sdl` select a specific backend. SDL uses the SDL2 development
+headers at build time and loads the SDL2 library at runtime.
 
-For a local login, the helper provides the 80×25 CP437 display and local
+For a local login, the backend provides the 80×25 CP437 display and local
 keyboard. When no backend is selected, it uses a terminal if stdin and
 stdout are terminals, or tries a window otherwise. Select `tty` to request
-the terminal explicitly. A silent login or a login without a usable helper
+the terminal explicitly. A silent login or a login without a usable backend
 can still use the legacy stdio path.
 
 For a remote caller, opt in to a separate window, or select `tty` in a

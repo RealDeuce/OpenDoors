@@ -16,6 +16,16 @@ int *utm___error(void) { return(&ut_errno); }
 #define UT_CUSTOM_MOCK_waitpid
 #define UT_CUSTOM_MOCK_tcsetattr
 
+#define UT_CUSTOM_MOCK_ODDisplayConsoleClose
+static unsigned ut_console_closes;
+
+void utm_ODDisplayConsoleClose(tODDisplayConsole *console, int output_only_terminal)
+{
+   UT_ASSERT_EQ_PTR(pLocalConsole, console);
+   UT_ASSERT_EQ_INT(1, output_only_terminal);
+   ++ut_console_closes;
+}
+
 static tODUnixDisplayShared ut_shared;
 static unsigned ut_closes;
 static unsigned ut_unmaps;
@@ -105,6 +115,18 @@ static void closes_lifetime_pipe_and_reaps_without_waiting_indefinitely(void)
    UT_ASSERT_EQ_INT(0, DisplayChild);
 }
 
+static void closes_the_in_process_display(void)
+{
+   nDisplayPipe = -1;
+   pLocalConsole = (tODDisplayConsole *)1;
+   bOutputOnlyTerminal = 1;
+   utt_ODUnixDisplayStop();
+   UT_ASSERT_EQ_UINT(1, ut_console_closes);
+   UT_ASSERT_EQ_PTR(NULL, pLocalConsole);
+   UT_ASSERT_EQ_INT(0, bOutputOnlyTerminal);
+}
+
 static const UTTestCase ut_cases[] = {
+   {"in-process shutdown", closes_the_in_process_display},
    {"bounded shutdown", closes_lifetime_pipe_and_reaps_without_waiting_indefinitely}
 };

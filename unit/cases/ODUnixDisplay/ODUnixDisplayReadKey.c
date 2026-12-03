@@ -1,3 +1,12 @@
+#define UT_CUSTOM_MOCK_ODDisplayConsoleReadKey
+
+int utm_ODDisplayConsoleReadKey(tODDisplayConsole *console, unsigned short *key)
+{
+   UT_ASSERT_EQ_PTR(pLocalConsole, console);
+   *key = OD_KEY_UP << 8;
+   return(1);
+}
+
 #define UT_CUSTOM_MOCK_waitpid
 
 #if defined(__linux__)
@@ -67,7 +76,18 @@ static void reports_an_exited_or_reaped_helper(void)
    UT_ASSERT_EQ_INT(0, DisplayChild);
 }
 
+static void reads_the_in_process_keyboard(void)
+{
+   unsigned short key = 0;
+   pLocalConsole = (tODDisplayConsole *)1;
+   bInteractiveDisplay = 1;
+   UT_ASSERT_EQ_INT(1, utt_ODUnixDisplayReadKey(&key));
+   UT_ASSERT_EQ_UINT(OD_KEY_UP << 8, key);
+   pLocalConsole = NULL;
+}
+
 static const UTTestCase ut_cases[] = {
+   {"in-process key", reads_the_in_process_keyboard},
    {"local key order", reads_local_keys_in_order_and_wraps_the_ring},
    {"exited helper", reports_an_exited_or_reaped_helper}
 };

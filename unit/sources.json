@@ -46,6 +46,7 @@
     {"path": "src/ODStr.c", "platforms": ["unix"]},
     {"path": "src/ODSync.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
     {"path": "src/ODUnixDisplay.c", "platforms": ["unix"]},
+    {"path": "src/ODDisplayConsole.c", "platforms": ["unix"]},
     {"path": "src/ODUtil.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
     {"path": "src/ODWCat.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
     {"path": "src/ODWin.c", "platforms": ["unix", "windows", "dos16", "dos32"]},

@@ -387,6 +387,9 @@ ODAPIDEF void ODCALL od_kernel(void)
          }
          ODMaxMSToWait = 0;
       }
+#ifdef OD_UNIX_LOCAL_DISPLAY
+      ODUnixDisplayPoll();
+#endif
    }
 #ifdef OD_UNIX_LOCAL_DISPLAY
    else
