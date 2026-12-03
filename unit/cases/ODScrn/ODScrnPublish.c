@@ -5,6 +5,7 @@
 #define UT_CUSTOM_MOCK_InvalidateRect
 #define UT_CUSTOM_MOCK_ODPlatGetWindowsSubsystem
 #define UT_CUSTOM_MOCK_ODScrnPublishConsole
+#define UT_CUSTOM_MOCK_ODScrnHasBlink
 
 static BYTE ut_owner[OD_SCREEN_WIDTH * OD_SCREEN_HEIGHT * 2];
 static BYTE ut_display[OD_SCREEN_WIDTH * OD_SCREEN_HEIGHT * 2];
@@ -15,6 +16,8 @@ static unsigned ut_invalidates;
 static tODWindowsSubsystem ut_subsystem;
 static BOOL ut_console_result;
 static unsigned ut_console_calls;
+static BOOL ut_has_blink;
+static unsigned ut_blink_checks;
 
 void utm_ODMutexLock(tODMutex *mutex)
 {
@@ -52,6 +55,12 @@ tODWindowsSubsystem utm_ODPlatGetWindowsSubsystem(void)
 { return(ut_subsystem); }
 BOOL utm_ODScrnPublishConsole(void)
 { ++ut_console_calls; return(ut_console_result); }
+BOOL utm_ODScrnHasBlink(const BYTE *cells)
+{
+   UT_ASSERT_EQ_PTR(pDisplayBuffer, cells);
+   ++ut_blink_checks;
+   return(ut_has_blink);
+}
 
 static void reset_publish(void)
 {
@@ -65,6 +74,8 @@ static void reset_publish(void)
    ut_subsystem = kODWindowsSubsystemGUI;
    ut_console_result = TRUE;
    ut_console_calls = 0;
+   bDisplayHasBlink = ut_has_blink = FALSE;
+   ut_blink_checks = 0;
    ut_locks = ut_unlocks = ut_copies = ut_invalidates = 0;
 }
 
@@ -89,6 +100,7 @@ static void exchanges_complete_generations(void)
    btLeftBoundary = 5;
    btTopBoundary = 6;
    bCaretOn = TRUE;
+   ut_has_blink = TRUE;
    bScreenDirty = TRUE;
 
    utt_ODScrnPublish();
@@ -104,6 +116,8 @@ static void exchanges_complete_generations(void)
    UT_ASSERT_EQ_UINT(8, btDisplayCursorColumn);
    UT_ASSERT_EQ_UINT(10, btDisplayCursorRow);
    UT_ASSERT_EQ_INT(TRUE, bDisplayCaretOn);
+   UT_ASSERT_EQ_UINT(1, ut_blink_checks);
+   UT_ASSERT_EQ_INT(TRUE, bDisplayHasBlink);
    UT_ASSERT_EQ_INT(FALSE, bScreenDirty);
 }
 
@@ -129,6 +143,7 @@ static void publishes_directly_to_a_console(void)
    UT_ASSERT_EQ_UINT(1, ut_console_calls);
    UT_ASSERT_EQ_INT(FALSE, bScreenDirty);
    UT_ASSERT_EQ_UINT(0, ut_locks);
+   UT_ASSERT_EQ_UINT(0, ut_blink_checks);
 
    reset_publish();
    ut_subsystem = kODWindowsSubsystemConsole;

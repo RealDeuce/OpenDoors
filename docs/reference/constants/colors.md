@@ -164,7 +164,10 @@ one.
 These values describe the logical IBM-PC attribute even on Windows, macOS, and
 Unix-like systems. OpenDoors translates that attribute into the remote
 terminal's ANSI/AVATAR output and into the local virtual-screen representation.
-The actual RGB color, intensity, or blink effect is chosen by the terminal.
+The Unix graphical displays and the Windows graphical window render bit 7 as
+blink. The Unix terminal display sends the ANSI blink attribute. The Win32
+console uses native cell attributes, where bit 7 selects background intensity.
+DOS uses the active video mode's attribute handling.
 
 Many modern terminals treat blink as a bright-background request or disable
 blinking entirely. OpenDoors preserves the established bit and wire-level

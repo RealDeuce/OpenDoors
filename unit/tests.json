@@ -468,6 +468,7 @@
     {"source":"src/ODScrn.c","function":"ODScrnAdjustWindows","case":"unit/cases/ODScrn/ODScrnAdjustWindows.c","platforms":["windows"]},
     {"source":"src/ODScrn.c","function":"ODScrnCreateWin","case":"unit/cases/ODScrn/ODScrnCreateWin.c","platforms":["windows"]},
     {"source":"src/ODScrn.c","function":"ODScrnPaint","case":"unit/cases/ODScrn/ODScrnPaint.c","platforms":["windows"]},
+    {"source":"src/ODScrn.c","function":"ODScrnHasBlink","case":"unit/cases/ODScrn/ODScrnHasBlink.c","platforms":["windows"]},
     {"source":"src/ODScrn.c","function":"ODScrnPublish","case":"unit/cases/ODScrn/ODScrnPublish.c","platforms":["unix","windows"],"configurations":[{"name":"default","platforms":["windows"]},{"name":"local-display","platforms":["unix"],"defines":["OD_UNIX_LOCAL_DISPLAY=1"]}]},
     {"source":"src/ODScrn.c","function":"ODScrnWindowProc","case":"unit/cases/ODScrn/ODScrnWindowProc.c","platforms":["windows"]},
     {"source":"src/ODScrn.c","function":"ODScrnInitialize","case":"unit/cases/ODScrn/ODScrnInitialize.c","platforms":["unix","windows","dos16","dos32"],"configurations":[{"name":"default"},{"name":"local-display","platforms":["unix"],"defines":["OD_UNIX_LOCAL_DISPLAY=1"]}]},

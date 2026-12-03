@@ -101,7 +101,8 @@ int ODDisplayConsoleRender(tODDisplayConsole *console, const unsigned char *scre
       cells[index] = (struct st_console_cell){
          .glyph = source[0] != 0 ? source[0] : ' ',
          .foreground = colours[source[1] & 15u],
-         .background = colours[source[1] >> 4]
+         .background = colours[(source[1] >> 4) & 7u],
+         .flags = (source[1] & 0x80) ? ST_CONSOLE_CELL_BLINK : 0
       };
    }
 

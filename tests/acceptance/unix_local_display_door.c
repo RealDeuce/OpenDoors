@@ -27,7 +27,7 @@ static int RunLocalSession(const char *scenario)
       OD_TEST_CHECK(od_spawnvpe(P_WAIT, "/bin/sh", args, NULL) == 0);
    }
    od_disp_str("LOCAL-READY");
-   od_disp_emu("\x1b[2;1H\x1b[31mLOCAL-ONLY:\xb3", FALSE);
+   od_disp_emu("\x1b[2;1H\x1b[5;31mLOCAL-ONLY:\xb3", FALSE);
    if(strcmp(scenario, "local-close") == 0)
    {
       OD_TEST_CHECK(!od_get_input(&event, 4000, GETIN_NORMAL));

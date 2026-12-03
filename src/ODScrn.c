@@ -165,6 +165,9 @@ static void ODScrnScrollUpAndInvalidate(void);
 
 #ifdef ODPLAT_WIN32
 
+#define OD_SCREEN_BLINK_TIMER 1
+#define OD_SCREEN_BLINK_PHASE_MS 266U
+
 /* Handle to the screen window. */
 static HWND hwndScreenWindow;
 
@@ -178,6 +181,8 @@ static BOOL bScreenDirty;
 static BYTE btDisplayCursorColumn;
 static BYTE btDisplayCursorRow;
 static BOOL bDisplayCaretOn;
+static BOOL bDisplayHasBlink;
+static BOOL bDisplayBlinkHidden;
 static BOOL ODScrnPublishConsole(void);
 
 /* Does the screen window currently have input focus? */
@@ -374,8 +379,21 @@ LRESULT CALLBACK ODScrnWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam,
          CREATESTRUCT *pCreateStruct = (CREATESTRUCT *)lParam;
          hInstance = (HINSTANCE)pCreateStruct->lpCreateParams;
          SetWindowLongPtr(hwnd, GWLP_USERDATA, (LONG_PTR)hInstance);
+         SetTimer(hwnd, OD_SCREEN_BLINK_TIMER, OD_SCREEN_BLINK_PHASE_MS, NULL);
          break;
       }
+
+      case WM_TIMER:
+         if(wParam != OD_SCREEN_BLINK_TIMER)
+            return(DefWindowProc(hwnd, uMsg, wParam, lParam));
+         ODMutexLock(&ScreenPresentationMutex);
+         if(bDisplayHasBlink)
+         {
+            bDisplayBlinkHidden = !bDisplayBlinkHidden;
+            InvalidateRect(hwnd, NULL, FALSE);
+         }
+         ODMutexUnlock(&ScreenPresentationMutex);
+         break;
 
       case WM_PAINT:
       {
@@ -459,6 +477,7 @@ LRESULT CALLBACK ODScrnWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam,
       }
 
       case WM_DESTROY:
+         KillTimer(hwnd, OD_SCREEN_BLINK_TIMER);
          ODMutexLock(&ScreenPresentationMutex);
          if(hwndScreenWindow == hwnd)
             hwndScreenWindow = NULL;
@@ -556,12 +575,15 @@ static void ODScrnPaint(HDC hdc, INT nLeft, INT nTop, INT nRight, INT nBottom)
       for(nStartColumn = nLeft; nStartColumn <= nRight;
          nStartColumn = nEndColumn)
       {
+         BOOL bHideText;
+
          /* Begin constructing a string containing the text to output */
          /* in this call to TextOut().                                */
          pchNextChar = achStringToOutput;
 
          /* Determine the color of this portion. */
          btCurrentAttribute = pbtBufferContents[1];
+         bHideText = bDisplayBlinkHidden && (btCurrentAttribute & 0x80);
 
          /* Loop, finding the first column that has an incompatible color. */
          for(nEndColumn = nStartColumn; nEndColumn <= nRight; ++nEndColumn)
@@ -574,7 +596,7 @@ static void ODScrnPaint(HDC hdc, INT nLeft, INT nTop, INT nRight, INT nBottom)
             }
 
             /* Otherwise, add this character to the string to output. */
-            *pchNextChar++ = *pbtBufferContents;
+            *pchNextChar++ = bHideText ? ' ' : *pbtBufferContents;
 
             /* Move to the next position in the buffer. */
             pbtBufferContents += 2;
@@ -583,7 +605,7 @@ static void ODScrnPaint(HDC hdc, INT nLeft, INT nTop, INT nRight, INT nBottom)
          /* Change current display colors to match the current color */
          /* attribute.                                               */
          SetTextColor(hdc, acrPCTextColors[btCurrentAttribute & 0x0f]);
-         SetBkColor(hdc, acrPCTextColors[(btCurrentAttribute & 0xf0) >> 4]);
+         SetBkColor(hdc, acrPCTextColors[(btCurrentAttribute & 0x70) >> 4]);
 
          /* Output the string. */
          TextOut(hdc,
@@ -628,6 +650,18 @@ static void ODScrnInvalidate(BYTE btLeft, BYTE btTop, BYTE btRight,
    bScreenDirty = TRUE;
 }
 
+static BOOL ODScrnHasBlink(const BYTE *pCells)
+{
+   unsigned nAttribute;
+
+   for(nAttribute = 1; nAttribute < SCREEN_BUFFER_SIZE; nAttribute += BYTES_PER_CHAR)
+   {
+      if(pCells[nAttribute] & 0x80)
+         return(TRUE);
+   }
+   return(FALSE);
+}
+
 
 /* ----------------------------------------------------------------------------
  * ODScrnPublish()
@@ -656,6 +690,7 @@ void ODScrnPublish(void)
    btDisplayCursorColumn = btCursorColumn + btLeftBoundary;
    btDisplayCursorRow = btCursorRow + btTopBoundary;
    bDisplayCaretOn = bCaretOn;
+   bDisplayHasBlink = ODScrnHasBlink(pDisplayBuffer);
    bScreenDirty = FALSE;
    if(hwndScreenWindow != NULL)
       InvalidateRect(hwndScreenWindow, NULL, FALSE);
@@ -1140,6 +1175,8 @@ tODResult ODScrnInitialize(void)
    }
    bScreenPresentationActive = TRUE;
    bScreenDirty = FALSE;
+   bDisplayHasBlink = FALSE;
+   bDisplayBlinkHidden = FALSE;
    hwndScreenWindow = NULL;
 #endif /* ODPLAT_WIN32 */
 

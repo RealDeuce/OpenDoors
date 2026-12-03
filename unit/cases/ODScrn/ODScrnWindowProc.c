@@ -15,6 +15,9 @@
 #define UT_CUSTOM_MOCK_ODKrnlHandleLocalKey
 #define UT_CUSTOM_MOCK_ODMutexLock
 #define UT_CUSTOM_MOCK_ODMutexUnlock
+#define UT_CUSTOM_MOCK_SetTimer
+#define UT_CUSTOM_MOCK_KillTimer
+#define UT_CUSTOM_MOCK_InvalidateRect
 
 static HWND ut_window = (HWND)1;
 static HWND ut_frame = (HWND)2;
@@ -35,6 +38,36 @@ static unsigned ut_lock_calls;
 static unsigned ut_unlock_calls;
 static WORD ut_keys[4];
 static unsigned ut_key_calls;
+static unsigned ut_timer_starts;
+static unsigned ut_timer_stops;
+static unsigned ut_invalidates;
+
+UINT_PTR WINAPI utm_SetTimer(HWND window, UINT_PTR id, UINT interval, TIMERPROC callback)
+{
+   UT_ASSERT_EQ_PTR(ut_window, window);
+   UT_ASSERT_EQ_UINT(OD_SCREEN_BLINK_TIMER, id);
+   UT_ASSERT_EQ_UINT(OD_SCREEN_BLINK_PHASE_MS, interval);
+   UT_ASSERT(callback == NULL);
+   ++ut_timer_starts;
+   return(id);
+}
+
+BOOL WINAPI utm_KillTimer(HWND window, UINT_PTR id)
+{
+   UT_ASSERT_EQ_PTR(ut_window, window);
+   UT_ASSERT_EQ_UINT(OD_SCREEN_BLINK_TIMER, id);
+   ++ut_timer_stops;
+   return(TRUE);
+}
+
+BOOL WINAPI utm_InvalidateRect(HWND window, const RECT *rect, BOOL erase)
+{
+   UT_ASSERT_EQ_PTR(ut_window, window);
+   UT_ASSERT_EQ_PTR(NULL, rect);
+   UT_ASSERT_EQ_INT(FALSE, erase);
+   ++ut_invalidates;
+   return(TRUE);
+}
 
 LONG_PTR WINAPI utm_GetWindowLongPtrA(HWND window, int index)
 {
@@ -145,6 +178,8 @@ static void reset_window_proc(void)
    ut_caret_position_calls = ut_focus_calls = ut_create_caret_calls = 0;
    ut_destroy_caret_calls = ut_key_calls = 0;
    ut_lock_calls = ut_unlock_calls = 0;
+   ut_timer_starts = ut_timer_stops = ut_invalidates = 0;
+   bDisplayHasBlink = bDisplayBlinkHidden = FALSE;
    bScreenHasFocus = FALSE; bWinCaretShown = TRUE;
    hwndScreenWindow = ut_window;
    nFontCellWidth = 8; nFontCellHeight = 16;
@@ -170,6 +205,27 @@ static void stores_the_instance_from_the_create_structure(void)
    UT_ASSERT_EQ_INT(0, utt_ODScrnWindowProc(ut_window, WM_CREATE, 0,
       (LPARAM)&create_structure));
    UT_ASSERT_EQ_UINT(1, ut_set_long_calls);
+   UT_ASSERT_EQ_UINT(1, ut_timer_starts);
+}
+
+static void alternates_the_blink_phase_only_when_blinking_cells_are_displayed(void)
+{
+   reset_window_proc();
+   UT_ASSERT_EQ_INT(77, utt_ODScrnWindowProc(ut_window, WM_TIMER,
+      OD_SCREEN_BLINK_TIMER + 1, 0));
+   UT_ASSERT_EQ_INT(0, utt_ODScrnWindowProc(ut_window, WM_TIMER, OD_SCREEN_BLINK_TIMER, 0));
+   UT_ASSERT_EQ_UINT(0, ut_invalidates);
+   UT_ASSERT_EQ_INT(FALSE, bDisplayBlinkHidden);
+
+   bDisplayHasBlink = TRUE;
+   UT_ASSERT_EQ_INT(0, utt_ODScrnWindowProc(ut_window, WM_TIMER, OD_SCREEN_BLINK_TIMER, 0));
+   UT_ASSERT_EQ_UINT(1, ut_invalidates);
+   UT_ASSERT_EQ_INT(TRUE, bDisplayBlinkHidden);
+   UT_ASSERT_EQ_INT(0, utt_ODScrnWindowProc(ut_window, WM_TIMER, OD_SCREEN_BLINK_TIMER, 0));
+   UT_ASSERT_EQ_UINT(2, ut_invalidates);
+   UT_ASSERT_EQ_INT(FALSE, bDisplayBlinkHidden);
+   UT_ASSERT_EQ_UINT(3, ut_lock_calls);
+   UT_ASSERT_EQ_UINT(3, ut_unlock_calls);
 }
 
 static void paints_only_when_begin_paint_returns_a_context(void)
@@ -240,6 +296,7 @@ static void clears_only_the_published_screen_handle_when_destroyed(void)
    reset_window_proc();
    utt_ODScrnWindowProc(ut_window, WM_DESTROY, 0, 0);
    UT_ASSERT_EQ_PTR(NULL, hwndScreenWindow);
+   UT_ASSERT_EQ_UINT(1, ut_timer_stops);
    UT_ASSERT_EQ_UINT(1, ut_lock_calls); UT_ASSERT_EQ_UINT(1, ut_unlock_calls);
 
    reset_window_proc(); hwndScreenWindow = (HWND)9;
@@ -250,6 +307,7 @@ static void clears_only_the_published_screen_handle_when_destroyed(void)
 static const UTTestCase ut_cases[] = {
    {"system command", relays_only_the_keyboard_menu_system_command},
    {"create", stores_the_instance_from_the_create_structure},
+   {"blink timer", alternates_the_blink_phase_only_when_blinking_cells_are_displayed},
    {"paint", paints_only_when_begin_paint_returns_a_context},
    {"focus", handles_mouse_focus_and_focus_transitions},
    {"ignored key", ignores_unmapped_and_zero_repeat_relayed_keys},

@@ -187,6 +187,7 @@ static void reset_initialize(void)
    ut_fill(ut_display_buffer, 0xa5, sizeof(ut_display_buffer));
    pDisplayBuffer = NULL; bScreenPresentationActive = FALSE;
    bScreenDirty = TRUE; hwndScreenWindow = (HWND)1;
+   bDisplayHasBlink = bDisplayBlinkHidden = TRUE;
    ut_free_calls = ut_console_calls = ut_mutex_calls = 0;
    ut_console_result = TRUE;
    ut_subsystem = kODWindowsSubsystemGUI;
@@ -306,6 +307,8 @@ static void initializes_a_memory_backed_screen(void)
    UT_ASSERT_EQ_UINT(2, ut_malloc_calls); UT_ASSERT_EQ_UINT(1, ut_mutex_calls);
    UT_ASSERT_EQ_INT(TRUE, bScreenPresentationActive);
    UT_ASSERT_EQ_INT(FALSE, bScreenDirty); UT_ASSERT_EQ_PTR(NULL, hwndScreenWindow);
+   UT_ASSERT_EQ_INT(FALSE, bDisplayHasBlink);
+   UT_ASSERT_EQ_INT(FALSE, bDisplayBlinkHidden);
    UT_ASSERT_EQ_INT(ut_buffer[0], ut_display_buffer[0]);
 #endif
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32) || defined(ODPLAT_NIX)

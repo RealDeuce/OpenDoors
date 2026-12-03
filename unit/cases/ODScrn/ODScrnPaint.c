@@ -91,6 +91,7 @@ static void reset_paint(void)
    ut_lock_calls = ut_unlock_calls = ut_text_calls = 0;
    ut_foreground_calls = ut_background_calls = 0;
    pDisplayBuffer = ut_screen; hCurrentFont = ut_font;
+   bDisplayBlinkHidden = FALSE;
    nFontCellWidth = 8; nFontCellHeight = 16;
    acrPCTextColors[0] = 100; acrPCTextColors[1] = 101;
    acrPCTextColors[2] = 102; acrPCTextColors[3] = 103;
@@ -127,7 +128,37 @@ static void clips_an_oversized_rectangle_to_the_bottom_right_cell(void)
    UT_ASSERT_EQ_INT((OD_SCREEN_HEIGHT - 1) * 16, ut_text_y[0]);
 }
 
+static void blink_uses_the_normal_background(void)
+{
+   reset_paint();
+   ut_screen[0] = 'A';
+   ut_screen[1] = 0x91;
+   utt_ODScrnPaint(ut_dc, 0, 0, 0, 0);
+   UT_ASSERT_EQ_UINT(1, ut_text_calls);
+   UT_ASSERT(strcmp("A", ut_text[0]) == 0);
+   UT_ASSERT_EQ_UINT(101, ut_background[0]);
+   UT_ASSERT_EQ_UINT(0x91, ut_screen[1]);
+}
+
+static void the_hidden_phase_draws_only_the_background_of_blinking_cells(void)
+{
+   reset_paint();
+   bDisplayBlinkHidden = TRUE;
+   ut_screen[0] = 'A'; ut_screen[1] = 0x91;
+   ut_screen[2] = 'B'; ut_screen[3] = 0x11;
+   utt_ODScrnPaint(ut_dc, 0, 0, 1, 0);
+   UT_ASSERT_EQ_UINT(2, ut_text_calls);
+   UT_ASSERT(strcmp(" ", ut_text[0]) == 0);
+   UT_ASSERT(strcmp("B", ut_text[1]) == 0);
+   UT_ASSERT_EQ_UINT(101, ut_background[0]);
+   UT_ASSERT_EQ_UINT(101, ut_background[1]);
+   UT_ASSERT_EQ_INT('A', ut_screen[0]);
+   UT_ASSERT_EQ_UINT(0x91, ut_screen[1]);
+}
+
 static const UTTestCase ut_cases[] = {
    {"attribute runs", groups_adjacent_cells_with_the_same_attribute},
-   {"clip", clips_an_oversized_rectangle_to_the_bottom_right_cell}
+   {"clip", clips_an_oversized_rectangle_to_the_bottom_right_cell},
+   {"blink background", blink_uses_the_normal_background},
+   {"blink hidden phase", the_hidden_phase_draws_only_the_background_of_blinking_cells}
 };

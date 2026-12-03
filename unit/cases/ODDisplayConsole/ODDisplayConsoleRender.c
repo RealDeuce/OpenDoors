@@ -7,7 +7,7 @@
 #define UT_CUSTOM_MOCK_st_console_present
 
 static st_console_t *const ut_console = (st_console_t *)1;
-static unsigned char ut_cells[OD_UNIX_DISPLAY_BYTES] = {'A', 0x41};
+static unsigned char ut_cells[OD_UNIX_DISPLAY_BYTES] = {'A', 0x41, 0, 0xc8};
 static uint32_t ut_columns, ut_rows;
 static int ut_failure;
 static bool ut_expected_cursor;
@@ -37,7 +37,11 @@ int utm_st_console_write_complete_cells(st_console_t *console,
    UT_ASSERT_EQ_UINT('A', cells[0].glyph);
    UT_ASSERT_EQ_UINT(4, cells[0].foreground);
    UT_ASSERT_EQ_UINT(1, cells[0].background);
+   UT_ASSERT_EQ_UINT(0, cells[0].flags);
    UT_ASSERT_EQ_UINT(' ', cells[1].glyph);
+   UT_ASSERT_EQ_UINT(8, cells[1].foreground);
+   UT_ASSERT_EQ_UINT(1, cells[1].background);
+   UT_ASSERT_EQ_UINT(ST_CONSOLE_CELL_BLINK, cells[1].flags);
    return(ut_failure == 3);
 }
 

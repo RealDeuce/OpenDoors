@@ -124,7 +124,8 @@ def local_session(door, helper, cwd, scenario="local"):
                     read_until(master, b"CHILD-READY")
                     assert termios.tcgetattr(slave) == original, "Spawn inherited the door's terminal settings"
                     os.write(master, b"child\n")
-                read_until(master, "LOCAL-ONLY:\u2502".encode())
+                display = read_until(master, "LOCAL-ONLY:\u2502".encode())
+                assert b"\x1b[5m" in display, display
                 os.write(master, b"x\x1b[A")
                 read_until(master, b"LOCAL-KEYS-OK")
                 assert process.wait(timeout=5) == 0, process.stderr.read()

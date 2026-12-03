@@ -4694,9 +4694,9 @@
       "functions": [
         {
           "name": "ODScrnCreateWin",
-          "signature_line": 262,
-          "body_line": 278,
-          "end_line": 325,
+          "signature_line": 267,
+          "body_line": 283,
+          "end_line": 330,
           "platforms": [
             "windows"
           ],
@@ -4704,9 +4704,9 @@
         },
         {
           "name": "ODScrnWindowProc",
-          "signature_line": 325,
-          "body_line": 350,
-          "end_line": 492,
+          "signature_line": 330,
+          "body_line": 355,
+          "end_line": 511,
           "platforms": [
             "windows"
           ],
@@ -4714,9 +4714,9 @@
         },
         {
           "name": "ODScrnPaint",
-          "signature_line": 492,
-          "body_line": 513,
-          "end_line": 602,
+          "signature_line": 511,
+          "body_line": 532,
+          "end_line": 624,
           "platforms": [
             "windows"
           ],
@@ -4724,9 +4724,19 @@
         },
         {
           "name": "ODScrnInvalidate",
-          "signature_line": 602,
-          "body_line": 623,
-          "end_line": 629,
+          "signature_line": 624,
+          "body_line": 645,
+          "end_line": 651,
+          "platforms": [
+            "windows"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODScrnHasBlink",
+          "signature_line": 651,
+          "body_line": 654,
+          "end_line": 663,
           "platforms": [
             "windows"
           ],
@@ -4734,9 +4744,9 @@
         },
         {
           "name": "ODScrnPublish",
-          "signature_line": 629,
-          "body_line": 639,
-          "end_line": 663,
+          "signature_line": 663,
+          "body_line": 673,
+          "end_line": 698,
           "platforms": [
             "unix",
             "windows"
@@ -4745,9 +4755,9 @@
         },
         {
           "name": "ODScrnSetCurrentFont",
-          "signature_line": 663,
-          "body_line": 679,
-          "end_line": 712,
+          "signature_line": 698,
+          "body_line": 714,
+          "end_line": 747,
           "platforms": [
             "windows"
           ],
@@ -4755,9 +4765,9 @@
         },
         {
           "name": "ODScrnAdjustWindows",
-          "signature_line": 712,
-          "body_line": 728,
-          "end_line": 787,
+          "signature_line": 747,
+          "body_line": 763,
+          "end_line": 822,
           "platforms": [
             "windows"
           ],
@@ -4765,28 +4775,8 @@
         },
         {
           "name": "ODScrnStartWindow",
-          "signature_line": 787,
-          "body_line": 795,
-          "end_line": 827,
-          "platforms": [
-            "windows"
-          ],
-          "test": null
-        },
-        {
-          "name": "ODScrnStopWindow",
-          "signature_line": 827,
-          "body_line": 836,
-          "end_line": 844,
-          "platforms": [
-            "windows"
-          ],
-          "test": null
-        },
-        {
-          "name": "ODScrnSetFocusToWindow",
-          "signature_line": 844,
-          "body_line": 857,
+          "signature_line": 822,
+          "body_line": 830,
           "end_line": 862,
           "platforms": [
             "windows"
@@ -4794,10 +4784,30 @@
           "test": null
         },
         {
-          "name": "ODScrnSetWinCaretPos",
+          "name": "ODScrnStopWindow",
           "signature_line": 862,
-          "body_line": 876,
-          "end_line": 894,
+          "body_line": 871,
+          "end_line": 879,
+          "platforms": [
+            "windows"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODScrnSetFocusToWindow",
+          "signature_line": 879,
+          "body_line": 892,
+          "end_line": 897,
+          "platforms": [
+            "windows"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODScrnSetWinCaretPos",
+          "signature_line": 897,
+          "body_line": 911,
+          "end_line": 929,
           "platforms": [
             "windows"
           ],
@@ -4805,9 +4815,9 @@
         },
         {
           "name": "ODScrnInitialize",
-          "signature_line": 894,
-          "body_line": 915,
-          "end_line": 1183,
+          "signature_line": 929,
+          "body_line": 950,
+          "end_line": 1220,
           "platforms": [
             "unix",
             "windows",
@@ -4818,9 +4828,9 @@
         },
         {
           "name": "ODScrnShutdown",
-          "signature_line": 1183,
-          "body_line": 1196,
-          "end_line": 1230,
+          "signature_line": 1220,
+          "body_line": 1233,
+          "end_line": 1267,
           "platforms": [
             "unix",
             "windows",
@@ -4831,9 +4841,9 @@
         },
         {
           "name": "ODScrnPublish",
-          "signature_line": 1230,
-          "body_line": 1234,
-          "end_line": 1240,
+          "signature_line": 1267,
+          "body_line": 1271,
+          "end_line": 1277,
           "platforms": [
             "unix",
             "windows"
@@ -4842,9 +4852,9 @@
         },
         {
           "name": "ODScrnSetBoundary",
-          "signature_line": 1240,
-          "body_line": 1261,
-          "end_line": 1294,
+          "signature_line": 1277,
+          "body_line": 1298,
+          "end_line": 1331,
           "platforms": [
             "unix",
             "windows",
@@ -4855,9 +4865,9 @@
         },
         {
           "name": "ODScrnSetCursorPos",
-          "signature_line": 1294,
-          "body_line": 1313,
-          "end_line": 1332,
+          "signature_line": 1331,
+          "body_line": 1350,
+          "end_line": 1369,
           "platforms": [
             "unix",
             "windows",
@@ -4868,9 +4878,9 @@
         },
         {
           "name": "ODScrnSetAttribute",
-          "signature_line": 1332,
-          "body_line": 1351,
-          "end_line": 1359,
+          "signature_line": 1369,
+          "body_line": 1388,
+          "end_line": 1396,
           "platforms": [
             "unix",
             "windows",
@@ -4881,9 +4891,9 @@
         },
         {
           "name": "ODScrnEnableScrolling",
-          "signature_line": 1359,
-          "body_line": 1374,
-          "end_line": 1382,
+          "signature_line": 1396,
+          "body_line": 1411,
+          "end_line": 1419,
           "platforms": [
             "unix",
             "windows",
@@ -4894,21 +4904,8 @@
         },
         {
           "name": "ODScrnEnableCaret",
-          "signature_line": 1382,
-          "body_line": 1399,
-          "end_line": 1511,
-          "platforms": [
-            "unix",
-            "windows",
-            "dos16",
-            "dos32"
-          ],
-          "test": null
-        },
-        {
-          "name": "ODScrnGetTextInfo",
-          "signature_line": 1511,
-          "body_line": 1527,
+          "signature_line": 1419,
+          "body_line": 1436,
           "end_line": 1548,
           "platforms": [
             "unix",
@@ -4919,10 +4916,23 @@
           "test": null
         },
         {
-          "name": "ODScrnPrintf",
+          "name": "ODScrnGetTextInfo",
           "signature_line": 1548,
-          "body_line": 1565,
-          "end_line": 1608,
+          "body_line": 1564,
+          "end_line": 1585,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODScrnPrintf",
+          "signature_line": 1585,
+          "body_line": 1602,
+          "end_line": 1645,
           "platforms": [
             "unix",
             "windows",
@@ -4933,9 +4943,9 @@
         },
         {
           "name": "ODScrnDisplayChar",
-          "signature_line": 1608,
-          "body_line": 1622,
-          "end_line": 1735,
+          "signature_line": 1645,
+          "body_line": 1659,
+          "end_line": 1772,
           "platforms": [
             "unix",
             "windows",
@@ -4946,9 +4956,9 @@
         },
         {
           "name": "ODScrnGetCursorPos",
-          "signature_line": 1735,
-          "body_line": 1750,
-          "end_line": 1779,
+          "signature_line": 1772,
+          "body_line": 1787,
+          "end_line": 1816,
           "platforms": [
             "unix",
             "windows",
@@ -4959,9 +4969,9 @@
         },
         {
           "name": "ODScrnUpdateCaretPos",
-          "signature_line": 1779,
-          "body_line": 1793,
-          "end_line": 1828,
+          "signature_line": 1816,
+          "body_line": 1830,
+          "end_line": 1865,
           "platforms": [
             "unix",
             "windows",
@@ -4972,9 +4982,9 @@
         },
         {
           "name": "ODScrnRingBell",
-          "signature_line": 1828,
-          "body_line": 1832,
-          "end_line": 1836,
+          "signature_line": 1865,
+          "body_line": 1869,
+          "end_line": 1873,
           "platforms": [
             "unix",
             "windows",
@@ -4985,9 +4995,9 @@
         },
         {
           "name": "ODScrnClear",
-          "signature_line": 1836,
-          "body_line": 1851,
-          "end_line": 1895,
+          "signature_line": 1873,
+          "body_line": 1888,
+          "end_line": 1932,
           "platforms": [
             "unix",
             "windows",
@@ -4998,9 +5008,9 @@
         },
         {
           "name": "ODScrnScrollUpAndInvalidate",
-          "signature_line": 1895,
-          "body_line": 1910,
-          "end_line": 1923,
+          "signature_line": 1932,
+          "body_line": 1947,
+          "end_line": 1960,
           "platforms": [
             "unix",
             "windows",
@@ -5011,9 +5021,9 @@
         },
         {
           "name": "ODScrnScrollUpOneLine",
-          "signature_line": 1923,
-          "body_line": 1938,
-          "end_line": 1976,
+          "signature_line": 1960,
+          "body_line": 1975,
+          "end_line": 2013,
           "platforms": [
             "unix",
             "windows",
@@ -5024,9 +5034,9 @@
         },
         {
           "name": "ODScrnGetText",
-          "signature_line": 1976,
-          "body_line": 2005,
-          "end_line": 2046,
+          "signature_line": 2013,
+          "body_line": 2042,
+          "end_line": 2083,
           "platforms": [
             "unix",
             "windows",
@@ -5037,9 +5047,9 @@
         },
         {
           "name": "ODScrnPutText",
-          "signature_line": 2046,
-          "body_line": 2073,
-          "end_line": 2124,
+          "signature_line": 2083,
+          "body_line": 2110,
+          "end_line": 2161,
           "platforms": [
             "unix",
             "windows",
@@ -5050,9 +5060,9 @@
         },
         {
           "name": "ODScrnDisplayString",
-          "signature_line": 2124,
-          "body_line": 2139,
-          "end_line": 2146,
+          "signature_line": 2161,
+          "body_line": 2176,
+          "end_line": 2183,
           "platforms": [
             "unix",
             "windows",
@@ -5063,9 +5073,9 @@
         },
         {
           "name": "ODScrnDisplayBuffer",
-          "signature_line": 2146,
-          "body_line": 2165,
-          "end_line": 2372,
+          "signature_line": 2183,
+          "body_line": 2202,
+          "end_line": 2409,
           "platforms": [
             "unix",
             "windows",
@@ -5076,9 +5086,9 @@
         },
         {
           "name": "ODScrnCopyText",
-          "signature_line": 2372,
-          "body_line": 2406,
-          "end_line": 2457,
+          "signature_line": 2409,
+          "body_line": 2443,
+          "end_line": 2494,
           "platforms": [
             "unix",
             "windows",
@@ -5089,9 +5099,9 @@
         },
         {
           "name": "ODScrnClearToEndOfLine",
-          "signature_line": 2457,
-          "body_line": 2471,
-          "end_line": 2499,
+          "signature_line": 2494,
+          "body_line": 2508,
+          "end_line": 2536,
           "platforms": [
             "unix",
             "windows",
@@ -5102,9 +5112,9 @@
         },
         {
           "name": "ODScrnCreateWindow",
-          "signature_line": 2499,
-          "body_line": 2528,
-          "end_line": 2603,
+          "signature_line": 2536,
+          "body_line": 2565,
+          "end_line": 2640,
           "platforms": [
             "unix",
             "windows",
@@ -5115,9 +5125,9 @@
         },
         {
           "name": "ODScrnDestroyWindow",
-          "signature_line": 2603,
-          "body_line": 2619,
-          "end_line": 2639,
+          "signature_line": 2640,
+          "body_line": 2656,
+          "end_line": 2676,
           "platforms": [
             "unix",
             "windows",
@@ -5128,9 +5138,9 @@
         },
         {
           "name": "ODScrnLocalInput",
-          "signature_line": 2639,
-          "body_line": 2664,
-          "end_line": 2767,
+          "signature_line": 2676,
+          "body_line": 2701,
+          "end_line": 2804,
           "platforms": [
             "windows",
             "dos16",
@@ -5140,9 +5150,9 @@
         },
         {
           "name": "ODScrnShowMessage",
-          "signature_line": 2767,
-          "body_line": 2791,
-          "end_line": 2847,
+          "signature_line": 2804,
+          "body_line": 2828,
+          "end_line": 2884,
           "platforms": [
             "unix",
             "windows",
@@ -5153,9 +5163,9 @@
         },
         {
           "name": "ODScrnRemoveMessage",
-          "signature_line": 2847,
-          "body_line": 2861,
-          "end_line": 2879,
+          "signature_line": 2884,
+          "body_line": 2898,
+          "end_line": 2916,
           "platforms": [
             "unix",
             "windows",
@@ -5166,9 +5176,9 @@
         },
         {
           "name": "ODSessionScreenRectValid",
-          "signature_line": 2913,
-          "body_line": 2917,
-          "end_line": 2925,
+          "signature_line": 2950,
+          "body_line": 2954,
+          "end_line": 2962,
           "platforms": [
             "unix",
             "windows",
@@ -5179,9 +5189,9 @@
         },
         {
           "name": "ODSessionScreenCell",
-          "signature_line": 2925,
-          "body_line": 2928,
-          "end_line": 2933,
+          "signature_line": 2962,
+          "body_line": 2965,
+          "end_line": 2970,
           "platforms": [
             "unix",
             "windows",
@@ -5192,9 +5202,9 @@
         },
         {
           "name": "ODScrnConsoleCopyLocalRow",
-          "signature_line": 2933,
-          "body_line": 2938,
-          "end_line": 2962,
+          "signature_line": 2970,
+          "body_line": 2975,
+          "end_line": 2999,
           "platforms": [
             "windows"
           ],
@@ -5202,9 +5212,9 @@
         },
         {
           "name": "ODScrnPublishConsole",
-          "signature_line": 2962,
-          "body_line": 2965,
-          "end_line": 3007,
+          "signature_line": 2999,
+          "body_line": 3002,
+          "end_line": 3044,
           "platforms": [
             "windows"
           ],
@@ -5212,9 +5222,9 @@
         },
         {
           "name": "ODSessionScreenMarkDirty",
-          "signature_line": 3007,
-          "body_line": 3012,
-          "end_line": 3030,
+          "signature_line": 3044,
+          "body_line": 3049,
+          "end_line": 3067,
           "platforms": [
             "unix",
             "windows",
@@ -5225,9 +5235,9 @@
         },
         {
           "name": "ODSessionScreenInitialize",
-          "signature_line": 3030,
-          "body_line": 3033,
-          "end_line": 3104,
+          "signature_line": 3067,
+          "body_line": 3070,
+          "end_line": 3141,
           "platforms": [
             "unix",
             "windows",
@@ -5238,9 +5248,9 @@
         },
         {
           "name": "ODSessionScreenShutdown",
-          "signature_line": 3104,
-          "body_line": 3107,
-          "end_line": 3113,
+          "signature_line": 3141,
+          "body_line": 3144,
+          "end_line": 3150,
           "platforms": [
             "unix",
             "windows",
@@ -5251,9 +5261,9 @@
         },
         {
           "name": "ODSessionScreenAvailable",
-          "signature_line": 3113,
-          "body_line": 3116,
-          "end_line": 3118,
+          "signature_line": 3150,
+          "body_line": 3153,
+          "end_line": 3155,
           "platforms": [
             "unix",
             "windows",
@@ -5264,9 +5274,9 @@
         },
         {
           "name": "ODSessionScreenError",
-          "signature_line": 3118,
-          "body_line": 3121,
-          "end_line": 3123,
+          "signature_line": 3155,
+          "body_line": 3158,
+          "end_line": 3160,
           "platforms": [
             "unix",
             "windows",
@@ -5277,9 +5287,9 @@
         },
         {
           "name": "ODSessionScreenWidth",
-          "signature_line": 3123,
-          "body_line": 3126,
-          "end_line": 3128,
+          "signature_line": 3160,
+          "body_line": 3163,
+          "end_line": 3165,
           "platforms": [
             "unix",
             "windows",
@@ -5290,9 +5300,9 @@
         },
         {
           "name": "ODSessionScreenHeight",
-          "signature_line": 3128,
-          "body_line": 3131,
-          "end_line": 3133,
+          "signature_line": 3165,
+          "body_line": 3168,
+          "end_line": 3170,
           "platforms": [
             "unix",
             "windows",
@@ -5303,9 +5313,9 @@
         },
         {
           "name": "ODSessionScreenGetInfo",
-          "signature_line": 3133,
-          "body_line": 3136,
-          "end_line": 3147,
+          "signature_line": 3170,
+          "body_line": 3173,
+          "end_line": 3184,
           "platforms": [
             "unix",
             "windows",
@@ -5316,9 +5326,9 @@
         },
         {
           "name": "ODSessionScreenSetBoundary",
-          "signature_line": 3147,
-          "body_line": 3150,
-          "end_line": 3164,
+          "signature_line": 3184,
+          "body_line": 3187,
+          "end_line": 3201,
           "platforms": [
             "unix",
             "windows",
@@ -5329,9 +5339,9 @@
         },
         {
           "name": "ODSessionScreenSetCursorPos",
-          "signature_line": 3164,
-          "body_line": 3167,
-          "end_line": 3185,
+          "signature_line": 3201,
+          "body_line": 3204,
+          "end_line": 3222,
           "platforms": [
             "unix",
             "windows",
@@ -5342,9 +5352,9 @@
         },
         {
           "name": "ODSessionScreenSetAttribute",
-          "signature_line": 3185,
-          "body_line": 3188,
-          "end_line": 3191,
+          "signature_line": 3222,
+          "body_line": 3225,
+          "end_line": 3228,
           "platforms": [
             "unix",
             "windows",
@@ -5355,9 +5365,9 @@
         },
         {
           "name": "ODSessionScreenEnableScrolling",
-          "signature_line": 3191,
-          "body_line": 3194,
-          "end_line": 3197,
+          "signature_line": 3228,
+          "body_line": 3231,
+          "end_line": 3234,
           "platforms": [
             "unix",
             "windows",
@@ -5368,9 +5378,9 @@
         },
         {
           "name": "ODSessionScreenScrollUpOneLine",
-          "signature_line": 3197,
-          "body_line": 3200,
-          "end_line": 3224,
+          "signature_line": 3234,
+          "body_line": 3237,
+          "end_line": 3261,
           "platforms": [
             "unix",
             "windows",
@@ -5381,9 +5391,9 @@
         },
         {
           "name": "ODSessionScreenDisplayChar",
-          "signature_line": 3224,
-          "body_line": 3227,
-          "end_line": 3289,
+          "signature_line": 3261,
+          "body_line": 3264,
+          "end_line": 3326,
           "platforms": [
             "unix",
             "windows",
@@ -5394,9 +5404,9 @@
         },
         {
           "name": "ODSessionScreenDisplayBuffer",
-          "signature_line": 3289,
-          "body_line": 3292,
-          "end_line": 3295,
+          "signature_line": 3326,
+          "body_line": 3329,
+          "end_line": 3332,
           "platforms": [
             "unix",
             "windows",
@@ -5407,9 +5417,9 @@
         },
         {
           "name": "ODSessionScreenDisplayString",
-          "signature_line": 3295,
-          "body_line": 3298,
-          "end_line": 3301,
+          "signature_line": 3332,
+          "body_line": 3335,
+          "end_line": 3338,
           "platforms": [
             "unix",
             "windows",
@@ -5420,9 +5430,9 @@
         },
         {
           "name": "ODSessionScreenClear",
-          "signature_line": 3301,
-          "body_line": 3304,
-          "end_line": 3325,
+          "signature_line": 3338,
+          "body_line": 3341,
+          "end_line": 3362,
           "platforms": [
             "unix",
             "windows",
@@ -5433,9 +5443,9 @@
         },
         {
           "name": "ODSessionScreenClearToEndOfLine",
-          "signature_line": 3325,
-          "body_line": 3328,
-          "end_line": 3348,
+          "signature_line": 3362,
+          "body_line": 3365,
+          "end_line": 3385,
           "platforms": [
             "unix",
             "windows",
@@ -5446,9 +5456,9 @@
         },
         {
           "name": "ODSessionScreenGetText",
-          "signature_line": 3348,
-          "body_line": 3352,
-          "end_line": 3371,
+          "signature_line": 3385,
+          "body_line": 3389,
+          "end_line": 3408,
           "platforms": [
             "unix",
             "windows",
@@ -5459,9 +5469,9 @@
         },
         {
           "name": "ODSessionScreenPutText",
-          "signature_line": 3371,
-          "body_line": 3375,
-          "end_line": 3398,
+          "signature_line": 3408,
+          "body_line": 3412,
+          "end_line": 3435,
           "platforms": [
             "unix",
             "windows",
@@ -5472,9 +5482,9 @@
         },
         {
           "name": "ODSessionScreenCopyText",
-          "signature_line": 3398,
-          "body_line": 3402,
-          "end_line": 3444,
+          "signature_line": 3435,
+          "body_line": 3439,
+          "end_line": 3481,
           "platforms": [
             "unix",
             "windows",
@@ -5485,9 +5495,9 @@
         },
         {
           "name": "ODSessionScreenPresent",
-          "signature_line": 3444,
-          "body_line": 3447,
-          "end_line": 3508,
+          "signature_line": 3481,
+          "body_line": 3484,
+          "end_line": 3545,
           "platforms": [
             "unix",
             "windows",
@@ -5498,9 +5508,9 @@
         },
         {
           "name": "ODSessionScreenBeginEmulation",
-          "signature_line": 3508,
-          "body_line": 3511,
-          "end_line": 3514,
+          "signature_line": 3545,
+          "body_line": 3548,
+          "end_line": 3551,
           "platforms": [
             "unix",
             "windows",
@@ -5511,9 +5521,9 @@
         },
         {
           "name": "ODSessionScreenEndEmulation",
-          "signature_line": 3514,
-          "body_line": 3517,
-          "end_line": 3523,
+          "signature_line": 3551,
+          "body_line": 3554,
+          "end_line": 3560,
           "platforms": [
             "unix",
             "windows",
@@ -5524,9 +5534,9 @@
         },
         {
           "name": "ODSessionScreenIsEmulating",
-          "signature_line": 3523,
-          "body_line": 3526,
-          "end_line": 3528,
+          "signature_line": 3560,
+          "body_line": 3563,
+          "end_line": 3565,
           "platforms": [
             "unix",
             "windows",
@@ -5537,9 +5547,9 @@
         },
         {
           "name": "ODSessionSnapshotPutDWORD",
-          "signature_line": 3528,
-          "body_line": 3533,
-          "end_line": 3538,
+          "signature_line": 3565,
+          "body_line": 3570,
+          "end_line": 3575,
           "platforms": [
             "unix",
             "windows",
@@ -5550,9 +5560,9 @@
         },
         {
           "name": "ODSessionSnapshotGetDWORD",
-          "signature_line": 3538,
-          "body_line": 3541,
-          "end_line": 3544,
+          "signature_line": 3575,
+          "body_line": 3578,
+          "end_line": 3581,
           "platforms": [
             "unix",
             "windows",
@@ -5563,9 +5573,9 @@
         },
         {
           "name": "ODSessionSnapshotDimensions",
-          "signature_line": 3544,
-          "body_line": 3547,
-          "end_line": 3562,
+          "signature_line": 3581,
+          "body_line": 3584,
+          "end_line": 3599,
           "platforms": [
             "unix",
             "windows",
@@ -5576,9 +5586,9 @@
         },
         {
           "name": "ODSessionScreenSnapshotSize",
-          "signature_line": 3562,
-          "body_line": 3565,
-          "end_line": 3576,
+          "signature_line": 3599,
+          "body_line": 3602,
+          "end_line": 3613,
           "platforms": [
             "unix",
             "windows",
@@ -5589,9 +5599,9 @@
         },
         {
           "name": "ODSessionScreenSave",
-          "signature_line": 3576,
-          "body_line": 3579,
-          "end_line": 3654,
+          "signature_line": 3613,
+          "body_line": 3616,
+          "end_line": 3691,
           "platforms": [
             "unix",
             "windows",
@@ -5602,9 +5612,9 @@
         },
         {
           "name": "ODSessionScreenRestore",
-          "signature_line": 3654,
-          "body_line": 3657,
-          "end_line": 3771,
+          "signature_line": 3691,
+          "body_line": 3694,
+          "end_line": 3808,
           "platforms": [
             "unix",
             "windows",
@@ -6298,7 +6308,7 @@
           "name": "ODDisplayConsoleRender",
           "signature_line": 78,
           "body_line": 82,
-          "end_line": 120,
+          "end_line": 121,
           "platforms": [
             "unix"
           ],
@@ -6306,9 +6316,9 @@
         },
         {
           "name": "ODDisplayConsoleKey",
-          "signature_line": 120,
-          "body_line": 123,
-          "end_line": 158,
+          "signature_line": 121,
+          "body_line": 124,
+          "end_line": 159,
           "platforms": [
             "unix"
           ],
@@ -6316,9 +6326,9 @@
         },
         {
           "name": "ODDisplayConsoleReadKey",
-          "signature_line": 158,
-          "body_line": 161,
-          "end_line": 173,
+          "signature_line": 159,
+          "body_line": 162,
+          "end_line": 174,
           "platforms": [
             "unix"
           ],
@@ -6326,9 +6336,9 @@
         },
         {
           "name": "ODDisplayConsoleClose",
-          "signature_line": 173,
-          "body_line": 176,
-          "end_line": 182,
+          "signature_line": 174,
+          "body_line": 177,
+          "end_line": 183,
           "platforms": [
             "unix"
           ],
