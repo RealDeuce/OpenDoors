@@ -6253,7 +6253,7 @@
           "name": "ODUnixDisplayPoll",
           "signature_line": 329,
           "body_line": 332,
-          "end_line": 346,
+          "end_line": 351,
           "platforms": [
             "unix"
           ],
@@ -6261,9 +6261,9 @@
         },
         {
           "name": "ODUnixDisplaySuspendTerminal",
-          "signature_line": 346,
-          "body_line": 349,
-          "end_line": 354,
+          "signature_line": 351,
+          "body_line": 354,
+          "end_line": 359,
           "platforms": [
             "unix"
           ],
@@ -6271,9 +6271,9 @@
         },
         {
           "name": "ODUnixDisplayPublish",
-          "signature_line": 354,
-          "body_line": 358,
-          "end_line": 401,
+          "signature_line": 359,
+          "body_line": 363,
+          "end_line": 406,
           "platforms": [
             "unix"
           ],
@@ -6281,9 +6281,9 @@
         },
         {
           "name": "ODUnixDisplayStop",
-          "signature_line": 401,
-          "body_line": 404,
-          "end_line": 441,
+          "signature_line": 406,
+          "body_line": 409,
+          "end_line": 446,
           "platforms": [
             "unix"
           ],
@@ -6299,9 +6299,19 @@
       "functions": [
         {
           "name": "terminal_write",
-          "signature_line": 1,
-          "body_line": 17,
-          "end_line": 23,
+          "signature_line": 38,
+          "body_line": 41,
+          "end_line": 49,
+          "platforms": [
+            "unix"
+          ],
+          "test": null
+        },
+        {
+          "name": "terminal_flush",
+          "signature_line": 49,
+          "body_line": 54,
+          "end_line": 68,
           "platforms": [
             "unix"
           ],
@@ -6309,9 +6319,9 @@
         },
         {
           "name": "ODDisplayConsoleOpen",
-          "signature_line": 23,
-          "body_line": 26,
-          "end_line": 78,
+          "signature_line": 68,
+          "body_line": 71,
+          "end_line": 154,
           "platforms": [
             "unix"
           ],
@@ -6319,9 +6329,9 @@
         },
         {
           "name": "ODDisplayConsoleRender",
-          "signature_line": 78,
-          "body_line": 82,
-          "end_line": 121,
+          "signature_line": 154,
+          "body_line": 158,
+          "end_line": 232,
           "platforms": [
             "unix"
           ],
@@ -6329,9 +6339,9 @@
         },
         {
           "name": "ODDisplayConsoleKey",
-          "signature_line": 121,
-          "body_line": 124,
-          "end_line": 159,
+          "signature_line": 232,
+          "body_line": 235,
+          "end_line": 270,
           "platforms": [
             "unix"
           ],
@@ -6339,9 +6349,9 @@
         },
         {
           "name": "ODDisplayConsoleReadKey",
-          "signature_line": 159,
-          "body_line": 162,
-          "end_line": 174,
+          "signature_line": 270,
+          "body_line": 273,
+          "end_line": 285,
           "platforms": [
             "unix"
           ],
@@ -6349,9 +6359,9 @@
         },
         {
           "name": "ODDisplayConsoleClose",
-          "signature_line": 174,
-          "body_line": 177,
-          "end_line": 183,
+          "signature_line": 285,
+          "body_line": 288,
+          "end_line": 309,
           "platforms": [
             "unix"
           ],

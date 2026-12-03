@@ -425,6 +425,7 @@
     {"source":"src/ODUnixDisplay.c","function":"ODUnixDisplayStartProcess","case":"unit/cases/ODUnixDisplay/ODUnixDisplayStartProcess.c","platforms":["unix"]},
     {"source":"src/ODUnixDisplay.c","function":"ODUnixDisplayPoll","case":"unit/cases/ODUnixDisplay/ODUnixDisplayPoll.c","platforms":["unix"]},
     {"source":"src/ODDisplayConsole.c","function":"terminal_write","case":"unit/cases/ODDisplayConsole/terminal_write.c","platforms":["unix"]},
+    {"source":"src/ODDisplayConsole.c","function":"terminal_flush","case":"unit/cases/ODDisplayConsole/terminal_flush.c","platforms":["unix"]},
     {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleOpen","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleOpen.c","platforms":["unix"]},
     {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleRender","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleRender.c","platforms":["unix"]},
     {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleKey","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleKey.c","platforms":["unix"]},

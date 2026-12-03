@@ -1,36 +1,31 @@
-#define UT_CUSTOM_MOCK_fwrite
-#define UT_CUSTOM_MOCK_fflush
+#define UT_CUSTOM_MOCK_memcpy
 
-static const char ut_text[] = "text";
-static int ut_short_write, ut_flush_error;
-static unsigned ut_flushes;
-
-size_t utm_fwrite(const void *buffer, size_t size, size_t count, FILE *stream)
+void *utm_memcpy(void *destination, const void *source, size_t size)
 {
-   UT_ASSERT_EQ_PTR(ut_text, buffer);
-   UT_ASSERT_EQ_UINT(1, size);
-   UT_ASSERT_EQ_UINT(sizeof(ut_text), count);
-   UT_ASSERT_EQ_PTR(stdout, stream);
-   return(count - ut_short_write);
+   return(memcpy(destination, source, size));
 }
 
-int utm_fflush(FILE *stream)
+static void appends_output_within_the_fixed_buffer(void)
 {
-   UT_ASSERT_EQ_PTR(stdout, stream);
-   ++ut_flushes;
-   return(ut_flush_error);
-}
+   static tODTerminalOutput terminal;
+   const unsigned char first[] = {27, '['};
+   const unsigned char second[] = {'0', 'm'};
 
-static void reports_write_and_flush_failures(void)
-{
-   UT_ASSERT_EQ_INT(0, utt_terminal_write(stdout, ut_text, sizeof(ut_text)));
-   ut_flush_error = EOF;
-   UT_ASSERT_EQ_INT(EIO, utt_terminal_write(stdout, ut_text, sizeof(ut_text)));
-   ut_short_write = 1;
-   UT_ASSERT_EQ_INT(EIO, utt_terminal_write(stdout, ut_text, sizeof(ut_text)));
-   UT_ASSERT_EQ_UINT(2, ut_flushes);
+   UT_ASSERT_EQ_INT(0, utt_terminal_write(&terminal, first, sizeof(first)));
+   UT_ASSERT_EQ_INT(0, utt_terminal_write(&terminal, second, sizeof(second)));
+   UT_ASSERT_EQ_UINT(4, terminal.length);
+   UT_ASSERT_EQ_INT(27, terminal.bytes[0]);
+   UT_ASSERT_EQ_INT('[', terminal.bytes[1]);
+   UT_ASSERT_EQ_INT('0', terminal.bytes[2]);
+   UT_ASSERT_EQ_INT('m', terminal.bytes[3]);
+
+   terminal.length = sizeof(terminal.bytes) - sizeof(first);
+   UT_ASSERT_EQ_INT(0, utt_terminal_write(&terminal, first, sizeof(first)));
+   UT_ASSERT_EQ_UINT(sizeof(terminal.bytes), terminal.length);
+   UT_ASSERT_EQ_INT(ENOBUFS, utt_terminal_write(&terminal, second, sizeof(second)));
+   UT_ASSERT_EQ_UINT(sizeof(terminal.bytes), terminal.length);
 }
 
 static const UTTestCase ut_cases[] = {
-   {"terminal write errors", reports_write_and_flush_failures}
+   {"bounded ANSI output buffer", appends_output_within_the_fixed_buffer}
 };

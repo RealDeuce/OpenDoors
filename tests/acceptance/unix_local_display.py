@@ -29,18 +29,22 @@ def read_until(fd, expected, timeout=5):
     return bytes(result)
 
 
-def socket_session(door, helper, cwd, mode=None, crash_marker=None, silent=False):
+def socket_session(door, helper, cwd, mode=None, crash_marker=None, silent=False,
+                   pause=None):
     env = dict(os.environ, OPENDOORS_LOCAL_DISPLAY_HELPER=str(helper))
     if mode is None:
         env.pop("OPENDOORS_LOCAL_DISPLAY", None)
     else:
         env["OPENDOORS_LOCAL_DISPLAY"] = mode
     master, slave = pty.openpty()
+    flags = fcntl.fcntl(slave, fcntl.F_GETFL)
     caller, door_end = socket.socketpair()
     try:
         arguments = [door, str(door_end.fileno())]
         if silent:
             arguments.append("-SILENT")
+        if pause:
+            arguments.append("backpressure")
         suppressed = mode == "off" or silent
         with subprocess.Popen(
             arguments, stdin=subprocess.DEVNULL,
@@ -57,7 +61,18 @@ def socket_session(door, helper, cwd, mode=None, crash_marker=None, silent=False
                     assert crash_marker.is_file(), "Display helper never started"
                 elif not suppressed:
                     read_until(master, "LOCAL-ONLY:\u2502".encode())
+                if pause:
+                    termios.tcflow(slave, termios.TCOOFF)
                 caller.sendall(b"x")
+                if pause:
+                    wire += read_until(caller.fileno(), b"CALLER-PROGRESS")
+                    assert wire.count(b"0123456789abcdefghijklmnopqrstuvwxyz") == 256
+                    assert b"LATEST-OPERATOR" not in wire, wire
+                    assert fcntl.fcntl(slave, fcntl.F_GETFL) == flags
+                    if pause == "resume":
+                        termios.tcflow(slave, termios.TCOON)
+                        read_until(master, b"LATEST-OPERATOR")
+                    caller.sendall(b"y")
                 wire += read_until(caller.fileno(), b"CALLER-DONE")
                 assert b"LOCAL-ONLY" not in wire, wire
                 assert process.wait(timeout=5) == 0, process.stderr.read()
@@ -163,6 +178,8 @@ def main():
         stdio_session(door, crashing, temp, marker)
         stdio_session(door, Path(temp) / "missing-helper", temp, marker, mode=None)
         socket_session(door, crashing, temp)
+        socket_session(door, crashing, temp, "tty", pause="resume")
+        socket_session(door, crashing, temp, "tty", pause="shutdown")
         socket_session(door, crashing, temp, "off")
         socket_session(door, crashing, temp, silent=True)
         assert not marker.is_file(), "A terminal backend started the helper"

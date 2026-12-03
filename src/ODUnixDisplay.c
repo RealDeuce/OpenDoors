@@ -335,8 +335,13 @@ void ODUnixDisplayPoll(void)
 
    if(pLocalConsole == NULL || bInteractiveDisplay)
       return;
-   while((result = ODDisplayConsoleReadKey(pLocalConsole, &key)) > 0)
+   if(bOutputOnlyTerminal)
+      result = -ODDisplayConsoleRender(pLocalConsole, NULL, 0, 0, 0);
+   else
    {
+      while((result = ODDisplayConsoleReadKey(pLocalConsole, &key)) > 0)
+      {
+      }
    }
    if(result < 0)
    {

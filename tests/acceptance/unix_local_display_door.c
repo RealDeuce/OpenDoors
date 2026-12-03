@@ -84,8 +84,11 @@ static int RunLocalSession(const char *scenario)
 
 int main(int argc, char **argv)
 {
+   int backpressure = argc == 3 && strcmp(argv[2], "backpressure") == 0;
+   unsigned i;
+
    OD_TEST_CHECK(argc == 2 || argc == 3);
-   if(argc == 3)
+   if(argc == 3 && !backpressure)
    {
       char *options[] = {argv[0], argv[2], NULL};
       OD_TEST_CHECK(strcmp(argv[2], "-SILENT") == 0);
@@ -116,6 +119,15 @@ int main(int argc, char **argv)
    fflush(stdout);
    od_disp_emu("\x1b[2;1H\x1b[31mLOCAL-ONLY:\xb3", FALSE);
    OD_TEST_CHECK(od_get_key(TRUE) == 'x');
+   if(backpressure)
+   {
+      for(i = 0; i < 256; ++i)
+         od_disp_str("0123456789abcdefghijklmnopqrstuvwxyz"
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\r\n");
+      od_disp_emu("\x1b[2;1H\x1b[0mLATEST-OPERATOR", FALSE);
+      od_disp_str("CALLER-PROGRESS");
+      OD_TEST_CHECK(od_get_key(TRUE) == 'y');
+   }
    od_disp_str("CALLER-DONE");
    od_exit(0, FALSE);
    return(0);

@@ -1,10 +1,16 @@
 /* Common st_console presenter for in-process and helper displays. */
 
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
 #define BUILDING_OPENDOORS
 
 #include <errno.h>
-#include <stdio.h>
+#include <fcntl.h>
+#include <limits.h>
 #include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
 
 #include "OpenDoor.h"
 #include "ODUnixDisplay.h"
@@ -13,12 +19,51 @@
 #include "st_codepage.h"
 #include "cp437.h"
 
+typedef struct {
+   int fd;
+   size_t offset;
+   size_t length;
+   /* Room for one 80x25 ANSI update, including styles and positioning. */
+   unsigned char bytes[128 * OD_UNIX_DISPLAY_WIDTH * OD_UNIX_DISPLAY_HEIGHT];
+   bool pending;
+   unsigned char cells[OD_UNIX_DISPLAY_BYTES];
+   unsigned column;
+   unsigned row;
+   int visible;
+} tODTerminalOutput;
+
+struct ODDisplayConsole {
+   st_console_t *console;
+   tODTerminalOutput *terminal;
+};
+
 static int terminal_write(void *context, const void *data, size_t size)
 {
-   FILE *stream = context;
+   tODTerminalOutput *terminal = context;
 
-   if(fwrite(data, 1, size, stream) != size || fflush(stream) != 0)
-      return(EIO);
+   if(size > sizeof(terminal->bytes) - terminal->length)
+      return(ENOBUFS);
+   memcpy(terminal->bytes + terminal->length, data, size);
+   terminal->length += size;
+   return(0);
+}
+
+/* One nonblocking write per attempt. Keep any partial escape sequence in
+ * order with the rest of the update. Positive means there are bytes left. */
+static int terminal_flush(tODTerminalOutput *terminal)
+{
+   ssize_t written;
+
+   if(terminal->length == 0)
+      return(0);
+   written = write(terminal->fd, terminal->bytes + terminal->offset,
+      terminal->length - terminal->offset);
+   if(written < 0)
+      return(errno == EAGAIN || errno == EINTR ? 1 : -1);
+   terminal->offset += (size_t)written;
+   if(terminal->offset != terminal->length)
+      return(1);
+   terminal->offset = terminal->length = 0;
    return(0);
 }
 
@@ -36,7 +81,7 @@ tODDisplayConsole *ODDisplayConsoleOpen(tODDisplayBackend backend, int interacti
       .mapping_count = sizeof(codepage_0_mapping) / sizeof(codepage_0_mapping[0]),
       .fallback_glyph = '?'
    };
-   const struct st_console_ansi_io ansi = {.write = terminal_write, .context = stdout};
+   struct st_console_ansi_io ansi = {.write = terminal_write};
    const struct st_console_config config = {
       .columns = OD_UNIX_DISPLAY_WIDTH,
       .rows = OD_UNIX_DISPLAY_HEIGHT,
@@ -48,7 +93,7 @@ tODDisplayConsole *ODDisplayConsoleOpen(tODDisplayBackend backend, int interacti
       ST_CONSOLE_BACKEND_ANSI, ST_CONSOLE_BACKEND_WAYLAND, ST_CONSOLE_BACKEND_X11,
       ST_CONSOLE_BACKEND_QUARTZ, ST_CONSOLE_BACKEND_SDL
    };
-   st_console_t *console;
+   tODDisplayConsole *display_console;
    uint16_t font_id;
 
    if(backend == kODDisplayWayland)
@@ -63,21 +108,52 @@ tODDisplayConsole *ODDisplayConsoleOpen(tODDisplayBackend backend, int interacti
          return(NULL);
    }
    display.backend = backends[backend];
+   display_console = calloc(1, sizeof(*display_console));
+   if(display_console == NULL)
+      return(NULL);
    if(backend == kODDisplayTTY && !interactive)
-      display.ansi_io = &ansi;
-   if(st_console_create(&console, &display, &config) != 0)
-      return(NULL);
-   if(st_console_register_static_font(console, &font, &font_id) != 0 || font_id != 0)
    {
-      st_console_destroy(console);
-      return(NULL);
+      char path[PATH_MAX];
+      tODTerminalOutput *terminal;
+
+      /* Open a separate file description so stdout and inherited copies
+       * keep their original blocking behavior. */
+      if(ttyname_r(STDOUT_FILENO, path, sizeof(path)) != 0)
+         goto failed;
+      terminal = calloc(1, sizeof(*terminal));
+      if(terminal == NULL)
+         goto failed;
+      display_console->terminal = terminal;
+      terminal->fd = open(path, O_WRONLY | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
+      if(terminal->fd == -1)
+         goto failed;
+      ansi.context = terminal;
+      display.ansi_io = &ansi;
+   }
+   if(st_console_create(&display_console->console, &display, &config) != 0)
+      goto failed;
+   if(st_console_register_static_font(display_console->console, &font, &font_id) != 0
+      || font_id != 0)
+   {
+      st_console_destroy(display_console->console);
+      goto failed;
    }
    if(backend != kODDisplayTTY)
-      (void)st_console_set_title(console, "OpenDoors");
-   return(console);
+      (void)st_console_set_title(display_console->console, "OpenDoors");
+   return(display_console);
+
+failed:
+   if(display_console->terminal != NULL)
+   {
+      if(display_console->terminal->fd != -1)
+         close(display_console->terminal->fd);
+      free(display_console->terminal);
+   }
+   free(display_console);
+   return(NULL);
 }
 
-int ODDisplayConsoleRender(tODDisplayConsole *console, const unsigned char *screen,
+int ODDisplayConsoleRender(tODDisplayConsole *display_console, const unsigned char *screen,
    unsigned column, unsigned row, int visible)
 {
    static const unsigned int colours[] =
@@ -89,6 +165,39 @@ int ODDisplayConsoleRender(tODDisplayConsole *console, const unsigned char *scre
    int result;
    uint32_t columns;
    uint32_t rows;
+   st_console_t *console = display_console->console;
+   tODTerminalOutput *terminal = display_console->terminal;
+
+   if(terminal != NULL)
+   {
+      result = terminal_flush(terminal);
+      if(result < 0)
+         return(1);
+      if(result > 0)
+      {
+         /* Keep the newest screen while the previous ANSI update drains.
+          * The renderer computes its next diff against the drained update. */
+         if(screen != NULL)
+         {
+            memcpy(terminal->cells, screen, sizeof(terminal->cells));
+            terminal->column = column;
+            terminal->row = row;
+            terminal->visible = visible;
+            terminal->pending = true;
+         }
+         return(0);
+      }
+      if(screen == NULL)
+      {
+         if(!terminal->pending)
+            return(0);
+         screen = terminal->cells;
+         column = terminal->column;
+         row = terminal->row;
+         visible = terminal->visible;
+      }
+      terminal->pending = false;
+   }
    if(st_console_size(console, &columns, &rows) != 0)
       return(1);
    rectangle.width = columns < OD_UNIX_DISPLAY_WIDTH ? columns : OD_UNIX_DISPLAY_WIDTH;
@@ -117,7 +226,9 @@ int ODDisplayConsoleRender(tODDisplayConsole *console, const unsigned char *scre
          ST_CONSOLE_CURSOR_UNDERLINE);
    if(st_console_end_update(console) != 0 || result != 0)
       return(1);
-   return(st_console_present(console) != 0);
+   if(st_console_present(console) != 0)
+      return(1);
+   return(terminal != NULL && terminal_flush(terminal) < 0);
 }
 
 static uint16_t ODDisplayConsoleKey(const struct st_console_event *event)
@@ -162,7 +273,7 @@ int ODDisplayConsoleReadKey(tODDisplayConsole *console, unsigned short *key)
 {
    struct st_console_event event;
 
-   while(st_console_event_try(console, &event) == 0)
+   while(st_console_event_try(console->console, &event) == 0)
    {
       if(event.type == ST_CONSOLE_EVENT_CLOSE)
          return(-1);
@@ -175,9 +286,24 @@ int ODDisplayConsoleReadKey(tODDisplayConsole *console, unsigned short *key)
 
 void ODDisplayConsoleClose(tODDisplayConsole *console, int output_only_terminal)
 {
-   static const char reset[] = "\033[0m\033[?25h\r\n";
+   tODTerminalOutput *terminal = console->terminal;
 
-   st_console_destroy(console);
-   if(output_only_terminal)
-      (void)terminal_write(stdout, reset, sizeof(reset) - 1);
+   if(terminal != NULL)
+   {
+      /* Discard queued display output. Cancel an escape sequence that was
+       * partially written so the terminal can interpret the reset. */
+      terminal->length = terminal->offset != 0 ? 1 : 0;
+      terminal->bytes[0] = '\030';
+      terminal->offset = 0;
+   }
+   st_console_destroy(console->console);
+   if(terminal != NULL)
+   {
+      if(output_only_terminal)
+         (void)terminal_write(terminal, "\r\n", 2);
+      (void)terminal_flush(terminal);
+      close(terminal->fd);
+      free(terminal);
+   }
+   free(console);
 }
