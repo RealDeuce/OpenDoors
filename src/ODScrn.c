@@ -83,6 +83,9 @@
 #include "ODSafe.h"
 #include "ODSync.h"
 #include "ODVScrn.h"
+#ifdef OD_UNIX_LOCAL_DISPLAY
+#include "ODUnixDisplay.h"
+#endif
 #ifdef ODPLAT_WIN32
 #include "ODConsole.h"
 #include "ODKrnl.h"
@@ -1170,6 +1173,8 @@ tODResult ODScrnInitialize(void)
    btDisplayCursorRow = btCursorRow + btTopBoundary;
    bDisplayCaretOn = bCaretOn;
    bScreenDirty = ODPlatGetWindowsSubsystem() == kODWindowsSubsystemConsole;
+#elif defined(OD_UNIX_LOCAL_DISPLAY)
+   ODScrnPublish();
 #endif
 
    /* Return with success. */
@@ -1188,6 +1193,9 @@ tODResult ODScrnInitialize(void)
  */
 void ODScrnShutdown(void)
 {
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   ODUnixDisplayStop();
+#endif
 #ifdef ODPLAT_WIN32
    if(bScreenPresentationActive)
    {
@@ -1219,6 +1227,17 @@ void ODScrnShutdown(void)
 #endif
 #endif
 }
+
+#ifdef OD_UNIX_LOCAL_DISPLAY
+void ODScrnPublish(void)
+{
+   if(pScrnBuffer != NULL && !od_control.od_silent_mode)
+   {
+      ODUnixDisplayPublish(pScrnBuffer, btCursorColumn + btLeftBoundary,
+         btCursorRow + btTopBoundary, bCaretOn);
+   }
+}
+#endif
 
 
 /* ----------------------------------------------------------------------------
@@ -1386,6 +1405,8 @@ void ODScrnEnableCaret(BOOL bEnable)
       bCaretOn = (BYTE)bEnable;
       bScreenDirty = TRUE;
    }
+#elif defined(OD_UNIX_LOCAL_DISPLAY)
+   bCaretOn = (BYTE)bEnable;
 #endif
 
 #ifdef ODPLAT_DOS

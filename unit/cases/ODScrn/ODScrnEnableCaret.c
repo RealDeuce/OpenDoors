@@ -124,7 +124,24 @@ static void enables_and_disables_the_bios_caret(void)
 }
 #endif
 
+#ifdef OD_UNIX_LOCAL_DISPLAY
+static void tracks_caret_visibility_for_the_unix_renderer(void)
+{
+   bCaretOn = FALSE;
+   bCaretPresentationChange = FALSE;
+   utt_ODScrnEnableCaret(TRUE);
+   UT_ASSERT_EQ_INT(TRUE, bCaretOn);
+   bCaretPresentationChange = TRUE;
+   utt_ODScrnEnableCaret(FALSE);
+   UT_ASSERT_EQ_INT(FALSE, bCaretOn);
+   UT_ASSERT_EQ_INT(TRUE, bRequestedCaretOn);
+}
+#endif
+
 static const UTTestCase ut_cases[] = {
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   {"unix caret", tracks_caret_visibility_for_the_unix_renderer},
+#endif
    {"requested state", updates_the_requested_state_only_outside_presentation_changes},
 #ifdef ODPLAT_WIN32
    {"windows state", dirties_only_a_changed_windows_caret_state},

@@ -8,7 +8,7 @@
 #include "ODCore.h"
 #include "ODGen.h"
 #include "ODKrnl.h"
-#ifdef ODPLAT_WIN32
+#if defined(ODPLAT_WIN32) || defined(OD_UNIX_LOCAL_DISPLAY)
 #include "ODScrn.h"
 #endif
 #include "ODSync.h"
@@ -118,7 +118,7 @@ void ODSyncAPIExit(void)
    }
    if(nAPILevel == 1 && eODLifecycleState == kODLifecycleActive)
       ODKrnlDispatchPending(TRUE);
-#ifdef ODPLAT_WIN32
+#if defined(ODPLAT_WIN32) || defined(OD_UNIX_LOCAL_DISPLAY)
    if(nAPILevel == 1 && eODLifecycleState == kODLifecycleActive)
       ODScrnPublish();
 #endif
@@ -148,7 +148,7 @@ unsigned ODSyncAPIRelease(void)
    unsigned nSavedAPILevel = nAPILevel;
 
    ASSERT(nSavedAPILevel != 0);
-#ifdef ODPLAT_WIN32
+#if defined(ODPLAT_WIN32) || defined(OD_UNIX_LOCAL_DISPLAY)
    ODScrnPublish();
 #endif
    nAPILevel = 0;

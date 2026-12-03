@@ -1,7 +1,7 @@
 #define UT_CUSTOM_MOCK_ODKrnlDispatchPending
 #define UT_CUSTOM_MOCK_od_exit
 #define UT_CUSTOM_MOCK_ODSyncSessionShutdown
-#ifdef ODPLAT_WIN32
+#if defined(ODPLAT_WIN32) || defined(OD_UNIX_LOCAL_DISPLAY)
 #define UT_CUSTOM_MOCK_ODScrnPublish
 #endif
 static unsigned ut_publishes;
@@ -29,7 +29,7 @@ void utm_ODKrnlDispatchPending(BOOL allow_callbacks)
    ut_allow_callbacks = allow_callbacks;
    ut_call_order[ut_call_order_length++] = 'D';
 }
-#ifdef ODPLAT_WIN32
+#if defined(ODPLAT_WIN32) || defined(OD_UNIX_LOCAL_DISPLAY)
 void utm_ODScrnPublish(void)
 {
    ++ut_publishes;
@@ -67,7 +67,7 @@ static void defers_release_until_the_outermost_exit(void)
    UT_ASSERT_EQ_UINT(0, nAPILevel);
    UT_ASSERT_EQ_UINT(1, ut_pending_dispatches);
    UT_ASSERT_EQ_INT(TRUE, ut_allow_callbacks);
-#ifdef ODPLAT_WIN32
+#if defined(ODPLAT_WIN32) || defined(OD_UNIX_LOCAL_DISPLAY)
    UT_ASSERT_EQ_UINT(1, ut_publishes);
    UT_ASSERT_EQ_UINT(2, ut_call_order_length);
    UT_ASSERT_EQ_INT('D', ut_call_order[0]);

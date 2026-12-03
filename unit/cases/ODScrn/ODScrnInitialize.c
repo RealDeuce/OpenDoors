@@ -1,6 +1,11 @@
 #define UT_CUSTOM_MOCK_malloc
 #define UT_CUSTOM_MOCK_ODScrnClear
 #define UT_CUSTOM_MOCK_ODScrnEnableCaret
+#ifdef OD_UNIX_LOCAL_DISPLAY
+#define UT_CUSTOM_MOCK_ODScrnPublish
+static unsigned ut_publishes;
+void utm_ODScrnPublish(void) { ++ut_publishes; }
+#endif
 #ifdef ODPLAT_WIN32
 #define UT_CUSTOM_MOCK_free
 #define UT_CUSTOM_MOCK_ODConsoleInitialize
@@ -175,6 +180,9 @@ static void reset_initialize(void)
    ut_fill(ut_buffer, 0x5a, sizeof(ut_buffer));
    ut_malloc_fail_call = 0; ut_malloc_calls = ut_clear_calls = 0;
    ut_caret_calls = 0; pScrnBuffer = NULL; bCaretOn = TRUE;
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   ut_publishes = 0;
+#endif
 #ifdef ODPLAT_WIN32
    ut_fill(ut_display_buffer, 0xa5, sizeof(ut_display_buffer));
    pDisplayBuffer = NULL; bScreenPresentationActive = FALSE;
@@ -204,6 +212,9 @@ static void assert_common_success_state(void)
    UT_ASSERT_EQ_UINT(0, btTopBoundary); UT_ASSERT_EQ_UINT(24, btBottomBoundary);
    UT_ASSERT_EQ_UINT(0x07, btCurrentAttribute); UT_ASSERT(bScrollEnabled);
    UT_ASSERT_EQ_UINT(1, ut_caret_calls);
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   UT_ASSERT_EQ_UINT(1, ut_publishes);
+#endif
 }
 
 static void reports_allocation_failure_for_a_memory_backed_screen(void)

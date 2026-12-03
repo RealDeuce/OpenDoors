@@ -76,6 +76,35 @@ separate:
 Use `-Clean` when the selected build tree must be recreated. All example
 programs are self-contained apart from their OpenDoors dependency.
 
+## Unix operator display
+
+Build the optional local display with CMake 3.22 or later. The OpenDoors
+source tree includes the SyncTERM console component and CP437 font it uses.
+
+```sh
+cmake -S . -B build -DOPENDOORS_BUILD_LOCAL_DISPLAY=ON \
+  -DCMAKE_INSTALL_PREFIX=/path/to/prefix
+cmake --build build --parallel
+cmake --install build
+```
+
+The build installs `opendoors-local-display` in `CMAKE_INSTALL_LIBEXECDIR`.
+For an uninstalled build or a relocated install, set
+`OPENDOORS_LOCAL_DISPLAY_HELPER` to the absolute path of that executable.
+
+Set `OPENDOORS_LOCAL_DISPLAY=window` in the door's environment to open a
+separate operator window. On macOS this selects Quartz. On other Unix systems
+it tries Wayland and then X11, depending on the build and the desktop session.
+The values `wayland`, `x11`, and `quartz` select a specific backend.
+`OPENDOORS_LOCAL_DISPLAY=tty` renders to stdout for a socket session when
+stdout is a terminal. A door using stdio for the caller can use a separate
+window. An unset variable or silent mode leaves the operator display off.
+
+The helper displays the 80×25 OpenDoors local screen with a CP437 bitmap
+font and a cursor. Keyboard input continues through the door's existing
+transport. The display is optional and a failed helper does not end the door
+session.
+
 ## DOS
 
 The DOS project is deliberately separate from the host CMake project. With

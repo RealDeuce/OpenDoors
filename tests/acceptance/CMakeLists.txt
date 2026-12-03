@@ -231,3 +231,14 @@ if(OPENDOORS_ACCEPTANCE_EXTENDED)
             "acceptance.transport.${_opendoors_scenario}")
     endforeach()
 endif()
+
+if(TARGET opendoors-local-display)
+    add_executable(opendoors_acceptance_local_display_door unix_local_display_door.c)
+    target_link_libraries(opendoors_acceptance_local_display_door
+        PRIVATE "${OPENDOORS_ACCEPTANCE_LIBRARY}")
+    add_test(NAME acceptance.unix_local_display
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/unix_local_display.py"
+            "$<TARGET_FILE:opendoors_acceptance_local_display_door>"
+            "$<TARGET_FILE:opendoors-local-display>")
+    set_tests_properties(acceptance.unix_local_display PROPERTIES TIMEOUT 30)
+endif()

@@ -41,6 +41,11 @@ if(WIN32)
     list(APPEND OPENDOORS_SOURCES ODConsole.c ODFrame.c ODRes.rc)
 endif()
 
+if(OPENDOORS_BUILD_LOCAL_DISPLAY)
+    list(APPEND OPENDOORS_SOURCES ODUnixDisplay.c)
+    check_symbol_exists(shm_open "sys/mman.h" OPENDOORS_HAVE_SHM_OPEN)
+endif()
+
 set(OPENDOORS_PUBLIC_HEADERS
     "${PROJECT_SOURCE_DIR}/include/ODStat.h"
     "${PROJECT_SOURCE_DIR}/include/OpenDoor.h")
@@ -114,6 +119,17 @@ function(opendoors_configure_library target)
     if(WIN32)
         target_link_libraries(${target} PRIVATE
             ws2_32 user32 gdi32 advapi32 shell32 uuid comctl32)
+    endif()
+    if(OPENDOORS_BUILD_LOCAL_DISPLAY)
+        target_compile_features(${target} PRIVATE c_std_11)
+        target_compile_definitions(${target} PRIVATE OD_UNIX_LOCAL_DISPLAY=1
+            OD_UNIX_DISPLAY_HELPER="${CMAKE_INSTALL_FULL_LIBEXECDIR}/opendoors-local-display")
+        if(OD_HAVE_SPAWN_CLOSEFROM)
+            target_compile_definitions(${target} PRIVATE OD_HAVE_SPAWN_CLOSEFROM=1)
+        endif()
+        if(NOT OPENDOORS_HAVE_SHM_OPEN)
+            target_link_libraries(${target} PRIVATE rt)
+        endif()
     endif()
     set_target_properties(${target} PROPERTIES
         C_VISIBILITY_PRESET hidden

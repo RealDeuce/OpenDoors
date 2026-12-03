@@ -422,7 +422,12 @@
     {"source":"src/ODScrn.c","function":"ODScrnEnableScrolling","case":"unit/cases/ODScrn/ODScrnEnableScrolling.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODScrn.c","function":"ODScrnGetTextInfo","case":"unit/cases/ODScrn/ODScrnGetTextInfo.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODScrn.c","function":"ODScrnDisplayString","case":"unit/cases/ODScrn/ODScrnDisplayString.c","platforms":["unix","windows","dos16","dos32"]},
-    {"source":"src/ODScrn.c","function":"ODScrnShutdown","case":"unit/cases/ODScrn/ODScrnShutdown.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODUnixDisplay.c","function":"ODUnixDisplayMemory","case":"unit/cases/ODUnixDisplay/ODUnixDisplayMemory.c","platforms":["unix"]},
+    {"source":"src/ODUnixDisplay.c","function":"ODUnixDisplaySpawn","case":"unit/cases/ODUnixDisplay/ODUnixDisplaySpawn.c","platforms":["unix"],"configurations":[{"name":"spawn","provided_variables":["environ"]}]},
+    {"source":"src/ODUnixDisplay.c","function":"ODUnixDisplayStart","case":"unit/cases/ODUnixDisplay/ODUnixDisplayStart.c","platforms":["unix"]},
+    {"source":"src/ODUnixDisplay.c","function":"ODUnixDisplayPublish","case":"unit/cases/ODUnixDisplay/ODUnixDisplayPublish.c","platforms":["unix"]},
+    {"source":"src/ODUnixDisplay.c","function":"ODUnixDisplayStop","case":"unit/cases/ODUnixDisplay/ODUnixDisplayStop.c","platforms":["unix"]},
+    {"source":"src/ODScrn.c","function":"ODScrnShutdown","case":"unit/cases/ODScrn/ODScrnShutdown.c","platforms":["unix","windows","dos16","dos32"],"configurations":[{"name":"default"},{"name":"local-display","platforms":["unix"],"defines":["OD_UNIX_LOCAL_DISPLAY=1"]}]},
     {"source":"src/ODScrn.c","function":"ODScrnRingBell","case":"unit/cases/ODScrn/ODScrnRingBell.c","platforms":["unix","windows","dos16","dos32"],"configurations":[{"name":"default","turbo_late_declarations":["void utm_ODPlatRingBell(void);"]}]},
     {"source":"src/ODScrn.c","function":"ODScrnScrollUpAndInvalidate","case":"unit/cases/ODScrn/ODScrnScrollUpAndInvalidate.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODScrn.c","function":"ODScrnClearToEndOfLine","case":"unit/cases/ODScrn/ODScrnClearToEndOfLine.c","platforms":["unix","windows","dos16","dos32"]},
@@ -441,7 +446,7 @@
     {"source":"src/ODScrn.c","function":"ODScrnLocalInput","case":"unit/cases/ODScrn/ODScrnLocalInput.c","platforms":["windows","dos16","dos32"]},
     {"source":"src/ODScrn.c","function":"ODScrnGetCursorPos","case":"unit/cases/ODScrn/ODScrnGetCursorPos.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODScrn.c","function":"ODScrnUpdateCaretPos","case":"unit/cases/ODScrn/ODScrnUpdateCaretPos.c","platforms":["unix","windows","dos16","dos32"]},
-    {"source":"src/ODScrn.c","function":"ODScrnEnableCaret","case":"unit/cases/ODScrn/ODScrnEnableCaret.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODScrn.c","function":"ODScrnEnableCaret","case":"unit/cases/ODScrn/ODScrnEnableCaret.c","platforms":["unix","windows","dos16","dos32"],"configurations":[{"name":"default"},{"name":"local-display","platforms":["unix"],"defines":["OD_UNIX_LOCAL_DISPLAY=1"]}]},
     {"source":"src/ODScrn.c","function":"ODScrnInvalidate","case":"unit/cases/ODScrn/ODScrnInvalidate.c","platforms":["windows"]},
     {"source":"src/ODScrn.c","function":"ODScrnSetFocusToWindow","case":"unit/cases/ODScrn/ODScrnSetFocusToWindow.c","platforms":["windows"]},
     {"source":"src/ODScrn.c","function":"ODScrnSetWinCaretPos","case":"unit/cases/ODScrn/ODScrnSetWinCaretPos.c","platforms":["windows"]},
@@ -451,9 +456,9 @@
     {"source":"src/ODScrn.c","function":"ODScrnAdjustWindows","case":"unit/cases/ODScrn/ODScrnAdjustWindows.c","platforms":["windows"]},
     {"source":"src/ODScrn.c","function":"ODScrnCreateWin","case":"unit/cases/ODScrn/ODScrnCreateWin.c","platforms":["windows"]},
     {"source":"src/ODScrn.c","function":"ODScrnPaint","case":"unit/cases/ODScrn/ODScrnPaint.c","platforms":["windows"]},
-    {"source":"src/ODScrn.c","function":"ODScrnPublish","case":"unit/cases/ODScrn/ODScrnPublish.c","platforms":["windows"]},
+    {"source":"src/ODScrn.c","function":"ODScrnPublish","case":"unit/cases/ODScrn/ODScrnPublish.c","platforms":["unix","windows"],"configurations":[{"name":"default","platforms":["windows"]},{"name":"local-display","platforms":["unix"],"defines":["OD_UNIX_LOCAL_DISPLAY=1"]}]},
     {"source":"src/ODScrn.c","function":"ODScrnWindowProc","case":"unit/cases/ODScrn/ODScrnWindowProc.c","platforms":["windows"]},
-    {"source":"src/ODScrn.c","function":"ODScrnInitialize","case":"unit/cases/ODScrn/ODScrnInitialize.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODScrn.c","function":"ODScrnInitialize","case":"unit/cases/ODScrn/ODScrnInitialize.c","platforms":["unix","windows","dos16","dos32"],"configurations":[{"name":"default"},{"name":"local-display","platforms":["unix"],"defines":["OD_UNIX_LOCAL_DISPLAY=1"]}]},
     {"source":"src/ODKrnl.c","function":"ODKrnlInitialize","case":"unit/cases/ODKrnl/ODKrnlInitialize.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODKrnl.c","function":"ODKrnlDeliverTimeMessage","case":"unit/cases/ODKrnl/ODKrnlDeliverTimeMessage.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODKrnl.c","function":"ODKrnlForceOpenDoorsShutdown","case":"unit/cases/ODKrnl/ODKrnlForceOpenDoorsShutdown.c","platforms":["unix","windows","dos16","dos32"]},
@@ -1843,7 +1848,8 @@
       "source": "src/ODSync.c",
       "function": "ODSyncAPIRelease",
       "case": "unit/cases/ODSync/ODSyncAPIRelease.c",
-      "platforms": ["unix", "windows", "dos16", "dos32"]
+      "platforms": ["unix", "windows", "dos16", "dos32"],
+      "configurations": [{"name": "default"}, {"name": "local-display", "platforms": ["unix"], "defines": ["OD_UNIX_LOCAL_DISPLAY=1"]}]
     },
     {
       "source": "src/ODSync.c",
@@ -1861,7 +1867,8 @@
       "source": "src/ODSync.c",
       "function": "ODSyncAPIExit",
       "case": "unit/cases/ODSync/ODSyncAPIExit.c",
-      "platforms": ["unix", "windows", "dos16", "dos32"]
+      "platforms": ["unix", "windows", "dos16", "dos32"],
+      "configurations": [{"name": "default"}, {"name": "local-display", "platforms": ["unix"], "defines": ["OD_UNIX_LOCAL_DISPLAY=1"]}]
     },
     {
       "source": "src/ODSync.c",

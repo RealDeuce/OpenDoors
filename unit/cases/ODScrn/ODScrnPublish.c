@@ -1,3 +1,4 @@
+#ifdef ODPLAT_WIN32
 #define UT_CUSTOM_MOCK_ODMutexLock
 #define UT_CUSTOM_MOCK_ODMutexUnlock
 #define UT_CUSTOM_MOCK_memcpy
@@ -144,3 +145,45 @@ static const UTTestCase ut_cases[] = {
    {"no window", publishes_before_the_window_exists},
    {"console", publishes_directly_to_a_console}
 };
+#else
+#define UT_CUSTOM_MOCK_ODUnixDisplayPublish
+static BYTE ut_cells[OD_SCREEN_WIDTH * OD_SCREEN_HEIGHT * 2];
+static unsigned ut_publishes;
+
+void utm_ODUnixDisplayPublish(const void *cells, unsigned column, unsigned row,
+   int visible)
+{
+   ++ut_publishes;
+   UT_ASSERT_EQ_PTR(ut_cells, cells);
+   UT_ASSERT_EQ_UINT(8, column);
+   UT_ASSERT_EQ_UINT(10, row);
+   UT_ASSERT_EQ_INT(TRUE, visible);
+}
+
+static void publishes_local_cells_and_absolute_caret(void)
+{
+   ut_publishes = 0;
+   pScrnBuffer = NULL;
+   od_control.od_silent_mode = FALSE;
+   utt_ODScrnPublish();
+   UT_ASSERT_EQ_UINT(0, ut_publishes);
+
+   pScrnBuffer = ut_cells;
+   od_control.od_silent_mode = TRUE;
+   utt_ODScrnPublish();
+   UT_ASSERT_EQ_UINT(0, ut_publishes);
+
+   od_control.od_silent_mode = FALSE;
+   btCursorColumn = 3;
+   btCursorRow = 4;
+   btLeftBoundary = 5;
+   btTopBoundary = 6;
+   bCaretOn = TRUE;
+   utt_ODScrnPublish();
+   UT_ASSERT_EQ_UINT(1, ut_publishes);
+}
+
+static const UTTestCase ut_cases[] = {
+   {"local frame", publishes_local_cells_and_absolute_caret}
+};
+#endif

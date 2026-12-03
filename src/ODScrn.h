@@ -99,11 +99,14 @@ void ODScrnLocalInput(BYTE btLeft, BYTE btRow, char *pszString,
    BYTE btMaxChars);
 #endif /* OD_TEXTMODE */
 
-/* Functions for local screen window under Win32 version. */
+/* Publish the completed local screen. */
+#if defined(ODPLAT_WIN32) || defined(OD_UNIX_LOCAL_DISPLAY)
+void ODScrnPublish(void);
+#endif
+/* Functions for the Win32 local screen window. */
 #ifdef ODPLAT_WIN32
 tODResult ODScrnStartWindow(HANDLE hInstance, HWND hwndFrame);
 void ODScrnStopWindow(void);
-void ODScrnPublish(void);
 void ODScrnSetFocusToWindow(void);
 void ODScrnAdjustWindows(void);
 #endif /* ODPLAT_WIN32 */
