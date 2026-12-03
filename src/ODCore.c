@@ -89,6 +89,9 @@
 #include "ODVScrn.h"
 #include "ODCore.h"
 #include "ODInQue.h"
+#ifdef OD_UNIX_LOCAL_DISPLAY
+#include "ODUnixDisplay.h"
+#endif
 #ifdef ODPLAT_WIN32
 #include "ODFrame.h"
 #endif /* ODPLAT_WIN32 */
@@ -1849,4 +1852,15 @@ ODAPIDEF tODControl * ODCALL od_control_get(void)
    if(!ODSyncPublicCallAllowed()) return(NULL);
 
    return(&od_control);
+}
+
+ODAPIDEF BOOL ODCALL od_local_display_is_tty(void)
+{
+   if(!ODSyncPublicCallAllowed()) return(FALSE);
+
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   return(ODUnixDisplayIsTTY());
+#else
+   return(FALSE);
+#endif
 }

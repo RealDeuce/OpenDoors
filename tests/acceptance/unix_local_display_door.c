@@ -34,6 +34,7 @@ static int RunLocalSession(const char *scenario)
    if(strcmp(scenario, "local-off") == 0)
    {
       OD_TEST_CHECK(od_control.od_silent_mode);
+      OD_TEST_CHECK(!od_local_display_is_tty());
       od_disp_str("LOCAL-OFF");
       od_exit(0, FALSE);
       return(0);
@@ -51,7 +52,7 @@ static int RunLocalSession(const char *scenario)
       od_control.od_hot_key[0] = OD_KEY_F2 << 8;
       od_control.od_hot_function[0] = LocalHotkey;
    }
-   od_disp_str("LOCAL-READY");
+   od_disp_str(od_local_display_is_tty() ? "LOCAL-TTY" : "LOCAL-OTHER");
    od_disp_emu("\x1b[2;1H\x1b[5;31mLOCAL-ONLY:\xb3", FALSE);
    if(strcmp(scenario, "local-close") == 0)
    {
@@ -79,6 +80,7 @@ static int RunLocalSession(const char *scenario)
    od_disp_str("LOCAL-KEYS-OK");
    od_sleep(100);
    od_exit(0, FALSE);
+   OD_TEST_CHECK(!od_local_display_is_tty());
    return(0);
 }
 
@@ -88,6 +90,7 @@ int main(int argc, char **argv)
    unsigned i;
 
    OD_TEST_CHECK(argc == 2 || argc == 3);
+   OD_TEST_CHECK(!od_local_display_is_tty());
    if(argc == 3 && !backpressure)
    {
       char *options[] = {argv[0], argv[2], NULL};
@@ -118,6 +121,7 @@ int main(int argc, char **argv)
    od_disp_str("CALLER-READY");
    fflush(stdout);
    od_disp_emu("\x1b[2;1H\x1b[31mLOCAL-ONLY:\xb3", FALSE);
+   od_disp_str(od_local_display_is_tty() ? "CALLER-TTY" : "CALLER-OTHER");
    OD_TEST_CHECK(od_get_key(TRUE) == 'x');
    if(backpressure)
    {

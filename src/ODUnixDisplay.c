@@ -350,6 +350,11 @@ void ODUnixDisplayPoll(void)
    }
 }
 
+int ODUnixDisplayIsTTY(void)
+{
+   return(pLocalConsole != NULL && (bRestoreDisplayTerminal || bOutputOnlyTerminal));
+}
+
 int ODUnixDisplaySuspendTerminal(void)
 {
    if(!bRestoreDisplayTerminal)

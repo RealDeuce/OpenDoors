@@ -83,3 +83,4 @@ EXPORTS
    od_reserve_end=od_reserve_end@0 @78
    pdef_od_onerow=pdef_od_onerow@4 @79
    od_get_user_id=od_get_user_id@0 @80
+   od_local_display_is_tty=od_local_display_is_tty@0 @81

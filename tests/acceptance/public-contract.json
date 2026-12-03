@@ -8400,6 +8400,20 @@
     },
     {
       "kind": "function",
+      "name": "od_local_display_is_tty",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "terminal.screen"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_log_open",
       "platforms": [
         "windows",

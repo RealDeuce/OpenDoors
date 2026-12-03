@@ -163,3 +163,5 @@ EXPORTS
    pdef_od_onerow=_pdef_od_onerow@4 @157
    _od_get_user_id@0=_od_get_user_id@0 @158
    od_get_user_id=_od_get_user_id@0 @159
+   _od_local_display_is_tty@0=_od_local_display_is_tty@0 @160
+   od_local_display_is_tty=_od_local_display_is_tty@0 @161

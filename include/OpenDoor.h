@@ -1091,6 +1091,7 @@ od_control;
  *    od_get_user_id()        - Returns a stable caller identifier
  *    od_set_user_8bit()      - Records eight-bit caller data support
  *    od_control_get()        - Returns a pointer to the od_control structure.
+ *    od_local_display_is_tty() - Reports whether the local display uses a tty.
  */
 ODAPIDEF BOOL ODCALL   od_add_personality(const char *pszName, BYTE btOutputTop,
                           BYTE btOutputBottom,
@@ -1103,6 +1104,7 @@ ODAPIDEF void ODCALL   od_clr_line(void);
 ODAPIDEF void ODCALL   od_clr_scr(void);
 ODAPIDEF BYTE ODCALL   od_color_config(char *pszColorDesc);
 ODAPIDEF tODControl *  ODCALL od_control_get(void);
+ODAPIDEF BOOL ODCALL   od_local_display_is_tty(void);
 ODAPIDEF void ODCALL   od_disp(const char *pachBuffer, INT nSize, BOOL bLocalEcho);
 ODAPIDEF void ODCALL   od_disp_emu(const char *pszToDisplay, BOOL bRemoteEcho);
 ODAPIDEF void ODCALL   od_disp_str(const char *pszToDisplay);

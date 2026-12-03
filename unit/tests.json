@@ -424,6 +424,7 @@
     {"source":"src/ODScrn.c","function":"ODScrnDisplayString","case":"unit/cases/ODScrn/ODScrnDisplayString.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODUnixDisplay.c","function":"ODUnixDisplayStartProcess","case":"unit/cases/ODUnixDisplay/ODUnixDisplayStartProcess.c","platforms":["unix"]},
     {"source":"src/ODUnixDisplay.c","function":"ODUnixDisplayPoll","case":"unit/cases/ODUnixDisplay/ODUnixDisplayPoll.c","platforms":["unix"]},
+    {"source":"src/ODUnixDisplay.c","function":"ODUnixDisplayIsTTY","case":"unit/cases/ODUnixDisplay/ODUnixDisplayIsTTY.c","platforms":["unix"]},
     {"source":"src/ODDisplayConsole.c","function":"terminal_write","case":"unit/cases/ODDisplayConsole/terminal_write.c","platforms":["unix"]},
     {"source":"src/ODDisplayConsole.c","function":"terminal_flush","case":"unit/cases/ODDisplayConsole/terminal_flush.c","platforms":["unix"]},
     {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleOpen","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleOpen.c","platforms":["unix"]},
@@ -1969,6 +1970,13 @@
       "function": "od_control_get",
       "case": "unit/cases/ODCore/od_control_get.c",
       "platforms": ["unix", "windows", "dos16", "dos32"]
+    },
+    {
+      "source": "src/ODCore.c",
+      "function": "od_local_display_is_tty",
+      "case": "unit/cases/ODCore/od_local_display_is_tty.c",
+      "platforms": ["unix", "windows", "dos16", "dos32"],
+      "configurations": [{"name": "default"}, {"name": "local-display", "platforms": ["unix"], "defines": ["OD_UNIX_LOCAL_DISPLAY=1"]}]
     },
     {
       "source": "src/ODCore.c",

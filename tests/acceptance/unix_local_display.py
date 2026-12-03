@@ -13,6 +13,7 @@ import sys
 import tempfile
 import termios
 import time
+import tty
 
 
 def read_until(fd, expected, timeout=5):
@@ -75,6 +76,8 @@ def socket_session(door, helper, cwd, mode=None, crash_marker=None, silent=False
                     caller.sendall(b"y")
                 wire += read_until(caller.fileno(), b"CALLER-DONE")
                 assert b"LOCAL-ONLY" not in wire, wire
+                expected = b"CALLER-OTHER" if suppressed or crash_marker else b"CALLER-TTY"
+                assert expected in wire, wire
                 assert process.wait(timeout=5) == 0, process.stderr.read()
                 if suppressed:
                     assert not select.select([master], [], [], 0)[0], "Suppressed operator terminal was written"
@@ -98,15 +101,16 @@ def stdio_session(door, helper, cwd, crash_marker, mode="tty"):
         env["OPENDOORS_LOCAL_DISPLAY"] = mode
     master, slave = pty.openpty()
     try:
+        tty.setraw(slave)
         with subprocess.Popen(
-            [door, "-"], stdin=subprocess.PIPE, stdout=slave,
+            [door, "-"], stdin=slave, stdout=slave,
             stderr=subprocess.STDOUT, env=env, cwd=cwd,
         ) as process:
             try:
                 wire = read_until(master, b"CALLER-READY")
-                process.stdin.write(b"x")
-                process.stdin.flush()
+                os.write(master, b"x")
                 wire += read_until(master, b"CALLER-DONE")
+                assert b"CALLER-OTHER" in wire, wire
                 assert b"LOCAL-ONLY" not in wire, wire
                 assert b"XDG_RUNTIME_DIR" not in wire, wire
                 assert process.wait(timeout=5) == 0, wire
@@ -140,6 +144,7 @@ def local_session(door, helper, cwd, scenario="local"):
                     assert termios.tcgetattr(slave) == original, "Spawn inherited the door's terminal settings"
                     os.write(master, b"child\n")
                 display = read_until(master, "LOCAL-ONLY:\u2502".encode())
+                assert b"LOCAL-TTY" in display, display
                 assert b"\x1b[5m" in display, display
                 if scenario == "local-callbacks":
                     os.write(master, b"\x1bOP\x1bOQ")
