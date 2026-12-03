@@ -13,6 +13,13 @@ static int RunLocalSession(const char *scenario)
    od_init();
    OD_TEST_CHECK(od_control.baud == 0);
    OD_TEST_CHECK(od_control.od_com_method == 0);
+   if(strcmp(scenario, "local-off") == 0)
+   {
+      OD_TEST_CHECK(od_control.od_silent_mode);
+      od_disp_str("LOCAL-OFF");
+      od_exit(0, FALSE);
+      return(0);
+   }
    if(strcmp(scenario, "local-spawn") == 0)
    {
       const char *args[] = {"sh", "-c",

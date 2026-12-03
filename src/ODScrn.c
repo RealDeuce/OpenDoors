@@ -1173,7 +1173,8 @@ tODResult ODScrnInitialize(void)
    btDisplayCursorRow = btCursorRow + btTopBoundary;
    bDisplayCaretOn = bCaretOn;
    bScreenDirty = ODPlatGetWindowsSubsystem() == kODWindowsSubsystemConsole;
-#elif defined(OD_UNIX_LOCAL_DISPLAY)
+#endif
+#ifdef OD_UNIX_LOCAL_DISPLAY
    ODScrnPublish();
 #endif
 
@@ -1399,13 +1400,19 @@ void ODScrnEnableCaret(BOOL bEnable)
    if(!bCaretPresentationChange)
       bRequestedCaretOn = bEnable;
 
+#if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
+   if(od_control.od_silent_mode)
+      return;
+#endif
+
 #ifdef ODPLAT_WIN32
    if(bCaretOn != (BYTE)bEnable)
    {
       bCaretOn = (BYTE)bEnable;
       bScreenDirty = TRUE;
    }
-#elif defined(OD_UNIX_LOCAL_DISPLAY)
+#endif
+#ifdef OD_UNIX_LOCAL_DISPLAY
    bCaretOn = (BYTE)bEnable;
 #endif
 

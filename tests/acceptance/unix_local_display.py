@@ -147,6 +147,11 @@ def main():
         launcher = Path(temp) / "launch-door"
         launcher.symlink_to(bundled_door)
         local_session(launcher, None, temp)
+        env = dict(os.environ, OPENDOORS_LOCAL_DISPLAY="off")
+        headless = subprocess.run([launcher, "local-off"], input=b"", capture_output=True,
+                                  env=env, cwd=temp, timeout=5)
+        assert headless.returncode == 0, headless.stderr
+        assert not headless.stdout, headless.stdout
         marker = Path(temp) / "helper-started"
         crashing = Path(temp) / "crashing-helper"
         crashing.write_text("#!/bin/sh\nprintf started > helper-started\nkill -KILL $$\n")

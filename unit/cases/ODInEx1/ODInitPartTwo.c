@@ -1,5 +1,7 @@
 #include <setjmp.h>
 
+int strcmp(const char *left, const char *right);
+
 #ifdef ODPLAT_DOS32
 #define UT_PERSONALITY_CALL ODCALL
 #else
@@ -49,6 +51,7 @@
 #define UT_CUSTOM_MOCK_cfgetospeed
 #define UT_CUSTOM_MOCK_exit
 #define UT_CUSTOM_MOCK_gethostname
+#define UT_CUSTOM_MOCK_getenv
 #define UT_CUSTOM_MOCK_getpwuid
 #define UT_CUSTOM_MOCK_getuid
 #define UT_CUSTOM_MOCK_isatty
@@ -57,6 +60,7 @@
 #define UT_CUSTOM_MOCK_od_set_statusline
 #define UT_CUSTOM_MOCK_pdef_opendoors
 #define UT_CUSTOM_MOCK_strcpy
+#define UT_CUSTOM_MOCK_strcmp
 #define UT_CUSTOM_MOCK_strlen
 #define UT_CUSTOM_MOCK_tcgetattr
 #define UT_CUSTOM_MOCK_time
@@ -74,6 +78,8 @@ int utm_ODUnixDisplayStartLocal(void)
 #endif
 
 static int ut_port_token;
+static const char *ut_display_mode;
+static BOOL ut_silent_at_screen_init;
 static tPortHandle ut_port = (tPortHandle)&ut_port_token;
 static tODResult ut_alloc_result;
 static tODResult ut_open_result;
@@ -159,6 +165,17 @@ size_t utm_strlen(const char *text)
    while(text[length] != '\0')
       ++length;
    return length;
+}
+
+int utm_strcmp(const char *left, const char *right)
+{
+   return(strcmp(left, right));
+}
+
+char *utm_getenv(const char *name)
+{
+   UT_ASSERT(strcmp(name, "OPENDOORS_LOCAL_DISPLAY") == 0);
+   return((char *)ut_display_mode);
 }
 
 char *utm_strcpy(char *destination, const char *source)
@@ -293,6 +310,7 @@ void ODCALL utm_od_kernel(void)
 
 tODResult utm_ODScrnInitialize(void)
 {
+   ut_silent_at_screen_init = od_control.od_silent_mode;
    return ut_screen_result;
 }
 
@@ -563,6 +581,8 @@ static void ut_log_callback(void)
 static void reset_part_two_fixture(void)
 {
    unsigned index;
+   ut_display_mode = NULL;
+   ut_silent_at_screen_init = FALSE;
 #ifdef OD_UNIX_LOCAL_DISPLAY
    ut_local_available = 0;
    ut_local_attempts = 0;
@@ -1342,6 +1362,70 @@ static void exercises_dos_local_prompt_and_personality_paths(void)
 }
 #endif
 
+static void environment_off_disables_the_display_for_remote_and_local_sessions(void)
+{
+   reset_part_two_fixture();
+   od_control.od_silent_mode = FALSE;
+#ifdef ODPLAT_WIN32
+   ut_subsystem = kODWindowsSubsystemGUI;
+#endif
+   ut_display_mode = "off";
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_INT(TRUE, ut_silent_at_screen_init);
+   UT_ASSERT_EQ_INT(TRUE, od_control.od_silent_mode);
+   UT_ASSERT_EQ_INT(9600, od_control.baud);
+   UT_ASSERT_EQ_UINT(1, ut_alloc_calls);
+#ifdef ODPLAT_WIN32
+   UT_ASSERT_EQ_UINT(0, ut_frame_calls);
+#endif
+
+   reset_part_two_fixture();
+   od_control.od_silent_mode = FALSE;
+   od_control.od_force_local = TRUE;
+#ifdef ODPLAT_NIX
+   od_control.baud = 1;
+#else
+   od_control.baud = 0;
+#endif
+   ut_display_mode = "off";
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_INT(TRUE, ut_silent_at_screen_init);
+   UT_ASSERT_EQ_INT(TRUE, od_control.od_silent_mode);
+   UT_ASSERT_EQ_INT(FALSE, bPromptForUserName);
+   UT_ASSERT_EQ_INT(0, od_control.baud);
+   UT_ASSERT_EQ_UINT(0, ut_alloc_calls);
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   UT_ASSERT_EQ_UINT(0, ut_local_attempts);
+#endif
+
+#ifdef ODPLAT_NIX
+   reset_part_two_fixture();
+   od_control.od_force_local = TRUE;
+   od_control.od_disable = DIS_LOCAL_OVERRIDE;
+   dwForcedBPS = 4800;
+   ut_display_mode = "off";
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_INT(TRUE, ut_silent_at_screen_init);
+   UT_ASSERT_EQ_INT(4800, od_control.baud);
+   UT_ASSERT_EQ_UINT(1, ut_alloc_calls);
+
+   reset_part_two_fixture();
+   od_control.od_force_local = TRUE;
+   od_control.od_disable = DIS_LOCAL_OVERRIDE;
+   ut_display_mode = "off";
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_INT(TRUE, ut_silent_at_screen_init);
+   UT_ASSERT_EQ_INT(0, od_control.baud);
+   UT_ASSERT_EQ_UINT(0, ut_alloc_calls);
+#endif
+
+   reset_part_two_fixture();
+   od_control.od_silent_mode = FALSE;
+   ut_display_mode = "window";
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_INT(FALSE, ut_silent_at_screen_init);
+}
+
 static const UTTestCase ut_cases[] = {
    {"defaults", initializes_defaults_and_a_serial_session},
    {"configured values", preserves_configured_defaults_and_caps_session_time},
@@ -1353,7 +1437,8 @@ static const UTTestCase ut_cases[] = {
    {"serial failures", exercises_serial_failure_results},
    {"reported methods", exercises_reported_com_methods},
    {"screen failure", rejects_local_screen_initialization_failure},
-   {"kernel and exit registration", handles_kernel_failure_and_exit_registration}
+   {"kernel and exit registration", handles_kernel_failure_and_exit_registration},
+   {"operator display off", environment_off_disables_the_display_for_remote_and_local_sessions}
 #ifdef ODPLAT_NIX
    ,{"UNIX local account", exercises_unix_local_account_and_terminal_paths}
 #endif

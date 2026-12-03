@@ -3203,11 +3203,11 @@ static void ODInitPartTwo(void)
 {
    BYTE btCount;
    tODResult Result;
-#ifdef OD_UNIX_LOCAL_DISPLAY
-   int nLocalDisplay = 0;
-   BOOL bLockedLocalRate;
-#endif
+   const char *pszDisplayMode;
+   BOOL bLocalDisplayOff;
 #ifdef ODPLAT_NIX
+   BOOL bLocalSession = FALSE;
+   BOOL bLockedLocalRate;
    struct termios term;
    struct passwd  *uinfo;
 #endif
@@ -3352,6 +3352,14 @@ static void ODInitPartTwo(void)
       }
    }
 
+   pszDisplayMode = getenv("OPENDOORS_LOCAL_DISPLAY");
+   bLocalDisplayOff = pszDisplayMode != NULL && strcmp(pszDisplayMode, "off") == 0;
+   if(bLocalDisplayOff)
+   {
+      od_control.od_silent_mode = TRUE;
+      bPromptForUserName = FALSE;
+   }
+
    dwFileBPS = od_control.baud;
 
    /* Determine desired BPS rate. */
@@ -3369,29 +3377,38 @@ static void ODInitPartTwo(void)
       exit(od_control.od_errorlevel[1]);
    }
 
-#ifdef OD_UNIX_LOCAL_DISPLAY
+#ifdef ODPLAT_NIX
    bLockedLocalRate = (od_control.od_disable & DIS_LOCAL_OVERRIDE) && dwForcedBPS > 1;
-   if(od_control.od_force_local && !od_control.od_silent_mode && !bLockedLocalRate)
+   if(od_control.od_force_local && !bLockedLocalRate)
    {
-      nLocalDisplay = ODUnixDisplayStartLocal();
-      if(nLocalDisplay < 0)
+      /* An explicitly disabled local display also suppresses stdio fallback. */
+      if(bLocalDisplayOff)
+         bLocalSession = TRUE;
+#ifdef OD_UNIX_LOCAL_DISPLAY
+      else if(!od_control.od_silent_mode)
       {
-         od_control.od_error = ERR_GENERALFAILURE;
-         ODInitError("The OpenDoors local display did not finish starting.");
-         exit(od_control.od_errorlevel[1]);
+         int nLocalDisplay = ODUnixDisplayStartLocal();
+         if(nLocalDisplay < 0)
+         {
+            od_control.od_error = ERR_GENERALFAILURE;
+            ODInitError("The OpenDoors local display did not finish starting.");
+            exit(od_control.od_errorlevel[1]);
+         }
+         bLocalSession = nLocalDisplay > 0;
       }
-      if(nLocalDisplay > 0)
-      {
-         od_control.baud = 0;
-         od_control.od_com_method = 0;
-      }
+#endif
+   }
+   if(bLocalSession)
+   {
+      od_control.baud = 0;
+      od_control.od_com_method = 0;
    }
 #endif
 
    /* If we are not operating in local mode, then setup for serial I/O. */
-#ifdef OD_UNIX_LOCAL_DISPLAY
-   if(nLocalDisplay == 0)
-#elif !defined(ODPLAT_NIX)
+#ifdef ODPLAT_NIX
+   if(!bLocalSession)
+#else
    if(od_control.baud != 0)
 #endif
    {
@@ -3590,8 +3607,8 @@ malloc_error:
    }
 
 #ifndef ODPLAT_WIN32
-   /* Traditional non-Windows local mode always has a local display. */
-   if(od_control.baud == 0)
+   /* Traditional local mode enables its display unless the launcher disabled it. */
+   if(od_control.baud == 0 && !bLocalDisplayOff)
       od_control.od_silent_mode = FALSE;
 #endif
 
@@ -3685,7 +3702,7 @@ malloc_error:
       gethostname(od_control.system_name,sizeof(od_control.system_name));
       od_control.system_name[sizeof(od_control.system_name)-1]=0;
 #ifdef OD_UNIX_LOCAL_DISPLAY
-      if(nLocalDisplay == 0)
+      if(!bLocalSession)
 #endif
       {
          od_control.od_com_method=COM_STDIO;

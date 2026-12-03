@@ -152,12 +152,17 @@ OpenDoors user interface, including the local presentation and sysop command
 handling. It defaults to [`FALSE`](../constants/general.md#false) and can be enabled by the `-SILENT`
 command-line option.
 
+`OPENDOORS_LOCAL_DISPLAY=off` suppresses the local interface on every
+platform at initialization. It applies to local logins and remote calls.
+Local logins skip the interactive name prompt, and Unix local logins skip
+the stdio fallback. Remote caller input and output use the selected transport.
+
 On DOS and Windows, conventional local mode has `baud == 0`. Windows preserves
 an explicitly enabled silent mode, so a silent local session neither creates
 nor manages a console. Traditional non-Windows local initialization forces
-this field back to false. Unix-like standard-I/O sessions use different
-transport conventions and do not necessarily pass through that zero-baud
-case. OpenDoors reads the value throughout local-screen and kernel operation.
+this field back to false unless `OPENDOORS_LOCAL_DISPLAY=off`. Unix-like
+standard-I/O sessions can use a nonzero baud value. OpenDoors reads the value
+throughout local-screen and kernel operation.
 Changing it after initialization does not reconstruct resources omitted at
 startup and is unsupported.
 
