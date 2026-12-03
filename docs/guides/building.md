@@ -88,9 +88,11 @@ cmake --build build --parallel
 cmake --install build
 ```
 
-The build installs `opendoors-local-display` in `CMAKE_INSTALL_LIBEXECDIR`.
-For an uninstalled build or a relocated install, set
-`OPENDOORS_LOCAL_DISPLAY_HELPER` to the absolute path of that executable.
+Bundle `opendoors-local-display` next to the door executable. OpenDoors
+looks there even when the door is launched from another working directory
+or through a symbolic link. CMake builds the helper in `build/bin` and
+installs it in `CMAKE_INSTALL_BINDIR`. For a helper kept elsewhere, set
+`OPENDOORS_LOCAL_DISPLAY_HELPER` to its absolute path.
 
 Set `OPENDOORS_LOCAL_DISPLAY=window` to open a separate window. On macOS
 this selects Quartz. On other Unix systems it tries Wayland and then X11,

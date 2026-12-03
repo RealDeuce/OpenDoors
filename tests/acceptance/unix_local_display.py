@@ -6,6 +6,7 @@ from pathlib import Path
 import pty
 import select
 import shlex
+import shutil
 import signal
 import socket
 import struct
@@ -91,8 +92,12 @@ def stdio_session(door, helper, cwd, crash_marker):
 
 
 def local_session(door, helper, cwd, scenario="local", crash_pid=None):
-    env = dict(os.environ, TERM="xterm", OPENDOORS_LOCAL_DISPLAY="tty",
-               OPENDOORS_LOCAL_DISPLAY_HELPER=str(helper))
+    env = dict(os.environ, TERM="xterm")
+    if helper is None:
+        env.pop("OPENDOORS_LOCAL_DISPLAY", None)
+        env.pop("OPENDOORS_LOCAL_DISPLAY_HELPER", None)
+    else:
+        env.update(OPENDOORS_LOCAL_DISPLAY="tty", OPENDOORS_LOCAL_DISPLAY_HELPER=str(helper))
     master, slave = pty.openpty()
     try:
         fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
@@ -125,6 +130,14 @@ def local_session(door, helper, cwd, scenario="local", crash_pid=None):
 def main():
     door, helper = (str(Path(arg).resolve()) for arg in sys.argv[1:])
     with tempfile.TemporaryDirectory() as temp:
+        bundle = Path(temp) / "door bundle"
+        bundle.mkdir()
+        bundled_door = bundle / "door"
+        shutil.copy2(door, bundled_door)
+        shutil.copy2(helper, bundle / "opendoors-local-display")
+        launcher = Path(temp) / "launch-door"
+        launcher.symlink_to(bundled_door)
+        local_session(launcher, None, temp)
         local_session(door, helper, temp)
         local_session(door, helper, temp, "local-spawn")
         helper_pid = Path(temp) / "helper-pid"

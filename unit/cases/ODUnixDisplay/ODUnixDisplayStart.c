@@ -11,6 +11,7 @@ int strcmp(const char *left, const char *right);
 #define UT_CUSTOM_MOCK_mmap
 #define UT_CUSTOM_MOCK_munmap
 #define UT_CUSTOM_MOCK_ODUnixDisplaySpawn
+#define UT_CUSTOM_MOCK_ODUnixDisplayHelperPath
 
 static const char *ut_mode;
 static const char *ut_path;
@@ -26,10 +27,13 @@ static int ut_writer_failure;
 static int ut_allocation_failure;
 static int ut_memory_dup_failure;
 static int ut_mapping_failure;
+static int ut_missing_executable;
+static unsigned ut_helper_lookups;
 static unsigned ut_pipes;
 static unsigned ut_closes;
 static unsigned ut_unmaps;
 static tODUnixDisplayShared ut_shared;
+static const char ut_sibling[] = "/door directory/opendoors-local-display";
 
 char *utm_getenv(const char *name)
 {
@@ -38,6 +42,15 @@ char *utm_getenv(const char *name)
 }
 
 int utm_strcmp(const char *left, const char *right) { return(strcmp(left, right)); }
+
+int utm_ODUnixDisplayHelperPath(char *path)
+{
+   ++ut_helper_lookups;
+   if(ut_missing_executable)
+      return(0);
+   memcpy(path, ut_sibling, sizeof(ut_sibling));
+   return(1);
+}
 
 int utm_isatty(int fd)
 {
@@ -106,7 +119,7 @@ pid_t utm_ODUnixDisplaySpawn(const char *path, const char *mode,
    if(ut_path != NULL)
       UT_ASSERT_EQ_PTR(ut_path, path);
    else
-      UT_ASSERT(strcmp(path, OD_UNIX_DISPLAY_HELPER) == 0);
+      UT_ASSERT(strcmp(path, ut_sibling) == 0);
    UT_ASSERT(strcmp(ut_effective_mode != NULL ? ut_effective_mode : ut_mode, mode) == 0);
    UT_ASSERT_EQ_INT(ut_interactive, interactive);
    UT_ASSERT_EQ_INT(5, reader);
@@ -153,6 +166,7 @@ static void isolates_the_terminal_destination_and_cleans_up_failed_spawns(void)
    UT_ASSERT_EQ_PTR(&ut_shared, pDisplay);
    UT_ASSERT_EQ_UINT(0, nWriteSlot);
    UT_ASSERT_EQ_INT(0, bRestoreDisplayTerminal);
+   UT_ASSERT_EQ_UINT(0, ut_helper_lookups);
 }
 
 static void checks_backend_choices_and_closes_descriptors_on_errors(void)
@@ -168,6 +182,11 @@ static void checks_backend_choices_and_closes_descriptors_on_errors(void)
    ut_mode = "invalid";
    utt_ODUnixDisplayStart(0);
    UT_ASSERT_EQ_UINT(0, ut_pipes);
+   ut_missing_executable = 1;
+   ut_mode = "window";
+   utt_ODUnixDisplayStart(0);
+   UT_ASSERT_EQ_UINT(0, ut_pipes);
+   ut_missing_executable = 0;
    for(index = 0; index < sizeof(modes) / sizeof(modes[0]); ++index)
    {
       ut_mode = modes[index];

@@ -6157,10 +6157,20 @@
       ],
       "functions": [
         {
+          "name": "ODUnixDisplayHelperPath",
+          "signature_line": 41,
+          "body_line": 44,
+          "end_line": 77,
+          "platforms": [
+            "unix"
+          ],
+          "test": null
+        },
+        {
           "name": "ODUnixDisplayMemory",
-          "signature_line": 39,
-          "body_line": 42,
-          "end_line": 65,
+          "signature_line": 77,
+          "body_line": 80,
+          "end_line": 103,
           "platforms": [
             "unix"
           ],
@@ -6168,9 +6178,9 @@
         },
         {
           "name": "ODUnixDisplaySpawn",
-          "signature_line": 65,
-          "body_line": 69,
-          "end_line": 120,
+          "signature_line": 103,
+          "body_line": 107,
+          "end_line": 158,
           "platforms": [
             "unix"
           ],
@@ -6178,9 +6188,9 @@
         },
         {
           "name": "ODUnixDisplayStart",
-          "signature_line": 120,
-          "body_line": 123,
-          "end_line": 207,
+          "signature_line": 158,
+          "body_line": 161,
+          "end_line": 250,
           "platforms": [
             "unix"
           ],
@@ -6188,9 +6198,9 @@
         },
         {
           "name": "ODUnixDisplayStartLocal",
-          "signature_line": 207,
-          "body_line": 210,
-          "end_line": 237,
+          "signature_line": 250,
+          "body_line": 253,
+          "end_line": 280,
           "platforms": [
             "unix"
           ],
@@ -6198,9 +6208,9 @@
         },
         {
           "name": "ODUnixDisplayReadKey",
-          "signature_line": 237,
-          "body_line": 240,
-          "end_line": 264,
+          "signature_line": 280,
+          "body_line": 283,
+          "end_line": 307,
           "platforms": [
             "unix"
           ],
@@ -6208,9 +6218,9 @@
         },
         {
           "name": "ODUnixDisplaySuspendTerminal",
-          "signature_line": 264,
-          "body_line": 267,
-          "end_line": 272,
+          "signature_line": 307,
+          "body_line": 310,
+          "end_line": 315,
           "platforms": [
             "unix"
           ],
@@ -6218,9 +6228,9 @@
         },
         {
           "name": "ODUnixDisplayPublish",
-          "signature_line": 272,
-          "body_line": 276,
-          "end_line": 310,
+          "signature_line": 315,
+          "body_line": 319,
+          "end_line": 353,
           "platforms": [
             "unix"
           ],
@@ -6228,9 +6238,9 @@
         },
         {
           "name": "ODUnixDisplayStop",
-          "signature_line": 310,
-          "body_line": 313,
-          "end_line": 344,
+          "signature_line": 353,
+          "body_line": 356,
+          "end_line": 387,
           "platforms": [
             "unix"
           ],

@@ -10,6 +10,12 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#elif defined(__FreeBSD__)
+#include <sys/sysctl.h>
+#endif
 #include <spawn.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,10 +29,6 @@
 #include "OpenDoor.h"
 #include "ODUnixDisplay.h"
 
-#ifndef OD_UNIX_DISPLAY_HELPER
-#define OD_UNIX_DISPLAY_HELPER "/usr/local/libexec/opendoors-local-display"
-#endif
-
 extern char **environ;
 
 static tODUnixDisplayShared *pDisplay;
@@ -37,6 +39,42 @@ static int bDisplayAttempted;
 static int bInteractiveDisplay;
 static int bRestoreDisplayTerminal;
 static struct termios DisplayTerminal;
+
+static int ODUnixDisplayHelperPath(char *path)
+{
+   static const char helper[] = "opendoors-local-display";
+   char *filename;
+
+#ifdef __APPLE__
+   char executable[PATH_MAX];
+   uint32_t size = sizeof(executable);
+
+   if(_NSGetExecutablePath(executable, &size) != 0
+      || realpath(executable, path) == NULL)
+      return(0);
+#elif defined(__FreeBSD__)
+   const int mib[] = {CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1};
+   size_t size = PATH_MAX;
+
+   path[0] = '\0';
+   if(sysctl(mib, sizeof(mib) / sizeof(mib[0]), path, &size, NULL, 0) != 0)
+      return(0);
+#else
+   ssize_t length = readlink("/proc/self/exe", path, PATH_MAX);
+
+   if(length < 0 || length >= PATH_MAX)
+      return(0);
+   path[length] = '\0';
+#endif
+
+   if(path[0] != '/')
+      return(0);
+   filename = strrchr(path, '/') + 1;
+   if((size_t)(filename - path) + sizeof(helper) > PATH_MAX)
+      return(0);
+   memcpy(filename, helper, sizeof(helper));
+   return(1);
+}
 
 static int ODUnixDisplayMemory(void)
 {
@@ -123,6 +161,7 @@ static void ODUnixDisplayStart(int interactive)
 {
    const char *mode = getenv("OPENDOORS_LOCAL_DISPLAY");
    const char *path = getenv("OPENDOORS_LOCAL_DISPLAY_HELPER");
+   char sibling[PATH_MAX];
    int terminal;
    int pipeEnds[2];
    int reader;
@@ -154,7 +193,11 @@ static void ODUnixDisplayStart(int interactive)
       && strcmp(mode, "wayland") != 0 && strcmp(mode, "quartz") != 0)
       return;
    if(path == NULL)
-      path = OD_UNIX_DISPLAY_HELPER;
+   {
+      if(!ODUnixDisplayHelperPath(sibling))
+         return;
+      path = sibling;
+   }
    if(path[0] != '/' || pipe(pipeEnds) != 0)
       return;
 
