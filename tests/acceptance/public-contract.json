@@ -8511,6 +8511,20 @@
     },
     {
       "kind": "function",
+      "name": "od_local_bitmap_set_pointer_visible",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "terminal.bitmap"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_local_bitmap_wait",
       "platforms": [
         "windows",

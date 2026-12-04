@@ -92,3 +92,4 @@ EXPORTS
    od_local_bitmap_present @85
    od_local_bitmap_wait @86
    od_local_bitmap_close @87
+   od_local_bitmap_set_pointer_visible @88

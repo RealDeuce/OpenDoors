@@ -50,6 +50,7 @@ def function_evidence(name: str) -> list[str]:
     groups = {
         "od_local_bitmap_open": "terminal.bitmap",
         "od_local_bitmap_present": "terminal.bitmap",
+        "od_local_bitmap_set_pointer_visible": "terminal.bitmap",
         "od_local_bitmap_wait": "terminal.bitmap",
         "od_local_bitmap_close": "terminal.bitmap",
 

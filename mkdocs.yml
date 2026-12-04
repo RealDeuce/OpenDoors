@@ -134,6 +134,7 @@ nav:
           - od_local_bitmap_close: reference/api/od_local_bitmap_close.md
           - od_local_bitmap_open: reference/api/od_local_bitmap_open.md
           - od_local_bitmap_present: reference/api/od_local_bitmap_present.md
+          - od_local_bitmap_set_pointer_visible: reference/api/od_local_bitmap_set_pointer_visible.md
           - od_local_bitmap_wait: reference/api/od_local_bitmap_wait.md
           - od_local_display_is_tty: reference/api/od_local_display_is_tty.md
   - Data reference:

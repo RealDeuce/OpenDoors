@@ -173,3 +173,5 @@ EXPORTS
    od_local_bitmap_wait=_od_local_bitmap_wait@12 @167
    _od_local_bitmap_close@4=_od_local_bitmap_close@4 @168
    od_local_bitmap_close=_od_local_bitmap_close@4 @169
+   _od_local_bitmap_set_pointer_visible@8=_od_local_bitmap_set_pointer_visible@8 @170
+   od_local_bitmap_set_pointer_visible=_od_local_bitmap_set_pointer_visible@8 @171

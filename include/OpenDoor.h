@@ -1180,6 +1180,8 @@ ODAPIDEF int ODCALL    od_local_bitmap_present(tODBitmap *bitmap,
 ODAPIDEF int ODCALL    od_local_bitmap_wait(tODBitmap *bitmap,
                                          tODBitmapEvent *event,
                                          tODMilliSec timeout);
+ODAPIDEF int ODCALL    od_local_bitmap_set_pointer_visible(
+                                         tODBitmap *bitmap, BOOL visible);
 ODAPIDEF void ODCALL   od_local_bitmap_close(tODBitmap *bitmap);
 ODAPIDEF void ODCALL   od_disp(const char *pachBuffer, INT nSize, BOOL bLocalEcho);
 ODAPIDEF void ODCALL   od_disp_emu(const char *pszToDisplay, BOOL bRemoteEcho);

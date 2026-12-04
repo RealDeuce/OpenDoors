@@ -94,10 +94,23 @@
           "test": null
         },
         {
-          "name": "od_local_bitmap_close",
+          "name": "od_local_bitmap_set_pointer_visible",
           "signature_line": 249,
           "body_line": 252,
-          "end_line": 263,
+          "end_line": 268,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "od_local_bitmap_close",
+          "signature_line": 268,
+          "body_line": 271,
+          "end_line": 282,
           "platforms": [
             "unix",
             "windows",

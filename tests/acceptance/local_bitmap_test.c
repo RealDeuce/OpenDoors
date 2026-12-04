@@ -62,6 +62,79 @@ static BOOL wait_for_pixel(HWND window, int x, int y, COLORREF color)
    return(FALSE);
 }
 
+static BOOL wait_for_pointer(BOOL visible)
+{
+   unsigned attempt;
+
+   for(attempt = 0; attempt < 100; ++attempt)
+   {
+      CURSORINFO cursor;
+      cursor.cbSize = sizeof(cursor);
+      if(GetCursorInfo(&cursor)
+         && (cursor.hCursor != NULL && (cursor.flags & CURSOR_SHOWING) != 0)
+            == visible)
+         return(TRUE);
+      Sleep(10);
+   }
+   return(FALSE);
+}
+
+static int check_window_pointer(HWND window, tODBitmap *bitmap, const RECT *client)
+{
+   POINT original;
+   POINT center;
+   POINT top;
+   RECT frame;
+
+   center.x = client->right / 2;
+   center.y = client->bottom / 2;
+   top.x = center.x;
+   top.y = 0;
+   OD_TEST_CHECK(GetCursorPos(&original));
+   OD_TEST_CHECK(ClientToScreen(window, &center));
+   OD_TEST_CHECK(ClientToScreen(window, &top));
+   OD_TEST_CHECK(GetWindowRect(window, &frame));
+   top.y = (top.y + frame.top) / 2;
+
+   OD_TEST_CHECK(SetCursorPos(center.x, center.y));
+   SendMessageW(window, WM_SETCURSOR, (WPARAM)window,
+      MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
+   OD_TEST_CHECK(wait_for_pointer(TRUE));
+   OD_TEST_CHECK(od_local_bitmap_set_pointer_visible(bitmap, FALSE) == OD_BITMAP_OK);
+   OD_TEST_CHECK(wait_for_pointer(FALSE));
+
+   OD_TEST_CHECK(SetCursorPos(top.x, top.y));
+   SendMessageW(window, WM_SETCURSOR, (WPARAM)window,
+      MAKELPARAM(HTCAPTION, WM_NCMOUSEMOVE));
+   OD_TEST_CHECK(wait_for_pointer(TRUE));
+   OD_TEST_CHECK(od_local_bitmap_set_pointer_visible(bitmap, TRUE) == OD_BITMAP_OK);
+   OD_TEST_CHECK(od_local_bitmap_set_pointer_visible(bitmap, FALSE) == OD_BITMAP_OK);
+   OD_TEST_CHECK(wait_for_pointer(TRUE));
+
+   OD_TEST_CHECK(SetCursorPos(center.x, center.y));
+   SendMessageW(window, WM_SETCURSOR, (WPARAM)window,
+      MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
+   OD_TEST_CHECK(wait_for_pointer(FALSE));
+
+   SendMessageW(window, WM_LBUTTONDOWN, MK_LBUTTON,
+      MAKELPARAM(client->right / 2, client->bottom / 2));
+   OD_TEST_CHECK(SetCursorPos(top.x, top.y));
+   SendMessageW(window, WM_MOUSEMOVE, MK_LBUTTON,
+      MAKELPARAM(client->right / 2, -1));
+   OD_TEST_CHECK(wait_for_pointer(TRUE));
+   OD_TEST_CHECK(SetCursorPos(center.x, center.y));
+   SendMessageW(window, WM_MOUSEMOVE, MK_LBUTTON,
+      MAKELPARAM(client->right / 2, client->bottom / 2));
+   OD_TEST_CHECK(wait_for_pointer(FALSE));
+   SendMessageW(window, WM_LBUTTONUP, 0,
+      MAKELPARAM(client->right / 2, client->bottom / 2));
+
+   OD_TEST_CHECK(od_local_bitmap_set_pointer_visible(bitmap, TRUE) == OD_BITMAP_OK);
+   OD_TEST_CHECK(wait_for_pointer(TRUE));
+   OD_TEST_CHECK(SetCursorPos(original.x, original.y));
+   return(0);
+}
+
 static BOOL wait_for_type(tODBitmap *bitmap, tODBitmapEvent *event,
    tODBitmapEventType type)
 {
@@ -97,6 +170,7 @@ int main(int argc, char **argv)
    HWND window;
    RECT client;
    RECT original;
+   POINT saved_pointer;
    COLORREF text_pixel;
 #else
    int sockets[2];
@@ -154,6 +228,9 @@ int main(int argc, char **argv)
    OD_TEST_CHECK(result == OD_BITMAP_OK);
    OD_TEST_CHECK(od_local_bitmap_open(&mode, &second) == OD_BITMAP_ERROR);
    OD_TEST_CHECK(second == NULL);
+   OD_TEST_CHECK(od_local_bitmap_set_pointer_visible(NULL, FALSE) == OD_BITMAP_ERROR);
+   OD_TEST_CHECK(od_local_bitmap_set_pointer_visible(bitmap, FALSE) == OD_BITMAP_OK);
+   OD_TEST_CHECK(od_local_bitmap_set_pointer_visible(bitmap, TRUE) == OD_BITMAP_OK);
    memset(pixels, 1, sizeof(pixels));
    OD_TEST_CHECK(od_local_bitmap_present(bitmap, &frame) == OD_BITMAP_OK);
    pixels[643] = 255;
@@ -184,6 +261,8 @@ int main(int argc, char **argv)
    OD_TEST_CHECK(only_window() == window);
    OD_TEST_CHECK(wait_for_pixel(window, client.right / 2, client.bottom / 2,
       RGB(0xcc, 0x20, 0x10)));
+   if(!remote)
+      OD_TEST_CHECK(check_window_pointer(window, bitmap, &client) == 0);
    OD_TEST_CHECK(SetWindowPos(window, NULL, 0, 0, 590, 480,
       SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE));
    OD_TEST_CHECK(GetClientRect(window, &client));
@@ -208,9 +287,22 @@ int main(int argc, char **argv)
    OD_TEST_CHECK(wait_for_type(bitmap, &event, OD_BITMAP_MOUSE_MOVE));
    OD_TEST_CHECK(event.data.mouse.x >= 318 && event.data.mouse.x <= 321);
    OD_TEST_CHECK(event.data.mouse.y >= 98 && event.data.mouse.y <= 101);
+   if(!remote)
+   {
+      POINT center;
+
+      center.x = client.right / 2;
+      center.y = client.bottom / 2;
+      OD_TEST_CHECK(GetCursorPos(&saved_pointer));
+      OD_TEST_CHECK(ClientToScreen(window, &center));
+      OD_TEST_CHECK(SetCursorPos(center.x, center.y));
+      OD_TEST_CHECK(od_local_bitmap_set_pointer_visible(bitmap, FALSE) == OD_BITMAP_OK);
+      OD_TEST_CHECK(wait_for_pointer(FALSE));
+   }
    OD_TEST_CHECK(PostMessageW(window, WM_CLOSE, 0, 0));
    OD_TEST_CHECK(wait_for_type(bitmap, &event, OD_BITMAP_CLOSE));
    OD_TEST_CHECK(od_local_bitmap_wait(bitmap, &event, 0) == OD_BITMAP_ERROR);
+   OD_TEST_CHECK(od_local_bitmap_set_pointer_visible(bitmap, TRUE) == OD_BITMAP_ERROR);
 #else
    do
    {
@@ -226,10 +318,16 @@ int main(int argc, char **argv)
       OD_TEST_CHECK(input.bFromRemote);
    }
    od_local_bitmap_close(bitmap);
+   OD_TEST_CHECK(od_local_bitmap_set_pointer_visible(bitmap, TRUE) == OD_BITMAP_ERROR);
    od_get_cursor(&row, &column);
    OD_TEST_CHECK(row == 5 && column == 7);
 #ifdef ODPLAT_WIN32
    OD_TEST_CHECK(only_window() == window);
+   if(!remote)
+   {
+      OD_TEST_CHECK(wait_for_pointer(TRUE));
+      OD_TEST_CHECK(SetCursorPos(saved_pointer.x, saved_pointer.y));
+   }
    OD_TEST_CHECK(SetWindowPos(window, NULL, 0, 0, original.right - original.left,
       original.bottom - original.top, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE));
    OD_TEST_CHECK(GetClientRect(window, &client));

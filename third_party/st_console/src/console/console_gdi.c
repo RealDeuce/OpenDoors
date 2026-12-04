@@ -150,6 +150,23 @@ pointer_cursor(struct gdi_state *state, enum st_console_pointer_shape shape)
 	return LoadCursorW(NULL, MAKEINTRESOURCEW(cursors[shape]));
 }
 
+/* WM_SETCURSOR handles ordinary transitions. Refresh immediately when the
+ * app changes visibility and when mouse capture suppresses that message. */
+static void
+refresh_pointer(struct gdi_state *state)
+{
+	POINT point;
+	RECT  client;
+
+	if (GetCursorPos(&point) && WindowFromPoint(point) == state->window
+	    && ScreenToClient(state->window, &point) && GetClientRect(state->window, &client)
+	    && PtInRect(&client, point))
+		(void)SetCursor(
+		    state->pointer_visible ? pointer_cursor(state, state->pointer_shape) : NULL);
+	else if (GetCapture() == state->window)
+		(void)SetCursor((HCURSOR)GetClassLongPtrW(state->window, GCLP_HCURSOR));
+}
+
 static HICON
 create_icon(const struct st_console_icon *icon)
 {
@@ -1017,8 +1034,7 @@ process_command(struct gdi_state *state, struct command *command)
 			break;
 		case COMMAND_POINTER:
 			state->pointer_visible = command->data.enabled;
-			(void)SetCursor(
-			    state->pointer_visible ? pointer_cursor(state, state->pointer_shape) : NULL);
+			refresh_pointer(state);
 			command->result = 0;
 			break;
 		case COMMAND_POINTER_SHAPE:
@@ -1029,7 +1045,7 @@ process_command(struct gdi_state *state, struct command *command)
 				break;
 			}
 			state->pointer_shape = command->data.pointer_shape;
-			(void)SetCursor(state->pointer_visible ? cursor : NULL);
+			refresh_pointer(state);
 			command->result = 0;
 			break;
 		}
@@ -1133,6 +1149,8 @@ window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 			return 0;
 #endif
 		case WM_MOUSEMOVE:
+			if (GetCapture() == window)
+				refresh_pointer(state);
 			post_mouse(state, ST_CONSOLE_MOUSE_MOVE, GET_X_LPARAM(lparam), GET_Y_LPARAM(lparam), 0, 0);
 			return 0;
 		case WM_LBUTTONDOWN:
@@ -1164,6 +1182,8 @@ window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 			return 0;
 		}
 		case WM_SETCURSOR:
+			if (LOWORD(lparam) != HTCLIENT)
+				return DefWindowProcW(window, message, wparam, lparam);
 			(void)SetCursor(
 			    state->pointer_visible ? pointer_cursor(state, state->pointer_shape) : NULL);
 			return TRUE;

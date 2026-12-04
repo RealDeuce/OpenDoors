@@ -36,6 +36,7 @@ od_list_files
 od_local_bitmap_close
 od_local_bitmap_open
 od_local_bitmap_present
+od_local_bitmap_set_pointer_visible
 od_local_bitmap_wait
 od_local_display_is_tty
 od_log_open

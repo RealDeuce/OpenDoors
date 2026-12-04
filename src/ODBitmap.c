@@ -248,6 +248,25 @@ ODAPIDEF int ODCALL od_local_bitmap_wait(tODBitmap *bitmap, tODBitmapEvent *even
 #endif
 }
 
+ODAPIDEF int ODCALL od_local_bitmap_set_pointer_visible(tODBitmap *bitmap, BOOL visible)
+{
+#if defined(OD_UNIX_LOCAL_DISPLAY) || defined(OD_WINDOWS_LOCAL_DISPLAY)
+   int result;
+
+   if(bitmap != &LocalBitmap || bitmap->console == NULL || bitmap->close_requested)
+      return(OD_BITMAP_ERROR);
+   result = st_console_set_pointer_visible(bitmap->console, visible != FALSE);
+   if(result == 0)
+      return(OD_BITMAP_OK);
+   if(result == IO_ERROR_NOT_SUPPORTED)
+      return(OD_BITMAP_UNAVAILABLE);
+#else
+   (void)bitmap;
+   (void)visible;
+#endif
+   return(OD_BITMAP_ERROR);
+}
+
 ODAPIDEF void ODCALL od_local_bitmap_close(tODBitmap *bitmap)
 {
 #if defined(OD_UNIX_LOCAL_DISPLAY) || defined(OD_WINDOWS_LOCAL_DISPLAY)

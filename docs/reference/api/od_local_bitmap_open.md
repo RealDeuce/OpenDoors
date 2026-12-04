@@ -39,5 +39,6 @@ During a call the caller continues to receive terminal output over the
 connection. The APIs are present in builds without those backends.
 
 See [`od_local_bitmap_present()`](od_local_bitmap_present.md),
-[`od_local_bitmap_wait()`](od_local_bitmap_wait.md), and
+[`od_local_bitmap_wait()`](od_local_bitmap_wait.md),
+[`od_local_bitmap_set_pointer_visible()`](od_local_bitmap_set_pointer_visible.md), and
 [`od_local_bitmap_close()`](od_local_bitmap_close.md).
