@@ -21,6 +21,10 @@ logical pixels. Coordinates in the window margins or outside the image
 are reported as `-1`. Mouse events report the currently held buttons
 and, for wheel events, signed horizontal and vertical changes.
 
+During a remote call, this function reads the operator window. Use
+[`od_get_input()`](od_get_input.md) to retrieve caller input from the
+session queue while bitmap mode is open.
+
 A window-close request produces one `OD_BITMAP_CLOSE` event. Call
 [`od_local_bitmap_close()`](od_local_bitmap_close.md) to return to text,
 or let [`od_exit()`](od_exit.md) end the session. Presenting or waiting

@@ -244,14 +244,18 @@ endif()
 
 if(OPENDOORS_BUILD_LOCAL_DISPLAY)
     opendoors_acceptance_test(local_bitmap local_bitmap_test.c)
-    set_tests_properties(acceptance.local_bitmap PROPERTIES
-        SKIP_RETURN_CODE 77 LABELS "acceptance-extended")
+    add_test(NAME acceptance.local_bitmap_remote
+        COMMAND opendoors_acceptance_local_bitmap remote)
+    opendoors_acceptance_library_path(acceptance.local_bitmap_remote)
+    set(bitmap_tests acceptance.local_bitmap acceptance.local_bitmap_remote)
+    set_tests_properties(${bitmap_tests} PROPERTIES
+        TIMEOUT 20 SKIP_RETURN_CODE 77 LABELS "acceptance-extended")
     if(WIN32)
-        target_link_libraries(opendoors_acceptance_local_bitmap PRIVATE user32 gdi32)
-        set_tests_properties(acceptance.local_bitmap PROPERTIES
+        target_link_libraries(opendoors_acceptance_local_bitmap PRIVATE user32 gdi32 ws2_32)
+        set_tests_properties(${bitmap_tests} PROPERTIES
             ENVIRONMENT "OPENDOORS_LOCAL_DISPLAY=window")
     else()
-        set_tests_properties(acceptance.local_bitmap PROPERTIES
+        set_tests_properties(${bitmap_tests} PROPERTIES
             ENVIRONMENT "OPENDOORS_LOCAL_DISPLAY=x11")
     endif()
 endif()

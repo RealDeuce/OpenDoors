@@ -9,7 +9,7 @@ int od_local_bitmap_open(const tODBitmapMode *mode, tODBitmap **out);
 ```
 
 Call after [`od_init()`](od_init.md), on the thread that runs the door.
-One bitmap can be open per local session. The window keeps its size and
+One bitmap can be open per door session. The window keeps its size and
 fits the requested display aspect ratio inside its client area. The
 text surface retains its cells, cursor, and status line for restoration.
 
@@ -26,15 +26,17 @@ int result = od_local_bitmap_open(&pit_mode, &bitmap);
 ```
 
 The function returns `OD_BITMAP_OK` and fills `*out` on success.
-`OD_BITMAP_UNAVAILABLE` means the current local session or the requested
+`OD_BITMAP_UNAVAILABLE` means the current operator display or the requested
 format or mode lacks support. A door can offer ANSI in this case.
 `OD_BITMAP_ERROR` indicates invalid arguments, a session that has yet
 to initialize, an already open bitmap, or a failure setting up the mode.
 On failure `*out` is null when `out` was supplied.
 
-Bitmap mode is available in in-process X11 and Wayland local sessions
-and in [Windows console doors using GDI](../../guides/building.md#windows-operator-display).
-The APIs are present in builds without those backends.
+Bitmap mode is available in in-process X11 and Wayland windows and in
+[Windows console doors using GDI](../../guides/building.md#windows-operator-display).
+A door can use the operator window during a local login or a remote call.
+During a call the caller continues to receive terminal output over the
+connection. The APIs are present in builds without those backends.
 
 See [`od_local_bitmap_present()`](od_local_bitmap_present.md),
 [`od_local_bitmap_wait()`](od_local_bitmap_wait.md), and

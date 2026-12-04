@@ -170,7 +170,7 @@ int utm_st_console_set_title(st_console_t *console, const char *title)
    return(0);
 }
 
-static void selects_keyboard_access_and_initializes_the_font(void)
+static void selects_terminal_keyboard_access_and_registers_windows(void)
 {
    ut_backend = ST_CONSOLE_BACKEND_ANSI;
    UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayTTY, 1));
@@ -181,12 +181,13 @@ static void selects_keyboard_access_and_initializes_the_font(void)
    UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayTTY, 0));
    UT_ASSERT_EQ_UINT(1, ut_opens);
    UT_ASSERT_EQ_UINT(0, ut_titles);
+   UT_ASSERT_NULL(bitmap_display);
 #endif
 
    ut_output_only = 0;
    ut_backend = ST_CONSOLE_BACKEND_X11;
    UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayX11, 0));
-   UT_ASSERT_NULL(bitmap_display);
+   UT_ASSERT_EQ_PTR(ut_host, bitmap_display);
    ut_backend = ST_CONSOLE_BACKEND_GDI;
    UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayGDI, 1));
    UT_ASSERT_EQ_PTR(ut_host, bitmap_display);
@@ -279,7 +280,7 @@ static void only_probes_wayland_when_a_compositor_socket_can_be_named(void)
 #endif
 
 static const UTTestCase ut_cases[] = {
-   {"console setup", selects_keyboard_access_and_initializes_the_font},
+   {"console setup", selects_terminal_keyboard_access_and_registers_windows},
    {"failed setup", destroys_consoles_after_font_failures},
 #ifdef ODPLAT_NIX
    {"failed terminal setup", releases_resources_after_a_failed_terminal_setup},

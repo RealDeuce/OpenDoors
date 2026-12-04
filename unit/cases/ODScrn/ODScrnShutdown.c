@@ -1,5 +1,5 @@
 #define UT_CUSTOM_MOCK_free
-#if defined(OD_UNIX_LOCAL_DISPLAY) || defined(OD_WINDOWS_LOCAL_DISPLAY)
+#ifdef OD_WINDOWS_LOCAL_DISPLAY
 #define UT_CUSTOM_MOCK_ODBitmapShutdown
 static unsigned ut_bitmap_stops;
 void utm_ODBitmapShutdown(void) { ++ut_bitmap_stops; }
@@ -7,11 +7,7 @@ void utm_ODBitmapShutdown(void) { ++ut_bitmap_stops; }
 #ifdef OD_UNIX_LOCAL_DISPLAY
 #define UT_CUSTOM_MOCK_ODUnixDisplayStop
 static unsigned ut_display_stops;
-void utm_ODUnixDisplayStop(void)
-{
-   UT_ASSERT_EQ_UINT(1, ut_bitmap_stops);
-   ++ut_display_stops;
-}
+void utm_ODUnixDisplayStop(void) { ++ut_display_stops; }
 #endif
 #ifdef ODPLAT_WIN32
 #define UT_CUSTOM_MOCK_ODConsoleShutdown
@@ -92,11 +88,9 @@ static void releases_only_owned_screen_storage(void)
    pAllocatedBufferMemory = memory; pScrnBuffer = memory;
 #ifdef OD_UNIX_LOCAL_DISPLAY
    ut_display_stops = 0;
-   ut_bitmap_stops = 0;
 #endif
    utt_ODScrnShutdown();
 #ifdef OD_UNIX_LOCAL_DISPLAY
-   UT_ASSERT_EQ_UINT(1, ut_bitmap_stops);
    UT_ASSERT_EQ_UINT(1, ut_display_stops);
 #endif
    UT_ASSERT_EQ_UINT(1, ut_free_calls); UT_ASSERT_EQ_PTR(memory, ut_freed[0]);

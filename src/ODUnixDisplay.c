@@ -420,6 +420,7 @@ void ODUnixDisplayStop(void)
 
    if(pLocalConsole != NULL)
    {
+      ODBitmapShutdown();
       ODDisplayConsoleClose(pLocalConsole, bOutputOnlyTerminal);
       pLocalConsole = NULL;
    }

@@ -110,11 +110,13 @@ can still use the legacy stdio path.
 
 For a remote caller, OpenDoors uses the operator terminal by default when
 the caller is on a socket and stdout is a terminal. Otherwise it tries a
-separate window. The operator display is output-only. A stdio caller keeps
-its input and output streams, and a failed operator display leaves the
-caller connected. Set `OPENDOORS_LOCAL_DISPLAY=off` to disable the local
-interface on any platform for local logins and remote calls. For remote
-callers, `-SILENT` also suppresses local presentation.
+separate window. The Unix operator display presents text without forwarding
+its keyboard to the caller's input queue. A door can open bitmap mode in
+an X11 or Wayland operator window and receive its input through the bitmap
+API. A stdio caller keeps its input and output streams, and a failed
+operator display leaves the caller connected. Set `OPENDOORS_LOCAL_DISPLAY=off`
+to disable the local interface on any platform for local logins and remote
+calls. For remote callers, `-SILENT` also suppresses local presentation.
 
 ## Windows operator display
 
@@ -123,8 +125,9 @@ Set `OPENDOORS_LOCAL_DISPLAY=window` before starting a Windows console
 door to select the st_console GDI window for local text and input. If
 the window cannot start, OpenDoors falls back to the native console.
 
-A local GDI, X11, or Wayland session can switch its existing window to
-indexed bitmap mode with [`od_local_bitmap_open()`](../reference/api/od_local_bitmap_open.md).
+Use [`od_local_bitmap_open()`](../reference/api/od_local_bitmap_open.md) to
+switch a GDI, X11, or Wayland operator window to indexed bitmap mode
+during a local login or a remote call.
 The Windows GDI backend is available in the shared and regular static
 libraries. The optional MSVC static-CRT library uses its native console
 presenter.

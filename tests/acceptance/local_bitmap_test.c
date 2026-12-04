@@ -3,7 +3,14 @@
 #include <stdlib.h>
 #include "test_support.h"
 
+#ifdef ODPLAT_NIX
+#include <sys/socket.h>
+#include <unistd.h>
+#endif
+
 #ifdef ODPLAT_WIN32
+#include "windows_socket_pair.h"
+
 static HWND bitmap_window;
 static unsigned window_count;
 
@@ -70,7 +77,7 @@ static BOOL wait_for_type(tODBitmap *bitmap, tODBitmapEvent *event,
 }
 #endif
 
-int main(void)
+int main(int argc, char **argv)
 {
    static BYTE pixels[644 * 200];
    tODBitmapColor palette[16] = {{0, 0, 0}, {0xcc, 0x20, 0x10}};
@@ -82,12 +89,18 @@ int main(void)
    INT column;
    INT row;
    int result;
+   int remote = argc == 2 && strcmp(argv[1], "remote") == 0;
+   tODInputEvent input;
 #ifdef ODPLAT_WIN32
+   SOCKET door_socket;
+   SOCKET caller;
    HWND window;
    RECT client;
    RECT original;
    COLORREF text_pixel;
-   tODInputEvent text_key;
+#else
+   int sockets[2];
+   int caller;
 #endif
 
 #ifdef ODPLAT_NIX
@@ -98,7 +111,27 @@ int main(void)
    od_control.od_disable &= ~DIS_LOCAL_INPUT;
    od_control.od_silent_mode = FALSE;
    od_control.user_ansi = TRUE;
+   if(remote)
+   {
+      od_control.od_force_local = FALSE;
+      od_control.od_info_type = CUSTOM;
+      od_control.baud = od_control.od_connect_speed = 38400;
+      od_control.od_use_socket = TRUE;
+#ifdef ODPLAT_WIN32
+      OD_TEST_CHECK(ODTestCreateSocketPair(&door_socket, &caller));
+      od_control.od_open_handle = (DWORD_PTR)door_socket;
+#else
+      OD_TEST_CHECK(socketpair(AF_UNIX, SOCK_STREAM, 0, sockets) == 0);
+      od_control.od_open_handle = (DWORD_PTR)sockets[0];
+      caller = sockets[1];
+#endif
+   }
    od_init();
+   if(remote)
+   {
+      OD_TEST_CHECK(od_control.od_com_method == COM_SOCKET);
+      OD_TEST_CHECK(od_control.baud != 0);
+   }
    od_disp_str("Bitmap text state");
    od_set_cursor(5, 7);
 #ifdef ODPLAT_WIN32
@@ -112,7 +145,7 @@ int main(void)
 
    result = od_local_bitmap_open(&mode, &bitmap);
 #ifdef ODPLAT_NIX
-   if(result == OD_BITMAP_UNAVAILABLE)
+   if(!remote && result == OD_BITMAP_UNAVAILABLE)
    {
       od_exit(0, FALSE);
       return(77);
@@ -127,6 +160,25 @@ int main(void)
    OD_TEST_CHECK(od_local_bitmap_present(bitmap, &frame) == OD_BITMAP_OK);
    memset(pixels, 15, sizeof(pixels));
    palette[1].blue = 0xff;
+
+   if(remote)
+   {
+      static const char caller_text[] = "Caller terminal";
+      static const char expected[] = "Bitmap text state\x1b[5;7HCaller terminal";
+      char wire[sizeof(expected) - 1];
+      int received = 0;
+
+      od_disp(caller_text, sizeof(caller_text) - 1, FALSE);
+      while(received < (int)sizeof(wire))
+      {
+         int count = (int)recv(caller, wire + received,
+            (int)sizeof(wire) - received, 0);
+         OD_TEST_CHECK(count > 0);
+         received += count;
+      }
+      OD_TEST_CHECK(memcmp(wire, expected, sizeof(wire)) == 0);
+      OD_TEST_CHECK(send(caller, "r", 1, 0) == 1);
+   }
 
 #ifdef ODPLAT_WIN32
    OD_TEST_CHECK(only_window() == window);
@@ -167,6 +219,12 @@ int main(void)
    OD_TEST_CHECK(result == OD_BITMAP_TIMEOUT);
    OD_TEST_CHECK(od_local_bitmap_wait(bitmap, &event, 60) == OD_BITMAP_TIMEOUT);
 #endif
+   if(remote)
+   {
+      OD_TEST_CHECK(od_get_input(&input, 1000, GETIN_NORMAL));
+      OD_TEST_CHECK(input.EventType == EVENT_CHARACTER && input.chKeyPress == 'r');
+      OD_TEST_CHECK(input.bFromRemote);
+   }
    od_local_bitmap_close(bitmap);
    od_get_cursor(&row, &column);
    OD_TEST_CHECK(row == 5 && column == 7);
@@ -177,13 +235,23 @@ int main(void)
    OD_TEST_CHECK(GetClientRect(window, &client));
    OD_TEST_CHECK(wait_for_pixel(window, 0, client.bottom - 1, text_pixel));
    OD_TEST_CHECK(PostMessageW(window, WM_CHAR, 't', 0));
-   OD_TEST_CHECK(od_get_input(&text_key, 1000, GETIN_NORMAL));
-   OD_TEST_CHECK(text_key.EventType == EVENT_CHARACTER && text_key.chKeyPress == 't');
+   OD_TEST_CHECK(od_get_input(&input, 1000, GETIN_NORMAL));
+   OD_TEST_CHECK(input.EventType == EVENT_CHARACTER && input.chKeyPress == 't');
+   OD_TEST_CHECK(!input.bFromRemote);
 #endif
    OD_TEST_CHECK(od_local_bitmap_open(&mode, &bitmap) == OD_BITMAP_OK);
    od_exit(0, FALSE);
 #ifdef ODPLAT_WIN32
    OD_TEST_CHECK(only_window() == NULL);
 #endif
+   if(remote)
+   {
+#ifdef ODPLAT_WIN32
+      closesocket(caller);
+      WSACleanup();
+#else
+      close(caller);
+#endif
+   }
    return(0);
 }

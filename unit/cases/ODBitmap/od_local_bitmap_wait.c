@@ -85,6 +85,7 @@ static void resets_wait_fixture(void)
 {
    LocalBitmap.console = (st_console_t *)1;
    LocalBitmap.close_requested = FALSE;
+   od_control.baud = 0;
    ut_try = IO_ERROR_WOULD_BLOCK;
    ut_wait = IO_ERROR_TIMED_OUT;
    ut_timeout = 100;
@@ -112,6 +113,19 @@ static void polls_and_discards_events_without_a_bitmap_representation(void)
    ut_try = IO_ERROR_IO;
    UT_ASSERT_EQ_INT(OD_BITMAP_ERROR, utt_od_local_bitmap_wait(&LocalBitmap, &event, 0));
    UT_ASSERT_EQ_UINT(0, ut_timer_starts);
+}
+
+static void operator_input_keeps_the_callers_inactivity_timer(void)
+{
+   tODBitmapEvent event;
+
+   resets_wait_fixture();
+   od_control.baud = 9600;
+   ut_try = 0;
+   ut_event = ST_CONSOLE_EVENT_TEXT;
+   UT_ASSERT_EQ_INT(OD_BITMAP_OK, utt_od_local_bitmap_wait(&LocalBitmap, &event, 0));
+   UT_ASSERT_EQ_INT(OD_BITMAP_CHARACTER, event.type);
+   UT_ASSERT_EQ_UINT(0, ut_activity);
 }
 
 static void bounds_a_finite_wait_and_reports_clock_failure(void)
@@ -171,6 +185,7 @@ static const UTTestCase ut_cases[] = {
    {"missing handle", rejects_a_missing_bitmap},
 #if defined(OD_UNIX_LOCAL_DISPLAY) || defined(OD_WINDOWS_LOCAL_DISPLAY)
    {"polling", polls_and_discards_events_without_a_bitmap_representation},
+   {"caller inactivity", operator_input_keeps_the_callers_inactivity_timer},
    {"finite waits", bounds_a_finite_wait_and_reports_clock_failure},
    {"window and door shutdown", waits_indefinitely_until_close_or_door_shutdown}
 #endif

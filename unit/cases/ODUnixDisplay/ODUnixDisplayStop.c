@@ -17,12 +17,19 @@ int *utm___error(void) { return(&ut_errno); }
 #define UT_CUSTOM_MOCK_tcsetattr
 
 #define UT_CUSTOM_MOCK_ODDisplayConsoleClose
-static unsigned ut_console_closes;
+#define UT_CUSTOM_MOCK_ODBitmapShutdown
+static unsigned ut_console_closes, ut_bitmap_stops;
+
+void utm_ODBitmapShutdown(void)
+{
+   ++ut_bitmap_stops;
+}
 
 void utm_ODDisplayConsoleClose(tODDisplayConsole *console, int output_only_terminal)
 {
    UT_ASSERT_EQ_PTR(pLocalConsole, console);
-   UT_ASSERT_EQ_INT(1, output_only_terminal);
+   UT_ASSERT_EQ_UINT(1, ut_bitmap_stops);
+   UT_ASSERT_EQ_INT(bOutputOnlyTerminal, output_only_terminal);
    ++ut_console_closes;
 }
 
@@ -119,9 +126,10 @@ static void closes_the_in_process_display(void)
 {
    nDisplayPipe = -1;
    pLocalConsole = (tODDisplayConsole *)1;
-   bOutputOnlyTerminal = 1;
+   bOutputOnlyTerminal = 0;
    utt_ODUnixDisplayStop();
    UT_ASSERT_EQ_UINT(1, ut_console_closes);
+   UT_ASSERT_EQ_UINT(1, ut_bitmap_stops);
    UT_ASSERT_EQ_PTR(NULL, pLocalConsole);
    UT_ASSERT_EQ_INT(0, bOutputOnlyTerminal);
 }

@@ -123,6 +123,8 @@ tODDisplayConsole *ODDisplayConsoleOpen(tODDisplayBackend backend, int interacti
       if(!absolute_path && !runtime_dir && getenv("WAYLAND_SOCKET") == NULL)
          return(NULL);
    }
+#else
+   (void)interactive;
 #endif
    display.backend = backends[backend];
    config.preserve_window_size = backend != kODDisplayTTY;
@@ -161,8 +163,7 @@ tODDisplayConsole *ODDisplayConsoleOpen(tODDisplayBackend backend, int interacti
    if(backend != kODDisplayTTY)
    {
       (void)st_console_set_title(display_console->console, "OpenDoors");
-      if(interactive)
-         bitmap_display = display_console->display;
+      bitmap_display = display_console->display;
    }
    return(display_console);
 

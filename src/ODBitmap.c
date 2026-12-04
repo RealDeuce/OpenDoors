@@ -154,7 +154,7 @@ ODAPIDEF int ODCALL od_local_bitmap_open(const tODBitmapMode *mode, tODBitmap **
 
       if(!bODInitialized || LocalBitmap.console != NULL)
          return(OD_BITMAP_ERROR);
-      if(od_control.baud != 0 || od_control.od_silent_mode)
+      if(od_control.od_silent_mode)
          return(OD_BITMAP_UNAVAILABLE);
       display = ODDisplayConsoleBitmapDisplay();
       if(display == NULL)
@@ -223,7 +223,7 @@ ODAPIDEF int ODCALL od_local_bitmap_wait(tODBitmap *bitmap, tODBitmapEvent *even
          {
             if(event->type == OD_BITMAP_CLOSE)
                bitmap->close_requested = TRUE;
-            else
+            else if(od_control.baud == 0)
                ODInQueueResetLastActivity(hODInputQueue);
             return(OD_BITMAP_OK);
          }

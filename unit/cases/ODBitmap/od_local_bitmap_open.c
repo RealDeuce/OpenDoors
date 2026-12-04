@@ -49,7 +49,7 @@ static void validates_the_mode_and_clears_failed_output(void)
    UT_ASSERT_NULL(bitmap);
 }
 
-static void opens_only_on_an_available_interactive_local_display(void)
+static void opens_on_an_available_operator_window(void)
 {
    tODBitmap *bitmap = (tODBitmap *)1;
 
@@ -60,9 +60,6 @@ static void opens_only_on_an_available_interactive_local_display(void)
    LocalBitmap.console = (st_console_t *)1;
    UT_ASSERT_EQ_INT(OD_BITMAP_ERROR, utt_od_local_bitmap_open(&ut_mode, &bitmap));
    LocalBitmap.console = NULL;
-   od_control.baud = 9600;
-   UT_ASSERT_EQ_INT(OD_BITMAP_UNAVAILABLE, utt_od_local_bitmap_open(&ut_mode, &bitmap));
-   od_control.baud = 0;
    od_control.od_silent_mode = TRUE;
    UT_ASSERT_EQ_INT(OD_BITMAP_UNAVAILABLE, utt_od_local_bitmap_open(&ut_mode, &bitmap));
    od_control.od_silent_mode = FALSE;
@@ -74,6 +71,13 @@ static void opens_only_on_an_available_interactive_local_display(void)
    ut_result = OD_BITMAP_OK;
    UT_ASSERT_EQ_INT(OD_BITMAP_OK, utt_od_local_bitmap_open(&ut_mode, &bitmap));
    UT_ASSERT_EQ_PTR(&LocalBitmap, bitmap);
+   od_control.baud = 9600;
+   UT_ASSERT_EQ_INT(OD_BITMAP_OK, utt_od_local_bitmap_open(&ut_mode, &bitmap));
+   UT_ASSERT_EQ_PTR(&LocalBitmap, bitmap);
+
+   od_control.od_silent_mode = TRUE;
+   UT_ASSERT_EQ_INT(OD_BITMAP_UNAVAILABLE, utt_od_local_bitmap_open(&ut_mode, &bitmap));
+   UT_ASSERT_NULL(bitmap);
 #else
    UT_ASSERT_EQ_INT(OD_BITMAP_UNAVAILABLE, utt_od_local_bitmap_open(&ut_mode, &bitmap));
    UT_ASSERT_NULL(bitmap);
@@ -82,5 +86,5 @@ static void opens_only_on_an_available_interactive_local_display(void)
 
 static const UTTestCase ut_cases[] = {
    {"mode validation", validates_the_mode_and_clears_failed_output},
-   {"window availability", opens_only_on_an_available_interactive_local_display}
+   {"window availability", opens_on_an_available_operator_window}
 };
