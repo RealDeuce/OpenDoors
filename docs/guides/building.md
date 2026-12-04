@@ -102,8 +102,9 @@ depending on the build and desktop session. The values `wayland`, `x11`,
 `quartz`, and `sdl` select a specific backend. SDL uses the SDL2 development
 headers at build time and loads the SDL2 library at runtime.
 
-For a local login, the backend provides the 80×25 CP437 display and local
-keyboard. When no backend is selected, it uses a terminal if stdin and
+For a local login, the backend provides the CP437 display and local keyboard.
+The default drawing area is 80×25. A door can request a
+[larger local text screen](terminal-screen.md#larger-local-text-screens). When no backend is selected, it uses a terminal if stdin and
 stdout are terminals, or tries a window otherwise. Select `tty` to request
 the terminal explicitly. A silent login or a login without a usable backend
 can still use the legacy stdio path.

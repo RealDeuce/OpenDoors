@@ -103,6 +103,8 @@ int utm_ODDisplayConsoleRender(tODDisplayConsole *console,
 static void writes_the_gdi_cell_grid_and_cursor(void)
 {
    pWindowConsole = (tODDisplayConsole *)1;
+   nWindowColumns = 80;
+   nWindowRows = 25;
    UT_ASSERT(!utt_ODConsoleWrite(NULL, 80, 25, 4, 3, TRUE));
    UT_ASSERT(!utt_ODConsoleWrite(ut_window_cells, 79, 25, 4, 3, TRUE));
    UT_ASSERT(!utt_ODConsoleWrite(ut_window_cells, 80, 24, 4, 3, TRUE));

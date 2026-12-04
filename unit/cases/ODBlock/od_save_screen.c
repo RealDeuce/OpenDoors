@@ -114,7 +114,16 @@ static void null_buffer_is_rejected(void)
    UT_ASSERT_EQ_INT(ERR_PARAMETER, od_control.od_error);
 }
 
+static void rejects_a_window_taller_than_the_legacy_snapshot(void)
+{
+   reset_fixture();
+   ut_text_info.winbottom = ut_text_info.wintop + 25;
+   UT_ASSERT_EQ_INT(FALSE, utt_od_save_screen(ut_screen_buffer));
+   UT_ASSERT_EQ_INT(ERR_PARAMETER, od_control.od_error);
+}
+
 static const UTTestCase ut_cases[] = {
+   {"legacy height limit", rejects_a_window_taller_than_the_legacy_snapshot},
    {"valid save", valid_window_stores_header_and_screen},
    {"screen failure", screen_read_failure_is_returned},
    {"invalid left edge", invalid_left_edge_is_rejected},

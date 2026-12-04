@@ -1078,7 +1078,8 @@ ODAPIDEF void ODCALL od_set_statusline(INT nSetting)
 #if defined(OD_TEXTMODE) || defined(ODPLAT_WIN32)
 
 #ifdef ODPLAT_WIN32
-   if(ODPlatGetWindowsSubsystem() != kODWindowsSubsystemConsole)
+   if(ODPlatGetWindowsSubsystem() != kODWindowsSubsystemConsole
+      || bODExpandedConsole)
    {
       od_control.od_error = ERR_UNSUPPORTED;
       OD_API_EXIT();

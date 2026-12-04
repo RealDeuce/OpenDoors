@@ -647,7 +647,7 @@ after_wait_shutdown:
 #ifdef OD_UNIX_LOCAL_DISPLAY
    if(nDisplaySuspended > 0)
    {
-      if(ODUnixDisplayStartLocal() <= 0)
+      if(ODUnixDisplayStartLocal(nODScrnWidth, nODScrnHeight) <= 0)
       {
          ODKrnlForceOpenDoorsShutdown(ERRORLEVEL_DROPTOBBS);
          OD_API_EXIT();

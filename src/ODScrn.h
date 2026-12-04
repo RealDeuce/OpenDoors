@@ -40,8 +40,18 @@
 #ifndef _INC_ODSCRN
 #define _INC_ODSCRN
 
+#include <limits.h>
+
 #include "ODTypes.h"
 #include "ODPlat.h"
+
+/* Modern standalone text screens use byte-sized local coordinates. */
+#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
+extern INT nODScrnWidth;
+extern INT nODScrnHeight;
+#define ODLocalTextWidth(width) MAX(OD_SCREEN_WIDTH, (width))
+#define ODLocalTextHeight(height) MAX(OD_SCREEN_HEIGHT, MIN(UCHAR_MAX, (height)))
+#endif
 
 /* Text information structure. */
 typedef struct
@@ -105,6 +115,7 @@ void ODScrnPublish(void);
 #endif
 /* Functions for the Win32 local screen window. */
 #ifdef ODPLAT_WIN32
+extern BOOL bODExpandedConsole;
 tODResult ODScrnStartWindow(HANDLE hInstance, HWND hwndFrame);
 void ODScrnStopWindow(void);
 void ODScrnSetFocusToWindow(void);

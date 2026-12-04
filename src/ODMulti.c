@@ -186,7 +186,8 @@ ODAPIDEF BOOL ODCALL od_set_personality(const char *pszName)
    
 #ifdef OD_PERSONALITY_SUPPORT
 #ifdef ODPLAT_WIN32
-   if(ODPlatGetWindowsSubsystem() != kODWindowsSubsystemConsole)
+   if(ODPlatGetWindowsSubsystem() != kODWindowsSubsystemConsole
+      || bODExpandedConsole)
    {
       od_control.od_error = ERR_UNSUPPORTED;
       OD_API_EXIT();

@@ -786,7 +786,8 @@ ODAPIDEF BOOL ODCALL od_save_screen(void *pBuffer)
 
    /* Check parameters and current output window size. */
    ODScrnGetTextInfo(&TextState);
-   if(TextState.winleft!=1 || TextState.winright!=80 || !pBuffer)
+   if(TextState.winleft!=1 || TextState.winright!=80 || !pBuffer
+      || TextState.winbottom-TextState.wintop+1>25)
    {
       od_control.od_error = ERR_PARAMETER;
       OD_API_EXIT();
@@ -849,7 +850,8 @@ ODAPIDEF BOOL ODCALL od_restore_screen(void *pBuffer)
 
    /* Check parameters and current output window size. */
    ODScrnGetTextInfo(&TextState);
-   if(TextState.winleft!=1 || TextState.winright!=80 || !pBuffer)
+   if(TextState.winleft!=1 || TextState.winright!=80 || !pBuffer
+      || TextState.winbottom-TextState.wintop+1>25)
    {
       od_control.od_error = ERR_PARAMETER;
       OD_API_EXIT();

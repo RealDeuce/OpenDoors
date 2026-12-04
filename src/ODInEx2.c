@@ -959,7 +959,11 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
 
 #if !defined(ODPLAT_WIN32)
    /* Reset output area boundary to the entire screen. */
-   ODScrnSetBoundary(1,1,80,25);
+#ifdef ODPLAT_NIX
+   ODScrnSetBoundary(1, 1, (BYTE)nODScrnWidth, (BYTE)nODScrnHeight);
+#else
+   ODScrnSetBoundary(1, 1, 80, 25);
+#endif
 
    /* Reset text color. */
    ODScrnSetAttribute(0x07);
@@ -977,7 +981,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
 #ifdef ODPLAT_WIN32
    if(ODPlatGetWindowsSubsystem() == kODWindowsSubsystemConsole)
    {
-      ODScrnSetBoundary(1, 1, 80, 25);
+      ODScrnSetBoundary(1, 1, (BYTE)nODScrnWidth, (BYTE)nODScrnHeight);
       ODScrnSetAttribute(0x07);
       if(od_control.od_clear_on_exit)
          ODScrnClear();

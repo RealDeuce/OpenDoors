@@ -130,7 +130,7 @@ static void reset_fixture(void)
 static void initializes_and_preserves_console_state(void)
 {
    reset_fixture();
-   UT_ASSERT(utt_ODConsoleInitialize());
+   UT_ASSERT(utt_ODConsoleInitialize(100, 30));
    UT_ASSERT(bConsoleActive);
    UT_ASSERT_EQ_UINT(0, wRepeatCount);
    UT_ASSERT_EQ_UINT(65001, nSavedInputCodePage);
@@ -143,7 +143,7 @@ static void initializes_and_preserves_console_state(void)
 static void allocates_a_console_when_none_is_attached(void)
 {
    reset_fixture(); ut_console_missing = TRUE;
-   UT_ASSERT(utt_ODConsoleInitialize());
+   UT_ASSERT(utt_ODConsoleInitialize(100, 30));
    UT_ASSERT(bConsoleActive);
    UT_ASSERT(bConsoleOwned);
    UT_ASSERT_EQ_UINT(1, ut_alloc_calls);
@@ -153,7 +153,7 @@ static void allocates_a_console_when_none_is_attached(void)
 static void reports_console_allocation_and_reopen_failures(void)
 {
    reset_fixture(); ut_console_missing = TRUE; ut_alloc_failures = 2;
-   UT_ASSERT(!utt_ODConsoleInitialize());
+   UT_ASSERT(!utt_ODConsoleInitialize(100, 30));
    UT_ASSERT_EQ_UINT(2, ut_alloc_calls);
    UT_ASSERT_EQ_UINT(1, ut_free_calls);
    UT_ASSERT_EQ_UINT(0, ut_shutdown_calls);
@@ -161,7 +161,7 @@ static void reports_console_allocation_and_reopen_failures(void)
 
    reset_fixture(); ut_console_missing = TRUE; ut_failure_step = 1;
    ut_fail_after_alloc = TRUE;
-   UT_ASSERT(!utt_ODConsoleInitialize());
+   UT_ASSERT(!utt_ODConsoleInitialize(100, 30));
    UT_ASSERT_EQ_UINT(1, ut_alloc_calls);
    UT_ASSERT_EQ_UINT(1, ut_shutdown_calls);
 }
@@ -169,7 +169,7 @@ static void reports_console_allocation_and_reopen_failures(void)
 static void replaces_an_inaccessible_attached_console(void)
 {
    reset_fixture(); ut_console_missing = TRUE; ut_alloc_failures = 1;
-   UT_ASSERT(utt_ODConsoleInitialize());
+   UT_ASSERT(utt_ODConsoleInitialize(100, 30));
    UT_ASSERT(bConsoleActive);
    UT_ASSERT(bConsoleOwned);
    UT_ASSERT_EQ_UINT(2, ut_alloc_calls);
@@ -179,7 +179,7 @@ static void replaces_an_inaccessible_attached_console(void)
 static void active_console_is_idempotent(void)
 {
    reset_fixture(); bConsoleActive = TRUE;
-   UT_ASSERT(utt_ODConsoleInitialize());
+   UT_ASSERT(utt_ODConsoleInitialize(100, 30));
    UT_ASSERT_EQ_UINT(0, ut_create_calls);
 }
 
@@ -189,7 +189,7 @@ static void replaces_an_unusable_attached_console(void)
    for(step = 2; step <= 6; ++step)
    {
       reset_fixture(); ut_failure_step = step;
-      UT_ASSERT(utt_ODConsoleInitialize());
+      UT_ASSERT(utt_ODConsoleInitialize(100, 30));
       UT_ASSERT(bConsoleActive);
       UT_ASSERT(bConsoleOwned);
       UT_ASSERT_EQ_UINT(1, ut_shutdown_calls);
@@ -205,7 +205,7 @@ static void rejects_each_unavailable_allocated_console_resource(void)
    {
       reset_fixture(); ut_console_missing = TRUE; ut_failure_step = step;
       ut_fail_after_alloc = TRUE;
-      UT_ASSERT(!utt_ODConsoleInitialize());
+      UT_ASSERT(!utt_ODConsoleInitialize(100, 30));
       UT_ASSERT(!bConsoleActive);
       UT_ASSERT_EQ_UINT(1, ut_alloc_calls);
    }
@@ -216,7 +216,7 @@ static void reports_failed_attached_console_replacement(void)
    reset_fixture();
    ut_failure_step = 2;
    ut_alloc_failures = 1;
-   UT_ASSERT(!utt_ODConsoleInitialize());
+   UT_ASSERT(!utt_ODConsoleInitialize(100, 30));
    UT_ASSERT_EQ_UINT(1, ut_alloc_calls);
    UT_ASSERT_EQ_UINT(1, ut_shutdown_calls);
    UT_ASSERT_EQ_UINT(1, ut_free_calls);
@@ -242,8 +242,11 @@ int utm_strcmp(const char *left, const char *right)
    return(strcmp(left, right));
 }
 
-tODDisplayConsole *utm_ODDisplayConsoleOpen(tODDisplayBackend backend, int interactive)
+tODDisplayConsole *utm_ODDisplayConsoleOpen(tODDisplayBackend backend, int interactive,
+   unsigned width, unsigned height)
 {
+   UT_ASSERT_EQ_UINT(100, width);
+   UT_ASSERT_EQ_UINT(30, height);
    UT_ASSERT_EQ_INT(kODDisplayGDI, backend);
    UT_ASSERT_EQ_INT(1, interactive);
    return(ut_window);
@@ -254,20 +257,20 @@ static void selects_gdi_before_opening_any_native_console_handles(void)
    reset_fixture();
    ut_display_mode = "window";
    ut_window = (tODDisplayConsole *)1;
-   UT_ASSERT(utt_ODConsoleInitialize());
+   UT_ASSERT(utt_ODConsoleInitialize(100, 30));
    UT_ASSERT_EQ_UINT(0, ut_create_calls);
 
-   UT_ASSERT(utt_ODConsoleInitialize());
+   UT_ASSERT(utt_ODConsoleInitialize(100, 30));
    UT_ASSERT_EQ_UINT(0, ut_create_calls);
 
    reset_fixture();
    ut_window = NULL;
-   UT_ASSERT(utt_ODConsoleInitialize());
+   UT_ASSERT(utt_ODConsoleInitialize(100, 30));
    UT_ASSERT_EQ_UINT(2, ut_create_calls);
 
    reset_fixture();
    ut_display_mode = "console";
-   UT_ASSERT(utt_ODConsoleInitialize());
+   UT_ASSERT(utt_ODConsoleInitialize(100, 30));
    UT_ASSERT_EQ_UINT(2, ut_create_calls);
    ut_display_mode = NULL;
 }

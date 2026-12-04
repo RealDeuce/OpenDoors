@@ -21,9 +21,9 @@ legacy snapshot, including its four-byte state header and the saved 80-column
 cell rows. The function cannot determine the size or validity of an arbitrary
 application buffer.
 
-The active local output window must begin at column 1 and end at column 80. If
-the current window is taller than the saved window, only the saved number of
-rows is restored. If the current window is shorter, OpenDoors skips the rows
+The active local output window must begin at column 1, end at column 80, and
+have at most 25 rows. If the current window is taller than the saved window,
+only the saved number of rows is restored. If the current window is shorter, OpenDoors skips the rows
 at the beginning of the snapshot and restores as many of its final rows as the
 window can contain. The saved cursor row is moved upward by the number of
 skipped rows. If the saved cursor was above the retained portion, its row is
@@ -62,8 +62,8 @@ format. Use only a buffer produced by [`od_save_screen()`](od_save_screen.md).
 
 [`ERR_PARAMETER`](../constants/errors.md#err_parameter) is placed in
 [`od_control.od_error`](../control/runtime.md#od_error) if `pBuffer` is `NULL`
-or the current local output window is not exactly 80 columns wide. In a
-graphics mode, an error from [`od_puttext()`](od_puttext.md) is returned and
+or the local output window falls outside the legacy 80-column, 25-row
+limits. In a graphics mode, an error from [`od_puttext()`](od_puttext.md) is returned and
 its error code remains available.
 
 ## Example

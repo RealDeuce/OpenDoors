@@ -251,6 +251,11 @@ static void rejects_gui_subsystem(void)
    UT_ASSERT_EQ_INT(ERR_UNSUPPORTED, od_control.od_error);
    UT_ASSERT_EQ_UINT(1, ut_exits);
    ut_subsystem = kODWindowsSubsystemConsole;
+   reset_selector();
+   bODExpandedConsole = TRUE;
+   UT_ASSERT(!utt_od_set_personality("standard"));
+   UT_ASSERT_EQ_INT(ERR_UNSUPPORTED, od_control.od_error);
+   bODExpandedConsole = FALSE;
 }
 #endif
 

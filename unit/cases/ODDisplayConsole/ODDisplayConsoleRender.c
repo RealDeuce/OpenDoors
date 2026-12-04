@@ -9,11 +9,14 @@
 #define UT_CUSTOM_MOCK_memcpy
 
 static st_console_t *const ut_console = (st_console_t *)1;
-static tODDisplayConsole ut_display = {.console = (st_console_t *)1};
+static struct st_console_cell ut_render_cells[100 * 30];
+static tODDisplayConsole ut_display = {
+   .console = (st_console_t *)1, .cells = ut_render_cells, .width = 80, .height = 25
+};
 #ifdef ODPLAT_NIX
 static tODTerminalOutput ut_terminal;
 #endif
-static unsigned char ut_cells[80 * 25 * 2] = {'A', 0x41, 0, 0xc8};
+static unsigned char ut_cells[100 * 30 * 2] = {'A', 0x41, 0, 0xc8};
 static uint32_t ut_columns, ut_rows;
 static int ut_failure;
 static int ut_first_flush, ut_second_flush;
@@ -21,6 +24,7 @@ static unsigned ut_flushes;
 static unsigned char ut_expected_glyph = 'A';
 static bool ut_expected_cursor;
 static unsigned ut_positions, ut_ends, ut_presents;
+static unsigned ut_cursor_column = 4, ut_cursor_row = 3;
 
 #ifdef ODPLAT_NIX
 int utm_terminal_flush(tODTerminalOutput *terminal)
@@ -54,9 +58,9 @@ int utm_st_console_write_complete_cells(st_console_t *console,
    const struct st_console_rect *rect, const struct st_console_cell *cells, size_t stride)
 {
    UT_ASSERT_EQ_PTR(ut_console, console);
-   UT_ASSERT_EQ_UINT(ut_columns < 80 ? ut_columns : 80, rect->width);
-   UT_ASSERT_EQ_UINT(ut_rows < 25 ? ut_rows : 25, rect->height);
-   UT_ASSERT_EQ_UINT(80, stride);
+   UT_ASSERT_EQ_UINT(ut_columns < ut_display.width ? ut_columns : ut_display.width, rect->width);
+   UT_ASSERT_EQ_UINT(ut_rows < ut_display.height ? ut_rows : ut_display.height, rect->height);
+   UT_ASSERT_EQ_UINT(ut_display.width, stride);
    UT_ASSERT_EQ_UINT(ut_expected_glyph, cells[0].glyph);
    UT_ASSERT_EQ_UINT(4, cells[0].foreground);
    UT_ASSERT_EQ_UINT(1, cells[0].background);
@@ -71,8 +75,8 @@ int utm_st_console_write_complete_cells(st_console_t *console,
 int utm_st_console_set_position(st_console_t *console, uint32_t column, uint32_t row)
 {
    UT_ASSERT_EQ_PTR(ut_console, console);
-   UT_ASSERT_EQ_UINT(4, column);
-   UT_ASSERT_EQ_UINT(3, row);
+   UT_ASSERT_EQ_UINT(ut_cursor_column, column);
+   UT_ASSERT_EQ_UINT(ut_cursor_row, row);
    ++ut_positions;
    return(ut_failure == 4);
 }
@@ -175,11 +179,29 @@ static void reports_terminal_write_failures_before_or_after_rendering(void)
 
 #endif
 
+static void renders_the_cell_at_the_edge_of_an_expanded_frame(void)
+{
+#ifdef ODPLAT_NIX
+   ut_display.terminal = NULL;
+#endif
+   ut_expected_glyph = ut_cells[0];
+   ut_failure = 0;
+   ut_display.width = ut_columns = 100;
+   ut_display.height = ut_rows = 30;
+   ut_cursor_column = 99;
+   ut_cursor_row = 29;
+   ut_expected_cursor = true;
+   ut_cells[sizeof(ut_cells) - 2] = 'Z';
+   UT_ASSERT_EQ_INT(0, utt_ODDisplayConsoleRender(&ut_display, ut_cells, 99, 29, 1));
+   UT_ASSERT_EQ_UINT('Z', ut_render_cells[100 * 30 - 1].glyph);
+}
+
 static const UTTestCase ut_cases[] = {
    {"VGA cells and cursor", draws_vga_cells_and_clips_the_cursor},
    {"update errors", finishes_failed_updates},
 #ifdef ODPLAT_NIX
    {"coalescing pending terminal frames", keeps_only_the_newest_terminal_frame_while_an_update_drains},
-   {"terminal write errors", reports_terminal_write_failures_before_or_after_rendering}
+   {"terminal write errors", reports_terminal_write_failures_before_or_after_rendering},
 #endif
+   {"expanded frame", renders_the_cell_at_the_edge_of_an_expanded_frame}
 };

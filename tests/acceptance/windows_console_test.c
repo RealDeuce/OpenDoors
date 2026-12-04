@@ -148,6 +148,58 @@ static void ODTestKernelExec(void)
    ++kernelExecCalls;
 }
 
+static int ODTestExpandedConsole(BOOL window)
+{
+   HANDLE output;
+   CONSOLE_SCREEN_BUFFER_INFO info;
+   COORD origin;
+   DWORD count;
+   char marker[5];
+   INT row, column;
+
+   ODTestConfigureLocal();
+   od_control.od_silent_mode = FALSE;
+   od_control.user_ansi = TRUE;
+   od_control.user_screenwidth = 100;
+   od_control.user_screen_length = 30;
+   od_init();
+   od_set_cursor(30, 95);
+   od_disp_str("WIDER");
+   od_get_cursor(&row, &column);
+   OD_TEST_CHECK(row == 30 && column == 100);
+   if(window)
+   {
+      unsigned attempt;
+      HWND display = NULL;
+
+      for(attempt = 0; attempt < 100 && display == NULL; ++attempt)
+      {
+         display = FindWindowA("STConsoleGDI", NULL);
+         if(display == NULL) Sleep(10);
+      }
+      OD_TEST_CHECK(display != NULL);
+   }
+   else
+   {
+      output = CreateFileA("CONOUT$", GENERIC_READ, FILE_SHARE_READ |
+         FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+      OD_TEST_CHECK(output != INVALID_HANDLE_VALUE);
+      OD_TEST_CHECK(GetConsoleScreenBufferInfo(output, &info));
+      OD_TEST_CHECK(info.dwSize.X >= 100 && info.dwSize.Y >= 30);
+      origin.X = (SHORT)(94 + (info.dwSize.X - 100) / 2);
+      origin.Y = 29;
+      OD_TEST_CHECK(ReadConsoleOutputCharacterA(output, marker,
+         sizeof(marker), origin, &count));
+      OD_TEST_CHECK(count == sizeof(marker) && memcmp(marker, "WIDER", 5) == 0);
+      OD_TEST_CHECK(info.dwCursorPosition.X == origin.X + 5);
+      OD_TEST_CHECK(info.dwCursorPosition.Y == origin.Y);
+      CloseHandle(output);
+   }
+   od_exit(0, FALSE);
+   fputs("OPENDOORS_WINDOWS_CONSOLE_ACCEPTANCE_OK\n", stderr);
+   return(0);
+}
+
 int main(int argc, char **argv)
 {
    HANDLE output;
@@ -167,6 +219,11 @@ int main(int argc, char **argv)
    BOOL statusNonblank;
    BOOL extraBlank;
 
+   if(argc == 2 && strcmp(argv[1], "wide") == 0)
+      return(ODTestExpandedConsole(FALSE));
+   if(argc == 2 && strcmp(argv[1], "wide-window") == 0)
+      return(ODTestExpandedConsole(TRUE));
+
    od_parse_cmd_line(argc, argv);
    ODTestConfigureLocal();
    od_control.od_silent_mode = FALSE;
@@ -182,8 +239,6 @@ int main(int argc, char **argv)
    kernelExecCalls = 0;
    od_control.od_mps = (OD_COMPONENT *)ODTestMPSComponent;
    od_control.od_ker_exec = ODTestKernelExec;
-   od_control.user_screenwidth = 100;
-   od_control.user_screen_length = 30;
    writerResult = FALSE;
    writer = CreateThread(NULL, 0, ODTestWriteConsoleName, NULL, 0, NULL);
    OD_TEST_CHECK(writer != NULL);

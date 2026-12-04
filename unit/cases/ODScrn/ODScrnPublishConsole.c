@@ -6,6 +6,7 @@
 #define UT_CUSTOM_MOCK_malloc
 
 static BYTE ut_allocation[86 * 27 * 2];
+static BYTE ut_screen[100 * 30 * 2];
 static BYTE ut_remote[3 * 2 * 2];
 static BOOL ut_console_available;
 static BOOL ut_allocate;
@@ -24,8 +25,8 @@ BOOL utm_ODConsoleAvailable(void) { return(ut_console_available); }
 void utm_ODConsoleSetSize(INT requested_width, INT requested_height,
    INT *width, INT *height)
 {
-   UT_ASSERT_EQ_INT(OD_SCREEN_WIDTH, requested_width);
-   UT_ASSERT_EQ_INT(OD_SCREEN_HEIGHT, requested_height);
+   UT_ASSERT_EQ_INT(nODScrnWidth, requested_width);
+   UT_ASSERT_EQ_INT(nODScrnHeight, requested_height);
    *width = ut_width;
    *height = ut_height;
 }
@@ -68,7 +69,7 @@ BOOL utm_ODConsoleWrite(const BYTE *cells, INT width, INT height,
    UT_ASSERT_EQ_INT('P', cells[ut_origin_column * 2]);
    UT_ASSERT_EQ_INT('L', cells[local_cell]);
    UT_ASSERT_EQ_INT(0x17, cells[local_cell + 1]);
-   if(height > OD_SCREEN_HEIGHT)
+   if(height > nODScrnHeight)
    {
       UT_ASSERT_EQ_INT('P', cells[(OD_SCREEN_HEIGHT - 1) * width * 2]);
       UT_ASSERT_EQ_INT(' ', cells[OD_SCREEN_HEIGHT * width * 2]);
@@ -89,8 +90,13 @@ static void reset_fixture(void)
    bSessionScreenAvailable = FALSE;
    ut_console_available = ut_allocate = ut_write_result = TRUE;
    ut_local_rows = ut_free_calls = 0;
-   ut_width = OD_SCREEN_WIDTH;
-   ut_height = OD_SCREEN_HEIGHT;
+   ut_width = nODScrnWidth = OD_SCREEN_WIDTH;
+   ut_height = nODScrnHeight = OD_SCREEN_HEIGHT;
+   memset(ut_screen, 0, sizeof(ut_screen));
+   ut_screen[0] = 'P';
+   ut_screen[OD_SCREEN_WIDTH * 2] = 'L';
+   ut_screen[OD_SCREEN_WIDTH * 2 + 1] = 0x17;
+   pScrnBuffer = ut_screen;
    ut_origin_column = 0;
    btCursorColumn = 2;
    btCursorRow = 3;
@@ -106,8 +112,8 @@ static void publishes_the_fixed_local_screen(void)
    od_control.user_screenwidth = 100;
    od_control.user_screen_length = 30;
    UT_ASSERT(utt_ODScrnPublishConsole());
-   UT_ASSERT_EQ_UINT(OD_SCREEN_HEIGHT, ut_local_rows);
-   UT_ASSERT_EQ_UINT(1, ut_free_calls);
+   UT_ASSERT_EQ_UINT(0, ut_local_rows);
+   UT_ASSERT_EQ_UINT(0, ut_free_calls);
 }
 
 static void publishes_local_rows_when_a_remote_screen_exists(void)
@@ -123,8 +129,22 @@ static void publishes_local_rows_when_a_remote_screen_exists(void)
    ut_expected_cursor_column = 6;
    ut_expected_cursor_row = 8;
    UT_ASSERT(utt_ODScrnPublishConsole());
-   UT_ASSERT_EQ_UINT(OD_SCREEN_HEIGHT, ut_local_rows);
-   UT_ASSERT_EQ_UINT(1, ut_free_calls);
+   UT_ASSERT_EQ_UINT(0, ut_local_rows);
+   UT_ASSERT_EQ_UINT(0, ut_free_calls);
+}
+
+static void publishes_expanded_cells_and_cursor(void)
+{
+   reset_fixture();
+   ut_width = nODScrnWidth = 100;
+   ut_height = nODScrnHeight = 30;
+   ut_screen[100 * 2] = 'L';
+   ut_screen[100 * 2 + 1] = 0x17;
+   btCursorColumn = ut_expected_cursor_column = 99;
+   btCursorRow = ut_expected_cursor_row = 29;
+   UT_ASSERT(utt_ODScrnPublishConsole());
+   UT_ASSERT_EQ_UINT(0, ut_local_rows);
+   UT_ASSERT_EQ_UINT(0, ut_free_calls);
 }
 
 static void pads_a_larger_host_console(void)
@@ -135,6 +155,12 @@ static void pads_a_larger_host_console(void)
    ut_origin_column = 2;
    ut_expected_cursor_column += ut_origin_column;
    bCaretOn = ut_expected_cursor_on = FALSE;
+   UT_ASSERT(utt_ODScrnPublishConsole());
+   UT_ASSERT_EQ_UINT(OD_SCREEN_HEIGHT, ut_local_rows);
+   UT_ASSERT_EQ_UINT(1, ut_free_calls);
+
+   reset_fixture();
+   ut_height = OD_SCREEN_HEIGHT + 2;
    UT_ASSERT(utt_ODScrnPublishConsole());
    UT_ASSERT_EQ_UINT(OD_SCREEN_HEIGHT, ut_local_rows);
    UT_ASSERT_EQ_UINT(1, ut_free_calls);
@@ -160,9 +186,9 @@ static void unavailable_or_silent_console_needs_no_write(void)
 
 static void reports_allocation_and_write_failures(void)
 {
-   reset_fixture(); ut_allocate = FALSE;
+   reset_fixture(); ut_width -= 1; ut_allocate = FALSE;
    UT_ASSERT(!utt_ODScrnPublishConsole()); UT_ASSERT_EQ_UINT(0, ut_free_calls);
-   reset_fixture(); ut_write_result = FALSE;
+   reset_fixture(); ut_width -= 1; ut_write_result = FALSE;
    UT_ASSERT(!utt_ODScrnPublishConsole()); UT_ASSERT_EQ_UINT(1, ut_free_calls);
 }
 
@@ -170,6 +196,7 @@ static const UTTestCase ut_cases[] = {
    {"inactive presentation", unavailable_or_silent_console_needs_no_write},
    {"local screen", publishes_the_fixed_local_screen},
    {"remote session local rows", publishes_local_rows_when_a_remote_screen_exists},
+   {"expanded local screen", publishes_expanded_cells_and_cursor},
    {"larger console", pads_a_larger_host_console},
    {"smaller console", clips_to_a_smaller_host_console},
    {"failures", reports_allocation_and_write_failures}

@@ -165,9 +165,11 @@ static const UTTestCase ut_cases[] = {
 static BYTE ut_cells[OD_SCREEN_WIDTH * OD_SCREEN_HEIGHT * 2];
 static unsigned ut_publishes;
 
-void utm_ODUnixDisplayPublish(const void *cells, unsigned column, unsigned row,
-   int visible)
+void utm_ODUnixDisplayPublish(const void *cells, unsigned width, unsigned height,
+   unsigned column, unsigned row, int visible)
 {
+   UT_ASSERT_EQ_UINT(80, width);
+   UT_ASSERT_EQ_UINT(25, height);
    ++ut_publishes;
    UT_ASSERT_EQ_PTR(ut_cells, cells);
    UT_ASSERT_EQ_UINT(8, column);

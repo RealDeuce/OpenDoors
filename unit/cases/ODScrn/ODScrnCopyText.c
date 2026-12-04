@@ -63,7 +63,7 @@ BOOL ODCALL utm_ODScrnPutText(BYTE left, BYTE top, BYTE right, BYTE bottom,
 static void reset_copy(void)
 {
    btLeftBoundary = 1; btTopBoundary = 1;
-   btRightBoundary = 5; btBottomBoundary = 5;
+   btRightBoundary = 4; btBottomBoundary = 4;
    ut_emulating = FALSE; ut_session_result = FALSE; ut_malloc_fails = FALSE;
    ut_session_calls = ut_malloc_calls = ut_free_calls = 0;
    ut_get_calls = ut_put_calls = 0;
@@ -83,6 +83,12 @@ static void forwards_to_the_session_screen(void)
 static void rejects_each_out_of_window_coordinate(void)
 {
    reset_copy();
+   UT_ASSERT_EQ_INT(FALSE, utt_ODScrnCopyText(0, 1, 2, 2, 2, 2));
+   UT_ASSERT_EQ_INT(FALSE, utt_ODScrnCopyText(1, 0, 2, 2, 2, 2));
+   UT_ASSERT_EQ_INT(FALSE, utt_ODScrnCopyText(1, 1, 0, 2, 2, 2));
+   UT_ASSERT_EQ_INT(FALSE, utt_ODScrnCopyText(1, 1, 2, 0, 2, 2));
+   UT_ASSERT_EQ_INT(FALSE, utt_ODScrnCopyText(1, 1, 2, 2, 0, 2));
+   UT_ASSERT_EQ_INT(FALSE, utt_ODScrnCopyText(1, 1, 2, 2, 2, 0));
    UT_ASSERT_EQ_INT(FALSE, utt_ODScrnCopyText(5, 1, 2, 2, 2, 2));
    UT_ASSERT_EQ_INT(FALSE, utt_ODScrnCopyText(1, 5, 2, 2, 2, 2));
    UT_ASSERT_EQ_INT(FALSE, utt_ODScrnCopyText(1, 1, 5, 2, 2, 2));
@@ -113,6 +119,7 @@ static void reports_allocation_failure(void)
 static void copies_through_a_temporary_buffer(void)
 {
    reset_copy();
+   btRightBoundary = 3; btBottomBoundary = 3;
    UT_ASSERT_EQ_INT(TRUE, utt_ODScrnCopyText(1, 1, 2, 2, 2, 2));
    UT_ASSERT_EQ_UINT(1, ut_malloc_calls); UT_ASSERT_EQ_UINT(1, ut_get_calls);
    UT_ASSERT_EQ_UINT(1, ut_put_calls); UT_ASSERT_EQ_UINT(1, ut_free_calls);

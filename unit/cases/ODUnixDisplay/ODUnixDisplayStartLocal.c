@@ -24,8 +24,10 @@ static int ut_becomes_ready;
 static pid_t ut_child;
 static pid_t ut_wait_result;
 
-void utm_ODUnixDisplayStart(int interactive)
+void utm_ODUnixDisplayStart(int interactive, unsigned width, unsigned height)
 {
+   UT_ASSERT_EQ_UINT(100, width);
+   UT_ASSERT_EQ_UINT(30, height);
    UT_ASSERT_EQ_INT(1, interactive);
    ++ut_starts;
    pLocalConsole = ut_console;
@@ -65,7 +67,7 @@ static void recognizes_a_ready_helper_and_bounds_startup_failure(void)
    ut_errno = EINTR;
    ut_sleeps = ut_stops = 0;
    atomic_store(&ut_shared.interactive, 0);
-   UT_ASSERT_EQ_INT(1, utt_ODUnixDisplayStartLocal());
+   UT_ASSERT_EQ_INT(1, utt_ODUnixDisplayStartLocal(100, 30));
    UT_ASSERT_EQ_UINT(1, ut_sleeps);
    UT_ASSERT_EQ_UINT(0, ut_stops);
    UT_ASSERT_EQ_INT(1, bInteractiveDisplay);
@@ -76,7 +78,7 @@ static void recognizes_a_ready_helper_and_bounds_startup_failure(void)
    ut_wait_result = 0;
    ut_sleeps = 0;
    atomic_store(&ut_shared.interactive, 0);
-   UT_ASSERT_EQ_INT(-1, utt_ODUnixDisplayStartLocal());
+   UT_ASSERT_EQ_INT(-1, utt_ODUnixDisplayStartLocal(100, 30));
    UT_ASSERT_EQ_UINT(100, ut_sleeps);
    UT_ASSERT_EQ_UINT(1, ut_stops);
    UT_ASSERT_EQ_INT(0, bInteractiveDisplay);
@@ -89,17 +91,17 @@ static void handles_failed_launch_and_early_child_death(void)
    ut_sleeps = 0;
    ut_stops = 0;
    ut_child = 0;
-   UT_ASSERT_EQ_INT(0, utt_ODUnixDisplayStartLocal());
+   UT_ASSERT_EQ_INT(0, utt_ODUnixDisplayStartLocal(100, 30));
    UT_ASSERT_EQ_UINT(0, ut_sleeps);
    ut_child = 21;
    ut_wait_result = 21;
-   UT_ASSERT_EQ_INT(0, utt_ODUnixDisplayStartLocal());
+   UT_ASSERT_EQ_INT(0, utt_ODUnixDisplayStartLocal(100, 30));
    UT_ASSERT_EQ_UINT(0, ut_sleeps);
    UT_ASSERT_EQ_UINT(2, ut_stops);
    UT_ASSERT_EQ_INT(0, DisplayChild);
    ut_wait_result = -1;
    ut_errno = ECHILD;
-   UT_ASSERT_EQ_INT(0, utt_ODUnixDisplayStartLocal());
+   UT_ASSERT_EQ_INT(0, utt_ODUnixDisplayStartLocal(100, 30));
    UT_ASSERT_EQ_UINT(3, ut_stops);
 }
 
@@ -107,7 +109,7 @@ static void recognizes_an_in_process_display_without_waiting(void)
 {
    ut_console = (tODDisplayConsole *)1;
    ut_sleeps = ut_stops = 0;
-   UT_ASSERT_EQ_INT(1, utt_ODUnixDisplayStartLocal());
+   UT_ASSERT_EQ_INT(1, utt_ODUnixDisplayStartLocal(100, 30));
    UT_ASSERT_EQ_UINT(0, ut_sleeps);
    UT_ASSERT_EQ_UINT(0, ut_stops);
    UT_ASSERT_EQ_INT(1, bInteractiveDisplay);

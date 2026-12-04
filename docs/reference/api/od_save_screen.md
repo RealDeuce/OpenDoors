@@ -60,8 +60,8 @@ attribute.
 
 [`ERR_PARAMETER`](../constants/errors.md#err_parameter) is placed in
 [`od_control.od_error`](../control/runtime.md#od_error) if `pBuffer` is `NULL`
-or the current local window is not exactly 80 columns wide. A successful call
-returns [`TRUE`](../constants/general.md#true).
+or the local window falls outside the legacy 80-column, 25-row limits. A
+successful call returns [`TRUE`](../constants/general.md#true).
 
 ## Example
 

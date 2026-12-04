@@ -161,7 +161,17 @@ void utm_ODKrnlShutdown(void) {}
 void utm_ODSessionScreenShutdown(void) {}
 void utm_ODScrnShutdown(void) {}
 void utm_ODScrnSetBoundary(BYTE left, BYTE top, BYTE right, BYTE bottom)
-{ (void)left; (void)top; (void)right; (void)bottom; }
+{
+   UT_ASSERT_EQ_UINT(1, left);
+   UT_ASSERT_EQ_UINT(1, top);
+#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
+   UT_ASSERT_EQ_UINT(nODScrnWidth, right);
+   UT_ASSERT_EQ_UINT(nODScrnHeight, bottom);
+#else
+   UT_ASSERT_EQ_UINT(80, right);
+   UT_ASSERT_EQ_UINT(25, bottom);
+#endif
+}
 void ODCALL utm_ODScrnSetAttribute(BYTE attribute) { (void)attribute; }
 void utm_ODScrnClear(void) {}
 void ODCALL utm_ODScrnSetCursorPos(BYTE column, BYTE row)

@@ -112,13 +112,13 @@ static void selects_the_helper_and_transfers_owned_descriptors(void)
    ut_mode = "sdl";
    ut_interactive = 1;
    ut_path = "relative";
-   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive);
+   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive, 100, 30);
    UT_ASSERT_EQ_UINT(0, ut_pipes);
    UT_ASSERT_EQ_UINT(0, ut_helper_lookups);
 
    ut_path = "/opendoors-helper";
    ut_succeeded = 0;
-   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive);
+   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive, 100, 30);
    UT_ASSERT_EQ_UINT(6, ut_closes);
    UT_ASSERT_EQ_UINT(1, ut_unmaps);
    UT_ASSERT_EQ_PTR(NULL, pDisplay);
@@ -126,15 +126,17 @@ static void selects_the_helper_and_transfers_owned_descriptors(void)
 
    ut_path = NULL;
    ut_missing_executable = 1;
-   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive);
+   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive, 100, 30);
    UT_ASSERT_EQ_UINT(1, ut_pipes);
    ut_missing_executable = 0;
    ut_succeeded = 1;
-   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive);
+   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive, 100, 30);
    UT_ASSERT_EQ_UINT(2, ut_helper_lookups);
    UT_ASSERT_EQ_INT(19, DisplayChild);
    UT_ASSERT_EQ_INT(6, nDisplayPipe);
    UT_ASSERT_EQ_PTR(&ut_shared, pDisplay);
+   UT_ASSERT_EQ_UINT(100, ut_shared.width);
+   UT_ASSERT_EQ_UINT(30, ut_shared.height);
    UT_ASSERT_EQ_UINT(0, nWriteSlot);
 }
 
@@ -146,22 +148,22 @@ static void closes_partial_resources_on_errors(void)
    ut_succeeded = 0;
 
    ut_pipe_failure = 1;
-   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive);
+   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive, 100, 30);
    ut_pipe_failure = 0;
    ut_reader_failure = 1;
-   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive);
+   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive, 100, 30);
    ut_reader_failure = 0;
    ut_writer_failure = 1;
-   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive);
+   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive, 100, 30);
    ut_writer_failure = 0;
    ut_allocation_failure = 1;
-   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive);
+   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive, 100, 30);
    ut_allocation_failure = 0;
    ut_memory_dup_failure = 1;
-   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive);
+   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive, 100, 30);
    ut_memory_dup_failure = 0;
    ut_mapping_failure = 1;
-   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive);
+   utt_ODUnixDisplayStartProcess(ut_mode, ut_interactive, 100, 30);
    ut_mapping_failure = 0;
    UT_ASSERT_EQ_INT(-1, nDisplayPipe);
    UT_ASSERT_EQ_INT(0, DisplayChild);

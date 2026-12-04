@@ -5,8 +5,9 @@
 #define UT_CUSTOM_MOCK_close
 #define UT_CUSTOM_MOCK_free
 
+static struct st_console_cell ut_cells[1];
 static tODDisplayConsole ut_display = {
-   .console = (st_console_t *)1, .display = (st_console_display_t *)1
+   .console = (st_console_t *)1, .display = (st_console_display_t *)1, .cells = ut_cells
 };
 static unsigned ut_destroyed, ut_displays_destroyed, ut_frees;
 #ifdef ODPLAT_NIX
@@ -69,6 +70,8 @@ int utm_close(int fd)
 
 void utm_free(void *pointer)
 {
+   if(pointer == ut_cells)
+      return;
 #ifdef ODPLAT_NIX
    UT_ASSERT(pointer == &ut_display || pointer == &ut_terminal);
 #else

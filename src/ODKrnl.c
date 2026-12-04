@@ -237,7 +237,12 @@ tODResult ODKrnlInitialize(void)
    /* Initialize time of next status update and next time deduction. */
    nNextStatusUpdateTime = time(NULL) + STATUS_UPDATE_PERIOD;
    nNextTimeDeductTime = time(NULL) + 60L;
-   bLastStatusSetting = od_control.od_status_on = TRUE;
+   bLastStatusSetting = od_control.od_status_on =
+#ifdef ODPLAT_WIN32
+      !bODExpandedConsole;
+#else
+      TRUE;
+#endif
 
    /* Initially, no kernel functions are pending. */
    nKrnlFuncPending = 0;
@@ -687,7 +692,11 @@ statup:
       /* Turn off status line update force flag */
       bForceStatusUpdate = FALSE;
 
-      if(od_control.od_status_on && btCurrentStatusLine != 8)
+      if(od_control.od_status_on && btCurrentStatusLine != 8
+#ifdef ODPLAT_WIN32
+         && !bODExpandedConsole
+#endif
+         )
       {
          /* Store console settings. */
          ODStoreTextInfo();

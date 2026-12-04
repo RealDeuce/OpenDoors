@@ -33,6 +33,8 @@ static CHAR_INFO *pConsoleCells;
 static size_t nConsoleCellCapacity;
 #ifdef OD_WINDOWS_LOCAL_DISPLAY
 static tODDisplayConsole *pWindowConsole;
+static INT nWindowColumns;
+static INT nWindowRows;
 #endif
 
 static BYTE ODConsoleShiftStatus(DWORD dwControlState)
@@ -54,10 +56,15 @@ static BYTE ODConsoleShiftStatus(DWORD dwControlState)
    return(btResult);
 }
 
-BOOL ODConsoleInitialize(void)
+BOOL ODConsoleInitialize(INT nWidth, INT nHeight)
 {
    CONSOLE_SCREEN_BUFFER_INFO Info;
    BOOL bReplaceAttachedConsole = FALSE;
+
+#ifndef OD_WINDOWS_LOCAL_DISPLAY
+   (void)nWidth;
+   (void)nHeight;
+#endif
 
    if(bConsoleActive)
       return(TRUE);
@@ -69,9 +76,13 @@ BOOL ODConsoleInitialize(void)
          return(TRUE);
       if(mode != NULL && strcmp(mode, "window") == 0)
       {
-         pWindowConsole = ODDisplayConsoleOpen(kODDisplayGDI, 1);
+         pWindowConsole = ODDisplayConsoleOpen(kODDisplayGDI, 1, nWidth, nHeight);
          if(pWindowConsole != NULL)
+         {
+            nWindowColumns = nWidth;
+            nWindowRows = nHeight;
             return(TRUE);
+         }
       }
    }
 #endif
@@ -288,7 +299,7 @@ BOOL ODConsoleWrite(const BYTE *pCells, INT nWidth, INT nHeight,
 #ifdef OD_WINDOWS_LOCAL_DISPLAY
    if(pWindowConsole != NULL)
    {
-      if(pCells == NULL || nWidth != OD_DISPLAY_COLUMNS || nHeight != OD_DISPLAY_ROWS)
+      if(pCells == NULL || nWidth != nWindowColumns || nHeight != nWindowRows)
          return(FALSE);
       return(ODDisplayConsoleRender(pWindowConsole, pCells,
          (unsigned)nCursorColumn, (unsigned)nCursorRow, bCursorOn) == 0);

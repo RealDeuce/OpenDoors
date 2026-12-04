@@ -68,6 +68,9 @@ static int terminal_flush(tODTerminalOutput *terminal)
 struct ODDisplayConsole {
    st_console_t *console;
    st_console_display_t *display;
+   struct st_console_cell *cells;
+   unsigned width;
+   unsigned height;
 #ifdef ODPLAT_NIX
    tODTerminalOutput *terminal;
 #endif
@@ -80,7 +83,8 @@ st_console_display_t *ODDisplayConsoleBitmapDisplay(void)
    return(bitmap_display);
 }
 
-tODDisplayConsole *ODDisplayConsoleOpen(tODDisplayBackend backend, int interactive)
+tODDisplayConsole *ODDisplayConsoleOpen(tODDisplayBackend backend, int interactive,
+   unsigned width, unsigned height)
 {
    static const struct st_console_font font = {
       .bitmap = font_0_8x16,
@@ -98,8 +102,8 @@ tODDisplayConsole *ODDisplayConsoleOpen(tODDisplayBackend backend, int interacti
    struct st_console_ansi_io ansi = {.write = terminal_write};
 #endif
    struct st_console_config config = {
-      .columns = OD_DISPLAY_COLUMNS,
-      .rows = OD_DISPLAY_ROWS,
+      .columns = width,
+      .rows = height,
       .cell_width = 8,
       .cell_height = 16
    };
@@ -131,6 +135,15 @@ tODDisplayConsole *ODDisplayConsoleOpen(tODDisplayBackend backend, int interacti
    display_console = calloc(1, sizeof(*display_console));
    if(display_console == NULL)
       return(NULL);
+   display_console->width = width;
+   display_console->height = height;
+   display_console->cells = malloc((size_t)width * height
+      * sizeof(*display_console->cells));
+   if(display_console->cells == NULL)
+   {
+      free(display_console);
+      return(NULL);
+   }
 #ifdef ODPLAT_NIX
    if(backend == kODDisplayTTY && !interactive)
    {
@@ -178,6 +191,7 @@ failed:
       free(display_console->terminal);
    }
 #endif
+   free(display_console->cells);
    free(display_console);
    return(NULL);
 }
@@ -188,7 +202,8 @@ int ODDisplayConsoleRender(tODDisplayConsole *display_console, const unsigned ch
    static const unsigned int colours[] =
       {0, 4, 2, 6, 1, 5, 3, 7, 8, 12, 10, 14, 9, 13, 11, 15};
    struct st_console_rect rectangle = {0, 0};
-   struct st_console_cell cells[OD_DISPLAY_COLUMNS * OD_DISPLAY_ROWS];
+   struct st_console_cell *cells = display_console->cells;
+   size_t cells_count = (size_t)display_console->width * display_console->height;
    bool cursor_visible;
    size_t index;
    int result;
@@ -231,11 +246,11 @@ int ODDisplayConsoleRender(tODDisplayConsole *display_console, const unsigned ch
 #endif
    if(st_console_size(console, &columns, &rows) != 0)
       return(1);
-   rectangle.width = columns < OD_DISPLAY_COLUMNS ? columns : OD_DISPLAY_COLUMNS;
-   rectangle.height = rows < OD_DISPLAY_ROWS ? rows : OD_DISPLAY_ROWS;
+   rectangle.width = columns < display_console->width ? columns : display_console->width;
+   rectangle.height = rows < display_console->height ? rows : display_console->height;
    cursor_visible = visible && column < rectangle.width && row < rectangle.height;
 
-   for(index = 0; index < sizeof(cells) / sizeof(cells[0]); ++index)
+   for(index = 0; index < cells_count; ++index)
    {
       const unsigned char *source = screen + index * 2;
       cells[index] = (struct st_console_cell){
@@ -249,7 +264,7 @@ int ODDisplayConsoleRender(tODDisplayConsole *display_console, const unsigned ch
    if(st_console_begin_update(console) != 0)
       return(1);
    result = st_console_write_complete_cells(console, &rectangle, cells,
-      OD_DISPLAY_COLUMNS);
+      display_console->width);
    if(result == 0 && cursor_visible)
       result = st_console_set_position(console, column, row);
    if(result == 0)
@@ -365,5 +380,6 @@ void ODDisplayConsoleClose(tODDisplayConsole *console, int output_only_terminal)
       free(terminal);
    }
 #endif
+   free(console->cells);
    free(console);
 }

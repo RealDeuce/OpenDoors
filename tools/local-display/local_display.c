@@ -56,7 +56,14 @@ static int display_main(int argc, char **argv)
    if(mapping == MAP_FAILED)
       return(1);
 
-   console = ODDisplayConsoleOpen(backend, interactive);
+   if(mapping->width < 1 || mapping->width > UCHAR_MAX
+      || mapping->height < 1 || mapping->height > UCHAR_MAX)
+   {
+      munmap(mapping, sizeof(*mapping));
+      return(1);
+   }
+   console = ODDisplayConsoleOpen(backend, interactive,
+      mapping->width, mapping->height);
    if(console == NULL)
    {
       munmap(mapping, sizeof(*mapping));

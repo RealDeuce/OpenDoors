@@ -19,6 +19,23 @@ only. They do not modify the remote screen model. This prevents local status or
 operator output from leaking into data later returned or restored by the
 high-level screen APIs.
 
+## Larger local text screens
+
+On Windows and Unix, set
+[`od_control.user_screenwidth`](../reference/control/caller.md#user_screenwidth)
+and [`od_control.user_screen_length`](../reference/control/caller.md#user_screen_length)
+before [`od_init()`](../reference/api/od_init.md) to give a standalone door
+a larger drawing area. The built-in text presenters support up to 255
+columns and 255 rows, with the standard dimensions as the minimum.
+The host terminal or window can show less than the full area if its
+viewport is smaller.
+
+A Windows console door with an expanded drawing area uses it for application
+output and omits the fixed-layout operator status lines. Standard console
+sessions offer those status lines. DOS local mode uses the existing 80×25
+video mode and status-line layout. Use the extended snapshot API to save and
+restore a larger drawing area.
+
 ## Display modes
 
 Plain text output works for every connection. Functions which position the

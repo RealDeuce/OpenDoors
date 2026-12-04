@@ -115,8 +115,10 @@ int utm_ODUnixDisplaySuspendTerminal(void)
    return(ut_suspend_result);
 }
 
-int utm_ODUnixDisplayStartLocal(void)
+int utm_ODUnixDisplayStartLocal(unsigned width, unsigned height)
 {
+   UT_ASSERT_EQ_UINT(nODScrnWidth, width);
+   UT_ASSERT_EQ_UINT(nODScrnHeight, height);
    UT_ASSERT_EQ_UINT(1, ut_spawn_calls);
    ++ut_resume_calls;
    return(ut_resume_result);

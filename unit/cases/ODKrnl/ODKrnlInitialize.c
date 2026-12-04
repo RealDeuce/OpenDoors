@@ -143,6 +143,14 @@ static void console_mode_uses_only_cooperative_kernel_state(void)
    UT_ASSERT(!bKernelStateLockInitialized);
    UT_ASSERT_NULL(pPendingUIHead);
    UT_ASSERT_NULL(pPendingUITail);
+
+   reset_initialization();
+   ut_subsystem = kODWindowsSubsystemConsole;
+   bODExpandedConsole = TRUE;
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODKrnlInitialize());
+   UT_ASSERT(!bLastStatusSetting);
+   UT_ASSERT(!od_control.od_status_on);
+   bODExpandedConsole = FALSE;
 }
 
 static void reports_state_lock_initialization_failure_and_reuses_the_lock(void)

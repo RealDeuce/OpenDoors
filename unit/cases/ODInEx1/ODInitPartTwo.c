@@ -70,8 +70,10 @@ int strcmp(const char *left, const char *right);
 static int ut_local_available;
 static unsigned ut_local_attempts;
 
-int utm_ODUnixDisplayStartLocal(void)
+int utm_ODUnixDisplayStartLocal(unsigned width, unsigned height)
 {
+   UT_ASSERT_EQ_UINT(80, width);
+   UT_ASSERT_EQ_UINT(25, height);
    ++ut_local_attempts;
    return(ut_local_available);
 }
@@ -635,6 +637,13 @@ static void reset_part_two_fixture(void)
    ut_tx_size = 0;
    ut_fifo = 0;
    ut_boundary_bottom = 0;
+#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
+   nODScrnWidth = 80;
+   nODScrnHeight = 25;
+#endif
+#ifdef ODPLAT_WIN32
+   bODExpandedConsole = FALSE;
+#endif
    ut_session_width = 0;
    ut_session_height = 0;
    ut_error_text = NULL;
@@ -1426,7 +1435,27 @@ static void environment_off_disables_the_display_for_remote_and_local_sessions(v
    UT_ASSERT_EQ_INT(FALSE, ut_silent_at_screen_init);
 }
 
+#ifdef ODPLAT_WIN32
+static void expanded_console_keeps_its_application_boundary(void)
+{
+   reset_part_two_fixture();
+   bODExpandedConsole = TRUE;
+   od_control.baud = 0;
+   od_control.user_screenwidth = 100;
+   od_control.user_screen_length = 30;
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_INT(0, ut_boundary_bottom);
+   UT_ASSERT_EQ_INT(100, ut_session_width);
+   UT_ASSERT_EQ_INT(30, ut_session_height);
+   UT_ASSERT_EQ_INT(0, ut_personality_calls);
+   UT_ASSERT_EQ_INT(0, ut_status_calls);
+}
+#endif
+
 static const UTTestCase ut_cases[] = {
+#ifdef ODPLAT_WIN32
+   {"expanded console boundary", expanded_console_keeps_its_application_boundary},
+#endif
    {"defaults", initializes_defaults_and_a_serial_session},
    {"configured values", preserves_configured_defaults_and_caps_session_time},
    {"BBSDEV time", initializes_bbsdev_time_limit},

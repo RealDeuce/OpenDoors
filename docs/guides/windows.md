@@ -194,9 +194,10 @@ systems and are not part of the supported setup.
 
 The remote terminal and the local Windows display are distinct endpoints.
 OpenDoors tracks the caller's terminal in a virtual screen and copies the
-portion that fits into the local output area. The Windows console displays the
-80×25 local screen, including local-only output and personality rows. The
-caller's terminal dimensions are configured independently.
+portion that fits into the local output area. During remote calls the Windows
+console displays the 80×25 operator screen, including local-only output and
+personality rows. Standalone Windows doors can request a
+[larger local text screen](terminal-screen.md#larger-local-text-screens).
 
 Block operations such as [`od_gettext()`](../reference/api/od_gettext.md),
 [`od_puttext()`](../reference/api/od_puttext.md), and

@@ -3387,7 +3387,9 @@ static void ODInitPartTwo(void)
 #ifdef OD_UNIX_LOCAL_DISPLAY
       else if(!od_control.od_silent_mode)
       {
-         int nLocalDisplay = ODUnixDisplayStartLocal();
+         int nLocalDisplay = ODUnixDisplayStartLocal(
+            ODLocalTextWidth(od_control.user_screenwidth),
+            ODLocalTextHeight(od_control.user_screen_length));
          if(nLocalDisplay < 0)
          {
             od_control.od_error = ERR_GENERALFAILURE;
@@ -3623,13 +3625,14 @@ malloc_error:
 #ifdef ODPLAT_WIN32
    if(ODPlatGetWindowsSubsystem() == kODWindowsSubsystemConsole)
    {
-      ODScrnSetBoundary(1, 1, 80, 23);
+      if(!bODExpandedConsole)
+         ODScrnSetBoundary(1, 1, 80, 23);
       ODSessionScreenInitialize(od_control.user_screenwidth,
          od_control.user_screen_length);
    }
    else
    {
-      ODScrnSetBoundary(1, 1, 80, 25);
+      ODScrnSetBoundary(1, 1, (BYTE)nODScrnWidth, (BYTE)nODScrnHeight);
       ODSessionScreenInitialize(80, 25);
    }
 #else /* !ODPLAT_WIN32 */
@@ -3637,7 +3640,7 @@ malloc_error:
    ODScrnSetBoundary(1, 1, 80, 23);
    ODSessionScreenInitialize(80, 23);
 #else /* !OD_TEXTMODE */
-   ODScrnSetBoundary(1, 1, 80, 25);
+   ODScrnSetBoundary(1, 1, (BYTE)nODScrnWidth, (BYTE)nODScrnHeight);
    ODSessionScreenInitialize(80, 25);
 #endif /* !OD_TEXTMODE */
 #endif /* !ODPLAT_WIN32 */
@@ -3752,7 +3755,8 @@ malloc_error:
 
 #if defined(OD_TEXTMODE) || defined(ODPLAT_WIN32)
 #ifdef ODPLAT_WIN32
-   if(ODPlatGetWindowsSubsystem() == kODWindowsSubsystemConsole)
+   if(ODPlatGetWindowsSubsystem() == kODWindowsSubsystemConsole
+      && !bODExpandedConsole)
    {
 #endif
    /* Setup sysop status line/function key personality. */

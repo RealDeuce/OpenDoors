@@ -89,7 +89,7 @@ static DWORD WINAPI ODTestScreenThread(void *pParameter)
    return(pContext->bPainted && pContext->bPostedKey ? 0 : 4);
 }
 
-static int ODTestMain(void)
+static int ODTestMain(BOOL wide)
 {
    SOCKET hDoorSocket;
    SOCKET hPeerSocket;
@@ -99,7 +99,8 @@ static int ODTestMain(void)
    tScreenTestContext Context;
    tODInputEvent Event;
 
-   OD_TEST_CHECK(ODTestCreateSocketPair(&hDoorSocket, &hPeerSocket));
+   if(!wide)
+      OD_TEST_CHECK(ODTestCreateSocketPair(&hDoorSocket, &hPeerSocket));
    hPublished = CreateEvent(NULL, TRUE, FALSE, NULL);
    OD_TEST_CHECK(hPublished != NULL);
    memset(&Context, 0, sizeof(Context));
@@ -108,10 +109,19 @@ static int ODTestMain(void)
    OD_TEST_CHECK(hThread != NULL);
 
    memset(&od_control, 0, sizeof(od_control));
-   od_control.baud = 38400;
-   od_control.od_connect_speed = 38400;
-   od_control.od_use_socket = TRUE;
-   od_control.od_open_handle = (DWORD_PTR)hDoorSocket;
+   if(wide)
+   {
+      od_control.user_ansi = TRUE;
+      od_control.user_screenwidth = 100;
+      od_control.user_screen_length = 30;
+   }
+   else
+   {
+      od_control.baud = 38400;
+      od_control.od_connect_speed = 38400;
+      od_control.od_use_socket = TRUE;
+      od_control.od_open_handle = (DWORD_PTR)hDoorSocket;
+   }
    od_control.od_force_local = TRUE;
    od_control.od_disable = DIS_INFOFILE | DIS_NAME_PROMPT |
       DIS_CARRIERDETECT | DIS_TIMEOUT | DIS_SYSOP_KEYS;
@@ -119,7 +129,20 @@ static int ODTestMain(void)
    od_control.od_noexit = TRUE;
    od_init();
 
-   od_disp("published screen", 16, FALSE);
+   if(wide)
+   {
+      INT row, column;
+      BYTE cell[2];
+
+      od_set_cursor(30, 95);
+      od_disp_str("WIDER");
+      od_get_cursor(&row, &column);
+      OD_TEST_CHECK(row == 30 && column == 100);
+      OD_TEST_CHECK(od_gettext(99, 30, 99, 30, cell));
+      OD_TEST_CHECK(cell[0] == 'R');
+   }
+   else
+      od_disp("published screen", 16, FALSE);
    OD_TEST_CHECK(SetEvent(hPublished));
    OD_TEST_CHECK(od_get_input(&Event, 10000, GETIN_RAW));
    OD_TEST_CHECK(Event.EventType == EVENT_CHARACTER);
@@ -133,8 +156,11 @@ static int ODTestMain(void)
    od_exit(0, FALSE);
    CloseHandle(hThread);
    CloseHandle(hPublished);
-   closesocket(hPeerSocket);
-   WSACleanup();
+   if(!wide)
+   {
+      closesocket(hPeerSocket);
+      WSACleanup();
+   }
    return(0);
 }
 
@@ -143,7 +169,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPreviousInstance,
 {
    (void)hInstance;
    (void)hPreviousInstance;
-   (void)pszCommandLine;
    (void)nShowCommand;
-   return(ODTestMain());
+   return(ODTestMain(strcmp(pszCommandLine, "wide") == 0));
 }

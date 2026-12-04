@@ -6,7 +6,7 @@
 #include "ODTypes.h"
 
 #ifdef ODPLAT_WIN32
-BOOL ODConsoleInitialize(void);
+BOOL ODConsoleInitialize(INT nWidth, INT nHeight);
 void ODConsoleShutdown(void);
 BOOL ODConsoleAvailable(void);
 void ODConsoleSetSize(INT nWidth, INT nHeight, INT *pnActualWidth,

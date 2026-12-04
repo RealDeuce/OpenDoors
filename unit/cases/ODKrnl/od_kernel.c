@@ -948,6 +948,17 @@ static void updates_status_only_when_requested_or_due(void)
    utt_od_kernel();
    UT_ASSERT_EQ_UINT(0, ut_store_calls);
 
+#ifdef ODPLAT_WIN32
+   reset_kernel();
+   bODExpandedConsole = TRUE;
+   bForceStatusUpdate = TRUE;
+   od_control.od_status_on = TRUE;
+   btCurrentStatusLine = 2;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(0, ut_store_calls);
+   UT_ASSERT_EQ_UINT(0, ut_personality_calls);
+   bODExpandedConsole = FALSE;
+#endif
 }
 
 #ifdef ODPLAT_WIN32

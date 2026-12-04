@@ -132,7 +132,8 @@ def local_session(door, helper, cwd, scenario="local"):
         env.update(OPENDOORS_LOCAL_DISPLAY="tty", OPENDOORS_LOCAL_DISPLAY_HELPER=str(helper))
     master, slave = pty.openpty()
     try:
-        fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
+        rows, columns = (30, 100) if scenario == "local-wide" else (24, 80)
+        fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", rows, columns, 0, 0))
         original = termios.tcgetattr(slave)
         with subprocess.Popen(
             [door, scenario], stdin=slave, stdout=slave, stderr=subprocess.PIPE,
@@ -146,6 +147,8 @@ def local_session(door, helper, cwd, scenario="local"):
                 display = read_until(master, "LOCAL-ONLY:\u2502".encode())
                 assert b"LOCAL-TTY" in display, display
                 assert b"\x1b[5m" in display, display
+                if scenario == "local-wide" and b"WIDEEND" not in display:
+                    read_until(master, b"WIDEEND")
                 if scenario == "local-callbacks":
                     os.write(master, b"\x1bOP\x1bOQ")
                 os.write(master, b"x\x1b[A")
@@ -170,6 +173,7 @@ def main():
         launcher = Path(temp) / "launch-door"
         launcher.symlink_to(bundled_door)
         local_session(launcher, None, temp, "local-callbacks")
+        local_session(launcher, None, temp, "local-wide")
         env = dict(os.environ, OPENDOORS_LOCAL_DISPLAY="off")
         headless = subprocess.run([launcher, "local-off"], input=b"", capture_output=True,
                                   env=env, cwd=temp, timeout=5)

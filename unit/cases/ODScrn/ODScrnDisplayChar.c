@@ -132,7 +132,25 @@ static void writes_advances_wraps_and_scrolls_printable_characters(void)
    UT_ASSERT_EQ_UINT(1, ut_scroll_calls);
 }
 
+#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
+static void wraps_a_tab_past_the_byte_sized_column_limit(void)
+{
+   reset_display();
+   nODScrnWidth = 255;
+   btLeftBoundary = 0;
+   btRightBoundary = 254;
+   btCursorColumn = 253;
+   utt_ODScrnDisplayChar('\t');
+   UT_ASSERT_EQ_UINT(0, btCursorColumn);
+   UT_ASSERT_EQ_UINT(1, btCursorRow);
+   nODScrnWidth = OD_SCREEN_WIDTH;
+}
+#endif
+
 static const UTTestCase ut_cases[] = {
+#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
+   {"tab at maximum width", wraps_a_tab_past_the_byte_sized_column_limit},
+#endif
    {"session forwarding", forwards_during_session_emulation},
    {"cursor clamp and return", clamps_the_cursor_and_handles_carriage_return},
    {"line feed", handles_line_feed_at_and_above_the_bottom},

@@ -209,6 +209,13 @@ static void gui_status_lines_remain_unsupported(void)
    UT_ASSERT_EQ_UINT(0, ut_store_calls);
    UT_ASSERT_EQ_UINT(1, ut_entries);
    UT_ASSERT_EQ_UINT(1, ut_exits);
+
+   reset_status();
+   bODExpandedConsole = TRUE;
+   utt_od_set_statusline(2);
+   UT_ASSERT_EQ_INT(ERR_UNSUPPORTED, od_control.od_error);
+   UT_ASSERT_EQ_UINT(0, ut_store_calls);
+   bODExpandedConsole = FALSE;
 }
 #endif
 

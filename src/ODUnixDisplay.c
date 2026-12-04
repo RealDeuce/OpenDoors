@@ -153,7 +153,8 @@ static pid_t ODUnixDisplaySpawn(const char *path, const char *mode,
    return(result == 0 ? child : 0);
 }
 
-static void ODUnixDisplayStartProcess(const char *mode, int interactive)
+static void ODUnixDisplayStartProcess(const char *mode, int interactive,
+   unsigned width, unsigned height)
 {
    const char *path = getenv("OPENDOORS_LOCAL_DISPLAY_HELPER");
    char sibling[PATH_MAX];
@@ -196,6 +197,8 @@ static void ODUnixDisplayStartProcess(const char *mode, int interactive)
    if(mapping != MAP_FAILED)
    {
       pDisplay = mapping;
+      pDisplay->width = width;
+      pDisplay->height = height;
       atomic_init(&pDisplay->pending, 2u);
       atomic_init(&pDisplay->interactive, 0);
       atomic_init(&pDisplay->key_write, 0);
@@ -218,7 +221,7 @@ done_pipe:
       close(writer);
 }
 
-static void ODUnixDisplayStart(int interactive)
+static void ODUnixDisplayStart(int interactive, unsigned width, unsigned height)
 {
    const char *mode = getenv("OPENDOORS_LOCAL_DISPLAY");
 
@@ -239,7 +242,7 @@ static void ODUnixDisplayStart(int interactive)
       }
       else if(od_control.od_com_method != COM_SOCKET)
          return;
-      pLocalConsole = ODDisplayConsoleOpen(kODDisplayTTY, interactive);
+      pLocalConsole = ODDisplayConsoleOpen(kODDisplayTTY, interactive, width, height);
       if(pLocalConsole != NULL)
       {
          bRestoreDisplayTerminal = interactive;
@@ -247,24 +250,24 @@ static void ODUnixDisplayStart(int interactive)
       }
    }
    else if(strcmp(mode, "x11") == 0)
-      pLocalConsole = ODDisplayConsoleOpen(kODDisplayX11, interactive);
+      pLocalConsole = ODDisplayConsoleOpen(kODDisplayX11, interactive, width, height);
    else if(strcmp(mode, "wayland") == 0)
-      pLocalConsole = ODDisplayConsoleOpen(kODDisplayWayland, interactive);
+      pLocalConsole = ODDisplayConsoleOpen(kODDisplayWayland, interactive, width, height);
    else if(strcmp(mode, "window") == 0)
    {
 #ifdef __APPLE__
-      ODUnixDisplayStartProcess("quartz", interactive);
+      ODUnixDisplayStartProcess("quartz", interactive, width, height);
 #else
-      pLocalConsole = ODDisplayConsoleOpen(kODDisplayWayland, interactive);
+      pLocalConsole = ODDisplayConsoleOpen(kODDisplayWayland, interactive, width, height);
       if(pLocalConsole == NULL)
-         pLocalConsole = ODDisplayConsoleOpen(kODDisplayX11, interactive);
+         pLocalConsole = ODDisplayConsoleOpen(kODDisplayX11, interactive, width, height);
 #endif
    }
    else if(strcmp(mode, "quartz") == 0 || strcmp(mode, "sdl") == 0)
-      ODUnixDisplayStartProcess(mode, interactive);
+      ODUnixDisplayStartProcess(mode, interactive, width, height);
 }
 
-int ODUnixDisplayStartLocal(void)
+int ODUnixDisplayStartLocal(unsigned width, unsigned height)
 {
    const struct timespec delay = {0, 10000000};
    unsigned attempt;
@@ -272,7 +275,7 @@ int ODUnixDisplayStartLocal(void)
 
    /* The caller can keep using its terminal when an optional helper fails
     * to start. Once initialized, an interactive helper owns the session. */
-   ODUnixDisplayStart(1);
+   ODUnixDisplayStart(1, width, height);
    if(pLocalConsole != NULL)
    {
       bInteractiveDisplay = 1;
@@ -364,8 +367,8 @@ int ODUnixDisplaySuspendTerminal(void)
    return(DisplayChild != 0 ? -1 : 1);
 }
 
-void ODUnixDisplayPublish(const void *cells, unsigned column, unsigned row,
-   int visible)
+void ODUnixDisplayPublish(const void *cells, unsigned width, unsigned height,
+   unsigned column, unsigned row, int visible)
 {
    tODUnixDisplayFrame *frame;
    pid_t result;
@@ -373,7 +376,7 @@ void ODUnixDisplayPublish(const void *cells, unsigned column, unsigned row,
    if(!bDisplayAttempted)
    {
       bDisplayAttempted = 1;
-      ODUnixDisplayStart(0);
+      ODUnixDisplayStart(0, width, height);
    }
    if(pLocalConsole != NULL)
    {
@@ -403,7 +406,7 @@ void ODUnixDisplayPublish(const void *cells, unsigned column, unsigned row,
       return;
 
    frame = &pDisplay->frames[nWriteSlot];
-   memcpy(frame->cells, cells, sizeof(frame->cells));
+   memcpy(frame->cells, cells, (size_t)width * height * 2);
    frame->column = (unsigned char)column;
    frame->row = (unsigned char)row;
    frame->visible = (unsigned char)(visible != 0);

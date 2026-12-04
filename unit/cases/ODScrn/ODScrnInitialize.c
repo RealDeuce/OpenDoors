@@ -1,4 +1,7 @@
 #define UT_CUSTOM_MOCK_malloc
+#ifdef ODPLAT_NIX
+tODControl od_control;
+#endif
 #define UT_CUSTOM_MOCK_ODScrnClear
 #define UT_CUSTOM_MOCK_ODScrnEnableCaret
 #ifdef OD_UNIX_LOCAL_DISPLAY
@@ -22,13 +25,19 @@ void utm_ODScrnPublish(void) { ++ut_publishes; }
 #define UT_CUSTOM_MOCK_intdos
 #endif
 
-static BYTE ut_buffer[SCREEN_BUFFER_SIZE];
+#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
+#define UT_BUFFER_SIZE (100 * 30 * 2)
+#else
+#define UT_BUFFER_SIZE SCREEN_BUFFER_SIZE
+#endif
+static BYTE ut_buffer[UT_BUFFER_SIZE];
+static unsigned ut_expected_size;
 static unsigned ut_malloc_fail_call;
 static unsigned ut_malloc_calls;
 static unsigned ut_clear_calls;
 static unsigned ut_caret_calls;
 #ifdef ODPLAT_WIN32
-static BYTE ut_display_buffer[SCREEN_BUFFER_SIZE];
+static BYTE ut_display_buffer[UT_BUFFER_SIZE];
 static unsigned ut_free_calls;
 static unsigned ut_console_calls;
 static BOOL ut_console_result;
@@ -58,7 +67,7 @@ static unsigned ut_bios_set_calls;
 
 void *utm_malloc(size_t size)
 {
-   ++ut_malloc_calls; UT_ASSERT_EQ_UINT(SCREEN_BUFFER_SIZE, size);
+   ++ut_malloc_calls; UT_ASSERT_EQ_UINT(ut_expected_size, size);
    if(ut_malloc_calls == ut_malloc_fail_call) return NULL;
 #ifdef ODPLAT_WIN32
    if(ut_malloc_calls == 2) return ut_display_buffer;
@@ -73,8 +82,9 @@ void utm_free(void *memory)
    UT_ASSERT(memory == ut_buffer || memory == ut_display_buffer);
 }
 
-BOOL utm_ODConsoleInitialize(void)
+BOOL utm_ODConsoleInitialize(INT width, INT height)
 {
+   UT_ASSERT_EQ_UINT(ut_expected_size, width * height * 2);
    ++ut_console_calls;
    return(ut_console_result);
 }
@@ -95,7 +105,7 @@ void *utm_memcpy(void *destination, const void *source, size_t count)
    size_t index;
    BYTE *output = (BYTE *)destination;
    const BYTE *input = (const BYTE *)source;
-   UT_ASSERT_EQ_UINT(SCREEN_BUFFER_SIZE, count);
+   UT_ASSERT_EQ_UINT(ut_expected_size, count);
    for(index = 0; index < count; ++index) output[index] = input[index];
    return destination;
 }
@@ -174,8 +184,10 @@ int utm_intdos(const union REGS *input, union REGS *output)
 
 static void reset_initialize(void)
 {
-#if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
    ut_fill(&od_control, 0, sizeof(od_control));
+   ut_expected_size = 80 * 25 * 2;
+#ifdef ODPLAT_NIX
+   od_control.baud = 9600;
 #endif
    ut_fill(ut_buffer, 0x5a, sizeof(ut_buffer));
    ut_malloc_fail_call = 0; ut_malloc_calls = ut_clear_calls = 0;
@@ -317,6 +329,41 @@ static void initializes_a_memory_backed_screen(void)
    UT_ASSERT_EQ_UINT(1, ut_clear_calls); assert_common_success_state();
 }
 
+#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
+static void uses_configured_dimensions_for_a_standalone_screen(void)
+{
+   reset_initialize();
+   od_control.baud = 0;
+   od_control.od_force_local = TRUE;
+   od_control.user_screenwidth = 100;
+   od_control.user_screen_length = 30;
+   ut_expected_size = 100 * 30 * 2;
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODScrnInitialize());
+   UT_ASSERT_EQ_UINT(99, btRightBoundary);
+   UT_ASSERT_EQ_UINT(29, btBottomBoundary);
+#ifdef ODPLAT_WIN32
+   reset_initialize();
+   ut_subsystem = kODWindowsSubsystemConsole;
+   od_control.baud = 0;
+   od_control.user_screenwidth = 100;
+   od_control.user_screen_length = 30;
+   ut_expected_size = 100 * 30 * 2;
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODScrnInitialize());
+   UT_ASSERT(bODExpandedConsole);
+   UT_ASSERT_EQ_UINT(99, btRightBoundary);
+   UT_ASSERT_EQ_UINT(29, btBottomBoundary);
+
+   reset_initialize();
+   ut_subsystem = kODWindowsSubsystemConsole;
+   od_control.baud = 0;
+   od_control.user_screen_length = 24;
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODScrnInitialize());
+   UT_ASSERT(bODExpandedConsole);
+   UT_ASSERT_EQ_UINT(23, btBottomBoundary);
+#endif
+}
+#endif
+
 #ifdef ODPLAT_DOS32
 static void initialize_dos32_video(BYTE mode, BYTE page,
    DWORD expected_address, unsigned expected_sets, unsigned expected_clears)
@@ -419,6 +466,9 @@ static const UTTestCase ut_cases[] = {
    {"silent console", silent_console_mode_does_not_manage_a_console},
 #endif
    {"memory screen", initializes_a_memory_backed_screen},
+#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
+   {"standalone dimensions", uses_configured_dimensions_for_a_standalone_screen},
+#endif
 #ifdef ODPLAT_DOS32
    {"dos32 video", selects_dos32_mono_and_colour_video_memory},
    {"dos32 mode change", changes_unsupported_dos32_video_modes_without_clearing},

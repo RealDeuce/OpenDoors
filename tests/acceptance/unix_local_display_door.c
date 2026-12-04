@@ -25,9 +25,15 @@ static int RunLocalSession(const char *scenario)
 {
    tODInputEvent event;
    int callbacks = strcmp(scenario, "local-callbacks") == 0;
+   int wide = strcmp(scenario, "local-wide") == 0;
 
    od_control.od_force_local = TRUE;
    od_control.od_disable &= ~(DIS_LOCAL_INPUT | DIS_SYSOP_KEYS);
+   if(wide)
+   {
+      od_control.user_screenwidth = 100;
+      od_control.user_screen_length = 30;
+   }
    od_init();
    OD_TEST_CHECK(od_control.baud == 0);
    OD_TEST_CHECK(od_control.od_com_method == 0);
@@ -59,6 +65,26 @@ static int RunLocalSession(const char *scenario)
       OD_TEST_CHECK(!od_get_input(&event, 4000, GETIN_NORMAL));
       OD_TEST_CHECK(od_control_get() == NULL);
       return(0);
+   }
+   if(wide)
+   {
+      INT row, column;
+      BYTE cells[2];
+      unsigned char snapshot[48 + 100 * 30 * 2];
+
+      od_set_cursor(30, 94);
+      od_get_cursor(&row, &column);
+      OD_TEST_CHECK(row == 30 && column == 94);
+      od_disp_str("WIDEEND");
+      OD_TEST_CHECK(od_gettext(100, 29, 100, 29, cells));
+      OD_TEST_CHECK(cells[0] == 'D');
+      OD_TEST_CHECK(od_save_screen_size() == sizeof(snapshot));
+      OD_TEST_CHECK(od_save_screen_ex(snapshot, sizeof(snapshot)));
+      cells[0] = ' ';
+      OD_TEST_CHECK(od_puttext(100, 29, 100, 29, cells));
+      OD_TEST_CHECK(od_restore_screen_ex(snapshot, sizeof(snapshot)));
+      OD_TEST_CHECK(od_gettext(100, 29, 100, 29, cells));
+      OD_TEST_CHECK(cells[0] == 'D');
    }
    if(callbacks)
    {

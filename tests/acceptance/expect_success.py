@@ -10,11 +10,12 @@ def main() -> int:
     parser.add_argument("--launcher", action="append", default=[])
     parser.add_argument("--marker", required=True)
     parser.add_argument("program")
+    parser.add_argument("arguments", nargs="*")
     args = parser.parse_args()
 
     try:
         completed = subprocess.run(
-            [*args.launcher, args.program],
+            [*args.launcher, args.program, *args.arguments],
             check=False,
             capture_output=True,
             text=True,

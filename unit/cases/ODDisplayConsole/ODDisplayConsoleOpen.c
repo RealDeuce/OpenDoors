@@ -8,6 +8,7 @@ int strcmp(const char *left, const char *right);
 #define UT_CUSTOM_MOCK_st_console_set_title
 #define UT_CUSTOM_MOCK_getenv
 #define UT_CUSTOM_MOCK_calloc
+#define UT_CUSTOM_MOCK_malloc
 #define UT_CUSTOM_MOCK_free
 #define UT_CUSTOM_MOCK_ttyname_r
 #define UT_CUSTOM_MOCK_open
@@ -15,6 +16,8 @@ int strcmp(const char *left, const char *right);
 
 static st_console_t *const ut_console = (st_console_t *)1;
 static tODDisplayConsole ut_display;
+static struct st_console_cell ut_cells[100 * 30];
+static unsigned ut_width = 80, ut_height = 25;
 #ifdef ODPLAT_NIX
 static tODTerminalOutput ut_terminal;
 #endif
@@ -54,8 +57,16 @@ void *utm_calloc(size_t count, size_t size)
 #endif
 }
 
+void *utm_malloc(size_t size)
+{
+   UT_ASSERT_EQ_UINT(ut_width * ut_height * sizeof(ut_cells[0]), size);
+   return(size == ut_alloc_failure ? NULL : ut_cells);
+}
+
 void utm_free(void *pointer)
 {
+   if(pointer == ut_cells)
+      return;
 #ifdef ODPLAT_NIX
    UT_ASSERT(pointer == &ut_display || pointer == &ut_terminal);
 #else
@@ -132,8 +143,8 @@ int utm_st_console_create_on_display(st_console_t **console,
 {
    ++ut_creates;
    UT_ASSERT_EQ_PTR(ut_host, host);
-   UT_ASSERT_EQ_UINT(80, config->columns);
-   UT_ASSERT_EQ_UINT(25, config->rows);
+   UT_ASSERT_EQ_UINT(ut_width, config->columns);
+   UT_ASSERT_EQ_UINT(ut_height, config->rows);
    UT_ASSERT_EQ_UINT(8, config->cell_width);
    UT_ASSERT_EQ_UINT(16, config->cell_height);
    UT_ASSERT_EQ_INT(ut_backend != ST_CONSOLE_BACKEND_ANSI, config->preserve_window_size);
@@ -173,12 +184,12 @@ int utm_st_console_set_title(st_console_t *console, const char *title)
 static void selects_terminal_keyboard_access_and_registers_windows(void)
 {
    ut_backend = ST_CONSOLE_BACKEND_ANSI;
-   UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayTTY, 1));
+   UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayTTY, 1, 80, 25));
    UT_ASSERT_NULL(bitmap_display);
 #ifdef ODPLAT_NIX
    UT_ASSERT_EQ_UINT(0, ut_opens);
    ut_output_only = 1;
-   UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayTTY, 0));
+   UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayTTY, 0, 80, 25));
    UT_ASSERT_EQ_UINT(1, ut_opens);
    UT_ASSERT_EQ_UINT(0, ut_titles);
    UT_ASSERT_NULL(bitmap_display);
@@ -186,10 +197,16 @@ static void selects_terminal_keyboard_access_and_registers_windows(void)
 
    ut_output_only = 0;
    ut_backend = ST_CONSOLE_BACKEND_X11;
-   UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayX11, 0));
+   UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayX11, 0, 80, 25));
    UT_ASSERT_EQ_PTR(ut_host, bitmap_display);
    ut_backend = ST_CONSOLE_BACKEND_GDI;
-   UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayGDI, 1));
+   ut_width = 100;
+   ut_height = 30;
+   UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayGDI, 1, 100, 30));
+   UT_ASSERT_EQ_UINT(100, ut_display.width);
+   UT_ASSERT_EQ_UINT(30, ut_display.height);
+   ut_width = 80;
+   ut_height = 25;
    UT_ASSERT_EQ_PTR(ut_host, bitmap_display);
    UT_ASSERT_EQ_UINT(2, ut_titles);
 }
@@ -199,21 +216,23 @@ static void destroys_consoles_after_font_failures(void)
    ut_backend = ST_CONSOLE_BACKEND_SDL;
    bitmap_display = NULL;
    ut_alloc_failure = sizeof(ut_display);
-   UT_ASSERT_NULL(utt_ODDisplayConsoleOpen(kODDisplaySDL, 1));
+   UT_ASSERT_NULL(utt_ODDisplayConsoleOpen(kODDisplaySDL, 1, 80, 25));
+   ut_alloc_failure = 80 * 25 * sizeof(ut_cells[0]);
+   UT_ASSERT_NULL(utt_ODDisplayConsoleOpen(kODDisplaySDL, 1, 80, 25));
    ut_alloc_failure = 0;
    ut_display_error = 1;
-   UT_ASSERT_NULL(utt_ODDisplayConsoleOpen(kODDisplaySDL, 1));
+   UT_ASSERT_NULL(utt_ODDisplayConsoleOpen(kODDisplaySDL, 1, 80, 25));
    UT_ASSERT_EQ_UINT(0, ut_displays_destroyed);
    ut_display_error = 0;
    ut_create_error = 1;
-   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplaySDL, 1));
+   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplaySDL, 1, 80, 25));
    UT_ASSERT_EQ_UINT(0, ut_destroyed);
    ut_create_error = 0;
    ut_font_error = 1;
-   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplaySDL, 1));
+   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplaySDL, 1, 80, 25));
    ut_font_error = 0;
    ut_font_id = 1;
-   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplaySDL, 1));
+   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplaySDL, 1, 80, 25));
    UT_ASSERT_EQ_UINT(2, ut_destroyed);
    UT_ASSERT_EQ_UINT(3, ut_displays_destroyed);
    UT_ASSERT_NULL(bitmap_display);
@@ -227,26 +246,26 @@ static void releases_resources_after_a_failed_terminal_setup(void)
    ut_frees = ut_closes = ut_opens = ut_creates = 0;
 
    ut_alloc_failure = sizeof(ut_display);
-   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplayTTY, 0));
+   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplayTTY, 0, 80, 25));
    UT_ASSERT_EQ_UINT(0, ut_frees);
    ut_alloc_failure = 0;
    ut_ttyname_error = ENOTTY;
-   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplayTTY, 0));
+   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplayTTY, 0, 80, 25));
    UT_ASSERT_EQ_UINT(1, ut_frees);
    ut_ttyname_error = 0;
    ut_alloc_failure = sizeof(ut_terminal);
-   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplayTTY, 0));
+   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplayTTY, 0, 80, 25));
    UT_ASSERT_EQ_UINT(2, ut_frees);
    UT_ASSERT_EQ_UINT(0, ut_opens);
    ut_alloc_failure = 0;
    ut_open_error = 1;
-   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplayTTY, 0));
+   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplayTTY, 0, 80, 25));
    UT_ASSERT_EQ_UINT(4, ut_frees);
    UT_ASSERT_EQ_UINT(0, ut_closes);
    UT_ASSERT_EQ_UINT(0, ut_creates);
    ut_open_error = 0;
    ut_create_error = 1;
-   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplayTTY, 0));
+   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplayTTY, 0, 80, 25));
    UT_ASSERT_EQ_UINT(6, ut_frees);
    UT_ASSERT_EQ_UINT(1, ut_closes);
    UT_ASSERT_EQ_UINT(1, ut_creates);
@@ -259,21 +278,21 @@ static void only_probes_wayland_when_a_compositor_socket_can_be_named(void)
    ut_creates = 0;
    ut_backend = ST_CONSOLE_BACKEND_WAYLAND;
    ut_font_id = 0;
-   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplayWayland, 0));
+   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplayWayland, 0, 80, 25));
    ut_wayland_display = "wayland-1";
    ut_runtime_dir = "";
-   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplayWayland, 0));
+   UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplayWayland, 0, 80, 25));
    UT_ASSERT_EQ_UINT(0, ut_creates);
 
    ut_runtime_dir = "/run/user/1000";
    ut_wayland_display = NULL;
-   UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayWayland, 0));
+   UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayWayland, 0, 80, 25));
    ut_runtime_dir = NULL;
    ut_wayland_display = "/tmp/door-wayland";
-   UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayWayland, 0));
+   UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayWayland, 0, 80, 25));
    ut_wayland_display = NULL;
    ut_wayland_socket = "5";
-   UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayWayland, 0));
+   UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayWayland, 0, 80, 25));
    UT_ASSERT_EQ_UINT(3, ut_creates);
 }
 

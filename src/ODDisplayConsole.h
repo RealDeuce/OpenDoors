@@ -19,7 +19,8 @@ typedef enum {
    kODDisplayGDI
 } tODDisplayBackend;
 
-tODDisplayConsole *ODDisplayConsoleOpen(tODDisplayBackend backend, int interactive);
+tODDisplayConsole *ODDisplayConsoleOpen(tODDisplayBackend backend, int interactive,
+   unsigned width, unsigned height);
 /* A null screen retries pending output on an output-only terminal. */
 int ODDisplayConsoleRender(tODDisplayConsole *console, const unsigned char *screen,
    unsigned column, unsigned row, int visible);
