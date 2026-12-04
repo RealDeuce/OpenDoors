@@ -10,8 +10,10 @@
 
 static st_console_t *const ut_console = (st_console_t *)1;
 static tODDisplayConsole ut_display = {.console = (st_console_t *)1};
+#ifdef ODPLAT_NIX
 static tODTerminalOutput ut_terminal;
-static unsigned char ut_cells[OD_UNIX_DISPLAY_BYTES] = {'A', 0x41, 0, 0xc8};
+#endif
+static unsigned char ut_cells[80 * 25 * 2] = {'A', 0x41, 0, 0xc8};
 static uint32_t ut_columns, ut_rows;
 static int ut_failure;
 static int ut_first_flush, ut_second_flush;
@@ -20,6 +22,7 @@ static unsigned char ut_expected_glyph = 'A';
 static bool ut_expected_cursor;
 static unsigned ut_positions, ut_ends, ut_presents;
 
+#ifdef ODPLAT_NIX
 int utm_terminal_flush(tODTerminalOutput *terminal)
 {
    UT_ASSERT_EQ_PTR(&ut_terminal, terminal);
@@ -30,6 +33,8 @@ void *utm_memcpy(void *destination, const void *source, size_t size)
 {
    return(memcpy(destination, source, size));
 }
+
+#endif
 
 int utm_st_console_size(st_console_t *console, uint32_t *columns, uint32_t *rows)
 {
@@ -120,6 +125,7 @@ static void finishes_failed_updates(void)
    UT_ASSERT_EQ_UINT(1, ut_presents);
 }
 
+#ifdef ODPLAT_NIX
 static void keeps_only_the_newest_terminal_frame_while_an_update_drains(void)
 {
    ut_failure = 0;
@@ -167,9 +173,13 @@ static void reports_terminal_write_failures_before_or_after_rendering(void)
    UT_ASSERT_EQ_UINT(1, ut_presents);
 }
 
+#endif
+
 static const UTTestCase ut_cases[] = {
    {"VGA cells and cursor", draws_vga_cells_and_clips_the_cursor},
    {"update errors", finishes_failed_updates},
+#ifdef ODPLAT_NIX
    {"coalescing pending terminal frames", keeps_only_the_newest_terminal_frame_while_an_update_drains},
    {"terminal write errors", reports_terminal_write_failures_before_or_after_rendering}
+#endif
 };

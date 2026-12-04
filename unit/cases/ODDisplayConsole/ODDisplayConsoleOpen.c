@@ -1,6 +1,8 @@
 int strcmp(const char *left, const char *right);
 
-#define UT_CUSTOM_MOCK_st_console_create
+#define UT_CUSTOM_MOCK_st_console_display_create
+#define UT_CUSTOM_MOCK_st_console_display_destroy
+#define UT_CUSTOM_MOCK_st_console_create_on_display
 #define UT_CUSTOM_MOCK_st_console_register_static_font
 #define UT_CUSTOM_MOCK_st_console_destroy
 #define UT_CUSTOM_MOCK_st_console_set_title
@@ -13,7 +15,9 @@ int strcmp(const char *left, const char *right);
 
 static st_console_t *const ut_console = (st_console_t *)1;
 static tODDisplayConsole ut_display;
+#ifdef ODPLAT_NIX
 static tODTerminalOutput ut_terminal;
+#endif
 static size_t ut_alloc_failure;
 static const char ut_path[] = "/dev/pts/7";
 static int ut_ttyname_error, ut_open_error;
@@ -23,6 +27,9 @@ static int ut_output_only, ut_create_error, ut_font_error;
 static uint16_t ut_font_id;
 static unsigned ut_titles, ut_destroyed;
 static unsigned ut_creates;
+static st_console_display_t *const ut_host = (st_console_display_t *)1;
+static unsigned ut_displays_destroyed;
+static int ut_display_error;
 static const char *ut_wayland_display, *ut_wayland_socket, *ut_runtime_dir;
 
 void *utm_calloc(size_t count, size_t size)
@@ -33,19 +40,31 @@ void *utm_calloc(size_t count, size_t size)
    if(size == sizeof(ut_display))
    {
       ut_display.console = NULL;
+      ut_display.display = NULL;
+#ifdef ODPLAT_NIX
       ut_display.terminal = NULL;
+#endif
       return(&ut_display);
    }
+#ifdef ODPLAT_NIX
    UT_ASSERT_EQ_UINT(sizeof(ut_terminal), size);
    return(&ut_terminal);
+#else
+   return(NULL);
+#endif
 }
 
 void utm_free(void *pointer)
 {
+#ifdef ODPLAT_NIX
    UT_ASSERT(pointer == &ut_display || pointer == &ut_terminal);
+#else
+   UT_ASSERT_EQ_PTR(&ut_display, pointer);
+#endif
    ++ut_frees;
 }
 
+#ifdef ODPLAT_NIX
 int utm_ttyname_r(int fd, char *path, size_t size)
 {
    UT_ASSERT_EQ_INT(STDOUT_FILENO, fd);
@@ -79,23 +98,47 @@ char *utm_getenv(const char *name)
    return((char *)ut_runtime_dir);
 }
 
-int utm_st_console_create(st_console_t **console, const struct st_console_display_config *display,
-   const struct st_console_config *config)
+#endif
+
+int utm_st_console_display_create(st_console_display_t **host,
+   const struct st_console_display_config *display)
 {
-   ++ut_creates;
    UT_ASSERT_EQ_INT(ut_backend, display->backend);
    UT_ASSERT_EQ_INT(ut_output_only, display->ansi_io != NULL);
+#ifdef ODPLAT_NIX
    if(ut_output_only)
    {
       UT_ASSERT(display->ansi_io->write != NULL);
       UT_ASSERT_EQ_PTR(&ut_terminal, display->ansi_io->context);
       UT_ASSERT_EQ_INT(7, ut_terminal.fd);
    }
+#endif
+   if(!ut_display_error)
+      *host = ut_host;
+   return(ut_display_error);
+}
+
+void utm_st_console_display_destroy(st_console_display_t *host)
+{
+   if(host != NULL)
+   {
+      UT_ASSERT_EQ_PTR(ut_host, host);
+      ++ut_displays_destroyed;
+   }
+}
+
+int utm_st_console_create_on_display(st_console_t **console,
+   st_console_display_t *host, const struct st_console_config *config)
+{
+   ++ut_creates;
+   UT_ASSERT_EQ_PTR(ut_host, host);
    UT_ASSERT_EQ_UINT(80, config->columns);
    UT_ASSERT_EQ_UINT(25, config->rows);
    UT_ASSERT_EQ_UINT(8, config->cell_width);
    UT_ASSERT_EQ_UINT(16, config->cell_height);
-   *console = ut_console;
+   UT_ASSERT_EQ_INT(ut_backend != ST_CONSOLE_BACKEND_ANSI, config->preserve_window_size);
+   if(!ut_create_error)
+      *console = ut_console;
    return(ut_create_error);
 }
 
@@ -112,8 +155,11 @@ int utm_st_console_register_static_font(st_console_t *console, const struct st_c
 
 void utm_st_console_destroy(st_console_t *console)
 {
-   UT_ASSERT_EQ_PTR(ut_console, console);
-   ++ut_destroyed;
+   if(console != NULL)
+   {
+      UT_ASSERT_EQ_PTR(ut_console, console);
+      ++ut_destroyed;
+   }
 }
 
 int utm_st_console_set_title(st_console_t *console, const char *title)
@@ -128,22 +174,36 @@ static void selects_keyboard_access_and_initializes_the_font(void)
 {
    ut_backend = ST_CONSOLE_BACKEND_ANSI;
    UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayTTY, 1));
+   UT_ASSERT_NULL(bitmap_display);
+#ifdef ODPLAT_NIX
    UT_ASSERT_EQ_UINT(0, ut_opens);
    ut_output_only = 1;
    UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayTTY, 0));
    UT_ASSERT_EQ_UINT(1, ut_opens);
    UT_ASSERT_EQ_UINT(0, ut_titles);
+#endif
 
    ut_output_only = 0;
    ut_backend = ST_CONSOLE_BACKEND_X11;
    UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayX11, 0));
-   UT_ASSERT_EQ_UINT(1, ut_opens);
-   UT_ASSERT_EQ_UINT(1, ut_titles);
+   UT_ASSERT_NULL(bitmap_display);
+   ut_backend = ST_CONSOLE_BACKEND_GDI;
+   UT_ASSERT_EQ_PTR(&ut_display, utt_ODDisplayConsoleOpen(kODDisplayGDI, 1));
+   UT_ASSERT_EQ_PTR(ut_host, bitmap_display);
+   UT_ASSERT_EQ_UINT(2, ut_titles);
 }
 
 static void destroys_consoles_after_font_failures(void)
 {
    ut_backend = ST_CONSOLE_BACKEND_SDL;
+   bitmap_display = NULL;
+   ut_alloc_failure = sizeof(ut_display);
+   UT_ASSERT_NULL(utt_ODDisplayConsoleOpen(kODDisplaySDL, 1));
+   ut_alloc_failure = 0;
+   ut_display_error = 1;
+   UT_ASSERT_NULL(utt_ODDisplayConsoleOpen(kODDisplaySDL, 1));
+   UT_ASSERT_EQ_UINT(0, ut_displays_destroyed);
+   ut_display_error = 0;
    ut_create_error = 1;
    UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplaySDL, 1));
    UT_ASSERT_EQ_UINT(0, ut_destroyed);
@@ -154,8 +214,11 @@ static void destroys_consoles_after_font_failures(void)
    ut_font_id = 1;
    UT_ASSERT_EQ_PTR(NULL, utt_ODDisplayConsoleOpen(kODDisplaySDL, 1));
    UT_ASSERT_EQ_UINT(2, ut_destroyed);
+   UT_ASSERT_EQ_UINT(3, ut_displays_destroyed);
+   UT_ASSERT_NULL(bitmap_display);
 }
 
+#ifdef ODPLAT_NIX
 static void releases_resources_after_a_failed_terminal_setup(void)
 {
    ut_backend = ST_CONSOLE_BACKEND_ANSI;
@@ -213,9 +276,13 @@ static void only_probes_wayland_when_a_compositor_socket_can_be_named(void)
    UT_ASSERT_EQ_UINT(3, ut_creates);
 }
 
+#endif
+
 static const UTTestCase ut_cases[] = {
    {"console setup", selects_keyboard_access_and_initializes_the_font},
    {"failed setup", destroys_consoles_after_font_failures},
+#ifdef ODPLAT_NIX
    {"failed terminal setup", releases_resources_after_a_failed_terminal_setup},
    {"Wayland socket discovery", only_probes_wayland_when_a_compositor_socket_can_be_named}
+#endif
 };

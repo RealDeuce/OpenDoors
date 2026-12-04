@@ -17,6 +17,7 @@ int *utm___error(void) { return(&ut_errno); }
 
 #define UT_CUSTOM_MOCK_ODDisplayConsoleRender
 #define UT_CUSTOM_MOCK_ODDisplayConsoleClose
+#define UT_CUSTOM_MOCK_ODBitmapShutdown
 static int ut_render_error;
 static unsigned ut_renders, ut_console_closes;
 static unsigned char ut_direct_screen[OD_UNIX_DISPLAY_BYTES];
@@ -32,6 +33,9 @@ int utm_ODDisplayConsoleRender(tODDisplayConsole *console, const unsigned char *
    ++ut_renders;
    return(ut_render_error);
 }
+
+static unsigned ut_bitmap_stops;
+void utm_ODBitmapShutdown(void) { ++ut_bitmap_stops; }
 
 void utm_ODDisplayConsoleClose(tODDisplayConsole *console, int output_only_terminal)
 {
@@ -136,6 +140,7 @@ static void publishes_directly_to_the_in_process_display(void)
    utt_ODUnixDisplayPublish(ut_direct_screen, 2, 3, 1);
    UT_ASSERT_EQ_UINT(2, ut_renders);
    UT_ASSERT_EQ_UINT(1, ut_console_closes);
+   UT_ASSERT_EQ_UINT(1, ut_bitmap_stops);
    UT_ASSERT_EQ_PTR(NULL, pLocalConsole);
 }
 

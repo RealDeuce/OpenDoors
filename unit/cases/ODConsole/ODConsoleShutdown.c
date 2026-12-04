@@ -99,7 +99,36 @@ static void closes_only_valid_partial_handle(void)
    UT_ASSERT_EQ_UINT(1, ut_close_calls);
 }
 
+#ifdef OD_WINDOWS_LOCAL_DISPLAY
+
+#define UT_CUSTOM_MOCK_ODDisplayConsoleClose
+static unsigned ut_window_closes;
+void utm_ODDisplayConsoleClose(tODDisplayConsole *console, int output_only)
+{
+   UT_ASSERT_EQ_PTR(pWindowConsole, console);
+   UT_ASSERT_EQ_INT(0, output_only);
+   ++ut_window_closes;
+}
+
+static void closes_gdi_without_restoring_a_native_console(void)
+{
+   pWindowConsole = (tODDisplayConsole *)1;
+   hConsoleInput = hConsoleOutput = INVALID_HANDLE_VALUE;
+   bConsoleActive = bConsoleOwned = FALSE;
+   ut_close_calls = ut_restore_calls = 0;
+   utt_ODConsoleShutdown();
+   UT_ASSERT_EQ_UINT(1, ut_window_closes);
+   UT_ASSERT_EQ_UINT(0, ut_close_calls);
+   UT_ASSERT_EQ_UINT(0, ut_restore_calls);
+   UT_ASSERT_NULL(pWindowConsole);
+}
+#endif
+
 static const UTTestCase ut_cases[] = {
+#ifdef OD_WINDOWS_LOCAL_DISPLAY
+   {"GDI shutdown", closes_gdi_without_restoring_a_native_console},
+#endif
+
    {"active restore", restores_active_console_and_releases_storage},
    {"owned console", releases_a_console_allocated_by_opendoors},
    {"partial initialization", closes_only_valid_partial_handle}

@@ -34,20 +34,21 @@ option(OPENDOORS_WARNINGS_AS_ERRORS
     "Treat OpenDoors compiler and linker warnings as errors" OFF)
 
 option(OPENDOORS_BUILD_LOCAL_DISPLAY
-    "Build the optional Unix operator display" OFF)
+    "Build the optional st_console local display" OFF)
 if(OPENDOORS_BUILD_LOCAL_DISPLAY)
-    if(NOT UNIX)
-        message(FATAL_ERROR "The st_console local display requires a Unix target")
+    if(UNIX)
+        set(THREADS_PREFER_PTHREAD_FLAG TRUE)
+        find_package(Threads REQUIRED)
+        include(CMakePushCheckState)
+        cmake_push_check_state(RESET)
+        set(CMAKE_REQUIRED_DEFINITIONS -D_GNU_SOURCE)
+        check_symbol_exists(posix_spawn_file_actions_addclosefrom_np "spawn.h"
+            OD_HAVE_SPAWN_CLOSEFROM)
+        cmake_pop_check_state()
+        check_symbol_exists(shm_open "sys/mman.h" OPENDOORS_HAVE_SHM_OPEN)
+    elseif(NOT WIN32)
+        message(FATAL_ERROR "The st_console local display requires a Unix or Windows target")
     endif()
-    set(THREADS_PREFER_PTHREAD_FLAG TRUE)
-    find_package(Threads REQUIRED)
-    include(CMakePushCheckState)
-    cmake_push_check_state(RESET)
-    set(CMAKE_REQUIRED_DEFINITIONS -D_GNU_SOURCE)
-    check_symbol_exists(posix_spawn_file_actions_addclosefrom_np "spawn.h"
-        OD_HAVE_SPAWN_CLOSEFROM)
-    cmake_pop_check_state()
-    check_symbol_exists(shm_open "sys/mman.h" OPENDOORS_HAVE_SHM_OPEN)
     add_subdirectory(tools/local-display)
 endif()
 

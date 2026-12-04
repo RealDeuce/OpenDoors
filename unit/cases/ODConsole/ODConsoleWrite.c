@@ -84,7 +84,40 @@ static void reuses_storage_and_ignores_offscreen_cursor(void)
    UT_ASSERT(utt_ODConsoleWrite(cells, 2, 2, 1, 2, FALSE));
 }
 
+#ifdef OD_WINDOWS_LOCAL_DISPLAY
+
+#define UT_CUSTOM_MOCK_ODDisplayConsoleRender
+static BYTE ut_window_cells[80 * 25 * 2];
+static int ut_window_error;
+int utm_ODDisplayConsoleRender(tODDisplayConsole *console,
+   const unsigned char *cells, unsigned column, unsigned row, int visible)
+{
+   UT_ASSERT_EQ_PTR(pWindowConsole, console);
+   UT_ASSERT_EQ_PTR(ut_window_cells, cells);
+   UT_ASSERT_EQ_UINT(4, column);
+   UT_ASSERT_EQ_UINT(3, row);
+   UT_ASSERT(visible);
+   return(ut_window_error);
+}
+
+static void writes_the_gdi_cell_grid_and_cursor(void)
+{
+   pWindowConsole = (tODDisplayConsole *)1;
+   UT_ASSERT(!utt_ODConsoleWrite(NULL, 80, 25, 4, 3, TRUE));
+   UT_ASSERT(!utt_ODConsoleWrite(ut_window_cells, 79, 25, 4, 3, TRUE));
+   UT_ASSERT(!utt_ODConsoleWrite(ut_window_cells, 80, 24, 4, 3, TRUE));
+   UT_ASSERT(utt_ODConsoleWrite(ut_window_cells, 80, 25, 4, 3, TRUE));
+   ut_window_error = 1;
+   UT_ASSERT(!utt_ODConsoleWrite(ut_window_cells, 80, 25, 4, 3, TRUE));
+   pWindowConsole = NULL;
+}
+#endif
+
 static const UTTestCase ut_cases[] = {
+#ifdef OD_WINDOWS_LOCAL_DISPLAY
+   {"GDI publication", writes_the_gdi_cell_grid_and_cursor},
+#endif
+
    {"invalid input", rejects_each_invalid_input},
    {"write", allocates_converts_and_positions_cursor},
    {"failures", handles_allocation_and_output_failure},

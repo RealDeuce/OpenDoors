@@ -19,6 +19,8 @@ PUBLIC_TYPES = {
     "BYTE", "INT8", "WORD", "INT16", "DWORD", "INT32", "DWORD_PTR",
     "INT", "UINT", "BOOL", "tODMilliSec", "tODReserveResult",
     "tODEditTextFormat",
+    "tODBitmap", "tODBitmapResult", "tODBitmapPixelFormat", "tODBitmapMode",
+    "tODBitmapColor", "tODBitmapFrame", "tODBitmapEventType", "tODBitmapEvent",
     "tODEditMenuResult", "tODEditOptions", "tODInputEventType",
     "tODInputEvent", "OD_COMPONENT", "OD_PERSONALITY_PROC", "tODControl",
 }

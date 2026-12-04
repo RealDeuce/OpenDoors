@@ -41,12 +41,18 @@ TESTS = {
     "personalities.builtin": {"tier": "push", "description": "Built-in personality lifecycle"},
     "personality.sdk": {"tier": "push", "description": "DOS personality SDK compile and screen-cell behavior"},
     "windows.control": {"tier": "push", "description": "Windows-only public control fields"},
+    "terminal.bitmap": {"tier": "extended", "description": "Local indexed bitmap presentation, input, and text restoration"},
     "reservation.named": {"tier": "push", "description": "Named filesystem reservation lifecycle"},
 }
 
 
 def function_evidence(name: str) -> list[str]:
     groups = {
+        "od_local_bitmap_open": "terminal.bitmap",
+        "od_local_bitmap_present": "terminal.bitmap",
+        "od_local_bitmap_wait": "terminal.bitmap",
+        "od_local_bitmap_close": "terminal.bitmap",
+
         "ODConfigInit": "components.lifecycle",
         "ODLogEnable": "components.lifecycle",
         "ODMPSEnable": "components.lifecycle",

@@ -17,8 +17,10 @@ int utm_ODDisplayConsoleRender(tODDisplayConsole *console, const unsigned char *
    return(ut_render_error);
 }
 
-int utm_ODDisplayConsoleReadKey(tODDisplayConsole *console, unsigned short *key)
+int utm_ODDisplayConsoleReadKey(tODDisplayConsole *console, unsigned short *key,
+   unsigned char *shift_status)
 {
+   UT_ASSERT_NULL(shift_status);
    UT_ASSERT_EQ_PTR(pLocalConsole, console);
    ++ut_reads;
    *key = 'x';

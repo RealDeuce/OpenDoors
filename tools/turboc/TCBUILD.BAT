@@ -9,6 +9,7 @@ if exist C:\OUT\ODOORL.LIB del C:\OUT\ODOORL.LIB
 cd \OBJ
 echo Turbo C 2.01 OpenDoors diagnostic build>C:\TCBUILD.LOG
 call C:\TCONE.BAT ODAUTO
+call C:\TCONE.BAT ODBITMAP
 call C:\TCONE.BAT ODBLOCK
 call C:\TCONE.BAT ODCFILE
 call C:\TCONE.BAT ODCMDLN
@@ -54,6 +55,7 @@ echo ODSWAP.ASM>>C:\TCFAIL.TXT
 :swapdone
 if exist C:\TCFAIL.TXT goto failed
 call C:\TCLIB.BAT ODAUTO
+call C:\TCLIB.BAT ODBITMAP
 call C:\TCLIB.BAT ODBLOCK
 call C:\TCLIB.BAT ODCFILE
 call C:\TCLIB.BAT ODCMDLN

@@ -73,6 +73,7 @@
 #include <i86.h>
 #endif
 #include "ODCore.h"
+#include "ODBitmap.h"
 #include "ODGen.h"
 #include "ODPlat.h"
 #include "ODScrn.h"
@@ -1231,6 +1232,9 @@ tODResult ODScrnInitialize(void)
  */
 void ODScrnShutdown(void)
 {
+#if defined(OD_UNIX_LOCAL_DISPLAY) || defined(OD_WINDOWS_LOCAL_DISPLAY)
+   ODBitmapShutdown();
+#endif
 #ifdef OD_UNIX_LOCAL_DISPLAY
    ODUnixDisplayStop();
 #endif

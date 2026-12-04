@@ -5,37 +5,33 @@
 #endif
 #define BUILDING_OPENDOORS
 
-#include <errno.h>
-#include <fcntl.h>
-#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 
 #include "OpenDoor.h"
-#include "ODUnixDisplay.h"
 #include "ODDisplayConsole.h"
 #include "st_console.h"
 #include "st_codepage.h"
 #include "cp437.h"
+
+#ifdef ODPLAT_NIX
+#include <errno.h>
+#include <fcntl.h>
+#include <limits.h>
+#include <unistd.h>
 
 typedef struct {
    int fd;
    size_t offset;
    size_t length;
    /* Room for one 80x25 ANSI update, including styles and positioning. */
-   unsigned char bytes[128 * OD_UNIX_DISPLAY_WIDTH * OD_UNIX_DISPLAY_HEIGHT];
+   unsigned char bytes[128 * OD_DISPLAY_COLUMNS * OD_DISPLAY_ROWS];
    bool pending;
-   unsigned char cells[OD_UNIX_DISPLAY_BYTES];
+   unsigned char cells[OD_DISPLAY_COLUMNS * OD_DISPLAY_ROWS * 2];
    unsigned column;
    unsigned row;
    int visible;
 } tODTerminalOutput;
-
-struct ODDisplayConsole {
-   st_console_t *console;
-   tODTerminalOutput *terminal;
-};
 
 static int terminal_write(void *context, const void *data, size_t size)
 {
@@ -67,6 +63,23 @@ static int terminal_flush(tODTerminalOutput *terminal)
    return(0);
 }
 
+#endif
+
+struct ODDisplayConsole {
+   st_console_t *console;
+   st_console_display_t *display;
+#ifdef ODPLAT_NIX
+   tODTerminalOutput *terminal;
+#endif
+};
+
+static st_console_display_t *bitmap_display;
+
+st_console_display_t *ODDisplayConsoleBitmapDisplay(void)
+{
+   return(bitmap_display);
+}
+
 tODDisplayConsole *ODDisplayConsoleOpen(tODDisplayBackend backend, int interactive)
 {
    static const struct st_console_font font = {
@@ -81,21 +94,24 @@ tODDisplayConsole *ODDisplayConsoleOpen(tODDisplayBackend backend, int interacti
       .mapping_count = sizeof(codepage_0_mapping) / sizeof(codepage_0_mapping[0]),
       .fallback_glyph = '?'
    };
+#ifdef ODPLAT_NIX
    struct st_console_ansi_io ansi = {.write = terminal_write};
-   const struct st_console_config config = {
-      .columns = OD_UNIX_DISPLAY_WIDTH,
-      .rows = OD_UNIX_DISPLAY_HEIGHT,
+#endif
+   struct st_console_config config = {
+      .columns = OD_DISPLAY_COLUMNS,
+      .rows = OD_DISPLAY_ROWS,
       .cell_width = 8,
       .cell_height = 16
    };
    struct st_console_display_config display = {0};
    static const enum st_console_backend backends[] = {
       ST_CONSOLE_BACKEND_ANSI, ST_CONSOLE_BACKEND_WAYLAND, ST_CONSOLE_BACKEND_X11,
-      ST_CONSOLE_BACKEND_QUARTZ, ST_CONSOLE_BACKEND_SDL
+      ST_CONSOLE_BACKEND_QUARTZ, ST_CONSOLE_BACKEND_SDL, ST_CONSOLE_BACKEND_GDI
    };
    tODDisplayConsole *display_console;
    uint16_t font_id;
 
+#ifdef ODPLAT_NIX
    if(backend == kODDisplayWayland)
    {
       const char *name = getenv("WAYLAND_DISPLAY");
@@ -107,10 +123,13 @@ tODDisplayConsole *ODDisplayConsoleOpen(tODDisplayBackend backend, int interacti
       if(!absolute_path && !runtime_dir && getenv("WAYLAND_SOCKET") == NULL)
          return(NULL);
    }
+#endif
    display.backend = backends[backend];
+   config.preserve_window_size = backend != kODDisplayTTY;
    display_console = calloc(1, sizeof(*display_console));
    if(display_console == NULL)
       return(NULL);
+#ifdef ODPLAT_NIX
    if(backend == kODDisplayTTY && !interactive)
    {
       char path[PATH_MAX];
@@ -130,25 +149,34 @@ tODDisplayConsole *ODDisplayConsoleOpen(tODDisplayBackend backend, int interacti
       ansi.context = terminal;
       display.ansi_io = &ansi;
    }
-   if(st_console_create(&display_console->console, &display, &config) != 0)
+#endif
+   if(st_console_display_create(&display_console->display, &display) != 0)
+      goto failed;
+   if(st_console_create_on_display(&display_console->console,
+      display_console->display, &config) != 0)
       goto failed;
    if(st_console_register_static_font(display_console->console, &font, &font_id) != 0
       || font_id != 0)
-   {
-      st_console_destroy(display_console->console);
       goto failed;
-   }
    if(backend != kODDisplayTTY)
+   {
       (void)st_console_set_title(display_console->console, "OpenDoors");
+      if(interactive)
+         bitmap_display = display_console->display;
+   }
    return(display_console);
 
 failed:
+   st_console_destroy(display_console->console);
+   st_console_display_destroy(display_console->display);
+#ifdef ODPLAT_NIX
    if(display_console->terminal != NULL)
    {
       if(display_console->terminal->fd != -1)
          close(display_console->terminal->fd);
       free(display_console->terminal);
    }
+#endif
    free(display_console);
    return(NULL);
 }
@@ -159,13 +187,14 @@ int ODDisplayConsoleRender(tODDisplayConsole *display_console, const unsigned ch
    static const unsigned int colours[] =
       {0, 4, 2, 6, 1, 5, 3, 7, 8, 12, 10, 14, 9, 13, 11, 15};
    struct st_console_rect rectangle = {0, 0};
-   struct st_console_cell cells[OD_UNIX_DISPLAY_WIDTH * OD_UNIX_DISPLAY_HEIGHT];
+   struct st_console_cell cells[OD_DISPLAY_COLUMNS * OD_DISPLAY_ROWS];
    bool cursor_visible;
    size_t index;
    int result;
    uint32_t columns;
    uint32_t rows;
    st_console_t *console = display_console->console;
+#ifdef ODPLAT_NIX
    tODTerminalOutput *terminal = display_console->terminal;
 
    if(terminal != NULL)
@@ -198,10 +227,11 @@ int ODDisplayConsoleRender(tODDisplayConsole *display_console, const unsigned ch
       }
       terminal->pending = false;
    }
+#endif
    if(st_console_size(console, &columns, &rows) != 0)
       return(1);
-   rectangle.width = columns < OD_UNIX_DISPLAY_WIDTH ? columns : OD_UNIX_DISPLAY_WIDTH;
-   rectangle.height = rows < OD_UNIX_DISPLAY_HEIGHT ? rows : OD_UNIX_DISPLAY_HEIGHT;
+   rectangle.width = columns < OD_DISPLAY_COLUMNS ? columns : OD_DISPLAY_COLUMNS;
+   rectangle.height = rows < OD_DISPLAY_ROWS ? rows : OD_DISPLAY_ROWS;
    cursor_visible = visible && column < rectangle.width && row < rectangle.height;
 
    for(index = 0; index < sizeof(cells) / sizeof(cells[0]); ++index)
@@ -218,7 +248,7 @@ int ODDisplayConsoleRender(tODDisplayConsole *display_console, const unsigned ch
    if(st_console_begin_update(console) != 0)
       return(1);
    result = st_console_write_complete_cells(console, &rectangle, cells,
-      OD_UNIX_DISPLAY_WIDTH);
+      OD_DISPLAY_COLUMNS);
    if(result == 0 && cursor_visible)
       result = st_console_set_position(console, column, row);
    if(result == 0)
@@ -228,10 +258,14 @@ int ODDisplayConsoleRender(tODDisplayConsole *display_console, const unsigned ch
       return(1);
    if(st_console_present(console) != 0)
       return(1);
+#ifdef ODPLAT_NIX
    return(terminal != NULL && terminal_flush(terminal) < 0);
+#else
+   return(0);
+#endif
 }
 
-static uint16_t ODDisplayConsoleKey(const struct st_console_event *event)
+unsigned short ODDisplayConsoleKey(const struct st_console_event *event)
 {
    static const uint8_t extended[] = {
       OD_KEY_UP, OD_KEY_DOWN, OD_KEY_LEFT, OD_KEY_RIGHT, OD_KEY_INSERT,
@@ -269,7 +303,8 @@ static uint16_t ODDisplayConsoleKey(const struct st_console_event *event)
    return(key);
 }
 
-int ODDisplayConsoleReadKey(tODDisplayConsole *console, unsigned short *key)
+int ODDisplayConsoleReadKey(tODDisplayConsole *console, unsigned short *key,
+   unsigned char *shift_status)
 {
    struct st_console_event event;
 
@@ -279,13 +314,29 @@ int ODDisplayConsoleReadKey(tODDisplayConsole *console, unsigned short *key)
          return(-1);
       *key = ODDisplayConsoleKey(&event);
       if(*key != 0)
+      {
+         if(shift_status != NULL)
+         {
+            uint32_t modifiers = 0;
+            if(event.type == ST_CONSOLE_EVENT_KEY_CODE)
+               modifiers = event.data.key.modifiers;
+            else if(event.type == ST_CONSOLE_EVENT_TEXT)
+               modifiers = event.data.text.modifiers;
+            *shift_status = (unsigned char)(((modifiers & ST_CONSOLE_MODIFIER_SHIFT) << 1)
+               | ((modifiers & ST_CONSOLE_MODIFIER_CONTROL) << 1)
+               | ((modifiers & ST_CONSOLE_MODIFIER_ALT) << 1)
+               | ((modifiers & ST_CONSOLE_MODIFIER_CAPS_LOCK) << 2)
+               | (modifiers & ST_CONSOLE_MODIFIER_NUM_LOCK));
+         }
          return(1);
+      }
    }
    return(0);
 }
 
 void ODDisplayConsoleClose(tODDisplayConsole *console, int output_only_terminal)
 {
+#ifdef ODPLAT_NIX
    tODTerminalOutput *terminal = console->terminal;
 
    if(terminal != NULL)
@@ -296,7 +347,14 @@ void ODDisplayConsoleClose(tODDisplayConsole *console, int output_only_terminal)
       terminal->bytes[0] = '\030';
       terminal->offset = 0;
    }
+#else
+   (void)output_only_terminal;
+#endif
+   if(bitmap_display == console->display)
+      bitmap_display = NULL;
    st_console_destroy(console->console);
+   st_console_display_destroy(console->display);
+#ifdef ODPLAT_NIX
    if(terminal != NULL)
    {
       if(output_only_terminal)
@@ -305,5 +363,6 @@ void ODDisplayConsoleClose(tODDisplayConsole *console, int output_only_terminal)
       close(terminal->fd);
       free(terminal);
    }
+#endif
    free(console);
 }

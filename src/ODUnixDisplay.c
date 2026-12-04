@@ -29,6 +29,7 @@
 #include "OpenDoor.h"
 #include "ODUnixDisplay.h"
 #include "ODDisplayConsole.h"
+#include "ODBitmap.h"
 
 extern char **environ;
 
@@ -308,7 +309,7 @@ int ODUnixDisplayReadKey(unsigned short *key)
    if(!bInteractiveDisplay)
       return(0);
    if(pLocalConsole != NULL)
-      return(ODDisplayConsoleReadKey(pLocalConsole, key));
+      return(ODDisplayConsoleReadKey(pLocalConsole, key, NULL));
    if(DisplayChild == 0)
       return(-1);
    result = waitpid(DisplayChild, NULL, WNOHANG);
@@ -339,7 +340,7 @@ void ODUnixDisplayPoll(void)
       result = -ODDisplayConsoleRender(pLocalConsole, NULL, 0, 0, 0);
    else
    {
-      while((result = ODDisplayConsoleReadKey(pLocalConsole, &key)) > 0)
+      while((result = ODDisplayConsoleReadKey(pLocalConsole, &key, NULL)) > 0)
       {
       }
    }
@@ -378,6 +379,7 @@ void ODUnixDisplayPublish(const void *cells, unsigned column, unsigned row,
    {
       if(ODDisplayConsoleRender(pLocalConsole, cells, column, row, visible) != 0)
       {
+         ODBitmapShutdown();
          ODDisplayConsoleClose(pLocalConsole, bOutputOnlyTerminal);
          pLocalConsole = NULL;
       }

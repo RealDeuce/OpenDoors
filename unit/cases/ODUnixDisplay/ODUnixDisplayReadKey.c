@@ -1,7 +1,9 @@
 #define UT_CUSTOM_MOCK_ODDisplayConsoleReadKey
 
-int utm_ODDisplayConsoleReadKey(tODDisplayConsole *console, unsigned short *key)
+int utm_ODDisplayConsoleReadKey(tODDisplayConsole *console, unsigned short *key,
+   unsigned char *shift_status)
 {
+   UT_ASSERT_NULL(shift_status);
    UT_ASSERT_EQ_PTR(pLocalConsole, console);
    *key = OD_KEY_UP << 8;
    return(1);

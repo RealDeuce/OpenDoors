@@ -165,3 +165,11 @@ EXPORTS
    od_get_user_id=_od_get_user_id@0 @159
    _od_local_display_is_tty@0=_od_local_display_is_tty@0 @160
    od_local_display_is_tty=_od_local_display_is_tty@0 @161
+   _od_local_bitmap_open@8=_od_local_bitmap_open@8 @162
+   od_local_bitmap_open=_od_local_bitmap_open@8 @163
+   _od_local_bitmap_present@8=_od_local_bitmap_present@8 @164
+   od_local_bitmap_present=_od_local_bitmap_present@8 @165
+   _od_local_bitmap_wait@12=_od_local_bitmap_wait@12 @166
+   od_local_bitmap_wait=_od_local_bitmap_wait@12 @167
+   _od_local_bitmap_close@4=_od_local_bitmap_close@4 @168
+   od_local_bitmap_close=_od_local_bitmap_close@4 @169

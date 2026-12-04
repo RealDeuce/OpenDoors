@@ -271,6 +271,8 @@ def reference_symbols(
         "FALSE",
         "tODMilliSec",
         "tODReserveResult",
+        "tODBitmap", "tODBitmapResult", "tODBitmapPixelFormat", "tODBitmapMode",
+        "tODBitmapColor", "tODBitmapFrame", "tODBitmapEventType", "tODBitmapEvent",
         "tODInputEventType",
         "tODInputEvent",
         "tODEditOptions",

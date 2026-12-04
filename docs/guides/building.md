@@ -116,6 +116,19 @@ caller connected. Set `OPENDOORS_LOCAL_DISPLAY=off` to disable the local
 interface on any platform for local logins and remote calls. For remote
 callers, `-SILENT` also suppresses local presentation.
 
+## Windows operator display
+
+Build with CMake 3.22 or later and `-DOPENDOORS_BUILD_LOCAL_DISPLAY=ON`.
+Set `OPENDOORS_LOCAL_DISPLAY=window` before starting a Windows console
+door to select the st_console GDI window for local text and input. If
+the window cannot start, OpenDoors falls back to the native console.
+
+A local GDI, X11, or Wayland session can switch its existing window to
+indexed bitmap mode with [`od_local_bitmap_open()`](../reference/api/od_local_bitmap_open.md).
+The Windows GDI backend is available in the shared and regular static
+libraries. The optional MSVC static-CRT library uses its native console
+presenter.
+
 ## DOS
 
 The DOS project is deliberately separate from the host CMake project. With

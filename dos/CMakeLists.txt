@@ -59,6 +59,7 @@ endif()
 
 set(OPENDOORS_DOS_SOURCES
     ODAuto.c
+    ODBitmap.c
     ODBlock.c
     ODCFile.c
     ODCmdLn.c

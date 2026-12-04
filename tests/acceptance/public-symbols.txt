@@ -33,6 +33,10 @@ od_input_str
 od_kernel
 od_key_pending
 od_list_files
+od_local_bitmap_close
+od_local_bitmap_open
+od_local_bitmap_present
+od_local_bitmap_wait
 od_local_display_is_tty
 od_log_open
 od_log_write

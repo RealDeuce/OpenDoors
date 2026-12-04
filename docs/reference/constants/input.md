@@ -355,3 +355,16 @@ Editing completed successfully. Read `pszFinalBuffer` from the options
 structure because reallocation may have changed the pointer.
 `unFinalBufferSize` gives the complete capacity of the returned allocation as
 described under [`tODEditOptions`](../types.md#unfinalbuffersize).
+
+## Bitmap mouse buttons
+
+The `data.mouse.buttons` field of a [bitmap event](../types.md#todbitmapevent)
+uses one bit per held button.
+
+| Mask | Button |
+| --- | --- |
+| `OD_BITMAP_MOUSE_LEFT` (0x01) | Left |
+| `OD_BITMAP_MOUSE_MIDDLE` (0x02) | Middle |
+| `OD_BITMAP_MOUSE_RIGHT` (0x04) | Right |
+| `OD_BITMAP_MOUSE_X1` (0x08) | First auxiliary button |
+| `OD_BITMAP_MOUSE_X2` (0x10) | Second auxiliary button |

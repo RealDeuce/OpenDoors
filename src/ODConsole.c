@@ -8,6 +8,10 @@
 
 #include "OpenDoor.h"
 #include "ODConsole.h"
+#ifdef OD_WINDOWS_LOCAL_DISPLAY
+#include "ODDisplayConsole.h"
+#include "ODKrnl.h"
+#endif
 
 #ifdef ODPLAT_WIN32
 
@@ -27,6 +31,9 @@ static BYTE btRepeatedShiftStatus;
 static WORD wRepeatCount;
 static CHAR_INFO *pConsoleCells;
 static size_t nConsoleCellCapacity;
+#ifdef OD_WINDOWS_LOCAL_DISPLAY
+static tODDisplayConsole *pWindowConsole;
+#endif
 
 static BYTE ODConsoleShiftStatus(DWORD dwControlState)
 {
@@ -54,6 +61,20 @@ BOOL ODConsoleInitialize(void)
 
    if(bConsoleActive)
       return(TRUE);
+#ifdef OD_WINDOWS_LOCAL_DISPLAY
+   {
+      const char *mode = getenv("OPENDOORS_LOCAL_DISPLAY");
+
+      if(pWindowConsole != NULL)
+         return(TRUE);
+      if(mode != NULL && strcmp(mode, "window") == 0)
+      {
+         pWindowConsole = ODDisplayConsoleOpen(kODDisplayGDI, 1);
+         if(pWindowConsole != NULL)
+            return(TRUE);
+      }
+   }
+#endif
 
 open_console:
    hConsoleInput = CreateFileA("CONIN$", GENERIC_READ | GENERIC_WRITE,
@@ -124,6 +145,13 @@ unusable_console:
 
 void ODConsoleShutdown(void)
 {
+#ifdef OD_WINDOWS_LOCAL_DISPLAY
+   if(pWindowConsole != NULL)
+   {
+      ODDisplayConsoleClose(pWindowConsole, 0);
+      pWindowConsole = NULL;
+   }
+#endif
    if(bConsoleActive)
    {
       SMALL_RECT SmallWindow;
@@ -160,6 +188,10 @@ void ODConsoleShutdown(void)
 
 BOOL ODConsoleAvailable(void)
 {
+#ifdef OD_WINDOWS_LOCAL_DISPLAY
+   if(pWindowConsole != NULL)
+      return(TRUE);
+#endif
    return(bConsoleActive);
 }
 
@@ -253,6 +285,15 @@ BOOL ODConsoleWrite(const BYTE *pCells, INT nWidth, INT nHeight,
    CONSOLE_CURSOR_INFO CursorInfo;
    COORD CursorPosition;
 
+#ifdef OD_WINDOWS_LOCAL_DISPLAY
+   if(pWindowConsole != NULL)
+   {
+      if(pCells == NULL || nWidth != OD_DISPLAY_COLUMNS || nHeight != OD_DISPLAY_ROWS)
+         return(FALSE);
+      return(ODDisplayConsoleRender(pWindowConsole, pCells,
+         (unsigned)nCursorColumn, (unsigned)nCursorRow, bCursorOn) == 0);
+   }
+#endif
    if(!bConsoleActive || pCells == NULL || nWidth < 1 || nHeight < 1)
       return(FALSE);
    nCells = (size_t)nWidth * (size_t)nHeight;
@@ -304,6 +345,19 @@ BOOL ODConsoleReadKey(WORD *pwKey, BYTE *pbtShiftStatus)
    KEY_EVENT_RECORD *pKey;
    WORD wVirtualKey;
 
+#ifdef OD_WINDOWS_LOCAL_DISPLAY
+   if(pWindowConsole != NULL)
+   {
+      int result;
+
+      if(pwKey == NULL || pbtShiftStatus == NULL)
+         return(FALSE);
+      result = ODDisplayConsoleReadKey(pWindowConsole, pwKey, pbtShiftStatus);
+      if(result < 0)
+         ODKrnlRequestShutdown(ERRORLEVEL_DROPTOBBS);
+      return(result > 0);
+   }
+#endif
    if(!bConsoleActive || pwKey == NULL || pbtShiftStatus == NULL)
       return(FALSE);
    if(wRepeatCount != 0)

@@ -2,6 +2,15 @@
   "version": 1,
   "source_native_flags": {},
   "tests": [
+    {"source":"src/ODBitmap.c","function":"ODBitmapOpenMode","case":"unit/cases/ODBitmap/ODBitmapOpenMode.c","platforms":["unix","windows"],"configurations":[{"name":"unix-local-display","platforms":["unix"],"defines":["OD_UNIX_LOCAL_DISPLAY=1"]},{"name":"windows-local-display","platforms":["windows"],"defines":["OD_WINDOWS_LOCAL_DISPLAY=1"]}]},
+    {"source":"src/ODBitmap.c","function":"ODBitmapCopyFrame","case":"unit/cases/ODBitmap/ODBitmapCopyFrame.c","platforms":["unix","windows"],"configurations":[{"name":"unix-local-display","platforms":["unix"],"defines":["OD_UNIX_LOCAL_DISPLAY=1"]},{"name":"windows-local-display","platforms":["windows"],"defines":["OD_WINDOWS_LOCAL_DISPLAY=1"]}]},
+    {"source":"src/ODBitmap.c","function":"ODBitmapTranslateEvent","case":"unit/cases/ODBitmap/ODBitmapTranslateEvent.c","platforms":["unix","windows"],"configurations":[{"name":"unix-local-display","platforms":["unix"],"defines":["OD_UNIX_LOCAL_DISPLAY=1"]},{"name":"windows-local-display","platforms":["windows"],"defines":["OD_WINDOWS_LOCAL_DISPLAY=1"]}]},
+    {"source":"src/ODBitmap.c","function":"ODBitmapShutdown","case":"unit/cases/ODBitmap/ODBitmapShutdown.c","platforms":["unix","windows"],"configurations":[{"name":"unix-local-display","platforms":["unix"],"defines":["OD_UNIX_LOCAL_DISPLAY=1"]},{"name":"windows-local-display","platforms":["windows"],"defines":["OD_WINDOWS_LOCAL_DISPLAY=1"]}]},
+    {"source":"src/ODBitmap.c","function":"od_local_bitmap_open","case":"unit/cases/ODBitmap/od_local_bitmap_open.c","platforms":["unix","windows","dos16","dos32"],"configurations":[{"name":"default"},{"name":"unix-local-display","platforms":["unix"],"defines":["OD_UNIX_LOCAL_DISPLAY=1"]},{"name":"windows-local-display","platforms":["windows"],"defines":["OD_WINDOWS_LOCAL_DISPLAY=1"]}]},
+    {"source":"src/ODBitmap.c","function":"od_local_bitmap_present","case":"unit/cases/ODBitmap/od_local_bitmap_present.c","platforms":["unix","windows","dos16","dos32"],"configurations":[{"name":"default"},{"name":"unix-local-display","platforms":["unix"],"defines":["OD_UNIX_LOCAL_DISPLAY=1"]},{"name":"windows-local-display","platforms":["windows"],"defines":["OD_WINDOWS_LOCAL_DISPLAY=1"]}]},
+    {"source":"src/ODBitmap.c","function":"od_local_bitmap_wait","case":"unit/cases/ODBitmap/od_local_bitmap_wait.c","platforms":["unix","windows","dos16","dos32"],"configurations":[{"name":"default"},{"name":"unix-local-display","platforms":["unix"],"defines":["OD_UNIX_LOCAL_DISPLAY=1"]},{"name":"windows-local-display","platforms":["windows"],"defines":["OD_WINDOWS_LOCAL_DISPLAY=1"]}]},
+    {"source":"src/ODBitmap.c","function":"od_local_bitmap_close","case":"unit/cases/ODBitmap/od_local_bitmap_close.c","platforms":["unix","windows","dos16","dos32"],"configurations":[{"name":"default"},{"name":"unix-local-display","platforms":["unix"],"defines":["OD_UNIX_LOCAL_DISPLAY=1"]},{"name":"windows-local-display","platforms":["windows"],"defines":["OD_WINDOWS_LOCAL_DISPLAY=1"]}]},
+    {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleBitmapDisplay","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleBitmapDisplay.c","platforms":["unix","windows"]},
     {
       "source": "src/ODPlat.c", "function": "ODTimerStart",
       "case": "unit/cases/ODPlat/ODTimerStart.c",
@@ -427,11 +436,11 @@
     {"source":"src/ODUnixDisplay.c","function":"ODUnixDisplayIsTTY","case":"unit/cases/ODUnixDisplay/ODUnixDisplayIsTTY.c","platforms":["unix"]},
     {"source":"src/ODDisplayConsole.c","function":"terminal_write","case":"unit/cases/ODDisplayConsole/terminal_write.c","platforms":["unix"]},
     {"source":"src/ODDisplayConsole.c","function":"terminal_flush","case":"unit/cases/ODDisplayConsole/terminal_flush.c","platforms":["unix"]},
-    {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleOpen","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleOpen.c","platforms":["unix"]},
-    {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleRender","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleRender.c","platforms":["unix"]},
-    {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleKey","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleKey.c","platforms":["unix"]},
-    {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleReadKey","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleReadKey.c","platforms":["unix"]},
-    {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleClose","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleClose.c","platforms":["unix"]},
+    {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleOpen","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleOpen.c","platforms":["unix","windows"]},
+    {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleRender","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleRender.c","platforms":["unix","windows"]},
+    {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleKey","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleKey.c","platforms":["unix","windows"]},
+    {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleReadKey","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleReadKey.c","platforms":["unix","windows"]},
+    {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleClose","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleClose.c","platforms":["unix","windows"]},
     {"source":"src/ODUnixDisplay.c","function":"ODUnixDisplayHelperPath","case":"unit/cases/ODUnixDisplay/ODUnixDisplayHelperPath.c","platforms":["unix"]},
     {"source":"src/ODUnixDisplay.c","function":"ODUnixDisplayMemory","case":"unit/cases/ODUnixDisplay/ODUnixDisplayMemory.c","platforms":["unix"]},
     {"source":"src/ODUnixDisplay.c","function":"ODUnixDisplaySpawn","case":"unit/cases/ODUnixDisplay/ODUnixDisplaySpawn.c","platforms":["unix"],"configurations":[{"name":"spawn","provided_variables":["environ"]}]},
@@ -441,7 +450,7 @@
     {"source":"src/ODUnixDisplay.c","function":"ODUnixDisplaySuspendTerminal","case":"unit/cases/ODUnixDisplay/ODUnixDisplaySuspendTerminal.c","platforms":["unix"]},
     {"source":"src/ODUnixDisplay.c","function":"ODUnixDisplayPublish","case":"unit/cases/ODUnixDisplay/ODUnixDisplayPublish.c","platforms":["unix"]},
     {"source":"src/ODUnixDisplay.c","function":"ODUnixDisplayStop","case":"unit/cases/ODUnixDisplay/ODUnixDisplayStop.c","platforms":["unix"]},
-    {"source":"src/ODScrn.c","function":"ODScrnShutdown","case":"unit/cases/ODScrn/ODScrnShutdown.c","platforms":["unix","windows","dos16","dos32"],"configurations":[{"name":"default"},{"name":"local-display","platforms":["unix"],"defines":["OD_UNIX_LOCAL_DISPLAY=1"]}]},
+    {"source":"src/ODScrn.c","function":"ODScrnShutdown","case":"unit/cases/ODScrn/ODScrnShutdown.c","platforms":["unix","windows","dos16","dos32"],"configurations":[{"name":"default"},{"name":"local-display","platforms":["unix"],"defines":["OD_UNIX_LOCAL_DISPLAY=1"]},{"name":"windows-local-display","platforms":["windows"],"defines":["OD_WINDOWS_LOCAL_DISPLAY=1"]}]},
     {"source":"src/ODScrn.c","function":"ODScrnRingBell","case":"unit/cases/ODScrn/ODScrnRingBell.c","platforms":["unix","windows","dos16","dos32"],"configurations":[{"name":"default","turbo_late_declarations":["void utm_ODPlatRingBell(void);"]}]},
     {"source":"src/ODScrn.c","function":"ODScrnScrollUpAndInvalidate","case":"unit/cases/ODScrn/ODScrnScrollUpAndInvalidate.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODScrn.c","function":"ODScrnClearToEndOfLine","case":"unit/cases/ODScrn/ODScrnClearToEndOfLine.c","platforms":["unix","windows","dos16","dos32"]},
@@ -2199,17 +2208,20 @@
     {
       "source": "src/ODConsole.c", "function": "ODConsoleInitialize",
       "case": "unit/cases/ODConsole/ODConsoleInitialize.c",
-      "platforms": ["windows"]
+      "platforms": ["windows"],
+      "configurations": [{"name":"default"},{"name":"local-display","defines":["OD_WINDOWS_LOCAL_DISPLAY=1"]}]
     },
     {
       "source": "src/ODConsole.c", "function": "ODConsoleShutdown",
       "case": "unit/cases/ODConsole/ODConsoleShutdown.c",
-      "platforms": ["windows"]
+      "platforms": ["windows"],
+      "configurations": [{"name":"default"},{"name":"local-display","platforms":["windows"],"defines":["OD_WINDOWS_LOCAL_DISPLAY=1"]}]
     },
     {
       "source": "src/ODConsole.c", "function": "ODConsoleAvailable",
       "case": "unit/cases/ODConsole/ODConsoleAvailable.c",
-      "platforms": ["windows"]
+      "platforms": ["windows"],
+      "configurations": [{"name":"default"},{"name":"local-display","platforms":["windows"],"defines":["OD_WINDOWS_LOCAL_DISPLAY=1"]}]
     },
     {
       "source": "src/ODConsole.c", "function": "ODConsoleSetSize",
@@ -2219,12 +2231,14 @@
     {
       "source": "src/ODConsole.c", "function": "ODConsoleWrite",
       "case": "unit/cases/ODConsole/ODConsoleWrite.c",
-      "platforms": ["windows"]
+      "platforms": ["windows"],
+      "configurations": [{"name":"default"},{"name":"local-display","platforms":["windows"],"defines":["OD_WINDOWS_LOCAL_DISPLAY=1"]}]
     },
     {
       "source": "src/ODConsole.c", "function": "ODConsoleReadKey",
       "case": "unit/cases/ODConsole/ODConsoleReadKey.c",
-      "platforms": ["windows"]
+      "platforms": ["windows"],
+      "configurations": [{"name":"default"},{"name":"local-display","platforms":["windows"],"defines":["OD_WINDOWS_LOCAL_DISPLAY=1"]}]
     },
     {
       "source": "src/ODMulti.c", "function": "ODMultiResolvePersonality",

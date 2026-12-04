@@ -112,7 +112,52 @@ static void handles_read_failure_and_zero_repeat(void)
    UT_ASSERT_EQ_UINT(0, wRepeatCount);
 }
 
+#ifdef OD_WINDOWS_LOCAL_DISPLAY
+
+#define UT_CUSTOM_MOCK_ODDisplayConsoleReadKey
+#define UT_CUSTOM_MOCK_ODKrnlRequestShutdown
+static int ut_window_result;
+static unsigned ut_window_closes;
+int utm_ODDisplayConsoleReadKey(tODDisplayConsole *console, unsigned short *key,
+   unsigned char *shift)
+{
+   UT_ASSERT_EQ_PTR(pWindowConsole, console);
+   *key = OD_KEY_F12 << 8;
+   *shift = 2;
+   return(ut_window_result);
+}
+
+void utm_ODKrnlRequestShutdown(BYTE reason)
+{
+   UT_ASSERT_EQ_UINT(ERRORLEVEL_DROPTOBBS, reason);
+   ++ut_window_closes;
+}
+
+static void passes_gdi_keys_and_requests_shutdown_on_text_window_close(void)
+{
+   WORD key;
+   BYTE shift;
+
+   pWindowConsole = (tODDisplayConsole *)1;
+   UT_ASSERT(!utt_ODConsoleReadKey(NULL, &shift));
+   UT_ASSERT(!utt_ODConsoleReadKey(&key, NULL));
+   UT_ASSERT(!utt_ODConsoleReadKey(&key, &shift));
+   ut_window_result = 1;
+   UT_ASSERT(utt_ODConsoleReadKey(&key, &shift));
+   UT_ASSERT_EQ_UINT(OD_KEY_F12 << 8, key);
+   UT_ASSERT_EQ_UINT(2, shift);
+   ut_window_result = -1;
+   UT_ASSERT(!utt_ODConsoleReadKey(&key, &shift));
+   UT_ASSERT_EQ_UINT(1, ut_window_closes);
+   pWindowConsole = NULL;
+}
+#endif
+
 static const UTTestCase ut_cases[] = {
+#ifdef OD_WINDOWS_LOCAL_DISPLAY
+   {"GDI keyboard and close", passes_gdi_keys_and_requests_shutdown_on_text_window_close},
+#endif
+
    {"invalid and empty", rejects_invalid_or_empty_input},
    {"repeat", returns_saved_key_repetitions},
    {"event filtering", skips_non_keys_keyups_and_modifiers},

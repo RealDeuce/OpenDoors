@@ -1,3 +1,5 @@
+int strcmp(const char *left, const char *right);
+
 #define UT_CUSTOM_MOCK_AllocConsole
 #define UT_CUSTOM_MOCK_CreateFileA
 #define UT_CUSTOM_MOCK_FreeConsole
@@ -115,6 +117,9 @@ static void reset_fixture(void)
 {
    bConsoleActive = FALSE; hConsoleInput = hConsoleOutput = INVALID_HANDLE_VALUE;
    bConsoleOwned = FALSE;
+#ifdef OD_WINDOWS_LOCAL_DISPLAY
+   pWindowConsole = NULL;
+#endif
    ut_create_calls = ut_alloc_calls = ut_free_calls = ut_shutdown_calls = 0;
    ut_failure_step = 0;
    ut_console_missing = FALSE;
@@ -217,7 +222,61 @@ static void reports_failed_attached_console_replacement(void)
    UT_ASSERT_EQ_UINT(1, ut_free_calls);
 }
 
+#ifdef OD_WINDOWS_LOCAL_DISPLAY
+#include "ODDisplayConsole.h"
+#define UT_CUSTOM_MOCK_getenv
+#define UT_CUSTOM_MOCK_strcmp
+#define UT_CUSTOM_MOCK_ODDisplayConsoleOpen
+
+static const char *ut_display_mode;
+static tODDisplayConsole *ut_window;
+
+char *utm_getenv(const char *name)
+{
+   UT_ASSERT_EQ_INT(0, strcmp("OPENDOORS_LOCAL_DISPLAY", name));
+   return((char *)ut_display_mode);
+}
+
+int utm_strcmp(const char *left, const char *right)
+{
+   return(strcmp(left, right));
+}
+
+tODDisplayConsole *utm_ODDisplayConsoleOpen(tODDisplayBackend backend, int interactive)
+{
+   UT_ASSERT_EQ_INT(kODDisplayGDI, backend);
+   UT_ASSERT_EQ_INT(1, interactive);
+   return(ut_window);
+}
+
+static void selects_gdi_before_opening_any_native_console_handles(void)
+{
+   reset_fixture();
+   ut_display_mode = "window";
+   ut_window = (tODDisplayConsole *)1;
+   UT_ASSERT(utt_ODConsoleInitialize());
+   UT_ASSERT_EQ_UINT(0, ut_create_calls);
+
+   UT_ASSERT(utt_ODConsoleInitialize());
+   UT_ASSERT_EQ_UINT(0, ut_create_calls);
+
+   reset_fixture();
+   ut_window = NULL;
+   UT_ASSERT(utt_ODConsoleInitialize());
+   UT_ASSERT_EQ_UINT(2, ut_create_calls);
+
+   reset_fixture();
+   ut_display_mode = "console";
+   UT_ASSERT(utt_ODConsoleInitialize());
+   UT_ASSERT_EQ_UINT(2, ut_create_calls);
+   ut_display_mode = NULL;
+}
+#endif
+
 static const UTTestCase ut_cases[] = {
+#ifdef OD_WINDOWS_LOCAL_DISPLAY
+   {"GDI local window", selects_gdi_before_opening_any_native_console_handles},
+#endif
    {"success", initializes_and_preserves_console_state},
    {"allocate console", allocates_a_console_when_none_is_attached},
    {"allocation failures", reports_console_allocation_and_reopen_failures},

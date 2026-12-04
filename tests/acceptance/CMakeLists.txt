@@ -232,7 +232,7 @@ if(OPENDOORS_ACCEPTANCE_EXTENDED)
     endforeach()
 endif()
 
-if(OPENDOORS_BUILD_LOCAL_DISPLAY)
+if(OPENDOORS_BUILD_LOCAL_DISPLAY AND UNIX)
     add_executable(opendoors_acceptance_local_display_door unix_local_display_door.c)
     target_link_libraries(opendoors_acceptance_local_display_door
         PRIVATE "${OPENDOORS_ACCEPTANCE_LIBRARY}")
@@ -240,4 +240,18 @@ if(OPENDOORS_BUILD_LOCAL_DISPLAY)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/unix_local_display.py"
             "$<TARGET_FILE:opendoors_acceptance_local_display_door>")
     set_tests_properties(acceptance.unix_local_display PROPERTIES TIMEOUT 30)
+endif()
+
+if(OPENDOORS_BUILD_LOCAL_DISPLAY)
+    opendoors_acceptance_test(local_bitmap local_bitmap_test.c)
+    set_tests_properties(acceptance.local_bitmap PROPERTIES
+        SKIP_RETURN_CODE 77 LABELS "acceptance-extended")
+    if(WIN32)
+        target_link_libraries(opendoors_acceptance_local_bitmap PRIVATE user32 gdi32)
+        set_tests_properties(acceptance.local_bitmap PROPERTIES
+            ENVIRONMENT "OPENDOORS_LOCAL_DISPLAY=window")
+    else()
+        set_tests_properties(acceptance.local_bitmap PROPERTIES
+            ENVIRONMENT "OPENDOORS_LOCAL_DISPLAY=x11")
+    endif()
 endif()

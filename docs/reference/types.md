@@ -114,6 +114,62 @@ typedef enum {
 `OD_RESERVE_ERROR` means synchronization failed or the call was invalid.
 See [`od_reserve_wait()`](api/od_reserve_wait.md).
 
+## Local bitmap types
+
+### `tODBitmap`
+
+An opaque handle created by [`od_local_bitmap_open()`](api/od_local_bitmap_open.md).
+Use it until [`od_local_bitmap_close()`](api/od_local_bitmap_close.md) or session exit.
+
+### `tODBitmapResult`
+
+The bitmap APIs return an integer with one of these values.
+
+| Value | Meaning |
+| --- | --- |
+| `OD_BITMAP_OK` (1) | The operation succeeded. |
+| `OD_BITMAP_TIMEOUT` (0) | The input wait expired or the poll found no event. |
+| `OD_BITMAP_ERROR` (-1) | The call was invalid or the operation failed. |
+| `OD_BITMAP_UNAVAILABLE` (-2) | Open could not offer the requested mode in this session. |
+
+### `tODBitmapPixelFormat`
+
+`OD_BITMAP_INDEX8` (1) uses one byte per pixel to index an RGB palette.
+
+### `tODBitmapMode`
+
+`width` and `height` specify the logical raster size. `aspect_width` and
+`aspect_height` describe the shape of the image on screen, such as 4 by 3.
+Set both aspect fields to zero for the native raster aspect. Set
+`pixel_format` to `OD_BITMAP_INDEX8` and `palette_size` to the number of
+palette entries, from 1 through 256.
+
+### `tODBitmapColor`
+
+The `red`, `green`, and `blue` fields are bytes with values from 0 through 255.
+
+### `tODBitmapFrame`
+
+`pixels` points to the first pixel of the top row. `length` gives the
+size of the buffer in bytes. `stride` gives the byte distance between
+rows. `palette` points to the array of `tODBitmapColor` entries specified
+by the mode.
+
+### `tODBitmapEventType`
+
+`OD_BITMAP_CHARACTER` and `OD_BITMAP_EXTENDED_KEY` identify the byte in
+`data.key`. `OD_BITMAP_MOUSE_MOVE`, `OD_BITMAP_MOUSE_BUTTON`, and
+`OD_BITMAP_MOUSE_WHEEL` identify an event in `data.mouse`.
+`OD_BITMAP_CLOSE` requests closing the bitmap.
+
+### `tODBitmapEvent`
+
+`type` selects the event. The `data.key` byte contains a character or
+[extended key](constants/input.md#extended-key-codes).
+`data.mouse` contains logical `x` and `y` coordinates, a `buttons` mask,
+and signed wheel deltas `wheel_x` and `wheel_y`. The close event has no
+payload.
+
 ## Input event types
 
 ### `tODInputEventType`

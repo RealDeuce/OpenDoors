@@ -131,6 +131,10 @@ nav:
           - od_get_user_8bit: reference/api/od_get_user_8bit.md
           - od_get_user_id: reference/api/od_get_user_id.md
           - od_control_get: reference/api/od_control_get.md
+          - od_local_bitmap_close: reference/api/od_local_bitmap_close.md
+          - od_local_bitmap_open: reference/api/od_local_bitmap_open.md
+          - od_local_bitmap_present: reference/api/od_local_bitmap_present.md
+          - od_local_bitmap_wait: reference/api/od_local_bitmap_wait.md
           - od_local_display_is_tty: reference/api/od_local_display_is_tty.md
   - Data reference:
       - Types and callbacks: reference/types.md

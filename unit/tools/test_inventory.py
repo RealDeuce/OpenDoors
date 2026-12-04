@@ -38,7 +38,7 @@ class InventoryTests(unittest.TestCase):
                       if item["path"] == "src/ODScrn.c")
         expected = {
             "ODScrnCreateWin", "ODScrnWindowProc", "ODScrnPaint",
-            "ODScrnInvalidate", "ODScrnPublish", "ODScrnSetCurrentFont",
+            "ODScrnInvalidate", "ODScrnSetCurrentFont",
             "ODScrnAdjustWindows", "ODScrnStartWindow", "ODScrnStopWindow",
             "ODScrnSetFocusToWindow", "ODScrnSetWinCaretPos",
         }
@@ -47,6 +47,9 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(set(actual), expected)
         self.assertTrue(all(platforms == ["windows"]
                             for platforms in actual.values()))
+        publish = next(item for item in source["functions"]
+                       if item["name"] == "ODScrnPublish")
+        self.assertEqual(publish["platforms"], ["unix", "windows"])
 
     def test_text_window_helpers_include_console_windows(self):
         inventory = build_inventory()

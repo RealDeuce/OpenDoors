@@ -64,6 +64,15 @@ int main(void)
 #if defined(ODPLAT_DOS) || defined(ODPLAT_WIN32)
    OD_TEST_CHECK(offsetof(tODControl, od_com_rx_buf) == 73);
 #endif
+   OD_TEST_CHECK(sizeof(tODBitmapColor) == 3);
+   OD_TEST_CHECK(sizeof(((tODBitmapFrame *)0)->length) == 4);
+   OD_TEST_CHECK(sizeof(((tODBitmapEvent *)0)->data.mouse.x) == 4);
+   OD_TEST_CHECK(OD_BITMAP_OK == 1 && OD_BITMAP_TIMEOUT == 0
+      && OD_BITMAP_ERROR == -1 && OD_BITMAP_UNAVAILABLE == -2);
+   OD_TEST_CHECK(OD_BITMAP_INDEX8 == 1);
+   OD_TEST_CHECK(OD_BITMAP_MOUSE_LEFT == 1 && OD_BITMAP_MOUSE_MIDDLE == 2 &&
+      OD_BITMAP_MOUSE_RIGHT == 4 && OD_BITMAP_MOUSE_X1 == 8 &&
+      OD_BITMAP_MOUSE_X2 == 16);
    OD_TEST_CHECK(OD_RESERVE_ERROR == -1);
    OD_TEST_CHECK(OD_RESERVE_PENDING == 0);
    OD_TEST_CHECK(OD_RESERVE_ACQUIRED == 1);

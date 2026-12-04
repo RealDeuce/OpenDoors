@@ -297,6 +297,74 @@ typedef char               BOOL;           /* Boolean value, at least 1 bit. */
 /* Millisecond time type. */
 typedef DWORD tODMilliSec;
 
+/* Local bitmap mode and input. */
+typedef struct ODBitmap tODBitmap;
+
+typedef enum
+{
+   OD_BITMAP_UNAVAILABLE = -2,
+   OD_BITMAP_ERROR = -1,
+   OD_BITMAP_TIMEOUT = 0,
+   OD_BITMAP_OK = 1
+} tODBitmapResult;
+
+typedef enum
+{
+   OD_BITMAP_INDEX8 = 1
+} tODBitmapPixelFormat;
+
+typedef struct
+{
+   unsigned width, height;
+   /* Set both aspect dimensions to zero for the logical raster aspect. */
+   unsigned aspect_width, aspect_height;
+   tODBitmapPixelFormat pixel_format;
+   unsigned palette_size;
+} tODBitmapMode;
+
+typedef struct
+{
+   BYTE red, green, blue;
+} tODBitmapColor;
+
+typedef struct
+{
+   const BYTE *pixels;
+   DWORD length, stride; /* Byte count and byte distance between rows. */
+   const tODBitmapColor *palette; /* One entry per color in the mode. */
+} tODBitmapFrame;
+
+typedef enum
+{
+   OD_BITMAP_CHARACTER,
+   OD_BITMAP_EXTENDED_KEY,
+   OD_BITMAP_MOUSE_MOVE,
+   OD_BITMAP_MOUSE_BUTTON,
+   OD_BITMAP_MOUSE_WHEEL,
+   OD_BITMAP_CLOSE
+} tODBitmapEventType;
+
+#define OD_BITMAP_MOUSE_LEFT   0x01
+#define OD_BITMAP_MOUSE_MIDDLE 0x02
+#define OD_BITMAP_MOUSE_RIGHT  0x04
+#define OD_BITMAP_MOUSE_X1     0x08
+#define OD_BITMAP_MOUSE_X2     0x10
+
+typedef struct
+{
+   tODBitmapEventType type;
+   union
+   {
+      BYTE key;
+      struct
+      {
+         INT32 x, y; /* Logical pixels, or -1 outside the image. */
+         INT32 wheel_x, wheel_y;
+         unsigned buttons;
+      } mouse;
+   } data;
+} tODBitmapEvent;
+
 /* Named filesystem reservation result. */
 typedef enum
 {
@@ -1105,6 +1173,14 @@ ODAPIDEF void ODCALL   od_clr_scr(void);
 ODAPIDEF BYTE ODCALL   od_color_config(char *pszColorDesc);
 ODAPIDEF tODControl *  ODCALL od_control_get(void);
 ODAPIDEF BOOL ODCALL   od_local_display_is_tty(void);
+ODAPIDEF int ODCALL    od_local_bitmap_open(const tODBitmapMode *mode,
+                                         tODBitmap **out);
+ODAPIDEF int ODCALL    od_local_bitmap_present(tODBitmap *bitmap,
+                                            const tODBitmapFrame *frame);
+ODAPIDEF int ODCALL    od_local_bitmap_wait(tODBitmap *bitmap,
+                                         tODBitmapEvent *event,
+                                         tODMilliSec timeout);
+ODAPIDEF void ODCALL   od_local_bitmap_close(tODBitmap *bitmap);
 ODAPIDEF void ODCALL   od_disp(const char *pachBuffer, INT nSize, BOOL bLocalEcho);
 ODAPIDEF void ODCALL   od_disp_emu(const char *pszToDisplay, BOOL bRemoteEcho);
 ODAPIDEF void ODCALL   od_disp_str(const char *pszToDisplay);

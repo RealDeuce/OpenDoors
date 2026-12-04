@@ -1,6 +1,8 @@
 {
   "version": 1,
   "sources": [
+    {"path": "src/ODBitmap.c", "platforms": ["unix", "windows", "dos16", "dos32"],
+      "function_platforms": {"ODBitmapOpenMode": ["unix", "windows"], "ODBitmapCopyFrame": ["unix", "windows"], "ODBitmapTranslateEvent": ["unix", "windows"], "ODBitmapShutdown": ["unix", "windows"]}},
     {"path": "src/ODAuto.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
     {"path": "src/ODBlock.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
     {"path": "src/ODCFile.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
@@ -46,7 +48,8 @@
     {"path": "src/ODStr.c", "platforms": ["unix"]},
     {"path": "src/ODSync.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
     {"path": "src/ODUnixDisplay.c", "platforms": ["unix"]},
-    {"path": "src/ODDisplayConsole.c", "platforms": ["unix"]},
+    {"path": "src/ODDisplayConsole.c", "platforms": ["unix", "windows"],
+      "function_platforms": {"terminal_write": ["unix"], "terminal_flush": ["unix"]}},
     {"path": "src/ODUtil.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
     {"path": "src/ODWCat.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
     {"path": "src/ODWin.c", "platforms": ["unix", "windows", "dos16", "dos32"]},

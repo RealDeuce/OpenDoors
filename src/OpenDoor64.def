@@ -88,3 +88,7 @@ EXPORTS
    pdef_od_onerow @81
    od_get_user_id @82
    od_local_display_is_tty @83
+   od_local_bitmap_open @84
+   od_local_bitmap_present @85
+   od_local_bitmap_wait @86
+   od_local_bitmap_close @87

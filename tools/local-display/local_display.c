@@ -66,7 +66,7 @@ static int display_main(int argc, char **argv)
       atomic_store_explicit(&mapping->interactive, 1, memory_order_release);
    while(result == 0)
    {
-      while((input = ODDisplayConsoleReadKey(console, &key)) > 0)
+      while((input = ODDisplayConsoleReadKey(console, &key, NULL)) > 0)
       {
          if(interactive)
             queue_key(mapping, key);
