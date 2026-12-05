@@ -38,8 +38,20 @@ int utm_snprintf(char *buffer, size_t size, const char *format, ...)
 
 pid_t utm_getpid(void) { return(123); }
 
+#ifdef __APPLE__
+/* Darwin declares shm_open as variadic. The caller passes an int literal. */
+int utm_shm_open(const char *name, int flags, ...)
+{
+   va_list args;
+   int mode;
+
+   va_start(args, flags);
+   mode = va_arg(args, int);
+   va_end(args);
+#else
 int utm_shm_open(const char *name, int flags, mode_t mode)
 {
+#endif
    UT_ASSERT(strncmp(name, "/od-7b-", 7) == 0);
    UT_ASSERT_EQ_INT(O_RDWR | O_CREAT | O_EXCL, flags);
    UT_ASSERT_EQ_INT(0600, mode);

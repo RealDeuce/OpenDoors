@@ -57,9 +57,10 @@ int main(void)
 
    od_set_statusline(STATUS_NONE);
    od_set_statusline(STATUS_NORMAL);
-#if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32) || defined(ODPLAT_WIN32)
+#if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
    OD_TEST_CHECK(od_control.od_error == ERR_NONE);
 #else
+   /* Unix and the expanded standalone Windows layout omit status lines. */
    OD_TEST_CHECK(od_control.od_error == ERR_UNSUPPORTED);
 #endif
    od_control.od_error = ERR_NONE;
