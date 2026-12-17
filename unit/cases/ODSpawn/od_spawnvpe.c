@@ -248,6 +248,7 @@ void utm_ODDirChangeCurrent(char *directory)
 
 static void reset_spawnvpe(void)
 {
+   bBBSDevSession = bBBSDevDeadlineSet = FALSE;
    memset(&od_control, 0, sizeof(od_control)); bODInitialized = TRUE;
    ut_init_succeeds = TRUE;
    bIsShell = FALSE; nNextTimeDeductTime = 0; od_control.user_timelimit = 20;
@@ -408,6 +409,28 @@ static void covers_dos_screen_wait_and_serial_paths(void)
 
 static void covers_time_accounting_modes(void)
 {
+   reset_spawnvpe();
+   bBBSDevSession = TRUE;
+   od_control.user_timelimit = 32767;
+   UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_INT(32767, od_control.user_timelimit);
+
+   reset_spawnvpe();
+   bBBSDevSession = TRUE;
+   UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_INT(18, od_control.user_timelimit);
+
+   reset_spawnvpe();
+   bBBSDevSession = bBBSDevDeadlineSet = TRUE;
+   od_control.user_timelimit = 32767;
+   UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_INT(32765, od_control.user_timelimit);
+
+   reset_spawnvpe();
+   od_control.user_timelimit = 32767;
+   UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_INT(32765, od_control.user_timelimit);
+
    reset_spawnvpe();
    UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
    UT_ASSERT_EQ_INT(18, od_control.user_timelimit);

@@ -676,7 +676,9 @@ after_wait_shutdown:
       ODSyncAPIReacquire(nSavedAPILevel);
 #endif /* OD_THREAD_SUPPORT */
 
-      if(!(bIsShell || od_control.od_spawn_freeze_time))
+      if(!(bIsShell || od_control.od_spawn_freeze_time
+         || (bBBSDevSession && !bBBSDevDeadlineSet
+            && od_control.user_timelimit == OD_TIMELIMIT_MAX)))
       {
         ODDWordDivide(&dwQuotient, NULL, time(NULL) - nStartUnixTime, 60L);
         od_control.user_timelimit -= (int)dwQuotient;

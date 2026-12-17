@@ -815,8 +815,20 @@ static void initializes_bbsdev_time_limit(void)
 
    reset_part_two_fixture();
    bBBSDevSession = TRUE;
+   od_control.user_timelimit = 32767;
+   od_control.od_maxtime = 45;
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_INT(32767, nInitialRemaining);
+   UT_ASSERT_EQ_INT(45, od_control.user_timelimit);
+   UT_ASSERT_EQ_INT(32767 - 45, od_control.od_maxtime_deduction);
+   UT_ASSERT(!(od_control.od_disable & DIS_TIMEOUT));
+
+   reset_part_two_fixture();
+   bBBSDevSession = TRUE;
+   od_control.user_timelimit = 32767;
    od_control.od_disable = DIS_TIMEOUT | DIS_NAME_PROMPT;
    utt_ODInitPartTwo();
+   UT_ASSERT_EQ_INT(32767, od_control.user_timelimit);
    UT_ASSERT(od_control.od_disable & DIS_TIMEOUT);
    UT_ASSERT(od_control.od_disable & DIS_NAME_PROMPT);
 }

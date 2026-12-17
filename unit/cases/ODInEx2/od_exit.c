@@ -212,6 +212,7 @@ static BOOL ODCALL ut_log_close(INT errorlevel)
 static void reset_exit(void)
 {
    unsigned index;
+   bBBSDevSession = bBBSDevDeadlineSet = FALSE;
    memset(&od_control, 0, sizeof(od_control)); bODInitialized = TRUE;
    eODLifecycleState = kODLifecycleActive;
    bODExitPrologueComplete = FALSE;
@@ -337,6 +338,20 @@ static void resets_exit_state_without_terminating_process(void)
 
 static void covers_entry_hooks_time_and_process_exit(void)
 {
+   reset_exit();
+   bBBSDevSession = TRUE;
+   nInitialRemaining = od_control.user_timelimit = 32767;
+   ut_elapsed_valid = TRUE; ut_elapsed_minutes = 4;
+   utt_od_exit(7, FALSE);
+   UT_ASSERT_EQ_INT(0, od_control.user_time_used);
+
+   reset_exit();
+   bBBSDevSession = bBBSDevDeadlineSet = TRUE;
+   od_control.user_timelimit = 24;
+   ut_elapsed_valid = TRUE; ut_elapsed_minutes = 4;
+   utt_od_exit(7, FALSE);
+   UT_ASSERT_EQ_INT(2, od_control.user_time_used);
+
    reset_exit(); bODInitialized = FALSE; od_control.od_noexit = FALSE;
    bPreOrExit = TRUE; od_control.od_before_exit = ut_before_exit;
    od_control.od_maxtime_deduction = 3; od_control.user_timelimit = 20;

@@ -6,6 +6,8 @@ traditional OpenDoors notation.
 
 ## Unreleased
 
+- Fixed unlimited `BBSDEV.DRP` sessions appearing expired to doors. OpenDoors
+  keeps `user_timelimit` at 32,767 minutes until a shorter limit is applied.
 - Added an Open Watcom 32-bit flat-model DOS platform with separate register-
   and stack-convention libraries.
 - Added DOS/32A- and DOS/4GW-tested runtime, ABI, personality, and FOSSIL

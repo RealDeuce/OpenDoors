@@ -362,13 +362,14 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
       /* Update remaining time. */
       od_control.user_timelimit += od_control.od_maxtime_deduction;
 
-   /* Calculate deducted time */
-   nDoorEndTime = time(NULL);
-   if(ODGetElapsedMinutes(&dwActiveMinutes, nStartupUnixTime, nDoorEndTime))
-   {
-      od_control.user_time_used += ((nInitialRemaining
-         - od_control.user_timelimit) - (int)dwActiveMinutes);
-   }
+      /* A deadline-free BBSDEV session has no BBS balance to adjust. */
+      nDoorEndTime = time(NULL);
+      if((!bBBSDevSession || bBBSDevDeadlineSet)
+         && ODGetElapsedMinutes(&dwActiveMinutes, nStartupUnixTime, nDoorEndTime))
+      {
+         od_control.user_time_used += ((nInitialRemaining
+            - od_control.user_timelimit) - (int)dwActiveMinutes);
+      }
 
    /* Reset to original bps rate that was stored in drop file */
       od_control.baud = dwFileBPS;

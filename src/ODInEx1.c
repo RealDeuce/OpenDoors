@@ -1323,7 +1323,8 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
    od_control.user_screen_length = (WORD)dwHeight;
    od_control.user_ansi = apszLine[7][0] == 'Y';
    od_control.user_rip = apszLine[8][0] == 'Y';
-   od_control.user_timelimit = bBBSDevDeadlineSet ? 32767 : 0;
+   /* ODInitPartTwo applies any deadline once the kernel clock is ready. */
+   od_control.user_timelimit = OD_TIMELIMIT_MAX;
    od_control.od_silent_mode = apszLine[18][0] == 'N'
       ? TRUE : od_control.od_silent_mode;
    od_control.od_force_local = bLocal;
@@ -3670,33 +3671,28 @@ malloc_error:
       return;
    }
 
-   if(bBBSDevSession)
+   if(bBBSDevSession && bBBSDevDeadlineSet)
    {
-      if(bBBSDevDeadlineSet)
-      {
-         time_t nCurrentTime = time(NULL);
-         double dSecondsRemaining = difftime(nBBSDevDeadline, nCurrentTime);
-         INT nMinutesRemaining;
+      time_t nCurrentTime = time(NULL);
+      double dSecondsRemaining = difftime(nBBSDevDeadline, nCurrentTime);
+      INT nMinutesRemaining;
 
-         od_control.od_disable &= ~DIS_TIMEOUT;
-         if(dSecondsRemaining <= 0.0)
-         {
-            nMinutesRemaining = 0;
-            nNextTimeDeductTime = nCurrentTime;
-         }
-         else
-         {
-            double dMinutesRemaining = (dSecondsRemaining + 59.0) / 60.0;
-            nMinutesRemaining = dMinutesRemaining > 32767.0
-               ? 32767 : (INT)dMinutesRemaining;
-            nNextTimeDeductTime = nBBSDevDeadline
-               - (time_t)(nMinutesRemaining - 1) * 60L;
-         }
-         od_control.user_timelimit = nMinutesRemaining;
-         nInitialRemaining = (INT16)nMinutesRemaining;
+      od_control.od_disable &= ~DIS_TIMEOUT;
+      if(dSecondsRemaining <= 0.0)
+      {
+         nMinutesRemaining = 0;
+         nNextTimeDeductTime = nCurrentTime;
       }
       else
-         od_control.od_disable |= DIS_TIMEOUT;
+      {
+         double dMinutesRemaining = (dSecondsRemaining + 59.0) / 60.0;
+         nMinutesRemaining = dMinutesRemaining > OD_TIMELIMIT_MAX
+            ? OD_TIMELIMIT_MAX : (INT)dMinutesRemaining;
+         nNextTimeDeductTime = nBBSDevDeadline
+            - (time_t)(nMinutesRemaining - 1) * 60L;
+      }
+      od_control.user_timelimit = nMinutesRemaining;
+      nInitialRemaining = (INT16)nMinutesRemaining;
    }
 
 #ifdef ODPLAT_NIX

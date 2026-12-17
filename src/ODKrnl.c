@@ -914,6 +914,9 @@ static BOOL ODKrnlTimeUpdate(BOOL bAllowApplicationCallbacks)
       /* Next time update should occur 60 seconds after this one was */
       /* scheduled.                                                  */
       nNextTimeDeductTime += 60;
+      if(bBBSDevSession && !bBBSDevDeadlineSet
+         && od_control.user_timelimit == OD_TIMELIMIT_MAX)
+         continue;
 
       /* Force status line to be updated immediately. */
       bForceStatusUpdate = TRUE;

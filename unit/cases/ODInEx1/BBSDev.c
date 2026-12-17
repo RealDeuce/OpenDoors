@@ -280,7 +280,7 @@ static void accepts_core(void)
    set_core("local", "", "");
    UT_ASSERT(parse());
    UT_ASSERT_EQ_INT(FALSE, bBBSDevDeadlineSet);
-   UT_ASSERT_EQ_INT(0, od_control.user_timelimit);
+   UT_ASSERT_EQ_INT(32767, od_control.user_timelimit);
 }
 
 static void accepts_extensions(void)

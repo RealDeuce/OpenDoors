@@ -61,6 +61,7 @@ int utm_sprintf(char *buffer, const char *format, ...)
 
 static void reset_time_update(void)
 {
+   bBBSDevSession = bBBSDevDeadlineSet = FALSE;
    memset(&od_control, 0, sizeof(od_control));
    hODInputQueue = (tODInQueueHandle)1;
    ut_times[0] = 100;
@@ -230,6 +231,37 @@ static void deducts_elapsed_minutes_and_covers_warning_policy(void)
    UT_ASSERT_EQ_UINT(1, ut_delivery_calls);
 }
 
+static void preserves_unlimited_time_until_the_door_sets_a_limit(void)
+{
+   reset_time_update();
+   bBBSDevSession = TRUE;
+   od_control.user_timelimit = 32767;
+   nNextTimeDeductTime = 40;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(FALSE));
+   UT_ASSERT_EQ_INT(32767, od_control.user_timelimit);
+   UT_ASSERT_EQ_INT((time_t)160, nNextTimeDeductTime);
+   UT_ASSERT_EQ_UINT(0, ut_delivery_calls);
+
+   od_control.user_timelimit = 1;
+   ut_times[ut_time_count++] = 160;
+   UT_ASSERT(utt_ODKrnlTimeUpdate(FALSE));
+   UT_ASSERT_EQ_INT(0, od_control.user_timelimit);
+   UT_ASSERT_EQ_UINT(ERRORLEVEL_TIMEOUT, ut_delivery_reason);
+
+   reset_time_update();
+   bBBSDevSession = bBBSDevDeadlineSet = TRUE;
+   od_control.user_timelimit = 32767;
+   nNextTimeDeductTime = 100;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(FALSE));
+   UT_ASSERT_EQ_INT(32766, od_control.user_timelimit);
+
+   reset_time_update();
+   od_control.user_timelimit = 32767;
+   nNextTimeDeductTime = 100;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(FALSE));
+   UT_ASSERT_EQ_INT(32766, od_control.user_timelimit);
+}
+
 static void stops_deduction_when_the_library_is_no_longer_initialized(void)
 {
    reset_time_update();
@@ -264,6 +296,7 @@ static const UTTestCase ut_cases[] = {
    {"inactivity warning", warns_once_and_propagates_a_callback_stop},
    {"chat", preserves_time_during_chat},
    {"deduction", deducts_elapsed_minutes_and_covers_warning_policy},
+   {"unlimited BBSDEV", preserves_unlimited_time_until_the_door_sets_a_limit},
    {"not initialized", stops_deduction_when_the_library_is_no_longer_initialized},
    {"final timeout", applies_final_time_limit_policy}
 };

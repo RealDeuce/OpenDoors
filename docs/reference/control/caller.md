@@ -734,6 +734,15 @@ INT16 od_control.user_timelimit;
 
 This variable contains the amount of time, in minutes, that the user has left in the door. Note that this value may or may not be equal to the total amount of time that the user has left on the BBS, depending upon whether the BBS or a third-party door manager program only allows a limited amount of time in this door. This variable contains a valid value after [`od_init()`](../api/od_init.md) or some OpenDoors function has been called. OpenDoors uses this variable to keep track of how much time the user has left in the door, and will automatically warn the user when nearly all of his or her time has been used up. OpenDoors will also force the user out of the door when their time in the door has expired. OpenDoors automatically subtracts one minute from this variable every minute that OpenDoors is active, unless chat mode has been activated (in which case the user's time will freeze), and also adjusts the value of this variable when the sysop uses the time adjustment function keys. Hence, you will not normally have any need to alter the value of this variable yourself. However, there may be some cases in which you wish to subtract a penalty or add a bonus to the user's time, such as in a "timebank" door or a door game that permits the user to "gamble time". Depending on which BBS system your door is running under, the value of this variable may or may not effect the user's time left upon return to the BBS. The BBS system will either reset the user's time to the value re-written to the door information file (this variable), or will always subtract the amount of time spent in the door from the user's remaining time.
 
+When line 11 of `BBSDEV.DRP` is blank, the BBS imposes no logoff deadline.
+OpenDoors keeps `user_timelimit` at 32,767 (the maximum signed 16-bit value)
+until the door or sysop sets a lower limit. A configured
+[`od_maxtime`](customization.md#od_maxtime) also applies. The lower limit
+counts down normally, including when the door sets
+[`DIS_TIMEOUT`](../constants/session.md#dis_timeout) to handle expiration
+itself. A distant finite deadline can also display 32,767 minutes, so this
+value alone does not prove that the session is unlimited.
+
 When rewriting a primitive `EXITINFO.BBS` record, OpenDoors compensates for
 the elapsed time in the door so that only a sysop or application adjustment is
 applied to the time limit stored by the BBS. If the system clock was
@@ -1158,9 +1167,10 @@ WORD od_control.user_time_used;
 This field begins with the `elapsed` minutes from `EXITINFO.BBS`; other formats
 leave it zero. During [`od_exit()`](../api/od_exit.md), OpenDoors adds its
 calculated change in used time before rewriting the door-information record.
-If either session timestamp is unavailable, or the system clock has moved
-backwards, OpenDoors cannot calculate that change and retains the existing
-value.
+A `BBSDEV.DRP` session with no logoff deadline has no BBS time balance to
+adjust, so OpenDoors leaves this field unchanged. OpenDoors also retains the
+existing value if either session timestamp is unavailable or the system clock
+has moved backwards.
 The terminal-emulation control-code path can also display the current numeric
 value. Applications may read or adjust it, but a zero value is ambiguous when
 no `EXITINFO.BBS` elapsed field was available.

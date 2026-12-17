@@ -47,6 +47,10 @@
 #include <termios.h>
 #endif
 
+/* The signed 16-bit time field also holds long finite sessions. Only a
+ * missing BBSDEV deadline leaves the maximum frozen until a door lowers it. */
+#define OD_TIMELIMIT_MAX 32767
+
 /* Drop file structures. */
 
 /* EXITINFO.BBS records use the byte-packed DOS layout. */
