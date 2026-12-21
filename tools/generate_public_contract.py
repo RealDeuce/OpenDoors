@@ -84,6 +84,7 @@ def function_evidence(name: str) -> list[str]:
         "od_log_write": "process.spawn",
         "od_sleep": "process.spawn",
         "od_kernel": "process.spawn",
+        "od_reset_inactivity": "terminal.socket",
         "od_parse_cmd_line": "command-line.behavior",
         "od_parse_cmd_line_cons": "command-line.behavior",
         "od_split_cmd_line": "command-line.behavior",

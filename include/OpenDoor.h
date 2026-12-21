@@ -1152,6 +1152,7 @@ od_control;
  *    od_set_statusline()     - Sets the current status line setting
  *    od_autodetect()         - Determines the remote system terminal type
  *    od_kernel()             - Call when not calling other functions
+ *    od_reset_inactivity()   - Restarts the caller inactivity interval
  *    od_exit()               - Ends OpenDoors program
  *    od_carrier()            - Indicates whether remote connection is present
  *    od_set_dtr()            - Raises / lowers the DTR signal to the modem
@@ -1249,6 +1250,7 @@ ODAPIDEF tODReserveResult ODCALL od_reserve_wait(tODMilliSec Milliseconds);
 ODAPIDEF tODReserveResult ODCALL od_reserve_wait_until(DWORD dwSeconds,
                           WORD wMilliseconds);
 ODAPIDEF BOOL ODCALL   od_reserve_end(void);
+ODAPIDEF BOOL ODCALL   od_reset_inactivity(void);
 ODAPIDEF BOOL ODCALL   od_restore_screen(void *pBuffer);
 ODAPIDEF BOOL ODCALL   od_save_screen(void *pBuffer);
 ODAPIDEF DWORD ODCALL  od_save_screen_size(void);

@@ -183,8 +183,9 @@ must therefore be made after initialization.
 
 The warning is used only while the inactivity limit is nonzero and
 [`od_control.od_disable_inactivity`](customization.md#od_disable_inactivity) is
-false. OpenDoors emits it at most once between input events; new input resets
-the warning state. The field is read dynamically by
+false. OpenDoors emits the warning once per inactivity interval.
+New input or a successful [`od_reset_inactivity()`](../api/od_reset_inactivity.md)
+rearms the warning. The field is read dynamically by
 [`od_kernel()`](../api/od_kernel.md), so a runtime change affects the next time
 check.
 

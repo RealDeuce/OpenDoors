@@ -813,6 +813,14 @@ static int RunSendScenario(int expire)
       od_control.od_inactivity = 1;
       od_control.od_inactive_warning = 0;
       od_control.od_time_msg_func = CountTimeout;
+      od_control.od_disable_inactivity = TRUE;
+      od_kernel();
+      PauseWithoutOpenDoors(2);
+      OD_TEST_CHECK(od_reset_inactivity());
+      OD_TEST_CHECK(od_control.od_disable_inactivity);
+      od_control.od_disable_inactivity = FALSE;
+      od_kernel();
+      OD_TEST_CHECK(time_message_calls == 0 && before_exit_calls == 0);
       result = od_send(bytes, sizeof(bytes), &sent, OD_NO_TIMEOUT);
       OD_TEST_CHECK(result == OD_SEND_ERROR);
       OD_TEST_CHECK(sent > 0 && sent < (INT)sizeof(bytes));

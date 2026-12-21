@@ -836,6 +836,31 @@ static void ODKrnlHandleReceivedChar(char chReceived, BOOL bFromRemote)
 }
 
 
+/* Start a fresh inactivity interval without checking the old deadline,
+ * consuming input, or changing the door's timeout policy. */
+ODAPIDEF BOOL ODCALL od_reset_inactivity(void)
+{
+   TRACE(TRACE_API, "od_reset_inactivity()");
+   if(!bODInitialized) od_init();
+   OD_RETURN_IF_SESSION_ENDED(FALSE);
+
+   OD_API_ENTRY();
+   if(eODLifecycleState != kODLifecycleActive || hODInputQueue == NULL)
+   {
+      od_control.od_error = ERR_GENERALFAILURE;
+      OD_API_EXIT();
+      return(FALSE);
+   }
+
+   ODInQueueResetLastActivity(hODInputQueue);
+   bWarnedAboutInactivity = FALSE;
+   /* The next kernel pass must not restart this interval a second time. */
+   nLastInactivitySetting = od_control.od_inactivity;
+   OD_API_EXIT();
+   return(TRUE);
+}
+
+
 /* ----------------------------------------------------------------------------
  * ODKrnlTimeUpdate()                                  *** PRIVATE FUNCTION ***
  *
@@ -888,11 +913,10 @@ static BOOL ODKrnlTimeUpdate(BOOL bAllowApplicationCallbacks)
       if(!bWarnedAboutInactivity && od_control.od_inactivity != 0
          && !od_control.od_disable_inactivity)
       {
-         /* Warn the user. */
+         /* A warning callback may reset the timer and rearm the warning. */
+         bWarnedAboutInactivity = TRUE;
          if(ODKrnlDeliverTimeMessage(od_control.od_inactivity_warning, 0,
             bAllowApplicationCallbacks)) return(TRUE);
-         /* Don't warn the user a second time. */
-         bWarnedAboutInactivity = TRUE;
       }
    }
    else

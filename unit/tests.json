@@ -492,6 +492,7 @@
     {"source":"src/ODKrnl.c","function":"ODKrnlForceOpenDoorsShutdown","case":"unit/cases/ODKrnl/ODKrnlForceOpenDoorsShutdown.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODKrnl.c","function":"ODKrnlDispatchPending","case":"unit/cases/ODKrnl/ODKrnlDispatchPending.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODKrnl.c","function":"ODKrnlTimeUpdate","case":"unit/cases/ODKrnl/ODKrnlTimeUpdate.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODKrnl.c","function":"od_reset_inactivity","case":"unit/cases/ODKrnl/od_reset_inactivity.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODKrnl.c","function":"od_chat","case":"unit/cases/ODKrnl/od_chat.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODKrnl.c","function":"ODKrnlChatMode","case":"unit/cases/ODKrnl/ODKrnlChatMode.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODKrnl.c","function":"ODKrnlChatCleanup","case":"unit/cases/ODKrnl/ODKrnlChatCleanup.c","platforms":["unix","windows","dos16","dos32"]},

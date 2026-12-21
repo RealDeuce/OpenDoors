@@ -84,5 +84,8 @@ int main(void)
    OD_TEST_CHECK(before_exit_calls == 1);
    OD_TEST_CHECK(od_control_get() == NULL);
    OD_TEST_CHECK(od_control.od_error == ERR_GENERALFAILURE);
+   od_control.od_error = ERR_NONE;
+   OD_TEST_CHECK(!od_reset_inactivity());
+   OD_TEST_CHECK(od_control.od_error == ERR_GENERALFAILURE);
    return(0);
 }

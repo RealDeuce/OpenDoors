@@ -13,6 +13,7 @@ static time_t ut_last_activity;
 static unsigned ut_reset_calls;
 static unsigned ut_delivery_calls;
 static BOOL ut_delivery_result;
+static BOOL ut_reset_during_warning;
 static BYTE ut_delivery_reason;
 static BOOL ut_delivery_allows_callbacks;
 static char ut_delivery_text[80];
@@ -44,6 +45,12 @@ BOOL utm_ODKrnlDeliverTimeMessage(char *message, BYTE reason,
    ut_delivery_text[sizeof(ut_delivery_text) - 1] = '\0';
    ut_delivery_reason = reason;
    ut_delivery_allows_callbacks = allow_callbacks;
+   if(ut_reset_during_warning)
+   {
+      /* Model a door resetting the timer from its warning callback. */
+      ut_last_activity = ut_times[0];
+      bWarnedAboutInactivity = FALSE;
+   }
    return(ut_delivery_result);
 }
 int utm_sprintf(char *buffer, const char *format, ...)
@@ -71,6 +78,7 @@ static void reset_time_update(void)
    ut_reset_calls = 0;
    ut_delivery_calls = 0;
    ut_delivery_result = FALSE;
+   ut_reset_during_warning = FALSE;
    ut_delivery_reason = 0;
    ut_delivery_allows_callbacks = FALSE;
    ut_delivery_text[0] = '\0';
@@ -175,6 +183,26 @@ static void warns_once_and_propagates_a_callback_stop(void)
    ut_last_activity = 100;
    UT_ASSERT(!utt_ODKrnlTimeUpdate(FALSE));
    UT_ASSERT(!bWarnedAboutInactivity);
+}
+
+static void respects_a_reset_from_the_warning_callback(void)
+{
+   reset_time_update();
+   nLastInactivitySetting = od_control.od_inactivity = 10;
+   od_control.od_inactive_warning = 5;
+   ut_last_activity = 92;
+   ut_reset_during_warning = TRUE;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_UINT(1, ut_delivery_calls);
+   UT_ASSERT(!bWarnedAboutInactivity);
+
+   /* The next check is already in the new interval's warning window. */
+   ut_reset_during_warning = FALSE;
+   ut_time_index = 0;
+   ut_times[0] = 108;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_UINT(2, ut_delivery_calls);
+   UT_ASSERT(bWarnedAboutInactivity);
 }
 
 static void preserves_time_during_chat(void)
@@ -294,6 +322,7 @@ static const UTTestCase ut_cases[] = {
    {"setting", tracks_inactivity_setting_changes},
    {"inactivity timeout", enforces_or_suppresses_inactivity_timeout},
    {"inactivity warning", warns_once_and_propagates_a_callback_stop},
+   {"reset in warning", respects_a_reset_from_the_warning_callback},
    {"chat", preserves_time_during_chat},
    {"deduction", deducts_elapsed_minutes_and_covers_warning_policy},
    {"unlimited BBSDEV", preserves_unlimited_time_until_the_door_sets_a_limit},

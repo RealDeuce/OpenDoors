@@ -3347,10 +3347,23 @@
           "test": null
         },
         {
-          "name": "ODKrnlTimeUpdate",
+          "name": "od_reset_inactivity",
           "signature_line": 836,
-          "body_line": 850,
-          "end_line": 953,
+          "body_line": 842,
+          "end_line": 861,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODKrnlTimeUpdate",
+          "signature_line": 861,
+          "body_line": 875,
+          "end_line": 977,
           "platforms": [
             "unix",
             "windows",
@@ -3361,9 +3374,9 @@
         },
         {
           "name": "ODKrnlDeliverTimeMessage",
-          "signature_line": 953,
-          "body_line": 965,
-          "end_line": 981,
+          "signature_line": 977,
+          "body_line": 989,
+          "end_line": 1005,
           "platforms": [
             "unix",
             "windows",
@@ -3374,9 +3387,9 @@
         },
         {
           "name": "ODKrnlQueueUIChange",
-          "signature_line": 981,
-          "body_line": 986,
-          "end_line": 1048,
+          "signature_line": 1005,
+          "body_line": 1010,
+          "end_line": 1072,
           "platforms": [
             "windows"
           ],
@@ -3384,9 +3397,9 @@
         },
         {
           "name": "ODKrnlRequestShutdown",
-          "signature_line": 1048,
-          "body_line": 1051,
-          "end_line": 1054,
+          "signature_line": 1072,
+          "body_line": 1075,
+          "end_line": 1078,
           "platforms": [
             "windows"
           ],
@@ -3394,9 +3407,9 @@
         },
         {
           "name": "ODKrnlRefreshUIState",
-          "signature_line": 1054,
-          "body_line": 1059,
-          "end_line": 1102,
+          "signature_line": 1078,
+          "body_line": 1083,
+          "end_line": 1126,
           "platforms": [
             "windows"
           ],
@@ -3404,9 +3417,9 @@
         },
         {
           "name": "ODKrnlGetUIState",
-          "signature_line": 1102,
-          "body_line": 1105,
-          "end_line": 1114,
+          "signature_line": 1126,
+          "body_line": 1129,
+          "end_line": 1138,
           "platforms": [
             "windows"
           ],
@@ -3414,9 +3427,9 @@
         },
         {
           "name": "ODKrnlForceOpenDoorsShutdown",
-          "signature_line": 1114,
-          "body_line": 1132,
-          "end_line": 1160,
+          "signature_line": 1138,
+          "body_line": 1156,
+          "end_line": 1184,
           "platforms": [
             "unix",
             "windows",
@@ -3427,9 +3440,9 @@
         },
         {
           "name": "ODKrnlRequestChatToggle",
-          "signature_line": 1160,
-          "body_line": 1163,
-          "end_line": 1169,
+          "signature_line": 1184,
+          "body_line": 1187,
+          "end_line": 1193,
           "platforms": [
             "unix",
             "windows",
@@ -3440,9 +3453,9 @@
         },
         {
           "name": "ODKrnlRequestKeyboardToggle",
-          "signature_line": 1169,
-          "body_line": 1172,
-          "end_line": 1178,
+          "signature_line": 1193,
+          "body_line": 1196,
+          "end_line": 1202,
           "platforms": [
             "unix",
             "windows",
@@ -3453,9 +3466,9 @@
         },
         {
           "name": "ODKrnlRequestSysopNextToggle",
-          "signature_line": 1178,
-          "body_line": 1181,
-          "end_line": 1187,
+          "signature_line": 1202,
+          "body_line": 1205,
+          "end_line": 1211,
           "platforms": [
             "unix",
             "windows",
@@ -3466,9 +3479,9 @@
         },
         {
           "name": "ODKrnlRequestInactivityToggle",
-          "signature_line": 1187,
-          "body_line": 1190,
-          "end_line": 1196,
+          "signature_line": 1211,
+          "body_line": 1214,
+          "end_line": 1220,
           "platforms": [
             "unix",
             "windows",
@@ -3479,9 +3492,9 @@
         },
         {
           "name": "ODKrnlRequestTimeAdjustment",
-          "signature_line": 1196,
-          "body_line": 1199,
-          "end_line": 1205,
+          "signature_line": 1220,
+          "body_line": 1223,
+          "end_line": 1229,
           "platforms": [
             "unix",
             "windows",
@@ -3492,9 +3505,9 @@
         },
         {
           "name": "ODKrnlRequestLockout",
-          "signature_line": 1205,
-          "body_line": 1208,
-          "end_line": 1216,
+          "signature_line": 1229,
+          "body_line": 1232,
+          "end_line": 1240,
           "platforms": [
             "unix",
             "windows",
@@ -3505,9 +3518,9 @@
         },
         {
           "name": "ODKrnlRequestExit",
-          "signature_line": 1216,
-          "body_line": 1219,
-          "end_line": 1226,
+          "signature_line": 1240,
+          "body_line": 1243,
+          "end_line": 1250,
           "platforms": [
             "unix",
             "windows",
@@ -3518,9 +3531,9 @@
         },
         {
           "name": "ODKrnlDispatchPending",
-          "signature_line": 1226,
-          "body_line": 1229,
-          "end_line": 1312,
+          "signature_line": 1250,
+          "body_line": 1253,
+          "end_line": 1336,
           "platforms": [
             "unix",
             "windows",
@@ -3531,9 +3544,9 @@
         },
         {
           "name": "ODKrnlEndChatMode",
-          "signature_line": 1321,
-          "body_line": 1333,
-          "end_line": 1335,
+          "signature_line": 1345,
+          "body_line": 1357,
+          "end_line": 1359,
           "platforms": [
             "unix",
             "windows",
@@ -3544,9 +3557,9 @@
         },
         {
           "name": "od_chat",
-          "signature_line": 1335,
-          "body_line": 1350,
-          "end_line": 1366,
+          "signature_line": 1359,
+          "body_line": 1374,
+          "end_line": 1390,
           "platforms": [
             "unix",
             "windows",
@@ -3557,9 +3570,9 @@
         },
         {
           "name": "ODKrnlChatMode",
-          "signature_line": 1366,
-          "body_line": 1379,
-          "end_line": 1591,
+          "signature_line": 1390,
+          "body_line": 1403,
+          "end_line": 1615,
           "platforms": [
             "unix",
             "windows",
@@ -3570,9 +3583,9 @@
         },
         {
           "name": "ODKrnlChatCleanup",
-          "signature_line": 1591,
-          "body_line": 1605,
-          "end_line": 1635,
+          "signature_line": 1615,
+          "body_line": 1629,
+          "end_line": 1659,
           "platforms": [
             "unix",
             "windows",

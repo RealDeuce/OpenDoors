@@ -969,7 +969,10 @@ inactivity shutdown without changing [`od_inactivity`](#od_inactivity) or its
 last-activity timestamp. It is initially [`FALSE`](../constants/general.md#false). The Win32 local User menu can
 toggle it, and application code may change it at runtime. Re-enabling the timer
 after its deadline has passed can cause timeout processing on the next kernel
-update.
+update. To give the caller a fresh interval, call
+[`od_reset_inactivity()`](../api/od_reset_inactivity.md) while this field
+is still [`TRUE`](../constants/general.md#true), then restore the original
+setting.
 
 ### `od_full_color`
 

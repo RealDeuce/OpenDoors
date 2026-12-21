@@ -6,6 +6,8 @@ traditional OpenDoors notation.
 
 ## Unreleased
 
+- Added `od_reset_inactivity()` so a door can restart the caller's inactivity
+  interval before restoring inactivity checks after a long operation.
 - Added `od_send()` for resumable remote output with a per-call timeout and
   an input byte count. Existing display APIs and DLL ordinals are unchanged.
 

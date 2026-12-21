@@ -94,3 +94,4 @@ EXPORTS
    od_local_bitmap_close @87
    od_local_bitmap_set_pointer_visible @88
    od_send @89
+   od_reset_inactivity @90

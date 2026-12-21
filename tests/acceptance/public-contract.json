@@ -8774,6 +8774,20 @@
     },
     {
       "kind": "function",
+      "name": "od_reset_inactivity",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "terminal.socket"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_restore_screen",
       "platforms": [
         "windows",
