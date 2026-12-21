@@ -86,6 +86,9 @@ ctest --test-dir build/release-check -C Release --output-on-failure
 Rehearse each binding included in the candidate with its own tools. Native
 and DOS builds remain independent of these toolchains.
 
+- **C++** — Run `python3 cpp/tools/verify.py` to test the installed
+  headers with the static and shared libraries in a relocated SDK.
+  Use `--static-mt` for the additional MSVC runtime variant.
 - **Rust** — Follow [the Cargo checklist](rust/RELEASING.md) through archive
   inspection. Unset `OPENDOORS_PREFIX` and `OPENDOORS_LINK` first. Run
   `python3 rust/tools/verify.py --bindings all --extended` on a prepared
