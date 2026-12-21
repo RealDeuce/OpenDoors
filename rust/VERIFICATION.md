@@ -1,5 +1,29 @@
 # Rust implementation evidence
 
+## First hosted run and follow-up
+
+On `fffd083`, the [Rust workflow](https://github.com/RealDeuce/OpenDoors/actions/runs/50899098373)
+passed on Ubuntu. Both MSVC targets matched all 596 ABI comparisons before
+the external shared consumer failed to link the direct `od_control` reference.
+The Windows declaration needs DLL import indirection for shared SDK builds.
+The native DLL already exports the data. The macOS runner also encountered
+a failed copy of `door.cfg` while several C examples linked in parallel.
+
+- `python3 rust/tools/test_contract.py Contract.test_windows_control_import`
+  failed on the missing Windows data import attribute. The regenerated
+  declaration and SDK link check now use the same shared-only selection.
+  The existing raw consumer still compares the address with the getter.
+- `python3 rust/tools/test_package.py Contents.test_verifier_checks_both_distributions`
+  failed because the simulated macOS SDK build used four parallel jobs.
+  The Rust verifier now serializes that build on macOS. Native project
+  build files and the default Cargo build are unchanged.
+- Both tests passed after the changes. Small Rust object probes targeting
+  MSVC x86 and x64 produced the respective imports `__imp__od_control` and
+  `__imp_od_control`, retaining direct references for static linkage.
+  Linking the probes with the existing MinGW import libraries resolved
+  both to `od_control` in `ODOORS63.dll`. Hosted MSVC runs exercise the
+  complete Windows Rust consumer.
+
 ## Integration with the pushed C changes
 
 The Rust workspace was checked against native commit `3c96dd8`, including

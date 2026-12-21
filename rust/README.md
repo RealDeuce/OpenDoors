@@ -103,14 +103,15 @@ target. Keep the corresponding shared library on the runtime loader path.
 | Rust target | Native runtime and verification |
 | --- | --- |
 | `x86_64-unknown-freebsd` | FreeBSD Clang 21.1.8, Rust 1.100.1, system libc. Bundled, installed shared and installed static execution verified locally. |
-| `x86_64-unknown-linux-gnu` | glibc, shared and static CI configured. Hosted run pending. |
-| `aarch64-apple-darwin`, `x86_64-apple-darwin` | Apple system runtime, hosted native architecture selected by macos-latest. Both targets await execution. |
-| `x86_64-pc-windows-msvc`, `i686-pc-windows-msvc` | Console, Visual Studio 2022, dynamic CRT. Shared and static CI configured. Hosted run pending. |
+| `x86_64-unknown-linux-gnu` | glibc, bundled and installed SDK tests on Ubuntu 24.04. |
+| `aarch64-apple-darwin`, `x86_64-apple-darwin` | Apple system runtime. CI tests the native architecture selected by macos-latest. |
+| `x86_64-pc-windows-msvc`, `i686-pc-windows-msvc` | Console, Visual Studio 2022, dynamic CRT. CI tests bundled, shared and static builds on both architectures. |
 | `aarch64-unknown-linux-gnu` | glibc candidate. Untested. |
 | `x86_64-pc-windows-gnu`, `i686-pc-windows-gnu` | MinGW candidates. Native archives, resources and C probes cross-compiled. Rust ABI and execution unverified. |
 
-The build script recognizes the listed targets. Only FreeBSD has passed the
-full Rust checks here. Windows x86 requires its Rust standard library already
+The build script recognizes the listed targets. Check the
+[Rust workflow](https://github.com/RealDeuce/OpenDoors/actions/workflows/rust.yml)
+for results on a specific revision. Windows x86 requires its Rust standard library already
 on the runner. The verification script never installs a target. For Win32,
 use the x86 Visual Studio developer environment, set `CARGO_BUILD_TARGET` to
 `i686-pc-windows-msvc` and pass `--generator "Visual Studio 17 2022"

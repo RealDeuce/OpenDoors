@@ -38,7 +38,10 @@ def verify(work, options):
     if options.local_display:
         config += ["-DOPENDOORS_BUILD_LOCAL_DISPLAY=ON", "-DSYNCTERM_DEPENDENCY_DOWNLOADS=OFF"]
     run(*config)
-    run("cmake", "--build", native, "--config", "Release", "--parallel", "4")
+    # On macOS concurrent example targets can race copying door.cfg and
+    # DORINFO1.DEF to the same output directory after linking.
+    jobs = "1" if sys.platform == "darwin" else "4"
+    run("cmake", "--build", native, "--config", "Release", "--parallel", jobs)
     run("cmake", "--install", native, "--config", "Release")
     # Multi-config generators put binaries under bin/Release.
     binaries = native / "bin"

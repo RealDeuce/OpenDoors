@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 fn main() {
+    println!("cargo:rustc-check-cfg=cfg(opendoors_windows_dll)");
     for variable in [
         "OPENDOORS_PREFIX",
         "OPENDOORS_LINK",
@@ -185,7 +186,7 @@ fn main() {
             panic!("unexpected library flag {flag} in {}", pc.display());
         }
     }
-    check_symbols(&target, &libdir, &link);
+    check_symbols(&target, &libdir, &link, windows && !static_link);
     for arg in link {
         println!("cargo:rustc-link-lib={arg}");
     }
@@ -202,7 +203,7 @@ const TRANSPORT: &[&str] = &[
 // Earlier 6.3.0 builds shipped the same version with fewer symbols. Use
 // rustc with the target declarations and actual link inputs. Never run
 // the target binary (including for a native build).
-fn check_symbols(target: &str, libdir: &Path, libs: &[String]) {
+fn check_symbols(target: &str, libdir: &Path, libs: &[String], windows_dll: bool) {
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     let bindings = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("src/lib.rs");
     println!("cargo:rerun-if-changed=src");
@@ -213,12 +214,16 @@ fn check_symbols(target: &str, libdir: &Path, libs: &[String]) {
             "std::hint::black_box(raw::{name} as *const ());\n"
         ));
     }
-    source.push('}');
+    source.push_str("std::hint::black_box(std::ptr::addr_of_mut!(raw::od_control));\n}");
     fs::write(&probe, source).expect("cannot write SDK link check");
     let mut cmd = Command::new(env::var_os("RUSTC").unwrap());
     cmd.current_dir(&out)
         .arg(&probe)
         .args(["--edition=2021", "--target", target]);
+    if windows_dll {
+        println!("cargo:rustc-cfg=opendoors_windows_dll");
+        cmd.args(["--cfg", "opendoors_windows_dll"]);
+    }
     if let Some(linker) = env::var_os("RUSTC_LINKER") {
         let mut flag = std::ffi::OsString::from("linker=");
         flag.push(linker);

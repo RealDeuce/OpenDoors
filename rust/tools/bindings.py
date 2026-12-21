@@ -27,6 +27,12 @@ def generate(arch=None):
         "--no-derive-debug", "--rust-target", "1.85", "--", *flags,
     ], text=True)
     if arch:
+        # A Windows DLL exports od_control as DATA. The linker flag alone
+        # cannot tell rustc which extern block needs import indirection.
+        control = 'unsafe extern "C" {\n    pub static mut od_control:'
+        output = output.replace(control,
+            '#[cfg_attr(opendoors_windows_dll, link(name = "ODoorW", kind = "dylib"))]\n'
+            + control)
         # Describe both pointer widths and WINAPI without changing C callbacks
         # or the variadic printf. Verify both generations yield the same file.
         output = re.sub(r"pub type ULONG_PTR = .*;", "pub type ULONG_PTR = usize;", output)

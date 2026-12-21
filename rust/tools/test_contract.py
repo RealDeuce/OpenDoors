@@ -58,6 +58,13 @@ class Contract(unittest.TestCase):
                 for name in re.findall(r"std::hint::black_box\((\w+)", rust):
                     self.assertIn(f"pub fn {name}(", source)
 
+    def test_windows_control_import(self):
+        source = (SYS / "src/windows.rs").read_text()
+        declaration = source.split("pub static mut od_control:", 1)[0]
+        self.assertTrue(declaration.endswith(
+            '#[cfg_attr(opendoors_windows_dll, link(name = "ODoorW", kind = "dylib"))]\n'
+            'unsafe extern "C" {\n    '), "the DLL needs an imported data reference")
+
 
 if __name__ == "__main__":
     unittest.main()

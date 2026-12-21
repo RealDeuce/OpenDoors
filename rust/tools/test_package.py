@@ -34,11 +34,15 @@ class Contents(unittest.TestCase):
         options = SimpleNamespace(generator=None, architecture=None, local_display=False,
                                   bindings=None, extended=True)
         work = RUST / "target"
-        with (patch.object(verify.subprocess, "run") as run,
+        with (patch.object(verify.sys, "platform", "darwin"),
+              patch.object(verify.subprocess, "run") as run,
               patch.object(Path, "read_bytes", return_value=b"fixture"),
               patch.object(Path, "is_file", return_value=True)):
             verify.verify(work, options)
         commands = [tuple(map(str, call.args[0])) for call in run.call_args_list]
+        build = next(cmd for cmd in commands if cmd[:2] == ("cmake", "--build"))
+        self.assertEqual(build[build.index("--parallel") + 1], "1",
+                         "macOS example targets copy the same files after linking")
         for script in ("tools/test_stage.py", "tools/test_bundled.py", "tools/test_consumer.py"):
             self.assertTrue(any(script in command for command in commands), script)
         self.assertFalse(any(cmd[:2] == ("cargo", "package") for cmd in commands))

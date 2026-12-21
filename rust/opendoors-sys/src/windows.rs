@@ -650,6 +650,7 @@ pub struct tODControl {
     pub od_app_icon: HICON,
     pub od_cmd_show: ::std::os::raw::c_int,
 }
+#[cfg_attr(opendoors_windows_dll, link(name = "ODoorW", kind = "dylib"))]
 unsafe extern "C" {
     pub static mut od_control: tODControl;
 }
