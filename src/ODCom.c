@@ -3944,7 +3944,7 @@ tODResult ODComSendSome(tPortHandle hPort, const BYTE *pBuffer, INT nSize,
             count = OD32FossilSendByte(port->btPort, *pBuffer) ? 1 : 0;
 #else
          int nPort = port->btPort;
-         int count;
+         int count = 0; /* Watcom does not see the assignment from AX. */
          ASM push di
          ASM mov cx, nSize
          ASM mov dx, nPort
