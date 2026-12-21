@@ -192,6 +192,14 @@ foreach(format IN ITEMS dorinfo chain sfdoors doorway gap wildcat callinfo
     opendoors_acceptance_library_path("acceptance.dropfiles.${format}")
 endforeach()
 
+if(UNIX)
+    add_test(NAME acceptance.dropfiles.bbsdev
+        COMMAND opendoors_acceptance_dropfiles bbsdev)
+    set_tests_properties(acceptance.dropfiles.bbsdev PROPERTIES
+        TIMEOUT 20 RESOURCE_LOCK opendoors-dropfiles
+        ENVIRONMENT "BBSDEV_DRP=${CMAKE_CURRENT_BINARY_DIR}/bbsdev.drp;OPENDOORS_LOCAL_DISPLAY=off")
+endif()
+
 add_executable(opendoors_acceptance_spawn_child spawn_child.c)
 opendoors_acceptance_test(spawn spawn_test.c
     "$<TARGET_FILE:opendoors_acceptance_spawn_child>")

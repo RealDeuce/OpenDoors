@@ -51,6 +51,25 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
    return(1);
 }
 
+#ifdef ODPLAT_NIX
+static int TestLocalBBSDev(void)
+{
+   static const char *const lines[] = {
+      "1.0", "local", "", "Fixture Caller", "fixture-user", "80", "25",
+      "Y", "N", "1.332", "", "IBM437", "en-US", "Fixture BBS",
+      "Test Board", "Test Sysop", "90", "1", "Y"
+   };
+   /* The launcher supplies BBSDEV_DRP and disables the local display.
+    * Unix records a file rate of one but opens no communications port. */
+   int result;
+   if(!WriteLines("bbsdev.drp", lines, sizeof(lines) / sizeof(lines[0])))
+      return(0);
+   result = RunDropFile("bbsdev.drp", BBSDEVDRP, "Fixture Caller", TRUE);
+   remove("bbsdev.drp");
+   return(result);
+}
+#endif
+
 static int TestDorinfo(void)
 {
    static const char *const lines[] = {
@@ -325,6 +344,9 @@ static void Cleanup(void)
 int main(int argc, char **argv)
 {
    static const tDropFileCase cases[] = {
+#ifdef ODPLAT_NIX
+      { "bbsdev", TestLocalBBSDev },
+#endif
       { "dorinfo", TestDorinfo },
       { "chain", TestChain },
       { "sfdoors", TestSfdoors },

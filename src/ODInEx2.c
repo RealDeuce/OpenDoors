@@ -913,8 +913,9 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
       (void)(*pfLogClose)(nErrorLevel);
    }
 
-   /* Disconnect the remote user if required. */
-   if(od_control.baud && bTermCall)
+   /* The restored drop-file baud can be nonzero even when a local
+    * session never opened a port. */
+   if(bTermCall && od_control.baud && hSerialPort != NULL)
    {
       BOOL bCarrier;
 
@@ -948,7 +949,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
 #ifdef ODPLAT_WIN32
    /* If we are operating in remote mode, and we should not hangup on the */
    /* caller ...                                                          */
-   if(!bTermCall && od_control.baud)
+   if(!bTermCall && od_control.baud && hSerialPort != NULL)
    {
       ODInExDisableDTR();
    }
@@ -1033,8 +1034,8 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
          "OpenDoors Diagnostics");
    }
 #endif
-   /* If not operating in local mode, then deallocate serial port resources. */
-   if(od_control.baud != 0)
+   /* Release the allocated port regardless of the restored baud rate. */
+   if(hSerialPort != NULL)
    {
       /* Close serial port. */
       ODComClose(hSerialPort);

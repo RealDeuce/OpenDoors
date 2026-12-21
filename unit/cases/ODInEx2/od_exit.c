@@ -55,6 +55,9 @@
 static BOOL ut_drop_open;
 static BOOL ut_elapsed_valid;
 static BOOL ut_carrier;
+static unsigned ut_port_closes;
+static unsigned ut_port_frees;
+static unsigned ut_dtr_calls;
 static BOOL ut_primitive_write;
 static DWORD ut_elapsed_minutes;
 static time_t ut_now;
@@ -150,12 +153,14 @@ INT utm_ODWriteExitInfoPrimitive(FILE *file, INT count)
 { (void)file; (void)count; return(ut_primitive_write); }
 void utm_ODProcessExit(INT code) { (void)code; ++ut_process_exit_calls; }
 void utm_ODReserveSessionShutdown(void) { ++ut_reserve_shutdown_calls; }
-void utm_ODWaitDrain(tODMilliSec maximum) { (void)maximum; }
+void utm_ODWaitDrain(tODMilliSec maximum) { (void)maximum; UT_ASSERT(hSerialPort != NULL); }
 tODResult utm_ODComCarrier(tPortHandle port, BOOL *carrier)
 { (void)port; *carrier = ut_carrier; ut_carrier = FALSE; return(kODRCSuccess); }
-tODResult utm_ODComSetDTR(tPortHandle port, BOOL high) { (void)port; (void)high; return(kODRCSuccess); }
-tODResult utm_ODComClose(tPortHandle port) { (void)port; return(kODRCSuccess); }
-tODResult utm_ODComFree(tPortHandle port) { (void)port; return(kODRCSuccess); }
+tODResult utm_ODComSetDTR(tPortHandle port, BOOL high) { UT_ASSERT(port != NULL); (void)high; ++ut_dtr_calls; return(kODRCSuccess); }
+tODResult utm_ODComClose(tPortHandle port)
+{ UT_ASSERT(port != NULL); ++ut_port_closes; return(kODRCSuccess); }
+tODResult utm_ODComFree(tPortHandle port)
+{ UT_ASSERT(port != NULL); ++ut_port_frees; return(kODRCSuccess); }
 void utm_ODInQueueFree(tODInQueueHandle queue) { (void)queue; }
 void utm_ODKrnlShutdown(void) {}
 void utm_ODSessionScreenShutdown(void) {}
@@ -185,7 +190,7 @@ void utm_ODThreadSleep(tODMilliSec milliseconds) { (void)milliseconds; }
 void utm_ODFrameShutdown(tODThreadHandle *thread) { (void)thread; }
 BOOL utm_ODFrameRequestShutdown(tODThreadHandle thread)
 { (void)thread; ++ut_frame_request_calls; return(TRUE); }
-void utm_ODInExDisableDTR(void) {}
+void utm_ODInExDisableDTR(void) { UT_ASSERT(hSerialPort != NULL); }
 tODWindowsSubsystem utm_ODPlatGetWindowsSubsystem(void)
 { return(ut_subsystem); }
 void utm_ODScrnPublish(void) { ++ut_console_publish_calls; }
@@ -218,6 +223,8 @@ static void reset_exit(void)
    bODExitPrologueComplete = FALSE;
    bODExitRequestedDuringInitialization = FALSE;
    bODPendingExitNoExit = FALSE;
+   hSerialPort = NULL;
+   ut_port_closes = ut_port_frees = ut_dtr_calls = 0;
    bPreOrExit = FALSE; szOriginalDir = NULL; dwFileBPS = 0;
    pszBBSDevStorage = NULL; pszBBSDevUserID = NULL;
    nInitialRemaining = 30; nStartupUnixTime = 0;
@@ -471,13 +478,42 @@ static void covers_text_drop_file_formats(void)
    utt_od_exit(7, FALSE);
 }
 
+static void closes_only_allocated_ports(void)
+{
+   /* A local BBSDEV session can restore nonzero drop-file baud at exit. */
+   reset_exit(); bBBSDevSession = TRUE; dwFileBPS = 1;
+   utt_od_exit(7, FALSE);
+   UT_ASSERT_EQ_UINT(0, ut_port_closes);
+   UT_ASSERT_EQ_UINT(0, ut_port_frees);
+   reset_exit(); bBBSDevSession = TRUE; dwFileBPS = 1;
+   utt_od_exit(7, TRUE);
+   UT_ASSERT_EQ_UINT(0, ut_dtr_calls);
+
+   /* An opened port still needs releasing when the saved baud is zero. */
+   reset_exit(); hSerialPort = &ut_carrier;
+   utt_od_exit(7, TRUE);
+   UT_ASSERT_EQ_UINT(1, ut_port_closes);
+   UT_ASSERT_EQ_UINT(1, ut_port_frees);
+   UT_ASSERT_EQ_UINT(0, ut_dtr_calls);
+   reset_exit(); hSerialPort = &ut_carrier;
+   utt_od_exit(7, FALSE);
+   UT_ASSERT_EQ_UINT(1, ut_port_closes);
+   UT_ASSERT_EQ_UINT(1, ut_port_frees);
+}
+
 static void covers_disconnect_and_screen_cleanup(void)
 {
    reset_exit(); od_control.od_noexit = TRUE; dwFileBPS = 9600;
+   hSerialPort = &ut_carrier;
    ut_carrier = TRUE; od_control.od_hanging_up = "HANG"; utt_od_exit(7, TRUE);
+   UT_ASSERT_EQ_UINT(2, ut_dtr_calls);
+   UT_ASSERT_EQ_UINT(1, ut_port_closes);
+   UT_ASSERT_EQ_UINT(1, ut_port_frees);
    reset_exit(); od_control.od_noexit = TRUE; dwFileBPS = 9600;
+   hSerialPort = &ut_carrier;
    ut_carrier = TRUE; ut_time_step = 10; utt_od_exit(7, TRUE);
    reset_exit(); od_control.od_noexit = TRUE; dwFileBPS = 9600;
+   hSerialPort = &ut_carrier;
    od_control.od_clear_on_exit = TRUE;
 #ifdef ODPLAT_WIN32
    ut_subsystem = kODWindowsSubsystemConsole;
@@ -502,5 +538,6 @@ static const UTTestCase ut_cases[] = {
    {"entry hooks time and process exit", covers_entry_hooks_time_and_process_exit},
    {"binary drop files", covers_binary_drop_file_formats},
    {"text drop files", covers_text_drop_file_formats},
+   {"port lifetime independent of baud", closes_only_allocated_ports},
    {"disconnect and screen cleanup", covers_disconnect_and_screen_cleanup}
 };
