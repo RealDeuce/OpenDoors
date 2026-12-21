@@ -2823,6 +2823,13 @@ extern tODMilliSec ODMaxMSToWait;
 tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait)
 {
    tPortInfo *pPortInfo = ODHANDLE2PTR(hPort, tPortInfo);
+#ifdef INCLUDE_SOCKET_COM
+   /* Only an empty queue grants a bounded wait to the cooperative kernel.
+    * Keep servicing the kernel even on a long input deadline. */
+   tODMilliSec wait = ODMaxMSToWait;
+   if(wait > 200)
+      wait = 200;
+#endif
 
    ASSERT(!bWait || !ODSyncAPILevelActive());
    VERIFY_CALL(pPortInfo != NULL);
@@ -2960,7 +2967,7 @@ tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait)
 #ifdef INCLUDE_DOOR32_COM
       case kComMethodDoor32:
          if(WaitForSingleObject((*pPortInfo->pfDoorGetAvailableEventHandle)(),
-            bWait ? INFINITE : 0) == WAIT_OBJECT_0)
+            bWait ? INFINITE : wait) == WAIT_OBJECT_0)
          {
             (*pPortInfo->pfDoorRead)((unsigned char *)pbtNext, 1);
             break;
@@ -2982,10 +2989,7 @@ tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait)
          int      select_ret;
 #else
          int i;
-         tODMilliSec wait = ODMaxMSToWait;
          struct pollfd pfd = {0};
-         if (wait == OD_NO_TIMEOUT || wait > 200)
-            wait = 200;
 #endif
 
          for(;;)
@@ -3002,7 +3006,7 @@ tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait)
                FD_ZERO(&socket_set);
                FD_SET(pPortInfo->socket,&socket_set);
                tv.tv_sec=0;
-               tv.tv_usec=100;
+               tv.tv_usec=wait * 1000;
                select_ret = select(pPortInfo->socket+1, &socket_set, NULL,
                   NULL, bWait ? NULL : &tv);
                if(select_ret == SOCKET_ERROR)
@@ -3033,13 +3037,11 @@ tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait)
                }
 #endif
 
-               for(;;)
+               recv_ret = recv(pPortInfo->socket,
+                  pPortInfo->bTelnetSocket ? (char *)&btReceived : pbtNext,
+                  1, 0);
+               if(recv_ret == SOCKET_ERROR)
                {
-                  recv_ret = recv(pPortInfo->socket,
-                     pPortInfo->bTelnetSocket ? (char *)&btReceived : pbtNext,
-                     1, 0);
-                  if(recv_ret != SOCKET_ERROR)
-                     break;
                   if(WSAGetLastError() != WSAEWOULDBLOCK)
                   {
                      if(pPortInfo->bTelnetSocket)
@@ -3051,11 +3053,8 @@ tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait)
                   }
                   if(!bWait)
                      return(kODRCNothingWaiting);
-#ifdef OD_THREAD_SUPPORT
-                  ODThreadSleep(50);
-#else
-                  od_sleep(50);
-#endif
+                  /* Readiness changed. Wait for the socket again. */
+                  continue;
                }
 
                if(recv_ret == 0)
@@ -3072,6 +3071,9 @@ tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait)
             if(!pPortInfo->bTelnetSocket)
                break;
 
+            /* Drain negotiation and replay bytes without restarting the
+             * queue's wait. A blocking read still waits for application data. */
+            wait = 0;
             switch(pPortInfo->TelnetInputState)
             {
                case kTelnetInputData:
@@ -3162,17 +3164,16 @@ tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait)
 				FD_ZERO(&socket_set);
 				FD_SET(descriptor,&socket_set);
 
-				tODMilliSec wait = ODMaxMSToWait;
-				if (wait == OD_NO_TIMEOUT || wait > 200)
-					wait = 200;
 				tv.tv_sec=0;
 				tv.tv_usec=wait * 1000;
 
 				select_ret = select(descriptor+1, &socket_set, NULL, NULL,
 				   bWait ? NULL : &tv);
 				if (select_ret == -1) {
-					if(errno==EINTR)
+					if(errno==EINTR) {
+						wait = 0;
 						continue;
+					}
 					return (kODRCGeneralFailure);
 				}
 				if (select_ret == 0)
@@ -3747,7 +3748,7 @@ tODResult ODComGetBuffer(tPortHandle hPort, BYTE *pbtBuffer, int nSize,
 			FD_SET(pPortInfo->socket,&socket_set);
 
 			tv.tv_sec=0;
-			tv.tv_usec=100;
+			tv.tv_usec=0;
 
 			if(select(pPortInfo->socket+1,&socket_set,NULL,NULL,&tv) != 1) {
 				*pnBytesRead = 0;
@@ -3758,7 +3759,7 @@ tODResult ODComGetBuffer(tPortHandle hPort, BYTE *pbtBuffer, int nSize,
 			struct pollfd pfd = {0};
 			pfd.fd = pPortInfo->socket;
 			pfd.events = POLLIN | POLLHUP;
-			i = poll(&pfd, 1, 1);
+			i = poll(&pfd, 1, 0);
 			if (i != 1 || !(pfd.revents & POLLIN)) {
 				*pnBytesRead = 0;
 				break;

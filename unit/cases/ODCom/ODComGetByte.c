@@ -120,6 +120,7 @@ BOOL WINAPI utm_ClearCommError(HANDLE device, LPDWORD errors,
 #endif
 
 #ifdef INCLUDE_DOOR32_COM
+static DWORD ut_door_timeout;
 #define UT_CUSTOM_MOCK_WaitForSingleObject
 static DWORD ut_wait_result;
 static HANDLE WINAPI ut_available_handle(void)
@@ -133,7 +134,7 @@ static DWORD WINAPI ut_door_read(BYTE *buffer, DWORD size)
 DWORD WINAPI utm_WaitForSingleObject(HANDLE object, DWORD timeout)
 {
    UT_ASSERT_EQ_PTR((HANDLE)(DWORD_PTR)43, object);
-   UT_ASSERT(timeout == 0 || timeout == INFINITE);
+   ut_door_timeout = timeout;
    return(ut_wait_result);
 }
 #endif
@@ -146,19 +147,14 @@ DWORD WINAPI utm_WaitForSingleObject(HANDLE object, DWORD timeout)
 #else
 #define UT_CUSTOM_MOCK_poll
 #endif
-#ifdef OD_THREAD_SUPPORT
-#define UT_CUSTOM_MOCK_ODSemaphoreUp
-#define UT_CUSTOM_MOCK_ODThreadSleep
-#else
-#define UT_CUSTOM_MOCK_od_sleep
-#endif
+static long ut_wait_us[16];
+static unsigned ut_wait_calls;
 static int ut_ready_result;
 static short ut_ready_events;
 static int ut_recv_results[16];
 static BYTE ut_recv_bytes[16];
 static unsigned ut_recv_calls;
 static int ut_socket_error;
-static unsigned ut_semaphore_calls, ut_sleep_calls;
 #ifdef ODPLAT_WIN32
 int PASCAL utm_select(int count, fd_set FAR *read_set,
    fd_set FAR *write_set, fd_set FAR *error_set,
@@ -166,7 +162,9 @@ int PASCAL utm_select(int count, fd_set FAR *read_set,
 {
    UT_ASSERT_EQ_INT(46, count); UT_ASSERT_NOT_NULL(read_set);
    UT_ASSERT_NULL(write_set); UT_ASSERT_NULL(error_set);
-   UT_ASSERT(timeout == NULL || timeout->tv_usec == 100);
+   UT_ASSERT(ut_wait_calls < 16);
+   UT_ASSERT(timeout == NULL || timeout->tv_sec == 0);
+   ut_wait_us[ut_wait_calls++] = timeout == NULL ? -1 : timeout->tv_usec;
    return(ut_ready_result);
 }
 int PASCAL utm_WSAGetLastError(void) { return(ut_socket_error); }
@@ -176,7 +174,8 @@ int PASCAL utm_recv(SOCKET socket_handle, char FAR *buffer,
 int utm_poll(struct pollfd *descriptors, nfds_t count, int timeout)
 {
    UT_ASSERT_NOT_NULL(descriptors); UT_ASSERT_EQ_UINT(1, count);
-   UT_ASSERT(timeout == -1 || timeout <= 200);
+   UT_ASSERT(ut_wait_calls < 16);
+   ut_wait_us[ut_wait_calls++] = timeout == -1 ? -1 : timeout * 1000L;
    descriptors[0].revents = ut_ready_events;
    return(ut_ready_result);
 }
@@ -190,18 +189,6 @@ ssize_t utm_recv(int socket_handle, void *buffer, size_t size, int flags)
    if(result == 1) *(BYTE *)buffer = ut_recv_bytes[ut_recv_calls - 1];
    return(result);
 }
-#ifdef OD_THREAD_SUPPORT
-void utm_ODSemaphoreUp(tODSemaphoreHandle semaphore, INT count)
-{
-   UT_ASSERT_EQ_PTR((tODSemaphoreHandle)(DWORD_PTR)47, semaphore);
-   UT_ASSERT_EQ_UINT(1, count); ++ut_semaphore_calls;
-}
-void utm_ODThreadSleep(tODMilliSec delay)
-{ UT_ASSERT(delay == 50); ++ut_sleep_calls; }
-#else
-void ODCALL utm_od_sleep(tODMilliSec delay)
-{ UT_ASSERT(delay == 50); ++ut_sleep_calls; }
-#endif
 #endif
 
 #ifdef INCLUDE_STDIO_COM
@@ -216,7 +203,8 @@ int utm_select(int count, fd_set *read_set, fd_set *write_set,
 {
    UT_ASSERT_EQ_INT(ut_stdio_descriptor + 1, count); UT_ASSERT_NOT_NULL(read_set);
    UT_ASSERT_NULL(write_set); UT_ASSERT_NULL(error_set);
-   UT_ASSERT(timeout == NULL || timeout->tv_usec <= 200000);
+   UT_ASSERT(ut_wait_calls < 16);
+   ut_wait_us[ut_wait_calls++] = timeout == NULL ? -1 : timeout->tv_usec;
    return(ut_stdio_select[ut_stdio_select_calls++]);
 }
 ssize_t utm_read(int descriptor, void *buffer, size_t size)
@@ -251,9 +239,9 @@ static void reset_get(void)
    ut_port.pfDoorRead = ut_door_read; ut_wait_result = WAIT_OBJECT_0;
 #endif
 #ifdef INCLUDE_SOCKET_COM
+   ut_wait_calls = 0; ODMaxMSToWait = 0;
    ut_port.socket = 45; ut_ready_result = 1; ut_ready_events = POLLIN;
-   ut_recv_calls = 0; ut_socket_error = 0; ut_semaphore_calls = 0;
-   ut_sleep_calls = 0;
+   ut_recv_calls = 0; ut_socket_error = 0;
    errno = 0;
    for(index = 0; index < 16; ++index) {
       ut_recv_results[index] = 1; ut_recv_bytes[index] = 0x5c;
@@ -263,7 +251,6 @@ static void reset_get(void)
    ut_stdio_select_calls = 0; ut_stdio_read_result = 1;
    ut_stdio_descriptor = STDIN_FILENO;
    for(index = 0; index < 3; ++index) ut_stdio_select[index] = 1;
-   ODMaxMSToWait = OD_NO_TIMEOUT;
 #endif
 }
 
@@ -347,9 +334,15 @@ static void reports_door32_event_outcomes(void)
    UT_ASSERT_EQ_INT(kODRCSuccess,
       utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, TRUE));
    UT_ASSERT_EQ_INT(0x5b, (BYTE)value);
+   UT_ASSERT_EQ_UINT(INFINITE, ut_door_timeout);
    reset_get(); ut_port.Method = kComMethodDoor32; ut_wait_result = WAIT_TIMEOUT;
    UT_ASSERT_EQ_INT(kODRCNothingWaiting,
       utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
+   UT_ASSERT_EQ_UINT(0, ut_door_timeout);
+   ODMaxMSToWait = 25;
+   UT_ASSERT_EQ_INT(kODRCNothingWaiting,
+      utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
+   UT_ASSERT_EQ_UINT(25, ut_door_timeout);
    UT_ASSERT_EQ_INT(kODRCGeneralFailure,
       utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, TRUE));
 }
@@ -360,15 +353,12 @@ static void reports_socket_readiness_receive_and_retry_outcomes(void)
 {
    char value = 0;
    reset_get(); ut_port.Method = kComMethodSocket; ut_ready_result = 0;
-#ifndef ODPLAT_WIN32
    ODMaxMSToWait = 250;
-#endif
    UT_ASSERT_EQ_INT(kODRCNothingWaiting,
       utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
+   UT_ASSERT_EQ_INT(200000, ut_wait_us[0]);
    reset_get(); ut_port.Method = kComMethodSocket; ut_ready_result = -1;
-#ifndef ODPLAT_WIN32
    ODMaxMSToWait = 100;
-#endif
    UT_ASSERT_EQ_INT(kODRCGeneralFailure,
       utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
 #ifdef ODPLAT_WIN32
@@ -398,13 +388,15 @@ static void reports_socket_readiness_receive_and_retry_outcomes(void)
    ut_socket_error = WSAEWOULDBLOCK; errno = WSAEWOULDBLOCK;
    UT_ASSERT_EQ_INT(kODRCSuccess,
       utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, TRUE));
-   UT_ASSERT_EQ_UINT(1, ut_sleep_calls);
+   UT_ASSERT_EQ_UINT(2, ut_wait_calls);
+   UT_ASSERT_EQ_INT(-1, ut_wait_us[0]);
+   UT_ASSERT_EQ_INT(-1, ut_wait_us[1]);
    reset_get(); ut_port.Method = kComMethodSocket;
    ut_recv_results[0] = SOCKET_ERROR;
    ut_socket_error = WSAEWOULDBLOCK; errno = WSAEWOULDBLOCK;
    UT_ASSERT_EQ_INT(kODRCNothingWaiting,
       utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
-   UT_ASSERT_EQ_UINT(0, ut_sleep_calls);
+   UT_ASSERT_EQ_UINT(1, ut_wait_calls);
    reset_get(); ut_port.Method = kComMethodSocket; ut_recv_results[0] = 0;
    UT_ASSERT_EQ_INT(kODRCNothingWaiting,
       utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, TRUE));
@@ -414,11 +406,36 @@ static void reports_socket_readiness_receive_and_retry_outcomes(void)
       utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, TRUE));
 }
 
+static void waits_only_for_the_first_byte_of_a_burst(void)
+{
+   char value = 0;
+   reset_get(); ut_port.Method = kComMethodSocket;
+   ut_ready_result = 0;
+   UT_ASSERT_EQ_INT(kODRCNothingWaiting,
+      utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
+   UT_ASSERT_EQ_INT(0, ut_wait_us[0]);
+
+   reset_get(); ut_port.Method = kComMethodSocket;
+   ODMaxMSToWait = 25;
+   ut_port.bTelnetSocket = TRUE;
+   ut_recv_bytes[0] = 0xff; ut_recv_bytes[1] = 0xfb;
+   ut_recv_bytes[2] = 1; ut_recv_bytes[3] = 'A';
+   UT_ASSERT_EQ_INT(kODRCSuccess,
+      utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
+   UT_ASSERT_EQ_INT('A', value);
+   UT_ASSERT_EQ_UINT(4, ut_wait_calls);
+   UT_ASSERT_EQ_INT(25000, ut_wait_us[0]);
+   UT_ASSERT_EQ_INT(0, ut_wait_us[1]);
+   UT_ASSERT_EQ_INT(0, ut_wait_us[2]);
+   UT_ASSERT_EQ_INT(0, ut_wait_us[3]);
+}
+
 static void filters_telnet_negotiation_before_returning_data(void)
 {
    char value = 0;
    reset_get(); ut_port.Method = kComMethodSocket;
    ut_port.bTelnetSocket = TRUE;
+   ODMaxMSToWait = OD_NO_TIMEOUT;
    ut_recv_bytes[0] = 0xff;
    ut_recv_bytes[1] = 0xfb;
    ut_recv_bytes[2] = 1;
@@ -427,6 +444,7 @@ static void filters_telnet_negotiation_before_returning_data(void)
       utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, TRUE));
    UT_ASSERT_EQ_INT('A', (BYTE)value);
    UT_ASSERT_EQ_UINT(4, ut_recv_calls);
+   UT_ASSERT_EQ_INT(-1, ut_wait_us[3]);
 }
 
 static void decodes_telnet_data_and_preserves_stream_state(void)
@@ -564,18 +582,26 @@ static void reports_stdio_select_and_read_outcomes(void)
    reset_get(); ut_port.Method = kComMethodStdIO;
    UT_ASSERT_EQ_INT(kODRCSuccess,
       utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, TRUE));
+   reset_get(); ut_port.Method = kComMethodStdIO;
+   UT_ASSERT_EQ_INT(kODRCSuccess,
+      utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
+   UT_ASSERT_EQ_INT(0, ut_wait_us[0]);
    reset_get(); ut_port.Method = kComMethodStdIO; ODMaxMSToWait = 250;
    ut_stdio_select[0] = 0;
    UT_ASSERT_EQ_INT(kODRCNothingWaiting,
       utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
+   UT_ASSERT_EQ_INT(200000, ut_wait_us[0]);
    reset_get(); ut_port.Method = kComMethodStdIO; ODMaxMSToWait = 100;
    ut_stdio_select[0] = -1; errno = 1;
    UT_ASSERT_EQ_INT(kODRCGeneralFailure,
       utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
    reset_get(); ut_port.Method = kComMethodStdIO;
+   ODMaxMSToWait = OD_NO_TIMEOUT;
    ut_stdio_select[0] = -1; ut_stdio_select[1] = 1; errno = EINTR;
    UT_ASSERT_EQ_INT(kODRCSuccess,
       utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
+   UT_ASSERT_EQ_INT(200000, ut_wait_us[0]);
+   UT_ASSERT_EQ_INT(0, ut_wait_us[1]);
    reset_get(); ut_port.Method = kComMethodStdIO; ut_stdio_read_result = 0;
    UT_ASSERT_EQ_INT(kODRCGeneralFailure,
       utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, TRUE));
@@ -609,6 +635,7 @@ static const UTTestCase ut_cases[] = {
    {"Door32", reports_door32_event_outcomes},
 #endif
 #ifdef INCLUDE_SOCKET_COM
+   {"socket readiness", waits_only_for_the_first_byte_of_a_burst},
    {"socket", reports_socket_readiness_receive_and_retry_outcomes},
    {"Telnet negotiation", filters_telnet_negotiation_before_returning_data},
    {"Telnet data", decodes_telnet_data_and_preserves_stream_state},

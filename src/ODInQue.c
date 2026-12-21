@@ -454,6 +454,10 @@ char ODInQueueExchangeLastControlKey(tODInQueueHandle hInQueue,
 }
 
 
+/* Kernel calls normally poll. Only an empty queue may grant a wait for
+ * input, and od_kernel clears it as soon as it receives a byte. */
+tODMilliSec ODMaxMSToWait = 0;
+
 /* ----------------------------------------------------------------------------
  * ODInQueueGetNextEvent()
  *
@@ -474,11 +478,15 @@ char ODInQueueExchangeLastControlKey(tODInQueueHandle hInQueue,
  *     Return: kODRCSuccess on succes, or kODRCTimeout if the maximum wait time
  *             is exceeded.
  */
-tODMilliSec ODMaxMSToWait = 1;
 tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
    tODInputEvent *pEvent, tODMilliSec Timeout)
 {
    tInputQueueInfo *pInputQueueInfo = ODHANDLE2PTR(hInQueue, tInputQueueInfo);
+#ifdef ODPLAT_WIN32
+   BOOL bWaitOnPort = od_control.baud != 0
+      && (od_control.od_com_method == COM_SOCKET
+         || od_control.od_com_method == COM_DOOR32);
+#endif
 
    ASSERT(pInputQueueInfo != NULL);
    ASSERT(pEvent != NULL);
@@ -486,7 +494,7 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
 #ifdef OD_THREAD_SUPPORT
 
 #ifdef ODPLAT_WIN32
-   if(ODPlatGetWindowsSubsystem() == kODWindowsSubsystemConsole)
+   if(bWaitOnPort || ODPlatGetWindowsSubsystem() == kODWindowsSubsystemConsole)
    {
       tODTimer Timer;
 
@@ -495,16 +503,14 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
 
       for(;;)
       {
-         /* Console mode must never block on this semaphore: keyboard and
-          * communications producers run in the cooperative kernel below. */
+         /* Console keys and remote bytes are collected by the kernel.
+          * Waiting on the semaphore alone cannot wake it for those events. */
          if(ODSemaphoreDown(pInputQueueInfo->hItemCountSemaphore, 0)
             == kODRCSuccess)
          {
             break;
          }
-         /* Console mode has no keyboard producer thread.  Poll the same
-          * cooperative kernel as DOS, then check the semaphore again so a
-         * newly queued event can be consumed without an extra yield. */
+         /* Poll both sources before allowing a wait on the port. */
          CALL_KERNEL_IF_NEEDED();
          if(ODSemaphoreDown(pInputQueueInfo->hItemCountSemaphore, 0)
             == kODRCSuccess)
@@ -518,19 +524,11 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
          if(Timeout != OD_NO_TIMEOUT && ODTimerElapsed(&Timer))
             return(kODRCTimeout);
 
-         od_sleep(0);
-         if(Timeout == OD_NO_TIMEOUT)
-         {
-            ODMaxMSToWait = 250;
-         }
-         else
-         {
-            ODMaxMSToWait = ODTimerLeft(&Timer);
-            if(ODMaxMSToWait == 0)
-               ODMaxMSToWait = 1;
-         }
+         if(!bWaitOnPort)
+            od_sleep(0);
+         ODMaxMSToWait = Timeout == OD_NO_TIMEOUT ? 250 : ODTimerLeft(&Timer);
          CALL_KERNEL_IF_NEEDED();
-         ODMaxMSToWait = 1;
+         ODMaxMSToWait = 0;
       }
    }
    else
@@ -548,12 +546,7 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
 
 #else /* !OD_THREAD_SUPPORT */
 
-   /* In non-multithreaded implementations, we check queue in and out     */
-   /* indicies to determine whether there are any events waiting in the   */
-   /* queue. If the queue is empty we loop, calling od_kernel() to check  */
-   /* for new events and od_yeild() to give more time to other processors */
-   /* if there is nothing for us to do, until an event is added to the    */
-   /* queue.                                                              */
+   /* The cooperative kernel produces events on DOS and POSIX. */
    if(pInputQueueInfo->nInIndex == pInputQueueInfo->nOutIndex)
    {
       tODTimer Timer;
@@ -587,19 +580,16 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
          if (Timeout == 0)
             return(kODRCTimeout);
 
-         /* Yield the processor to other tasks. */
-         od_sleep(0);
+         /* POSIX sockets and standard input yield in poll/select. DOS
+          * and local display polling still need a cooperative yield. */
+#ifdef ODPLAT_NIX
+         if(od_control.baud == 0)
+#endif
+            od_sleep(0);
 
-         /* Call od_kernel(). */
-         if (Timeout == OD_NO_TIMEOUT)
-            ODMaxMSToWait = 250; /* Kernel timer period. */
-         else {
-            ODMaxMSToWait = ODTimerLeft(&Timer);
-            if (ODMaxMSToWait == 0)
-               ODMaxMSToWait = 1;
-         }
+         ODMaxMSToWait = Timeout == OD_NO_TIMEOUT ? 250 : ODTimerLeft(&Timer);
          CALL_KERNEL_IF_NEEDED();
-         ODMaxMSToWait = 1;
+         ODMaxMSToWait = 0;
       }
    }
 
