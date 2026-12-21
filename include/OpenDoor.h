@@ -365,6 +365,14 @@ typedef struct
    } data;
 } tODBitmapEvent;
 
+/* Counted remote output result. */
+typedef enum
+{
+   OD_SEND_ERROR = -1,
+   OD_SEND_TIMEOUT = 0,
+   OD_SEND_OK = 1
+} tODSendResult;
+
 /* Named filesystem reservation result. */
 typedef enum
 {
@@ -1083,6 +1091,7 @@ od_control;
  *    od_printf()             - Performs formatted output, with color settings
  *    od_disp_str()           - Displays a normal, nul-terminated string.
  *    od_disp()               - Sends chars to modem, with/without local echo
+ *    od_send()               - Sends remote bytes with a deadline and count.
  *    od_disp_emu()           - Displays a string, translating ANSI/AVT codes
  *    od_repeat()             - Efficiently displays a character repeatedly
  *    od_putch()              - Displays a single character.
@@ -1248,6 +1257,8 @@ ODAPIDEF BOOL ODCALL   od_restore_screen_ex(const void *pBuffer,
                           DWORD dwBufferSize);
 ODAPIDEF BOOL ODCALL   od_scroll(INT nLeft, INT nTop, INT nRight,
                           INT nBottom, INT nDistance, WORD nFlags);
+ODAPIDEF tODSendResult ODCALL od_send(const void *pBuffer, INT nSize,
+                          INT *pnSent, tODMilliSec TimeToWait);
 ODAPIDEF BOOL ODCALL   od_send_file(const char *pszFileName);
 ODAPIDEF BOOL ODCALL   od_send_file_section(char *pszFileName, char *pszSectionName);
 ODAPIDEF void ODCALL   od_set_attrib(INT nColour);

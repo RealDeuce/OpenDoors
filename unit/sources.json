@@ -7,7 +7,7 @@
     {"path": "src/ODBlock.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
     {"path": "src/ODCFile.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
     {"path": "src/ODCmdLn.c", "platforms": ["unix", "windows", "dos16", "dos32"], "function_platforms": {"ODWindowsCommandLineToArgvFallback": ["windows"], "ODWindowsCommandLineToArgv": ["windows"], "ODCommandLineInterfaceMismatch": ["windows"], "od_parse_cmd_line_cons": ["windows"], "ODParseOpenHandle": ["unix", "windows"]}},
-    {"path": "src/ODCom.c", "platforms": ["unix", "windows", "dos16", "dos32"], "function_platforms": {"ODComSetVect": ["dos16", "dos32"], "ODComGetVect": ["dos16", "dos32"], "ODComInternalTXReady": ["dos16", "dos32"], "ODComInternalResetTX": ["dos16", "dos32"], "ODComInternalResetRX": ["dos16", "dos32"], "ODComInternalISR": ["dos16", "dos32"], "ODComWin32SetReadTimeouts": ["windows"], "ODComDOS32DisableFossilBlockIO": ["dos32"]}},
+    {"path": "src/ODCom.c", "platforms": ["unix", "windows", "dos16", "dos32"], "function_platforms": {"ODComSendSocket": ["unix", "windows"], "ODComSetVect": ["dos16", "dos32"], "ODComGetVect": ["dos16", "dos32"], "ODComInternalTXReady": ["dos16", "dos32"], "ODComInternalResetTX": ["dos16", "dos32"], "ODComInternalResetRX": ["dos16", "dos32"], "ODComInternalISR": ["dos16", "dos32"], "ODComWin32SetReadTimeouts": ["windows"], "ODComDOS32DisableFossilBlockIO": ["dos32"]}},
     {"path": "src/ODConsole.c", "platforms": ["windows"]},
     {"path": "src/ODCore.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
     {"path": "src/ODDrBox.c", "platforms": ["unix", "windows", "dos16", "dos32"]},

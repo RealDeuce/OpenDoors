@@ -97,7 +97,7 @@ file. Applications must not currently expect `ERR_FILEREAD` from those APIs.
 
 The requested operation only makes sense for a remote caller, but the current
 session is local. The current public functions which assign this value are
-[`od_carrier()`](../api/od_carrier.md) and
+[`od_carrier()`](../api/od_carrier.md), [`od_send()`](../api/od_send.md), and
 [`od_set_dtr()`](../api/od_set_dtr.md). Test the session mode before using those
 operations.
 
@@ -134,8 +134,10 @@ missing personality as `ERR_LIMIT`, not `ERR_NOMATCH`.
 
 ### `ERR_UNSUPPORTED`
 
-The current target or build does not provide the operation. Current public
-uses are the personality functions and [`od_set_statusline()`](../api/od_set_statusline.md)
+The current target, build, or transport does not provide the operation.
+[`od_send()`](../api/od_send.md) reports this error for the legacy Door32
+DLL, which cannot report partial writes. Other uses include the personality
+functions and [`od_set_statusline()`](../api/od_set_statusline.md)
 when the DOS/DOS32 text-mode personality system is unavailable. Unlike
 `ERR_PARAMETER`, changing an argument within the same unsupported build is not
 expected to help.

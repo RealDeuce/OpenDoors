@@ -27,7 +27,9 @@ false `bLocalEcho` produces no output.
 
 The application must pass a nonnegative size and a pointer which addresses at
 least that many readable bytes. The function does not validate the buffer,
-report communications errors, or return a byte count.
+report communications errors, or return a byte count. Use
+[`od_send()`](od_send.md) for remote streams that need a timeout and a
+resume offset.
 
 No C formatting, OpenDoors color-name processing, or terminal emulation is
 performed. When local echo is enabled, printable bytes and ordinary control

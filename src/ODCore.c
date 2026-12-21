@@ -1001,6 +1001,90 @@ ODAPIDEF void ODCALL od_disp(const char *pachBuffer, INT nSize, BOOL bLocalEcho)
 }
 
 
+/* Send an already encoded byte stream. The port makes one bounded attempt
+ * at a time, so both the deadline and session policy survive short writes. */
+ODAPIDEF tODSendResult ODCALL od_send(const void *pBuffer, INT nSize,
+   INT *pnSent, tODMilliSec TimeToWait)
+{
+   tODTimer Timer;
+   tODMilliSec Left;
+   tODResult Result;
+   tODSendResult Status = OD_SEND_TIMEOUT;
+   INT nWritten;
+   unsigned nLevel;
+
+   TRACE(TRACE_API, "od_send()");
+   if(pnSent == NULL)
+   {
+      od_control.od_error = ERR_PARAMETER;
+      return(OD_SEND_ERROR);
+   }
+   *pnSent = 0;
+   if(!bODInitialized) od_init();
+   OD_RETURN_IF_SESSION_ENDED(OD_SEND_ERROR);
+   if(nSize < 0 || (nSize != 0 && pBuffer == NULL))
+   {
+      od_control.od_error = ERR_PARAMETER;
+      return(OD_SEND_ERROR);
+   }
+   if(od_control.baud == 0)
+   {
+      od_control.od_error = ERR_NOREMOTE;
+      return(OD_SEND_ERROR);
+   }
+   if(nSize == 0) return(OD_SEND_OK);
+
+   if(TimeToWait != OD_NO_TIMEOUT && TimeToWait != 0)
+      ODTimerStart(&Timer, TimeToWait);
+   OD_API_ENTRY();
+   for(;;)
+   {
+      if(ODTimerElapsed(&RunKernelTimer) && !ODSyncAPICheckpoint())
+      {
+         od_control.od_error = ERR_GENERALFAILURE;
+         Status = OD_SEND_ERROR;
+         break;
+      }
+      if(TimeToWait != OD_NO_TIMEOUT && TimeToWait != 0
+         && ODTimerLeft(&Timer) == 0)
+         break;
+
+      nLevel = ODSyncAPIRelease();
+      Result = ODComSendSome(hSerialPort, (const BYTE *)pBuffer + *pnSent,
+         nSize - *pnSent, &nWritten);
+      ODSyncAPIReacquire(nLevel);
+      if(nWritten < 0 || nWritten > nSize - *pnSent)
+      {
+         od_control.od_error = ERR_GENERALFAILURE;
+         Status = OD_SEND_ERROR;
+         break;
+      }
+      *pnSent += nWritten;
+      if(Result != kODRCSuccess)
+      {
+         od_control.od_error = Result == kODRCUnsupported
+            ? ERR_UNSUPPORTED : ERR_GENERALFAILURE;
+         Status = OD_SEND_ERROR;
+         break;
+      }
+      if(*pnSent == nSize)
+      {
+         Status = OD_SEND_OK;
+         break;
+      }
+      if(TimeToWait == 0) break;
+      if(nWritten == 0)
+      {
+         Left = TimeToWait == OD_NO_TIMEOUT ? 10 : ODTimerLeft(&Timer);
+         if(Left == 0) break;
+         od_sleep(Left < 10 ? Left : 10);
+      }
+   }
+   OD_API_EXIT();
+   return(Status);
+}
+
+
 /* ----------------------------------------------------------------------------
  * od_disp_str()
  *

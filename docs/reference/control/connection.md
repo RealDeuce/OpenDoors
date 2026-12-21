@@ -433,7 +433,8 @@ characters to UTF-8 before writing them. It defaults to [`FALSE`](../constants/g
 `-CP437UTF8` command-line option enables it. A Unix-like forced-local session
 also enables it automatically when the active locale name contains `UTF-8`.
 
-OpenDoors reads the field in its communications send paths. It does not change
+[`od_send()`](../api/od_send.md) accepts already encoded bytes and bypasses
+this setting. Conversion for display output does not change
 the characters stored in screen snapshots or application buffers, and it does
 not convert incoming UTF-8 into CP437. The setting must be established before
 output begins; changing it in the middle of a session can produce a stream

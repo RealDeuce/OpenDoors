@@ -270,7 +270,7 @@ def reference_symbols(
         "TRUE",
         "FALSE",
         "tODMilliSec",
-        "tODReserveResult",
+        "tODReserveResult", "tODSendResult",
         "tODBitmap", "tODBitmapResult", "tODBitmapPixelFormat", "tODBitmapMode",
         "tODBitmapColor", "tODBitmapFrame", "tODBitmapEventType", "tODBitmapEvent",
         "tODInputEventType",

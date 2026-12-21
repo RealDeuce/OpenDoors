@@ -53,6 +53,13 @@
  *              Aug 10, 2003  6.23  SH   *nix support
  */
 
+/* Expose the per-send MSG_DONTWAIT socket flag. */
+#ifdef __FreeBSD__
+#undef _POSIX_C_SOURCE
+#endif
+#if defined(__APPLE__) && !defined(_DARWIN_C_SOURCE)
+#define _DARWIN_C_SOURCE
+#endif
 #define BUILDING_OPENDOORS
 
 #include <stdio.h>
@@ -72,6 +79,7 @@
 #endif
 #ifdef ODPLAT_NIX
 #include <sys/ioctl.h>
+#include <fcntl.h>
 #include <signal.h>
 #include <termios.h>
 #include <errno.h>
@@ -231,6 +239,8 @@ typedef struct
    tTelnetInputState TelnetInputState;
    BOOL bTelnetInputReplay;
    BYTE btTelnetInputReplay;
+   BYTE btTelnetSplit;
+   BOOL bTelnetCompleted;
 #endif
 #ifdef ODPLAT_DOS32
    tOD32FossilBuffer FossilBuffer;
@@ -1930,6 +1940,8 @@ tODResult ODComOpenFromExistingHandle(tPortHandle hPort,
       pPortInfo->TelnetInputState = kTelnetInputData;
       pPortInfo->bTelnetInputReplay = FALSE;
       pPortInfo->btTelnetInputReplay = 0;
+      pPortInfo->btTelnetSplit = 0;
+      pPortInfo->bTelnetCompleted = FALSE;
 
       pPortInfo->bIsOpen = TRUE;
 
@@ -3778,6 +3790,205 @@ tODResult ODComGetBuffer(tPortHandle hPort, BYTE *pbtBuffer, int nSize,
 }
 
 
+#ifdef INCLUDE_SOCKET_COM
+/* A short socket write can split IAC IAC or CR NUL. Leave that input
+ * byte uncounted until its second wire byte has been accepted. */
+static tODResult ODComSendSocket(tPortInfo *port, const BYTE *data, INT size,
+   INT *sent)
+{
+   BYTE frame[4096];
+   BYTE split[sizeof(frame)];
+   const BYTE *wire = data;
+   int length = size < (int)sizeof(frame) ? size : (int)sizeof(frame);
+   int i, count, error;
+#ifdef ODPLAT_WIN32
+   fd_set writable;
+   struct timeval tv;
+#endif
+
+   *sent = 0;
+   if(port->bTelnetSocket)
+   {
+      i = length = 0;
+      if(port->btTelnetSplit)
+      {
+         if(data[0] != port->btTelnetSplit) return(kODRCInvalidCall);
+         if(port->bTelnetCompleted)
+         {
+            port->btTelnetSplit = 0;
+            port->bTelnetCompleted = FALSE;
+            *sent = 1;
+            return(kODRCSuccess);
+         }
+         frame[length] = data[0] == TELNET_IAC ? TELNET_IAC : 0;
+         split[length++] = 0;
+         ++i;
+      }
+      while(i < size && length < (int)sizeof(frame) - 1)
+      {
+         BYTE ch = data[i++];
+         if(ch == TELNET_IAC || (ch == '\r' && (i == size || data[i] != '\n')))
+         {
+            frame[length] = ch;
+            split[length++] = ch;
+            if(ch == '\r') ch = 0;
+         }
+         frame[length] = ch;
+         split[length++] = 0;
+      }
+      wire = frame;
+   }
+
+#ifdef ODPLAT_WIN32
+   FD_ZERO(&writable);
+   FD_SET(port->socket, &writable);
+   tv.tv_sec = tv.tv_usec = 0;
+   count = select(0, NULL, &writable, NULL, &tv);
+   if(count == 0) return(kODRCSuccess);
+   if(count > 0)
+      count = send(port->socket, (const char *)wire, length, 0);
+#else
+   count = (int)send(port->socket, wire, length, MSG_DONTWAIT
+#ifdef MSG_NOSIGNAL
+      | MSG_NOSIGNAL
+#endif
+   );
+#endif
+   if(count < 0)
+   {
+      error = WSAGetLastError();
+#ifdef ODPLAT_WIN32
+      if(error == WSAEWOULDBLOCK || error == WSAEINTR)
+#else
+      if(error == EAGAIN || error == EINTR)
+#endif
+         return(kODRCSuccess);
+      return(kODRCGeneralFailure);
+   }
+   if(count == 0) return(kODRCGeneralFailure);
+   if(port->bTelnetSocket)
+   {
+      port->btTelnetSplit = split[count - 1];
+      for(i = 0; i < count; ++i)
+         if(!split[i]) ++*sent;
+   }
+   else
+      *sent = count;
+   return(kODRCSuccess);
+}
+#endif
+
+/* One attempt only. Zero progress is recoverable. The caller owns the
+ * deadline, kernel checkpoints and retry policy. */
+tODResult ODComSendSome(tPortHandle hPort, const BYTE *pBuffer, INT nSize,
+   INT *pnSent)
+{
+   tPortInfo *port = ODHANDLE2PTR(hPort, tPortInfo);
+
+   *pnSent = 0;
+   if(!port->bIsOpen) return(kODRCInvalidCall);
+   switch(port->Method)
+   {
+#ifdef INCLUDE_SOCKET_COM
+      case kComMethodSocket:
+         return(ODComSendSocket(port, pBuffer, nSize, pnSent));
+#endif
+#ifdef INCLUDE_STDIO_COM
+      case kComMethodStdIO:
+      {
+         int fd = port->bUsingClientsHandle ? port->socket : STDOUT_FILENO;
+         int flags = fcntl(fd, F_GETFL);
+         int count, error;
+         if(flags < 0) return(kODRCGeneralFailure);
+         if(!(flags & O_NONBLOCK) && fcntl(fd, F_SETFL, flags | O_NONBLOCK) < 0)
+            return(kODRCGeneralFailure);
+         /* Preserve ordering with previous stdio display calls. */
+         if(!port->bUsingClientsHandle && fflush(stdout) != 0)
+            count = 0;
+         else
+            count = (int)write(fd, pBuffer, nSize);
+         error = errno;
+         if(count > 0) *pnSent = count;
+         if(!(flags & O_NONBLOCK) && fcntl(fd, F_SETFL, flags) < 0)
+            return(kODRCGeneralFailure);
+         if(count < 0 && (error == EINTR || error == EAGAIN))
+            return(kODRCSuccess);
+         return(count > 0 ? kODRCSuccess : kODRCGeneralFailure);
+      }
+#endif
+#ifdef INCLUDE_WIN32_COM
+      case kComMethodWin32:
+      {
+         COMMTIMEOUTS saved, current;
+         DWORD written = 0;
+         BOOL ok;
+         if(!GetCommTimeouts(port->hCommDev, &saved)) return(kODRCGeneralFailure);
+         current = saved;
+         current.WriteTotalTimeoutMultiplier = 0;
+         current.WriteTotalTimeoutConstant = 1;
+         if(!SetCommTimeouts(port->hCommDev, &current)) return(kODRCGeneralFailure);
+         ok = WriteFile(port->hCommDev, pBuffer, nSize, &written, NULL);
+         *pnSent = (INT)written;
+         if(!SetCommTimeouts(port->hCommDev, &saved)) return(kODRCGeneralFailure);
+         return(ok ? kODRCSuccess : kODRCGeneralFailure);
+      }
+#endif
+#ifdef INCLUDE_FOSSIL_COM
+      case kComMethodFOSSIL:
+      {
+#ifdef ODPLAT_DOS32
+         INT count = OD32FossilSendBlock(port->btPort, &port->FossilBuffer,
+            pBuffer, nSize);
+         if(count < 0)
+            count = OD32FossilSendByte(port->btPort, *pBuffer) ? 1 : 0;
+#else
+         int nPort = port->btPort;
+         int count;
+         ASM push di
+         ASM mov cx, nSize
+         ASM mov dx, nPort
+#ifdef LARGEDATA
+         ASM les di, pBuffer
+#else
+         ASM mov ax, ds
+         ASM mov es, ax
+         ASM mov di, pBuffer
+#endif
+         ASM mov ah, 0x19
+         ASM int 20
+         ASM pop di
+         ASM mov count, ax
+#endif
+         *pnSent = count;
+         return(kODRCSuccess);
+      }
+#endif
+#ifdef INCLUDE_UART_COM
+      case kComMethodUART:
+      {
+         INT count = 0;
+         OD_COM_INTERRUPTS_DISABLE();
+         while(count < nSize && nTXChars < nTXQueueSize)
+         {
+            pbtTXQueue[nTXInIndex++] = pBuffer[count++];
+            if(nTXInIndex == nTXQueueSize) nTXInIndex = 0;
+            ++nTXChars;
+         }
+         if(count)
+            OD_COM_PORT_WRITE(nIntEnableRegAddr,
+               OD_COM_PORT_READ(nIntEnableRegAddr) | THRE);
+         OD_COM_INTERRUPTS_ENABLE();
+         *pnSent = count;
+         return(kODRCSuccess);
+      }
+#endif
+      default:
+         /* The Door32 DLL has neither partial counts nor timed writes. */
+         return(kODRCUnsupported);
+   }
+}
+
+
 /* ----------------------------------------------------------------------------
  * ODComSendBuffer()
  *
@@ -3799,6 +4010,7 @@ tODResult ODComSendBuffer(tPortHandle hPort, BYTE *pbtBuffer, int nSize)
    BYTE *pConvertedBuffer = NULL;
 #ifdef INCLUDE_SOCKET_COM
    BYTE *pTelnetBuffer = NULL;
+   BOOL finishSplit = FALSE;
 #endif
 
    ASSERT(!ODSyncAPILevelActive());
@@ -3829,6 +4041,10 @@ tODResult ODComSendBuffer(tPortHandle hPort, BYTE *pbtBuffer, int nSize)
       size_t nOutputSize = 0;
       size_t nOutput = 0;
 
+      /* Session output can run during a paused send. Finish an interrupted
+       * escape before the message and credit it when od_send resumes. */
+      finishSplit = pPortInfo->btTelnetSplit && !pPortInfo->bTelnetCompleted;
+      if(finishSplit) ++nOutputSize;
       for(nInput = 0; nInput < (size_t)nSize; ++nInput)
       {
          size_t nIncrement = 1;
@@ -3859,6 +4075,9 @@ tODResult ODComSendBuffer(tPortHandle hPort, BYTE *pbtBuffer, int nSize)
          return(kODRCGeneralFailure);
       }
 
+      if(finishSplit)
+         pTelnetBuffer[nOutput++] = pPortInfo->btTelnetSplit == TELNET_IAC
+            ? TELNET_IAC : 0;
       for(nInput = 0; nInput < (size_t)nSize; ++nInput)
       {
          if(buf[nInput] == TELNET_IAC)
@@ -4144,6 +4363,7 @@ try_again:
 				send_ret = send(pPortInfo->socket, (char*)buf + nSent,
 				   nSize - nSent, 0);
 				if(send_ret > 0) {
+					if(finishSplit) pPortInfo->bTelnetCompleted = TRUE;
 					nSent += send_ret;
 					continue;
 				}

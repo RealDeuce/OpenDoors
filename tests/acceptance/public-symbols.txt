@@ -61,6 +61,7 @@ od_save_screen
 od_save_screen_ex
 od_save_screen_size
 od_scroll
+od_send
 od_send_file
 od_send_file_section
 od_set_attrib

@@ -6,6 +6,9 @@ traditional OpenDoors notation.
 
 ## Unreleased
 
+- Added `od_send()` for resumable remote output with a per-call timeout and
+  an input byte count. Existing display APIs and DLL ordinals are unchanged.
+
 - Fixed unlimited `BBSDEV.DRP` sessions appearing expired to doors. OpenDoors
   keeps `user_timelimit` at 32,767 minutes until a shorter limit is applied.
 - Added an Open Watcom 32-bit flat-model DOS platform with separate register-

@@ -126,6 +126,8 @@ tODResult ODComCarrier(tPortHandle hPort, BOOL *pbIsCarrier);
 tODResult ODComSetDTR(tPortHandle hPort, BOOL bHigh);
 tODResult ODComSendByte(tPortHandle hPort, BYTE btToSend);
 tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait);
+tODResult ODComSendSome(tPortHandle hPort, const BYTE *pBuffer, INT nSize,
+   INT *pnSent);
 tODResult ODComSendBuffer(tPortHandle hPort, BYTE *pbtBuffer, int nSize);
 tODResult ODComGetBuffer(tPortHandle hPort, BYTE *pbtBuffer, int nSize,
    int *pnBytesRead);

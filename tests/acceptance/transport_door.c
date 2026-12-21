@@ -438,8 +438,11 @@ static int RunDisplayScenario(void)
    DWORD pending_seconds;
    WORD pending_deadline_milliseconds;
    WORD pending_milliseconds;
+   INT sent;
 
    Marker("DISPLAY-OUTPUT");
+   OD_TEST_CHECK(od_send("COUNTED", 7, &sent, 2000) == OD_SEND_OK);
+   OD_TEST_CHECK(sent == 7);
    od_disp("DISP", 4, FALSE);
    od_disp_str("-STRING");
    od_putch('-');
@@ -789,6 +792,45 @@ static int RunPopupScenario(void)
    return(FinishScenario("POPUP-DONE"));
 }
 
+#ifdef ODPLAT_NIX
+static void CountTimeout(char *message)
+{
+   (void)message;
+   ++time_message_calls;
+}
+
+/* The controller deliberately leaves a small socket buffer full. */
+static int RunSendScenario(int expire)
+{
+   static BYTE bytes[262144];
+   INT sent, offset;
+   tODSendResult result;
+   for(offset = 0; offset < (INT)sizeof(bytes); ++offset)
+      bytes[offset] = (BYTE)(offset ^ (offset >> 8) ^ (offset >> 16));
+   od_control.od_cp437_to_utf8_out = TRUE;
+   if(expire)
+   {
+      od_control.od_inactivity = 1;
+      od_control.od_inactive_warning = 0;
+      od_control.od_time_msg_func = CountTimeout;
+      result = od_send(bytes, sizeof(bytes), &sent, OD_NO_TIMEOUT);
+      OD_TEST_CHECK(result == OD_SEND_ERROR);
+      OD_TEST_CHECK(sent > 0 && sent < (INT)sizeof(bytes));
+      OD_TEST_CHECK(time_message_calls == 1 && before_exit_calls == 1);
+      return(0);
+   }
+   Marker("SEND-READY");
+   result = od_send(bytes, sizeof(bytes), &offset, 400);
+   OD_TEST_CHECK(result == OD_SEND_TIMEOUT);
+   OD_TEST_CHECK(offset > 0 && offset < (INT)sizeof(bytes));
+   result = od_send(bytes + offset, sizeof(bytes) - offset, &sent, 0);
+   OD_TEST_CHECK(result == OD_SEND_TIMEOUT && sent == 0);
+   result = od_send(bytes + offset, sizeof(bytes) - offset, &sent, OD_NO_TIMEOUT);
+   OD_TEST_CHECK(result == OD_SEND_OK && offset + sent == (INT)sizeof(bytes));
+   return(FinishScenario("SEND-DONE"));
+}
+#endif
+
 static int RunSessionScenario(void)
 {
    tODInputEvent event;
@@ -925,6 +967,10 @@ int main(int argc, char **argv)
     * marker. Carrier state is exercised after the session is established. */
    od_sleep(500);
 
+#ifdef ODPLAT_NIX
+   if(strcmp(scenario, "send") == 0) return(RunSendScenario(0));
+   if(strcmp(scenario, "send-timeout") == 0) return(RunSendScenario(1));
+#endif
    if(strcmp(scenario, "input") == 0)
       return(RunInputScenario());
    if(strcmp(scenario, "interactive") == 0)

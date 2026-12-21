@@ -237,8 +237,11 @@ if(OPENDOORS_ACCEPTANCE_EXTENDED)
     if(WIN32)
         list(APPEND _opendoors_socket_launcher --tcp)
     endif()
-    foreach(_opendoors_scenario IN ITEMS
-        input interactive edit display emulation listing popup session)
+    set(_opendoors_scenarios input interactive edit display emulation listing popup session)
+    if(UNIX)
+        list(APPEND _opendoors_scenarios send send-timeout)
+    endif()
+    foreach(_opendoors_scenario IN LISTS _opendoors_scenarios)
         add_test(NAME "acceptance.transport.${_opendoors_scenario}"
             COMMAND "${Python3_EXECUTABLE}"
                 "${CMAKE_CURRENT_SOURCE_DIR}/socket_controller.py"

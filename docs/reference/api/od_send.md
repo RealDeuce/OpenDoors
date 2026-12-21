@@ -1,0 +1,88 @@
+# `od_send()`
+
+Sends a counted block to the remote caller and reports progress.
+
+## Synopsis
+
+```c
+tODSendResult od_send(const void *pBuffer, INT nSize, INT *pnSent,
+    tODMilliSec TimeToWait);
+```
+
+## Return value
+
+Always check the [result](../types.md#todsendresult) explicitly. The error
+value is negative and tests as true in C.
+
+| Result | Meaning |
+| --- | --- |
+| `OD_SEND_OK` | The transport accepted all `nSize` input bytes. |
+| `OD_SEND_TIMEOUT` | The wait ended with part or all of the buffer still outstanding. Resume at `pBuffer + *pnSent` using byte arithmetic. |
+| `OD_SEND_ERROR` | Stop sending and inspect [`od_control.od_error`](../control/runtime.md#od_error). |
+
+`pnSent` is required. It receives the number of complete input bytes accepted
+during **this call**, including on timeout or error. A count of zero is
+possible. Acceptance can mean queuing in a driver or in the operating system.
+Only the receiving application can confirm delivery.
+
+## Description
+
+Pass a nonnegative byte count and a buffer readable for that many bytes.
+A zero count succeeds in a remote session and allows a null buffer. Split
+large streams into blocks that fit in [`INT`](../types.md#int) on the target.
+
+The bytes are already encoded for the caller. Embedded nulls are allowed.
+There is no local echo, terminal emulation, formatting, or
+[`od_cp437_to_utf8_out`](../control/connection.md#od_cp437_to_utf8_out)
+conversion. On Telnet connections, OpenDoors doubles IAC and sends CR NUL
+for a lone carriage return. Keep CR LF together in the same input block.
+After a timeout, pass the exact unsent suffix back to this function before
+starting another stream. OpenDoors remembers a partially written Telnet
+escape and counts its input byte only when the escape is complete.
+
+`TimeToWait` is a single millisecond budget for the entire block. Partial
+writes do not restart it. Zero requests one immediate attempt.
+[`OD_NO_TIMEOUT`](../constants/general.md#od_no_timeout) allows indefinite
+retries. OpenDoors continues to service carrier detection, inactivity, and
+session time limits during retries. Normal shutdown rules still apply.
+Session messages and application callbacks can produce their own output.
+Applications using a binary protocol should account for that output.
+
+The timeout controls retries. Timer resolution (about 55 ms on DOS),
+scheduling, callbacks, and a synchronous driver call can delay return.
+Use a nonblocking socket on Windows for bounded system calls. Windows
+serial writes temporarily use a one-millisecond driver timeout. Unix
+descriptor writes temporarily enable nonblocking mode where needed.
+
+| Error | Cause |
+| --- | --- |
+| [`ERR_PARAMETER`](../constants/errors.md#err_parameter) | Missing count pointer, negative size, or missing nonempty buffer. |
+| [`ERR_NOREMOTE`](../constants/errors.md#err_noremote) | Local session. |
+| [`ERR_UNSUPPORTED`](../constants/errors.md#err_unsupported) | The transport lacks counted writes, including the legacy Door32 DLL. A socket passed through DOOR32.SYS supports this function. |
+| [`ERR_GENERALFAILURE`](../constants/errors.md#err_generalfailure) | Session ended, transport failure, or invalid continuation of a split Telnet escape. |
+
+## Example
+
+This helper gives each attempt up to one second. The caller owns the offset
+and can decide whether to continue after each timeout.
+
+```c
+tODSendResult send_block(const BYTE *block, INT size, INT *offset)
+{
+    INT sent;
+    tODSendResult result;
+
+    result = od_send(block + *offset, size - *offset, &sent, 1000);
+    *offset += sent;
+    return result;
+}
+```
+
+Initialize `*offset` to zero for each new block. Keep the block unchanged
+and call the helper again on `OD_SEND_TIMEOUT`. Advance to the next block
+only on `OD_SEND_OK`.
+
+## See also
+
+[`od_disp()`](od_disp.md), [`od_get_input()`](od_get_input.md),
+[`od_kernel()`](od_kernel.md)

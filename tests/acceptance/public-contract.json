@@ -8858,6 +8858,20 @@
     },
     {
       "kind": "function",
+      "name": "od_send",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "terminal.socket"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_send_file",
       "platforms": [
         "windows",
@@ -9688,6 +9702,20 @@
     {
       "kind": "type",
       "name": "tODReserveResult",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.compile",
+        "surface.abi"
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "tODSendResult",
       "platforms": [
         "windows",
         "unix",

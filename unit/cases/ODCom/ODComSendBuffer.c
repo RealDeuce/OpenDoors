@@ -418,6 +418,32 @@ static void reports_door32_outcomes(void)
 #endif
 
 #ifdef INCLUDE_SOCKET_COM
+static void finishes_split_escape_before_session_output(void)
+{
+   BYTE data = 'A';
+   reset_send_buffer(); ut_port.Method = kComMethodSocket;
+   ut_port.bTelnetSocket = TRUE;
+   ut_port.btTelnetSplit = 0xff;
+   ut_send_results[0] = 1; ut_send_results[1] = 1;
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComSendBuffer(
+      ODPTR2HANDLE(&ut_port, tPortInfo), &data, 1));
+   UT_ASSERT_EQ_UINT(2, ut_send_sizes[0]);
+   UT_ASSERT_EQ_INT(0xff, ut_send_data[0][0]);
+   UT_ASSERT_EQ_INT('A', ut_send_data[1][0]);
+   UT_ASSERT(ut_port.bTelnetCompleted);
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComSendBuffer(
+      ODPTR2HANDLE(&ut_port, tPortInfo), &data, 1));
+   UT_ASSERT_EQ_UINT(1, ut_send_sizes[2]);
+
+   reset_send_buffer(); ut_port.Method = kComMethodSocket;
+   ut_port.bTelnetSocket = TRUE; ut_port.btTelnetSplit = '\r';
+   ut_send_results[0] = 0;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, utt_ODComSendBuffer(
+      ODPTR2HANDLE(&ut_port, tPortInfo), &data, 1));
+   UT_ASSERT_EQ_INT(0, ut_send_data[0][0]);
+   UT_ASSERT(!ut_port.bTelnetCompleted);
+}
+
 static void reports_socket_readiness_retry_and_short_write(void)
 {
    BYTE data[2] = {0x31, 0x32};
@@ -701,6 +727,7 @@ static const UTTestCase ut_cases[] = {
    {"Door32", reports_door32_outcomes},
 #endif
 #ifdef INCLUDE_SOCKET_COM
+   {"socket backpressure", finishes_split_escape_before_session_output},
    {"socket", reports_socket_readiness_retry_and_short_write},
    {"Telnet socket framing", frames_telnet_socket_data},
 #endif

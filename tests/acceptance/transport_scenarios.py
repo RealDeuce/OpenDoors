@@ -250,7 +250,7 @@ def drive_display(peer: socket.socket, timeout: int) -> bytearray:
     peer.sendall(b"Q")
     finish(peer, transcript, b"DISPLAY-DONE", timeout)
     for expected in (
-        b"DISP-STRING-RRR-PRINTF-7",
+        b"COUNTEDDISP-STRING-RRR-PRINTF-7",
         b"-EMU-",
         b"ANSI-CONTENT",
         b"SECTION-CONTENT",

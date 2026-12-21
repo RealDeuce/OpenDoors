@@ -98,6 +98,19 @@ Intervals describe elapsed time, not a wall-clock timestamp. Do not store a
 calendar time in `tODMilliSec`, and do not add intervals without considering
 32-bit wraparound.
 
+### `tODSendResult`
+
+```c
+typedef enum {
+    OD_SEND_ERROR = -1,
+    OD_SEND_TIMEOUT = 0,
+    OD_SEND_OK = 1
+} tODSendResult;
+```
+
+[`od_send()`](api/od_send.md) reports completion, timeout, or failure.
+Use its separate byte count to track progress across calls.
+
 ### `tODReserveResult`
 
 ```c
