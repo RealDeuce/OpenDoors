@@ -11,6 +11,8 @@ pub enum Error {
     AlreadyInitialized,
     SessionEnded,
     Disconnected,
+    /// Reserved for backends that can identify the cause of shutdown.
+    /// V6 reports [Self::SessionEnded] even when the clock expires.
     TimeExpired,
     NoAnsi,
     Timeout,

@@ -36,20 +36,26 @@ Put the following in the application's `src/main.rs` and run
 `cargo run -- --local --silent` from the application directory.
 
 ```rust
-use opendoors::{Door, EncodingErrors, Result};
+use opendoors::{Door, EncodingErrors, Error, Result, USAGE};
 
 fn main() -> Result<()> {
-    Door::builder()
+    let builder = Door::builder()
         .program("Hello", env!("CARGO_PKG_VERSION"))
-        .encoding_errors(EncodingErrors::Replace)
-        .parse_args()?
-        .run(|door| {
-            let user = door.user()?;
-            door.println(format_args!("Hello, {}!", user.name))?;
-            door.println("Press any key to return to the BBS.")?;
-            door.read_key()?;
-            Ok(())
-        })
+        .encoding_errors(EncodingErrors::Replace);
+    let builder = match builder.parse_args() {
+        Err(Error::HelpRequested) => {
+            println!("Hello {USAGE}");
+            return Ok(());
+        }
+        result => result?,
+    };
+    builder.run(|door| {
+        let user = door.user()?;
+        door.println(format_args!("Hello, {}!", user.name))?;
+        door.println("Press any key to return to the BBS.")?;
+        door.read_key()?;
+        Ok(())
+    })
 }
 ```
 
@@ -116,8 +122,9 @@ on an IBM437 connection. Other legacy fields use CP437.
 
 Query `time_remaining()` separately. The V6 signed minute counter saturates
 at 32767, so `AtMaximum` cannot distinguish an unlimited session from a
-distant deadline. BBSDEV initializes its deadline after the normal maximum
-time adjustment. Live balance changes require whole minutes and space for
+distant deadline. With BBSDEV, the earlier of the launcher deadline and
+the door's maximum time wins. A shorter door limit starts with a full
+minute. Live balance changes require whole minutes and space for
 the startup deduction. On exit V6 can add back the deduction when rewriting
 [legacy drop files](door-information-formats.md). DOOR32.SYS and BBSDEV.DRP
 are left unchanged. Inactivity settings use whole seconds through 32767,
@@ -168,9 +175,15 @@ finite wait is 4294967294 ms. A zero wait selects `poll_event`. V6 may
 still wait up to 250 ms between escape-sequence bytes during a poll.
 For frame loops use a positive timeout and recalculate time to the same
 frame boundary after each event. `read_line` supports backspace and
-1 through 65534 encoded bytes, excluding the terminator. `answer` waits
-for a printable ASCII choice ignoring case. Use `poll` between stretches
-of work and `sleep` to yield cooperatively.
+1 through 65534 encoded bytes, excluding the terminator. CR, LF and CRLF
+each end one line. CR returns immediately. The next decoded read skips a
+paired LF from that source, even across a timeout. Raw reads retain it.
+Echo uses the CP437 display policy, so strict mode can reject an otherwise
+valid UTF-8 character. Replacement mode echoes `?` and retains the original
+character in the result.
+
+`answer` waits for a printable ASCII choice ignoring case. Use `poll` between
+stretches of work and `sleep` to yield cooperatively.
 
 ## Binary transfers
 
@@ -226,8 +239,14 @@ The application must handle them, including inactivity warnings. Messages
 are bounded to 160 CP437 bytes. Chat callbacks report start and end.
 A failed carrier check with no native error can report disconnection.
 An automatic exit during a call can instead return `SessionEnded`.
-No reliable general shutdown reason or Windows frame-thread subscription
-is exposed. Drain any remaining facts before consuming the owner.
+V6 reports `SessionEnded` even on time expiry. `TimeExpired` is reserved
+for backends that can identify that cause. V6 exposes no reliable general
+shutdown reason or Windows frame-thread subscription. Drain any remaining
+facts before consuming the owner.
+
+If the native log cannot start and supplies no OpenDoors error code,
+`init()` returns `Error::Io` with the requested path. On Unix the error also
+includes the system diagnostic.
 
 Configure one registry path across all cooperating nodes. Use
 `with_reservation` for short file operations. Flush changes and close

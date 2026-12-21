@@ -33,7 +33,9 @@ pub struct SystemInfo {
 }
 
 /// Encoding used on the remote connection. V6 screen cells use CP437.
+/// Allow for additional encodings when matching the connection type.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum Encoding {
     Cp437,
     Utf8,

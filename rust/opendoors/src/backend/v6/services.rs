@@ -98,6 +98,7 @@ impl Session {
             (key, (*p).od_error)
         })?;
         if key != 0 {
+            self.decoder.after_cr = [false; 2];
             Ok(Some(key as u8 as char))
         } else if code as u32 == sys::ERR_FILEOPEN {
             Ok(None)
@@ -107,6 +108,7 @@ impl Session {
     }
     pub(crate) fn page(&mut self) -> Result<()> {
         self.decoder.require_idle()?;
+        self.decoder.after_cr = [false; 2];
         // SAFETY: Native paging owns the prompt and all temporary storage.
         self.call(|_| unsafe { sys::od_page() })
     }

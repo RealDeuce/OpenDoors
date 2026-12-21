@@ -6,10 +6,18 @@
 //! separate process when the host must survive all native failures.
 //!
 //! ```no_run
-//! use opendoors::{Door, Result};
+//! use opendoors::{Door, Error, Result, USAGE};
 //!
 //! fn main() -> Result<()> {
-//!     Door::builder().program("Hello", "1").parse_args()?.run(|door| {
+//!     let builder = Door::builder().program("Hello", "1");
+//!     let builder = match builder.parse_args() {
+//!         Err(Error::HelpRequested) => {
+//!             println!("Hello {USAGE}");
+//!             return Ok(());
+//!         }
+//!         result => result?,
+//!     };
+//!     builder.run(|door| {
 //!         let user = door.user()?;
 //!         door.println(format_args!("Hello, {}!", user.name))?;
 //!         door.read_key()?;

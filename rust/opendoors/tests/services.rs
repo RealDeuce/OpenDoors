@@ -190,6 +190,18 @@ fn child() -> Result<()> {
             assert_eq!(d.drain_notifications(), [Notification::Disconnected]);
             d.finish()?;
         }
+        "missing-log" => {
+            let result = builder
+                .local()
+                .log_file("absent/session.log")
+                .run(|_| Ok(()));
+            let Err(Error::Io(error)) = result else {
+                panic!("expected a log I/O diagnostic, got {result:?}");
+            };
+            assert!(error.to_string().contains("absent/session.log"));
+            #[cfg(unix)]
+            assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
+        }
         "defaults" => {
             assert!(Door::builder().log_file("x".repeat(80)).init().is_err());
             assert!(Door::builder().registry("a\0").init().is_err());
@@ -224,6 +236,7 @@ fn wait_for(path: impl AsRef<std::path::Path>) {
 #[test]
 fn services() {
     for case in [
+        "missing-log",
         "defaults",
         "notify",
         "menu",

@@ -82,6 +82,27 @@ fn child() -> Result<()> {
             assert!(d.answer("").is_err());
             assert_eq!(d.answer("YN")?, 'Y');
         }
+        "lines" => {
+            peer.write_all(b"first\r\nsecond\r\n\r\nlast\n")?;
+            for expected in ["first", "second", "", "last"] {
+                assert_eq!(d.read_line(20)?, expected);
+            }
+            peer.write_all(b"one\r")?;
+            assert_eq!(d.read_line(20)?, "one");
+            assert!(d.read_event_timeout(Duration::from_millis(10))?.is_none());
+            peer.write_all(b"\nK\r\rZ\r\n\n")?;
+            assert_eq!(d.read_key()?, Key::Char('K'));
+            assert_eq!(d.read_line(20)?, "");
+            assert_eq!(d.read_line(20)?, "");
+            assert_eq!(d.read_line(20)?, "Z");
+            assert_eq!(d.read_byte_timeout(Duration::from_secs(1))?, Some(b'\n'));
+            assert_eq!(d.read_key()?, Key::Char('\n'));
+            peer.write_all(b"\r")?;
+            assert_eq!(d.read_line(20)?, "");
+            d.clear_input()?;
+            peer.write_all(b"\n")?;
+            assert_eq!(d.read_key()?, Key::Char('\n'));
+        }
         "time" => {
             assert!(d.read_event_timeout(Duration::MAX).is_err());
             for delay in [
@@ -153,7 +174,7 @@ fn child() -> Result<()> {
 
 #[test]
 fn timed_and_blocking() {
-    for case in ["local", "keys", "time", "utf8", "lossy", "lost"] {
+    for case in ["local", "keys", "time", "utf8", "lossy", "lost", "lines"] {
         let f = Fixture::new(case);
         let mut child = f.command(case);
         if case != "local" {

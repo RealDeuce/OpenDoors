@@ -120,8 +120,21 @@ impl Session {
             if let Some(policy) = setup.inactivity {
                 session.apply_inactivity(policy)?;
             }
-            if session.logging {
-                session.boolean("open log", || sys::od_log_open())?;
+            if let Some(path) = &config.log_file {
+                let result = session.boolean("open log", || sys::od_log_open());
+                if let Err(Error::Native { code: 0, .. }) = result {
+                    // V6 leaves file errors in the C runtime. Unix shares
+                    // errno with Rust. Windows GetLastError is unrelated.
+                    #[cfg(unix)]
+                    let cause = std::io::Error::last_os_error();
+                    #[cfg(windows)]
+                    let cause = std::io::Error::other("native log initialization failed");
+                    return Err(Error::Io(std::io::Error::new(
+                        cause.kind(),
+                        format!("cannot open log {}: {cause}", path.display()),
+                    )));
+                }
+                result?;
             }
             Ok(session)
         }
@@ -173,6 +186,15 @@ impl Session {
             return Err(failure("unsolicited output", code));
         }
         Ok(previous != 0)
+    }
+
+    pub(crate) fn restore_unsolicited_output(&mut self, previous: bool) -> Result<()> {
+        // There is nothing to restore after shutdown. Resuming a live
+        // session can itself run the kernel and must still report errors.
+        if EXITING.load(Ordering::Acquire) {
+            return Ok(());
+        }
+        self.unsolicited_output(previous).map(|_| ())
     }
 
     pub(crate) fn poll(&mut self) -> Result<()> {

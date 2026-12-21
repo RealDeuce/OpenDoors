@@ -1,5 +1,76 @@
 # Rust implementation evidence
 
+## 6.4.0 API review
+
+### Regression tests
+
+Run the native command from the repository root and the Cargo command
+from `rust/`. Both failed before the fixes and passed afterward.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 unit/tools/run.py --function ODInitPartTwo
+OPENDOORS_LOCAL_DISPLAY=off cargo test --locked --offline -p opendoors --no-fail-fast --test caller --test input --test transport --test services
+```
+
+- The native test gave a caller 121 seconds of BBS time with a two-minute
+  door limit. Initialization exposed three minutes, retained the deduction
+  computed from 32767 and scheduled the first deduction after one second.
+  The test now verifies a two-minute balance, one minute withheld and a
+  full first minute. Earlier and expired deadlines retain their own timing.
+- The Rust BBSDEV case returned `AtMaximum` instead of 120 seconds.
+  An external application with a twenty-minute deadline also confirmed
+  that a two-minute cap can be read and written back unchanged.
+- The second CRLF-terminated line was empty. The socket test covers split
+  CRLF, timeouts, empty lines, clearing input and switching to raw input.
+  A separate Vote session created a question and recorded the second
+  answer using CRLF at every line prompt.
+- A shutdown inside an output suppression scope returned two copies of
+  `SessionEnded` in `Cleanup`. Both borrowed and owned scopes now skip
+  restoration after shutdown. The existing tests still require an error
+  when restoration itself ends a live session.
+- A missing log directory yielded native error zero. On FreeBSD it now
+  produces `Error::Io` with the path and `NotFound`. Windows reports the
+  path without treating the Win32 last-error slot as C runtime errno.
+
+An external two-arm match on `Encoding` compiled before the change.
+It now fails with E0004 until the consumer allows future encodings.
+The V6 shutdown hook cannot identify expiry, so the existing
+`TimeExpired` variant remains reserved. This clarification changes no
+runtime behavior. Doctests passed before and after editing the examples.
+Compiling the README, crate documentation and guide snippets separately
+and invoking each with `--help` reproduced exit 1 with `HelpRequested`.
+All three now print usage and exit 0, and each passed `--local --silent`.
+
+### Local verification
+
+The working-tree selector identified `ODInitPartTwo` alone. Both FreeBSD
+configurations passed with `--coverage`. The same owner passed on MinGW
+x86 and x64 under Wine, Watcom 16-bit and both 32-bit calling conventions
+under DOSBox, and Turbo C 2.01. The inventory check and strict ownership
+check passed for 579 functions. All 66 native CTest cases passed with
+warnings as errors. Both strict documentation builds passed, along with
+the version, API documentation and public contract checks.
+
+The Python extension built offline against the updated Rust code using
+the cached directory source documented in `python/VERIFICATION.md`.
+All 27 session tests passed in an isolated environment. Direct checks
+confirmed the two-minute limit and a path-bearing `FileNotFoundError`.
+
+The offline `python3 rust/tools/verify.py --bindings all --extended`
+run passed on FreeBSD with Rust 1.100.1. The default Clang and libclang
+selection initially failed on the Windows intrinsic headers. Setting
+`CLANG_PATH=/usr/local/llvm21/bin/clang` and
+`LIBCLANG_PATH=/usr/local/llvm21/lib` as in the workspace README made
+Unix and both Windows generations match the checked-in bindings.
+
+Fresh Git and archive consumers built and ran from a new directory.
+All ten SDK discovery tests passed. Installed shared, installed static and
+bundled builds each passed 594 ABI comparisons, the Rust tests and
+doctests, strict Clippy and all seven example checks including C Vote
+interoperability and eight concurrent voters. Rustdoc passed with warnings
+denied. This is local working-tree evidence. Hosted Rust jobs and
+installation from the live registry remain unverified for these changes.
+
 ## First hosted run and follow-up
 
 On `fffd083`, the [Rust workflow](https://github.com/RealDeuce/OpenDoors/actions/runs/50899098373)

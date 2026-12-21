@@ -13,10 +13,18 @@ for linking, platform support and redistribution notes.
 Run this example with `cargo run -- --local --silent`.
 
 ```rust,no_run
-use opendoors::{Door, Result};
+use opendoors::{Door, Error, Result, USAGE};
 
 fn main() -> Result<()> {
-    Door::builder().program("Hello", "1.0").parse_args()?.run(|door| {
+    let builder = Door::builder().program("Hello", "1.0");
+    let builder = match builder.parse_args() {
+        Err(Error::HelpRequested) => {
+            println!("Hello {USAGE}");
+            return Ok(());
+        }
+        result => result?,
+    };
+    builder.run(|door| {
         let user = door.user()?;
         door.println(format_args!("Hello, {}!", user.name))?;
         door.read_key()?;

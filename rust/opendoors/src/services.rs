@@ -29,6 +29,8 @@ impl DoorBuilder {
     }
 
     /// Open a native activity log during startup (up to 79 path bytes).
+    /// If startup fails without a native diagnostic, [Self::init] returns
+    /// [crate::Error::Io] with the requested path.
     pub fn log_file(mut self, path: impl Into<PathBuf>) -> Self {
         self.log_file = Some(path.into());
         self

@@ -59,6 +59,7 @@ impl DoorBuilder {
     }
 
     /// Limit the session to 1–1440 whole minutes, or zero for no cap.
+    /// An earlier BBS deadline takes precedence.
     pub fn max_time(mut self, time: Duration) -> Self {
         self.max_time = time;
         self

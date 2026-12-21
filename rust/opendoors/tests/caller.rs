@@ -47,6 +47,7 @@ fn child() -> Result<()> {
         "gap" => builder.drop_file("door.sys").max_time(45 * MINUTE),
         "local" => builder.args(["--node", "8", "--local"])?,
         "bbsdev" => builder,
+        "deadline" => builder.max_time(2 * MINUTE),
         _ => panic!("unexpected scenario"),
     }
     .init()?;
@@ -89,6 +90,10 @@ fn child() -> Result<()> {
                 TimeRemaining::Finite(Duration::ZERO)
             );
             assert!(!user.name.is_empty());
+        }
+        "deadline" => {
+            assert_eq!(remaining, TimeRemaining::Finite(2 * MINUTE));
+            door.set_time_remaining(2 * MINUTE)?;
         }
         "bbsdev" => {
             assert_eq!(user.name, "Renée");
@@ -167,6 +172,10 @@ fn disposable_records() {
     fs::write(&path, text).unwrap();
     success(f.command("bbsdev").env("BBSDEV_DRP", &path));
     assert_eq!(fs::read_to_string(&path).unwrap(), text);
+    let deadline = text.replace("1.332\n\n", "1.332\n2099-01-01T00:00:00Z\n");
+    fs::write(&path, &deadline).unwrap();
+    success(f.command("deadline").env("BBSDEV_DRP", &path));
+    assert_eq!(fs::read_to_string(&path).unwrap(), deadline);
     fs::write(&path, "malformed\n").unwrap();
     let out = support::run(f.command("bbsdev").env("BBSDEV_DRP", &path));
     assert_eq!(out.status.code(), Some(1));

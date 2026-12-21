@@ -88,7 +88,9 @@ impl Door {
     /// Read and echo up to 65534 encoded bytes, with backspace editing.
     /// Capacity excludes the reserved terminator. Ignore extra characters
     /// until Enter. UTF-8 length is measured on the wire, echo uses the
-    /// configured CP437 display policy.
+    /// configured CP437 display policy. CR, LF and CRLF each end one line.
+    /// CR returns immediately. The next decoded read skips a paired LF from
+    /// the same source. Raw reads still see every byte.
     pub fn read_line(&mut self, capacity: usize) -> Result<String> {
         if !(1..=65534).contains(&capacity) {
             return Err(Error::InvalidParameter("line capacity"));
@@ -104,8 +106,12 @@ impl Door {
         let mut bytes = 0;
         let mut line = String::with_capacity(capacity + 1);
         loop {
-            match self.read_key()? {
-                Key::Char('\r' | '\n') => {
+            let event = self.read_event()?;
+            match event.key {
+                Key::Char(end @ ('\r' | '\n')) => {
+                    if end == '\r' {
+                        self.session.line_ended_at_cr(event.source);
+                    }
                     self.println("")?;
                     return Ok(line);
                 }

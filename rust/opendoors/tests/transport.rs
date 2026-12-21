@@ -40,6 +40,28 @@ fn child() -> Result<()> {
     };
     let builder = Door::builder().silent();
     match case.as_str() {
+        "ended" | "ended-owned" => {
+            let mut door = builder.local().init()?;
+            if case == "ended" {
+                let result = door.with_unsolicited_output_disabled(|d| {
+                    // SAFETY: Trigger shutdown during work, before restoration.
+                    unsafe {
+                        (*opendoors_sys::od_control_get()).od_ker_exec = Some(exit_on_resume)
+                    };
+                    d.poll()
+                });
+                assert!(matches!(result, Err(Error::SessionEnded)), "{result:?}");
+                door.finish()?;
+            } else {
+                let mut scope = door.suppress_unsolicited_output().map_err(|(_, e)| e)?;
+                // SAFETY: The sole owner installs a static kernel callback.
+                unsafe { (*opendoors_sys::od_control_get()).od_ker_exec = Some(exit_on_resume) };
+                assert!(matches!(scope.door().poll(), Err(Error::SessionEnded)));
+                let (door, restored) = scope.restore();
+                restored?;
+                door.finish()?;
+            }
+        }
         "owned" => {
             let door = builder.local().init()?;
             check_enabled();
@@ -234,7 +256,16 @@ fn transport() {
     assert!(Door::builder().args(["--telnet-binary", "bad"]).is_err());
     assert!(Door::builder().args(["--telnet-binary"]).is_err());
     for case in [
-        "raw", "owned", "scope", "warning", "none", "rx", "tx", "both",
+        "ended",
+        "ended-owned",
+        "raw",
+        "owned",
+        "scope",
+        "warning",
+        "none",
+        "rx",
+        "tx",
+        "both",
     ] {
         let fixture = Fixture::new(case);
         let mut cmd = fixture.command(case);

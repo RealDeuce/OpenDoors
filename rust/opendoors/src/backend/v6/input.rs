@@ -33,6 +33,9 @@ struct Sample {
 pub(super) struct Decoder {
     utf8: Vec<u8>,
     replay: Option<Sample>,
+    // Only a line read pairs CR with a subsequent LF. Keep the caller
+    // and operator independent, including across timeouts.
+    pub(super) after_cr: [bool; 2],
 }
 impl Decoder {
     pub(super) fn require_idle(&self) -> Result<()> {
@@ -54,6 +57,9 @@ impl Decoder {
         } else {
             InputSource::Local
         };
+        if std::mem::take(&mut self.after_cr[source as usize]) && !s.extended && s.byte == b'\n' {
+            return Ok(None);
+        }
         let key = if !s.remote || !utf8 {
             if s.extended {
                 extended(s.byte)
@@ -172,6 +178,9 @@ impl Session {
         let pending = self.call(|_| unsafe { sys::od_key_pending() != 0 })?;
         Ok(pending || self.decoder.replay.is_some())
     }
+    pub(crate) fn line_ended_at_cr(&mut self, source: InputSource) {
+        self.decoder.after_cr[source as usize] = true;
+    }
     pub(crate) fn clear_input(&mut self) -> Result<()> {
         // SAFETY: The native queue is owned by this session.
         self.command("clear input", || unsafe { sys::od_clear_keybuffer() })?;
@@ -227,6 +236,7 @@ impl Session {
         for (index, byte) in bytes.iter_mut().enumerate() {
             let result = match self.sample(wait, sys::GETIN_RAW as u16) {
                 Ok(Some(s)) if s.remote && !s.extended => {
+                    self.decoder.after_cr[InputSource::Remote as usize] = false;
                     *byte = s.byte;
                     wait = Wait::Immediate;
                     continue;
@@ -298,6 +308,13 @@ mod tests {
                 key: Key::Char('é')
             })
         );
+        decoder.after_cr[InputSource::Remote as usize] = true;
+        let local_lf = decode(&mut decoder, false, false, b'\n').unwrap().unwrap();
+        assert_eq!(local_lf.key, Key::Char('\n'));
+        assert_eq!(decode(&mut decoder, true, false, b'\n').unwrap(), None);
+        decoder.after_cr[InputSource::Local as usize] = true;
+        let extended_lf = decode(&mut decoder, false, true, b'\n').unwrap().unwrap();
+        assert_eq!(extended_lf.key, Key::Extended(b'\n'));
         assert_eq!(extended(0xfe), Key::Extended(0xfe));
     }
     #[test]

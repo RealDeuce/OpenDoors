@@ -65,7 +65,8 @@ impl Door {
     ///
     /// Include retries and protocol cleanup in the closure. Restoring the
     /// previous setting can run the kernel and end the session. Nested calls
-    /// preserve the outer setting. Unwinding restores it on a best-effort basis.
+    /// preserve the outer setting. If the session ended during work, there
+    /// is nothing to restore. Unwinding restores it on a best-effort basis.
     pub fn with_unsolicited_output_disabled<T>(
         &mut self,
         work: impl FnOnce(&mut Door) -> Result<T>,
@@ -88,7 +89,7 @@ struct Restore<'a> {
 impl Restore<'_> {
     fn restore(&mut self) -> Result<()> {
         if let Some(previous) = self.previous.take() {
-            self.door.session.unsolicited_output(previous)?;
+            self.door.session.restore_unsolicited_output(previous)?;
         }
         Ok(())
     }
@@ -136,7 +137,7 @@ impl SuppressedDoor {
     /// cooperative kernel initiated shutdown while resuming output.
     pub fn restore(mut self) -> (Door, Result<()>) {
         let mut door = self.door.take().expect("active suppression scope");
-        let result = door.session.unsolicited_output(self.previous).map(|_| ());
+        let result = door.session.restore_unsolicited_output(self.previous);
         (door, result)
     }
 }
@@ -144,7 +145,7 @@ impl SuppressedDoor {
 impl Drop for SuppressedDoor {
     fn drop(&mut self) {
         if let Some(door) = &mut self.door {
-            let _ = door.session.unsolicited_output(self.previous);
+            let _ = door.session.restore_unsolicited_output(self.previous);
         }
     }
 }
