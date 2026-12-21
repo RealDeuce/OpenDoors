@@ -792,7 +792,7 @@ static int RunPopupScenario(void)
    return(FinishScenario("POPUP-DONE"));
 }
 
-#ifdef ODPLAT_NIX
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
 static void CountTimeout(char *message)
 {
    (void)message;
@@ -925,6 +925,12 @@ int main(int argc, char **argv)
    OD_TEST_CHECK(WSAStartup(MAKEWORD(2, 0), &data) == 0);
    connection = socket(AF_INET, SOCK_STREAM, 0);
    OD_TEST_CHECK(connection != INVALID_SOCKET);
+   if(strcmp(scenario, "send") == 0)
+   {
+      int size = 8192;
+      OD_TEST_CHECK(setsockopt(connection, SOL_SOCKET, SO_SNDBUF,
+         (const char *)&size, sizeof(size)) == 0);
+   }
    memset(&address, 0, sizeof(address));
    address.sin_family = AF_INET;
    address.sin_addr.s_addr = inet_addr("127.0.0.1");
@@ -989,8 +995,10 @@ int main(int argc, char **argv)
     * marker. Carrier state is exercised after the session is established. */
    od_sleep(500);
 
-#ifdef ODPLAT_NIX
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
    if(strcmp(scenario, "send") == 0) return(RunSendScenario(0));
+#endif
+#ifdef ODPLAT_NIX
    if(strcmp(scenario, "send-timeout") == 0) return(RunSendScenario(1));
 #endif
    if(strcmp(scenario, "input") == 0)

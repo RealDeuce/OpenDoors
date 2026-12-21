@@ -12,6 +12,9 @@ traditional OpenDoors notation.
   interval before restoring inactivity checks after a long operation.
 - Added `od_send()` for resumable remote output with a per-call timeout and
   an input byte count. Existing display APIs and DLL ordinals are unchanged.
+- On Windows, OpenDoors now sets inherited sockets to nonblocking mode so
+  a full send buffer cannot stall `od_send()`. The socket remains nonblocking
+  when control returns to the BBS.
 
 - Fixed unlimited `BBSDEV.DRP` sessions appearing expired to doors. OpenDoors
   keeps `user_timelimit` at 32,767 minutes until a shorter limit is applied.

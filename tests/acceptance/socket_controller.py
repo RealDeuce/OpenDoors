@@ -36,6 +36,8 @@ def main() -> int:
         create_fixtures(work_directory)
         if args.tcp:
             listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            if args.scenario == "send":
+                listener.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 8192)
             listener.bind(("127.0.0.1", 0))
             listener.listen(1)
             listener.settimeout(10)

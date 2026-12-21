@@ -58,11 +58,15 @@ static void raw_and_failures(void)
    UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComSendSocket(&port, data, 2, &n));
    UT_ASSERT_EQ_INT(0, n);
 #ifdef ODPLAT_WIN32
+   /* Writability can change between select() and send(). */
+   UT_ASSERT_EQ_INT(4, calls);
    error_code = WSAEINTR;
    ready = -1;
    UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComSendSocket(&port, data, 2, &n));
    ready = 0;
    UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComSendSocket(&port, data, 2, &n));
+   UT_ASSERT_EQ_INT(0, n);
+   UT_ASSERT_EQ_INT(4, calls);
    ready = 1;
 #else
    error_code = EINTR;

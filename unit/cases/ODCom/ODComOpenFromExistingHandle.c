@@ -6,6 +6,20 @@ static unsigned ut_get_option_calls;
 static unsigned ut_set_option_calls;
 
 #ifdef ODPLAT_WIN32
+#define UT_CUSTOM_MOCK_ioctlsocket
+static unsigned ut_mode_calls;
+static int ut_mode_result;
+
+int PASCAL utm_ioctlsocket(SOCKET socket_handle, long command, u_long FAR *value)
+{
+   ++ut_mode_calls;
+   UT_ASSERT_EQ_INT(42, socket_handle);
+   UT_ASSERT((long)FIONBIO == command);
+   UT_ASSERT_NOT_NULL(value);
+   UT_ASSERT_EQ_UINT(1, *value);
+   return(ut_mode_result);
+}
+
 int PASCAL utm_getsockopt(SOCKET socket_handle, int level, int option,
    char FAR *value, int FAR *length)
 #else
@@ -51,6 +65,10 @@ static void reset_existing_handle(void)
 #ifdef INCLUDE_SOCKET_COM
    ut_get_option_calls = 0;
    ut_set_option_calls = 0;
+#ifdef ODPLAT_WIN32
+   ut_mode_calls = 0;
+   ut_mode_result = 0;
+#endif
 #endif
 }
 
@@ -76,7 +94,25 @@ static void adopts_a_socket_and_disables_nagle(void)
    UT_ASSERT(!ut_port.bTelnetCompleted);
    UT_ASSERT_EQ_UINT(1, ut_get_option_calls);
    UT_ASSERT_EQ_UINT(1, ut_set_option_calls);
+#ifdef ODPLAT_WIN32
+   UT_ASSERT_EQ_UINT(1, ut_mode_calls);
+#endif
 }
+
+#ifdef ODPLAT_WIN32
+static void rejects_socket_if_nonblocking_setup_fails(void)
+{
+   reset_existing_handle();
+   ut_port.Method = kComMethodSocket;
+   ut_port.bTelnetSocket = TRUE;
+   ut_mode_result = SOCKET_ERROR;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, utt_ODComOpenFromExistingHandle(
+      ODPTR2HANDLE(&ut_port, tPortInfo), (DWORD_PTR)42));
+   UT_ASSERT_EQ_UINT(1, ut_mode_calls);
+   UT_ASSERT(!ut_port.bIsOpen);
+   UT_ASSERT_EQ_UINT(0, ut_set_option_calls);
+}
+#endif
 #endif
 
 static void handles_a_non_socket_native_handle(void)
@@ -114,6 +150,9 @@ static void adopts_a_posix_descriptor(void)
 static const UTTestCase ut_cases[] = {
 #ifdef INCLUDE_SOCKET_COM
    {"socket", adopts_a_socket_and_disables_nagle},
+#ifdef ODPLAT_WIN32
+   {"socket mode failure", rejects_socket_if_nonblocking_setup_fails},
+#endif
 #endif
    {"native handle", handles_a_non_socket_native_handle},
 #ifdef ODPLAT_NIX

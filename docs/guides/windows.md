@@ -177,6 +177,15 @@ calling [`od_init()`](../reference/api/od_init.md) or any API function which can
 trigger automatic initialization. Once initialization has selected and opened
 the transport, changing the field does not migrate the active connection.
 
+OpenDoors enables nonblocking mode on raw and Telnet sockets during
+initialization. If Winsock rejects the change, initialization fails.
+This lets [`od_send()`](../reference/api/od_send.md) check its deadline even
+when the socket fills between the writability check and the write.
+
+The BBS and door share the socket's blocking mode. OpenDoors leaves it
+nonblocking when the door exits. A BBS that requires blocking I/O should
+restore that mode when it resumes using the socket.
+
 For a socket session, outgoing bytes are sent to the connected peer and remote
 input is read into OpenDoors' common input queue. Carrier state means that the
 socket remains connected, not that a physical modem's carrier-detect pin is

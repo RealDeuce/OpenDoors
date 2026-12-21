@@ -848,7 +848,7 @@
           "name": "ODComOpenFromExistingHandle",
           "signature_line": 1904,
           "body_line": 1922,
-          "end_line": 1989,
+          "end_line": 1997,
           "platforms": [
             "unix",
             "windows",
@@ -859,9 +859,9 @@
         },
         {
           "name": "ODComClose",
-          "signature_line": 1989,
-          "body_line": 2002,
-          "end_line": 2117,
+          "signature_line": 1997,
+          "body_line": 2010,
+          "end_line": 2125,
           "platforms": [
             "unix",
             "windows",
@@ -872,9 +872,9 @@
         },
         {
           "name": "ODComCarrier",
-          "signature_line": 2117,
-          "body_line": 2133,
-          "end_line": 2266,
+          "signature_line": 2125,
+          "body_line": 2141,
+          "end_line": 2274,
           "platforms": [
             "unix",
             "windows",
@@ -885,9 +885,9 @@
         },
         {
           "name": "ODComSetDTR",
-          "signature_line": 2266,
-          "body_line": 2281,
-          "end_line": 2380,
+          "signature_line": 2274,
+          "body_line": 2289,
+          "end_line": 2388,
           "platforms": [
             "unix",
             "windows",
@@ -898,9 +898,9 @@
         },
         {
           "name": "ODComOutbound",
-          "signature_line": 2380,
-          "body_line": 2401,
-          "end_line": 2511,
+          "signature_line": 2388,
+          "body_line": 2409,
+          "end_line": 2519,
           "platforms": [
             "unix",
             "windows",
@@ -911,9 +911,9 @@
         },
         {
           "name": "ODComClearOutbound",
-          "signature_line": 2511,
-          "body_line": 2527,
-          "end_line": 2592,
+          "signature_line": 2519,
+          "body_line": 2535,
+          "end_line": 2600,
           "platforms": [
             "unix",
             "windows",
@@ -924,9 +924,9 @@
         },
         {
           "name": "ODComClearInbound",
-          "signature_line": 2592,
-          "body_line": 2605,
-          "end_line": 2669,
+          "signature_line": 2600,
+          "body_line": 2613,
+          "end_line": 2677,
           "platforms": [
             "unix",
             "windows",
@@ -937,9 +937,9 @@
         },
         {
           "name": "ODComInbound",
-          "signature_line": 2669,
-          "body_line": 2690,
-          "end_line": 2801,
+          "signature_line": 2677,
+          "body_line": 2698,
+          "end_line": 2809,
           "platforms": [
             "unix",
             "windows",
@@ -950,9 +950,9 @@
         },
         {
           "name": "ODComGetByte",
-          "signature_line": 2822,
-          "body_line": 2824,
-          "end_line": 3199,
+          "signature_line": 2830,
+          "body_line": 2832,
+          "end_line": 3207,
           "platforms": [
             "unix",
             "windows",
@@ -963,9 +963,9 @@
         },
         {
           "name": "ODComCP437ToUnicodeLen",
-          "signature_line": 3218,
-          "body_line": 3221,
-          "end_line": 3244,
+          "signature_line": 3226,
+          "body_line": 3229,
+          "end_line": 3252,
           "platforms": [
             "unix",
             "windows",
@@ -976,9 +976,9 @@
         },
         {
           "name": "ODComCP437ToUnicode",
-          "signature_line": 3244,
-          "body_line": 3247,
-          "end_line": 3283,
+          "signature_line": 3252,
+          "body_line": 3255,
+          "end_line": 3291,
           "platforms": [
             "unix",
             "windows",
@@ -989,9 +989,9 @@
         },
         {
           "name": "ODComSendByte",
-          "signature_line": 3283,
-          "body_line": 3297,
-          "end_line": 3543,
+          "signature_line": 3291,
+          "body_line": 3305,
+          "end_line": 3551,
           "platforms": [
             "unix",
             "windows",
@@ -1002,9 +1002,9 @@
         },
         {
           "name": "ODComGetBuffer",
-          "signature_line": 3543,
-          "body_line": 3566,
-          "end_line": 3791,
+          "signature_line": 3551,
+          "body_line": 3574,
+          "end_line": 3799,
           "platforms": [
             "unix",
             "windows",
@@ -1015,9 +1015,9 @@
         },
         {
           "name": "ODComSendSocket",
-          "signature_line": 3791,
-          "body_line": 3799,
-          "end_line": 3879,
+          "signature_line": 3799,
+          "body_line": 3807,
+          "end_line": 3887,
           "platforms": [
             "unix",
             "windows"
@@ -1026,9 +1026,9 @@
         },
         {
           "name": "ODComSendSome",
-          "signature_line": 3879,
-          "body_line": 3886,
-          "end_line": 3990,
+          "signature_line": 3887,
+          "body_line": 3894,
+          "end_line": 3998,
           "platforms": [
             "unix",
             "windows",
@@ -1039,9 +1039,9 @@
         },
         {
           "name": "ODComSendBuffer",
-          "signature_line": 3990,
-          "body_line": 4008,
-          "end_line": 4465,
+          "signature_line": 3998,
+          "body_line": 4016,
+          "end_line": 4473,
           "platforms": [
             "unix",
             "windows",

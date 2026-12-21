@@ -1930,6 +1930,14 @@ tODResult ODComOpenFromExistingHandle(tPortHandle hPort,
 #ifdef INCLUDE_SOCKET_COM
    if(pPortInfo->Method == kComMethodSocket) {
       socklen_t delay=FALSE;
+#ifdef ODPLAT_WIN32
+      /* A writable blocking socket can still stall on a partial send.
+       * Winsock has no per-send MSG_DONTWAIT flag. */
+      u_long nonblocking = 1;
+      if(ioctlsocket((SOCKET)dwExistingHandle, FIONBIO, &nonblocking)
+         == SOCKET_ERROR)
+         return(kODRCGeneralFailure);
+#endif
       pPortInfo->socket = dwExistingHandle;
 
       delay = sizeof(pPortInfo->old_delay);

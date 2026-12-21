@@ -57,9 +57,12 @@ sequence. Application callbacks can still produce output.
 
 The timeout controls retries. Timer resolution (about 55 ms on DOS),
 scheduling, callbacks, and a synchronous driver call can delay return.
-Use a nonblocking socket on Windows for bounded system calls. Windows
-serial writes temporarily use a one-millisecond driver timeout. Unix
-descriptor writes temporarily enable nonblocking mode where needed.
+On Windows, OpenDoors sets the [inherited socket](../../guides/windows.md#communication-handles-and-door32-sessions)
+to nonblocking mode during initialization and leaves it in that mode.
+On Unix, each socket send uses `MSG_DONTWAIT` and preserves the socket's
+blocking mode. Windows serial writes temporarily use a one-millisecond
+driver timeout. Unix descriptor writes temporarily enable nonblocking
+mode where needed.
 
 | Error | Cause |
 | --- | --- |
