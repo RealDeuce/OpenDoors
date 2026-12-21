@@ -310,6 +310,44 @@ static void sleeps_under_single_threaded_unix(void)
 }
 #endif
 
+static void nested_finalization_can_wait_for_a_reservation(void)
+{
+   reset_common();
+   eODLifecycleState = kODLifecycleFinalizing;
+   ut_api_nested = TRUE;
+   ut_public_call_allowed = FALSE;
+   od_control.od_error = ERR_NONE;
+#ifdef ODPLAT_DOS
+   ut_expected_duration = 10;
+   ut_elapsed_count = 1;
+   ut_elapsed_results[0] = TRUE;
+#elif defined(ODPLAT_DOS32)
+   ut_expected_duration = 10;
+#elif defined(ODPLAT_WIN32)
+   ut_sleep_count = 1;
+   ut_expected_sleeps[0] = 10;
+#else
+   ut_nanosleep_count = 1;
+   ut_expected_seconds[0] = 0;
+   ut_expected_nanoseconds[0] = 10000000;
+   ut_nanosleep_results[0] = 0;
+#endif
+   utt_od_sleep(10);
+   UT_ASSERT_EQ_INT(ERR_NONE, od_control.od_error);
+   UT_ASSERT_EQ_UINT(0, ut_init_calls);
+   UT_ASSERT_EQ_UINT(1, ut_entry_calls);
+   UT_ASSERT_EQ_UINT(1, ut_exit_calls);
+#ifdef ODPLAT_DOS
+   UT_ASSERT_EQ_UINT(1, ut_elapsed_index);
+#elif defined(ODPLAT_DOS32)
+   UT_ASSERT_EQ_UINT(1, ut_timer_wait_calls);
+#elif defined(ODPLAT_WIN32)
+   UT_ASSERT_EQ_UINT(1, ut_sleep_index);
+#else
+   UT_ASSERT_EQ_UINT(1, ut_nanosleep_index);
+#endif
+}
+
 static const UTTestCase ut_cases[] = {
 #ifdef ODPLAT_DOS
    {"DOS sleep", sleeps_and_yields_under_dos}
@@ -321,4 +359,5 @@ static const UTTestCase ut_cases[] = {
    {"UNIX sleep", sleeps_under_single_threaded_unix}
 #endif
    ,{"terminal session", terminal_session_is_rejected}
+   ,{"nested finalization", nested_finalization_can_wait_for_a_reservation}
 };

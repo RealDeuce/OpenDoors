@@ -1001,8 +1001,13 @@ ODAPIDEF void ODCALL od_sleep(tODMilliSec Milliseconds)
    {
       if(!ODSyncPublicCallAllowed()) return;
    }
-   if(!bODInitialized) od_init();
-   OD_RETURN_VOID_IF_SESSION_ENDED();
+   /* Reservation cleanup can wait for a lock during finalization. Only
+    * recheck the lifecycle if initialization could have changed it. */
+   if(!bODInitialized)
+   {
+      od_init();
+      OD_RETURN_VOID_IF_SESSION_ENDED();
+   }
 
    OD_API_ENTRY();
 
