@@ -16,6 +16,8 @@ If you are writing your first OpenDoors program, begin with [Getting
 started](getting-started.md). If you already know which operation you need,
 proceed directly to the [API reference](reference/api/index.md).
 
+For an optional Rust interface, see [Writing a Rust door](guides/rust.md).
+
 ## What is covered
 
 - All high-level [`od_*`](reference/api/index.md) API functions declared by

@@ -1,0 +1,101 @@
+use crate::{builder::combine, Door, DoorBuilder, Error, Result};
+use std::time::Duration;
+
+/// Directions in which a Telnet connection uses BINARY, relative to the door.
+/// IAC escaping still applies in both directions.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum TelnetBinary {
+    None,
+    Receive,
+    Transmit,
+    Both,
+}
+
+/// Current transport settings. An RFC 859 response may change both directions.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct TelnetStatus {
+    pub mode: TelnetBinary,
+    /// True once the peer has supplied a valid STATUS snapshot.
+    pub reported: bool,
+}
+
+impl DoorBuilder {
+    /// Specify the existing Telnet BINARY directions until STATUS is known.
+    /// This overrides OPENDOORS_TELNET_BINARY and does not negotiate BINARY.
+    pub fn telnet_binary_fallback(mut self, mode: TelnetBinary) -> Self {
+        self.telnet_binary = Some(mode);
+        self
+    }
+}
+
+impl Door {
+    /// Sample the effective directions without waiting. Returns None for
+    /// local sessions and transports other than Telnet.
+    pub fn telnet_binary(&mut self) -> Result<Option<TelnetStatus>> {
+        self.session.telnet_binary()
+    }
+
+    /// Read remote data after transport framing, before key or text decoding.
+    /// Wait for the first byte, then drain immediately available data up to
+    /// the buffer length. An empty buffer returns zero. A timeout before the
+    /// first byte returns [Error::Timeout]. After partial progress the count
+    /// takes precedence and the caller should read again.
+    ///
+    /// Incomplete decoded input and local operator keys must be consumed
+    /// with [Self::read_event] or explicitly discarded with [Self::clear_input].
+    /// They yield [Error::Unsupported] when no bytes have been read.
+    pub fn read_raw(&mut self, bytes: &mut [u8], timeout: Option<Duration>) -> Result<usize> {
+        self.session.read_raw(bytes, timeout)
+    }
+
+    /// Wait for one remote data byte, including NUL. A timeout yields None.
+    pub fn read_byte_timeout(&mut self, timeout: Duration) -> Result<Option<u8>> {
+        let mut byte = [0];
+        match self.read_raw(&mut byte, Some(timeout)) {
+            Ok(_) => Ok(Some(byte[0])),
+            Err(Error::Timeout) => Ok(None),
+            Err(error) => Err(error),
+        }
+    }
+
+    /// Defer kernel warnings and operator chat and shell requests while
+    /// running a protocol exchange. Explicit writes and callbacks still run.
+    /// Carrier loss, inactivity limits and session termination still apply.
+    ///
+    /// Include retries and protocol cleanup in the closure. Restoring the
+    /// previous setting can run the kernel and end the session. Nested calls
+    /// preserve the outer setting. Unwinding restores it on a best-effort basis.
+    pub fn with_unsolicited_output_disabled<T>(
+        &mut self,
+        work: impl FnOnce(&mut Door) -> Result<T>,
+    ) -> Result<T> {
+        let previous = self.session.unsolicited_output(false)?;
+        let mut guard = Restore {
+            door: self,
+            previous: Some(previous),
+        };
+        let result = work(guard.door);
+        combine(result, guard.restore())
+    }
+}
+
+struct Restore<'a> {
+    door: &'a mut Door,
+    previous: Option<bool>,
+}
+
+impl Restore<'_> {
+    fn restore(&mut self) -> Result<()> {
+        if let Some(previous) = self.previous.take() {
+            self.door.session.unsolicited_output(previous)?;
+        }
+        Ok(())
+    }
+}
+
+impl Drop for Restore<'_> {
+    fn drop(&mut self) {
+        let _ = self.restore();
+    }
+}

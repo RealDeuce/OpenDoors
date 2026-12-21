@@ -1,0 +1,26 @@
+[package]
+name = "opendoors"
+version = "0.1.0"
+description = "A safe Rust interface for writing OpenDoors BBS doors"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+keywords.workspace = true
+categories.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/opendoors"
+readme = "README.md"
+
+[package.metadata.docs.rs]
+targets = ["x86_64-unknown-linux-gnu"]
+
+[features]
+default = ["bundled"]
+bundled = ["opendoors-sys/bundled"]
+
+[dependencies]
+opendoors-sys = { version = "~6.3.0", path = "../opendoors-sys", default-features = false }
+
+[lints]
+workspace = true

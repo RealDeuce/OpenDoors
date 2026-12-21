@@ -1,0 +1,704 @@
+kind	name	platforms	layer	disposition	test
+compatibility-alias	B_WHITE	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	B_YELLOW	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	STATUS_HELP	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	STATUS_SYSTEM	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	STATUS_USER1	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	STATUS_USER2	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	STATUS_USER3	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	STATUS_USER4	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	caller_ansi	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	caller_callsign	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	caller_credit	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	caller_downlimit	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	caller_echomailentered	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	caller_logindate	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	caller_loginsec	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	caller_logintime	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	caller_logonpassword	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	caller_netmailentered	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	caller_numpages	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	caller_readthru	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	caller_sex	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	caller_timelimit	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	caller_timeofcreation	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	caller_usernum	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	caller_userrecord	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	caller_wantchat	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	config_file	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	config_filename	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	config_function	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	default_personality	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	key_help	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	key_nohelp	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	logfile	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	mps	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_avatar	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_chat_colour1	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_chat_colour2	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_colour_char	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_colour_config	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_colour_delimiter	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_colour_names	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_config_colors	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_config_colours	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_config_lines	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_config_text	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_full_colour	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_init_with_config	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_kernal	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_log_messages	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_program_name	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_rbbs_node	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_registered_to	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_registration_key	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	od_set_colour	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_birthday	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_combinedrecord	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_comment	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_date_format	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_deducted_time	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_emsi_capabilities	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_emsi_crtdef	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_emsi_protocols	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_emsi_requests	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_emsi_session	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_emsi_software	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_error_free	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_file_area	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_firstcall	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_forward_to	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_hold_attr1	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_hold_attr2	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_hold_len	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_language	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_menustack	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_menustackpointer	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_msg_area	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_screenwidth	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_subdate	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_sysop_next	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	ra_userhandle	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+compatibility-alias	user_credit	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
+constant	BBSDEVDRP	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	BOX_BOTTOM	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	BOX_LEFT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	BOX_LOWERLEFT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	BOX_LOWERRIGHT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	BOX_RIGHT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	BOX_TOP	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	BOX_UPPERLEFT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	BOX_UPPERRIGHT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	B_BLACK	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	B_BLUE	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	B_BROWN	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	B_CYAN	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	B_GREEN	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	B_GREY	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	B_MAGENTA	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	B_RED	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	B_WHITE	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	B_YELLOW	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	CALLINFO	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	CHAINTXT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	COM_DEFAULT_FLOW	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	COM_DOOR32	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	COM_FOSSIL	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	COM_INTERNAL	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	COM_NO_FLOW	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	COM_RTSCTS_FLOW	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	COM_SOCKET	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	COM_STDIO	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	COM_WIN32	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	CURRENT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	CUSTOM	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	DETECT_NORMAL	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	DIRSEP	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	DIRSEP_STR	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	DIS_BPS_SETTING	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	DIS_CARRIERDETECT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	DIS_DTR_DISABLE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	DIS_INFOFILE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	DIS_LOCAL_INPUT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	DIS_LOCAL_OVERRIDE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	DIS_NAME_PROMPT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	DIS_SYSOP_KEYS	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	DIS_TIMEOUT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	DOOR32SYS	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	DOORSYS_DRWY	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	DOORSYS_GAP	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	DOORSYS_WILDCAT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	DORINFO1	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	D_BLACK	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	D_BLUE	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	D_BROWN	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	D_CYAN	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	D_GREEN	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	D_GREY	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	D_MAGENTA	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	D_RED	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	EDIT_FLAG_ALLOW_CANCEL	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_FLAG_AUTO_DELETE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_FLAG_AUTO_ENTER	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_FLAG_EDIT_STRING	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_FLAG_FIELD_MODE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_FLAG_FILL_STRING	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_FLAG_KEEP_BLANK	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_FLAG_LEAVE_BLANK	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_FLAG_NORMAL	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_FLAG_NO_REDRAW	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_FLAG_PASSWORD_MODE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_FLAG_PERMALITERAL	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_FLAG_SHOW_SIZE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_FLAG_STRICT_INPUT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_MENU_DO_NOTHING	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_MENU_EXIT_EDITOR	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_RETURN_ACCEPT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_RETURN_CANCEL	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_RETURN_ERROR	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_RETURN_NEXT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EDIT_RETURN_PREVIOUS	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EFLAG_NORMAL	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	ERRORLEVEL_CRITICAL	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERRORLEVEL_DROPTOBBS	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERRORLEVEL_ENABLE	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERRORLEVEL_HANGUP	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERRORLEVEL_INACTIVITY	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERRORLEVEL_NOCARRIER	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERRORLEVEL_NORMAL	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERRORLEVEL_TIMEOUT	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERR_FILEOPEN	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERR_FILEREAD	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERR_GENERALFAILURE	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERR_LIMIT	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERR_MEMORY	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERR_NOGRAPHICS	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERR_NOMATCH	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERR_NONE	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERR_NOREMOTE	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERR_NOTHINGWAITING	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERR_PARAMETER	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ERR_UNSUPPORTED	windows,unix,dos16,dos32	adapter	Native error translation	check_abi.py,errors.rs
+constant	ES_DELETED	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	ES_DISABLED	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	ES_ENABLED	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	EVENT_CHARACTER	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	EVENT_EXTENDED_KEY	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	EXITINFO	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	FALSE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	FORMAT_FTSC_MESSAGE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	FORMAT_LINE_BREAKS	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	FORMAT_NO_WORDWRAP	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	FORMAT_PARAGRAPH_BREAKS	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	GETIN_NORMAL	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	GETIN_RAW	windows,unix,dos16,dos32	adapter	Raw input	check_abi.py,transport.rs
+constant	GETIN_RAWCTRL	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	INCLUDE_CONFIG_FILE	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	INCLUDE_LOGFILE	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	INCLUDE_MPS	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	IRET	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	L_BLACK	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	L_BLUE	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	L_CYAN	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	L_GREEN	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	L_MAGENTA	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	L_RED	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	L_WHITE	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	L_YELLOW	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,output.rs
+constant	MAYBE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	MENU_ALLOW_CANCEL	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	MENU_DESTROY	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	MENU_KEEP	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	MENU_NORMAL	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	MENU_PULLDOWN	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	NO_CONFIG_FILE	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	NO_DOOR_FILE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	NO_LOGFILE	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	NO_MPS	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	ODAPIDEF	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	ODCALL	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	ODFAR	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	ODPLAT_DOS	dos16	native	DOS personality or compiler interface	surface.constants
+constant	ODPLAT_DOS32	dos32	native	DOS personality or compiler interface	surface.constants
+constant	ODPLAT_NIX	unix	native	C build selector, attribute or pointer cast	surface.constants
+constant	ODPLAT_WIN32	windows	native	C build selector, attribute or pointer cast	surface.constants
+constant	ODVCALL	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	OD_API_VAR_DECL	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	OD_API_VAR_DEFN	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	OD_BITMAP_MOUSE_LEFT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	OD_BITMAP_MOUSE_MIDDLE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	OD_BITMAP_MOUSE_RIGHT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	OD_BITMAP_MOUSE_X1	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	OD_BITMAP_MOUSE_X2	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	OD_DLL	windows	native	C build selector, attribute or pointer cast	surface.constants
+constant	OD_EXPORT	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	OD_GLOBAL_CONV	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	OD_IMPORT	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	OD_KEY_DELETE	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_DOWN	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_END	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_F1	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_F10	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_F11	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_F12	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_F2	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_F3	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_F4	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_F5	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_F6	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_F7	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_F8	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_F9	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_HOME	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_INSERT	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_LEFT	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_PGDN	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_PGUP	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_RIGHT	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_SHIFTTAB	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_KEY_UP	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	OD_MULTIEDIT_ERROR	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	OD_MULTIEDIT_SUCCESS	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	OD_NAMING_CONVENTION	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	OD_NO_TIMEOUT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	OD_VERSION	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	OD_WIN32_STATIC	windows	native	C build selector, attribute or pointer cast	surface.constants
+constant	PAGE_DISABLE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PAGE_ENABLE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PAGE_USE_HOURS	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_CUSTOMKEY	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_DEINITIALIZE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_DISPLAY1	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_DISPLAY2	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_DISPLAY3	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_DISPLAY4	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_DISPLAY5	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_DISPLAY6	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_DISPLAY7	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_DISPLAY8	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_INITIALIZE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_UPDATE1	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_UPDATE2	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_UPDATE3	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_UPDATE4	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_UPDATE5	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_UPDATE6	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_UPDATE7	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PEROP_UPDATE8	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	PER_OD_ONEROW	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	PER_OPENDOORS	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	PER_PCBOARD	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	PER_RA	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	PER_WILDCAT	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	POPUP_ERROR	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	POPUP_ESCAPE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	POPUP_LEFT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	POPUP_RIGHT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	P_NOWAIT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	P_WAIT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	QBBS275EXITINFO	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	RA1EXITINFO	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	RA2EXITINFO	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	SCROLL_NORMAL	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	SCROLL_NO_CLEAR	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	SFDOORSDAT	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	STATUS_ALTERNATE_1	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	STATUS_ALTERNATE_2	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	STATUS_ALTERNATE_3	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	STATUS_ALTERNATE_4	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	STATUS_ALTERNATE_5	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	STATUS_ALTERNATE_6	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	STATUS_ALTERNATE_7	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	STATUS_NONE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	STATUS_NORMAL	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	TRIBBSSYS	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+constant	TRUE	windows,unix,dos16,dos32	raw	Native option or representation	check_abi.py
+control-field	baud	windows,unix,dos16,dos32	adapter	Local mode and connection state	check_abi.py,input.rs
+control-field	event_days	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	event_errorlevel	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	event_force	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	event_last_run	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	event_starttime	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	event_status	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	info_path	windows,unix,dos16,dos32	adapter	DoorBuilder	check_abi.py,config.rs
+control-field	key_chat	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	key_dosshell	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	key_drop2bbs	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	key_hangup	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	key_keyboardoff	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	key_lesstime	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	key_lockout	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	key_moretime	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	key_status	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	key_sysopnext	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	od_after_chat	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_after_shell	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	od_always_clear	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_app_icon	windows	raw	V6 internal state or customization	check_abi.py
+control-field	od_before_chat	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_before_exit	windows,unix,dos16,dos32	adapter	Session	check_abi.py,local.rs,lifecycle.rs
+control-field	od_before_shell	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	od_box_chars	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_cafter_chat	windows,unix,dos16,dos32	adapter	Notifications	check_abi.py,services.rs
+control-field	od_cafter_shell	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	od_cbefore_chat	windows,unix,dos16,dos32	adapter	Notifications	check_abi.py,services.rs
+control-field	od_cbefore_shell	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	od_cfg_lines	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_cfg_text	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_chat_active	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_chat_color1	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_chat_color2	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_chat_reason	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_clear_on_exit	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_cmd_line_flag_handler	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	od_cmd_line_handler	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	od_cmd_line_help	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_cmd_line_help_func	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	od_cmd_show	windows	raw	V6 internal state or customization	check_abi.py
+control-field	od_color_char	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_color_delimiter	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_color_names	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_com_address	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_com_fifo_trigger	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_com_flow_control	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_com_irq	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_com_method	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_com_no_fifo	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_com_rx_buf	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_com_tx_buf	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_config_callback	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	od_config_file	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	od_config_filename	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_config_function	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	od_connect_speed	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_continue	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_continue_col	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_continue_no	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_continue_nonstop	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_continue_yes	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_cp437_to_utf8_out	windows,unix,dos16,dos32	adapter	Text and encoded output	check_abi.py,output.rs
+control-field	od_cur_attrib	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_current_statusline	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_day	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_default_personality	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	od_default_rip_win	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_disable	windows,unix,dos16,dos32	adapter	Session	check_abi.py,lifecycle.rs
+control-field	od_disable_dtr	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_disable_inactivity	windows,unix,dos16,dos32	raw	Legacy-only customization or detail	check_abi.py
+control-field	od_emu_simulate_modem	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_error	windows,unix,dos16,dos32	adapter	Session	check_abi.py,lifecycle.rs
+control-field	od_errorlevel	windows,unix,dos16,dos32	adapter	Session	check_abi.py,lifecycle.rs
+control-field	od_exiting	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_extended_info	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_force_local	windows,unix,dos16,dos32	adapter	DoorBuilder	check_abi.py,config.rs
+control-field	od_full_color	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_full_put	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_hanging_up	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_help_callback	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	od_help_text	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_help_text2	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_hot_function	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	od_hot_key	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_in_buf_size	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_inactive_warning	windows,unix,dos16,dos32	adapter	DoorBuilder	check_abi.py,config.rs
+control-field	od_inactivity	windows,unix,dos16,dos32	adapter	DoorBuilder	check_abi.py,config.rs
+control-field	od_inactivity_timeout	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_inactivity_warning	windows,unix,dos16,dos32	adapter	Inactivity warning text	check_abi.py,services.rs
+control-field	od_info_type	windows,unix,dos16,dos32	adapter	User and SystemInfo	check_abi.py,caller.rs
+control-field	od_internal_debug	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_ker_exec	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	od_last_hot	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_last_input	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_list_comment_col	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_list_name_col	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_list_offline_col	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_list_pause	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_list_size_col	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_list_stop	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_list_title_col	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_local_input	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	od_local_win_col	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_logfile	windows,unix,dos16,dos32	raw	Use checked od_log_open after initialization	check_abi.py
+control-field	od_logfile_disable	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_logfile_messages	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_logfile_name	windows,unix,dos16,dos32	adapter	Vote services	check_abi.py,services.rs
+control-field	od_max_key_latency	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_maxtime	windows,unix,dos16,dos32	adapter	DoorBuilder	check_abi.py,config.rs
+control-field	od_maxtime_deduction	windows,unix,dos16,dos32	adapter	Remaining time and write-back	check_abi.py,caller.rs
+control-field	od_menu_border_col	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_menu_highkey_col	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_menu_highlight_col	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_menu_key_col	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_menu_text_col	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_menu_title_col	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_month	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_mps	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	od_no_file_func	windows,unix,dos16,dos32	raw	Native callback or operator binding	check_abi.py
+control-field	od_no_fossil	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_no_keyboard	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_no_ra_codes	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_no_response	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_no_sysop	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_no_time	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_nocopyright	windows,unix,dos16,dos32	raw	Legacy-only customization or detail	check_abi.py
+control-field	od_node	windows,unix,dos16,dos32	adapter	DoorBuilder	check_abi.py,config.rs
+control-field	od_noexit	windows,unix,dos16,dos32	adapter	Session	check_abi.py,lifecycle.rs
+control-field	od_num_keys	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_offline	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_okaytopage	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_open_handle	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_page_len	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_page_pausing	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_page_statusline	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_pageendmin	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_pagestartmin	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_paging	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_press_key	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_prog_copyright	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_prog_name	windows,unix,dos16,dos32	adapter	DoorBuilder	check_abi.py,config.rs
+control-field	od_prog_version	windows,unix,dos16,dos32	adapter	DoorBuilder	check_abi.py,config.rs
+control-field	od_ra_info	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_reg_key	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_reg_name	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_sending_rip	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_silent_mode	windows,unix,dos16,dos32	adapter	Session	check_abi.py,lifecycle.rs
+control-field	od_spawn_freeze_time	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_status_line	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_status_on	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_swapping_disable	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_swapping_noems	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_swapping_path	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_sysop_next	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_time_left	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_time_msg_func	windows,unix,dos16,dos32	adapter	Notifications	check_abi.py,services.rs
+control-field	od_time_warning	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_update_status_now	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_use_socket	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_user_keyboard_on	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	od_want_chat	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	port	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	sysop_name	windows,unix,dos16,dos32	adapter	User and SystemInfo	check_abi.py,caller.rs
+control-field	sysop_next	windows,unix,dos16,dos32	raw	V6 internal state or customization	check_abi.py
+control-field	system_calls	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	system_last_caller	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	system_last_handle	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	system_name	windows,unix,dos16,dos32	adapter	User and SystemInfo	check_abi.py,caller.rs
+control-field	timelog_busyperday	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	timelog_busyperhour	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	timelog_start_date	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_address	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_ansi	windows,unix,dos16,dos32	adapter	User and SystemInfo	check_abi.py,caller.rs
+control-field	user_attrib2	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_attrib3	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_attribute	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_avatar	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_birthday	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_callsign	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_combinedrecord	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_comment	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_credit	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_dataphone	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_date_format	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_deducted_time	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_downk	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_downlimit	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_downloads	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_echomailentered	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_emsi_capabilities	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_emsi_crtdef	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_emsi_protocols	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_emsi_requests	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_emsi_session	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_emsi_software	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_error_free	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_expert	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_file_area	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_file_group	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_firstcall	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_flags	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_forward_to	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_group	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_handle	windows,unix,dos16,dos32	adapter	User and SystemInfo	check_abi.py,caller.rs
+control-field	user_hold_attr1	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_hold_attr2	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_hold_len	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_homephone	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_language	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_last_birthday_check	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_last_cost_menu	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_last_pwdchange	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_lastdate	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_lastread	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_lasttime	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_location	windows,unix,dos16,dos32	adapter	User and SystemInfo	check_abi.py,caller.rs
+control-field	user_logindate	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_loginsec	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_logintime	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_logon_pwd_crc	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_logonpassword	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_menu_cost	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_menustack	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_menustackpointer	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_messages	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_msg_area	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_msg_group	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_name	windows,unix,dos16,dos32	adapter	User and SystemInfo	check_abi.py,caller.rs
+control-field	user_net_credit	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_netmailentered	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_num	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_numcalls	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_numpages	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_org	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_password	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_pending	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_protocol	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_pwd_crc	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_readthru	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_reasonforchat	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_rip	windows,unix,dos16,dos32	adapter	User and SystemInfo	check_abi.py,caller.rs
+control-field	user_rip_ver	windows,unix,dos16,dos32	raw	Legacy-only customization or detail	check_abi.py
+control-field	user_screen_length	windows,unix,dos16,dos32	adapter	User and SystemInfo	check_abi.py,caller.rs
+control-field	user_screenwidth	windows,unix,dos16,dos32	adapter	User and SystemInfo	check_abi.py,caller.rs
+control-field	user_security	windows,unix,dos16,dos32	adapter	User and SystemInfo	check_abi.py,caller.rs
+control-field	user_sex	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_subdate	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_time_used	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_timelimit	windows,unix,dos16,dos32	adapter	User and SystemInfo	check_abi.py,caller.rs
+control-field	user_timeofcreation	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_todayk	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_upk	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_uploads	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_wantchat	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+control-field	user_xi_record	windows,unix,dos16,dos32	raw	BBS-specific record or policy	check_abi.py
+function	ODConfigInit	windows,unix,dos16,dos32	raw	V6-specific convenience or policy	check_abi.py
+function	ODLogEnable	windows,unix,dos16,dos32	raw	Use checked od_log_open after initialization	check_abi.py
+function	ODMPSEnable	windows,unix,dos16,dos32	raw	V6-specific convenience or policy	check_abi.py
+function	od_add_personality	windows,unix,dos16,dos32	raw	Legacy personality support	check_abi.py
+function	od_autodetect	windows,unix,dos16,dos32	raw	V6-specific convenience or policy	check_abi.py
+function	od_carrier	windows,unix,dos16,dos32	adapter	Cooperative processing	check_abi.py,input.rs
+function	od_chat	windows,unix,dos16,dos32	raw	V6-specific convenience or policy	check_abi.py
+function	od_clear_keybuffer	windows,unix,dos16,dos32	adapter	InputEvent and line input	check_abi.py,input.rs
+function	od_clr_line	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
+function	od_clr_scr	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
+function	od_color_config	windows,unix,dos16,dos32	raw	V6-specific convenience or policy	check_abi.py
+function	od_control_get	windows,unix,dos16,dos32	adapter	Session	check_abi.py,lifecycle.rs
+function	od_disp	windows,unix,dos16,dos32	adapter	Text and encoded output	check_abi.py,local.rs,output.rs
+function	od_disp_emu	windows,unix,dos16,dos32	adapter	Text and encoded output	check_abi.py,output.rs
+function	od_disp_str	windows,unix,dos16,dos32	raw	Use typed Rust input or formatted text	check_abi.py
+function	od_draw_box	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
+function	od_edit_str	windows,unix,dos16,dos32	raw	Caller-owned native buffers	check_abi.py
+function	od_emulate	windows,unix,dos16,dos32	raw	V6-specific convenience or policy	check_abi.py
+function	od_enable_unsolicited_output	windows,unix,dos16,dos32	adapter	Scoped output deferral	check_abi.py,transport.rs
+function	od_exit	windows,unix,dos16,dos32	adapter	Session	check_abi.py,local.rs,lifecycle.rs
+function	od_free_split_cmd_line	windows,unix,dos16,dos32	raw	C argv ownership and exit behavior	check_abi.py
+function	od_get_answer	windows,unix,dos16,dos32	raw	Use typed Rust input or formatted text	check_abi.py
+function	od_get_cursor	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
+function	od_get_input	windows,unix,dos16,dos32	adapter	InputEvent and line input	check_abi.py,input.rs
+function	od_get_input_until	windows,unix,dos16,dos32	adapter	InputEvent and line input	check_abi.py,input.rs
+function	od_get_key	windows,unix,dos16,dos32	raw	Use typed Rust input or formatted text	check_abi.py
+function	od_get_telnet_binary	windows,unix	adapter	Telnet binary directions	check_abi.py,transport.rs
+function	od_get_time	windows,unix,dos16,dos32	adapter	InputEvent and line input	check_abi.py,input.rs
+function	od_get_user_8bit	windows,unix,dos16,dos32	raw	Native transport controls	check_abi.py
+function	od_get_user_id	windows,unix,dos16,dos32	adapter	User and SystemInfo	check_abi.py,caller.rs
+function	od_gettext	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
+function	od_hotkey_menu	windows,unix,dos16,dos32	adapter	Vote services	check_abi.py,services.rs
+function	od_init	windows,unix,dos16,dos32	adapter	Session	check_abi.py,local.rs,lifecycle.rs
+function	od_input_str	windows,unix,dos16,dos32	raw	Use the decoded event editor for bounded input	check_abi.py
+function	od_kernel	windows,unix,dos16,dos32	adapter	Cooperative processing	check_abi.py,input.rs
+function	od_key_pending	windows,unix,dos16,dos32	adapter	InputEvent and line input	check_abi.py,input.rs
+function	od_list_files	windows,unix,dos16,dos32	raw	V6-specific convenience or policy	check_abi.py
+function	od_local_bitmap_close	windows,unix,dos16,dos32	raw	Bitmap storage and window lifetime	check_abi.py
+function	od_local_bitmap_open	windows,unix,dos16,dos32	raw	Bitmap storage and window lifetime	check_abi.py
+function	od_local_bitmap_present	windows,unix,dos16,dos32	raw	Bitmap storage and window lifetime	check_abi.py
+function	od_local_bitmap_set_pointer_visible	windows,unix,dos16,dos32	raw	Bitmap storage and window lifetime	check_abi.py
+function	od_local_bitmap_wait	windows,unix,dos16,dos32	raw	Bitmap storage and window lifetime	check_abi.py
+function	od_local_display_is_tty	windows,unix,dos16,dos32	raw	V6-specific convenience or policy	check_abi.py
+function	od_log_open	windows,unix,dos16,dos32	adapter	Vote services	check_abi.py,services.rs
+function	od_log_write	windows,unix,dos16,dos32	adapter	Vote services	check_abi.py,services.rs
+function	od_multiline_edit	windows,unix,dos16,dos32	raw	Caller-owned native buffers	check_abi.py
+function	od_page	windows,unix,dos16,dos32	adapter	Vote services	check_abi.py,services.rs
+function	od_parse_cmd_line	windows,unix,dos16,dos32	raw	C argv ownership and exit behavior	check_abi.py
+function	od_parse_cmd_line_cons	windows	raw	C argv ownership and exit behavior	check_abi.py
+function	od_popup_menu	windows,unix,dos16,dos32	raw	V6-specific convenience or policy	check_abi.py
+function	od_printf	windows,unix,dos16,dos32	raw	Use typed Rust input or formatted text	check_abi.py,local.rs
+function	od_putch	windows,unix,dos16,dos32	raw	Use typed Rust input or formatted text	check_abi.py
+function	od_puttext	windows,unix,dos16,dos32	raw	Caller-owned native buffers	check_abi.py
+function	od_repeat	windows,unix,dos16,dos32	raw	Use typed Rust input or formatted text	check_abi.py
+function	od_reserve_configure	windows,unix,dos16,dos32	adapter	Reservation	check_abi.py,services.rs
+function	od_reserve_end	windows,unix,dos16,dos32	adapter	Reservation	check_abi.py,services.rs
+function	od_reserve_request	windows,unix,dos16,dos32	adapter	Reservation	check_abi.py,services.rs
+function	od_reserve_wait	windows,unix,dos16,dos32	adapter	Reservation	check_abi.py,services.rs
+function	od_reserve_wait_until	windows,unix,dos16,dos32	adapter	Reservation	check_abi.py,services.rs
+function	od_reset_inactivity	windows,unix,dos16,dos32	adapter	Cooperative processing	check_abi.py,input.rs
+function	od_restore_screen	windows,unix,dos16,dos32	raw	Caller-owned native buffers	check_abi.py
+function	od_restore_screen_ex	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
+function	od_save_screen	windows,unix,dos16,dos32	raw	Caller-owned native buffers	check_abi.py
+function	od_save_screen_ex	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
+function	od_save_screen_size	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
+function	od_scroll	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
+function	od_send	windows,unix,dos16,dos32	adapter	Text and encoded output	check_abi.py,output.rs
+function	od_send_file	windows,unix,dos16,dos32	adapter	Text and encoded output	check_abi.py,output.rs
+function	od_send_file_section	windows,unix,dos16,dos32	raw	V6-specific convenience or policy	check_abi.py
+function	od_set_attrib	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
+function	od_set_color	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
+function	od_set_cursor	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
+function	od_set_dtr	windows,unix,dos16,dos32	raw	Native transport controls	check_abi.py
+function	od_set_personality	windows,unix,dos16,dos32	raw	Legacy personality support	check_abi.py
+function	od_set_port	windows,unix,dos16,dos32	raw	Native transport controls	check_abi.py
+function	od_set_statusline	windows,unix,dos16,dos32	raw	V6-specific convenience or policy	check_abi.py
+function	od_set_telnet_binary_fallback	windows,unix	adapter	Telnet binary directions	check_abi.py,transport.rs
+function	od_set_user_8bit	windows,unix,dos16,dos32	raw	Native transport controls	check_abi.py
+function	od_sleep	windows,unix,dos16,dos32	adapter	Cooperative processing	check_abi.py,input.rs
+function	od_spawn	windows,unix,dos16,dos32	raw	Process and environment ownership	check_abi.py
+function	od_spawnvpe	windows,unix,dos16,dos32	raw	Process and environment ownership	check_abi.py
+function	od_split_cmd_line	windows,unix,dos16,dos32	raw	C argv ownership and exit behavior	check_abi.py
+function	od_window_create	windows,unix,dos16,dos32	raw	V6 window pointer ownership	check_abi.py
+function	od_window_remove	windows,unix,dos16,dos32	raw	V6 window pointer ownership	check_abi.py
+function	pdef_od_onerow	windows,unix,dos16,dos32	raw	Legacy personality support	check_abi.py
+function	pdef_opendoors	windows,unix,dos16,dos32	raw	Legacy personality support	check_abi.py
+function	pdef_pcboard	windows,unix,dos16,dos32	raw	Legacy personality support	check_abi.py
+function	pdef_ra	windows,unix,dos16,dos32	raw	Legacy personality support	check_abi.py
+function	pdef_wildcat	windows,unix,dos16,dos32	raw	Legacy personality support	check_abi.py
+global	od_control	windows,unix,dos16,dos32	adapter	Session	check_abi.py,local.rs,lifecycle.rs
+personality-function	ODScrnDisplayBuffer	dos16,dos32	native	DOS personality or compiler interface	personality.sdk
+personality-function	ODScrnDisplayChar	dos16,dos32	native	DOS personality or compiler interface	personality.sdk
+personality-function	ODScrnDisplayString	dos16,dos32	native	DOS personality or compiler interface	personality.sdk
+personality-function	ODScrnGetText	dos16,dos32	native	DOS personality or compiler interface	personality.sdk
+personality-function	ODScrnPrintf	dos16,dos32	native	DOS personality or compiler interface	personality.sdk
+personality-function	ODScrnPutText	dos16,dos32	native	DOS personality or compiler interface	personality.sdk
+personality-function	ODScrnSetAttribute	dos16,dos32	native	DOS personality or compiler interface	personality.sdk
+personality-function	ODScrnSetCursorPos	dos16,dos32	native	DOS personality or compiler interface	personality.sdk
+personality-function	ODStatAddKey	dos16,dos32	native	DOS personality or compiler interface	personality.sdk
+personality-function	ODStatForceStatusUpdate	dos16,dos32	native	DOS personality or compiler interface	personality.sdk
+personality-function	ODStatGetUserAge	dos16,dos32	native	DOS personality or compiler interface	personality.sdk
+personality-function	ODStatRemoveKey	dos16,dos32	native	DOS personality or compiler interface	personality.sdk
+personality-global	szStatusText	dos16,dos32	native	DOS personality or compiler interface	personality.sdk
+type	BOOL	windows,unix,dos16,dos32	raw	Native ABI type	check_abi.py
+type	BYTE	windows,unix,dos16,dos32	raw	Native ABI type	check_abi.py
+type	DWORD	windows,unix,dos16,dos32	raw	Native ABI type	check_abi.py
+type	DWORD_PTR	windows,unix,dos16,dos32	raw	Native ABI type	check_abi.py
+type	INT	windows,unix,dos16,dos32	raw	Native ABI type	check_abi.py
+type	INT16	windows,unix,dos16,dos32	raw	Native ABI type	check_abi.py
+type	INT32	windows,unix,dos16,dos32	raw	Native ABI type	check_abi.py
+type	INT8	windows,unix,dos16,dos32	raw	Native ABI type	check_abi.py
+type	OD_COMPONENT	windows,unix,dos16,dos32	raw	Native ABI type	check_abi.py
+type	OD_PERSONALITY_PROC	windows,unix,dos16,dos32	raw	Native ABI type	check_abi.py
+type	UINT	windows,unix,dos16,dos32	raw	Native ABI type	check_abi.py
+type	WORD	windows,unix,dos16,dos32	raw	Native ABI type	check_abi.py
+type	tODBitmap	windows,unix,dos16,dos32	raw	Bitmap storage and window lifetime	check_abi.py
+type	tODBitmapColor	windows,unix,dos16,dos32	raw	Bitmap storage and window lifetime	check_abi.py
+type	tODBitmapEvent	windows,unix,dos16,dos32	raw	Bitmap storage and window lifetime	check_abi.py
+type	tODBitmapEventType	windows,unix,dos16,dos32	raw	Bitmap storage and window lifetime	check_abi.py
+type	tODBitmapFrame	windows,unix,dos16,dos32	raw	Bitmap storage and window lifetime	check_abi.py
+type	tODBitmapMode	windows,unix,dos16,dos32	raw	Bitmap storage and window lifetime	check_abi.py
+type	tODBitmapPixelFormat	windows,unix,dos16,dos32	raw	Bitmap storage and window lifetime	check_abi.py
+type	tODBitmapResult	windows,unix,dos16,dos32	raw	Bitmap storage and window lifetime	check_abi.py
+type	tODControl	windows,unix,dos16,dos32	adapter	Session	check_abi.py,lifecycle.rs
+type	tODEditMenuResult	windows,unix,dos16,dos32	raw	Native ABI type	check_abi.py
+type	tODEditOptions	windows,unix,dos16,dos32	raw	Native ABI type	check_abi.py
+type	tODEditTextFormat	windows,unix,dos16,dos32	raw	Native ABI type	check_abi.py
+type	tODInputEvent	windows,unix,dos16,dos32	adapter	InputEvent and line input	check_abi.py,input.rs
+type	tODInputEventType	windows,unix,dos16,dos32	adapter	InputEvent and line input	check_abi.py,input.rs
+type	tODMilliSec	windows,unix,dos16,dos32	adapter	InputEvent and line input	check_abi.py,input.rs
+type	tODReserveResult	windows,unix,dos16,dos32	adapter	Reservation	check_abi.py,services.rs
+type	tODSendResult	windows,unix,dos16,dos32	adapter	Text and encoded output	check_abi.py,output.rs

@@ -39,6 +39,11 @@ runtime files live in `examples/data/` and are copied beside built examples.
 Release-only metadata is under `release/`; superseded distribution artifacts
 are retained under `historic/`.
 
+The optional [Rust workspace](rust/README.md) builds OpenDoors from source
+by default and can also link an installed 6.3 SDK.
+Its [Hello, Vote and Ski examples](rust/opendoors/examples/) accompany the
+existing C programs. Native and DOS builds remain independent of Cargo.
+
 ## CMake builds
 
 CMake 3.20 or newer can build the shared library, static library, examples,

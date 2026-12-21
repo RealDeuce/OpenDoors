@@ -1,0 +1,18 @@
+[workspace]
+members = ["opendoors-sys", "opendoors"]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+rust-version = "1.100"
+homepage = "https://realdeuce.github.io/OpenDoors/guides/rust/"
+keywords = ["bbs", "door", "opendoors", "terminal"]
+categories = ["command-line-interface"]
+license = "LGPL-2.0-or-later"
+repository = "https://github.com/RealDeuce/OpenDoors"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "deny"

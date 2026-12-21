@@ -1,0 +1,314 @@
+use super::{failure, milliseconds, sys, text, Session};
+use crate::{Connection, Encoding, EncodingErrors, Error, InputEvent, InputSource, Key, Result};
+use std::time::{Duration, Instant};
+
+fn extended(code: u8) -> Key {
+    match u32::from(code) {
+        sys::OD_KEY_F1..=sys::OD_KEY_F10 => Key::Function(code - sys::OD_KEY_F1 as u8 + 1),
+        sys::OD_KEY_F11 => Key::Function(11),
+        sys::OD_KEY_F12 => Key::Function(12),
+        sys::OD_KEY_UP => Key::Up,
+        sys::OD_KEY_DOWN => Key::Down,
+        sys::OD_KEY_LEFT => Key::Left,
+        sys::OD_KEY_RIGHT => Key::Right,
+        sys::OD_KEY_INSERT => Key::Insert,
+        sys::OD_KEY_DELETE => Key::Delete,
+        sys::OD_KEY_HOME => Key::Home,
+        sys::OD_KEY_END => Key::End,
+        sys::OD_KEY_PGUP => Key::PageUp,
+        sys::OD_KEY_PGDN => Key::PageDown,
+        sys::OD_KEY_SHIFTTAB => Key::ShiftTab,
+        _ => Key::Extended(code),
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Sample {
+    remote: bool,
+    extended: bool,
+    byte: u8,
+}
+
+#[derive(Default)]
+pub(super) struct Decoder {
+    utf8: Vec<u8>,
+    replay: Option<Sample>,
+}
+impl Decoder {
+    pub(super) fn require_idle(&self) -> Result<()> {
+        if self.utf8.is_empty() && self.replay.is_none() {
+            Ok(())
+        } else {
+            Err(Error::Unsupported("pending decoded input"))
+        }
+    }
+    fn accept(
+        &mut self,
+        s: Sample,
+        utf8: bool,
+        local: bool,
+        errors: EncodingErrors,
+    ) -> Result<Option<InputEvent>> {
+        let source = if s.remote && !local {
+            InputSource::Remote
+        } else {
+            InputSource::Local
+        };
+        let key = if !s.remote || !utf8 {
+            if s.extended {
+                extended(s.byte)
+            } else {
+                Key::Char(text::character(s.byte))
+            }
+        } else if s.extended && self.utf8.is_empty() {
+            extended(s.byte)
+        } else {
+            // A valid prefix has at most three bytes. Reprocess the first
+            // non-continuation on the next read, including extended keys.
+            if !s.extended {
+                self.utf8.push(s.byte);
+                match std::str::from_utf8(&self.utf8) {
+                    Ok(text) => {
+                        let key = Key::Char(text.chars().next().expect("one complete character"));
+                        self.utf8.clear();
+                        return Ok(Some(InputEvent { source, key }));
+                    }
+                    Err(e) if e.error_len().is_none() => return Ok(None),
+                    Err(e) if e.error_len() == Some(self.utf8.len()) => {}
+                    Err(_) => self.replay = Some(s),
+                }
+            } else {
+                self.replay = Some(s)
+            }
+            self.utf8.clear();
+            match errors {
+                EncodingErrors::Replace => Key::Char('�'),
+                EncodingErrors::Strict => return Err(Error::Encoding),
+            }
+        };
+        Ok(Some(InputEvent { source, key }))
+    }
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum Wait {
+    Immediate,
+    Forever,
+    Until(u32, u16),
+}
+fn add_ms(seconds: u32, fraction: u16, delta: u32) -> Result<(u32, u16)> {
+    let total = u64::from(fraction) + u64::from(delta);
+    let end = seconds
+        .checked_add((total / 1000) as u32)
+        .ok_or(Error::InvalidParameter("deadline"))?;
+    Ok((end, (total % 1000) as u16))
+}
+
+impl Session {
+    pub(super) fn wait(&mut self, timeout: Option<Duration>) -> Result<Wait> {
+        let Some(time) = timeout else {
+            return Ok(Wait::Forever);
+        };
+        let delta = milliseconds(time)?;
+        if delta == 0 {
+            return Ok(Wait::Immediate);
+        }
+        let (mut seconds, mut fraction) = (0, 0);
+        // SAFETY: Two distinct writable slots of the required size.
+        self.command("session time", || unsafe {
+            sys::od_get_time(&mut seconds, &mut fraction)
+        })?;
+        let (s, ms) = add_ms(seconds, fraction, delta)?;
+        Ok(Wait::Until(s, ms))
+    }
+    pub(super) fn local(&mut self) -> Result<bool> {
+        // SAFETY: Copy live flags by value, including Unix local stdio mode.
+        self.call(|p| unsafe { (*p).od_force_local != 0 || (*p).baud == 0 })
+    }
+    pub(crate) fn connection(&mut self) -> Result<Connection> {
+        if self.local()? {
+            return Ok(Connection::Local);
+        }
+        // SAFETY: The carrier query uses the active transport. A clear error
+        // field distinguishes carrier loss from a failed status query.
+        let (ok, code) = self.call(|p| unsafe {
+            (*p).od_error = 0;
+            let ok = sys::od_carrier();
+            (ok, (*p).od_error)
+        })?;
+        if ok != 0 {
+            self.lost = false;
+            Ok(Connection::Connected)
+        } else if code == 0 {
+            if !self.lost {
+                super::notifications::disconnected();
+                self.lost = true;
+            }
+            Ok(Connection::Disconnected)
+        } else {
+            Err(failure("carrier", code))
+        }
+    }
+    pub(crate) fn sleep(&mut self, duration: Duration) -> Result<()> {
+        let delay = Duration::from_millis(milliseconds(duration)?.into());
+        let start = Instant::now();
+        loop {
+            let remaining = delay.saturating_sub(start.elapsed());
+            let slice = milliseconds(remaining)?.min(50);
+            // SAFETY: The bounded native delay takes no pointers.
+            self.call(|_| unsafe { sys::od_sleep(slice) })?;
+            self.poll()?;
+            if start.elapsed() >= delay {
+                return Ok(());
+            }
+        }
+    }
+    pub(crate) fn reset_inactivity(&mut self) -> Result<()> {
+        // SAFETY: Active owner, no pointer arguments.
+        self.boolean("reset inactivity", || unsafe { sys::od_reset_inactivity() })
+    }
+    pub(crate) fn pending(&mut self) -> Result<bool> {
+        // SAFETY: Active owner, synchronous queue query.
+        let pending = self.call(|_| unsafe { sys::od_key_pending() != 0 })?;
+        Ok(pending || self.decoder.replay.is_some())
+    }
+    pub(crate) fn clear_input(&mut self) -> Result<()> {
+        // SAFETY: The native queue is owned by this session.
+        self.command("clear input", || unsafe { sys::od_clear_keybuffer() })?;
+        self.decoder = Decoder::default();
+        Ok(())
+    }
+
+    fn sample(&mut self, wait: Wait, flags: u16) -> Result<Option<Sample>> {
+        let mut event = sys::tODInputEvent {
+            EventType: sys::EVENT_CHARACTER,
+            bFromRemote: 0,
+            chKeyPress: 0,
+        };
+        // SAFETY: The exclusive writable event outlives each synchronous wait.
+        // The global diagnostic slot remains allocated even after nested exit.
+        let (ok, code) = self.call(|ptr| unsafe {
+            (*ptr).od_error = 0;
+            let ok = match wait {
+                Wait::Until(s, ms) => sys::od_get_input_until(&mut event, s, ms, flags),
+                Wait::Immediate => sys::od_get_input(&mut event, 0, flags),
+                Wait::Forever => sys::od_get_input(&mut event, sys::OD_NO_TIMEOUT, flags),
+            };
+            (ok, (*ptr).od_error)
+        })?;
+        if ok == 0 {
+            if code != 0 {
+                return Err(failure("input", code));
+            }
+            if self.connection()? == Connection::Disconnected {
+                return Err(Error::Disconnected);
+            }
+            return Ok(None);
+        }
+        Ok(Some(Sample {
+            remote: event.bFromRemote != 0,
+            extended: event.EventType == sys::EVENT_EXTENDED_KEY,
+            byte: event.chKeyPress as u8,
+        }))
+    }
+    pub(crate) fn read_raw(
+        &mut self,
+        bytes: &mut [u8],
+        timeout: Option<Duration>,
+    ) -> Result<usize> {
+        if bytes.is_empty() {
+            return Ok(0);
+        }
+        self.decoder.require_idle()?;
+        if self.local()? {
+            return Err(Error::Unsupported("raw input requires a remote connection"));
+        }
+        let mut wait = self.wait(timeout)?;
+        for (index, byte) in bytes.iter_mut().enumerate() {
+            let result = match self.sample(wait, sys::GETIN_RAW as u16) {
+                Ok(Some(s)) if s.remote && !s.extended => {
+                    *byte = s.byte;
+                    wait = Wait::Immediate;
+                    continue;
+                }
+                Ok(Some(s)) => {
+                    self.decoder.replay = Some(s);
+                    Error::Unsupported("pending operator key")
+                }
+                Ok(None) => Error::Timeout,
+                Err(error) => error,
+            };
+            return if index == 0 { Err(result) } else { Ok(index) };
+        }
+        Ok(bytes.len())
+    }
+
+    pub(crate) fn read(&mut self, timeout: Option<Duration>) -> Result<Option<InputEvent>> {
+        let wait = self.wait(timeout)?;
+        let utf8 = self.terminal()?.encoding == Encoding::Utf8;
+        let local = self.local()?;
+        loop {
+            let sample = match self.decoder.replay.take() {
+                Some(s) => s,
+                None => match self.sample(wait, sys::GETIN_RAWCTRL as u16)? {
+                    Some(s) => s,
+                    None => return Ok(None),
+                },
+            };
+            if let Some(event) = self.decoder.accept(sample, utf8, local, self.errors)? {
+                return Ok(Some(event));
+            }
+        }
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn input_sources_do_not_share_a_decoder() {
+        let mut decoder = Decoder::default();
+        let decode = |d: &mut Decoder, remote, extended, byte| {
+            d.accept(
+                Sample {
+                    remote,
+                    extended,
+                    byte,
+                },
+                true,
+                false,
+                EncodingErrors::Strict,
+            )
+        };
+        assert_eq!(decode(&mut decoder, true, false, 0xc3).unwrap(), None);
+        assert_eq!(
+            decode(&mut decoder, false, false, 0x82).unwrap(),
+            Some(InputEvent {
+                source: InputSource::Local,
+                key: Key::Char('é')
+            })
+        );
+        assert_eq!(
+            decode(&mut decoder, false, true, 133).unwrap().unwrap().key,
+            Key::Function(11)
+        );
+        assert_eq!(
+            decode(&mut decoder, true, false, 0xa9).unwrap(),
+            Some(InputEvent {
+                source: InputSource::Remote,
+                key: Key::Char('é')
+            })
+        );
+        assert_eq!(extended(0xfe), Key::Extended(0xfe));
+    }
+    #[test]
+    fn absolute_deadline_and_native_limits() {
+        assert_eq!(add_ms(3, 999, 2).unwrap(), (4, 1));
+        assert!(add_ms(u32::MAX, 999, 1).is_err());
+        assert_eq!(milliseconds(Duration::from_nanos(1)).unwrap(), 1);
+        assert_eq!(
+            milliseconds(Duration::from_millis(u32::MAX as u64 - 1)).unwrap(),
+            u32::MAX - 1
+        );
+        assert!(milliseconds(Duration::from_millis(u32::MAX as u64)).is_err());
+    }
+}

@@ -1,0 +1,184 @@
+#[path = "support/socket.rs"]
+mod socket;
+mod support;
+use opendoors::{Connection, Door, EncodingErrors, Error, InputSource, Key, Result};
+use std::{
+    io::Write,
+    time::{Duration, Instant},
+};
+use support::{success, Fixture};
+
+// A successful socket write can precede delivery into the native queue.
+fn await_queue(d: &mut Door) -> Result<()> {
+    let start = Instant::now();
+    while !d.key_pending()? {
+        assert!(start.elapsed() < Duration::from_secs(1), "no input queued");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    Ok(())
+}
+
+#[test]
+fn child() -> Result<()> {
+    let Ok(case) = std::env::var("RUST_DOOR_SCENARIO") else {
+        return Ok(());
+    };
+    let builder = Door::builder().silent();
+    if case == "local" || case == "stdio" {
+        let mut d = builder.local().init()?;
+        assert_eq!(d.connection()?, Connection::Local);
+        if case == "stdio" {
+            let key = d.read_event()?;
+            assert_eq!(key.source, InputSource::Local);
+            assert_eq!(key.key, Key::Char('q'));
+            d.print("local echo")?;
+            assert!(d
+                .write_raw(b"wire", opendoors::Destination::Remote, None)
+                .is_err());
+        } else {
+            assert_eq!(d.poll_event()?, None);
+            d.sleep(Duration::ZERO)?;
+            d.sleep(Duration::from_nanos(99))?;
+            assert!(d.sleep(Duration::MAX).is_err());
+            d.reset_inactivity()?;
+        }
+        d.finish()?;
+        println!("completed");
+        return Ok(());
+    }
+    let mut peer = socket::pair(false, if case == "keys" { "IBM437" } else { "UTF-8" }, true);
+    let mut d = builder
+        .encoding_errors(if case == "lossy" {
+            EncodingErrors::Replace
+        } else {
+            EncodingErrors::Strict
+        })
+        .init()?;
+    assert_eq!(d.connection()?, Connection::Connected);
+    match case.as_str() {
+        "keys" => {
+            peer.write_all(b"Z\x82\x1b[A\x1b[24~\x05\x00\x4b")?;
+            await_queue(&mut d)?;
+            let first = d.poll_event()?.unwrap();
+            assert_eq!(first.source, InputSource::Remote);
+            assert_eq!(first.key, Key::Char('Z'));
+            for expected in [
+                Key::Char('é'),
+                Key::Up,
+                Key::Function(12),
+                Key::Char('\x05'),
+                Key::Left,
+            ] {
+                assert_eq!(d.read_key()?, expected)
+            }
+            peer.write_all(b"D")?;
+            await_queue(&mut d)?;
+            d.clear_input()?;
+            assert!(d.poll_event()?.is_none());
+            peer.write_all(b"ab\x08cde\rxy")?;
+            assert!(d.read_line(0).is_err());
+            assert!(d.read_line(usize::MAX).is_err());
+            assert_eq!(d.read_line(3)?, "acd");
+            assert!(d.answer("").is_err());
+            assert_eq!(d.answer("YN")?, 'Y');
+        }
+        "time" => {
+            assert!(d.read_event_timeout(Duration::MAX).is_err());
+            for delay in [
+                Duration::ZERO,
+                Duration::from_nanos(99),
+                Duration::from_millis(20),
+            ] {
+                let start = Instant::now();
+                assert!(d.read_event_timeout(delay)?.is_none());
+                assert!(start.elapsed() < Duration::from_millis(200));
+            }
+            peer.write_all(b"\x1b")?;
+            await_queue(&mut d)?;
+            let start = Instant::now();
+            assert_eq!(
+                d.read_event_timeout(Duration::from_millis(20))?
+                    .unwrap()
+                    .key,
+                Key::Char('\x1b')
+            );
+            assert!(start.elapsed() < Duration::from_millis(200));
+            peer.write_all(b"M")?;
+            assert_eq!(
+                d.read_event_timeout(Duration::from_millis(u32::MAX as u64 - 1))?
+                    .unwrap()
+                    .key,
+                Key::Char('M')
+            );
+        }
+        "utf8" | "lossy" => {
+            for b in [0xf0, 0x9f, 0x94] {
+                peer.write_all(&[b])?;
+                assert!(d.read_event_timeout(Duration::from_millis(15))?.is_none());
+            }
+            peer.write_all(b"\x91\xc3X\xffA")?;
+            assert_eq!(d.read_key()?, Key::Char('🔑'));
+            for next in ['X', 'A'] {
+                if case == "lossy" {
+                    assert_eq!(d.read_key()?, Key::Char('�'))
+                } else {
+                    assert!(matches!(d.read_key(), Err(Error::Encoding)))
+                }
+                assert_eq!(d.read_key()?, Key::Char(next));
+            }
+            peer.write_all(b"\xc3")?;
+            assert!(d.read_event_timeout(Duration::from_millis(20))?.is_none());
+            d.clear_input()?;
+            peer.write_all("AéZ\r".as_bytes())?;
+            assert_eq!(d.read_line(3)?, "Aé");
+        }
+        "lost" => {
+            let closer = std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(30));
+                drop(peer);
+            });
+            let result = d.read_event_timeout(Duration::from_secs(1));
+            closer.join().unwrap();
+            assert!(
+                matches!(result, Err(Error::Disconnected | Error::SessionEnded)),
+                "{result:?}"
+            );
+        }
+        _ => unreachable!(),
+    }
+    d.finish()?;
+    println!("completed");
+    Ok(())
+}
+
+#[test]
+fn timed_and_blocking() {
+    for case in ["local", "keys", "time", "utf8", "lossy", "lost"] {
+        let f = Fixture::new(case);
+        let mut child = f.command(case);
+        if case != "local" {
+            child.env("BBSDEV_DRP", f.0.join("BBSDEV.DRP"));
+        }
+        success(&mut child);
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn local_stdio() {
+    let f = Fixture::new("stdio");
+    let file = f.0.join("keys");
+    std::fs::write(&file, b"q").unwrap();
+    let result = support::run(
+        f.command("stdio")
+            .env_remove("OPENDOORS_LOCAL_DISPLAY")
+            .stdin(std::process::Stdio::from(
+                std::fs::File::open(file).unwrap(),
+            )),
+    );
+    let text = String::from_utf8_lossy(&result.stdout);
+    assert!(
+        result.status.success() && text.contains("completed") && text.contains("local echo"),
+        "{result:?}"
+    );
+}

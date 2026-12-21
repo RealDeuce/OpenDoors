@@ -39,6 +39,7 @@ nav:
   - Getting started: getting-started.md
   - Guides:
       - Programming tutorial: guides/programming-tutorial.md
+      - Writing a Rust door: guides/rust.md
       - Building and linking: guides/building.md
       - Session lifecycle: guides/session-lifecycle.md
       - Terminal and screen model: guides/terminal-screen.md
@@ -181,3 +182,4 @@ nav:
   - Development:
       - Threading and session ownership: development/threading.md
       - V7 API design: development/v7-api-design.md
+      - Rust implementation plan: development/rust-implementation-plan.md

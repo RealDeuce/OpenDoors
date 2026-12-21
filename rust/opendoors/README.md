@@ -1,0 +1,41 @@
+# opendoors
+
+A synchronous Rust 2021 interface for writing a BBS door. Use Rust 1.100+
+and a native C compiler with the platform SDK. On Windows include
+the resource tools. Run `cargo add opendoors` in your application.
+The default `bundled` feature builds and statically links OpenDoors 6.3.
+Use `--no-default-features` to discover an installed SDK instead.
+Setting `OPENDOORS_PREFIX` or `OPENDOORS_LINK` selects an installed SDK
+even when bundling is enabled. See the
+[workspace guide](https://github.com/RealDeuce/OpenDoors/tree/master/rust)
+for linking, platform support and redistribution notes.
+
+Run this example with `cargo run -- --local --silent`.
+
+```rust,no_run
+use opendoors::{Door, Result};
+
+fn main() -> Result<()> {
+    Door::builder().program("Hello", "1.0").parse_args()?.run(|door| {
+        let user = door.user()?;
+        door.println(format_args!("Hello, {}!", user.name))?;
+        door.read_key()?;
+        Ok(())
+    })
+}
+```
+
+Use one session per process. Keep all operations on its owning thread.
+Use trusted launcher records and a separate working directory for each
+installation. Fatal native startup errors may exit the process. See the
+Hello, Vote and Ski examples for interactive input, shared data and timed
+frames. Use a disposable working directory when testing.
+
+For a remote byte protocol, see the `binary` example. It uses
+`with_unsolicited_output_disabled`, `read_raw` and resumable `write_raw`.
+Telnet framing still applies. Configure the inherited BINARY directions
+with `telnet_binary_fallback` and inspect them with `telnet_binary`. On
+Windows the BBS receives its socket back in nonblocking mode.
+
+Licensed under LGPL-2.0-or-later. The distributed LICENSE contains the
+repository's LGPL 2.1 text. OpenDoors is based on Brian Pirie's toolkit.
