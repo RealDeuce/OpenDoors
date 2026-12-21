@@ -734,6 +734,12 @@ INT16 od_control.user_timelimit;
 
 This variable contains the amount of time, in minutes, that the user has left in the door. Note that this value may or may not be equal to the total amount of time that the user has left on the BBS, depending upon whether the BBS or a third-party door manager program only allows a limited amount of time in this door. This variable contains a valid value after [`od_init()`](../api/od_init.md) or some OpenDoors function has been called. OpenDoors uses this variable to keep track of how much time the user has left in the door, and will automatically warn the user when nearly all of his or her time has been used up. OpenDoors will also force the user out of the door when their time in the door has expired. OpenDoors automatically subtracts one minute from this variable every minute that OpenDoors is active, unless chat mode has been activated (in which case the user's time will freeze), and also adjusts the value of this variable when the sysop uses the time adjustment function keys. Hence, you will not normally have any need to alter the value of this variable yourself. However, there may be some cases in which you wish to subtract a penalty or add a bonus to the user's time, such as in a "timebank" door or a door game that permits the user to "gamble time". Depending on which BBS system your door is running under, the value of this variable may or may not effect the user's time left upon return to the BBS. The BBS system will either reset the user's time to the value re-written to the door information file (this variable), or will always subtract the amount of time spent in the door from the user's remaining time.
 
+When line 11 of `BBSDEV.DRP` supplies a deadline, OpenDoors applies
+[`od_maxtime`](customization.md#od_maxtime) to the remaining BBS balance.
+If the door limit expires first, its countdown starts with a full minute.
+Otherwise OpenDoors schedules the first deduction to preserve the exact
+BBS deadline, even when the first minute is partial.
+
 When line 11 of `BBSDEV.DRP` is blank, the BBS imposes no logoff deadline.
 OpenDoors keeps `user_timelimit` at 32,767 (the maximum signed 16-bit value)
 until the door or sysop sets a lower limit. A configured

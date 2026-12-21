@@ -359,6 +359,7 @@ void ODCALL utm_od_clr_scr(void)
 tODResult utm_ODKrnlInitialize(void)
 {
    ++ut_kernel_calls;
+   nNextTimeDeductTime = ut_now + 60L;
    return ut_kernel_result;
 }
 
@@ -797,12 +798,42 @@ static void initializes_bbsdev_time_limit(void)
    UT_ASSERT_EQ_INT((time_t)101, nNextTimeDeductTime);
    UT_ASSERT(!(od_control.od_disable & DIS_TIMEOUT));
 
+   /* A shorter door limit starts with a full minute. Restore only the
+    * difference from the actual BBS balance on exit. */
+   reset_part_two_fixture();
+   bBBSDevSession = TRUE;
+   bBBSDevDeadlineSet = TRUE;
+   nBBSDevDeadline = 221;
+   od_control.user_timelimit = 32767;
+   od_control.od_maxtime = 2;
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_INT(2, od_control.user_timelimit);
+   UT_ASSERT_EQ_INT(3, nInitialRemaining);
+   UT_ASSERT_EQ_INT(1, od_control.od_maxtime_deduction);
+   UT_ASSERT_EQ_INT((time_t)160, nNextTimeDeductTime);
+
+   /* When both balances round to two minutes the earlier deadline wins. */
+   reset_part_two_fixture();
+   bBBSDevSession = TRUE;
+   bBBSDevDeadlineSet = TRUE;
+   nBBSDevDeadline = 161;
+   od_control.user_timelimit = 32767;
+   od_control.od_maxtime = 2;
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_INT(2, od_control.user_timelimit);
+   UT_ASSERT_EQ_INT(2, nInitialRemaining);
+   UT_ASSERT_EQ_INT(0, od_control.od_maxtime_deduction);
+   UT_ASSERT_EQ_INT((time_t)101, nNextTimeDeductTime);
+
    reset_part_two_fixture();
    bBBSDevSession = TRUE;
    bBBSDevDeadlineSet = TRUE;
    nBBSDevDeadline = 99;
+   od_control.user_timelimit = 32767;
+   od_control.od_maxtime = 2;
    utt_ODInitPartTwo();
    UT_ASSERT_EQ_INT(0, od_control.user_timelimit);
+   UT_ASSERT_EQ_INT(0, od_control.od_maxtime_deduction);
    UT_ASSERT_EQ_INT((time_t)100, nNextTimeDeductTime);
 
    reset_part_two_fixture();

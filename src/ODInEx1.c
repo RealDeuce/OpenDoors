@@ -3203,6 +3203,7 @@ void ODInitApplyUserInfo(const struct passwd *pUserInfo)
 static void ODInitPartTwo(void)
 {
    BYTE btCount;
+   INT nMaxMinutes = OD_TIMELIMIT_MAX;
    tODResult Result;
    const char *pszDisplayMode;
    BOOL bLocalDisplayOff;
@@ -3311,19 +3312,6 @@ static void ODInitPartTwo(void)
    if(strlen(od_control.od_disable_dtr) == 0)
    {
       strcpy(od_control.od_disable_dtr, "~+++~  AT&D0|  ATO|");
-   }
-
-   nInitialRemaining = od_control.user_timelimit;
-
-   if(od_control.od_maxtime > 0 && od_control.od_maxtime <= 1440)
-   {
-      if(od_control.user_timelimit > (INT)od_control.od_maxtime)
-      {
-         od_control.od_maxtime_deduction
-            = od_control.user_timelimit-od_control.od_maxtime;
-         od_control.user_timelimit
-            = od_control.od_maxtime;
-      }
    }
 
    /* If sysop name is unkown, then use the word "Sysop". */
@@ -3671,6 +3659,9 @@ malloc_error:
       return;
    }
 
+   if(od_control.od_maxtime > 0 && od_control.od_maxtime <= 1440)
+      nMaxMinutes = od_control.od_maxtime;
+
    if(bBBSDevSession && bBBSDevDeadlineSet)
    {
       time_t nCurrentTime = time(NULL);
@@ -3688,11 +3679,21 @@ malloc_error:
          double dMinutesRemaining = (dSecondsRemaining + 59.0) / 60.0;
          nMinutesRemaining = dMinutesRemaining > OD_TIMELIMIT_MAX
             ? OD_TIMELIMIT_MAX : (INT)dMinutesRemaining;
-         nNextTimeDeductTime = nBBSDevDeadline
-            - (time_t)(nMinutesRemaining - 1) * 60L;
+         /* Keep the kernel's full first minute when the door cap wins. */
+         if(nMinutesRemaining <= nMaxMinutes)
+            nNextTimeDeductTime = nBBSDevDeadline
+               - (time_t)(nMinutesRemaining - 1) * 60L;
       }
       od_control.user_timelimit = nMinutesRemaining;
-      nInitialRemaining = (INT16)nMinutesRemaining;
+   }
+
+   /* Withhold minutes from the actual BBS balance, after resolving any
+    * deadline. od_exit adds only this difference back to the balance. */
+   nInitialRemaining = od_control.user_timelimit;
+   if(nInitialRemaining > nMaxMinutes)
+   {
+      od_control.od_maxtime_deduction = nInitialRemaining - nMaxMinutes;
+      od_control.user_timelimit = nMaxMinutes;
    }
 
 #ifdef ODPLAT_NIX
