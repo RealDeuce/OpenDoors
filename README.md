@@ -41,6 +41,10 @@ runtime files live in `examples/data/` and are copied beside built examples.
 Release-only metadata is under `release/`; superseded distribution artifacts
 are retained under `historic/`.
 
+The hosted SDK includes a header-only [C++20 binding](cpp/README.md).
+See [Writing a C++ door](docs/guides/cpp.md) and the
+[Hello, Vote, Ski and Binary examples](cpp/examples/).
+
 The optional [Rust workspace](rust/README.md) builds OpenDoors from source
 by default and can also link an installed 6.4 SDK.
 Its [Hello, Vote and Ski examples](rust/opendoors/examples/) accompany the

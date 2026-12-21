@@ -16,6 +16,7 @@ If you are writing your first OpenDoors program, begin with [Getting
 started](getting-started.md). If you already know which operation you need,
 proceed directly to the [API reference](reference/api/index.md).
 
+For the header-only C++20 interface, see [Writing a C++ door](guides/cpp.md).
 For an optional Rust interface, see [Writing a Rust door](guides/rust.md).
 
 ## What is covered

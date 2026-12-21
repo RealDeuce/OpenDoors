@@ -39,6 +39,7 @@ nav:
   - Getting started: getting-started.md
   - Guides:
       - Programming tutorial: guides/programming-tutorial.md
+      - Writing a C++ door: guides/cpp.md
       - Writing a Rust door: guides/rust.md
       - Writing a Go door: guides/go.md
       - Writing a Python door: guides/python.md
@@ -187,3 +188,4 @@ nav:
       - Rust implementation plan: development/rust-implementation-plan.md
       - Go implementation plan: development/go-implementation-plan.md
       - Python implementation plan: development/python-implementation-plan.md
+      - C++ implementation plan: development/cpp-implementation-plan.md
