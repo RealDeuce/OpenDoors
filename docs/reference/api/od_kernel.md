@@ -39,12 +39,10 @@ timeout can cause the normal OpenDoors shutdown path to terminate the door from
 inside this function. Delaying kernel calls therefore delays detection of those
 conditions and the handling of local keys; it does not disable them.
 
-On Win32, the connection and time processing is performed by background
-threads. A direct call still invokes
-[`od_control.od_ker_exec`](../control/customization.md#od_ker_exec), but the
-remainder of the single-threaded processing loop is omitted. Unix builds use
-the single-threaded path unless configured to provide their own periodic kernel
-mechanism.
+Windows also services the connection and timers in the cooperative kernel.
+The Windows GUI queues operator commands for the application to process.
+Use [`od_enable_unsolicited_output()`](od_enable_unsolicited_output.md) to
+defer warnings and operator chat or shell requests during a transfer.
 
 ## Return value
 

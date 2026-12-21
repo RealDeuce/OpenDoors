@@ -139,7 +139,26 @@ static void applies_a_direct_exit_and_discards_later_changes(void)
    UT_ASSERT_EQ_UINT(2, ut_free_calls);
 }
 
+static void defers_gui_chat_but_processes_other_commands(void)
+{
+   reset_pending();
+   bDeferOutput = TRUE;
+   nKrnlFuncPending = 0;
+   append_change(0, kODUIChangeChat, TRUE, 0, 0);
+   append_change(1, kODUIChangeTime, FALSE, 2, 0);
+   utt_ODKrnlDispatchPending(TRUE);
+   UT_ASSERT_EQ_UINT(0, ut_chat_start_calls);
+   UT_ASSERT_EQ_INT(KERNEL_FUNC_CHATTOGGLE, nKrnlFuncPending);
+   UT_ASSERT_EQ_INT(12, od_control.user_timelimit);
+   append_change(0, kODUIChangeChat, FALSE, 0, 0);
+   utt_ODKrnlDispatchPending(TRUE);
+   UT_ASSERT_EQ_INT(0, nKrnlFuncPending);
+   UT_ASSERT_EQ_UINT(0, ut_chat_end_calls);
+   bDeferOutput = FALSE;
+}
+
 static const UTTestCase ut_cases[] = {
+   {"deferred GUI chat", defers_gui_chat_but_processes_other_commands},
    {"initialization", rejects_uninitialized_dispatch},
    {"FIFO", applies_fifo_changes_in_order},
    {"shutdown", applies_lockout_and_shutdown},

@@ -74,7 +74,24 @@ static void callback_policy_does_not_defer_application_flow_delivery(void)
    UT_ASSERT_EQ_UINT(1, ut_display_calls);
 }
 
+static void quiet_expiration_still_ends_the_session(void)
+{
+   reset_delivery();
+   od_control.od_time_msg_func = ut_message_callback;
+   bDeferOutput = TRUE;
+   UT_ASSERT(utt_ODKrnlDeliverTimeMessage("notice", 7, TRUE));
+   UT_ASSERT_EQ_UINT(0, ut_callback_calls);
+   UT_ASSERT_EQ_UINT(1, ut_force_calls);
+   UT_ASSERT_EQ_UINT(7, ut_force_reason);
+   od_control.od_time_msg_func = NULL;
+   UT_ASSERT(utt_ODKrnlDeliverTimeMessage("notice", 8, TRUE));
+   UT_ASSERT_EQ_UINT(0, ut_display_calls);
+   UT_ASSERT_EQ_UINT(2, ut_force_calls);
+   bDeferOutput = FALSE;
+}
+
 static const UTTestCase ut_cases[] = {
+   {"quiet expiration", quiet_expiration_still_ends_the_session},
    {"immediate", displays_or_calls_back_immediately},
    {"stop", stops_when_the_callback_exits_or_a_reason_forces_shutdown},
    {"callback policy", callback_policy_does_not_defer_application_flow_delivery}

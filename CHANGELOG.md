@@ -6,6 +6,8 @@ traditional OpenDoors notation.
 
 ## Unreleased
 
+- Added `od_enable_unsolicited_output()` to defer time warnings and operator
+  chat and shell requests during a transfer. Session limits remain in force.
 - Added `od_reset_inactivity()` so a door can restart the caller's inactivity
   interval before restoring inactivity checks after a long operation.
 - Added `od_send()` for resumable remote output with a per-call timeout and

@@ -16,6 +16,7 @@ od_disp_str
 od_draw_box
 od_edit_str
 od_emulate
+od_enable_unsolicited_output
 od_exit
 od_free_split_cmd_line
 od_get_answer

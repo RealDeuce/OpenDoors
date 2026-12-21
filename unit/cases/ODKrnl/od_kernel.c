@@ -107,6 +107,7 @@ static char ut_received_bytes[4];
 static unsigned ut_shutdown_calls;
 static BYTE ut_shutdown_reason;
 static unsigned ut_time_update_calls;
+static BOOL ut_time_stops_session;
 static BOOL ut_time_update_callbacks;
 static unsigned ut_timer_calls;
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32) || defined(ODPLAT_WIN32)
@@ -237,7 +238,7 @@ BOOL utm_ODKrnlTimeUpdate(BOOL callbacks)
 {
    ++ut_time_update_calls;
    ut_time_update_callbacks = callbacks;
-   return(FALSE);
+   return(ut_time_stops_session);
 }
 
 void utm_ODTimerStart(tODTimer *timer, tODMilliSec duration)
@@ -412,6 +413,7 @@ static void reset_kernel(void)
    ut_shutdown_reason = 0;
    ut_time_update_calls = ut_timer_calls = 0;
    ut_time_update_callbacks = FALSE;
+   ut_time_stops_session = FALSE;
    ODMaxMSToWait = 100;
    od_control.baud = 0;
    od_control.od_disable = 0;
@@ -653,9 +655,9 @@ static void covers_pending_and_keyboard_suppression_policy(void)
    utt_od_kernel();
 
    reset_kernel();
-   nKrnlFuncPending = 0x0002;
+   nKrnlFuncPending = 0x0004;
    utt_od_kernel();
-   UT_ASSERT_EQ_INT(0x0002, nKrnlFuncPending);
+   UT_ASSERT_EQ_INT(0x0004, nKrnlFuncPending);
 
    reset_kernel();
    nKrnlFuncPending = KERNEL_FUNC_CHATTOGGLE;
@@ -737,6 +739,50 @@ static void handles_hangup_and_drop_keys(void)
    utt_od_kernel();
    UT_ASSERT_EQ_UINT(1, ut_shutdown_calls);
    UT_ASSERT_EQ_UINT(ERRORLEVEL_DROPTOBBS, ut_shutdown_reason);
+}
+
+static void defers_chat_and_shell_without_blocking_control_keys(void)
+{
+   reset_kernel();
+   nKrnlFuncPending = KERNEL_FUNC_CHATTOGGLE;
+   ut_time_stops_session = TRUE;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(0, ut_chat_start_calls);
+   UT_ASSERT_EQ_UINT(1, ut_time_update_calls);
+
+   reset_kernel();
+   prepare_keyboard();
+   bDeferOutput = TRUE;
+   queue_bios_key(od_control.key_chat, 0);
+   queue_bios_key(od_control.key_dosshell, 0);
+   queue_bios_key(od_control.key_moretime, 0);
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(0, ut_chat_start_calls);
+   UT_ASSERT_EQ_UINT(0, ut_spawn_calls);
+   UT_ASSERT_EQ_INT(11, od_control.user_timelimit);
+   bDeferOutput = FALSE;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(1, ut_chat_start_calls);
+   UT_ASSERT_EQ_UINT(1, ut_spawn_calls);
+   UT_ASSERT_EQ_INT(0, nKrnlFuncPending);
+
+   reset_kernel();
+   prepare_keyboard();
+   bDeferOutput = TRUE;
+   queue_bios_key(od_control.key_chat, 0);
+   queue_bios_key(od_control.key_chat, 0);
+   utt_od_kernel();
+   UT_ASSERT_EQ_INT(0, nKrnlFuncPending);
+   UT_ASSERT_EQ_UINT(0, ut_chat_start_calls);
+   bDeferOutput = FALSE;
+#ifdef ODPLAT_WIN32
+   reset_kernel();
+   ut_subsystem = kODWindowsSubsystemGUI;
+   nKrnlFuncPending = KERNEL_FUNC_CHATTOGGLE;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(1, ut_chat_start_calls);
+   UT_ASSERT_EQ_INT(0, nKrnlFuncPending);
+#endif
 }
 
 static void runs_or_suppresses_the_dos_shell(void)
@@ -1080,6 +1126,7 @@ static const UTTestCase ut_cases[] = {
    {"arrow keys", routes_arrow_keys_only_under_the_arrow_policy},
    {"shutdown keys", handles_hangup_and_drop_keys},
    {"DOS shell", runs_or_suppresses_the_dos_shell},
+   {"deferred operator commands", defers_chat_and_shell_without_blocking_control_keys},
    {"chat toggle", toggles_or_defers_chat_according_to_shell_state},
    {"sysop controls", handles_simple_sysop_control_keys},
    {"time controls", clamps_keyboard_time_adjustments},

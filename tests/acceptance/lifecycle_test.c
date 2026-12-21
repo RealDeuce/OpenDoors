@@ -87,5 +87,8 @@ int main(void)
    od_control.od_error = ERR_NONE;
    OD_TEST_CHECK(!od_reset_inactivity());
    OD_TEST_CHECK(od_control.od_error == ERR_GENERALFAILURE);
+   od_control.od_error = ERR_NONE;
+   OD_TEST_CHECK(!od_enable_unsolicited_output(TRUE));
+   OD_TEST_CHECK(od_control.od_error == ERR_GENERALFAILURE);
    return(0);
 }

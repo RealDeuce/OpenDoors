@@ -1091,6 +1091,7 @@ od_control;
  *    od_printf()             - Performs formatted output, with color settings
  *    od_disp_str()           - Displays a normal, nul-terminated string.
  *    od_disp()               - Sends chars to modem, with/without local echo
+ *    od_enable_unsolicited_output() - Defers or resumes kernel output.
  *    od_send()               - Sends remote bytes with a deadline and count.
  *    od_disp_emu()           - Displays a string, translating ANSI/AVT codes
  *    od_repeat()             - Efficiently displays a character repeatedly
@@ -1202,6 +1203,7 @@ ODAPIDEF WORD ODCALL   od_edit_str(char *pszInput, char *pszFormat, INT nRow,
                           INT nColumn, BYTE btNormalColour,
                           BYTE btHighlightColour, char chBlank,
                           WORD nFlags);
+ODAPIDEF BOOL ODCALL   od_enable_unsolicited_output(BOOL bEnable);
 ODAPIDEF void ODCALL   od_exit(INT nErrorLevel, BOOL bTermCall);
 ODAPIDEF void ODCALL   od_free_split_cmd_line(char **papszArguments);
 ODAPIDEF char ODCALL   od_get_answer(const char *pszOptions);

@@ -49,8 +49,11 @@ writes do not restart it. Zero requests one immediate attempt.
 [`OD_NO_TIMEOUT`](../constants/general.md#od_no_timeout) allows indefinite
 retries. OpenDoors continues to service carrier detection, inactivity, and
 session time limits during retries. Normal shutdown rules still apply.
-Session messages and application callbacks can produce their own output.
-Applications using a binary protocol should account for that output.
+To keep OpenDoors warnings and operator chat or shell requests from
+interrupting a protocol exchange, call
+[`od_enable_unsolicited_output()`](od_enable_unsolicited_output.md) before
+the first block. Restore the previous setting after sending the closing
+sequence. Application callbacks can still produce output.
 
 The timeout controls retries. Timer resolution (about 55 ms on DOS),
 scheduling, callbacks, and a synchronous driver call can delay return.

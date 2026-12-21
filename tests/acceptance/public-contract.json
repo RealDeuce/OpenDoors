@@ -8231,6 +8231,20 @@
     },
     {
       "kind": "function",
+      "name": "od_enable_unsolicited_output",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "terminal.socket"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_exit",
       "platforms": [
         "windows",

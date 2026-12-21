@@ -106,6 +106,7 @@
 
 /* Pending command identifiers. */
 #define KERNEL_FUNC_CHATTOGGLE      0x0001
+#define KERNEL_FUNC_SHELL           0x0002
 
 #ifdef ODPLAT_WIN32
 typedef enum
@@ -158,6 +159,9 @@ static tODUIState UIState;
 #endif
 #endif /* ODPLAT_WIN32 */
 static BOOL bKernelActive = FALSE;
+static BOOL bDeferOutput = FALSE;
+static BOOL bResumingOutput = FALSE;
+static BOOL bTimeWarningPending = FALSE;
 static BOOL bWarnedAboutInactivity = FALSE;
 static INT16 nLastInactivitySetting = 0;
 static time_t nNextStatusUpdateTime;
@@ -429,18 +433,27 @@ ODAPIDEF void ODCALL od_kernel(void)
 
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32) || defined(ODPLAT_WIN32)
 check_keyboard_again:
+   /* A queued chat request can also come from the Windows GUI. */
+   if(nKrnlFuncPending && !bShellChatActive && !bDeferOutput)
+   {
+      /* An expired session takes priority over a deferred interruption. */
+      if(ODKrnlTimeUpdate(TRUE))
+         goto kernel_finished;
+      if(nKrnlFuncPending & KERNEL_FUNC_CHATTOGGLE)
+      {
+         nKrnlFuncPending &= ~KERNEL_FUNC_CHATTOGGLE;
+         goto chat_pressed;
+      }
+      if(nKrnlFuncPending & KERNEL_FUNC_SHELL)
+      {
+         nKrnlFuncPending &= ~KERNEL_FUNC_SHELL;
+         goto shell_pressed;
+      }
+   }
 #ifdef ODPLAT_WIN32
    if(ODPlatGetWindowsSubsystem() != kODWindowsSubsystemConsole)
       goto after_console_text_interface;
 #endif
-    if(nKrnlFuncPending && !bShellChatActive)
-    {
-       if(nKrnlFuncPending & KERNEL_FUNC_CHATTOGGLE)
-       {
-          nKrnlFuncPending &=~ KERNEL_FUNC_CHATTOGGLE;
-          goto chat_pressed;
-       }
-    }
 
    /* Don't check local keyboard if sysop DIS_SYSOP_KEYS is set, or if we */
    /* are operatingin silent mode.                                        */
@@ -500,6 +513,12 @@ key_waiting:
 
       else if(wKey == od_control.key_dosshell)
       {
+         if(bDeferOutput)
+         {
+            nKrnlFuncPending |= KERNEL_FUNC_SHELL;
+            goto check_keyboard_again;
+         }
+shell_pressed:
          if(!bShellChatActive)
          {
             if(pfLogWrite != NULL)
@@ -546,7 +565,7 @@ key_waiting:
       else if(wKey == od_control.key_chat)
       {
 chat_pressed:
-         if(!bShellChatActive || od_control.od_chat_active)
+         if((!bShellChatActive && !bDeferOutput) || od_control.od_chat_active)
          {
             /* If chat mode is active. */
             if(od_control.od_chat_active)
@@ -836,6 +855,31 @@ static void ODKrnlHandleReceivedChar(char chReceived, BOOL bFromRemote)
 }
 
 
+/* Only the outer restore runs the kernel. Explicit door output never
+ * consults this setting, including output from application callbacks. */
+ODAPIDEF BOOL ODCALL od_enable_unsolicited_output(BOOL bEnable)
+{
+   BOOL bPrevious;
+
+   TRACE(TRACE_API, "od_enable_unsolicited_output()");
+   if(!bODInitialized) od_init();
+   OD_RETURN_IF_SESSION_ENDED(FALSE);
+
+   OD_API_ENTRY();
+   bPrevious = !bDeferOutput;
+   bDeferOutput = !bEnable;
+   if(!bPrevious && bEnable)
+   {
+      BOOL bWasResuming = bResumingOutput;
+      bResumingOutput = TRUE;
+      od_kernel();
+      bResumingOutput = bWasResuming;
+   }
+   OD_API_EXIT();
+   return(bPrevious);
+}
+
+
 /* Start a fresh inactivity interval without checking the old deadline,
  * consuming input, or changing the door's timeout policy. */
 ODAPIDEF BOOL ODCALL od_reset_inactivity(void)
@@ -911,7 +955,7 @@ static BOOL ODKrnlTimeUpdate(BOOL bAllowApplicationCallbacks)
       < CurrentTime + od_control.od_inactive_warning)
    {
       if(!bWarnedAboutInactivity && od_control.od_inactivity != 0
-         && !od_control.od_disable_inactivity)
+         && !od_control.od_disable_inactivity && !bDeferOutput)
       {
          /* A warning callback may reset the timer and rearm the warning. */
          bWarnedAboutInactivity = TRUE;
@@ -932,35 +976,41 @@ static BOOL ODKrnlTimeUpdate(BOOL bAllowApplicationCallbacks)
       nNextTimeDeductTime = time(NULL) + 60;
    }
 
-   /* Apply every elapsed minute since the preceding cooperative update. */
-   while(CurrentTime >= nNextTimeDeductTime && bODInitialized)
+   /* Recheck a deferred warning against the current balance, even if no
+    * additional minute has elapsed. Never retain a callback's text. */
+   while(bODInitialized)
    {
-      /* Next time update should occur 60 seconds after this one was */
-      /* scheduled.                                                  */
-      nNextTimeDeductTime += 60;
-      if(bBBSDevSession && !bBBSDevDeadlineSet
-         && od_control.user_timelimit == OD_TIMELIMIT_MAX)
-         continue;
+      if(CurrentTime >= nNextTimeDeductTime)
+      {
+         nNextTimeDeductTime += 60;
+         if(bBBSDevSession && !bBBSDevDeadlineSet
+            && od_control.user_timelimit == OD_TIMELIMIT_MAX)
+            continue;
+         bForceStatusUpdate = TRUE;
+         --od_control.user_timelimit;
+         /* The door may have made no kernel calls during the transfer. */
+         if((bTimeWarningPending || bResumingOutput)
+            && CurrentTime >= nNextTimeDeductTime)
+            continue;
+      }
+      else if(!bTimeWarningPending || bDeferOutput)
+         break;
 
-      /* Force status line to be updated immediately. */
-      bForceStatusUpdate = TRUE;
-
-      /* Decrement time left. */
-      --od_control.user_timelimit;
-
-      /* If the user's time limit is close to expiring, then notify */
-      /* the user.                                                  */
+      bTimeWarningPending = FALSE;
       if(od_control.user_timelimit <= 3 &&
          od_control.user_timelimit > 0 &&
          !(od_control.od_disable & DIS_TIMEOUT))
       {
-         /* If less than 3 mins left, tell user. */
+         if(bDeferOutput)
+         {
+            bTimeWarningPending = TRUE;
+            continue;
+         }
          sprintf(szTemp, od_control.od_time_warning,
             od_control.user_timelimit);
          if(ODKrnlDeliverTimeMessage(szTemp, 0,
             bAllowApplicationCallbacks)) return(TRUE);
       }
-
    }
 
    /* If user has no time left. */
@@ -989,10 +1039,13 @@ static BOOL ODKrnlDeliverTimeMessage(char *pszMessage,
 {
    (void)bAllowApplicationCallbacks;
 
-   if(od_control.od_time_msg_func == NULL)
-      od_disp_str(pszMessage);
-   else
-      (*od_control.od_time_msg_func)(pszMessage);
+   if(!bDeferOutput)
+   {
+      if(od_control.od_time_msg_func == NULL)
+         od_disp_str(pszMessage);
+      else
+         (*od_control.od_time_msg_func)(pszMessage);
+   }
 
    if(!bODInitialized)
       return(TRUE);
@@ -1114,7 +1167,8 @@ BOOL ODKrnlRefreshUIState(void)
       UIState.bInactivityDisabled = od_control.od_disable_inactivity;
       UIState.bSysopNext = od_control.sysop_next;
       UIState.bUserKeyboardOn = od_control.od_user_keyboard_on;
-      UIState.bChatActive = od_control.od_chat_active;
+      UIState.bChatActive = od_control.od_chat_active
+         || (nKrnlFuncPending & KERNEL_FUNC_CHATTOGGLE);
       UIState.pfHelpCallback = od_control.od_help_callback;
       UIState.pfConfigCallback = od_control.od_config_callback;
    }
@@ -1282,9 +1336,18 @@ void ODKrnlDispatchPending(BOOL bAllowApplicationCallbacks)
          {
             case kODUIChangeChat:
                if(pChange->bValue && !od_control.od_chat_active)
-                  ODKrnlChatMode();
-               else if(!pChange->bValue && od_control.od_chat_active)
-                  ODKrnlEndChatMode();
+               {
+                  if(bDeferOutput)
+                     nKrnlFuncPending |= KERNEL_FUNC_CHATTOGGLE;
+                  else
+                     ODKrnlChatMode();
+               }
+               else if(!pChange->bValue)
+               {
+                  nKrnlFuncPending &= ~KERNEL_FUNC_CHATTOGGLE;
+                  if(od_control.od_chat_active)
+                     ODKrnlEndChatMode();
+               }
                break;
             case kODUIChangeKeyboard:
                od_control.od_user_keyboard_on = pChange->bValue;

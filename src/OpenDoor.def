@@ -179,3 +179,5 @@ EXPORTS
    od_send=_od_send@16 @173
    _od_reset_inactivity@0=_od_reset_inactivity@0 @174
    od_reset_inactivity=_od_reset_inactivity@0 @175
+   _od_enable_unsolicited_output@4=_od_enable_unsolicited_output@4 @176
+   od_enable_unsolicited_output=_od_enable_unsolicited_output@4 @177

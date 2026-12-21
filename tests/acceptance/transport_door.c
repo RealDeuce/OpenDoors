@@ -843,6 +843,8 @@ static int RunSessionScenario(void)
 {
    tODInputEvent event;
    int count;
+   INT sent;
+   BOOL previous, nested;
 
    od_control.user_ansi = FALSE;
    od_control.user_rip = FALSE;
@@ -866,12 +868,24 @@ static int RunSessionScenario(void)
    od_control.od_inactive_warning = 5;
    od_control.od_inactivity_warning = (char *)"warning";
    od_control.od_time_msg_func = TimeMessage;
+   previous = od_enable_unsolicited_output(FALSE);
+   OD_TEST_CHECK(previous);
    Marker("SESSION-TIMER-ARMED");
+   nested = od_enable_unsolicited_output(FALSE);
+   OD_TEST_CHECK(!nested);
    PauseWithoutOpenDoors(6);
+   od_kernel();
+   OD_TEST_CHECK(!od_enable_unsolicited_output(nested));
+   OD_TEST_CHECK(time_message_calls == 0);
+   OD_TEST_CHECK(od_send("-DATA", 5, &sent, 2000) == OD_SEND_OK);
+   OD_TEST_CHECK(sent == 5);
+   od_disp_str("-END");
+   OD_TEST_CHECK(!od_enable_unsolicited_output(previous));
+   OD_TEST_CHECK(time_message_calls == 1);
    OD_TEST_CHECK(od_get_input(&event, OD_NO_TIMEOUT, GETIN_RAW));
    OD_TEST_CHECK(event.EventType == EVENT_CHARACTER);
    OD_TEST_CHECK(event.bFromRemote && event.chKeyPress == 'Z');
-   OD_TEST_CHECK(time_message_calls != 0);
+   OD_TEST_CHECK(time_message_calls == 1);
 
    OD_TEST_CHECK(od_carrier());
    Marker("SESSION-DISCONNECT");

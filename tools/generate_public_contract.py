@@ -60,6 +60,7 @@ def function_evidence(name: str) -> list[str]:
         "od_add_personality": "personalities.builtin",
         "od_set_personality": "personalities.builtin",
         "od_autodetect": "terminal.socket",
+        "od_enable_unsolicited_output": "terminal.socket",
         "od_send": "terminal.socket",
         "od_carrier": "terminal.socket",
         "od_chat": "input.interactive",

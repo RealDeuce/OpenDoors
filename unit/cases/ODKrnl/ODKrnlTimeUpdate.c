@@ -61,8 +61,9 @@ int utm_sprintf(char *buffer, const char *format, ...)
    minutes = va_arg(arguments, int);
    va_end(arguments);
    UT_ASSERT(strcmp("%d minutes", format) == 0);
-   UT_ASSERT_EQ_INT(3, minutes);
-   strcpy(buffer, "3 minutes");
+   UT_ASSERT(minutes >= 1 && minutes <= 3);
+   strcpy(buffer, "0 minutes");
+   buffer[0] = (char)('0' + minutes);
    return(9);
 }
 
@@ -318,7 +319,103 @@ static void applies_final_time_limit_policy(void)
    UT_ASSERT(strcmp("no time", ut_delivery_text) == 0);
 }
 
+static void defers_only_current_warnings(void)
+{
+   reset_time_update();
+   nLastInactivitySetting = od_control.od_inactivity = 10;
+   ut_last_activity = 92;
+   od_control.od_inactive_warning = 5;
+   bDeferOutput = TRUE;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_UINT(0, ut_delivery_calls);
+   UT_ASSERT(!bWarnedAboutInactivity);
+   bDeferOutput = FALSE;
+   ut_time_index = 0;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_UINT(1, ut_delivery_calls);
+   UT_ASSERT(bWarnedAboutInactivity);
+
+   reset_time_update();
+   nLastInactivitySetting = od_control.od_inactivity = 10;
+   ut_last_activity = 92;
+   od_control.od_inactive_warning = 5;
+   bDeferOutput = TRUE;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   ut_last_activity = 100;
+   bDeferOutput = FALSE;
+   ut_time_index = 0;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_UINT(0, ut_delivery_calls);
+
+   reset_time_update();
+   od_control.user_timelimit = 4;
+   nNextTimeDeductTime = 40;
+   bDeferOutput = TRUE;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_INT(2, od_control.user_timelimit);
+   UT_ASSERT_EQ_UINT(0, ut_delivery_calls);
+   bDeferOutput = FALSE;
+   ut_time_index = 0;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_UINT(1, ut_delivery_calls);
+   UT_ASSERT(strcmp("2 minutes", ut_delivery_text) == 0);
+   ut_time_index = 0;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_UINT(1, ut_delivery_calls);
+
+   reset_time_update();
+   od_control.user_timelimit = 4;
+   nNextTimeDeductTime = 100;
+   bDeferOutput = TRUE;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   od_control.user_timelimit = 10;
+   bDeferOutput = FALSE;
+   ut_time_index = 0;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_UINT(0, ut_delivery_calls);
+}
+
+static void first_kernel_pass_after_a_long_transfer(void)
+{
+   reset_time_update();
+   od_control.user_timelimit = 4;
+   nNextTimeDeductTime = 40;
+   bResumingOutput = TRUE;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_INT(2, od_control.user_timelimit);
+   UT_ASSERT_EQ_UINT(1, ut_delivery_calls);
+   UT_ASSERT(strcmp("2 minutes", ut_delivery_text) == 0);
+   bResumingOutput = FALSE;
+
+   /* An ordinary update still delivers each warning as before. */
+   reset_time_update();
+   od_control.user_timelimit = 4;
+   nNextTimeDeductTime = 40;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_UINT(2, ut_delivery_calls);
+}
+
+static void resume_after_two_more_elapsed_minutes(void)
+{
+   reset_time_update();
+   od_control.user_timelimit = 4;
+   nNextTimeDeductTime = 100;
+   bDeferOutput = TRUE;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_UINT(0, ut_delivery_calls);
+   bDeferOutput = FALSE;
+   ut_time_index = 0;
+   ut_times[0] = 220;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_INT(1, od_control.user_timelimit);
+   UT_ASSERT_EQ_UINT(1, ut_delivery_calls);
+   UT_ASSERT(strcmp("1 minutes", ut_delivery_text) == 0);
+}
+
 static const UTTestCase ut_cases[] = {
+   {"resume without intervening calls", first_kernel_pass_after_a_long_transfer},
+   {"resume after delay", resume_after_two_more_elapsed_minutes},
+   {"deferred warnings", defers_only_current_warnings},
    {"setting", tracks_inactivity_setting_changes},
    {"inactivity timeout", enforces_or_suppresses_inactivity_timeout},
    {"inactivity warning", warns_once_and_propagates_a_callback_stop},

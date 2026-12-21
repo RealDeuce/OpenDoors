@@ -207,6 +207,10 @@ argument is the exact string OpenDoors would otherwise pass to
 been formatted with the number of minutes. The storage may be a prompt string
 or an internal work buffer and must not be modified or retained.
 
+[`od_enable_unsolicited_output()`](../api/od_enable_unsolicited_output.md)
+can defer warnings without replacing the callback. While output is suspended,
+expiration still ends the session without calling the message callback.
+
 The callback changes only how the message is delivered. OpenDoors still
 performs the warning bookkeeping and timeout shutdown. The pointer is initially
 `NULL` and is read only by OpenDoors. Timer processing invokes this callback on
