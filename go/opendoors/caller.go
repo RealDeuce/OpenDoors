@@ -1,0 +1,194 @@
+package opendoors
+
+import (
+	"time"
+
+	"github.com/RealDeuce/OpenDoors/go/opendoors/internal/native"
+)
+
+// UserID is a comparable, opaque BBS identity. The zero value means absent.
+type UserID struct{ key string }
+
+func (id UserID) Valid() bool { return id.key != "" }
+
+// Bytes returns a copy of the original opaque key.
+func (id UserID) Bytes() []byte { return []byte(id.key) }
+
+// User is an owned snapshot of the caller.
+type User struct {
+	ID                    UserID
+	Name, Alias, Location string
+	Security              uint16
+	rawName               string
+}
+
+// NameBytes preserves the original field for legacy name-based file lookups.
+func (u User) NameBytes() []byte { return []byte(u.rawName) }
+
+// User copies the current identity, including any transient native key.
+func (d *Door) User() (User, error) {
+	s, err := d.enter()
+	if err != nil {
+		return User{}, err
+	}
+	defer s.mu.Unlock()
+	raw, code := native.GetUser()
+	if err := s.result("user", code); err != nil {
+		return User{}, err
+	}
+	u := User{ID: UserID{raw.ID}, Security: raw.Security, rawName: raw.Name}
+	u.Name, err = decodeField(raw.Name, raw.UTF8, s.policy)
+	if err != nil {
+		return User{}, err
+	}
+	u.Alias, err = decodeField(raw.Alias, raw.UTF8, s.policy)
+	if err != nil {
+		return User{}, err
+	}
+	u.Location, err = decodeField(raw.Location, raw.UTF8, s.policy)
+	if err != nil {
+		return User{}, err
+	}
+	return u, nil
+}
+
+// System records the BBS and node serving the caller.
+type System struct {
+	Name, Sysop string
+	Node        uint16
+}
+
+// System copies the current BBS information.
+func (d *Door) System() (System, error) {
+	s, err := d.enter()
+	if err != nil {
+		return System{}, err
+	}
+	defer s.mu.Unlock()
+	name, sysop, node, unicode := native.System()
+	name, err = decodeField(name, unicode, s.policy)
+	if err != nil {
+		return System{}, err
+	}
+	sysop, err = decodeField(sysop, unicode, s.policy)
+	if err != nil {
+		return System{}, err
+	}
+	return System{Name: name, Sysop: sysop, Node: node}, nil
+}
+
+// Terminal reports advertised capabilities. An active window may be smaller.
+type Terminal struct {
+	Columns, Rows int
+	ANSI          bool
+	RIP           int
+	Encoding      Encoding
+}
+
+// Terminal copies the current capabilities and transport encoding.
+func (d *Door) Terminal() (Terminal, error) {
+	s, err := d.enter()
+	if err != nil {
+		return Terminal{}, err
+	}
+	defer s.mu.Unlock()
+	cols, rows, ansi, rip, unicode := native.Terminal()
+	encoding := CP437
+	if unicode {
+		encoding = UTF8
+	}
+	return Terminal{Columns: cols, Rows: rows, ANSI: ansi, RIP: rip, Encoding: encoding}, nil
+}
+
+// Connection describes the result of the most recent carrier check.
+type Connection uint8
+
+const (
+	Local Connection = iota
+	Connected
+	Disconnected
+)
+
+// Connection checks carrier for a remote caller. V6 may initiate shutdown.
+func (d *Door) Connection() (Connection, error) {
+	s, err := d.enter()
+	if err != nil {
+		return 0, err
+	}
+	defer s.mu.Unlock()
+	return s.connection()
+}
+
+func (s *session) connection() (Connection, error) {
+	local, carrier, code := native.Connection()
+	if err := s.result("carrier", code); err != nil {
+		return 0, err
+	}
+	switch {
+	case local:
+		return Local, nil
+	case carrier:
+		return Connected, nil
+	default:
+		return Disconnected, nil
+	}
+}
+
+// TimeRemaining distinguishes a finite duration from the saturated V6
+// counter. AtMaximum may mean unlimited or a distant deadline.
+type TimeRemaining struct {
+	Duration  time.Duration
+	AtMaximum bool
+}
+
+func (d *Door) TimeRemaining() (TimeRemaining, error) {
+	s, err := d.enter()
+	if err != nil {
+		return TimeRemaining{}, err
+	}
+	defer s.mu.Unlock()
+	n := native.Minutes()
+	if n == 32767 {
+		return TimeRemaining{AtMaximum: true}, nil
+	}
+	return TimeRemaining{Duration: time.Duration(max(n, 0)) * time.Minute}, nil
+}
+
+// SetTimeRemaining changes the live balance in whole minutes. Writing a
+// legacy drop file can add back the startup deduction at shutdown.
+func (d *Door) SetTimeRemaining(t time.Duration) error {
+	s, err := d.enter()
+	if err != nil {
+		return err
+	}
+	defer s.mu.Unlock()
+	if t < 0 || t >= 32767*time.Minute || t%time.Minute != 0 {
+		return ErrInvalidParameter
+	}
+	return s.result("set time remaining", native.SetMinutes(int(t/time.Minute)))
+}
+
+// Inactivity returns the live warning and idle timeout.
+func (d *Door) Inactivity() (Inactivity, error) {
+	s, err := d.enter()
+	if err != nil {
+		return Inactivity{}, err
+	}
+	defer s.mu.Unlock()
+	w, t := native.Inactivity()
+	return Inactivity{Warning: time.Duration(max(w, 0)) * time.Second, Timeout: time.Duration(max(t, 0)) * time.Second}, nil
+}
+
+// SetInactivity applies a new policy to subsequent idle processing.
+func (d *Door) SetInactivity(i Inactivity) error {
+	s, err := d.enter()
+	if err != nil {
+		return err
+	}
+	defer s.mu.Unlock()
+	if err := i.validate(); err != nil {
+		return err
+	}
+	native.SetInactivity(int(i.Warning/time.Second), int(i.Timeout/time.Second))
+	return nil
+}

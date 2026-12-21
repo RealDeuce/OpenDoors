@@ -27,7 +27,7 @@ The public C version macro is `OD_VERSION 0x640`.
 - Use deadline-based input and resumable sends. Doors can inspect Telnet
   BINARY state and pause unsolicited output while transferring data.
   On Windows an inherited socket stays nonblocking when the door returns.
-- The source tree includes Rust and Python bindings.
+- The source tree includes Rust, Python and Go bindings.
   Native C and DOS builds remain
   independent of these language toolchains. Language package releases
   have separate publication steps. See the source guides for build

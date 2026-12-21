@@ -34,7 +34,7 @@ The Release workflow does not publish language packages.
   `ODOORS64`, the `6.4` shared library ABI and the version in all three
   `src/OpenDoor*.def` files. Review these names and export lists on ABI changes.
 - [ ] Check the ABI baselines in `tests/acceptance/public_surface_test.c`
-  and SDK rejection tests in `rust/tools/test_sdk.py` and, if present, `go/tools/test_build.py`.
+  and SDK rejection tests in `rust/tools/test_sdk.py` and `go/tools/test_build.py`.
   Investigate a layout failure before updating any expected values. Keep
   the baselines unchanged for patch releases. The workflows derive the
   DLL and dylib names from `VERSION`.
@@ -53,6 +53,9 @@ The Release workflow does not publish language packages.
   [python/Cargo.toml](python/Cargo.toml) and refresh [python/Cargo.lock](python/Cargo.lock)
   for the selected Rust and native versions. The Python source distribution
   bundles both Rust crates.
+- [ ] For Go, confirm the independent tag and the [root module path](go.mod).
+  Regenerate both MinGW resource objects after changes to the native
+  resource script or artwork. Review the objects with the candidate sources.
 
 ## 2. Verify locally and review CI
 
@@ -92,9 +95,11 @@ and DOS builds remain independent of these toolchains.
   Review the separate **Python bindings** run for the same SHA and
   [collect one source distribution and the approved wheels](python/RELEASING.md#collect-the-reviewed-files).
   Keep FreeBSD wheels for local use.
-- **Go** — If included, check the independent module version and
-  run the Go SDK and resource tests. The native workflow accepts `v6.*`
-  tags and excludes independent Go tags such as `v0.1.0`.
+- **Go** — Follow [the Go checklist](go/RELEASING.md#prepare-a-candidate).
+  Run `python3 go/tools/verify.py --rust --cross-windows` on a prepared
+  maintainer host. Review [version selection and CI](go/RELEASING.md#check-version-selection-and-ci)
+  for the same SHA. The native workflow accepts `v6.*` tags. The root
+  module uses an independent Go tag such as `v0.1.0`.
 
 ## 3. Rehearse the exact commit on GitHub
 
@@ -239,11 +244,10 @@ credentials outside the checkout, command arguments and logs.
   to upload the approved files. [Compare PyPI hashes and test fresh installs](python/RELEASING.md#verify-the-published-release)
   of the exact Python version on each wheel platform. Run Hello outside
   the checkout.
-- **Go** — Once module publication is approved,
-  follow [Go's publishing procedure](https://go.dev/doc/modules/publishing).
-  In a fresh module without local replacements, fetch the exact version
-  and check `@latest` separately. Verify the selected revision and run
-  the local greeting from `go/README.md` with cgo enabled.
+- **Go** — The public Go tag publishes the module. Obtain separate approval
+  for the exact tag and SHA, follow [the Go publication steps](go/RELEASING.md#publish-when-authorized)
+  and [verify the published release](go/RELEASING.md#verify-the-published-release)
+  from a fresh application outside the checkout.
 
 Record the SHA, tags, run URLs, hashes, tested platforms, package versions,
 installation results and remaining limitations. Update availability statements

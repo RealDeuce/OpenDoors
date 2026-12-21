@@ -1,0 +1,208 @@
+# Go verification record
+
+FreeBSD 15.2 amd64 with Clang 21.1.8 and Go 1.26.12. The current
+target is OpenDoors **6.4.0**. The original development checks below
+used an unreleased checkout still labeled 6.3.0. Those observations
+do not establish compatibility with the published 6.3 SDK.
+No package has been published.
+
+## Reproduce the checks
+
+From the repository root put the selected Go toolchain on PATH. The
+standard check uses installed Git, Python 3, CMake, Ninja, pkg-config, a
+C compiler and Go 1.26 or newer. It builds a disposable SDK and creates
+fresh Go caches under `build/`. Linux also runs the race detector.
+
+```sh
+python3 go/tools/verify.py
+```
+
+For the full local run use the installed Rust toolchain with its locked
+dependencies already cached and the i686 and x86_64 MinGW toolchains
+including windres and objdump.
+
+```sh
+PATH=/usr/local/go126/bin:$PATH python3 go/tools/verify.py --rust --cross-windows
+```
+
+The Rust peers are optional for a Go-only checkout test. All example
+runs use the Python clients in the Rust source tree. No Cargo step is
+required to build an application. The checks use a local replacement,
+a file proxy or file-only Git transport. They have no publish step.
+
+## 6.4.0 release checklist rehearsal
+
+- `python3 go/tools/test_build.py Build.test_sdk_rejections Build.test_shared -v`
+  rejected the previous 6.3 SDK at the header version guard. The clean
+  6.4.0 SDK passed the external build suite, including FreeBSD execution
+  against `libODoors.so.6.4` and MinGW x86 and x64 import checks against
+  `ODoors64.dll`. Windows evidence remains cross-link only.
+- The combined verifier reached `go vet ./...` and failed twice when
+  temporary sources in a concurrent build disappeared during traversal.
+  `python3 go/tools/test_build.py Build.test_candidate_packages -v` first
+  listed the synthetic `build/tmp/generated` package. It passed after
+  adding `ignore ./build` to the root module. The rule keeps generated
+  build output out of Go package discovery. `go mod tidy -diff` was clean.
+  With a fresh 6.4 SDK, the remaining stages passed separately in both
+  modes, including vet, package tests, cgo pointer checks, all 14 example
+  scenarios, inventory and strict ownership (579/579). The shared consumer
+  and archive/vendor tests passed again. Go 1.27.5 also passed both
+  package suites and the shared and archive/vendor checks.
+- `python3 go/tools/test_versions.py -v` passed for native `v6.4.0`
+  and Go `v0.1.0`. A second file-only Git rehearsal put both version
+  references on the same commit and produced the same selection.
+  The [consumer instructions](RELEASING.md#verify-the-published-release)
+  ran against a local file proxy with a fresh cache. The exact module
+  and latest both resolved to `v0.1.0`. Both copies of Hello ran.
+  No tag was pushed or public discovery requested.
+- Release documentation links and shell syntax were checked locally.
+  The native tag checker accepted `v6.4.0-rc1` and `v6.4.0`.
+  The documentation changes themselves needed no red test.
+
+## Native build and initial session
+
+| First failing command | Failure before implementation | Current evidence |
+| --- | --- | --- |
+| `python3 go/tools/test_build.py Build.test_bundled Build.test_shared` | Both external consumers failed to read the missing root module. | Both built, ran a local session, polled and returned to the caller. The original system executable loaded the development library labeled 6.3. |
+| `python3 go/tools/test_build.py Build.test_manifest` | C wrappers including ODAuto.c were missing. | Go selected the CMake console sources for FreeBSD, Linux, Darwin and Windows, and only the bridge for system mode. |
+| `go test ./go/opendoors -run TestLifecycle` | No Go module or lifecycle implementation. | Bundled and `-tags opendoors_system` passed in separate processes for return, application failure, panic and explicit hangup. The tests also cover nil callbacks, consumed claims and expired copies. |
+| `python3 go/tools/test_build.py Build.test_sdk_rejections` | The bridge accepted a different ABI generation, a changed field layout and headers missing send or Telnet status declarations. | The build now rejects all four fixtures and missing pkg-config metadata. |
+
+`python3 go/tools/test_build.py Build.test_archive_and_vendor` also ran
+the consumer from a local file proxy and a vendored tree. After warming
+the cache it verified that edits to OpenDoor.h, ODGen.h and ODCore.c
+each force recompilation. It checked the absence of the three complete
+source texts in the executable. This reproduces the earlier prototype
+as a regression test.
+
+## Windows resources and session failures
+
+- `GO_WINDOWS_SDKS="$PWD/build/go-dev" python3 go/tools/test_build.py Build.test_cross_windows`
+  initially found the OpenDoors menu missing from both bundled executables.
+  After adding the resource-only objects, both passed. The initial shared
+  builds imported the control accessor from the development DLL. The test expects
+  matching CMake MinGW installations under `x86_64` and `i686`.
+  `python3 go/tools/resources.py --check` reproduced the objects using
+  the two installed MinGW windres tools. This is cross-link evidence only.
+- `python3 go/tools/test_build.py Build.test_native_exit` ran native callback
+  fixtures in separate applications under both linkage modes. A nested
+  exit during polling ended the session. A shutdown error joined the
+  application error and panic cleanup preserved the original panic.
+  Each fixture counted one returning shutdown.
+- `go test -v ./go/opendoors` and its shared variant covered fatal startup,
+  claims racing across eight goroutines, overlapping entry and diagnostics.
+  `GOEXPERIMENT=cgocheck2 go test ./go/opendoors` ran the lifecycle tests.
+  On this FreeBSD host `go test -race` reports a sanitizer incompatibility
+  with ASLR and PIE before running any tests, despite returning success.
+  The race detector still needs a supported runner.
+
+## Configuration and caller records
+
+- `go test ./go/opendoors -run 'TestCP437|TestLaunchFlags|TestValidation'`
+  failed on missing codec, flag registration and validation routines.
+  The same command passed after implementation, including all 256 byte
+  values, replacement and strict policy, flag precedence and field limits.
+- `go test go/opendoors/caller_test.go -run TestCaller -v` initially failed
+  to compile with missing Program, Node, MaxTime, Inactivity and DropFile.
+  A first integration run revealed that V6 treats empty environment variables
+  as overrides. The child now removes inherited launcher variables.
+  All five scenarios passed, including the DOOR.SYS deduction on rewrite,
+  a real rewrite failure joined with an application failure, and unchanged
+  DOOR32.SYS and BBSDEV.DRP fixtures.
+- All seven build tests passed with the cross SDKs, including rejection
+  of the opposite architecture's import library. Both linkage modes passed
+  the full Go tests, vet and cgo pointer checks on FreeBSD.
+
+## Display and screen operations
+
+`go test ./go/opendoors -run TestOutput -v` first failed to compile with
+missing display, screen, file and writer APIs. The same command passed in
+both linkage modes after implementation. A local helper checked individual
+cells, colors, scrolling, boxes, cursor positions and screen restoration.
+Four loopback cases checked CP437 and UTF-8 bytes, counted NUL, split
+line endings and UTF-8, template output, and plain or ANSI file selection.
+The seven build tests passed again, including both MinGW architectures.
+An external local application built and ran the README example with both
+linkage modes. Inventory and strict native ownership passed (579/579).
+
+## Input and Hello
+
+- `go test ./go/opendoors -run TestInput` failed on missing entry points
+  including KeyPending and PollEvent. `go test ./go/opendoors -run TestDecoder`
+  failed on missing decoder, sample and event types. Both passed with
+  bundled and shared builds. The socket fixtures exercise directional
+  keys, control bytes, editing, malformed UTF-8, bounded waits, inactivity
+  and carrier loss. A decoder test interleaves local and remote samples.
+- `python3 go/tools/test_examples.py Examples.test_hello` initially found
+  no example, then caught an empty local transcript. The more specific
+  `python3 go/tools/test_examples.py Examples.test_piped_prompt` timed out
+  before the first key. V6 uses buffered C stdout on pipes. Flushing stdio
+  at input and returning shutdown fixed both cases. The two tests passed
+  with and without `GO_EXAMPLE_TAGS=opendoors_system`.
+
+## Transport, notifications and services
+
+- `go test ./go/opendoors -run TestTransport` failed on missing raw I/O,
+  Telnet status and scoped deferral. Both linkage modes passed after
+  implementation, including raw framing, partial sends and stream deadlines.
+- `python3 go/tools/test_build.py Build.test_native_exit` failed on missing
+  output suppression and then on missing notification and reservation
+  methods as those fixtures were added. Both builds now pass the nested
+  exit, overflow and cleanup fixtures.
+- `go test ./go/opendoors -run 'TestServices|TestReservation'` first failed
+  to compile without the new methods. Both modes passed with a temporary
+  log, menu, warning delivery, competing child processes, timeout,
+  cancellation, callback failure, panic and reacquisition. All seven build
+  checks passed again including the two MinGW targets.
+- `python3 go/tools/test_examples.py Examples.test_binary` first failed
+  because the example directory was missing. Both builds passed the echo,
+  oversized length and mid-frame Telnet STATUS change scenarios.
+
+## Shared examples
+
+- `go test ./go/examples/... ./go/opendoors -run 'TestStorage|TestRun|TestScores|TestRecords|TestRecordEncoding'`
+  first reported missing storage, course, record and strict encoding routines.
+  It passed after implementation, including corrupt files, bounds, collision,
+  overflow, padding, name bytes and score ranking.
+- `python3 go/tools/test_examples.py Examples.test_ski Examples.test_vote`
+  found no non-test sources. The same command passed after adding both
+  doors. The full suite ran in both modes with the C example from the
+  CMake build and Rust examples built via Cargo offline with the lockfile.
+  It checked C, Rust and Go updates on the same Vote files, eight competing
+  Go nodes, a failed second-file replacement, and Ski score reloads in both
+  directions. All test directories and caller records were disposable.
+
+## Distribution and review
+
+- `python3 go/tools/check_contract.py` initially found no mapping. A
+  comparison against the actual bridge then caught the stdio field
+  missing from the Go-specific mapping. The checker covers all 702
+  public entries and Rust's extra callback array offset. It checks test
+  owners and the set of direct V6 calls and control fields.
+- `python3 go/tools/test_versions.py -v` passed against both disposable
+  Git history and the file proxy. See [the release rehearsal](RELEASING.md)
+  for exact results and the native tag filter.
+- The original run passed formatting, both SDK modes, all eight external
+  build tests, vet, Go tests and `GOEXPERIMENT=cgocheck2` in each mode,
+  all four example doors, native inventory and strict ownership (579/579).
+  The C and Rust binaries were rebuilt locally. A further synchronized
+  test started both Ski games before letting either write its result.
+  Both scores survived in the same file. All 14 example scenarios passed
+  on rerun in each mode. Vendoring preserved both Windows resource objects.
+  Go 1.27.5 also passed both package suites, version selection, module
+  archive and vendor checks.
+- The header, documentation and version checks passed with the native
+  version unchanged. Strict MkDocs builds passed with both configurations.
+  These documentation edits have no runtime behavior requiring a red test.
+- Both MinGW targets passed cross-linking and resource checks. Separate
+  `go test -c` runs built the test executables for each Windows architecture
+  with both linkage choices. These binaries were not executed locally.
+- `go test -count=1 -race -json ./go/opendoors -run '^TestEntryGuard$'`
+  showed the FreeBSD sanitizer exiting before the first test and a false
+  package pass. The verifier's race probe rejects that output and accepts
+  the normal test event stream. Linux race evidence is pending.
+- The [Go workflow](../.github/workflows/go.yml) defines Linux, macOS and
+  Windows x64 jobs with preinstalled tools. Windows x86 and the full
+  FreeBSD job require explicit dispatch on trusted builders with the
+  indicated labels. No hosted result is claimed. CI does not release
+  artifacts or require Go for native, DOS or Rust workflows.

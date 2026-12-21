@@ -1,0 +1,167 @@
+package opendoors
+
+import (
+	"bytes"
+	"fmt"
+	"math"
+	"runtime"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/RealDeuce/OpenDoors/go/opendoors/internal/native"
+)
+
+// Destination selects where to send a counted or emulated display stream.
+type Destination uint8
+
+const (
+	OutputBoth Destination = iota
+	OutputRemote
+	OutputLocal
+)
+
+// Print formats like fmt.Sprint. Bare LF becomes CRLF. A standalone CR
+// retains its terminal effect. Display acceptance cannot confirm delivery.
+func (d *Door) Print(a ...any) error { return d.print(fmt.Sprint(a...)) }
+
+// Println formats like fmt.Sprintln and terminates the line with CRLF.
+func (d *Door) Println(a ...any) error { return d.print(fmt.Sprintln(a...)) }
+
+// Printf uses Go formatting. Backticks and percent signs in the resulting
+// text are literal. Use SetColor for color changes.
+func (d *Door) Printf(format string, a ...any) error { return d.print(fmt.Sprintf(format, a...)) }
+
+func (d *Door) print(text string) error {
+	s, err := d.enter()
+	if err != nil {
+		return err
+	}
+	defer s.mu.Unlock()
+	return s.text(text, false)
+}
+
+func (s *session) text(text string, previousCR bool) error {
+	encoded, err := encode437(text, s.policy)
+	if err != nil {
+		return err
+	}
+	data := make([]byte, 0, len(encoded))
+	for i := 0; i < len(encoded); i++ {
+		if encoded[i] == '\n' && !previousCR {
+			data = append(data, '\r')
+		}
+		data = append(data, encoded[i])
+		previousCR = encoded[i] == '\r'
+	}
+	if len(data) > math.MaxInt32 {
+		return ErrInvalidParameter
+	}
+	return s.result("print", native.Display(data, true))
+}
+
+// TextWriter returns a UTF-8 stream for use with fmt and text/template.
+// Use one writer per stream and Flush before switching to other I/O.
+func (d *Door) TextWriter() *TextWriter { return &TextWriter{door: d} }
+
+// TextWriter keeps at most one incomplete UTF-8 sequence across writes.
+type TextWriter struct {
+	door       *Door
+	prefix     string
+	previousCR bool
+}
+
+// Write counts accepted UTF-8 bytes including an incomplete final sequence.
+// In strict mode an encoding error rejects this entire write.
+func (w *TextWriter) Write(p []byte) (int, error) {
+	s, err := w.door.enter()
+	if err != nil {
+		return 0, err
+	}
+	defer s.mu.Unlock()
+	text := w.prefix + string(p)
+	end := len(text)
+	for i := len(text) - 1; i >= 0 && i >= len(text)-utf8.UTFMax; i-- {
+		if utf8.RuneStart(text[i]) {
+			if !utf8.FullRuneInString(text[i:]) {
+				end = i
+			}
+			break
+		}
+	}
+	if end != 0 {
+		if err := s.text(text[:end], w.previousCR); err != nil {
+			return 0, err
+		}
+		w.previousCR = text[end-1] == '\r'
+	}
+	w.prefix = strings.Clone(text[end:])
+	return len(p), nil
+}
+
+// Flush finishes the stream. In strict mode an incomplete rune is left
+// pending and returns ErrEncoding. In replacement mode it emits one '?'.
+func (w *TextWriter) Flush() error {
+	s, err := w.door.enter()
+	if err != nil {
+		return err
+	}
+	defer s.mu.Unlock()
+	if w.prefix != "" {
+		if s.policy == Strict {
+			return ErrEncoding
+		}
+		if err := s.text("?", false); err != nil {
+			return err
+		}
+		w.prefix = ""
+	}
+	w.previousCR = false
+	return nil
+}
+
+// WriteEncoded displays counted CP437 bytes, including NUL. V6 performs
+// native output conversion for the connection. Local-only is unsupported.
+func (d *Door) WriteEncoded(p []byte, to Destination) error {
+	if len(p) > math.MaxInt32 || to > OutputLocal {
+		return ErrInvalidParameter
+	}
+	if to == OutputLocal {
+		return ErrUnsupported
+	}
+	return d.command("display", func() int { return native.Display(p, to == OutputBoth) })
+}
+
+// WriteEmulated interprets trusted native display codes. V6 supports
+// both destinations or local output and requires a NUL-free stream.
+func (d *Door) WriteEmulated(p []byte, to Destination) error {
+	if len(p) > math.MaxInt32 || to > OutputLocal || bytes.IndexByte(p, 0) >= 0 {
+		return ErrInvalidParameter
+	}
+	if to == OutputRemote {
+		return ErrUnsupported
+	}
+	return d.command("emulate", func() int { return native.Emulate(p, to == OutputBoth) })
+}
+
+// SendFile displays a trusted display file. An extensionless name selects
+// a format appropriate for the caller's terminal.
+func (d *Door) SendFile(path string) error {
+	if err := validatePath(path); err != nil {
+		return err
+	}
+	return d.command("display file", func() int { return native.SendFile(path) })
+}
+
+func validatePath(path string) error {
+	if path == "" || strings.IndexByte(path, 0) >= 0 {
+		return ErrInvalidParameter
+	}
+	if runtime.GOOS == "windows" {
+		for _, r := range path {
+			if r > 127 {
+				return ErrEncoding
+			}
+		}
+	}
+	return nil
+}

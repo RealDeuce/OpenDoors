@@ -1,0 +1,52 @@
+// Package native provides serialized calls into OpenDoors.
+// The caller pins the owner and guards session lifetime.
+package native
+
+// #include <stdlib.h>
+// #include "bridge.h"
+import "C"
+
+import "unsafe"
+
+const Ended = C.OD_GO_ENDED
+const Invalid = C.OD_GO_INVALID
+
+func flag(value bool) C.int {
+	if value {
+		return 1
+	}
+	return 0
+}
+
+type Config struct {
+	Notifications                                   bool
+	Program, Version, DropFile, LogFile, Registry   string
+	Local, Silent                                   bool
+	Node, Minutes                                   uint16
+	SetEncoding, UTF8, SetBinary, Receive, Transmit bool
+}
+
+func Start(cfg Config) int {
+	c := C.odgo_config{
+		notifications: flag(cfg.Notifications),
+		program:       C.CString(cfg.Program), version: C.CString(cfg.Version),
+		path: C.CString(cfg.DropFile), log_path: C.CString(cfg.LogFile),
+		registry: C.CString(cfg.Registry), local: flag(cfg.Local), silent: flag(cfg.Silent),
+		node: C.int(cfg.Node), minutes: C.int(cfg.Minutes), set_encoding: flag(cfg.SetEncoding),
+		utf8: flag(cfg.UTF8), set_binary: flag(cfg.SetBinary), receive: flag(cfg.Receive),
+		transmit: flag(cfg.Transmit),
+	}
+	// All five strings are copied into native storage before Start returns.
+	defer C.free(unsafe.Pointer(c.program))
+	defer C.free(unsafe.Pointer(c.version))
+	defer C.free(unsafe.Pointer(c.path))
+	defer C.free(unsafe.Pointer(c.log_path))
+	defer C.free(unsafe.Pointer(c.registry))
+	return int(C.odgo_start(&c))
+}
+
+func OpenLog() int { return int(C.odgo_log_open()) }
+
+func Poll() int { return int(C.odgo_poll()) }
+
+func Close(hangup bool) int { return int(C.odgo_close(flag(hangup))) }

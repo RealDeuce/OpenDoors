@@ -1,0 +1,125 @@
+kind	rust	layer	disposition	owner	names
+compatibility-alias	native	native	C only, C compatibility spelling	native	B_WHITE B_YELLOW STATUS_HELP STATUS_SYSTEM STATUS_USER1 STATUS_USER2 STATUS_USER3 STATUS_USER4
+compatibility-alias	native	native	C only, C compatibility spelling	native	caller_ansi caller_callsign caller_credit caller_downlimit caller_echomailentered caller_logindate caller_loginsec caller_logintime
+compatibility-alias	native	native	C only, C compatibility spelling	native	caller_logonpassword caller_netmailentered caller_numpages caller_readthru caller_sex caller_timelimit caller_timeofcreation caller_usernum
+compatibility-alias	native	native	C only, C compatibility spelling	native	caller_userrecord caller_wantchat config_file config_filename config_function default_personality key_help key_nohelp
+compatibility-alias	native	native	C only, C compatibility spelling	native	logfile mps od_avatar od_chat_colour1 od_chat_colour2 od_colour_char od_colour_config od_colour_delimiter
+compatibility-alias	native	native	C only, C compatibility spelling	native	od_colour_names od_config_colors od_config_colours od_config_lines od_config_text od_full_colour od_init_with_config od_kernal
+compatibility-alias	native	native	C only, C compatibility spelling	native	od_log_messages od_program_name od_rbbs_node od_registered_to od_registration_key od_set_colour ra_birthday ra_combinedrecord
+compatibility-alias	native	native	C only, C compatibility spelling	native	ra_comment ra_date_format ra_deducted_time ra_emsi_capabilities ra_emsi_crtdef ra_emsi_protocols ra_emsi_requests ra_emsi_session
+compatibility-alias	native	native	C only, C compatibility spelling	native	ra_emsi_software ra_error_free ra_file_area ra_firstcall ra_forward_to ra_hold_attr1 ra_hold_attr2 ra_hold_len
+compatibility-alias	native	native	C only, C compatibility spelling	native	ra_language ra_menustack ra_menustackpointer ra_msg_area ra_screenwidth ra_subdate ra_sysop_next ra_userhandle
+compatibility-alias	native	native	C only, C compatibility spelling	native	user_credit
+constant	adapter	bridge	Color and attributes	TestOutput	B_BLACK B_BLUE B_BROWN B_CYAN B_GREEN B_GREY B_MAGENTA B_RED
+constant	adapter	bridge	Color and attributes	TestOutput	B_WHITE B_YELLOW D_BLACK D_BLUE D_BROWN D_CYAN D_GREEN D_GREY
+constant	adapter	bridge	Color and attributes	TestOutput	D_MAGENTA D_RED L_BLACK L_BLUE L_CYAN L_GREEN L_MAGENTA L_RED
+constant	adapter	bridge	Color and attributes	TestOutput	L_WHITE L_YELLOW
+constant	adapter	bridge	Key	TestInput	EVENT_CHARACTER EVENT_EXTENDED_KEY GETIN_RAWCTRL OD_KEY_DELETE OD_KEY_DOWN OD_KEY_END OD_KEY_F1 OD_KEY_F10
+constant	adapter	bridge	Key	TestInput	OD_KEY_F11 OD_KEY_F12 OD_KEY_F2 OD_KEY_F3 OD_KEY_F4 OD_KEY_F5 OD_KEY_F6 OD_KEY_F7
+constant	adapter	bridge	Key	TestInput	OD_KEY_F8 OD_KEY_F9 OD_KEY_HOME OD_KEY_INSERT OD_KEY_LEFT OD_KEY_PGDN OD_KEY_PGUP OD_KEY_RIGHT
+constant	adapter	bridge	Key	TestInput	OD_KEY_SHIFTTAB OD_KEY_UP
+constant	adapter	native	Native policy, no public selector	native	ERRORLEVEL_CRITICAL ERRORLEVEL_DROPTOBBS ERRORLEVEL_ENABLE ERRORLEVEL_HANGUP ERRORLEVEL_INACTIVITY ERRORLEVEL_NOCARRIER ERRORLEVEL_NORMAL ERRORLEVEL_TIMEOUT
+constant	adapter	native	Native policy, no public selector	native	GETIN_NORMAL
+constant	adapter	bridge	OpError and private status handling	TestDiagnostic	ERR_FILEOPEN ERR_FILEREAD ERR_GENERALFAILURE ERR_LIMIT ERR_MEMORY ERR_NOGRAPHICS ERR_NOMATCH ERR_NONE
+constant	adapter	bridge	OpError and private status handling	TestDiagnostic	ERR_NOREMOTE ERR_NOTHINGWAITING ERR_PARAMETER ERR_UNSUPPORTED
+constant	adapter	bridge	ReadRaw	TestTransport	GETIN_RAW
+constant	native	native	C only, C build selector, attribute or pointer cast	native	INCLUDE_CONFIG_FILE INCLUDE_LOGFILE INCLUDE_MPS NO_CONFIG_FILE NO_LOGFILE NO_MPS ODAPIDEF ODCALL
+constant	native	native	C only, C build selector, attribute or pointer cast	native	ODFAR ODPLAT_NIX ODPLAT_WIN32 ODVCALL OD_API_VAR_DECL OD_API_VAR_DEFN OD_DLL OD_EXPORT
+constant	native	native	C only, C build selector, attribute or pointer cast	native	OD_GLOBAL_CONV OD_IMPORT OD_NAMING_CONVENTION OD_WIN32_STATIC PER_OD_ONEROW PER_OPENDOORS PER_PCBOARD PER_RA
+constant	native	native	C only, C build selector, attribute or pointer cast	native	PER_WILDCAT
+constant	native	native	C only, DOS personality or compiler interface	native	ODPLAT_DOS ODPLAT_DOS32
+constant	raw	native	C only, Native option or representation	native	BOX_BOTTOM BOX_LEFT BOX_LOWERLEFT BOX_LOWERRIGHT BOX_RIGHT BOX_TOP BOX_UPPERLEFT BOX_UPPERRIGHT
+constant	raw	native	C only, Native option or representation	native	CALLINFO CHAINTXT COM_DEFAULT_FLOW COM_DOOR32 COM_FOSSIL COM_INTERNAL COM_NO_FLOW COM_RTSCTS_FLOW
+constant	raw	native	C only, Native option or representation	native	COM_SOCKET COM_STDIO COM_WIN32 CURRENT CUSTOM DETECT_NORMAL DIRSEP DIRSEP_STR
+constant	raw	native	C only, Native option or representation	native	DIS_BPS_SETTING DIS_CARRIERDETECT DIS_DTR_DISABLE DIS_LOCAL_INPUT DIS_LOCAL_OVERRIDE DIS_SYSOP_KEYS DIS_TIMEOUT DOOR32SYS
+constant	raw	native	C only, Native option or representation	native	DOORSYS_DRWY DOORSYS_GAP DOORSYS_WILDCAT DORINFO1 EDIT_FLAG_ALLOW_CANCEL EDIT_FLAG_AUTO_DELETE EDIT_FLAG_AUTO_ENTER EDIT_FLAG_EDIT_STRING
+constant	raw	native	C only, Native option or representation	native	EDIT_FLAG_FIELD_MODE EDIT_FLAG_FILL_STRING EDIT_FLAG_KEEP_BLANK EDIT_FLAG_LEAVE_BLANK EDIT_FLAG_NORMAL EDIT_FLAG_NO_REDRAW EDIT_FLAG_PASSWORD_MODE EDIT_FLAG_PERMALITERAL
+constant	raw	native	C only, Native option or representation	native	EDIT_FLAG_SHOW_SIZE EDIT_FLAG_STRICT_INPUT EDIT_MENU_DO_NOTHING EDIT_MENU_EXIT_EDITOR EDIT_RETURN_ACCEPT EDIT_RETURN_CANCEL EDIT_RETURN_ERROR EDIT_RETURN_NEXT
+constant	raw	native	C only, Native option or representation	native	EDIT_RETURN_PREVIOUS EFLAG_NORMAL ES_DELETED ES_DISABLED ES_ENABLED EXITINFO FALSE FORMAT_FTSC_MESSAGE
+constant	raw	native	C only, Native option or representation	native	FORMAT_LINE_BREAKS FORMAT_NO_WORDWRAP FORMAT_PARAGRAPH_BREAKS IRET MAYBE MENU_ALLOW_CANCEL MENU_DESTROY MENU_KEEP
+constant	raw	native	C only, Native option or representation	native	MENU_NORMAL MENU_PULLDOWN NO_DOOR_FILE OD_BITMAP_MOUSE_LEFT OD_BITMAP_MOUSE_MIDDLE OD_BITMAP_MOUSE_RIGHT OD_BITMAP_MOUSE_X1 OD_BITMAP_MOUSE_X2
+constant	raw	native	C only, Native option or representation	native	OD_MULTIEDIT_ERROR OD_MULTIEDIT_SUCCESS OD_NO_TIMEOUT PAGE_DISABLE PAGE_ENABLE PAGE_USE_HOURS PEROP_CUSTOMKEY PEROP_DEINITIALIZE
+constant	raw	native	C only, Native option or representation	native	PEROP_DISPLAY1 PEROP_DISPLAY2 PEROP_DISPLAY3 PEROP_DISPLAY4 PEROP_DISPLAY5 PEROP_DISPLAY6 PEROP_DISPLAY7 PEROP_DISPLAY8
+constant	raw	native	C only, Native option or representation	native	PEROP_INITIALIZE PEROP_UPDATE1 PEROP_UPDATE2 PEROP_UPDATE3 PEROP_UPDATE4 PEROP_UPDATE5 PEROP_UPDATE6 PEROP_UPDATE7
+constant	raw	native	C only, Native option or representation	native	PEROP_UPDATE8 POPUP_ERROR POPUP_ESCAPE POPUP_LEFT POPUP_RIGHT P_NOWAIT P_WAIT QBBS275EXITINFO
+constant	raw	native	C only, Native option or representation	native	RA1EXITINFO RA2EXITINFO SCROLL_NORMAL SCROLL_NO_CLEAR SFDOORSDAT STATUS_ALTERNATE_1 STATUS_ALTERNATE_2 STATUS_ALTERNATE_3
+constant	raw	native	C only, Native option or representation	native	STATUS_ALTERNATE_4 STATUS_ALTERNATE_5 STATUS_ALTERNATE_6 STATUS_ALTERNATE_7 STATUS_NONE STATUS_NORMAL TRIBBSSYS TRUE
+constant	raw	native	Private ABI guard only	native	OD_VERSION
+constant	raw	bridge	Private launch configuration	TestCaller	BBSDEVDRP DIS_INFOFILE DIS_NAME_PROMPT
+control-field	raw	bridge	Flush stdio prompts	TestInput	od_com_method
+control-field	adapter	bridge	Config	TestValidation	info_path od_force_local od_inactive_warning od_inactivity od_maxtime od_node od_prog_name od_prog_version
+control-field	adapter	bridge	Connection	TestCaller	baud
+control-field	adapter	bridge	Display output	TestOutput	od_cp437_to_utf8_out
+control-field	adapter	bridge	DrainNotifications	TestServices	od_cafter_chat od_cbefore_chat od_time_msg_func
+control-field	adapter	bridge	Inactivity	TestServices	od_inactivity_warning
+control-field	adapter	bridge	Log, PageSysop and Menu	TestServices	od_logfile_name
+control-field	adapter	bridge	Run and private lifecycle	TestLifecycle	od_before_exit od_disable od_error od_errorlevel od_noexit od_silent_mode
+control-field	adapter	bridge	TimeRemaining	TestCaller	od_maxtime_deduction
+control-field	adapter	bridge	User, System and Terminal	TestCaller	od_info_type sysop_name system_name user_ansi user_handle user_location user_name user_rip
+control-field	adapter	bridge	User, System and Terminal	TestCaller	user_screen_length user_screenwidth user_security user_timelimit
+control-field	raw	native	C only, BBS-specific record or policy	native	event_days event_errorlevel event_force event_last_run event_starttime event_status system_calls system_last_caller
+control-field	raw	native	C only, BBS-specific record or policy	native	system_last_handle timelog_busyperday timelog_busyperhour timelog_start_date user_address user_attrib2 user_attrib3 user_attribute
+control-field	raw	native	C only, BBS-specific record or policy	native	user_avatar user_birthday user_callsign user_combinedrecord user_comment user_credit user_dataphone user_date_format
+control-field	raw	native	C only, BBS-specific record or policy	native	user_deducted_time user_downk user_downlimit user_downloads user_echomailentered user_emsi_capabilities user_emsi_crtdef user_emsi_protocols
+control-field	raw	native	C only, BBS-specific record or policy	native	user_emsi_requests user_emsi_session user_emsi_software user_error_free user_expert user_file_area user_file_group user_firstcall
+control-field	raw	native	C only, BBS-specific record or policy	native	user_flags user_forward_to user_group user_hold_attr1 user_hold_attr2 user_hold_len user_homephone user_language
+control-field	raw	native	C only, BBS-specific record or policy	native	user_last_birthday_check user_last_cost_menu user_last_pwdchange user_lastdate user_lastread user_lasttime user_logindate user_loginsec
+control-field	raw	native	C only, BBS-specific record or policy	native	user_logintime user_logon_pwd_crc user_logonpassword user_menu_cost user_menustack user_menustackpointer user_messages user_msg_area
+control-field	raw	native	C only, BBS-specific record or policy	native	user_msg_group user_net_credit user_netmailentered user_num user_numcalls user_numpages user_org user_password
+control-field	raw	native	C only, BBS-specific record or policy	native	user_pending user_protocol user_pwd_crc user_readthru user_reasonforchat user_sex user_subdate user_time_used
+control-field	raw	native	C only, BBS-specific record or policy	native	user_timeofcreation user_todayk user_upk user_uploads user_wantchat user_xi_record
+control-field	raw	native	C only, Legacy-only customization or detail	native	od_disable_inactivity od_nocopyright user_rip_ver
+control-field	raw	native	C only, Native callback or operator binding	native	key_chat key_dosshell key_drop2bbs key_hangup key_keyboardoff key_lesstime key_lockout key_moretime
+control-field	raw	native	C only, Native callback or operator binding	native	key_status key_sysopnext od_after_shell od_before_shell od_cafter_shell od_cbefore_shell od_cmd_line_flag_handler od_cmd_line_handler
+control-field	raw	native	C only, Native callback or operator binding	native	od_cmd_line_help_func od_config_callback od_config_file od_config_function od_default_personality od_help_callback od_hot_function od_ker_exec
+control-field	raw	native	C only, Native callback or operator binding	native	od_local_input od_mps od_no_file_func
+control-field	raw	native	C only, Use checked od_log_open after initialization	native	od_logfile
+control-field	raw	native	C only, V6 internal state or customization	native	od_after_chat od_always_clear od_app_icon od_before_chat od_box_chars od_cfg_lines od_cfg_text od_chat_active
+control-field	raw	native	C only, V6 internal state or customization	native	od_chat_color1 od_chat_color2 od_chat_reason od_clear_on_exit od_cmd_line_help od_cmd_show od_color_char od_color_delimiter
+control-field	raw	native	C only, V6 internal state or customization	native	od_color_names od_com_address od_com_fifo_trigger od_com_flow_control od_com_irq od_com_no_fifo od_com_rx_buf
+control-field	raw	native	C only, V6 internal state or customization	native	od_com_tx_buf od_config_filename od_connect_speed od_continue od_continue_col od_continue_no od_continue_nonstop od_continue_yes
+control-field	raw	native	C only, V6 internal state or customization	native	od_cur_attrib od_current_statusline od_day od_default_rip_win od_disable_dtr od_emu_simulate_modem od_exiting od_extended_info
+control-field	raw	native	C only, V6 internal state or customization	native	od_full_color od_full_put od_hanging_up od_help_text od_help_text2 od_hot_key od_in_buf_size od_inactivity_timeout
+control-field	raw	native	C only, V6 internal state or customization	native	od_internal_debug od_last_hot od_last_input od_list_comment_col od_list_name_col od_list_offline_col od_list_pause od_list_size_col
+control-field	raw	native	C only, V6 internal state or customization	native	od_list_stop od_list_title_col od_local_win_col od_logfile_disable od_logfile_messages od_max_key_latency od_menu_border_col od_menu_highkey_col
+control-field	raw	native	C only, V6 internal state or customization	native	od_menu_highlight_col od_menu_key_col od_menu_text_col od_menu_title_col od_month od_no_fossil od_no_keyboard od_no_ra_codes
+control-field	raw	native	C only, V6 internal state or customization	native	od_no_response od_no_sysop od_no_time od_num_keys od_offline od_okaytopage od_open_handle od_page_len
+control-field	raw	native	C only, V6 internal state or customization	native	od_page_pausing od_page_statusline od_pageendmin od_pagestartmin od_paging od_press_key od_prog_copyright od_ra_info
+control-field	raw	native	C only, V6 internal state or customization	native	od_reg_key od_reg_name od_sending_rip od_spawn_freeze_time od_status_line od_status_on od_swapping_disable od_swapping_noems
+control-field	raw	native	C only, V6 internal state or customization	native	od_swapping_path od_sysop_next od_time_left od_time_warning od_update_status_now od_use_socket od_user_keyboard_on od_want_chat
+control-field	raw	native	C only, V6 internal state or customization	native	port sysop_next
+function	adapter	bridge	Display output	TestOutput	od_disp od_disp_emu od_send_file
+function	adapter	bridge	Event and input	TestInput	od_clear_keybuffer od_get_input od_get_input_until od_get_time od_key_pending
+function	adapter	bridge	Log, PageSysop and Menu	TestServices	od_hotkey_menu od_log_open od_log_write od_page
+function	adapter	bridge	Poll, Sleep and input processing	TestInput	od_carrier od_kernel od_reset_inactivity od_sleep
+function	adapter	bridge	Run and private lifecycle	TestLifecycle	od_control_get od_exit od_init
+function	adapter	bridge	Screen and Rect	TestOutput	od_clr_line od_clr_scr od_draw_box od_get_cursor od_gettext od_restore_screen_ex od_save_screen_ex od_save_screen_size
+function	adapter	bridge	Screen and Rect	TestOutput	od_scroll od_set_attrib od_set_color od_set_cursor
+function	adapter	bridge	TelnetBinary	TestTransport	od_get_telnet_binary od_set_telnet_binary_fallback
+function	adapter	bridge	User, System and Terminal	TestCaller	od_get_user_id
+function	adapter	bridge	WithReservation	TestReservation	od_reserve_configure od_reserve_end od_reserve_request od_reserve_wait od_reserve_wait_until
+function	adapter	bridge	WithUnsolicitedOutputDisabled	TestTransport	od_enable_unsolicited_output
+function	adapter	bridge	WriteRaw	TestTransport	od_send
+function	raw	native	C only, Bitmap storage and window lifetime	native	od_local_bitmap_close od_local_bitmap_open od_local_bitmap_present od_local_bitmap_set_pointer_visible od_local_bitmap_wait
+function	raw	native	C only, C argv ownership and exit behavior	native	od_free_split_cmd_line od_parse_cmd_line od_parse_cmd_line_cons od_split_cmd_line
+function	raw	native	C only, Caller-owned native buffers	native	od_edit_str od_multiline_edit od_puttext od_restore_screen od_save_screen
+function	raw	native	C only, Legacy personality support	native	od_add_personality od_set_personality pdef_od_onerow pdef_opendoors pdef_pcboard pdef_ra pdef_wildcat
+function	raw	native	C only, Native transport controls	native	od_get_user_8bit od_set_dtr od_set_port od_set_user_8bit
+function	raw	native	C only, Process and environment ownership	native	od_spawn od_spawnvpe
+function	raw	native	C only, Use checked od_log_open after initialization	native	ODLogEnable
+function	raw	native	C only, V6 window pointer ownership	native	od_window_create od_window_remove
+function	raw	native	C only, V6-specific convenience or policy	native	ODConfigInit ODMPSEnable od_autodetect od_chat od_color_config od_emulate od_list_files od_local_display_is_tty
+function	raw	native	C only, V6-specific convenience or policy	native	od_popup_menu od_send_file_section od_set_statusline
+function	raw	go	Go event editor replaces C helper	TestInput	od_get_answer od_get_key od_input_str
+function	raw	go	Go formatting replaces C helper	TestOutput	od_disp_str od_printf od_putch od_repeat
+global	adapter	bridge	Run and private lifecycle	TestLifecycle	od_control
+personality-function	native	native	C only, DOS personality or compiler interface	native	ODScrnDisplayBuffer ODScrnDisplayChar ODScrnDisplayString ODScrnGetText ODScrnPrintf ODScrnPutText ODScrnSetAttribute ODScrnSetCursorPos
+personality-function	native	native	C only, DOS personality or compiler interface	native	ODStatAddKey ODStatForceStatusUpdate ODStatGetUserAge ODStatRemoveKey
+personality-global	native	native	C only, DOS personality or compiler interface	native	szStatusText
+type	adapter	bridge	Event and input	TestInput	tODInputEvent tODInputEventType tODMilliSec
+type	adapter	bridge	Run and private lifecycle	TestLifecycle	tODControl
+type	adapter	bridge	WithReservation	TestReservation	tODReserveResult
+type	adapter	bridge	WriteRaw	TestTransport	tODSendResult
+type	raw	native	C only, Bitmap storage and window lifetime	native	tODBitmap tODBitmapColor tODBitmapEvent tODBitmapEventType tODBitmapFrame tODBitmapMode tODBitmapPixelFormat tODBitmapResult
+type	raw	native	C only, Native ABI type	native	BOOL BYTE DWORD DWORD_PTR INT INT16 INT32 INT8
+type	raw	native	C only, Native ABI type	native	OD_COMPONENT OD_PERSONALITY_PROC UINT WORD tODEditMenuResult tODEditOptions tODEditTextFormat

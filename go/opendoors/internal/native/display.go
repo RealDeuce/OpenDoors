@@ -1,0 +1,150 @@
+package native
+
+/*
+#include <stdlib.h>
+#include <OpenDoor.h>
+#include "bridge.h"
+*/
+import "C"
+
+import "unsafe"
+
+const (
+	NoANSI      = C.ERR_NOGRAPHICS
+	NoRemote    = C.ERR_NOREMOTE
+	Unsupported = C.ERR_UNSUPPORTED
+	Parameter   = C.ERR_PARAMETER
+)
+
+// V6 display calls have no delivery confirmation. Check for a nested
+// shutdown without treating a diagnostic from kernel work as a short send.
+func Display(data []byte, echo bool) int {
+	if !echo && C.odgo_is_local() != 0 {
+		return NoRemote
+	}
+	if len(data) > 0 {
+		C.od_disp((*C.char)(unsafe.Pointer(&data[0])), C.INT(len(data)), C.BOOL(flag(echo)))
+	}
+	return int(C.odgo_boolean(1))
+}
+
+func Emulate(data []byte, echo bool) int {
+	stream := C.CString(string(data))
+	defer C.free(unsafe.Pointer(stream))
+	C.od_disp_emu(stream, C.BOOL(flag(echo)))
+	return int(C.odgo_boolean(1))
+}
+
+func SendFile(path string) int {
+	name := C.CString(path)
+	defer C.free(unsafe.Pointer(name))
+	C.odgo_begin()
+	return int(C.odgo_boolean(C.int(C.od_send_file(name))))
+}
+
+func SetColor(fg, bg byte) int {
+	C.odgo_begin()
+	C.od_set_color(C.INT(fg), C.INT(bg))
+	return int(C.odgo_result())
+}
+
+func SetAttribute(attr byte) int {
+	C.odgo_begin()
+	C.od_set_attrib(C.INT(attr))
+	return int(C.odgo_result())
+}
+
+func ClearScreen() int {
+	C.odgo_begin()
+	C.od_clr_scr()
+	return int(C.odgo_result())
+}
+
+func ClearLine() int {
+	C.odgo_begin()
+	C.od_clr_line()
+	return int(C.odgo_result())
+}
+
+func SetCursor(row, col int) int {
+	C.odgo_begin()
+	C.od_set_cursor(C.INT(row+1), C.INT(col+1))
+	return int(C.odgo_result())
+}
+
+func Cursor() (row, col, code int) {
+	var r, c C.INT
+	C.odgo_begin()
+	C.od_get_cursor(&r, &c)
+	return int(r) - 1, int(c) - 1, int(C.odgo_result())
+}
+
+func Cell(row, col int) (ch, attr byte, code int) {
+	var data [2]byte
+	y, x := C.INT(row+1), C.INT(col+1)
+	C.odgo_begin()
+	ok := C.od_gettext(x, y, x, y, unsafe.Pointer(&data[0]))
+	return data[0], data[1], int(C.odgo_boolean(C.int(ok)))
+}
+
+func DrawBox(left, top, right, bottom int) int {
+	if left >= right || top >= bottom || right >= 80 || bottom >= 25 {
+		return Invalid
+	}
+	// The native box check does not account for a smaller active window.
+	if _, _, code := Cell(bottom, right); code != 0 {
+		return code
+	}
+	C.odgo_begin()
+	ok := C.od_draw_box(C.BYTE(left+1), C.BYTE(top+1), C.BYTE(right+1), C.BYTE(bottom+1))
+	return int(C.odgo_boolean(C.int(ok)))
+}
+
+func Scroll(left, top, right, bottom, distance int) int {
+	C.odgo_begin()
+	ok := C.od_scroll(C.INT(left+1), C.INT(top+1), C.INT(right+1), C.INT(bottom+1), C.INT(distance), C.SCROLL_NORMAL)
+	return int(C.odgo_boolean(C.int(ok)))
+}
+
+type Snapshot struct {
+	cols, rows int
+	data       []byte
+}
+
+func screenSize() (int, int) {
+	C.odgo_begin()
+	n := C.od_save_screen_size()
+	return int(n), int(C.odgo_boolean(flag(n != 0)))
+}
+
+func SaveScreen() (Snapshot, int) {
+	cols, rows, _, _, _ := Terminal()
+	n, code := screenSize()
+	if code != 0 {
+		return Snapshot{}, code
+	}
+	if n <= 0 {
+		return Snapshot{}, Invalid
+	}
+	buf := make([]byte, n)
+	C.odgo_begin()
+	ok := C.od_save_screen_ex(unsafe.Pointer(&buf[0]), C.DWORD(n))
+	return Snapshot{cols, rows, buf}, int(C.odgo_boolean(C.int(ok)))
+}
+
+func RestoreScreen(saved Snapshot) int {
+	cols, rows, _, _, _ := Terminal()
+	if saved.cols != cols || saved.rows != rows {
+		return Invalid
+	}
+	n, code := screenSize()
+	if code != 0 {
+		return code
+	}
+	if n <= 0 || n != len(saved.data) {
+		return Invalid
+	}
+	C.odgo_begin()
+	ok := C.od_restore_screen_ex(unsafe.Pointer(&saved.data[0]), C.DWORD(n))
+	return int(C.odgo_boolean(C.int(ok)))
+}

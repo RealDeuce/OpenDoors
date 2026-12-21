@@ -24,7 +24,8 @@ Traditional OpenDoors version 6.40.
   option and Hello, Vote, Ski and binary echo examples. The initial crate
   versions are `opendoors-sys 6.4.0` and `opendoors 0.1.0`.
 - Added Python bindings with a native extension, type information and
-  examples including SQLite trivia.
+  examples including SQLite trivia. Added Go bindings with bundled and
+  installed library modes.
   Language package publication is independent of the native release.
 - Added pkg-config metadata and Windows console targets. Reorganized
   headers, sources and example data while preserving the C examples.

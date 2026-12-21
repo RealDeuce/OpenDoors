@@ -1,0 +1,172 @@
+package opendoors_test
+
+import (
+	"errors"
+	"io"
+	"math"
+	"net"
+	"testing"
+	"time"
+
+	od "github.com/RealDeuce/OpenDoors/go/opendoors"
+)
+
+func send(t *testing.T, peer net.Conn, data string) {
+	t.Helper()
+	if n, err := io.WriteString(peer, data); err != nil || n != len(data) {
+		t.Fatal(n, err)
+	}
+}
+
+func awaitKey(t *testing.T, d *od.Door) {
+	t.Helper()
+	deadline := time.Now().Add(time.Second)
+	for {
+		ready, err := d.KeyPending()
+		must(t, err)
+		if ready {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("no key queued")
+		}
+		time.Sleep(time.Millisecond)
+	}
+}
+
+func TestInput(t *testing.T) {
+	for _, scenario := range []string{"local", "keys", "timed", "strict", "replace", "lost", "idle"} {
+		t.Run(scenario, func(t *testing.T) {
+			isolated(t, "TestInput", scenario, func(t *testing.T) {
+				cfg := od.Config{Local: true, Silent: true}
+				var peer net.Conn
+				if scenario != "local" {
+					encoding := "UTF-8"
+					if scenario == "keys" {
+						encoding = "IBM437"
+					}
+					cfg, peer = remote(t, false, encoding, true)
+				}
+				if scenario == "replace" {
+					cfg.EncodingErrors = od.Replace
+				}
+				if scenario == "idle" {
+					cfg.Inactivity = &od.Inactivity{Timeout: time.Second}
+				}
+				must(t, cfg.Run(func(d *od.Door) error {
+					switch scenario {
+					case "local":
+						if _, ok, err := d.PollEvent(); ok || err != nil {
+							t.Fatal(ok, err)
+						}
+						must(t, d.Sleep(0))
+						must(t, d.Sleep(100*time.Nanosecond))
+						must(t, d.ResetInactivity())
+						if !errors.Is(d.Sleep(-1), od.ErrInvalidParameter) {
+							t.Fatal("negative sleep")
+						}
+					case "keys":
+						send(t, peer, "Z\x82\x1b[A\x1b[24~\x05\x00\x4b")
+						awaitKey(t, d)
+						ev, ok, err := d.PollEvent()
+						if err != nil || !ok || ev.Source != od.RemoteInput || ev.Key.Rune != 'Z' {
+							t.Fatal(ev, ok, err)
+						}
+						for _, want := range []od.Key{{Rune: 'é'}, {Code: od.KeyUp}, {Code: od.KeyF12}, {Rune: 5}, {Code: od.KeyLeft}} {
+							if k, err := d.ReadKey(); k != want || err != nil {
+								t.Fatal(k, want, err)
+							}
+						}
+						send(t, peer, "D")
+						awaitKey(t, d)
+						must(t, d.ClearInput())
+						if _, ok, err := d.PollEvent(); ok || err != nil {
+							t.Fatal(ok, err)
+						}
+						send(t, peer, "ab\b cde\rxy")
+						for _, n := range []int{0, 65535} {
+							if _, err := d.ReadLine(n); !errors.Is(err, od.ErrInvalidParameter) {
+								t.Fatal(n, err)
+							}
+						}
+						if line, err := d.ReadLine(3); line != "a c" || err != nil {
+							t.Fatal(line, err)
+						}
+						for _, choices := range []string{"", "\r", "é"} {
+							if _, err := d.Answer(choices); !errors.Is(err, od.ErrInvalidParameter) {
+								t.Fatal(choices, err)
+							}
+						}
+						if c, err := d.Answer("YN"); c != 'Y' || err != nil {
+							t.Fatal(c, err)
+						}
+					case "timed":
+						for _, duration := range []time.Duration{-1, math.MaxUint32 * time.Millisecond, math.MaxInt64} {
+							if _, _, err := d.ReadEventTimeout(duration); !errors.Is(err, od.ErrInvalidParameter) {
+								t.Fatal(duration, err)
+							}
+						}
+						for _, delay := range []time.Duration{0, 1, 20 * time.Millisecond} {
+							start := time.Now()
+							if _, ok, err := d.ReadEventTimeout(delay); ok || err != nil || time.Since(start) > time.Second {
+								t.Fatal(delay, ok, err)
+							}
+						}
+						send(t, peer, "\x1b")
+						awaitKey(t, d)
+						start := time.Now()
+						if e, ok, err := d.ReadEventTimeout(20 * time.Millisecond); !ok || err != nil || e.Key.Rune != 27 || time.Since(start) > 200*time.Millisecond {
+							t.Fatal(e, ok, err, time.Since(start))
+						}
+						send(t, peer, "M")
+						if e, ok, err := d.ReadEventTimeout((math.MaxUint32 - 1) * time.Millisecond); !ok || err != nil || e.Key.Rune != 'M' {
+							t.Fatal(e, ok, err)
+						}
+					case "strict", "replace":
+						for _, b := range []byte{0xf0, 0x9f, 0x94} {
+							send(t, peer, string([]byte{b}))
+							if _, ok, err := d.ReadEventTimeout(15 * time.Millisecond); ok || err != nil {
+								t.Fatal(ok, err)
+							}
+						}
+						send(t, peer, "\x91\xc3X\xffA")
+						if ev, err := d.ReadEvent(); ev.Key.Rune != '🔑' || err != nil {
+							t.Fatal(ev, err)
+						}
+						for _, want := range "XA" {
+							k, err := d.ReadKey()
+							if scenario == "strict" && !errors.Is(err, od.ErrEncoding) || scenario == "replace" && (err != nil || k.Rune != '�') {
+								t.Fatal(k, err)
+							}
+							if k, err = d.ReadKey(); k.Rune != want || err != nil {
+								t.Fatal(k, err)
+							}
+						}
+						send(t, peer, "\xc3")
+						if _, ok, err := d.ReadEventTimeout(20 * time.Millisecond); ok || err != nil {
+							t.Fatal(ok, err)
+						}
+						must(t, d.ClearInput())
+						send(t, peer, "AéZ\r")
+						if line, err := d.ReadLine(3); line != "Aé" || err != nil {
+							t.Fatal(line, err)
+						}
+					case "lost":
+						must(t, peer.Close())
+						if _, _, err := d.ReadEventTimeout(time.Second); !errors.Is(err, od.ErrDisconnected) && !errors.Is(err, od.ErrSessionEnded) {
+							t.Fatal(err)
+						}
+					case "idle":
+						if _, _, err := d.ReadEventTimeout(5 * time.Second); !errors.Is(err, od.ErrSessionEnded) {
+							t.Fatal(err)
+						}
+						if !errors.Is(d.Poll(), od.ErrSessionEnded) {
+							t.Fatal("re-entered after exit")
+						}
+					}
+					return nil
+				}))
+			})
+		})
+	}
+}

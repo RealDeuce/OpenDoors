@@ -1,0 +1,207 @@
+package opendoors_test
+
+import (
+	"errors"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	od "github.com/RealDeuce/OpenDoors/go/opendoors"
+)
+
+// Each helper runs in a clean directory with a single native session.
+func isolated(t *testing.T, test, scenario string, fn func(*testing.T)) {
+	t.Helper()
+	if os.Getenv("OD_GO_CHILD") == test+"/"+scenario {
+		fn(t)
+		if err := os.WriteFile("completed", nil, 0600); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command(exe, "-test.run=^"+test+"$/^"+scenario+"$", "-test.timeout=20s")
+	cmd.Dir = t.TempDir()
+	// V6 treats even an empty launcher variable as an explicit override.
+	for _, env := range os.Environ() {
+		key, _, _ := strings.Cut(env, "=")
+		switch strings.ToUpper(key) {
+		case "BBSDEV_DRP", "TASK", "SBBSNNUM", "OPENDOORS_TELNET_BINARY":
+			continue
+		}
+		cmd.Env = append(cmd.Env, env)
+	}
+	cmd.Env = append(cmd.Env, "OD_GO_CHILD="+test+"/"+scenario, "OPENDOORS_LOCAL_DISPLAY=off")
+	if output, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("%v\n%s", err, output)
+	}
+	if _, err := os.Stat(filepath.Join(cmd.Dir, "completed")); err != nil {
+		t.Fatal("helper did not return")
+	}
+}
+
+func TestCaller(t *testing.T) {
+	for _, scenario := range []string{"local", "door32", "gap", "bbsdev", "cleanup"} {
+		t.Run(scenario, func(t *testing.T) {
+			isolated(t, "TestCaller", scenario, func(t *testing.T) { caller(t, scenario) })
+		})
+	}
+}
+
+func caller(t *testing.T, scenario string) {
+	bad := od.Config{Program: "bad\x00"}
+	if err := bad.Run(func(*od.Door) error { return nil }); !errors.Is(err, od.ErrInvalidParameter) {
+		t.Fatal(err)
+	}
+	cfg := od.Config{Silent: true, Node: 8, Program: "App", Version: "1.2", Inactivity: &od.Inactivity{Timeout: 200 * time.Second, Warning: 17 * time.Second}}
+	var path, data string
+	switch scenario {
+	case "local":
+		cfg.Local = true
+		cfg.MaxTime = 4 * time.Minute
+		t.Setenv("BBSDEV_DRP", "ignored")
+	case "door32":
+		path = "door32.sys"
+		data = "0\n0\n0\nBBS\n17\nFixture Caller\nFixture Alias\n42\n60\n1\n3\n"
+		cfg.DropFile = path
+	case "gap", "cleanup":
+		path = "door.sys"
+		lines := strings.Split(strings.Repeat("0\n", 30)+"0", "\n")
+		for i, text := range map[int]string{0: "COM0:STDIO", 2: "8N1", 3: "3", 4: "N", 9: "Fixture Caller", 10: "Caf\x82", 11: "555-1212", 12: "555-1213", 13: "unused", 14: "42", 18: "60", 19: "GR", 20: "30", 23: "plain protocol", 24: "01-02-24", 25: "17"} {
+			lines[i] = text
+		}
+		data = strings.Join(lines, "\n") + "\n"
+		cfg.DropFile = path
+		cfg.MaxTime = 45 * time.Minute
+	case "bbsdev":
+		path = "BBSDEV.DRP"
+		data = "1.0\nlocal\n\nRenée\n🔑:42\n100\n33\nY\nN\n1.332\n\nIBM437\nen-US\nBBS 1.0\nThe Café\nJörg\n65535\n7\nN\n"
+		full, err := filepath.Abs(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv("BBSDEV_DRP", full)
+		cfg.DropFile = "missing.sys"
+		cfg.Encoding = od.UTF8
+	}
+	if path != "" {
+		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var saved od.User
+	app := errors.New("application")
+	err := cfg.Run(func(d *od.Door) error {
+		u, err := d.User()
+		if err != nil {
+			return err
+		}
+		saved = u
+		sys, err := d.System()
+		if err != nil {
+			return err
+		}
+		term, err := d.Terminal()
+		if err != nil {
+			return err
+		}
+		left, err := d.TimeRemaining()
+		if err != nil {
+			return err
+		}
+		if !term.ANSI {
+			t.Fatal("no ANSI", term)
+		}
+		if got, err := d.Inactivity(); err != nil || got != *cfg.Inactivity {
+			t.Fatal(got, err)
+		}
+		if err := d.SetInactivity(od.Inactivity{}); err != nil {
+			return err
+		}
+		if err := d.SetInactivity(od.Inactivity{Timeout: -time.Second}); !errors.Is(err, od.ErrInvalidParameter) {
+			t.Fatal(err)
+		}
+		if got, err := d.Inactivity(); err != nil || got != (od.Inactivity{}) {
+			t.Fatal(got, err)
+		}
+		switch scenario {
+		case "local":
+			if c, err := d.Connection(); err != nil || c != od.Local {
+				t.Fatal(c, err)
+			}
+			if sys.Node != 8 || term.Columns != 80 || left.Duration != 4*time.Minute {
+				t.Fatal(sys, term, left)
+			}
+		case "door32":
+			if u.Name != "Fixture Caller" || u.Alias != "Fixture Alias" || u.Security != 42 || sys.Node != 3 || string(u.ID.Bytes()) != "17:Fixture Caller" || left.Duration != time.Hour {
+				t.Fatal(u, sys, left)
+			}
+		case "bbsdev":
+			if u.Name != "Renée" || u.Alias != u.Name || string(u.NameBytes()) != "Renée" || u.Security != 65535 || string(u.ID.Bytes()) != "🔑:42" || sys.Name != "The Café" || sys.Sysop != "Jörg" || sys.Node != 7 || term.Rows != 33 || term.Columns != 100 || term.Encoding != od.CP437 || !left.AtMaximum {
+				t.Fatal(u, sys, term, left)
+			}
+		case "gap":
+			if u.Location != "Café" || term.Rows != 30 || left.Duration != 45*time.Minute {
+				t.Fatal(u, term, left)
+			}
+			if err := d.SetTimeRemaining(32760 * time.Minute); !errors.Is(err, od.ErrInvalidParameter) {
+				t.Fatal(err)
+			}
+		case "cleanup":
+			if err := os.Remove(path); err != nil {
+				return err
+			}
+			if err := os.Mkdir(path, 0700); err != nil {
+				return err
+			}
+			return app
+		}
+		if err := d.SetTimeRemaining(time.Second); !errors.Is(err, od.ErrInvalidParameter) {
+			t.Fatal(err)
+		}
+		if err := d.SetTimeRemaining(40 * time.Minute); err != nil {
+			return err
+		}
+		if got, err := d.TimeRemaining(); err != nil || got.Duration != 40*time.Minute || got.AtMaximum {
+			t.Fatal(got, err)
+		}
+		return nil
+	})
+	if scenario == "cleanup" {
+		var op *od.OpError
+		if !errors.Is(err, app) || !errors.As(err, &op) || op.Op != "shutdown" {
+			t.Fatal(err)
+		}
+		return
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if saved.Name == "" || !saved.ID.Valid() {
+		t.Fatal(saved)
+	}
+	b := saved.NameBytes()
+	b[0] = 0
+	if saved.NameBytes()[0] == 0 {
+		t.Fatal("borrowed caller name")
+	}
+	if path != "" {
+		got, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if scenario == "gap" {
+			if strings.Split(strings.ReplaceAll(string(got), "\r\n", "\n"), "\n")[18] != "55" {
+				t.Fatal("deduction lost")
+			}
+		} else if string(got) != data {
+			t.Fatal("rewrote", path)
+		}
+	}
+}

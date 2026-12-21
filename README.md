@@ -50,6 +50,10 @@ The optional [Python package](python/README.md) includes a PyO3 extension
 over the safe Rust crate. See [Writing a Python door](docs/guides/python.md)
 and the [five example scripts](python/examples/). The package is unpublished.
 
+The unpublished [Go module](go/README.md) builds the console sources with
+cgo by default. Use `-tags opendoors_system` for a matching shared SDK.
+See [Writing a Go door](docs/guides/go.md) and the [examples](go/examples/).
+
 ## CMake builds
 
 CMake 3.20 or newer can build the shared library, static library, examples,
