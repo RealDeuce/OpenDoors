@@ -368,7 +368,7 @@ static void reports_socket_readiness_receive_and_retry_outcomes(void)
    UT_ASSERT_EQ_INT(kODRCGeneralFailure,
       utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
    UT_ASSERT_EQ_INT(kTelnetInputData, ut_port.TelnetInputState);
-   UT_ASSERT_EQ_INT(FALSE, ut_port.bTelnetInputReplay);
+   UT_ASSERT_EQ_INT(FALSE, ut_port.bTelnetAfterCR);
 #endif
 #ifndef ODPLAT_WIN32
    reset_get(); ut_port.Method = kComMethodSocket;
@@ -445,6 +445,151 @@ static void filters_telnet_negotiation_before_returning_data(void)
    UT_ASSERT_EQ_INT('A', (BYTE)value);
    UT_ASSERT_EQ_UINT(4, ut_recv_calls);
    UT_ASSERT_EQ_INT(-1, ut_wait_us[3]);
+}
+
+#define UT_CUSTOM_MOCK_ODComFlushTelnet
+#define UT_CUSTOM_MOCK_ODComTelnetStatus
+static int ut_flush_failure, ut_report, ut_reports;
+tODResult utm_ODComFlushTelnet(tPortInfo *port)
+{
+   static const BYTE query[] = {255,250,5,1,255,240,255,254,5};
+   if(ut_flush_failure) return kODRCGeneralFailure;
+   UT_ASSERT_EQ_INT(9, port->nTelnetPending);
+   UT_ASSERT(memcmp(query, port->pTelnetPending, sizeof(query)) == 0);
+   port->nTelnetPending = 0;
+   return kODRCSuccess;
+}
+int utm_ODComTelnetStatus(const BYTE *data, unsigned length)
+{
+   UT_ASSERT_EQ_UINT(4, length);
+   UT_ASSERT_EQ_INT(5, data[0]); UT_ASSERT_EQ_INT(0, data[1]);
+   UT_ASSERT_EQ_INT(251, data[2]); UT_ASSERT_EQ_INT(0, data[3]);
+   ++ut_reports;
+   return ut_report;
+}
+
+static void accepts_only_a_complete_negotiated_status(void)
+{
+   static const BYTE report[] = {255,251,5,255,250,5,0,251,0,255,240,13};
+   static const BYTE refuse[] = {255,253,5,255,252,5,'A'};
+   static const BYTE malformed[] = {255,250,5,0,255,249,255,240,'A'};
+   char value;
+   tPortHandle h = ODPTR2HANDLE(&ut_port, tPortInfo);
+   int i;
+   ut_reports = 0;
+   for(i = -1; i <= 1; ++i)
+   {
+      reset_get(); ut_port.Method = kComMethodSocket;
+      ut_port.bTelnetSocket = TRUE;
+      ut_port.btTelnetBinary = 2;
+      ut_port.TelnetStatus = kStatusAwaitWill;
+      ut_report = i;
+      memcpy(ut_recv_bytes, report, sizeof(report));
+      UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComGetByte(h, &value, FALSE));
+      UT_ASSERT_EQ_INT(13, value);
+      UT_ASSERT_EQ_INT(i < 0 ? 2 : i, ut_port.btTelnetBinary);
+      UT_ASSERT_EQ_INT(i < 0 ? kStatusAwaitIs : kStatusOff, ut_port.TelnetStatus);
+   }
+   reset_get(); ut_port.Method = kComMethodSocket;
+   ut_port.bTelnetSocket = TRUE;
+   ut_port.btTelnetBinary = 3;
+   ut_port.TelnetStatus = kStatusAwaitWill;
+   memcpy(ut_recv_bytes, refuse, sizeof(refuse));
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComGetByte(h, &value, FALSE));
+   UT_ASSERT_EQ_INT('A', value);
+   UT_ASSERT_EQ_INT(kStatusOff, ut_port.TelnetStatus);
+   UT_ASSERT_EQ_INT(3, ut_port.btTelnetBinary);
+
+   reset_get(); ut_port.Method = kComMethodSocket;
+   ut_port.bTelnetSocket = TRUE;
+   ut_port.TelnetStatus = kStatusAwaitIs;
+   memcpy(ut_recv_bytes, malformed, sizeof(malformed));
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComGetByte(h, &value, FALSE));
+   UT_ASSERT_EQ_INT('A', value);
+   UT_ASSERT_EQ_INT(3, ut_reports);
+
+   reset_get(); ut_port.Method = kComMethodSocket;
+   ut_port.bTelnetSocket = TRUE;
+   ut_port.TelnetStatus = kStatusAwaitWill;
+   ut_port.nTelnetPending = 1;
+   ut_port.btTelnetSplit = 255;
+   memcpy(ut_recv_bytes, report, sizeof(report));
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComGetByte(h, &value, FALSE));
+   UT_ASSERT_EQ_INT(3, ut_reports);
+   ut_port.btTelnetSplit = 0;
+   ut_flush_failure = 1;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, utt_ODComGetByte(h, &value, FALSE));
+   ut_flush_failure = 0;
+}
+
+static void binary_status_supersedes_pending_nvt_padding(void)
+{
+   static const BYTE stream[] = {13,255,250,5,0,251,0,255,240,0,'A'};
+   tPortHandle h = ODPTR2HANDLE(&ut_port, tPortInfo);
+   char value;
+   reset_get(); ut_port.Method = kComMethodSocket;
+   ut_port.bTelnetSocket = TRUE;
+   ut_port.TelnetStatus = kStatusAwaitIs;
+   ut_report = 1;
+   memcpy(ut_recv_bytes, stream, sizeof(stream));
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComGetByte(h, &value, FALSE));
+   UT_ASSERT_EQ_INT(13, value);
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComGetByte(h, &value, FALSE));
+   UT_ASSERT_EQ_INT(0, value);
+}
+
+static void preserves_binary_payload_and_decodes_iac(void)
+{
+   static const BYTE input[] = {24,13,0,13,10,255,255};
+   static const BYTE expected[] = {24,13,0,13,10,255};
+   unsigned i;
+   char value;
+   reset_get(); ut_port.Method = kComMethodSocket;
+   ut_port.bTelnetSocket = TRUE;
+   ut_port.btTelnetBinary = 1;
+   memcpy(ut_recv_bytes, input, sizeof(input));
+   for(i = 0; i < sizeof(expected); ++i)
+   {
+      UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComGetByte(
+         ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
+      UT_ASSERT_EQ_INT(expected[i], (BYTE)value);
+   }
+}
+
+static void delivers_cr_before_the_peer_sends_more_data(void)
+{
+   static const BYTE suffixes[] = {0, '\n'};
+   static const BYTE stream[] = {'\r','\r',255,241,'\n','X','\r',255,255,0};
+   static const BYTE expected[] = {'\r','\r','X','\r',255,0};
+   unsigned i;
+   char value;
+   tPortHandle handle = ODPTR2HANDLE(&ut_port, tPortInfo);
+
+   for(i = 0; i < sizeof(suffixes); ++i)
+   {
+      reset_get(); ut_port.Method = kComMethodSocket;
+      ut_port.bTelnetSocket = TRUE;
+      ut_recv_bytes[0] = '\r';
+      ut_recv_results[1] = SOCKET_ERROR;
+      ut_socket_error = WSAEWOULDBLOCK; errno = WSAEWOULDBLOCK;
+      UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComGetByte(handle, &value, FALSE));
+      UT_ASSERT_EQ_INT('\r', value);
+      UT_ASSERT_EQ_UINT(1, ut_recv_calls);
+      UT_ASSERT_EQ_INT(kODRCNothingWaiting, utt_ODComGetByte(handle, &value, FALSE));
+      ut_recv_bytes[2] = suffixes[i]; ut_recv_bytes[3] = suffixes[i];
+      UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComGetByte(handle, &value, FALSE));
+      UT_ASSERT_EQ_INT(suffixes[i], value);
+      UT_ASSERT_EQ_UINT(4, ut_recv_calls);
+   }
+
+   reset_get(); ut_port.Method = kComMethodSocket;
+   ut_port.bTelnetSocket = TRUE;
+   memcpy(ut_recv_bytes, stream, sizeof(stream));
+   for(i = 0; i < sizeof(expected); ++i)
+   {
+      UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComGetByte(handle, &value, TRUE));
+      UT_ASSERT_EQ_INT(expected[i], (BYTE)value);
+   }
 }
 
 static void decodes_telnet_data_and_preserves_stream_state(void)
@@ -555,12 +700,16 @@ static void retains_or_discards_incomplete_telnet_sequences(void)
    UT_ASSERT_EQ_INT(kODRCNothingWaiting, utt_ODComGetByte(
       ODPTR2HANDLE(&ut_port, tPortInfo), &value, TRUE));
    UT_ASSERT_EQ_INT(kTelnetInputData, ut_port.TelnetInputState);
-   UT_ASSERT_EQ_INT(FALSE, ut_port.bTelnetInputReplay);
+   UT_ASSERT_EQ_INT(FALSE, ut_port.bTelnetAfterCR);
 
    reset_get(); ut_port.Method = kComMethodSocket;
    ut_port.bTelnetSocket = TRUE;
    ut_recv_bytes[0] = '\r'; ut_recv_results[1] = SOCKET_ERROR;
    ut_socket_error = 1; errno = 1;
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComGetByte(
+      ODPTR2HANDLE(&ut_port, tPortInfo), &value, TRUE));
+   UT_ASSERT_EQ_INT('\r', value);
+   UT_ASSERT_EQ_UINT(1, ut_recv_calls);
    UT_ASSERT_EQ_INT(kODRCGeneralFailure, utt_ODComGetByte(
       ODPTR2HANDLE(&ut_port, tPortInfo), &value, TRUE));
    UT_ASSERT_EQ_INT(kTelnetInputData, ut_port.TelnetInputState);
@@ -638,6 +787,10 @@ static const UTTestCase ut_cases[] = {
    {"socket readiness", waits_only_for_the_first_byte_of_a_burst},
    {"socket", reports_socket_readiness_receive_and_retry_outcomes},
    {"Telnet negotiation", filters_telnet_negotiation_before_returning_data},
+   {"Telnet immediate CR", delivers_cr_before_the_peer_sends_more_data},
+   {"Telnet STATUS", accepts_only_a_complete_negotiated_status},
+   {"Telnet STATUS after CR", binary_status_supersedes_pending_nvt_padding},
+   {"Telnet binary receive", preserves_binary_payload_and_decodes_iac},
    {"Telnet data", decodes_telnet_data_and_preserves_stream_state},
    {"Telnet incomplete", retains_or_discards_incomplete_telnet_sequences},
 #endif

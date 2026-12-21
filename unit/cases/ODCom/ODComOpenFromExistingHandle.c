@@ -1,4 +1,35 @@
 #ifdef INCLUDE_SOCKET_COM
+#define UT_CUSTOM_MOCK_getenv
+#define UT_CUSTOM_MOCK_ODComParseTelnetBinary
+#define UT_CUSTOM_MOCK_ODComFlushTelnet
+static const char *ut_mode;
+static int ut_parsed;
+static unsigned ut_probes;
+static int ut_fail_probe;
+int utm_ODComParseTelnetBinary(const char *mode)
+{
+   UT_ASSERT_EQ_PTR(ut_mode, mode);
+   return ut_parsed;
+}
+tODResult utm_ODComFlushTelnet(tPortInfo *port)
+{
+   UT_ASSERT_EQ_INT(3, port->nTelnetPending);
+   UT_ASSERT_EQ_INT(255, port->pTelnetPending[0]);
+   UT_ASSERT_EQ_INT(253, port->pTelnetPending[1]);
+   UT_ASSERT_EQ_INT(5, port->pTelnetPending[2]);
+   ++ut_probes;
+   return ut_fail_probe ? kODRCGeneralFailure : kODRCSuccess;
+}
+static unsigned ut_env_calls;
+int strcmp(const char *, const char *);
+char *utm_getenv(const char *name)
+{
+   ++ut_env_calls;
+   UT_ASSERT_EQ_INT(0, strcmp(name, "OPENDOORS_TELNET_BINARY"));
+   return (char *)ut_mode;
+}
+
+
 #define UT_CUSTOM_MOCK_getsockopt
 #define UT_CUSTOM_MOCK_setsockopt
 
@@ -63,6 +94,8 @@ static void reset_existing_handle(void)
 {
    memset(&ut_port, 0, sizeof(ut_port));
 #ifdef INCLUDE_SOCKET_COM
+   nODTelnetBinary = -1; ut_probes = 0; ut_fail_probe = 0;
+   ut_mode = NULL; ut_env_calls = 0;
    ut_get_option_calls = 0;
    ut_set_option_calls = 0;
 #ifdef ODPLAT_WIN32
@@ -73,23 +106,53 @@ static void reset_existing_handle(void)
 }
 
 #ifdef INCLUDE_SOCKET_COM
+static void reads_inherited_telnet_modes_only_on_telnet_sockets(void)
+{
+   static const char *modes[] = {NULL, "NONE", "RX", "TX", "BOTH", "invalid", "RX"};
+   static const int values[] = {-1, 0, 1, 2, 3, -1, 1};
+   unsigned i;
+   for(i = 0; i < sizeof(modes) / sizeof(modes[0]); ++i)
+   {
+      reset_existing_handle();
+      ut_port.Method = kComMethodSocket;
+      ut_port.bTelnetSocket = TRUE;
+      ut_mode = modes[i];
+      ut_parsed = values[i];
+      if(i == 6) nODTelnetBinary = 0;
+      UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComOpenFromExistingHandle(
+         ODPTR2HANDLE(&ut_port, tPortInfo), (DWORD_PTR)42));
+      UT_ASSERT_EQ_UINT(i == 6 ? 0 : 1, ut_env_calls);
+      UT_ASSERT_EQ_UINT(1, ut_probes);
+      UT_ASSERT_EQ_INT(i == 6 || values[i] < 0 ? 0 : values[i], ut_port.btTelnetBinary);
+   }
+   reset_existing_handle();
+   ut_port.Method = kComMethodSocket;
+   ut_port.bTelnetSocket = TRUE;
+   ut_fail_probe = 1;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, utt_ODComOpenFromExistingHandle(
+      ODPTR2HANDLE(&ut_port, tPortInfo), (DWORD_PTR)42));
+   UT_ASSERT(!ut_port.bIsOpen);
+}
+
 static void adopts_a_socket_and_disables_nagle(void)
 {
    reset_existing_handle();
    ut_port.Method = kComMethodSocket;
    ut_port.TelnetInputState = kTelnetInputSubnegotiation;
-   ut_port.bTelnetInputReplay = TRUE;
-   ut_port.btTelnetInputReplay = 0xa5;
+   ut_port.bTelnetAfterCR = TRUE;
+   ut_port.btTelnetBinary = 0xa5;
    ut_port.btTelnetSplit = 0xff;
    ut_port.bTelnetCompleted = TRUE;
    UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComOpenFromExistingHandle(
       ODPTR2HANDLE(&ut_port, tPortInfo), (DWORD_PTR)42));
    UT_ASSERT_EQ_INT(42, ut_port.socket);
+   UT_ASSERT_EQ_UINT(0, ut_env_calls);
+   UT_ASSERT_EQ_UINT(0, ut_probes);
    UT_ASSERT_EQ_INT(7, ut_port.old_delay);
    UT_ASSERT_EQ_INT(TRUE, ut_port.bIsOpen);
    UT_ASSERT_EQ_INT(kTelnetInputData, ut_port.TelnetInputState);
-   UT_ASSERT_EQ_INT(FALSE, ut_port.bTelnetInputReplay);
-   UT_ASSERT_EQ_INT(0, ut_port.btTelnetInputReplay);
+   UT_ASSERT_EQ_INT(FALSE, ut_port.bTelnetAfterCR);
+   UT_ASSERT_EQ_INT(0, ut_port.btTelnetBinary);
    UT_ASSERT_EQ_INT(0, ut_port.btTelnetSplit);
    UT_ASSERT(!ut_port.bTelnetCompleted);
    UT_ASSERT_EQ_UINT(1, ut_get_option_calls);
@@ -149,6 +212,7 @@ static void adopts_a_posix_descriptor(void)
 
 static const UTTestCase ut_cases[] = {
 #ifdef INCLUDE_SOCKET_COM
+   {"Telnet modes", reads_inherited_telnet_modes_only_on_telnet_sockets},
    {"socket", adopts_a_socket_and_disables_nagle},
 #ifdef ODPLAT_WIN32
    {"socket mode failure", rejects_socket_if_nonblocking_setup_fails},

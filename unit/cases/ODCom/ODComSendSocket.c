@@ -99,6 +99,37 @@ static void resumes_inside_a_telnet_escape_after_backpressure(void)
    UT_ASSERT_EQ_INT(1, n); UT_ASSERT_EQ_INT(0, port.btTelnetSplit);
    UT_ASSERT(!port.bTelnetCompleted); UT_ASSERT_EQ_INT(4, calls);
 }
+#define UT_CUSTOM_MOCK_ODComFlushTelnet
+tODResult utm_ODComFlushTelnet(tPortInfo *p)
+{
+   UT_ASSERT_EQ_PTR(&port, p);
+   return result ? kODRCGeneralFailure : kODRCNothingWaiting;
+}
+static void keeps_commands_ahead_of_new_data(void)
+{
+   BYTE data[] = {255};
+   INT n;
+   reset_socket(); port.bTelnetSocket = TRUE; port.nTelnetPending = 2;
+   result = 0;
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComSendSocket(&port, data, 1, &n));
+   UT_ASSERT_EQ_INT(0, n);
+   result = 1;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, utt_ODComSendSocket(&port, data, 1, &n));
+   UT_ASSERT_EQ_INT(0, calls);
+   port.btTelnetSplit = 255;
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComSendSocket(&port, data, 1, &n));
+   UT_ASSERT_EQ_INT(1, n); UT_ASSERT_EQ_INT(1, calls);
+}
+static void binary_send_preserves_cr_and_still_doubles_iac(void)
+{
+   BYTE data[] = {13, 0, 255, 13};
+   static const BYTE expected[] = {13, 0, 255, 255, 13};
+   INT n;
+   reset_socket(); port.bTelnetSocket = TRUE; port.btTelnetBinary = 2; result = 5;
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComSendSocket(&port, data, 4, &n));
+   UT_ASSERT_EQ_INT(4, n); UT_ASSERT_EQ_INT(5, length);
+   UT_ASSERT(memcmp(wire, expected, 5) == 0);
+}
 static void bounds_the_frame(void)
 {
    static BYTE data[8192];
@@ -116,5 +147,7 @@ static void bounds_the_frame(void)
 static const UTTestCase ut_cases[] = {
    {"raw and failures", raw_and_failures},
    {"Telnet resume", resumes_inside_a_telnet_escape_after_backpressure},
+   {"pending command", keeps_commands_ahead_of_new_data},
+   {"Telnet binary", binary_send_preserves_cr_and_still_doubles_iac},
    {"bounded frames", bounds_the_frame}
 };

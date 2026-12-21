@@ -108,7 +108,37 @@ for byte streams because it discards line feeds.
 
 ### Telnet connections
 
-Telnet processing still applies in both directions. OpenDoors escapes IAC
-on output and removes Telnet negotiations before queuing input. It also
-delivers CR LF and CR NUL as a single carriage return. Use a plain socket
-when the application needs the original bytes on the connection.
+On Windows and Unix-like systems, `DOOR32.SYS` type 2 passes OpenDoors
+a live Telnet connection. OpenDoors requests a single
+[RFC 859 STATUS](https://www.rfc-editor.org/rfc/rfc859.html) report from
+the client and continues without waiting. It does not renegotiate BINARY.
+A valid report replaces both fallback directions for subsequent I/O.
+The client's `WILL BINARY` enables receive and `DO BINARY` enables transmit.
+An omitted direction uses NVT.
+
+Until a valid report arrives, including when the client declines or ignores
+the request, OpenDoors uses the first applicable setting in this order.
+
+1. The [`-TELNETBINARY` command-line option](../reference/api/od_parse_cmd_line.md#recognized-options).
+2. The `OPENDOORS_TELNET_BINARY` environment variable.
+3. `NONE` if neither setting has a valid value.
+
+| Value | Client to door | Door to client |
+| --- | --- | --- |
+| `NONE` | NVT | NVT |
+| `RX` | Binary | NVT |
+| `TX` | NVT | Binary |
+| `BOTH` | Binary | Binary |
+
+For example, use `-TELNETBINARY RX` if the BBS accepted binary input from
+the client but never agreed to send binary output. Choose the fallback
+carefully for doors that exchange binary records immediately on startup.
+A later reply cannot recover bytes already translated.
+
+NVT input delivers CR immediately and discards one following LF or NUL,
+even across reads. Binary input preserves all three bytes individually.
+NVT output adds NUL after a lone CR. Binary output leaves CR unchanged.
+In both modes OpenDoors doubles IAC on output, decodes doubled IAC on
+input and consumes Telnet commands before queuing input, including for
+[`GETIN_RAW`](../reference/constants/input.md#getin_raw). Plain sockets such as `BBSDEV.DRP` socket sessions and
+`-SOCKET` use none of this Telnet processing.

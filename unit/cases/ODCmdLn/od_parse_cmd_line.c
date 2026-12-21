@@ -96,6 +96,9 @@ static tCommandLineParameter ut_parameter(const char *argument)
       {"SECURITY", kParamSecurity}, {"LOCATION", kParamLocation},
       {"GRAPHICS", kParamGraphics}, {"BBSNAME", kParamBBSName},
       {"HANDLE", kParamPortHandle}, {"SOCKET", kParamSocketDescriptor},
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+      {"TELNETBINARY", kParamTelnetBinary},
+#endif
       {"SILENT", kParamSilentMode}, {"CP437UTF8", kParamCP436UTF8}
    };
    unsigned index;
@@ -378,6 +381,25 @@ static void covers_port_graphics_handle_and_socket_alternatives(void)
    UT_ASSERT_EQ_UINT(456, od_control.od_open_handle);
 }
 
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+#define UT_CUSTOM_MOCK_ODComParseTelnetBinary
+int utm_ODComParseTelnetBinary(const char *mode)
+{
+   return mode[0] == 'R' ? 1 : -1;
+}
+
+static void sets_telnet_fallback_only_for_valid_values(void)
+{
+   char *arguments[] = {"door", "-TELNETBINARY", "RX", "-TELNETBINARY", "bad"};
+   reset_fixture();
+   nODTelnetBinary = -1;
+   invoke_parser(5, arguments);
+   UT_ASSERT_EQ_INT(1, nODTelnetBinary);
+   UT_ASSERT_EQ_INT(ERR_PARAMETER, od_control.od_error);
+   UT_ASSERT(!od_control.od_use_socket);
+}
+#endif
+
 static void dispatches_unknown_options_to_callbacks(void)
 {
    char *arguments[] = {"door", "-UNKNOWN", "value"};
@@ -456,6 +478,9 @@ static const UTTestCase ut_cases[] = {
    {"terminal session", rejects_a_terminal_session},
    {"standard options", parses_standard_value_and_flag_options},
    {"option alternatives", covers_port_graphics_handle_and_socket_alternatives},
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   {"Telnet fallback", sets_telnet_fallback_only_for_valid_values},
+#endif
    {"unknown callbacks", dispatches_unknown_options_to_callbacks},
    {"help", help_callback_and_builtin_help_exit},
    {"invalid argument vector", rejects_missing_argument_vector_or_failed_split}

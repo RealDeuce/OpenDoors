@@ -97,6 +97,9 @@ typedef enum
    kParamBBSName,
    kParamPortHandle,
    kParamSocketDescriptor,
+#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
+   kParamTelnetBinary,
+#endif
    kParamSilentMode,
    kParamOption,
    kParamCP436UTF8,
@@ -734,6 +737,7 @@ static void ODParseCommandLineArguments(INT nArgCount,
                   "-P x or -PORT x\t- Sets serial port to use. For COM1: use -P 0 or -P COM1, for COM2: use -P 1 or -P COM2, etc.\n"
                   "-HANDLE x\t- Provides an already open serial port handle.\n"
 						"-SOCKET x\t- Provides an already open TCP/IP socket descriptor.\n"
+                  "-TELNETBINARY x\t- Fallback mode: NONE, RX, TX or BOTH.\n"
                   "-SILENT\t\t- Operate in silent mode, with no local display.\n"
                   "-MAXTIME x\t- Sets the maximum number of minutes that user will be permitted to access the door.\n"
                   "-G or -GRAPHICS\t- Unless followed by 0 or N, turns on ANSI display mode.\n"
@@ -768,6 +772,9 @@ static void ODParseCommandLineArguments(INT nArgCount,
                puts(" -NOFIFO          - Disables use of 16550 FIFO buffers (only if no FOSSIL).\r");
                puts(" -MAXTIME x       - Sets the maximum number of minutes that any user will be\r");
                puts("                    permitted to access the door, regardless of time left.\r");
+#ifdef ODPLAT_NIX
+               puts(" -TELNETBINARY x  - Fallback mode: NONE, RX, TX or BOTH.\r");
+#endif
                puts(" -SILENT          - Operate in silent mode, with no local display.\r");
                puts(" -G or -GRAPHICS  - Unless followed by 0 or N, turns on ANSI display mode.\r");
                puts(" -BBSNAME x       - Name of BBS.\r");
@@ -856,6 +863,20 @@ static void ODParseCommandLineArguments(INT nArgCount,
             ODGetNextArgName(&nCurrentArg, nArgCount, papszArguments,
                od_control.system_name, sizeof(od_control.system_name));
             break;
+
+#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
+         case kParamTelnetBinary:
+         {
+            int mode;
+            ODAdvanceToNextArg(&nCurrentArg, nArgCount, pszCurrentArg);
+            mode = ODComParseTelnetBinary(papszArguments[nCurrentArg]);
+            if(mode < 0)
+               od_control.od_error = ERR_PARAMETER;
+            else
+               nODTelnetBinary = mode;
+            break;
+         }
+#endif
 
          case kParamSocketDescriptor:
          case kParamPortHandle:
@@ -1190,6 +1211,12 @@ static tCommandLineParameter ODGetCommandLineParameter(char *pszArgument)
    {
       return(kParamSocketDescriptor);
    }
+#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
+   else if(stricmp(pszArgument, "TELNETBINARY") == 0)
+   {
+      return(kParamTelnetBinary);
+   }
+#endif
    else if(stricmp(pszArgument, "SILENT") == 0)
    {
       return(kParamSilentMode);

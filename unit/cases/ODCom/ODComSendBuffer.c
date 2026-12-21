@@ -418,12 +418,38 @@ static void reports_door32_outcomes(void)
 #endif
 
 #ifdef INCLUDE_SOCKET_COM
+#define UT_CUSTOM_MOCK_ODComFlushTelnet
+static int ut_flush_error;
+tODResult utm_ODComFlushTelnet(tPortInfo *port)
+{
+   UT_ASSERT_EQ_PTR(&ut_port, port);
+   if(ut_flush_error) return kODRCGeneralFailure;
+   port->nTelnetPending = 0;
+   return kODRCSuccess;
+}
+static void sends_pending_control_before_data(void)
+{
+   BYTE data[] = {'A', 'B'};
+   int i;
+   for(i = 0; i < 3; ++i)
+   {
+      reset_send_buffer(); ut_port.Method = kComMethodSocket;
+      ut_port.bTelnetSocket = TRUE; ut_port.nTelnetPending = 2;
+      od_control.od_cp437_to_utf8_out = i == 2;
+      ut_flush_error = i;
+      UT_ASSERT_EQ_INT(i ? kODRCGeneralFailure : kODRCSuccess,
+         utt_ODComSendBuffer(ODPTR2HANDLE(&ut_port, tPortInfo), data, 2));
+      UT_ASSERT_EQ_UINT(i ? 0 : 1, ut_send_calls);
+      UT_ASSERT_EQ_UINT(i == 2 ? 2 : 1, ut_free_calls);
+   }
+   ut_flush_error = 0;
+}
 static void finishes_split_escape_before_session_output(void)
 {
    BYTE data = 'A';
    reset_send_buffer(); ut_port.Method = kComMethodSocket;
    ut_port.bTelnetSocket = TRUE;
-   ut_port.btTelnetSplit = 0xff;
+   ut_port.btTelnetSplit = 0xff; ut_port.nTelnetPending = 2;
    ut_send_results[0] = 1; ut_send_results[1] = 1;
    UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComSendBuffer(
       ODPTR2HANDLE(&ut_port, tPortInfo), &data, 1));
@@ -547,6 +573,14 @@ static void frames_telnet_socket_data(void)
    static const BYTE expected[12] = {
       0x41, 0xff, 0xff, 0xff, 0xff, '\n', '\r', 0, '\r', '\n', '\r', 0
    };
+   reset_send_buffer(); ut_port.Method = kComMethodSocket;
+   ut_port.bTelnetSocket = TRUE; ut_port.btTelnetBinary = 2;
+   ut_send_results[0] = 10;
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComSendBuffer(
+      ODPTR2HANDLE(&ut_port, tPortInfo), data, 8));
+   UT_ASSERT_EQ_UINT(10, ut_send_sizes[0]);
+   UT_ASSERT(memcmp(expected, ut_send_data[0], 6) == 0);
+   UT_ASSERT(memcmp(data + 4, ut_send_data[0] + 6, 4) == 0);
    reset_send_buffer(); ut_port.Method = kComMethodSocket;
    ut_port.bTelnetSocket = TRUE; ut_send_results[0] = 12;
    UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComSendBuffer(
@@ -729,6 +763,7 @@ static const UTTestCase ut_cases[] = {
 #ifdef INCLUDE_SOCKET_COM
    {"socket backpressure", finishes_split_escape_before_session_output},
    {"socket", reports_socket_readiness_retry_and_short_write},
+   {"Telnet pending command", sends_pending_control_before_data},
    {"Telnet socket framing", frames_telnet_socket_data},
 #endif
 #ifdef INCLUDE_STDIO_COM

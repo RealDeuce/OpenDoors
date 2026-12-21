@@ -38,8 +38,10 @@ conversion when enabled. There is no local echo, terminal emulation, or
 formatting. See [Character translation](../../guides/terminal-screen.md#character-translation)
 for the corresponding receive options.
 
-On Telnet connections, OpenDoors doubles IAC and sends CR NUL
-for a lone carriage return. Keep CR LF together in the same input block.
+On [Telnet connections](../../guides/terminal-screen.md#telnet-connections),
+OpenDoors always doubles IAC. With transmit BINARY enabled, all other bytes
+pass through unchanged. In NVT mode, a lone carriage return becomes CR NUL.
+Keep CR LF together in the same input block in NVT mode.
 After a timeout, pass the exact unsent suffix back to this function before
 starting another stream. OpenDoors remembers a partially written Telnet
 escape and counts its input byte only when the escape is complete.

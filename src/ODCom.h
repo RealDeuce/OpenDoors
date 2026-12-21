@@ -98,6 +98,12 @@ typedef enum
 } tComMethod;
 
 /* Serial I/O event types. */
+#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
+/* Command-line fallback for an inherited Telnet socket. -1 means unset. */
+extern int nODTelnetBinary;
+int ODComParseTelnetBinary(const char *mode);
+#endif
+
 /* Serial I/O function prototypes. */
 tODResult ODComAlloc(tPortHandle *phPort);
 tODResult ODComFree(tPortHandle hPort);

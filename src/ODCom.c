@@ -92,6 +92,7 @@
 #include <poll.h>
 #endif
 #include "ODCore.h"
+#include "ODStr.h"
 #include "ODGen.h"
 #include "ODPlat.h"
 #include "ODSafe.h"
@@ -169,6 +170,10 @@ struct termios sio_tio_default;				/* Initial term settings */
 #endif
 
 #ifdef INCLUDE_SOCKET_COM
+#define TELNET_BINARY     0
+#define TELNET_STATUS     5
+#define TELNET_IS         0
+#define TELNET_SEND       1
 #define TELNET_SE       240
 #define TELNET_SB       250
 #define TELNET_WILL     251
@@ -183,9 +188,19 @@ typedef enum
    kTelnetInputIAC,
    kTelnetInputNegotiation,
    kTelnetInputSubnegotiation,
-   kTelnetInputSubnegotiationIAC,
-   kTelnetInputCR
+   kTelnetInputSubnegotiationIAC
 } tTelnetInputState;
+
+#define TELNET_RX 1
+#define TELNET_TX 2
+int nODTelnetBinary = -1;
+
+typedef enum
+{
+   kStatusOff,
+   kStatusAwaitWill,
+   kStatusAwaitIs
+} tTelnetStatusState;
 #endif
 
 /* ========================================================================= */
@@ -237,8 +252,14 @@ typedef struct
 	int	old_delay;
    BOOL bTelnetSocket;
    tTelnetInputState TelnetInputState;
-   BOOL bTelnetInputReplay;
-   BYTE btTelnetInputReplay;
+   BOOL bTelnetAfterCR;
+   BYTE btTelnetBinary;
+   BYTE btTelnetCommand;
+   tTelnetStatusState TelnetStatus;
+   BYTE abTelnetSub[1024];
+   unsigned nTelnetSub;
+   const BYTE *pTelnetPending;
+   int nTelnetPending;
    BYTE btTelnetSplit;
    BOOL bTelnetCompleted;
 #endif
@@ -841,8 +862,10 @@ tODResult ODComAlloc(tPortHandle *phPort)
 #ifdef INCLUDE_SOCKET_COM
    pPortInfo->bTelnetSocket = FALSE;
    pPortInfo->TelnetInputState = kTelnetInputData;
-   pPortInfo->bTelnetInputReplay = FALSE;
-   pPortInfo->btTelnetInputReplay = 0;
+   pPortInfo->bTelnetAfterCR = FALSE;
+   pPortInfo->btTelnetBinary = 0;
+   pPortInfo->TelnetStatus = kStatusOff;
+   pPortInfo->nTelnetPending = 0;
 #endif
 #ifdef ODPLAT_DOS32
    memset(&pPortInfo->FossilBuffer, 0, sizeof(pPortInfo->FossilBuffer));
@@ -1261,8 +1284,10 @@ tODResult ODComSetPreferredMethod(tPortHandle hPort, tComMethod Method)
 #ifdef INCLUDE_SOCKET_COM
    pPortInfo->bTelnetSocket = (Method == kComMethodTelnetSocket);
    pPortInfo->TelnetInputState = kTelnetInputData;
-   pPortInfo->bTelnetInputReplay = FALSE;
-   pPortInfo->btTelnetInputReplay = 0;
+   pPortInfo->bTelnetAfterCR = FALSE;
+   pPortInfo->btTelnetBinary = 0;
+   pPortInfo->TelnetStatus = kStatusOff;
+   pPortInfo->nTelnetPending = 0;
    pPortInfo->Method = pPortInfo->bTelnetSocket
       ? kComMethodSocket : Method;
 #else
@@ -1904,6 +1929,85 @@ no_fossil:
 }
 
 
+#ifdef INCLUDE_SOCKET_COM
+int ODComParseTelnetBinary(const char *mode)
+{
+   if(mode == NULL) return -1;
+   if(stricmp(mode, "NONE") == 0) return 0;
+   if(stricmp(mode, "RX") == 0) return TELNET_RX;
+   if(stricmp(mode, "TX") == 0) return TELNET_TX;
+   if(stricmp(mode, "BOTH") == 0) return TELNET_RX | TELNET_TX;
+   return -1;
+}
+
+/* RFC 859 describes the peer's options. WILL is our receive direction,
+ * DO is our transmit direction. Omitted options are at their defaults.
+ * Parse a complete report before committing either direction. */
+static int ODComTelnetStatus(const BYTE *data, unsigned size)
+{
+   unsigned i = 2;
+   int mode = 0;
+   if(size < 2 || data[0] != TELNET_STATUS || data[1] != TELNET_IS)
+      return -1;
+   while(i < size)
+   {
+      BYTE command = data[i++];
+      if(i == size) return -1;
+      if(command == TELNET_SB)
+      {
+         /* Nested SB has an option byte and ends with SE. SE SE is data. */
+         ++i;
+         for(;;)
+         {
+            if(i == size) return -1;
+            if(data[i++] != TELNET_SE) continue;
+            if(i == size || data[i] != TELNET_SE) break;
+            ++i;
+         }
+      }
+      else
+      {
+         if(command != TELNET_WILL && command != TELNET_DO) return -1;
+         if(data[i++] == TELNET_BINARY)
+            mode |= command == TELNET_WILL ? TELNET_RX : TELNET_TX;
+      }
+   }
+   return mode;
+}
+
+/* Send unescaped Telnet commands without waiting for the peer. Keep a
+ * short write ahead of any subsequent application output. */
+static tODResult ODComFlushTelnet(tPortInfo *port)
+{
+   int count = (int)send(port->socket, (const char *)port->pTelnetPending,
+      port->nTelnetPending,
+#ifdef ODPLAT_WIN32
+      0
+#else
+      MSG_DONTWAIT
+#ifdef MSG_NOSIGNAL
+      | MSG_NOSIGNAL
+#endif
+#endif
+   );
+   if(count < 0)
+   {
+      int error = WSAGetLastError();
+#ifdef ODPLAT_WIN32
+      if(error == WSAEWOULDBLOCK || error == WSAEINTR)
+#else
+      if(error == EAGAIN || error == EINTR)
+#endif
+         return kODRCNothingWaiting;
+      return kODRCGeneralFailure;
+   }
+   if(count == 0) return kODRCGeneralFailure;
+   port->pTelnetPending += count;
+   port->nTelnetPending -= count;
+   return port->nTelnetPending ? kODRCNothingWaiting : kODRCSuccess;
+}
+#endif
+
 /* ----------------------------------------------------------------------------
  * ODComOpenFromExistingHandle()
  *
@@ -1946,10 +2050,26 @@ tODResult ODComOpenFromExistingHandle(tPortHandle hPort,
       setsockopt(pPortInfo->socket, IPPROTO_TCP, TCP_NODELAY, (void*)&delay, sizeof(delay));
 
       pPortInfo->TelnetInputState = kTelnetInputData;
-      pPortInfo->bTelnetInputReplay = FALSE;
-      pPortInfo->btTelnetInputReplay = 0;
+      pPortInfo->bTelnetAfterCR = FALSE;
+      pPortInfo->btTelnetBinary = 0;
+      pPortInfo->TelnetStatus = kStatusOff;
+      pPortInfo->nTelnetPending = 0;
       pPortInfo->btTelnetSplit = 0;
       pPortInfo->bTelnetCompleted = FALSE;
+
+      if(pPortInfo->bTelnetSocket)
+      {
+         static const BYTE offer[] = {TELNET_IAC, TELNET_DO, TELNET_STATUS};
+         int mode = nODTelnetBinary;
+         if(mode < 0)
+            mode = ODComParseTelnetBinary(getenv("OPENDOORS_TELNET_BINARY"));
+         if(mode >= 0) pPortInfo->btTelnetBinary = (BYTE)mode;
+         pPortInfo->TelnetStatus = kStatusAwaitWill;
+         pPortInfo->pTelnetPending = offer;
+         pPortInfo->nTelnetPending = sizeof(offer);
+         if(ODComFlushTelnet(pPortInfo) == kODRCGeneralFailure)
+            return kODRCGeneralFailure;
+      }
 
       pPortInfo->bIsOpen = TRUE;
 
@@ -2020,8 +2140,10 @@ tODResult ODComClose(tPortHandle hPort)
 
 #ifdef INCLUDE_SOCKET_COM
    pPortInfo->TelnetInputState = kTelnetInputData;
-   pPortInfo->bTelnetInputReplay = FALSE;
-   pPortInfo->btTelnetInputReplay = 0;
+   pPortInfo->bTelnetAfterCR = FALSE;
+   pPortInfo->btTelnetBinary = 0;
+   pPortInfo->TelnetStatus = kStatusOff;
+   pPortInfo->nTelnetPending = 0;
 #endif
 
    /* If we are using the client's handle, then we should not close it. */
@@ -3002,85 +3124,81 @@ tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait)
 
          for(;;)
          {
-            if(pPortInfo->bTelnetSocket
-               && pPortInfo->bTelnetInputReplay)
+            /* Never insert a command between the bytes of an escape. */
+            if(pPortInfo->nTelnetPending && !pPortInfo->btTelnetSplit)
             {
-               btReceived = pPortInfo->btTelnetInputReplay;
-               pPortInfo->bTelnetInputReplay = FALSE;
+               if(ODComFlushTelnet(pPortInfo) == kODRCGeneralFailure)
+                  return kODRCGeneralFailure;
             }
-            else
-            {
 #ifdef ODPLAT_WIN32
-               FD_ZERO(&socket_set);
-               FD_SET(pPortInfo->socket,&socket_set);
-               tv.tv_sec=0;
-               tv.tv_usec=wait * 1000;
-               select_ret = select(pPortInfo->socket+1, &socket_set, NULL,
-                  NULL, bWait ? NULL : &tv);
-               if(select_ret == SOCKET_ERROR)
+            FD_ZERO(&socket_set);
+            FD_SET(pPortInfo->socket,&socket_set);
+            tv.tv_sec=0;
+            tv.tv_usec=wait * 1000;
+            select_ret = select(pPortInfo->socket+1, &socket_set, NULL,
+               NULL, bWait ? NULL : &tv);
+            if(select_ret == SOCKET_ERROR)
+            {
+               if(pPortInfo->bTelnetSocket)
                {
-                  if(pPortInfo->bTelnetSocket)
-                  {
-                     pPortInfo->TelnetInputState = kTelnetInputData;
-                     pPortInfo->bTelnetInputReplay = FALSE;
-                  }
-                  return(kODRCGeneralFailure);
+                  pPortInfo->TelnetInputState = kTelnetInputData;
+                  pPortInfo->bTelnetAfterCR = FALSE;
                }
-               if(select_ret == 0)
-                  return(kODRCNothingWaiting);
+               return(kODRCGeneralFailure);
+            }
+            if(select_ret == 0)
+               return(kODRCNothingWaiting);
 #else
-               pfd.fd = pPortInfo->socket;
-               pfd.events = POLLIN | POLLHUP;
-               i = poll(&pfd, 1, bWait ? -1 : wait);
-               if(i == 0)
-                  return(kODRCNothingWaiting);
-               if(i == -1 || !(pfd.revents & POLLIN))
+            pfd.fd = pPortInfo->socket;
+            pfd.events = POLLIN | POLLHUP;
+            i = poll(&pfd, 1, bWait ? -1 : wait);
+            if(i == 0)
+               return(kODRCNothingWaiting);
+            if(i == -1 || !(pfd.revents & POLLIN))
+            {
+               if(pPortInfo->bTelnetSocket)
                {
-                  if(pPortInfo->bTelnetSocket)
-                  {
-                     pPortInfo->TelnetInputState = kTelnetInputData;
-                     pPortInfo->bTelnetInputReplay = FALSE;
-                  }
-                  return(kODRCGeneralFailure);
+                  pPortInfo->TelnetInputState = kTelnetInputData;
+                  pPortInfo->bTelnetAfterCR = FALSE;
                }
+               return(kODRCGeneralFailure);
+            }
 #endif
 
-               recv_ret = recv(pPortInfo->socket,
-                  pPortInfo->bTelnetSocket ? (char *)&btReceived : pbtNext,
-                  1, 0);
-               if(recv_ret == SOCKET_ERROR)
-               {
-                  if(WSAGetLastError() != WSAEWOULDBLOCK)
-                  {
-                     if(pPortInfo->bTelnetSocket)
-                     {
-                        pPortInfo->TelnetInputState = kTelnetInputData;
-                        pPortInfo->bTelnetInputReplay = FALSE;
-                     }
-                     return(kODRCGeneralFailure);
-                  }
-                  if(!bWait)
-                     return(kODRCNothingWaiting);
-                  /* Readiness changed. Wait for the socket again. */
-                  continue;
-               }
-
-               if(recv_ret == 0)
+            recv_ret = recv(pPortInfo->socket,
+               pPortInfo->bTelnetSocket ? (char *)&btReceived : pbtNext,
+               1, 0);
+            if(recv_ret == SOCKET_ERROR)
+            {
+               if(WSAGetLastError() != WSAEWOULDBLOCK)
                {
                   if(pPortInfo->bTelnetSocket)
                   {
                      pPortInfo->TelnetInputState = kTelnetInputData;
-                     pPortInfo->bTelnetInputReplay = FALSE;
+                     pPortInfo->bTelnetAfterCR = FALSE;
                   }
-                  return(kODRCNothingWaiting);
+                  return(kODRCGeneralFailure);
                }
+               if(!bWait)
+                  return(kODRCNothingWaiting);
+               /* Readiness changed. Wait for the socket again. */
+               continue;
+            }
+
+            if(recv_ret == 0)
+            {
+               if(pPortInfo->bTelnetSocket)
+               {
+                  pPortInfo->TelnetInputState = kTelnetInputData;
+                  pPortInfo->bTelnetAfterCR = FALSE;
+               }
+               return(kODRCNothingWaiting);
             }
 
             if(!pPortInfo->bTelnetSocket)
                break;
 
-            /* Drain negotiation and replay bytes without restarting the
-             * queue's wait. A blocking read still waits for application data. */
+            /* Drain commands without restarting the queue's wait. */
             wait = 0;
             switch(pPortInfo->TelnetInputState)
             {
@@ -3090,68 +3208,109 @@ tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait)
                      pPortInfo->TelnetInputState = kTelnetInputIAC;
                      continue;
                   }
-                  if(btReceived == '\r')
-                  {
-                     pPortInfo->TelnetInputState = kTelnetInputCR;
-                     continue;
-                  }
-                  *pbtNext = (char)btReceived;
-                  return(kODRCSuccess);
+                  break;
 
                case kTelnetInputIAC:
                   if(btReceived == TELNET_IAC)
                   {
                      pPortInfo->TelnetInputState = kTelnetInputData;
-                     *pbtNext = (char)TELNET_IAC;
-                     return(kODRCSuccess);
+                     break;
                   }
                   if(btReceived == TELNET_WILL || btReceived == TELNET_WONT
                      || btReceived == TELNET_DO || btReceived == TELNET_DONT)
                   {
+                     pPortInfo->btTelnetCommand = btReceived;
                      pPortInfo->TelnetInputState = kTelnetInputNegotiation;
                   }
                   else if(btReceived == TELNET_SB)
                   {
-                     pPortInfo->TelnetInputState
-                        = kTelnetInputSubnegotiation;
+                     pPortInfo->nTelnetSub = 0;
+                     pPortInfo->TelnetInputState = kTelnetInputSubnegotiation;
                   }
                   else
-                  {
                      pPortInfo->TelnetInputState = kTelnetInputData;
-                  }
                   continue;
 
                case kTelnetInputNegotiation:
                   pPortInfo->TelnetInputState = kTelnetInputData;
+                  if(btReceived != TELNET_STATUS) continue;
+                  if(pPortInfo->btTelnetCommand == TELNET_WONT)
+                     pPortInfo->TelnetStatus = kStatusOff;
+                  if(pPortInfo->TelnetStatus == kStatusAwaitWill
+                     && pPortInfo->btTelnetCommand == TELNET_WILL
+                     && !pPortInfo->nTelnetPending)
+                  {
+                     /* Request one snapshot, then release STATUS. The peer
+                      * processes SEND before DONT in the TCP stream. */
+                     static const BYTE query[] = {
+                        TELNET_IAC, TELNET_SB, TELNET_STATUS, TELNET_SEND,
+                        TELNET_IAC, TELNET_SE, TELNET_IAC, TELNET_DONT, TELNET_STATUS
+                     };
+                     pPortInfo->TelnetStatus = kStatusAwaitIs;
+                     pPortInfo->pTelnetPending = query;
+                     pPortInfo->nTelnetPending = sizeof(query);
+                  }
                   continue;
 
                case kTelnetInputSubnegotiation:
                   if(btReceived == TELNET_IAC)
                   {
-                     pPortInfo->TelnetInputState
-                        = kTelnetInputSubnegotiationIAC;
+                     pPortInfo->TelnetInputState = kTelnetInputSubnegotiationIAC;
+                     continue;
                   }
-                  continue;
+                  break;
 
                case kTelnetInputSubnegotiationIAC:
-                  pPortInfo->TelnetInputState = btReceived == TELNET_SE
-                     ? kTelnetInputData : kTelnetInputSubnegotiation;
-                  continue;
-
-               case kTelnetInputCR:
-                  pPortInfo->TelnetInputState = kTelnetInputData;
-                  *pbtNext = '\r';
-                  if(btReceived != '\n' && btReceived != '\0')
+                  if(btReceived == TELNET_SE)
                   {
-                     pPortInfo->bTelnetInputReplay = TRUE;
-                     pPortInfo->btTelnetInputReplay = btReceived;
+                     pPortInfo->TelnetInputState = kTelnetInputData;
+                     if(pPortInfo->TelnetStatus == kStatusAwaitIs
+                        && pPortInfo->nTelnetSub <= sizeof(pPortInfo->abTelnetSub))
+                     {
+                        int mode = ODComTelnetStatus(pPortInfo->abTelnetSub,
+                           pPortInfo->nTelnetSub);
+                        if(mode >= 0)
+                        {
+                           /* A CR read under the fallback may have been
+                            * binary data all along. */
+                           if(mode & TELNET_RX) pPortInfo->bTelnetAfterCR = FALSE;
+                           pPortInfo->btTelnetBinary = (BYTE)mode;
+                           pPortInfo->TelnetStatus = kStatusOff;
+                        }
+                     }
+                     continue;
                   }
-                  return(kODRCSuccess);
+                  pPortInfo->TelnetInputState = kTelnetInputSubnegotiation;
+                  if(btReceived != TELNET_IAC)
+                     pPortInfo->nTelnetSub = sizeof(pPortInfo->abTelnetSub) + 1;
+                  break;
 
                default:
                   pPortInfo->TelnetInputState = kTelnetInputData;
                   continue;
             }
+
+            if(pPortInfo->TelnetInputState == kTelnetInputSubnegotiation)
+            {
+               /* Saturate at one past capacity to discard an oversized SB. */
+               if(pPortInfo->nTelnetSub < sizeof(pPortInfo->abTelnetSub))
+                  pPortInfo->abTelnetSub[pPortInfo->nTelnetSub++] = btReceived;
+               else
+                  pPortInfo->nTelnetSub = sizeof(pPortInfo->abTelnetSub) + 1;
+               continue;
+            }
+
+            /* Return CR immediately. Only the next NVT data byte can be
+             * padding, even if commands or a timeout intervene. */
+            if(pPortInfo->bTelnetAfterCR)
+            {
+               pPortInfo->bTelnetAfterCR = FALSE;
+               if(btReceived == '\n' || btReceived == '\0') continue;
+            }
+            if(btReceived == '\r' && !(pPortInfo->btTelnetBinary & TELNET_RX))
+               pPortInfo->bTelnetAfterCR = TRUE;
+            *pbtNext = (char)btReceived;
+            return kODRCSuccess;
          }
 
          break;
@@ -3818,6 +3977,11 @@ static tODResult ODComSendSocket(tPortInfo *port, const BYTE *data, INT size,
    *sent = 0;
    if(port->bTelnetSocket)
    {
+      if(port->nTelnetPending && !port->btTelnetSplit)
+      {
+         tODResult rc = ODComFlushTelnet(port);
+         return rc == kODRCGeneralFailure ? rc : kODRCSuccess;
+      }
       i = length = 0;
       if(port->btTelnetSplit)
       {
@@ -3836,7 +4000,8 @@ static tODResult ODComSendSocket(tPortInfo *port, const BYTE *data, INT size,
       while(i < size && length < (int)sizeof(frame) - 1)
       {
          BYTE ch = data[i++];
-         if(ch == TELNET_IAC || (ch == '\r' && (i == size || data[i] != '\n')))
+         if(ch == TELNET_IAC || (ch == '\r' && !(port->btTelnetBinary & TELNET_TX)
+            && (i == size || data[i] != '\n')))
          {
             frame[length] = ch;
             split[length++] = ch;
@@ -4061,7 +4226,7 @@ tODResult ODComSendBuffer(tPortHandle hPort, BYTE *pbtBuffer, int nSize)
          {
             nIncrement = 2;
          }
-         else if(buf[nInput] == '\r')
+         else if(buf[nInput] == '\r' && !(pPortInfo->btTelnetBinary & TELNET_TX))
          {
             nIncrement = 2;
             if(nInput + 1 < (size_t)nSize && buf[nInput + 1] == '\n')
@@ -4094,7 +4259,7 @@ tODResult ODComSendBuffer(tPortHandle hPort, BYTE *pbtBuffer, int nSize)
             pTelnetBuffer[nOutput++] = TELNET_IAC;
             pTelnetBuffer[nOutput++] = TELNET_IAC;
          }
-         else if(buf[nInput] == '\r')
+         else if(buf[nInput] == '\r' && !(pPortInfo->btTelnetBinary & TELNET_TX))
          {
             pTelnetBuffer[nOutput++] = '\r';
             if(nInput + 1 < (size_t)nSize && buf[nInput + 1] == '\n')
@@ -4369,6 +4534,14 @@ try_again:
 				}
 #endif
 
+				if(pPortInfo->nTelnetPending && !finishSplit) {
+					if(ODComFlushTelnet(pPortInfo) == kODRCGeneralFailure) {
+						free(pTelnetBuffer);
+						if(pConvertedBuffer != NULL) free(pConvertedBuffer);
+						return(kODRCGeneralFailure);
+					}
+					continue;
+				}
 				send_ret = send(pPortInfo->socket, (char*)buf + nSent,
 				   nSize - nSent, 0);
 				if(send_ret > 0) {
