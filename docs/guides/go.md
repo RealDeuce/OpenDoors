@@ -91,18 +91,23 @@ step or resource generator in the consuming project.
 
 ## Session and configuration
 
-`Config.Run` validates before claiming the process. One initialization
-attempt consumes the claim, even on failure. The callback owns every
-door call and runs on a pinned OS thread. Use other goroutines for
-ordinary Go work and pass their results to the owner. Overlapping calls
-can return `ErrBusy`. The guard cannot enforce goroutine identity.
+`Config.Run` validates before claiming the process. You can correct a
+validation error and try again. Once `Run` claims the process, even a
+failed setup consumes the only attempt. Setup errors before the callback
+starts match `ErrInitialization`. Use `errors.Is` to check both the
+category and the cause.
+
+The callback owns every door call and runs on a pinned OS thread.
+Use other goroutines for ordinary Go work and pass their results to
+the owner. Overlapping calls can return `ErrBusy`. The guard cannot
+enforce goroutine identity.
 
 Return errors to `Run`. Cleanup runs on return or panic. Use `Hangup`
 to disconnect early. Native shutdown ends all door copies. A fatal V6
 startup path can terminate the entire process. Avoid calling `os.Exit`
-or `log.Fatal` inside the callback. Inspect errors with `errors.Is`
-and use `errors.As` with a `*opendoors.OpError` for a native code and
-operation. Application and cleanup errors can be joined. A caller loss
+or `log.Fatal` inside the callback. Use `errors.As` with a
+`*opendoors.OpError` for the operation and backend-specific diagnostic
+code. Application and cleanup errors can be joined. A caller loss
 may surface as `ErrDisconnected` or as `ErrSessionEnded` if V6 exits.
 
 Register flags on your own `flag.FlagSet` or set the fields directly.
@@ -138,7 +143,8 @@ Backticks and percent signs in the result are literal. A bare LF becomes
 CR LF. CR LF and standalone CR retain their meaning. Use one `TextWriter`
 for a stream split across writes. It counts accepted UTF-8 bytes, keeps
 incomplete sequences and remembers a trailing CR. Call `Flush` before
-changing streams. In strict mode a partial final character returns
+changing streams. It also flushes native standard output on the Unix
+stdio transport. In strict mode a partial final character returns
 `ErrEncoding`. A rejected write accepts zero new bytes.
 
 The display model has CP437 cells. Strict conversion rejects text outside
@@ -158,11 +164,20 @@ without confirming delivery.
 
 Check `Terminal.ANSI` before drawing. Offer plain output when unavailable.
 Use `ReadKey` for one key or `ReadEvent` to keep the source. `KeyRune`
-includes control characters. `ReadLine` limits encoded bytes, and
-`Answer` accepts printable ASCII choices without echo.
+includes control characters. `Answer` accepts printable ASCII choices
+without echo.
 
-`ReadEventTimeout` rounds positive durations up to milliseconds and
-returns a false availability flag with nil error on expiry. Partial UTF-8
+`ReadLine` limits input to the requested number of bytes in the connection
+encoding. CR, LF and CRLF each end one line. CR returns immediately, and
+the next decoded read skips a paired LF from the same source. A raw read
+receives that LF unchanged. Echo uses CP437 even on UTF-8 connections.
+In strict mode an unrepresentable character ends the read with
+`ErrEncoding`. Replacement mode echoes `?` and keeps the original character
+in the returned string.
+
+Finite waits for input, sleep, raw I/O and reservations round up to whole
+milliseconds and accept up to 4,294,967,294 milliseconds (about 49.7 days).
+`ReadEventTimeout` returns false and a nil error on expiry. Partial UTF-8
 survives a timeout. Zero polls, although V6 escape translation can wait
 up to 250 ms between bytes. `ClearInput` discards partial text as well
 as type-ahead. Use `Poll` during computation or `Sleep` to wait while
@@ -178,11 +193,15 @@ the deadline. Reads wait for the first byte then drain available input.
 Check the count even on `ErrTimeout`. Resume a write with exactly
 `p[n:]` because the count refers to original bytes before framing.
 Use `RawStream` with absolute deadlines and `io.ReadFull` for fixed records.
+Deadlines beyond the finite wait limit return `ErrInvalidParameter` and
+leave the previous deadlines in effect. A zero `time.Time` clears a deadline.
 
 Wrap the whole exchange including retries in
 `WithUnsolicitedOutputDisabled`. Restoration may deliver deferred
-warnings or end the session. Telnet still escapes IAC and NVT can
-translate CR. Keep CR LF together. The fallback does no negotiation.
+warnings or end the session. If the exchange already ended the session,
+for example with `Hangup`, restoration is skipped. Telnet still escapes
+IAC and NVT can translate CR. Keep CR LF together. The fallback does
+no negotiation.
 Check `TelnetBinary` after reads for a STATUS report changing either
 direction. Windows can return the inherited socket in nonblocking mode.
 

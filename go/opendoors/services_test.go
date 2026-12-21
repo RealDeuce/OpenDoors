@@ -31,8 +31,11 @@ func TestServices(t *testing.T) {
 				case "setup":
 					cfg.LogFile = "missing/session.log"
 					noCall := func(*od.Door) error { t.Fatal("entered failed session"); return nil }
-					if err := cfg.Run(noCall); err == nil {
-						t.Fatal("log open should fail")
+					err := cfg.Run(noCall)
+					var op *od.OpError
+					if !errors.Is(err, od.ErrInitialization) || !errors.Is(err, od.ErrNative) ||
+						!errors.As(err, &op) || op.Op != "open log" || op.NativeCode == 0 {
+						t.Fatalf("missing initialization or log diagnostic: %v", err)
 					}
 					if err := cfg.Run(noCall); !errors.Is(err, od.ErrAlreadyInitialized) {
 						t.Fatal(err)
@@ -67,12 +70,31 @@ func TestServices(t *testing.T) {
 							t.Fatal(ok, err)
 						}
 						must(t, os.WriteFile("menu.ans", []byte("choice"), 0600))
-						send(t, peer, "b")
+						// Native prompts consume input outside the Go decoder.
+						// A later LF belongs to the next prompt even after a CR.
+						beforePrompt := func(keys string) {
+							t.Helper()
+							send(t, peer, "line\r"+keys)
+							if line, err := d.ReadLine(4); line != "line" || err != nil {
+								t.Fatal(line, err)
+							}
+						}
+						afterPrompt := func() {
+							t.Helper()
+							send(t, peer, "\n")
+							ev, ok, err := d.ReadEventTimeout(time.Second)
+							if err != nil || !ok || ev.Key.Rune != '\n' {
+								t.Errorf("lost LF after native prompt: %v %v %v", ev, ok, err)
+							}
+						}
+						beforePrompt("b")
 						if r, ok, err := d.Menu("menu", "AB"); !ok || r != 'B' || err != nil {
 							t.Fatal(r, ok, err)
 						}
-						send(t, peer, "\r")
+						afterPrompt()
+						beforePrompt("\r")
 						must(t, d.PageSysop())
+						afterPrompt()
 						send(t, peer, "\xc3")
 						if _, ok, err := d.ReadEventTimeout(25 * time.Millisecond); ok || err != nil {
 							t.Fatal(ok, err)

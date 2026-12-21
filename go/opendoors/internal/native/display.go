@@ -28,6 +28,8 @@ func Display(data []byte, echo bool) int {
 	return int(C.odgo_boolean(1))
 }
 
+func Flush() int { return int(C.odgo_flush()) }
+
 func Emulate(data []byte, echo bool) int {
 	stream := C.CString(string(data))
 	defer C.free(unsafe.Pointer(stream))

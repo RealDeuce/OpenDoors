@@ -10,7 +10,8 @@ import (
 )
 
 // WaitForever requests an indefinite wait for a raw operation or reservation.
-// Zero requests a single attempt.
+// Zero requests a single attempt. Finite waits may be up to 4,294,967,294
+// milliseconds and are rounded up to whole milliseconds.
 const WaitForever time.Duration = -1
 
 // ErrTimeout indicates that an I/O or reservation wait expired.
@@ -26,6 +27,7 @@ func waitMillis(timeout time.Duration) (uint32, error) {
 // ReadRaw reads remote bytes after transport framing but before key or
 // character decoding. Wait for the first byte, then drain immediately
 // available bytes. Consume or clear any pending partial character first.
+// See [WaitForever] for timeout limits.
 func (d *Door) ReadRaw(p []byte, timeout time.Duration) (int, error) {
 	ms, err := waitMillis(timeout)
 	if err != nil {
@@ -67,6 +69,7 @@ func (d *Door) ReadRaw(p []byte, timeout time.Duration) (int, error) {
 			}
 			return 0, ErrUnsupported
 		}
+		s.decoder.afterCR[RemoteInput] = false
 		p[i] = sample.Byte
 		wait = native.Wait{}
 	}
@@ -76,6 +79,7 @@ func (d *Door) ReadRaw(p []byte, timeout time.Duration) (int, error) {
 // WriteRaw sends counted bytes without display conversion. Telnet framing
 // still applies. On timeout, resume with p[n:] before sending other data.
 // Keep CR and LF in the same block for NVT connections.
+// See [WaitForever] for timeout limits.
 func (d *Door) WriteRaw(p []byte, timeout time.Duration) (int, error) {
 	if len(p) > math.MaxInt32 {
 		return 0, ErrInvalidParameter
@@ -135,8 +139,13 @@ func (d *Door) TelnetBinary() (TelnetStatus, bool, error) {
 	return TelnetStatus{Mode: mode, Reported: reported}, true, nil
 }
 
-func (d *Door) unsolicited(enable bool) (bool, error) {
+func (d *Door) unsolicited(enable, restoring bool) (bool, error) {
 	s, err := d.enter()
+	// There is nothing to restore after shutdown. An exit triggered
+	// by restoration itself still needs to reach the caller.
+	if restoring && err == ErrSessionEnded {
+		return false, nil
+	}
 	if err != nil {
 		return false, err
 	}
@@ -148,16 +157,17 @@ func (d *Door) unsolicited(enable bool) (bool, error) {
 // WithUnsolicitedOutputDisabled defers kernel output during an exchange.
 // Include retries inside work. Restoring the previous setting may dispatch
 // deferred warnings or terminate the session. Nested calls are supported.
+// If work ends the session, restoration is skipped.
 func (d *Door) WithUnsolicitedOutputDisabled(work func() error) (err error) {
 	if work == nil {
 		return ErrInvalidParameter
 	}
-	prev, err := d.unsolicited(false)
+	prev, err := d.unsolicited(false, false)
 	if err != nil {
 		return err
 	}
 	defer func() {
-		if _, restore := d.unsolicited(prev); restore != nil {
+		if _, restore := d.unsolicited(prev, true); restore != nil {
 			err = errors.Join(err, restore)
 		}
 	}()
@@ -166,6 +176,9 @@ func (d *Door) WithUnsolicitedOutputDisabled(work func() error) (err error) {
 
 // RawStream adapts the remote stream to io.Reader and io.Writer. Use it
 // only on the owning goroutine. Deadlines apply to subsequent calls.
+// A zero time clears a deadline. Deadlines more than 4,294,967,294
+// milliseconds in the future return [ErrInvalidParameter] and leave
+// the previous deadlines unchanged.
 type RawStream struct {
 	door        *Door
 	read, write time.Time
@@ -175,13 +188,31 @@ type RawStream struct {
 func (d *Door) RawStream() *RawStream { return &RawStream{door: d} }
 
 // SetDeadline changes both deadlines. A zero time clears them.
-func (r *RawStream) SetDeadline(t time.Time) error { r.read = t; r.write = t; return nil }
+func (r *RawStream) SetDeadline(t time.Time) error {
+	if err := r.SetReadDeadline(t); err != nil {
+		return err
+	}
+	r.write = t
+	return nil
+}
 
 // SetReadDeadline changes the absolute read deadline.
-func (r *RawStream) SetReadDeadline(t time.Time) error { r.read = t; return nil }
+func (r *RawStream) SetReadDeadline(t time.Time) error {
+	if time.Until(t) > maxWait {
+		return ErrInvalidParameter
+	}
+	r.read = t
+	return nil
+}
 
 // SetWriteDeadline changes the absolute write deadline.
-func (r *RawStream) SetWriteDeadline(t time.Time) error { r.write = t; return nil }
+func (r *RawStream) SetWriteDeadline(t time.Time) error {
+	if time.Until(t) > maxWait {
+		return ErrInvalidParameter
+	}
+	r.write = t
+	return nil
+}
 
 func remaining(end time.Time) (time.Duration, error) {
 	if end.IsZero() {

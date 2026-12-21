@@ -83,6 +83,7 @@ func printable(s string) bool {
 // WithReservation holds one named ticket in Config.Registry while work runs.
 // Flush and close protected files inside work. Door calls are unavailable
 // while holding a ticket. Timeout bounds the wait, excluding filesystem delays.
+// See [WaitForever] for timeout limits.
 func (d *Door) WithReservation(name string, timeout time.Duration, work func() error) (err error) {
 	if work == nil || len(name) > 31 || !printable(name) {
 		return ErrInvalidParameter
@@ -165,6 +166,9 @@ func (d *Door) Menu(path, choices string) (rune, bool, error) {
 	if err := s.result("menu", code); err != nil {
 		return 0, false, err
 	}
+	if key != 0 {
+		clear(s.decoder.afterCR[:])
+	}
 	return rune(key), key != 0, nil
 }
 
@@ -178,5 +182,6 @@ func (d *Door) PageSysop() error {
 	if s.pendingCharacter() {
 		return ErrUnsupported
 	}
+	clear(s.decoder.afterCR[:])
 	return s.result("page sysop", native.Page())
 }

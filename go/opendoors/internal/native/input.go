@@ -69,8 +69,8 @@ func Input(wait Wait, raw bool) (Sample, bool, int) {
 	if raw {
 		flags = C.GETIN_RAW
 	}
-	if code := C.odgo_flush(); code != 0 {
-		return Sample{}, false, int(code)
+	if code := Flush(); code != 0 {
+		return Sample{}, false, code
 	}
 	var event C.tODInputEvent
 	var ok C.BOOL

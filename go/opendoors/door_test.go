@@ -6,14 +6,18 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"github.com/RealDeuce/OpenDoors/go/opendoors"
 )
 
 func TestLifecycle(t *testing.T) {
-	for _, scenario := range []string{"return", "panic", "hangup", "error", "race", "fatal"} {
+	for _, scenario := range []string{"return", "panic", "hangup", "scope", "flush", "error", "race", "fatal"} {
 		t.Run(scenario, func(t *testing.T) {
+			if scenario == "flush" && runtime.GOOS == "windows" {
+				t.Skip("POSIX stdio transport")
+			}
 			if os.Getenv("OD_GO_CASE") == scenario {
 				lifecycle(t, scenario)
 				return
@@ -39,6 +43,9 @@ func TestLifecycle(t *testing.T) {
 			if err != nil {
 				t.Fatalf("%v\n%s", err, out)
 			}
+			if scenario == "flush" && !bytes.Contains(out, []byte("prompt?after")) {
+				t.Fatalf("expected flushed prompt before direct stdout write, got %q", out)
+			}
 			if _, err := os.Stat(filepath.Join(cmd.Dir, "done")); err != nil {
 				t.Fatal("native exit bypassed cleanup")
 			}
@@ -48,6 +55,10 @@ func TestLifecycle(t *testing.T) {
 
 func lifecycle(t *testing.T, scenario string) {
 	cfg := opendoors.Config{Local: true, Silent: true}
+	if scenario == "flush" {
+		must(t, os.Unsetenv("OPENDOORS_LOCAL_DISPLAY"))
+		cfg.EncodingErrors = opendoors.Replace
+	}
 	if err := cfg.Run(nil); !errors.Is(err, opendoors.ErrInvalidParameter) {
 		t.Fatalf("nil callback: %v", err)
 	}
@@ -105,6 +116,17 @@ func lifecycle(t *testing.T, scenario string) {
 			switch scenario {
 			case "panic":
 				panic(marker)
+			case "scope":
+				return d.WithUnsolicitedOutputDisabled(func() error {
+					return d.WithUnsolicitedOutputDisabled(d.Hangup)
+				})
+			case "flush":
+				w := d.TextWriter()
+				_, err := w.Write([]byte("prompt\xc3"))
+				must(t, err)
+				must(t, w.Flush())
+				_, err = os.Stdout.WriteString("after")
+				must(t, err)
 			case "hangup":
 				if err := d.Hangup(); err != nil {
 					t.Fatal(err)
@@ -118,7 +140,7 @@ func lifecycle(t *testing.T, scenario string) {
 			return nil
 		})
 		if scenario == "error" {
-			if !errors.Is(err, marker) {
+			if !errors.Is(err, marker) || errors.Is(err, opendoors.ErrInitialization) {
 				t.Fatal(err)
 			}
 		} else if err != nil {

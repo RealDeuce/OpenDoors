@@ -43,8 +43,9 @@ class Examples(unittest.TestCase):
         self.launch("vote", [(b"[E]xit", b"R1\r"), (b"Pear   1", b"E")], node=2)
 
     def test_collision(self):
-        self.launch("ski", [(b"Steer", b"a" * 20), (b"Off the course", b""),
-                            (b"Final score 0", b"")])
+        # Queue turns at launch so waiting for the prompt cannot cost a frame.
+        self.launch("ski", [(b"", b"a" * 20), (b"Steer", b""),
+                            (b"Off the course", b""), (b"Final score 0", b"")])
 
     @unittest.skipUnless(RUST and fixtures.NATIVE, "set GO_RUST_EXAMPLES and GO_C_VOTE")
     def test_mixed_nodes(self):

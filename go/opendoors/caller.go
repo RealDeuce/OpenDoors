@@ -9,6 +9,7 @@ import (
 // UserID is a comparable, opaque BBS identity. The zero value means absent.
 type UserID struct{ key string }
 
+// Valid reports whether OpenDoors obtained a nonempty identity for the caller.
 func (id UserID) Valid() bool { return id.key != "" }
 
 // Bytes returns a copy of the original opaque key.
@@ -141,6 +142,8 @@ type TimeRemaining struct {
 	AtMaximum bool
 }
 
+// TimeRemaining reads the current session balance in whole minutes.
+// Check AtMaximum before interpreting a zero Duration as expired time.
 func (d *Door) TimeRemaining() (TimeRemaining, error) {
 	s, err := d.enter()
 	if err != nil {

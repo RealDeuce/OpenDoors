@@ -98,8 +98,10 @@ func (w *TextWriter) Write(p []byte) (int, error) {
 	return len(p), nil
 }
 
-// Flush finishes the stream. In strict mode an incomplete rune is left
-// pending and returns ErrEncoding. In replacement mode it emits one '?'.
+// Flush finishes the stream and flushes native standard output when used.
+// It cannot confirm delivery to a remote caller. In strict mode an incomplete
+// rune is left pending and returns ErrEncoding. In replacement mode it emits
+// one '?'.
 func (w *TextWriter) Flush() error {
 	s, err := w.door.enter()
 	if err != nil {
@@ -116,7 +118,7 @@ func (w *TextWriter) Flush() error {
 		w.prefix = ""
 	}
 	w.previousCR = false
-	return nil
+	return s.result("flush", native.Flush())
 }
 
 // WriteEncoded displays counted CP437 bytes, including NUL. V6 performs

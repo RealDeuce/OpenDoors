@@ -59,6 +59,36 @@ a file proxy or file-only Git transport. They have no publish step.
   The native tag checker accepted `v6.4.0-rc1` and `v6.4.0`.
   The documentation changes themselves needed no red test.
 
+## Exported API review
+
+The following commands reproduced the failures on FreeBSD before the
+corresponding fixes. Both passed afterward with bundled sources and with
+`-tags opendoors_system` against the 6.4 SDK.
+
+```sh
+go test -count=1 ./go/opendoors -run '^(TestDiagnostic|TestInput|TestLifecycle|TestServices|TestTransport)$/^(lines|scope|flush|error|setup|raw)$'
+go test -count=1 ./go/opendoors -run '^(TestDecoder|TestServices|TestInput)$/^(menu|strict|replace)$'
+```
+
+The first run returned an empty second line for CRLF, wrote the prompt
+after a direct stdout write despite a successful flush, and reported two
+session errors after a successful hangup in nested scopes. All three
+deadline setters accepted a 90-day wait and replaced expired deadlines.
+Log setup and translated native startup errors lost the initialization
+category. The second command caught a pending LF check surviving a native
+menu or sysop prompt and discarding a later standalone LF.
+
+During concurrent builds, `python3 go/tools/test_examples.py` observed
+Ski advancing one frame before the steering input arrived. The collision
+fixture now queues the turns at launch and still requires a final score
+of zero. All 14 scenarios passed in each mode with the C and Rust peers.
+
+Both modes passed vet, package tests, strict cgo pointer checks and
+external consumer and native exit tests. The contract checker, inventory,
+strict ownership and both strict MkDocs builds passed. MinGW cross-compiled
+the binding tests for x86 and x64 in each mode. Windows execution remains
+outstanding.
+
 ## Native build and initial session
 
 | First failing command | Failure before implementation | Current evidence |

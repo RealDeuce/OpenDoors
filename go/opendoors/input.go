@@ -80,12 +80,21 @@ func extended(code byte) Key {
 type decoder struct {
 	prefix []byte
 	replay *native.Sample
+	// ReadLine returns at CR without waiting for an optional LF. The
+	// keyboard and the remote caller have independent input streams.
+	afterCR [RemoteInput + 1]bool
 }
 
 func (dec *decoder) accept(sample native.Sample, utf, local bool, policy EncodingErrors) (Event, bool, error) {
 	var ev Event
 	if sample.Remote && !local {
 		ev.Source = RemoteInput
+	}
+	if dec.afterCR[ev.Source] {
+		dec.afterCR[ev.Source] = false
+		if !sample.Extended && sample.Byte == '\n' {
+			return Event{}, false, nil
+		}
 	}
 	switch {
 	case sample.Extended && (!sample.Remote || len(dec.prefix) == 0):
@@ -119,8 +128,10 @@ func (dec *decoder) accept(sample native.Sample, utf, local bool, policy Encodin
 	return ev, true, nil
 }
 
+const maxWait = (native.Forever - 1) * time.Millisecond
+
 func milliseconds(d time.Duration) (uint32, error) {
-	if d < 0 || d > (native.Forever-1)*time.Millisecond {
+	if d < 0 || d > maxWait {
 		return 0, ErrInvalidParameter
 	}
 	return uint32((d + time.Millisecond - 1) / time.Millisecond), nil
@@ -195,6 +206,7 @@ func (d *Door) ReadKey() (Key, error) {
 
 // ReadEventTimeout waits up to timeout, rounded up to milliseconds. Expiry
 // returns false and nil. A partial character survives the timeout.
+// The timeout must be between zero and 4,294,967,294 milliseconds.
 func (d *Door) ReadEventTimeout(timeout time.Duration) (Event, bool, error) {
 	ms, err := milliseconds(timeout)
 	if err != nil {
@@ -238,7 +250,13 @@ func (d *Door) ClearInput() error {
 	return nil
 }
 
-// ReadLine echoes and edits up to 1..65534 encoded bytes, excluding Enter.
+// ReadLine echoes and edits a line. Capacity is 1 to 65534 bytes in the
+// connection encoding, excluding the CR, LF or CRLF terminator. CR completes
+// the line immediately. The next decoded read skips a paired LF.
+//
+// Echo uses CP437 cells even on UTF-8 connections. A character outside CP437
+// ends the read with [ErrEncoding] in strict mode. In replacement mode it
+// echoes as '?' and the returned string retains the original character.
 func (d *Door) ReadLine(capacity int) (string, error) {
 	if capacity < 1 || capacity > 65534 {
 		return "", ErrInvalidParameter
@@ -266,6 +284,7 @@ func (d *Door) ReadLine(capacity int) (string, error) {
 		r := k.Rune
 		switch {
 		case k.Code == KeyRune && (r == '\r' || r == '\n'):
+			s.decoder.afterCR[event.Source] = r == '\r'
 			return string(line), s.text("\n", false)
 		case k.Code == KeyDelete || k.Code == KeyRune && (r == '\b' || r == 127):
 			if n := len(line); n > 0 {
@@ -315,6 +334,7 @@ func (d *Door) Answer(choices string) (rune, error) {
 func (d *Door) ResetInactivity() error { return d.command("reset inactivity", native.ResetInactivity) }
 
 // Sleep yields cooperatively and polls at least once, even at zero.
+// The duration must be between zero and 4,294,967,294 milliseconds.
 func (d *Door) Sleep(duration time.Duration) error {
 	ms, err := milliseconds(duration)
 	if err != nil {

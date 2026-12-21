@@ -10,11 +10,15 @@ import (
 
 func TestDecoder(t *testing.T) {
 	var dec decoder
+	dec.afterCR[RemoteInput] = true
 	for _, tc := range []struct {
 		sample native.Sample
 		want   Event
 		ready  bool
 	}{
+		{native.Sample{Byte: '\n'}, Event{Key: Key{Rune: '\n'}}, true},
+		{native.Sample{Byte: '\n', Remote: true}, Event{}, false},
+		{native.Sample{Byte: '\n', Remote: true}, Event{Key: Key{Rune: '\n'}, Source: RemoteInput}, true},
 		{native.Sample{Byte: 0xc3, Remote: true}, Event{}, false},
 		{native.Sample{Byte: 0x82}, Event{Key: Key{Rune: 'é'}, Source: LocalInput}, true},
 		{native.Sample{Byte: 133, Extended: true}, Event{Key: Key{Code: KeyF11}, Source: LocalInput}, true},

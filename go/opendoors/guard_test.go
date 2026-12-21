@@ -4,6 +4,8 @@ import (
 	"errors"
 	"strings"
 	"testing"
+
+	"github.com/RealDeuce/OpenDoors/go/opendoors/internal/native"
 )
 
 func TestEntryGuard(t *testing.T) {
@@ -24,11 +26,17 @@ func TestEntryGuard(t *testing.T) {
 }
 
 func TestDiagnostic(t *testing.T) {
-	err := failure("initialize", 8, ErrInitialization)
+	err := initializationError(failure("initialize", 8))
 	var op *OpError
 	if !errors.As(err, &op) || !errors.Is(err, ErrInitialization) ||
 		op.NativeCode != 8 || !strings.Contains(err.Error(), "initialize") ||
 		!strings.Contains(err.Error(), "8") {
 		t.Fatal(err)
+	}
+	for code, want := range map[int]error{native.Parameter: ErrInvalidParameter, native.Ended: ErrSessionEnded} {
+		err := initializationError(failure("initialize", code))
+		if !errors.Is(err, ErrInitialization) || !errors.Is(err, want) {
+			t.Errorf("initialization code %d lost its category or cause: %v", code, err)
+		}
 	}
 }

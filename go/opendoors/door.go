@@ -40,6 +40,8 @@ type session struct {
 var claimed atomic.Bool
 
 // Run claims the only native initialization attempt in this process.
+// Validation errors leave the attempt available. Setup failures after the
+// claim and before fn starts match [ErrInitialization] and their cause.
 // It returns to the BBS on success, error or panic, unless the caller has
 // already hung up. Some fatal V6 startup failures can terminate the process.
 func (cfg Config) Run(fn func(*Door) error) (err error) {
@@ -56,7 +58,7 @@ func (cfg Config) Run(fn func(*Door) error) (err error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	if code := native.Start(setup); code != 0 {
-		return failure("initialize", code, ErrInitialization)
+		return initializationError(failure("initialize", code))
 	}
 	s := &session{policy: cfg.EncodingErrors, logging: cfg.LogFile != ""}
 	defer func() {
@@ -72,12 +74,12 @@ func (cfg Config) Run(fn func(*Door) error) (err error) {
 	d := &Door{state: s}
 	if cfg.Inactivity != nil {
 		if err := d.SetInactivity(*cfg.Inactivity); err != nil {
-			return err
+			return initializationError(err)
 		}
 	}
 	if cfg.LogFile != "" {
 		if err := s.result("open log", native.OpenLog()); err != nil {
-			return err
+			return initializationError(err)
 		}
 	}
 	return fn(d)
@@ -102,7 +104,7 @@ func (d *Door) enter() (*session, error) {
 
 func (s *session) close(hangup bool) error {
 	s.ended = true
-	return failure("shutdown", native.Close(hangup), ErrNative)
+	return failure("shutdown", native.Close(hangup))
 }
 
 // Hangup requests disconnection and immediately ends the session.
@@ -129,5 +131,5 @@ func (s *session) result(op string, code int) error {
 	if code == native.Ended {
 		s.ended = true
 	}
-	return failure(op, code, ErrNative)
+	return failure(op, code)
 }

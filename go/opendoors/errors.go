@@ -25,7 +25,7 @@ var (
 // OpError identifies the failed operation and its native diagnostic.
 type OpError struct {
 	Op         string
-	NativeCode int
+	NativeCode int // Backend-specific diagnostic. Use errors.Is for portable decisions.
 	Err        error
 }
 
@@ -35,7 +35,12 @@ func (e *OpError) Error() string {
 
 func (e *OpError) Unwrap() error { return e.Err }
 
-func failure(op string, code int, cause error) error {
+func initializationError(err error) error {
+	return fmt.Errorf("%w: %w", ErrInitialization, err)
+}
+
+func failure(op string, code int) error {
+	cause := ErrNative
 	switch code {
 	case 0:
 		return nil

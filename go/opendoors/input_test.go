@@ -35,7 +35,7 @@ func awaitKey(t *testing.T, d *od.Door) {
 }
 
 func TestInput(t *testing.T) {
-	for _, scenario := range []string{"local", "keys", "timed", "strict", "replace", "lost", "idle"} {
+	for _, scenario := range []string{"local", "keys", "lines", "timed", "strict", "replace", "lost", "idle"} {
 		t.Run(scenario, func(t *testing.T) {
 			isolated(t, "TestInput", scenario, func(t *testing.T) {
 				cfg := od.Config{Local: true, Silent: true}
@@ -100,6 +100,37 @@ func TestInput(t *testing.T) {
 						if c, err := d.Answer("YN"); c != 'Y' || err != nil {
 							t.Fatal(c, err)
 						}
+					case "lines":
+						line := func(want string) {
+							t.Helper()
+							if got, err := d.ReadLine(20); got != want || err != nil {
+								t.Fatalf("got %q, want %q (%v)", got, want, err)
+							}
+						}
+						send(t, peer, "one\r\ntwo\r\n\r\nthree\nfour\r\rfive\r")
+						for _, want := range []string{"one", "two", "", "three", "four", "", "five"} {
+							line(want)
+						}
+						// A CR must complete a line even before its LF arrives.
+						if _, ok, err := d.PollEvent(); ok || err != nil {
+							t.Fatal(ok, err)
+						}
+						send(t, peer, "\nX\r\n")
+						for _, want := range "X\r\n" {
+							if k, err := d.ReadKey(); k.Rune != want || err != nil {
+								t.Fatal(k, want, err)
+							}
+						}
+						// Switching to binary input must leave every byte intact.
+						send(t, peer, "raw\r\n\nZ")
+						line("raw")
+						var buf [1]byte
+						if n, err := d.ReadRaw(buf[:], time.Second); n != 1 || buf[0] != '\n' || err != nil {
+							t.Fatal(n, buf, err)
+						}
+						if k, err := d.ReadKey(); k.Rune != '\n' || err != nil {
+							t.Fatal(k, err)
+						}
 					case "timed":
 						for _, duration := range []time.Duration{-1, math.MaxUint32 * time.Millisecond, math.MaxInt64} {
 							if _, _, err := d.ReadEventTimeout(duration); !errors.Is(err, od.ErrInvalidParameter) {
@@ -149,6 +180,12 @@ func TestInput(t *testing.T) {
 						must(t, d.ClearInput())
 						send(t, peer, "AéZ\r")
 						if line, err := d.ReadLine(3); line != "Aé" || err != nil {
+							t.Fatal(line, err)
+						}
+						send(t, peer, "☃\r")
+						line, err := d.ReadLine(3)
+						if scenario == "strict" && (line != "" || !errors.Is(err, od.ErrEncoding)) ||
+							scenario == "replace" && (line != "☃" || err != nil) {
 							t.Fatal(line, err)
 						}
 					case "lost":

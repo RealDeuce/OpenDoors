@@ -119,6 +119,14 @@ func testRaw(t *testing.T, d *od.Door, peer net.Conn) {
 	}
 	receive(t, peer, []byte("\x00\x03abc"))
 	must(t, stream.SetDeadline(time.Now().Add(-time.Second)))
+	for name, set := range map[string]func(time.Time) error{
+		"both": stream.SetDeadline, "read": stream.SetReadDeadline, "write": stream.SetWriteDeadline,
+	} {
+		if err := set(time.Now().Add(90 * 24 * time.Hour)); !errors.Is(err, od.ErrInvalidParameter) {
+			t.Errorf("%s deadline outside native range: %v", name, err)
+		}
+	}
+	// A rejected update must leave both expired deadlines in place.
 	if _, err := stream.Read(buf); !errors.Is(err, od.ErrTimeout) {
 		t.Fatal(err)
 	}
