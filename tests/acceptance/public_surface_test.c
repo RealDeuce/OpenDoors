@@ -77,7 +77,22 @@ int main(void)
    OD_TEST_CHECK(OD_RESERVE_ERROR == -1);
    OD_TEST_CHECK(OD_RESERVE_PENDING == 0);
    OD_TEST_CHECK(OD_RESERVE_ACQUIRED == 1);
-   OD_TEST_CHECK(OD_VERSION == 0x630);
+   /* Freeze the 6.4 layout independently of the current Rust and C
+    * declarations. Keep these baselines across patch releases. */
+   OD_TEST_CHECK((OD_VERSION & 0xff0) == 0x640);
+#ifdef ODPLAT_WIN32
+   OD_TEST_CHECK(sizeof(tODControl) == (sizeof(void *) == 8 ? 6194 : 5798));
+   OD_TEST_CHECK(offsetof(tODControl, user_name) == (sizeof(void *) == 8 ? 295 : 291));
+   OD_TEST_CHECK(offsetof(tODControl, user_timelimit) == (sizeof(void *) == 8 ? 509 : 505));
+   OD_TEST_CHECK(offsetof(tODControl, od_error) == (sizeof(void *) == 8 ? 1991 : 1987));
+   OD_TEST_CHECK(offsetof(tODControl, od_hot_function) == (sizeof(void *) == 8 ? 5660 : 5520));
+#elif defined(ODPLAT_NIX) && defined(__LP64__)
+   OD_TEST_CHECK(sizeof(tODControl) == 6144);
+   OD_TEST_CHECK(offsetof(tODControl, user_name) == 292);
+   OD_TEST_CHECK(offsetof(tODControl, user_timelimit) == 512);
+   OD_TEST_CHECK(offsetof(tODControl, od_error) == 1986);
+   OD_TEST_CHECK(offsetof(tODControl, od_hot_function) == 5616);
+#endif
    OD_TEST_CHECK(DORINFO1 == 0 && DOOR32SYS == 13 && BBSDEVDRP == 14 &&
       NO_DOOR_FILE == 100);
    OD_TEST_CHECK(ERR_NONE == 0 && ERR_UNSUPPORTED == 11);

@@ -1,5 +1,6 @@
 """Exercise Cargo discovery from a fresh copy of an installed SDK."""
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -30,11 +31,28 @@ class Discovery(unittest.TestCase):
         else:
             self.assertEqual(result.returncode, 0, result.stderr)
 
+    def set_version(self, version, *, metadata_only=False):
+        major, minor, patch = version
+        pc = self.prefix / "lib/pkgconfig/opendoors-shared.pc"
+        text, count = re.subn(r"(?m)^Version: .*$", f"Version: {major}.{minor}.{patch}", pc.read_text())
+        self.assertEqual(count, 1)
+        pc.write_text(text)
+        if not metadata_only:
+            header = self.prefix / "include/OpenDoor.h"
+            text, count = re.subn(r"(?m)^#define OD_VERSION .*$",
+                                  f"#define OD_VERSION 0x{major:X}{minor:X}{patch:X}", header.read_text())
+            self.assertEqual(count, 1)
+            header.write_text(text)
+
     def test_abi_change(self):
-        self.check_build()
-        header = self.prefix / "include/OpenDoor.h"
-        header.write_bytes(header.read_bytes().replace(b"0x630", b"0x640"))
+        # Keep the transport declarations intact so a successful link alone
+        # cannot hide an SDK from the previous or next ABI generation.
+        self.set_version((6, 3, 0))
         self.check_build("OD_VERSION")
+        self.set_version((6, 5, 0))
+        self.check_build("OD_VERSION")
+        self.set_version((6, 4, 15))
+        self.check_build()
 
     def test_missing_library(self):
         self.check_build()
@@ -51,8 +69,8 @@ class Discovery(unittest.TestCase):
         self.check_build("outside OPENDOORS_PREFIX")
 
     def test_mixed_patch_versions(self):
-        pc = self.prefix / "lib/pkgconfig/opendoors-shared.pc"
-        pc.write_text(pc.read_text().replace("Version: 6.3.0", "Version: 6.3.1"))
+        self.set_version((6, 4, 0))
+        self.set_version((6, 4, 1), metadata_only=True)
         self.check_build("header and metadata versions differ")
 
     def test_stale_header(self):
@@ -79,7 +97,6 @@ class Discovery(unittest.TestCase):
         self.check_build("cannot link required OpenDoors transport symbols")
 
     def test_wrong_architecture(self):
-        import re
         cmake = self.prefix / "lib/cmake/OpenDoors/OpenDoorsConfigVersion.cmake"
         contents = cmake.read_text()
         # The Python host can be 64-bit while both compilers target Win32.

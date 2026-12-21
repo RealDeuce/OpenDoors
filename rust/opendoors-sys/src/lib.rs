@@ -1,4 +1,4 @@
-//! Raw OpenDoors 6.3 bindings. See the installed OpenDoor.h for the C contract.
+//! Raw OpenDoors 6.4 bindings. See the installed OpenDoor.h for the C contract.
 //!
 //! The caller must serialize all access, including globals, callbacks and
 //! pointers returned by the library. Do not combine independent native users

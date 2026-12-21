@@ -1,7 +1,7 @@
 # OpenDoors for Rust
 
 This optional workspace has two Rust 2021 crates.
-`opendoors-sys` provides unsafe declarations for the OpenDoors 6.3 ABI.
+`opendoors-sys` provides unsafe declarations for the OpenDoors 6.4 ABI.
 `opendoors` owns a session and isolates the native interface in its private
 backend. Start with [Writing a Rust door](../docs/guides/rust.md), or see
 the [implementation plan](../docs/development/rust-implementation-plan.md)
@@ -62,8 +62,8 @@ Both crates follow the same selection rules.
 Use a CMake installation of OpenDoors built for the same architecture,
 operating system and runtime as the Rust target. The example uses the shared
 library on FreeBSD or Linux. Build from this checkout.
-Earlier 6.3 libraries can fail at shutdown for local BBSDEV sessions or
-native activity logging even when the header version matches.
+Installed builds require the 6.4 ABI. Rebuild applications using 6.3
+headers, especially on MinGW where the control block layout changed.
 
 ```sh
 export OPENDOORS_PREFIX="$PWD/build/rust-sdk"
@@ -89,8 +89,7 @@ selects the extra `opendoors-static-mt` variant.
 The Rust workspace and native SDK version independently. The raw crate
 tracks the header version. The safe crate starts at 0.1 while its contract
 is being exercised. The build script checks the SDK version, path and link
-mode. Earlier 6.3.0 builds can have the same version and lack required
-transport functions. Installed mode checks the header and uses the target
+mode. Installed mode also checks the header and uses the target
 Rust linker to resolve `od_send`, `od_reset_inactivity`,
 `od_enable_unsolicited_output`, `od_set_telnet_binary_fallback` and
 `od_get_telnet_binary` without executing a target program. Rebuild the SDK

@@ -12,8 +12,8 @@ from the selected ref, even when started manually.
 | Ref | Result after all release checks pass |
 | --- | --- |
 | Branch selected with Run workflow | Downloadable Actions artifacts with `-dry-run` in the names |
-| `v6.3.1-rc1` | Public GitHub prerelease with attested archives |
-| `v6.3.1` | Public GitHub release with attested archives |
+| `v6.4.0-rc1` | Public GitHub prerelease with attested archives |
+| `v6.4.0` | Public GitHub release with attested archives |
 
 The versions above are examples. Ordinary branch pushes run CI separately.
 The Release workflow does not publish language packages.
@@ -24,22 +24,23 @@ The Release workflow does not publish language packages.
   [compatibility rules](docs/guides/versioning.md). Increment the major
   version for source breaks, minor for ABI breaks and patch for compatible
   fixes or additions. Check structure layouts, calling conventions, DLL
-  ordinals and existing binaries. The published `v6.3.0` predates the new
-  transport functions. Give the updated sources a new version.
+  ordinals and existing binaries. The MinGW control block layout
+  changed after `v6.3.0`. Use the [6.4 upgrade instructions](docs/guides/versioning.md#upgrading-from-63-to-64)
+  and rebuild against the new headers and libraries.
 - [ ] Set [VERSION](VERSION) to the dotted base version, including for an RC.
-  For example, `6.3.1` means `OD_VERSION 0x631` in `include/OpenDoor.h` and
-  `6.31` in `src/ODGen.h`, `src/ODRes.rc` and `release/FILE_ID.DIZ`.
-  Each component must fit in one hexadecimal digit. For a patch keep
-  `ODOORS63`, the `6.3` shared library ABI and the version in all three
+  For example, `6.4.0` means `OD_VERSION 0x640` in `include/OpenDoor.h` and
+  `6.40` in `src/ODGen.h`, `src/ODRes.rc` and `release/FILE_ID.DIZ`.
+  Each component must fit in one hexadecimal digit. For 6.4.x keep
+  `ODOORS64`, the `6.4` shared library ABI and the version in all three
   `src/OpenDoor*.def` files. Review these names and export lists on ABI changes.
-- [ ] Search for old version literals. For the first 6.3 patch check the
-  versioned macOS dylib path in `.github/workflows/release.yml`, the assertion
-  in `tests/acceptance/public_surface_test.c` and the deliberately mismatched
-  SDK fixtures in `rust/tools/test_sdk.py` and, if present,
-  `go/tools/test_build.py`. Check that each fixture still changes the input
-  and triggers the intended error. Preserve historical entries.
-- [ ] Move the relevant [Unreleased entries](CHANGELOG.md) under a dated
-  version heading. Update the README, reference pages and
+- [ ] Check the ABI baselines in `tests/acceptance/public_surface_test.c`
+  and SDK rejection tests in `rust/tools/test_sdk.py` and, if present, `go/tools/test_build.py`.
+  Investigate a layout failure before updating any expected values. Keep
+  the baselines unchanged for patch releases. The workflows derive the
+  DLL and dylib names from `VERSION`.
+- [ ] Review the [changelog](CHANGELOG.md) and replace `In preparation`
+  with the agreed release date before the final candidate. Update the
+  README, reference pages and
   [release notes](release/RELEASE_NOTES.md). GitHub uses that file as the
   release body. Describe compatibility, new SDK requirements, platform limits,
   and which bindings are available in source or on a registry.
@@ -47,7 +48,7 @@ The Release workflow does not publish language packages.
   raw dependency in `rust/opendoors/Cargo.toml`, version the safe API
   independently and refresh affected lockfiles. After header changes
   regenerate with `python3 rust/tools/bindings.py` and review both platforms
-  and the declaration inventory. Check Go resources included in this revision.
+  and the declaration inventory.
 - [ ] For Python, set the independent package version in
   [python/Cargo.toml](python/Cargo.toml) and refresh [python/Cargo.lock](python/Cargo.lock)
   for the selected Rust and native versions. The Python source distribution
@@ -91,20 +92,9 @@ and DOS builds remain independent of these toolchains.
   Review the separate **Python bindings** run for the same SHA and
   [collect one source distribution and the approved wheels](python/RELEASING.md#collect-the-reviewed-files).
   Keep FreeBSD wheels for local use.
-- **Go** — If present, follow `go/README.md` to set up a matching SDK.
-  Run `go vet ./...` and `go test ./...`, repeat with `-tags opendoors_system`
-  and run `python3 go/tools/test_build.py`. Check Windows resources with
-  `python3 go/tools/resources.py --check` on a host with both windres tools.
-
-**Check the Go tag policy before tagging a tree with a root `go.mod`.**
-The unsuffixed `github.com/RealDeuce/OpenDoors` module cannot use `v6.3.1`
-as its module version under [Go's major version rules](https://go.dev/ref/mod#major-version-suffixes).
-An independent tag such as `v0.1.0` also matches Release's `v*` trigger and
-fails native version validation. Rehearse the proposed `v6.*` native and
-`v0.*` Go filters with `python3 go/tools/test_versions.py` when available.
-Check exact versions, `@latest` and vendoring against a local proxy with
-the old and proposed tags. Agree on the policy and separate the workflow
-triggers before pushing an independent Go tag.
+- **Go** — If included, check the independent module version and
+  run the Go SDK and resource tests. The native workflow accepts `v6.*`
+  tags and excludes independent Go tags such as `v0.1.0`.
 
 ## 3. Rehearse the exact commit on GitHub
 
@@ -249,7 +239,7 @@ credentials outside the checkout, command arguments and logs.
   to upload the approved files. [Compare PyPI hashes and test fresh installs](python/RELEASING.md#verify-the-published-release)
   of the exact Python version on each wheel platform. Run Hello outside
   the checkout.
-- **Go** — Once the tag policy is resolved and publication approved,
+- **Go** — Once module publication is approved,
   follow [Go's publishing procedure](https://go.dev/doc/modules/publishing).
   In a fresh module without local replacements, fetch the exact version
   and check `@latest` separately. Verify the selected revision and run

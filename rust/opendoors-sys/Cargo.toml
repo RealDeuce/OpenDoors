@@ -1,6 +1,6 @@
 [package]
 name = "opendoors-sys"
-version = "6.3.0"
+version = "6.4.0"
 links = "ODoors"
 description = "Raw native bindings for the OpenDoors BBS toolkit"
 edition.workspace = true

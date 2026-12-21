@@ -1594,7 +1594,7 @@ char *od_control.od_help_text2;
 The standard DOS and DOS32 personality displays this string on row 25 of its
 help status screen. OD_ONEROW displays it there when F9 is pressed. It defaults
 to the library's `OD_VER_STATUSLINE` text:
-`"  OpenDoors 6.30 - (C) Copyright 1991-2001 by Brian Pirie                      "`.
+`"  OpenDoors 6.40 - (C) Copyright 1991-2001 by Brian Pirie                      "`.
 Replacement text must fit the 80-column row; output beyond its final cell can
 wrap and scroll the local screen. PCBoard, RemoteAccess, and Wildcat do not use
 this field.

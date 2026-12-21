@@ -3,8 +3,8 @@
 ;
 ; Keep every ordinal from the first 64-bit release stable. New exports must
 ; be appended after ordinal 75.
-LIBRARY ODOORS63
-VERSION 6.3
+LIBRARY ODOORS64
+VERSION 6.4
 EXPORTS
    ODConfigInit @1
    ODLogEnable @2

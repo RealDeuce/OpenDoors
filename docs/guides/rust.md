@@ -1,6 +1,6 @@
 # Writing a Rust door
 
-OpenDoors 6.3 has an optional Rust workspace under `rust/`. Use
+OpenDoors 6.4 has an optional Rust workspace under `rust/`. Use
 `opendoors` for an application and `opendoors-sys` for direct C integration.
 Both compile the native console library by default. Existing C examples,
 native build commands and DOS toolchains remain independent of Cargo.
@@ -62,9 +62,8 @@ SDK prefix for Windows, cross builds or a private installation. Set
 `OPENDOORS_LINK=static` for an installed static library. Either variable
 selects the installed SDK even if another dependency enables bundling.
 
-Build the SDK from the same revision as the crates, including the local
-shutdown, final log record and Telnet changes. Older 6.3 SDKs can lack
-required functions. In installed mode Cargo checks the declarations and
+Use a 6.4 SDK with the correct architecture and runtime for the Rust target.
+The 6.3 ABI is incompatible. In installed mode Cargo checks the declarations and
 links a small target program without running it. The default static bundle
 skips SDK discovery and this probe. For shared linking, make the matching
 library visible to the runtime

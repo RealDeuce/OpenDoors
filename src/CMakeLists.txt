@@ -226,7 +226,7 @@ if(WIN32)
     if(OPENDOORS_BUILD_SHARED)
         set_target_properties(opendoors_shared PROPERTIES
             PREFIX ""
-            RUNTIME_OUTPUT_NAME ODoors63
+            RUNTIME_OUTPUT_NAME "ODoors${PROJECT_VERSION_MAJOR}${PROJECT_VERSION_MINOR}"
             ARCHIVE_OUTPUT_NAME ODoorW)
         if(CMAKE_SIZEOF_VOID_P EQUAL 4)
             if(MSVC)

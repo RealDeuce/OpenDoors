@@ -6,7 +6,7 @@
 [![Documentation](https://github.com/RealDeuce/OpenDoors/actions/workflows/docs.yml/badge.svg?branch=master)](https://github.com/RealDeuce/OpenDoors/actions/workflows/docs.yml)
 [![Extended acceptance](https://github.com/RealDeuce/OpenDoors/actions/workflows/acceptance.yml/badge.svg?branch=master)](https://github.com/RealDeuce/OpenDoors/actions/workflows/acceptance.yml)
 
-OpenDoors 6.30 is a C/C++ toolkit for writing online software such as BBS
+OpenDoors 6.40 is a C/C++ toolkit for writing online software such as BBS
 doors. It transparently interfaces with most BBS systems, displays output on
 both local and remote screens, creates ANSI/AVATAR/RIP control sequences, and
 provides a sysop interface. The 6.2x changes by Rob Swindell added TCP socket
@@ -27,8 +27,8 @@ mkdocs serve
 The original CP437 OpenDoors 6.00 manual is retained under `historic/` for
 historical reference.
 
-Release and package versions use `6.3.0` for the traditional OpenDoors
-version `6.30`. The [versioning guide](https://realdeuce.github.io/OpenDoors/guides/versioning/)
+Release and package versions use `6.4.0` for the traditional OpenDoors
+version `6.40`. The [versioning guide](https://realdeuce.github.io/OpenDoors/guides/versioning/)
 documents the compatibility guarantees and the `OD_VERSION` encoding.
 For build rehearsals, release candidates and publication, see the
 [release checklist](https://github.com/RealDeuce/OpenDoors/blob/master/RELEASING.md).
@@ -42,7 +42,7 @@ Release-only metadata is under `release/`; superseded distribution artifacts
 are retained under `historic/`.
 
 The optional [Rust workspace](rust/README.md) builds OpenDoors from source
-by default and can also link an installed 6.3 SDK.
+by default and can also link an installed 6.4 SDK.
 Its [Hello, Vote and Ski examples](rust/opendoors/examples/) accompany the
 existing C programs. Native and DOS builds remain independent of Cargo.
 
@@ -67,13 +67,13 @@ Both library variants are built by default. Set `OPENDOORS_BUILD_SHARED` or
 remain enabled. An installed package can be consumed with:
 
 ```cmake
-find_package(OpenDoors 6.3 CONFIG REQUIRED COMPONENTS Shared)
+find_package(OpenDoors 6.4 CONFIG REQUIRED COMPONENTS Shared)
 target_link_libraries(mydoor PRIVATE OpenDoors::Shared)
 ```
 
 On Unix-like systems the libraries are `libODoors.so`/`libODoors.a` (or the
 macOS `.dylib` equivalent). With MSVC, the shared build produces
-`ODoors63.dll` and `ODoorW.lib`; the static build produces
+`ODoors64.dll` and `ODoorW.lib`; the static build produces
 `ODoors-static.lib`. `OpenDoors::Static` supplies
 [`OD_WIN32_STATIC`](https://realdeuce.github.io/OpenDoors/guides/building/)
 automatically; consumers linking the Windows static library without the CMake

@@ -15,7 +15,7 @@ the design and acceptance criteria. Publication is pending.
 **Deliverable.** A tested, unpublished package, source distribution,
 wheels, a guide for door authors, verification records and a release
 checklist. Keep publication, tags, pushes, changes to native `VERSION`
-and the planned 6.3.1 release separate.
+and the planned 6.4.0 release separate.
 
 ## What a door author writes
 

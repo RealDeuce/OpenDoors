@@ -4,17 +4,19 @@ on:
   workflow_dispatch:
   push:
     tags:
-      - 'v*'
+      - 'v6.*'
 
 permissions:
   contents: read
 
 jobs:
   acceptance:
+    needs: validate
     name: Full public acceptance suite
     uses: ./.github/workflows/acceptance.yml
 
   validate:
+    if: github.ref_type == 'branch' || startsWith(github.ref, 'refs/tags/v6.')
     name: Validate release version
     runs-on: ubuntu-latest
     outputs:
@@ -115,7 +117,8 @@ jobs:
                 --output-on-failure
           }
 
-          $dll = Join-Path $stage 'bin\ODoors63.dll'
+          $version = [version]((Get-Content VERSION -Raw).Trim())
+          $dll = Join-Path $stage "bin\ODoors$($version.Major)$($version.Minor).dll"
           foreach ($required in @(
               $dll,
               (Join-Path $stage 'lib\ODoorW.lib'),
@@ -194,10 +197,12 @@ jobs:
             --toolchain "GCC $(gcc -dumpfullversion) (${{ matrix.msystem }})" \
             --runtime '${{ matrix.runtime }}'
 
-          test -s "$stage/bin/ODoors63.dll"
+          abi=$(cut -d. -f1,2 VERSION | tr -d '.\r\n')
+          dll="$stage/bin/ODoors$abi.dll"
+          test -s "$dll"
           test -s "$stage/lib/libODoorW.dll.a"
           test -s "$stage/lib/libODoors-static.a"
-          objdump -p "$stage/bin/ODoors63.dll" > build/mingw-objdump.txt
+          objdump -p "$dll" > build/mingw-objdump.txt
           grep -q 'od_init' build/mingw-objdump.txt
           grep -q 'od_control' build/mingw-objdump.txt
           if grep -Eiq 'DLL Name: (msys-2\.0|libgcc|libstdc\+\+|libwinpthread).*\.dll' \
@@ -277,7 +282,8 @@ jobs:
             --toolchain "$(clang --version | head -n 1)" \
             --runtime 'macOS ${{ matrix.deployment }} or newer'
 
-          dylib="$stage/lib/libODoors.6.3.0.dylib"
+          version=$(tr -d '\r\n' < VERSION)
+          dylib="$stage/lib/libODoors.$version.dylib"
           test -s "$dylib"
           test -s "$stage/lib/libODoors.a"
           lipo "$dylib" -verify_arch '${{ matrix.architecture }}'
@@ -285,7 +291,7 @@ jobs:
           grep -Eq \
             '(minos|version)[[:space:]]+${{ matrix.deployment }}([.]0)?([[:space:]]|$)' \
             build/macos-build-version.txt
-          otool -D "$dylib" | grep -q 'libODoors.6.3.dylib'
+          otool -D "$dylib" | grep -Fq "libODoors.${version%.*}.dylib"
 
           for variant in Shared Static; do
             cmake \

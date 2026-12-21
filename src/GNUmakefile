@@ -143,7 +143,7 @@ endif
 #
 LIB_PREFIX	:=	lib
 SHLIB_PREFIX	:=	lib
-LIB_SUFFIX	:=	.6.3
+LIB_SUFFIX	:=	.$(basename $(strip $(shell cat VERSION)))
 EXTRA_LIBS	:=
 EXE_SUFFIX	:=
 ifeq ($(OPENDOORS_HAVE_VSNPRINTF),0)

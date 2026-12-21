@@ -20,7 +20,7 @@ default = ["bundled"]
 bundled = ["opendoors-sys/bundled"]
 
 [dependencies]
-opendoors-sys = { version = "~6.3.0", path = "../opendoors-sys", default-features = false }
+opendoors-sys = { version = "~6.4.0", path = "../opendoors-sys", default-features = false }
 
 [lints]
 workspace = true

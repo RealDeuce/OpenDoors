@@ -1,12 +1,12 @@
 # opendoors-sys
 
-Raw Rust 2021 declarations for the OpenDoors 6.3 C API. Prefer the
+Raw Rust 2021 declarations for the OpenDoors 6.4 C API. Prefer the
 `opendoors` crate for writing a door. The default `bundled` feature builds
 the static console library using a C compiler and, on Windows, resource
 tools. Use `cargo add opendoors-sys --no-default-features` for system
 integration. Either `OPENDOORS_PREFIX` or `OPENDOORS_LINK` explicitly
 selects an installed SDK. Its link mode is `shared` by default or `static`
-on request. Installed SDKs must include the current 6.3 transport functions,
+on request. Installed SDKs must include the current 6.4 transport functions,
 including both Telnet BINARY accessors. Cargo checks declarations and link
 availability in installed mode. No build-time binding generator is required.
 See the [workspace guide](https://github.com/RealDeuce/OpenDoors/tree/master/rust)

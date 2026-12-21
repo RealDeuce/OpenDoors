@@ -47,6 +47,17 @@ def main():
     require(rf"^OpenDoors {re.escape(compact)}\b", "release/FILE_ID.DIZ",
             "FILE_ID.DIZ version")
 
+    require(rf"^# OpenDoors {re.escape(version)}$", "release/RELEASE_NOTES.md",
+            "release notes heading")
+
+    # Catch stale checked-in declarations without invoking Cargo or bindgen.
+    if (ROOT / "rust").is_dir():
+        require(rf'^version = "{re.escape(version)}"$', "rust/opendoors-sys/Cargo.toml",
+                "raw crate version")
+        for platform in ("unix", "windows"):
+            require(rf"^pub const OD_VERSION: u32 = {int(encoded, 16)};$",
+                    f"rust/opendoors-sys/src/{platform}.rs", "generated OD_VERSION")
+
     for definition in ("OpenDoor.def", "OpenDoor64.def", "OpenDoorMinGW.def"):
         path = f"src/{definition}"
         require(rf"^LIBRARY ODOORS{abi}$", path, "DLL ABI name")

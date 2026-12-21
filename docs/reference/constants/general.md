@@ -9,9 +9,9 @@ selection logic themselves.
 
 ### `OD_VERSION`
 
-`OD_VERSION` is the hexadecimal API version encoded as one hexadecimal digit
-for the major version followed by two digits for the minor version. The current
-value is `0x630`, representing OpenDoors 6.30.
+`OD_VERSION` uses one hexadecimal digit each for the major, minor and
+patch numbers. The current value is `0x640`, representing OpenDoors 6.40
+(release 6.4.0).
 
 Use this macro for conditional source compatibility with the installed header:
 

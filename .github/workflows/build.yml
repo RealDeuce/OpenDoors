@@ -57,7 +57,8 @@ jobs:
           $architecture = '${{ matrix.architecture }}'
           $configuration = '${{ matrix.configuration }}'
           $buildDirectory = Join-Path $PWD "build\msvc\$architecture"
-          $dll = Join-Path $buildDirectory "bin\$configuration\ODoors63.dll"
+          $version = [version]((Get-Content VERSION -Raw).Trim())
+          $dll = Join-Path $buildDirectory "bin\$configuration\ODoors$($version.Major)$($version.Minor).dll"
           $libraryDirectory = Join-Path $buildDirectory "lib\$configuration"
 
           foreach ($path in @(
@@ -101,7 +102,7 @@ jobs:
               '8664 machine \(x64\)'
           }
           if ($headers -notmatch $machinePattern) {
-              throw "ODoors63.dll does not contain the expected $architecture machine header."
+              throw "$dll does not contain the expected $architecture machine header."
           }
 
           $exports = & $dumpbin.FullName /exports $dll 2>&1 | Out-String
@@ -116,7 +117,7 @@ jobs:
               'od_save_screen_ex',
               'od_restore_screen_ex')) {
               if ($exports -notmatch "\b$symbol\b") {
-                  throw "ODoors63.dll does not export $symbol."
+                  throw "$dll does not export $symbol."
               }
           }
 
@@ -352,10 +353,12 @@ jobs:
         shell: msys2 {0}
         run: |
           cmake --install build/mingw --prefix "$PWD/build/mingw-install"
-          test -s build/mingw-install/bin/ODoors63.dll
+          abi=$(cut -d. -f1,2 VERSION | tr -d '.\r\n')
+          dll="build/mingw-install/bin/ODoors$abi.dll"
+          test -s "$dll"
           test -s build/mingw-install/lib/libODoorW.dll.a
           test -s build/mingw-install/lib/libODoors-static.a
-          objdump -p build/mingw-install/bin/ODoors63.dll > build/mingw-objdump.txt
+          objdump -p "$dll" > build/mingw-objdump.txt
           grep -q 'od_init' build/mingw-objdump.txt
           grep -q 'od_control' build/mingw-objdump.txt
           if grep -Eiq 'DLL Name: (msys-2\.0|libgcc|libstdc\+\+|libwinpthread).*\.dll' \

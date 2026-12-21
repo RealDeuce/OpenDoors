@@ -6,10 +6,45 @@ traditional OpenDoors notation.
 
 ## Unreleased
 
+## 6.4.0 - In preparation
+
+Traditional OpenDoors version 6.40.
+
+### Compatibility
+
+- Bumped the shared library ABI to 6.4. MinGW now uses byte packing for
+  `tODControl` on both Windows architectures. Rebuild doors against the
+  matching SDK. See [Upgrading from 6.3](docs/guides/versioning.md#upgrading-from-63-to-64).
+- Install `ODoors64.dll` for the appropriate Windows toolchain and runtime.
+  Existing 6.3 applications can keep using their original DLL.
+
+### Door development
+
+- Added the Rust workspace with a bundled static library, an installed SDK
+  option and Hello, Vote, Ski and binary echo examples. The initial crate
+  versions are `opendoors-sys 6.4.0` and `opendoors 0.1.0`.
+- Added Python bindings with a native extension, type information and
+  examples including SQLite trivia.
+  Language package publication is independent of the native release.
+- Added pkg-config metadata and Windows console targets. Reorganized
+  headers, sources and example data while preserving the C examples.
+  Vote supports portable shared files and Ski builds without xpdev.
+- Added a cooperative Windows console frontend and a one-row personality.
+  The optional graphical operator display supports indexed bitmap frames,
+  mouse input and pointer visibility. Doors can query whether local output
+  uses a terminal.
+
+### Sessions and transport
+
+- Added `BBSDEV.DRP` support, stable caller identifiers, eight-bit data
+  accessors, session timing, deadline-based input and cooperative file
+  reservations for multi-node doors.
+- Fixed shutdown under reservation contention, port cleanup and the last
+  activity log entry. Preserved NUL bytes in raw input and handled Telnet
+  carriage returns immediately.
 - Added `od_set_telnet_binary_fallback()` and `od_get_telnet_binary()` on
   Windows and Unix-like systems to configure inherited Telnet BINARY
   directions and inspect the effective settings and their source.
-
 - Added `od_enable_unsolicited_output()` to defer time warnings and operator
   chat and shell requests during a transfer. Session limits remain in force.
 - Added `od_reset_inactivity()` so a door can restart the caller's inactivity
@@ -19,15 +54,23 @@ traditional OpenDoors notation.
 - On Windows, OpenDoors now sets inherited sockets to nonblocking mode so
   a full send buffer cannot stall `od_send()`. The socket remains nonblocking
   when control returns to the BBS.
-
 - Fixed unlimited `BBSDEV.DRP` sessions appearing expired to doors. OpenDoors
   keeps `user_timelimit` at 32,767 minutes until a shorter limit is applied.
+
+### DOS
+
 - Added an Open Watcom 32-bit flat-model DOS platform with separate register-
   and stack-convention libraries.
 - Added DOS/32A- and DOS/4GW-tested runtime, ABI, personality, and FOSSIL
   coverage, including DPMI-buffered block calls with byte-call fallback.
 - Added a DOS32 release SDK containing both libraries and native DOS/32A LX
   register-convention examples with the extender embedded.
+
+### Verification
+
+- Added public acceptance tests, stricter unit coverage checks and expanded
+  the C API reference. Desktop acceptance tests now check control block
+  sizes and field offsets against the 6.4 ABI.
 
 ## 6.3.0 - 2026-08-08
 

@@ -30,17 +30,17 @@ cmake -S . -B build \
 
 On Unix-like systems this produces `libODoors.so` and `libODoors.a` (or the
 macOS dynamic-library equivalent). On Windows, the shared build produces
-`ODoors63.dll` and `ODoorW.lib`; the static build produces
+`ODoors64.dll` and `ODoorW.lib`; the static build produces
 `ODoors-static.lib`.
 
 The install step installs the selected libraries, [`OpenDoor.h`](../reference/api/index.md),
 the DOS-only [`ODStat.h`](../reference/personality/index.md), the license, and
-CMake package files. Other headers in the source tree are private. A downstream
-CMake project can request either installed
-variant:
+CMake package files. When upgrading from 6.3,
+[rebuild against the new ABI](versioning.md#upgrading-from-63-to-64).
+A downstream CMake project can request either installed library variant.
 
 ```cmake
-find_package(OpenDoors 6.3 CONFIG REQUIRED COMPONENTS Static)
+find_package(OpenDoors 6.4 CONFIG REQUIRED COMPONENTS Static)
 target_link_libraries(mydoor PRIVATE OpenDoors::Static)
 ```
 

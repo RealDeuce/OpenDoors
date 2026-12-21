@@ -1,7 +1,7 @@
 # Rust implementation plan
 
 **Goal.** A door author can build and run Hello, Vote and Ski in safe Rust
-against an installed OpenDoors 6.3 SDK. The same application code and contract
+against an installed OpenDoors 6.4 SDK. The same application code and contract
 tests should be usable when a [V7 backend](v7-api-design.md) becomes available.
 This page tracks the implementation. The V7 API is a draft.
 
@@ -95,7 +95,7 @@ as work lands.
    edition and minimum compiler tested. Use the standard library and installed
    tools. Keep normal builds offline without new registry dependencies.
    Do not fetch tools or packages implicitly.
-2. Build and install the current 6.3 SDK to an isolated prefix. Support an
+2. Build and install the current 6.4 SDK to an isolated prefix. Support an
    explicit SDK prefix and link mode first, then native pkg-config discovery
    using the installed shared or static metadata. Prefer shared by default.
    Keep include paths, libraries, target architecture and runtime from one

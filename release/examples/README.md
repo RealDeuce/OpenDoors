@@ -1,6 +1,6 @@
 # OpenDoors examples
 
-These examples consume an installed OpenDoors 6.3 SDK. Set
+These examples consume an installed OpenDoors 6.4 SDK. Set
 `CMAKE_PREFIX_PATH` to the extracted SDK and choose one of its exported
 targets:
 

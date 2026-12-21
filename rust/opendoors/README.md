@@ -3,7 +3,7 @@
 A synchronous Rust 2021 interface for writing a BBS door. Use Rust 1.100+
 and a native C compiler with the platform SDK. On Windows include
 the resource tools. Run `cargo add opendoors` in your application.
-The default `bundled` feature builds and statically links OpenDoors 6.3.
+The default `bundled` feature builds and statically links OpenDoors 6.4.
 Use `--no-default-features` to discover an installed SDK instead.
 Setting `OPENDOORS_PREFIX` or `OPENDOORS_LINK` selects an installed SDK
 even when bundling is enabled. See the
