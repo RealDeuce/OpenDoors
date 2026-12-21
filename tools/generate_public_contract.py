@@ -62,6 +62,8 @@ def function_evidence(name: str) -> list[str]:
         "od_autodetect": "terminal.socket",
         "od_enable_unsolicited_output": "terminal.socket",
         "od_send": "terminal.socket",
+        "od_set_telnet_binary_fallback": "lifecycle.defaults",
+        "od_get_telnet_binary": "lifecycle.defaults",
         "od_carrier": "terminal.socket",
         "od_chat": "input.interactive",
         "od_clear_keybuffer": "input.interactive",
@@ -134,6 +136,8 @@ def entry(kind: str, name: str) -> dict[str, object]:
         platforms = ["windows"]
     elif kind == "function" and name == "od_parse_cmd_line_cons":
         platforms = ["windows"]
+    elif kind == "function" and name in {"od_get_telnet_binary", "od_set_telnet_binary_fallback"}:
+        platforms = ["windows", "unix"]
     elif kind == "constant" and name in PLATFORM_CONSTANTS:
         platforms = PLATFORM_CONSTANTS[name]
     if kind == "function":

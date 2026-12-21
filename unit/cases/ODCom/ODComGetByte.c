@@ -488,8 +488,13 @@ static void accepts_only_a_complete_negotiated_status(void)
       UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComGetByte(h, &value, FALSE));
       UT_ASSERT_EQ_INT(13, value);
       UT_ASSERT_EQ_INT(i < 0 ? 2 : i, ut_port.btTelnetBinary);
-      UT_ASSERT_EQ_INT(i < 0 ? kStatusAwaitIs : kStatusOff, ut_port.TelnetStatus);
+      UT_ASSERT_EQ_INT(i < 0 ? kStatusAwaitIs : kStatusReported, ut_port.TelnetStatus);
    }
+   /* DONT STATUS releases the option. WONT must keep the last good snapshot. */
+   memcpy(ut_recv_bytes, refuse, sizeof(refuse));
+   ut_wait_calls = ut_recv_calls = 0;
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComGetByte(h, &value, FALSE));
+   UT_ASSERT_EQ_INT(kStatusReported, ut_port.TelnetStatus);
    reset_get(); ut_port.Method = kComMethodSocket;
    ut_port.bTelnetSocket = TRUE;
    ut_port.btTelnetBinary = 3;

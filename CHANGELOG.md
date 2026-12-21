@@ -6,6 +6,10 @@ traditional OpenDoors notation.
 
 ## Unreleased
 
+- Added `od_set_telnet_binary_fallback()` and `od_get_telnet_binary()` on
+  Windows and Unix-like systems to configure inherited Telnet BINARY
+  directions and inspect the effective settings and their source.
+
 - Added `od_enable_unsolicited_output()` to defer time warnings and operator
   chat and shell requests during a transfer. Session limits remain in force.
 - Added `od_reset_inactivity()` so a door can restart the caller's inactivity

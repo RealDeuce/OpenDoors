@@ -25,6 +25,10 @@ static void CountSleepKernel(void)
 int main(void)
 {
    tODInputEvent event;
+#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
+   BOOL rx, tx, reported;
+   OD_TEST_CHECK(od_set_telnet_binary_fallback(TRUE, FALSE));
+#endif
 
    ODTestConfigureLocal();
    strcpy(od_control.od_prog_name, "Acceptance Door");
@@ -36,6 +40,13 @@ int main(void)
    OD_TEST_CHECK(od_set_port(0));
    OD_TEST_CHECK(od_control.port == 0);
    od_init();
+#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
+   OD_TEST_CHECK(!od_set_telnet_binary_fallback(FALSE, TRUE));
+   OD_TEST_CHECK(od_control.od_error == ERR_GENERALFAILURE);
+   OD_TEST_CHECK(!od_get_telnet_binary(&rx, &tx, &reported));
+   OD_TEST_CHECK(od_control.od_error == ERR_UNSUPPORTED);
+   od_control.od_error = ERR_NONE;
+#endif
 
    OD_TEST_CHECK(od_control.od_info_type == NO_DOOR_FILE);
    OD_TEST_CHECK(od_control.od_force_local == TRUE);

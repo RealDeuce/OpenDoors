@@ -199,7 +199,8 @@ typedef enum
 {
    kStatusOff,
    kStatusAwaitWill,
-   kStatusAwaitIs
+   kStatusAwaitIs,
+   kStatusReported
 } tTelnetStatusState;
 #endif
 
@@ -1930,6 +1931,49 @@ no_fossil:
 
 
 #ifdef INCLUDE_SOCKET_COM
+/* Configuration only. Never start a session to set its fallback. */
+ODAPIDEF BOOL ODCALL od_set_telnet_binary_fallback(BOOL receive, BOOL transmit)
+{
+   if(eODLifecycleState != kODLifecycleNeverStarted)
+   {
+      od_control.od_error = ERR_GENERALFAILURE;
+      return FALSE;
+   }
+   nODTelnetBinary = (receive ? TELNET_RX : 0) | (transmit ? TELNET_TX : 0);
+   return TRUE;
+}
+
+/* A STATUS snapshot describes the peer's existing options. Reading it
+ * never requests another negotiation or waits for a response. */
+ODAPIDEF BOOL ODCALL od_get_telnet_binary(BOOL *receive, BOOL *transmit,
+   BOOL *reported)
+{
+   tPortInfo *port;
+   if(!receive || !transmit || !reported)
+   {
+      od_control.od_error = ERR_PARAMETER;
+      return FALSE;
+   }
+   if(eODLifecycleState != kODLifecycleActive)
+   {
+      od_control.od_error = ERR_GENERALFAILURE;
+      return FALSE;
+   }
+   ODSyncAPIEntry();
+   port = ODHANDLE2PTR(hSerialPort, tPortInfo);
+   if(!port || !port->bIsOpen || !port->bTelnetSocket)
+   {
+      od_control.od_error = ERR_UNSUPPORTED;
+      ODSyncAPIExit();
+      return FALSE;
+   }
+   *receive = (port->btTelnetBinary & TELNET_RX) != 0;
+   *transmit = (port->btTelnetBinary & TELNET_TX) != 0;
+   *reported = port->TelnetStatus == kStatusReported;
+   ODSyncAPIExit();
+   return TRUE;
+}
+
 int ODComParseTelnetBinary(const char *mode)
 {
    if(mode == NULL) return -1;
@@ -3234,7 +3278,8 @@ tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait)
                case kTelnetInputNegotiation:
                   pPortInfo->TelnetInputState = kTelnetInputData;
                   if(btReceived != TELNET_STATUS) continue;
-                  if(pPortInfo->btTelnetCommand == TELNET_WONT)
+                  if(pPortInfo->btTelnetCommand == TELNET_WONT
+                     && pPortInfo->TelnetStatus != kStatusReported)
                      pPortInfo->TelnetStatus = kStatusOff;
                   if(pPortInfo->TelnetStatus == kStatusAwaitWill
                      && pPortInfo->btTelnetCommand == TELNET_WILL
@@ -3275,7 +3320,7 @@ tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait)
                             * binary data all along. */
                            if(mode & TELNET_RX) pPortInfo->bTelnetAfterCR = FALSE;
                            pPortInfo->btTelnetBinary = (BYTE)mode;
-                           pPortInfo->TelnetStatus = kStatusOff;
+                           pPortInfo->TelnetStatus = kStatusReported;
                         }
                      }
                      continue;

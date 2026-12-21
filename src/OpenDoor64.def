@@ -96,3 +96,5 @@ EXPORTS
    od_send @89
    od_reset_inactivity @90
    od_enable_unsolicited_output @91
+   od_set_telnet_binary_fallback @92
+   od_get_telnet_binary @93

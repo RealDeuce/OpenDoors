@@ -8343,6 +8343,18 @@
     },
     {
       "kind": "function",
+      "name": "od_get_telnet_binary",
+      "platforms": [
+        "windows",
+        "unix"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "lifecycle.defaults"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_get_time",
       "platforms": [
         "windows",
@@ -9018,6 +9030,18 @@
         "unix",
         "dos16",
         "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "lifecycle.defaults"
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "od_set_telnet_binary_fallback",
+      "platforms": [
+        "windows",
+        "unix"
       ],
       "evidence": [
         "symbols.exports",

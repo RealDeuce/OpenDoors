@@ -119,7 +119,8 @@ An omitted direction uses NVT.
 Until a valid report arrives, including when the client declines or ignores
 the request, OpenDoors uses the first applicable setting in this order.
 
-1. The [`-TELNETBINARY` command-line option](../reference/api/od_parse_cmd_line.md#recognized-options).
+1. The last valid [`-TELNETBINARY` option](../reference/api/od_parse_cmd_line.md#recognized-options)
+   or successful [`od_set_telnet_binary_fallback()`](../reference/api/od_set_telnet_binary_fallback.md) call, whichever came last.
 2. The `OPENDOORS_TELNET_BINARY` environment variable.
 3. `NONE` if neither setting has a valid value.
 
@@ -134,6 +135,8 @@ For example, use `-TELNETBINARY RX` if the BBS accepted binary input from
 the client but never agreed to send binary output. Choose the fallback
 carefully for doors that exchange binary records immediately on startup.
 A later reply cannot recover bytes already translated.
+Use [`od_get_telnet_binary()`](../reference/api/od_get_telnet_binary.md)
+to check the current directions and whether the peer has reported them.
 
 NVT input delivers CR immediately and discards one following LF or NUL,
 even across reads. Binary input preserves all three bytes individually.

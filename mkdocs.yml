@@ -123,6 +123,8 @@ nav:
           - od_carrier: reference/api/od_carrier.md
           - od_set_dtr: reference/api/od_set_dtr.md
           - od_set_port: reference/api/od_set_port.md
+          - od_set_telnet_binary_fallback: reference/api/od_set_telnet_binary_fallback.md
+          - od_get_telnet_binary: reference/api/od_get_telnet_binary.md
           - od_chat: reference/api/od_chat.md
           - od_sleep: reference/api/od_sleep.md
           - od_get_time: reference/api/od_get_time.md

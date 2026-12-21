@@ -135,7 +135,9 @@ Use `-SOCKET` for a plain socket. OpenDoors treats `-S` as an unknown
 application option. `-TELNETBINARY` leaves the choice of transport unchanged.
 Values are case-insensitive. An invalid value sets
 [`ERR_PARAMETER`](../constants/errors.md#err_parameter) and leaves any
-previous valid command-line value in effect.
+previous fallback in effect. The last valid option or successful
+[`od_set_telnet_binary_fallback()`](od_set_telnet_binary_fallback.md)
+call determines the explicit fallback.
 
 ### Multi-word values
 

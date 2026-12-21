@@ -1210,6 +1210,11 @@ ODAPIDEF char ODCALL   od_get_answer(const char *pszOptions);
 ODAPIDEF void ODCALL   od_get_cursor(INT *pnRow, INT *pnColumn);
 ODAPIDEF void ODCALL   od_get_time(DWORD *pdwSeconds,
                           WORD *pwMilliseconds);
+#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
+ODAPIDEF BOOL ODCALL   od_set_telnet_binary_fallback(BOOL receive, BOOL transmit);
+ODAPIDEF BOOL ODCALL   od_get_telnet_binary(BOOL *receive, BOOL *transmit,
+                          BOOL *reported);
+#endif
 ODAPIDEF BOOL ODCALL   od_get_user_8bit(void);
 ODAPIDEF const char * ODCALL od_get_user_id(void);
 ODAPIDEF BOOL ODCALL   od_get_input(tODInputEvent *pInputEvent,

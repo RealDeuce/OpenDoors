@@ -193,6 +193,11 @@ foreach(format IN ITEMS dorinfo chain sfdoors doorway gap wildcat callinfo
 endforeach()
 
 if(UNIX)
+    opendoors_acceptance_test(telnet_binary telnet_binary_test.c)
+    set_tests_properties(acceptance.telnet_binary PROPERTIES
+        RESOURCE_LOCK opendoors-dropfiles
+        ENVIRONMENT "OPENDOORS_LOCAL_DISPLAY=off;OPENDOORS_TELNET_BINARY=BOTH")
+
     add_test(NAME acceptance.dropfiles.bbsdev
         COMMAND opendoors_acceptance_dropfiles bbsdev)
     set_tests_properties(acceptance.dropfiles.bbsdev PROPERTIES

@@ -24,6 +24,7 @@ od_get_cursor
 od_get_input
 od_get_input_until
 od_get_key
+od_get_telnet_binary [windows, unix]
 od_get_time
 od_get_user_8bit
 od_get_user_id
@@ -73,6 +74,7 @@ od_set_dtr
 od_set_personality
 od_set_port
 od_set_statusline
+od_set_telnet_binary_fallback [windows, unix]
 od_set_user_8bit
 od_sleep
 od_spawn
