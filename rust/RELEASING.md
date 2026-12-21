@@ -1,6 +1,9 @@
 # Releasing OpenDoors for Cargo
 
-The initial release pair is `opendoors-sys 6.3.0` and `opendoors 0.1.0`.
+Start with the [repository release checklist](../RELEASING.md). For the
+first publication, pair `opendoors 0.1.0` with the raw crate built from
+the first native release containing the required transport APIs. The
+published `v6.3.0` source predates those APIs.
 Publication is manual. The CI workflow has read-only repository access
 and contains no publishing step. No registry credentials are needed to
 prepare and test the packages.
@@ -19,7 +22,8 @@ Use that same revision for the installed SDK tests and the bundled sources.
 
 1. Keep the raw crate version synchronized with `VERSION`. Regenerate
    bindings after header changes and review the ABI and declaration table.
-   The safe crate accepts compatible 6.3 patch releases via `~6.3.0`.
+   Set the safe crate's dependency floor to the first raw crate providing
+   every API it uses (for example, `~6.3.1` for a 6.3.1 minimum).
    Version its public Rust API independently. Review the minimum compiler
    policy and update both crate READMEs and the lockfile when it changes.
 2. Verify both names on crates.io, including any underscore variants.
