@@ -186,7 +186,7 @@ fn main() {
             panic!("unexpected library flag {flag} in {}", pc.display());
         }
     }
-    check_symbols(&target, &libdir, &link, windows && !static_link);
+    check_symbols(&target, &library, &link, windows && !static_link);
     for arg in link {
         println!("cargo:rustc-link-lib={arg}");
     }
@@ -203,7 +203,7 @@ const TRANSPORT: &[&str] = &[
 // Earlier 6.3.0 builds shipped the same version with fewer symbols. Use
 // rustc with the target declarations and actual link inputs. Never run
 // the target binary (including for a native build).
-fn check_symbols(target: &str, libdir: &Path, libs: &[String], windows_dll: bool) {
+fn check_symbols(target: &str, library: &Path, libs: &[String], windows_dll: bool) {
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     let bindings = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("src/lib.rs");
     println!("cargo:rerun-if-changed=src");
@@ -232,8 +232,18 @@ fn check_symbols(target: &str, libdir: &Path, libs: &[String], windows_dll: bool
     if let Ok(flags) = env::var("CARGO_ENCODED_RUSTFLAGS") {
         cmd.args(flags.split('\x1f').filter(|s| !s.is_empty()));
     }
-    cmd.arg("-L").arg(format!("native={}", libdir.display()));
-    for lib in libs {
+    let (opendoors, system_libs) = libs.split_first().unwrap();
+    if opendoors.starts_with("static=") && !target.contains("-windows-") {
+        // macOS can resolve -lODoors to the adjacent dylib even for a
+        // static probe. Check the exact archive selected by the SDK.
+        cmd.arg("-C").arg(format!("link-arg={}", library.display()));
+    } else {
+        cmd.arg("-L")
+            .arg(format!("native={}", library.parent().unwrap().display()))
+            .arg("-l")
+            .arg(opendoors);
+    }
+    for lib in system_libs {
         cmd.arg("-l").arg(lib);
     }
     let result = cmd
@@ -241,7 +251,7 @@ fn check_symbols(target: &str, libdir: &Path, libs: &[String], windows_dll: bool
         .expect("cannot invoke rustc for SDK link check");
     assert!(result.status.success(),
         "cannot link required OpenDoors transport symbols {TRANSPORT:?} for {target} in {}. Check the target linker and rebuild the 6.3 SDK or use bundled OpenDoors.\n{}",
-        libdir.display(), String::from_utf8_lossy(&result.stderr));
+        library.display(), String::from_utf8_lossy(&result.stderr));
 }
 
 fn find_metadata(package: &str, target: &str, host: &str, windows: bool) -> PathBuf {

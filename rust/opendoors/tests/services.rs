@@ -197,8 +197,10 @@ fn child() -> Result<()> {
             // SAFETY: By-value inspection while the sole session is idle.
             unsafe {
                 let p = opendoors_sys::od_control_get();
-                assert!((*p).od_time_msg_func.is_none());
-                assert!((*p).od_cbefore_chat.is_none());
+                let time_message = (*p).od_time_msg_func;
+                let before_chat = (*p).od_cbefore_chat;
+                assert!(time_message.is_none());
+                assert!(before_chat.is_none());
             }
             assert!(d.log("disabled").is_err());
             assert!(d.with_reservation("Test", limit, || Ok(())).is_err());

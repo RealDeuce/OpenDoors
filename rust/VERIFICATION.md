@@ -24,6 +24,21 @@ a failed copy of `door.cfg` while several C examples linked in parallel.
   both to `od_control` in `ODOORS63.dll`. Hosted MSVC runs exercise the
   complete Windows Rust consumer.
 
+On `14539e7`, both Windows DLL consumers linked and passed. The macOS
+example build completed. Later checks found two more issues.
+
+- The MSVC `cargo clippy --workspace --offline --locked --all-targets -- -D warnings`
+  run rejected two implicit references to packed callback fields in
+  `tests/services.rs` with E0793. Compiling those assertions against a
+  packed control structure reproduced the error locally. Copying both
+  callbacks into locals before checking them passed the same compile test.
+- On macOS `Discovery.test_stale_archive` accepted an empty archive beside
+  a working dylib. On FreeBSD, running
+  `OPENDOORS_PREFIX="$PWD/build/rust-push/sdk" python3 rust/tools/test_sdk.py Discovery.test_stale_archive`
+  with a second valid SDK on the test's search path reproduced the false
+  success. The Unix static probe now passes the selected archive by absolute
+  path. The same test rejected the damaged SDK after the change.
+
 ## Integration with the pushed C changes
 
 The Rust workspace was checked against native commit `3c96dd8`, including

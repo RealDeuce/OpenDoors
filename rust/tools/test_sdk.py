@@ -64,6 +64,11 @@ class Discovery(unittest.TestCase):
 
     def test_stale_archive(self):
         self.env["OPENDOORS_LINK"] = "static"
+        if os.name != "nt":
+            # A second valid library on the search path must not hide a
+            # broken archive in the explicitly selected SDK.
+            other_lib = Path(os.environ["OPENDOORS_PREFIX"]) / "lib"
+            self.env["CARGO_ENCODED_RUSTFLAGS"] = f"-Lnative={other_lib}"
         self.check_build()
         files = [p for p in (self.prefix / "lib").iterdir()
                  if p.name in ("libODoors.a", "ODoors-static.lib", "libODoors-static.a",
