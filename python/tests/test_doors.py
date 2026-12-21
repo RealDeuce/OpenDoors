@@ -187,3 +187,23 @@ with Door() as door:
 ''', encoding="utf-8")
         self.launch(str(self.root/"operator"), [(b"choose", b"b"), (b"cancel page", b"\r"),
                                                (b"returned", b"")], ansi=True)
+
+    def test_line_endings(self):
+        (self.root/"lines.py").write_text(r"""
+from datetime import timedelta
+from opendoors import Door
+with Door() as d:
+    d.print("first")
+    assert d.read_line(8) == "a"
+    assert d.read_key(timedelta(milliseconds=20)) is None
+    d.print("second")
+    assert d.read_line(8) == "b"
+    assert d.read_line(8) == ""
+    assert d.read_line(8) == "c"
+    assert d.read_key().char == "K"
+    assert d.read_line(8) == "d"
+    assert d.read_raw(1, timedelta(seconds=2)) == b"\n"
+    assert d.read_key().char == "\n"
+""", encoding="utf-8")
+        self.launch(str(self.root/"lines"), [(b"first", b"a\r"),
+                                            (b"second", b"\nb\n\nc\r\nKd\r\n\n")])

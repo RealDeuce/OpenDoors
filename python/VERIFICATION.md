@@ -1,6 +1,28 @@
 # Python verification record
 
-## Candidate 0.1.0
+## Candidate 0.1.0 with OpenDoors 6.4.0
+
+On 2026-12-21 the [API review](#python-api-review) used an isolated
+copy of `49c0b04` with the Python changes and guide overlaid. This
+excluded concurrent edits to the other bindings. The offline verifier
+ran on FreeBSD amd64 with CPython 3.12.16. The primary wheel and the
+wheel rebuilt from the source archive each passed all 47 installed
+tests, including both Vote interoperability checks. Strict mypy passed
+for the package, examples and external consumers. The Rust transport,
+inventory, ownership (579/579), API, public contract (702 items), version
+and both strict documentation checks passed.
+
+`python3 -m twine check --strict build/python-dist-api/*` passed with
+Twine 7.0.0. The two artifacts below are local verification outputs.
+Their Python sources match the reviewed files. The FreeBSD wheel is
+for local use. Repeat verification on the final release commit.
+
+| Artifact in `build/python-dist-api/` | SHA-256 |
+| --- | --- |
+| `opendoors-0.1.0-cp311-abi3-freebsd_15_2_release_amd64.whl` | 69f8fb0613907eaf9c244637f4f0850976488729c05c6d554fbd4a64ef40c0df |
+| `opendoors-0.1.0.tar.gz` | 5d603285445c294060a62aca22eab500870b53f919029da0e2cb7c52f2bf17ad |
+
+## Original 0.1.0 prototype
 
 Local run on 2026-12-21 in the OpenDoors working tree based on
 `f9a40c6`. The tree includes the owned Rust output suppression scope.
@@ -101,6 +123,39 @@ The public Python test ownership map is in `tests/test_surface.py`.
 The private Rust backend continues to use `rust/contract.tsv` and the
 native public acceptance contract. No native test hooks or waivers were
 added.
+
+### Python API review
+
+The initial checks used the installed FreeBSD 6.4 wheel built from
+`1fae745`. In the commands below, `$PY` is the isolated environment's
+interpreter. Run the commands from the repository root.
+
+```sh
+"$PY" -I -B -m unittest discover -s python/tests -k test_scope -k test_sleep_none -k test_public_validation -k test_double_error -k test_exports -k test_operation_help -v
+mypy --strict --python-executable "$PY" python/tests/typing_consumer.py
+"$PY" -I -B -m unittest discover -s python/tests -k test_line_endings -v
+"$PY" -I -B -m unittest discover -s python/tests -k test_scope_decorator -k test_scope_cleanup -v
+```
+
+- The first seven runtime checks exposed a consumed suppression scope
+  after a wrong-thread exit, an internal attribute error on reentry,
+  `sleep(None)` waiting until interrupted, invalid flags and colors
+  accepted, and missing parameter names or incorrect exception types.
+  Native shutdown errors lacked named fields. The package lacked
+  `__all__` and 26 public operations lacked help text.
+- The installed-package type check reported ten diagnostics. Blocking
+  reads incorrectly included `None`, native error fields were unknown
+  and invalid encoding policies passed type checking.
+- The loopback line test failed on the second answer. A delayed LF after
+  CR produced an empty answer. The test also covers a timeout between
+  CR and LF, intentional blank lines and a switch to raw input.
+- During the fix, the first explicit suppression manager failed the
+  decorator check with `TypeError` because it was no longer callable.
+  The paired cleanup check already preserved both exceptions.
+
+All ten focused runtime checks and the external mypy check then passed.
+The verifier runs the consumer typing assertions against each installed
+wheel, including checks that mypy rejects invalid encoding policies.
 
 ## Limits and release gates
 

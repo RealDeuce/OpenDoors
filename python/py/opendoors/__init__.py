@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Callable, Iterator, Sequence
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, ContextDecorator, contextmanager
 from dataclasses import dataclass
 from datetime import timedelta
 from enum import IntEnum, StrEnum
@@ -11,7 +11,7 @@ import os
 import sys
 from threading import get_ident
 from types import TracebackType
-from typing import NamedTuple, Never, Self, TypeVar
+from typing import TYPE_CHECKING, Literal, NamedTuple, Never, Self, TypeVar, overload
 from time import monotonic_ns
 
 from . import _native
@@ -23,7 +23,23 @@ from ._native import (
     Unsupported as Unsupported, NativeError as NativeError,
 )
 
+__all__ = [
+    "Door", "DoorError", "OwnershipError", "InitializationError", "SessionEnded",
+    "Disconnected", "TimeExpired", "Unsupported", "NativeError", "SendError",
+    "User", "SystemInfo", "Terminal", "Connection", "Inactivity", "TimeRemaining",
+    "Encoding", "Destination", "Color", "Rect", "Cell", "SavedScreen",
+    "Key", "KeyKind", "InputEvent", "InputSource", "Notification", "NotificationKind",
+    "TelnetBinary", "TelnetStatus",
+]
+
+# Keep the native exception identity and its picklable (operation, code) args.
+# The extension stub declares these read-only properties for type checkers.
+if not TYPE_CHECKING:
+    NativeError.operation = property(lambda exc: exc.args[0], doc="Failed operation.")
+    NativeError.code = property(lambda exc: exc.args[1], doc="OpenDoors error code.")
+
 Path = str | os.PathLike[str]
+_ErrorPolicy = Literal["strict", "replace"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,19 +64,21 @@ class TelnetBinary(StrEnum):
     BOTH = "both"
 
 
-def _number(value: int, low: int, high: int) -> int:
+def _number(name: str, value: int, low: int, high: int) -> int:
     if type(value) is not int:
-        raise TypeError("expected an integer")
+        raise TypeError(f"{name} must be an integer")
     if not low <= value <= high:
-        raise ValueError(f"expected {low} through {high}")
+        raise ValueError(f"{name} must be {low} through {high}")
     return value
 
 
-def _units(duration: timedelta, unit: timedelta, maximum: int) -> int:
+def _units(name: str, duration: timedelta, unit: timedelta, maximum: int) -> int:
+    if not isinstance(duration, timedelta):
+        raise TypeError(f"{name} must be a timedelta")
     count, remainder = divmod(duration, unit)
     if remainder:
-        raise ValueError(f"expected whole multiples of {unit}")
-    return _number(count, 0, maximum)
+        raise ValueError(f"{name} must be a whole multiple of {unit}")
+    return _number(name, count, 0, maximum)
 
 
 @dataclass(frozen=True, slots=True)
@@ -126,10 +144,13 @@ class Rect(NamedTuple):
     right: int
     bottom: int
 
-    def _checked(self) -> Self:
-        for edge in self:
-            _number(edge, 0, 65535)
-        return self
+
+def _checked_rect(rect: Rect) -> Rect:
+    if not isinstance(rect, Rect):
+        raise TypeError("rect must be a Rect")
+    for name, edge in zip(Rect._fields, rect):
+        _number(name, edge, 0, 65535)
+    return rect
 
 
 class Cell(NamedTuple):
@@ -173,10 +194,12 @@ class InputEvent:
 
 
 def _milliseconds(duration: timedelta) -> int:
+    if not isinstance(duration, timedelta):
+        raise TypeError("timeout must be a timedelta")
     ms, remainder = divmod(duration, timedelta(milliseconds=1))
     if ms < 0:
-        raise ValueError("negative duration")
-    return _number(ms + int(bool(remainder)), 0, 4294967294)
+        raise ValueError("timeout cannot be negative")
+    return _number("timeout", ms + int(bool(remainder)), 0, 4294967294)
 
 
 def _slices(timeout: timedelta | None) -> Iterator[int]:
@@ -226,14 +249,23 @@ class SendError(DoorError):
 
 
 class Door:
-    """Configure a door. Enter the context once on its owning thread."""
+    """Configure one caller session for use as a single-use context manager.
+
+    Use local=True and silent=True for a local session without a name
+    prompt. Keep door operations on the thread that entered the context.
+    Use timedelta for durations and choose "strict" or "replace" for
+    encoding errors. Context exit returns the caller to the BBS.
+    """
 
     def __init__(self, *, name: str = "Door", version: str = "", local: bool = False,
                  silent: bool = False, drop: Path | None = None, node: int | None = None,
-                 max_time: timedelta = timedelta(), errors: str = "strict",
+                 max_time: timedelta = timedelta(), errors: _ErrorPolicy = "strict",
                  encoding: Encoding | None = None, telnet_binary: TelnetBinary | None = None,
                  log_file: Path | None = None, registry: Path | None = None,
                  notifications: bool = False) -> None:
+        for flag, value in (("local", local), ("silent", silent), ("notifications", notifications)):
+            if not isinstance(value, bool):
+                raise TypeError(f"{flag} must be a bool")
         if errors not in ("strict", "replace"):
             raise ValueError("errors must be strict or replace")
         if local and drop is not None:
@@ -246,8 +278,8 @@ class Door:
         if silent:
             args.append("--silent")
         if node is not None:
-            args.extend(("--node", str(_number(node, 1, 65535))))
-        args.extend(("--time", str(_units(max_time, timedelta(minutes=1), 1440))))
+            args.extend(("--node", str(_number("node", node, 1, 65535))))
+        args.extend(("--time", str(_units("max_time", max_time, timedelta(minutes=1), 1440))))
         if telnet_binary is not None:
             args.extend(("--telnet-binary", TelnetBinary(telnet_binary).value))
         utf8 = None if encoding is None else Encoding(encoding) == Encoding.UTF8
@@ -256,11 +288,13 @@ class Door:
         self._session: _native.Session | None = None
         self._busy = False
         self._scopes: list[object] = []
+        # The line editor returns on CR without waiting for a possible LF.
+        self._after_cr: set[InputSource] = set()
         self._owner: tuple[int, int] | None = None
 
     @classmethod
     def from_args(cls, argv: Sequence[str] | None = None, *, name: str = "Door",
-                  version: str = "", errors: str = "strict", registry: Path | None = None,
+                  version: str = "", errors: _ErrorPolicy = "strict", registry: Path | None = None,
                   log_file: Path | None = None, notifications: bool = False,
                   encoding: Encoding | None = None) -> Self:
         """Parse launcher options without invoking the native exiting parser."""
@@ -345,6 +379,7 @@ class Door:
 
     @property
     def user(self) -> User:
+        """Frozen caller snapshot, including the optional opaque byte ID."""
         name, alias, location, security, raw, uid = self._active.user()
         return User(name, alias, location, security, bytes(raw),
                     None if uid is None else bytes(uid))
@@ -359,49 +394,60 @@ class Door:
 
     @property
     def system(self) -> SystemInfo:
+        """Snapshot of the BBS name, operator and node number."""
         return SystemInfo(*self._active.system())
 
     @property
     def terminal(self) -> Terminal:
+        """Snapshot of the screen size, capabilities and wire encoding."""
         columns, rows, ansi, rip, utf8 = self._active.terminal()
         return Terminal(columns, rows, ansi, rip, Encoding.UTF8 if utf8 else Encoding.CP437)
 
     @property
     def connection(self) -> Connection:
+        """Current local, connected or disconnected state."""
         return Connection(self._active.connection())
 
     @property
     def time_remaining(self) -> timedelta | TimeRemaining:
+        """Whole-minute balance or TimeRemaining.AT_MAXIMUM. Assign a timedelta."""
         seconds = self._active.remaining()
         return TimeRemaining.AT_MAXIMUM if seconds is None else timedelta(seconds=seconds)
 
     @time_remaining.setter
     def time_remaining(self, duration: timedelta) -> None:
-        self._active.set_remaining(_units(duration, timedelta(minutes=1), 32767) * 60)
+        minutes = _units("time_remaining", duration, timedelta(minutes=1), 32767)
+        self._active.set_remaining(minutes * 60)
 
     @property
     def inactivity(self) -> Inactivity:
+        """Timeout and advance warning as whole-second durations. Zero disables each."""
         timeout, warning = self._active.inactivity()
         return Inactivity(timedelta(seconds=timeout), timedelta(seconds=warning))
 
     @inactivity.setter
     def inactivity(self, policy: Inactivity) -> None:
-        self._active.set_inactivity(_units(policy.timeout, timedelta(seconds=1), 32767),
-                                    _units(policy.warning, timedelta(seconds=1), 32767))
+        if not isinstance(policy, Inactivity):
+            raise TypeError("inactivity must be an Inactivity")
+        self._active.set_inactivity(
+            _units("inactivity.timeout", policy.timeout, timedelta(seconds=1), 32767),
+            _units("inactivity.warning", policy.warning, timedelta(seconds=1), 32767),
+        )
 
     def write_encoded(self, data: bytes, to: Destination = Destination.BOTH) -> None:
         """Display counted CP437, including NUL."""
         if not isinstance(data, bytes):
-            raise TypeError("expected bytes")
+            raise TypeError("data must be bytes")
         self._active.display_bytes(data, Destination(to).value, False)
 
     def write_emulated(self, data: bytes, to: Destination = Destination.BOTH) -> None:
         """Interpret a trusted display stream."""
         if not isinstance(data, bytes):
-            raise TypeError("expected bytes")
+            raise TypeError("data must be bytes")
         self._active.display_bytes(data, Destination(to).value, True)
 
     def send_file(self, path: Path) -> None:
+        """Display a file, selecting a suitable extension when omitted."""
         self._active.send_file(path)
 
     @property
@@ -410,43 +456,62 @@ class Door:
         return self._active.cursor()
 
     def set_cursor(self, row: int, column: int) -> None:
-        self._active.set_cursor(_number(row, 0, 65535), _number(column, 0, 65535))
+        """Move to a zero-based row and column within the active window."""
+        self._active.set_cursor(_number("row", row, 0, 65535), _number("column", column, 0, 65535))
 
     def cell(self, row: int, column: int) -> Cell:
-        return Cell(*self._active.cell(_number(row, 0, 65535), _number(column, 0, 65535)))
+        """Read a zero-based screen position without moving the cursor."""
+        return Cell(*self._active.cell(
+            _number("row", row, 0, 65535), _number("column", column, 0, 65535)
+        ))
 
     def set_attribute(self, attribute: int) -> None:
-        self._active.set_attribute(_number(attribute, 0, 255))
+        """Set the display attribute byte for subsequent output."""
+        self._active.set_attribute(_number("attribute", attribute, 0, 255))
 
     def set_color(self, foreground: Color, background: Color) -> None:
+        """Select foreground and background colors for subsequent output."""
+        for name, value in (("foreground", foreground), ("background", background)):
+            if not isinstance(value, Color):
+                _number(name, value, 0, 15)
         self.set_attribute(Color(foreground) | (Color(background) << 4))
 
     def clear_screen(self) -> None:
+        """Clear the active screen and home the cursor."""
         self._active.clear_screen()
 
     def clear_line(self) -> None:
+        """Erase from the cursor through the end of the line."""
         self._active.clear_line()
 
     def draw_box(self, rect: Rect) -> None:
-        self._active.draw_box(rect._checked())
+        """Draw a box with inclusive edges in the first 80 columns and 25 rows."""
+        self._active.draw_box(_checked_rect(rect))
 
     def scroll(self, rect: Rect, distance: int) -> None:
-        self._active.scroll(rect._checked(), _number(distance, -32768, 32767))
+        """Scroll an inclusive rectangle up by positive rows or down by negative rows."""
+        self._active.scroll(_checked_rect(rect), _number("distance", distance, -32768, 32767))
 
     def save_screen(self) -> SavedScreen:
+        """Capture the screen for later restoration in this session."""
         return self._active.save_screen()
 
     def restore_screen(self, screen: SavedScreen) -> None:
+        """Restore a saved screen from this session at the same dimensions."""
         self._active.restore_screen(screen)
 
     def reset_inactivity(self) -> None:
+        """Restart the caller inactivity timer after meaningful activity."""
         self._active.reset_inactivity()
 
     def key_pending(self) -> bool:
+        """Return whether input is pending, including an incomplete character."""
         return self._active.key_pending()
 
     def clear_input(self) -> None:
+        """Discard both queued input and partially decoded characters."""
         self._active.clear_input()
+        self._after_cr.clear()
 
     @contextmanager
     def _operation(self) -> Iterator[_native.Session]:
@@ -458,22 +523,45 @@ class Door:
             self._busy = False
 
     def sleep(self, duration: timedelta) -> None:
+        """Service the caller during a finite, nonnegative delay."""
+        if not isinstance(duration, timedelta):
+            raise TypeError("duration must be a timedelta")
         with self._operation() as session:
             for ms in _slices(duration):
                 session.sleep(ms)
+
+    @overload
+    def read_event(self, timeout: None = None) -> InputEvent: ...
+
+    @overload
+    def read_event(self, timeout: timedelta) -> InputEvent | None: ...
 
     def read_event(self, timeout: timedelta | None = None) -> InputEvent | None:
         """Return the next decoded event, or None when the wait expires."""
         with self._operation() as session:
             for ms in _slices(timeout):
                 event = session.event(ms)
-                if event is not None:
+                while event is not None:
                     remote, kind, char, number = event
                     source = InputSource.REMOTE if remote else InputSource.LOCAL
+                    if source in self._after_cr:
+                        self._after_cr.remove(source)
+                        if char == "\n":
+                            # Timed reads resume with the remaining budget.
+                            # A zero poll can still find another queued key.
+                            event = session.event(0) if ms == 0 else None
+                            continue
                     return InputEvent(source, Key(KeyKind(kind), char, number))
         return None
 
+    @overload
+    def read_key(self, timeout: None = None) -> Key: ...
+
+    @overload
+    def read_key(self, timeout: timedelta) -> Key | None: ...
+
     def read_key(self, timeout: timedelta | None = None) -> Key | None:
+        """Wait for a key. Only a finite timeout can return None."""
         event = self.read_event(timeout)
         return None if event is None else event.key
 
@@ -483,23 +571,24 @@ class Door:
             raise ValueError("expected printable ASCII choices")
         while True:
             key = self.read_key()
-            if key and key.char and key.char.isascii():
+            if key.char and key.char.isascii():
                 index = choices.lower().find(key.char.lower())
                 if index >= 0:
                     return choices[index]
 
     def read_line(self, max_bytes: int) -> str:
-        """Echo and edit a line with a limit in encoded wire bytes."""
-        _number(max_bytes, 1, 65534)
+        """Echo and edit up to max_bytes on the wire. CR, LF and CRLF end a line."""
+        _number("max_bytes", max_bytes, 1, 65534)
         encoding = self.terminal.encoding
         line: list[str] = []
         size = 0
         while True:
-            key = self.read_key()
-            if key is None:
-                continue
+            event = self.read_event()
+            key = event.key
             char = key.char
             if char in ("\r", "\n"):
+                if char == "\r":
+                    self._after_cr.add(event.source)
                 self.println()
                 return "".join(line)
             if char in ("\b", "\x7f") or key.kind is KeyKind.DELETE:
@@ -514,13 +603,20 @@ class Door:
                     size += width
 
     def log(self, message: str) -> None:
+        """Append a line to the configured log file and flush it."""
         self._active.log(message)
 
     def menu(self, path: Path, choices: str) -> str | None:
-        return self._active.menu(path, choices)
+        """Display a menu and read a choice. Return None if the file cannot open."""
+        choice = self._active.menu(path, choices)
+        if choice is not None:
+            self._after_cr.clear()
+        return choice
 
     def page_sysop(self) -> None:
+        """Prompt the caller for a reason and request an operator page."""
         self._active.page_sysop()
+        self._after_cr.clear()
 
     def drain_notifications(self) -> list[Notification]:
         """Collect pending notifications. Display intercepted warnings yourself."""
@@ -529,7 +625,11 @@ class Door:
 
     def with_reservation(self, name: str, work: Callable[[], _T],
                          timeout: timedelta = timedelta()) -> _T:
-        """Run short file operations under a named ticket. No door calls inside."""
+        """Call work synchronously under a named ticket, with no door calls.
+
+        Finish all protected I/O before returning. A returned coroutine or
+        generator would run after the reservation has been released.
+        """
         result: _T
         errors: list[BaseException] = []
 
@@ -551,45 +651,26 @@ class Door:
             raise errors[0]
         return result
 
-    @contextmanager
-    def suppress_unsolicited_output(self) -> Iterator[None]:
-        """Defer native warnings and chat across the whole binary exchange."""
-        session = self._active
-        token = object()
-        if not self._scopes:
-            session.suppress(True)
-        self._scopes.append(token)
-        original = None
-        try:
-            yield
-        except BaseException as exc:
-            original = exc
-            raise
-        finally:
-            try:
-                if self._scopes[-1] is not token:
-                    self._scopes.remove(token)
-                    raise OwnershipError("suppression contexts exited out of order")
-                self._scopes.pop()
-                if not self._scopes:
-                    session.suppress(False)
-            except BaseException as cleanup:
-                if original is not None:
-                    raise BaseExceptionGroup("output restoration", [original, cleanup]) from None
-                raise
+    def suppress_unsolicited_output(self) -> _Suppression:
+        """Defer warnings and chat across a binary exchange on the owner thread."""
+        return _Suppression(self)
 
     @property
     def telnet_binary(self) -> TelnetStatus | None:
+        """Effective Telnet BINARY directions and source, or None outside Telnet."""
         status = self._active.telnet()
         return None if status is None else TelnetStatus(TelnetBinary(status[0]), status[1])
 
     def read_raw(self, size: int, timeout: timedelta | None = None) -> bytes:
         """Read up to size remote bytes (at most 64 KiB per call)."""
-        _number(size, 0, sys.maxsize)
+        _number("size", size, 0, sys.maxsize)
         with self._operation() as session:
             for ms in _slices(timeout):
                 try:
-                    return session.read_raw(size, ms)
+                    data = session.read_raw(size, ms)
+                    if data:
+                        self._after_cr.discard(InputSource.REMOTE)
+                    return data
                 except TimeoutError:
                     pass
         raise TimeoutError("no remote byte available")
@@ -597,7 +678,7 @@ class Door:
     def write_raw(self, data: bytes, timeout: timedelta | None = None) -> int:
         """Return accepted source bytes or raise SendError with retry progress."""
         if not isinstance(data, bytes):
-            raise TypeError("expected bytes")
+            raise TypeError("data must be bytes")
         accepted = 0
         with self._operation() as session:
             for ms in _slices(timeout):
@@ -610,3 +691,43 @@ class Door:
                 if not isinstance(cause, TimeoutError):
                     raise SendError(accepted, data[accepted:]) from cause
         raise SendError(accepted, data[accepted:]) from TimeoutError("send timed out")
+
+
+class _Suppression(AbstractContextManager[None], ContextDecorator):
+    """One scope. Reject invalid exits before consuming the owner's token."""
+
+    def __init__(self, door: Door) -> None:
+        self._door = door
+        self._token = object()
+        self._entered = False
+
+    def _recreate_cm(self) -> _Suppression:
+        # ContextDecorator needs a fresh token on every decorated call.
+        return _Suppression(self._door)
+
+    def __enter__(self) -> None:
+        if self._entered:
+            raise OwnershipError("suppression context already entered")
+        with self._door._operation() as session:
+            if not self._door._scopes:
+                session.suppress(True)
+            self._door._scopes.append(self._token)
+            self._entered = True
+
+    def __exit__(self, typ: type[BaseException] | None, exc: BaseException | None,
+                 tb: TracebackType | None) -> None:
+        try:
+            with self._door._operation() as session:
+                scopes = self._door._scopes
+                if self._token not in scopes:
+                    raise OwnershipError("suppression context is not active")
+                if scopes[-1] is not self._token:
+                    scopes.remove(self._token)
+                    raise OwnershipError("suppression contexts exited out of order")
+                scopes.pop()
+                if not scopes:
+                    session.suppress(False)
+        except BaseException as cleanup:
+            if exc is None:
+                raise
+            raise BaseExceptionGroup("output restoration", [exc, cleanup]) from None

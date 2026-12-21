@@ -71,8 +71,10 @@ with Door.from_args(remaining, name="Greeting", version="1") as door:
 
 Use `Door(local=True, silent=True)` to control startup directly. Options
 include `drop`, `node`, `max_time`, `encoding`, `errors`, `registry`,
-`log_file`, `notifications` and `telnet_binary`. Use `datetime.timedelta`
-for durations. Paths accept path-like objects. V6 limits program name and
+`log_file`, `notifications` and `telnet_binary`. Pass actual booleans for
+`local`, `silent` and `notifications`. Parse configuration strings such as
+`"false"` before constructing a door. Use `datetime.timedelta` for durations.
+Paths accept path-like objects. V6 limits program name and
 version to 39 CP437 bytes each, drop paths to 59 bytes and logs to 79
 bytes. Use ASCII paths on Windows.
 
@@ -100,8 +102,10 @@ wrong-thread access and closed sessions. `InitializationError` indicates
 a returning startup failure. `SessionEnded` can occur during a kernel
 call or input wait. Only more specific errors such as `Disconnected` or
 `TimeExpired` identify a cause. `Unsupported` reports missing capabilities.
-`NativeError.args` carries the operation and code. Validation, encoding,
-timeouts and file errors use Python's corresponding built-in exceptions.
+`NativeError.operation` names the failed operation and `NativeError.code`
+gives the numeric OpenDoors error. Both remain in `args` in that order.
+Validation, encoding, timeouts and file errors use Python's corresponding
+built-in exceptions.
 
 ## Moving from C
 
@@ -113,7 +117,7 @@ timeouts and file errors use Python's corresponding built-in exceptions.
 | Text | `door.print(text)` and `door.println(text)` display literal strings. Format with f-strings. The latter appends CR LF. Control characters retain terminal effects. |
 | Display files | `door.send_file(path)` selects an appropriate extension if omitted. `write_encoded` sends counted CP437 bytes to both displays or the remote caller. `write_emulated` interprets a trusted stream on both displays or locally and rejects NUL. |
 | Screen | `cursor`, `set_cursor` and `cell` use zero-based row and column. `Rect(left, top, right, bottom)` has inclusive edges. Use `set_color`, `set_attribute`, `clear_screen`, `clear_line`, `draw_box`, `scroll`, `save_screen` and `restore_screen`. V6 boxes fit within 80 by 25. Saved screens require the same session and dimensions. |
-| Kernel | Call `poll()` regularly during computation. Use `door.sleep(duration)` to let the kernel service the caller during delays. Read `connection` while active. |
+| Kernel | Call `poll()` regularly during computation. Pass a finite, nonnegative `timedelta` to `door.sleep(duration)` to service the caller during delays. Read `connection` while active. |
 | Hooks | Opt in with `notifications=True`. Drain ordered values with `drain_notifications()`. Display intercepted time messages yourself. A full queue reports dropped events. Drain after automatic shutdown before context exit. |
 
 BBSDEV caller names use UTF-8 even on CP437 terminals. The display still
@@ -126,14 +130,18 @@ UTF-8 input uses U+FFFD. Let the library perform wire conversion once.
 
 `read_key()` returns a key with a `kind`, a character for ordinary keys
 and a number for function or unknown extended keys. `read_event()` also
-preserves local or remote origin. A timeout of `None` waits indefinitely,
-zero polls once and positive durations round up to milliseconds through
-4294967294. Expiry returns `None`. V6 may wait up to 250 ms between escape
+preserves local or remote origin. Both calls wait indefinitely when the
+timeout is omitted or `None`. Only a finite timeout can return `None`.
+A zero duration polls once. Positive durations round up to milliseconds
+through 4294967294. V6 may wait up to 250 ms between escape
 bytes on a zero poll. Use a positive remaining budget for each game frame.
 
 A partial character can make `key_pending()` true. Complete it before
 raw reads, native menus or paging. `clear_input()` discards pending bytes.
 `read_line(max_bytes)` edits and echoes up to 1–65534 encoded bytes.
+CR, LF and CRLF each end one line. A CR returns immediately. The next
+decoded read skips a paired LF from the same source. Raw reads still
+receive every byte.
 `answer(choices)` waits for a printable ASCII choice without echo.
 `menu(path, choices)` returns `None` if the file cannot open.
 `page_sysop()` starts the native page prompt. Native prompts, emulated
@@ -142,7 +150,10 @@ handling. Ordinary event waits, sleep and raw transfers return to Python
 between bounded waits.
 
 Use `with door.suppress_unsolicited_output():` around an entire protocol
-exchange. `read_raw(size, timeout)` waits for a first byte, drains up to
+exchange. Enter and exit each scope on the owner thread in nesting order.
+An exit attempted from another thread or inside a reservation raises
+`OwnershipError` and leaves the scope available for normal owner cleanup.
+`read_raw(size, timeout)` waits for a first byte, drains up to
 64 KiB and raises `TimeoutError` on expiry. `write_raw(data, timeout)`
 returns the source byte count. On `SendError` inspect `accepted` and
 `__cause__`. After timeout retry precisely `unsent` before other writes.
@@ -160,8 +171,10 @@ IDs in `trivia.sqlite` and offers guest play otherwise.
 Vote shares the [Rust and C records](rust.md#example-data) and Ski uses the
 Rust scores. Give simultaneous callers distinct remote nodes. All local
 sessions have the same reservation identity. Use the same `registry`
-across nodes. Pass a short callable to `with_reservation(name, work,
-timeout)`. Close files inside it and keep door calls outside. V6 allows
+across nodes. Pass a short synchronous callable to
+`with_reservation(name, work, timeout)`. Finish the work and close files
+inside the callable. A generator or coroutine would run after the ticket
+was released. Keep door calls outside the reservation. V6 allows
 one ticket, so a crash between Vote's two file replacements can require
 manual repair. Inspect leftover `.new` files before restarting.
 Set `log_file` to use `door.log(message)`. Binary requires a dedicated

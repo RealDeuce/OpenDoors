@@ -33,3 +33,20 @@ class Surface(unittest.TestCase):
         declared = {name for methods in OWNERS.values() for name in methods.split()}
         exposed = {name for name in dir(opendoors.Door) if not name.startswith("_")}
         self.assertEqual(declared, exposed)
+
+    def test_exports(self):
+        expected = set("""
+            Door DoorError OwnershipError InitializationError SessionEnded
+            Disconnected TimeExpired Unsupported NativeError SendError SavedScreen
+            User Encoding TelnetBinary SystemInfo Terminal Inactivity Connection
+            TimeRemaining Destination Color Rect Cell KeyKind InputSource Key
+            InputEvent NotificationKind Notification TelnetStatus
+        """.split())
+        self.assertCountEqual(opendoors.__all__, expected)
+        for name in expected:
+            self.assertIsNotNone(getattr(opendoors, name))
+
+    def test_operation_help(self):
+        missing = [name for name in dir(opendoors.Door) if not name.startswith("_")
+                   and not getattr(opendoors.Door, name).__doc__]
+        self.assertEqual(missing, [])

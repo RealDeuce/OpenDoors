@@ -187,6 +187,8 @@ class Sessions(unittest.TestCase):
                 body, cleanup = group.exceptions
                 assert isinstance(body, KeyboardInterrupt)
                 assert isinstance(cleanup, NativeError) and cleanup.args[0] == "shutdown"
+                assert cleanup.operation == "shutdown" and isinstance(cleanup.code, int)
+                assert cleanup.args == (cleanup.operation, cleanup.code)
             else:
                 assert False
         """)
@@ -441,4 +443,148 @@ class Sessions(unittest.TestCase):
                     try: f()
                     except TypeError: continue
                     assert False
+        """)
+
+    def test_scope_exit_ownership(self):
+        self.child("""
+            from threading import Thread
+            from opendoors import Door, OwnershipError
+            with Door(local=True, silent=True, registry="scope.syn") as d:
+                for nested in (False, True):
+                    outer = d.suppress_unsolicited_output()
+                    outer.__enter__()
+                    scope = outer
+                    if nested:
+                        scope = d.suppress_unsolicited_output()
+                        scope.__enter__()
+                    rejected = []
+                    def attempt():
+                        try:
+                            scope.__exit__(None, None, None)
+                        except OwnershipError:
+                            rejected.append(True)
+                    t = Thread(target=attempt)
+                    t.start()
+                    t.join()
+                    d.with_reservation("scope", attempt)
+                    assert len(rejected) == 2, rejected
+                    scope.__exit__(None, None, None)
+                    if nested:
+                        outer.__exit__(None, None, None)
+                    with d.suppress_unsolicited_output():
+                        d.poll()
+        """)
+
+    def test_scope_reentry(self):
+        self.child("""
+            from opendoors import Door, OwnershipError
+            with Door(local=True, silent=True) as d:
+                scope = d.suppress_unsolicited_output()
+                with scope:
+                    try:
+                        with scope: pass
+                    except OwnershipError:
+                        pass
+                    else:
+                        assert False
+                try:
+                    with scope: pass
+                except OwnershipError:
+                    pass
+                else:
+                    assert False
+        """)
+
+    def test_sleep_none(self):
+        self.child("""
+            from opendoors import Door
+            from threading import Timer
+            from _thread import interrupt_main
+            with Door(local=True, silent=True) as d:
+                watchdog = Timer(1, interrupt_main)
+                watchdog.start()
+                try:
+                    d.sleep(None)
+                except TypeError as exc:
+                    assert "duration" in str(exc)
+                finally:
+                    watchdog.cancel()
+                    watchdog.join()
+                d.poll()
+        """)
+
+    def test_public_validation(self):
+        self.child("""
+            from datetime import timedelta
+            from opendoors import Door, Rect, Inactivity, Color
+            failures = []
+            def check(name, call, error=TypeError):
+                try: call()
+                except Exception as exc:
+                    if not isinstance(exc, error) or name not in str(exc):
+                        failures.append((name, repr(exc)))
+                else:
+                    failures.append((name, "accepted"))
+            for flag in ("local", "silent", "notifications"):
+                for value in ("false", 0, 1, None):
+                    check(flag, lambda: Door(**{flag: value}))
+            check("node", lambda: Door(node=True))
+            check("max_time", lambda: Door(max_time=timedelta(seconds=3)), ValueError)
+            with Door(local=True, silent=True) as d:
+                for bad in (True, False, 0.0, 1.0):
+                    check("foreground", lambda: d.set_color(bad, Color.BLUE))
+                    check("background", lambda: d.set_color(Color.BLUE, bad))
+                d.set_color(14, 1)
+                d.print("X")
+                assert d.cell(0, 0).attribute == 0x1e
+                check("rect", lambda: d.draw_box((0, 0, 4, 4)))
+                check("rect", lambda: d.scroll(None, 1))
+                check("left", lambda: d.draw_box(Rect(True, 0, 4, 4)))
+                check("distance", lambda: d.scroll(Rect(0, 0, 4, 4), True))
+                check("inactivity", lambda: setattr(d, "inactivity", 30))
+                check("warning", lambda: setattr(d, "inactivity", Inactivity(timedelta(), None)))
+                check("time_remaining", lambda: setattr(d, "time_remaining", 0))
+                check("row", lambda: d.set_cursor(True, 0))
+                check("column", lambda: d.cell(0, -1), ValueError)
+                check("attribute", lambda: d.set_attribute(256), ValueError)
+                check("max_bytes", lambda: d.read_line(0), ValueError)
+                check("timeout", lambda: d.read_key(1))
+                check("size", lambda: d.read_raw(-1), ValueError)
+                check("data", lambda: d.write_raw("x"))
+            assert not failures, failures
+        """)
+
+    def test_scope_decorator(self):
+        self.child("""
+            from opendoors import Door, OwnershipError
+            with Door(local=True, silent=True) as d:
+                @d.suppress_unsolicited_output()
+                def protected():
+                    try:
+                        d.close()
+                    except OwnershipError:
+                        return 42
+                    assert False
+                assert protected() == protected() == 42
+                d.poll()
+        """)
+
+    def test_scope_cleanup(self):
+        self.child("""
+            from opendoors import Door, OwnershipError
+            with Door(local=True, silent=True) as d:
+                outer = d.suppress_unsolicited_output()
+                inner = d.suppress_unsolicited_output()
+                try:
+                    with outer:
+                        inner.__enter__()
+                        raise KeyboardInterrupt
+                except BaseExceptionGroup as group:
+                    body, cleanup = group.exceptions
+                    assert isinstance(body, KeyboardInterrupt)
+                    assert isinstance(cleanup, OwnershipError)
+                else:
+                    assert False
+                inner.__exit__(None, None, None)
+                d.poll()
         """)

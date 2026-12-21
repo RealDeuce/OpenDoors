@@ -75,7 +75,8 @@ with opendoors.Door(local=True, silent=True) as door:
     door.poll()
 """)
     run(interpreter, "-I", script, cwd=work, env=dict(clean, OPENDOORS_LOCAL_DISPLAY="off"))
-    run("mypy", "--strict", "--python-executable", interpreter, script, cwd=work)
+    run("mypy", "--strict", "--python-executable", interpreter, script,
+        PACKAGE/"tests/typing_consumer.py", cwd=work)
     run(interpreter, "-I", "-B", "-m", "unittest", "discover", "-s", PACKAGE/"tests",
         "-v", cwd=work, env=clean)
 
