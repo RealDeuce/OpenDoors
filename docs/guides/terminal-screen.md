@@ -55,9 +55,9 @@ left, top, right, and bottom edges.
 [`od_printf()`](../reference/api/od_printf.md) are the normal choices for text.
 [`od_disp_emu()`](../reference/api/od_disp_emu.md) interprets terminal escape
 sequences while updating the screen model.
-[`od_disp()`](../reference/api/od_disp.md) sends an explicit byte count and can
-suppress local echo; raw output sent without local echo cannot reliably be
-reconstructed and is not added to the virtual screen.
+[`od_disp()`](../reference/api/od_disp.md) takes an explicit buffer length and
+can suppress local echo. Output sent without local echo is omitted from the
+virtual screen.
 
 The legacy [`od_save_screen()`](../reference/api/od_save_screen.md) interface
 retains its fixed 80-column save format for source and binary compatibility. New
@@ -65,3 +65,50 @@ code which needs the complete remote screen should obtain the required size with
 [`od_save_screen_size()`](../reference/api/od_save_screen_size.md) and use
 [`od_save_screen_ex()`](../reference/api/od_save_screen_ex.md) and
 [`od_restore_screen_ex()`](../reference/api/od_restore_screen_ex.md).
+
+## Character translation
+
+### Sending bytes
+
+When [`od_control.od_cp437_to_utf8_out`](../reference/control/connection.md#od_cp437_to_utf8_out)
+is enabled, display functions convert outgoing CP437 text to UTF-8. This
+includes [`od_putch()`](../reference/api/od_putch.md) and
+[`od_disp()`](../reference/api/od_disp.md), even with local echo disabled.
+For example, the single CP437 byte `0x82` for **é** becomes the two UTF-8
+bytes `0xC3 0xA9`. The screen model keeps the original CP437 character.
+
+[`od_send()`](../reference/api/od_send.md) is the only public remote output
+function that bypasses this conversion when it is enabled. Use it for
+already encoded text or binary data. It reports how many input bytes the
+transport accepted and leaves the screen model unchanged.
+
+### Receiving bytes
+
+OpenDoors does not convert incoming UTF-8 to CP437. To read remote bytes
+without interpreting escape sequences or control keys, pass
+[`GETIN_RAW`](../reference/constants/input.md#getin_raw) to
+[`od_get_input()`](../reference/api/od_get_input.md) or
+[`od_get_input_until()`](../reference/api/od_get_input_until.md).
+The UTF-8 bytes for **é** arrive as two separate character events.
+
+```c
+tODInputEvent event;
+
+if (od_get_input(&event, 1000, GETIN_RAW)
+    && event.bFromRemote && event.EventType == EVENT_CHARACTER)
+{
+    process_byte((unsigned char)event.chKeyPress);
+}
+```
+
+Check the function's return value to distinguish a received NUL from a
+timeout. The queue also carries local keys, so check the event source before
+passing a byte to a protocol parser. Avoid [`od_get_key()`](../reference/api/od_get_key.md)
+for byte streams because it discards line feeds.
+
+### Telnet connections
+
+Telnet processing still applies in both directions. OpenDoors escapes IAC
+on output and removes Telnet negotiations before queuing input. It also
+delivers CR LF and CR NUL as a single carriage return. Use a plain socket
+when the application needs the original bytes on the connection.

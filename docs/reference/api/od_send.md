@@ -31,10 +31,14 @@ Pass a nonnegative byte count and a buffer readable for that many bytes.
 A zero count succeeds in a remote session and allows a null buffer. Split
 large streams into blocks that fit in [`INT`](../types.md#int) on the target.
 
-The bytes are already encoded for the caller. Embedded nulls are allowed.
-There is no local echo, terminal emulation, formatting, or
+Supply bytes already encoded for the caller. Embedded nulls are allowed.
+This is the only public remote output function that bypasses
 [`od_cp437_to_utf8_out`](../control/connection.md#od_cp437_to_utf8_out)
-conversion. On Telnet connections, OpenDoors doubles IAC and sends CR NUL
+conversion when enabled. There is no local echo, terminal emulation, or
+formatting. See [Character translation](../../guides/terminal-screen.md#character-translation)
+for the corresponding receive options.
+
+On Telnet connections, OpenDoors doubles IAC and sends CR NUL
 for a lone carriage return. Keep CR LF together in the same input block.
 After a timeout, pass the exact unsent suffix back to this function before
 starting another stream. OpenDoors remembers a partially written Telnet

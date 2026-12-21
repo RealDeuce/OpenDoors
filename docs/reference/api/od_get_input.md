@@ -82,7 +82,9 @@ must bound both the initial wait and any extended-sequence translation wait.
 Local extended keys still arrive as
 [`EVENT_EXTENDED_KEY`](../constants/input.md#event_extended_key). On a Telnet
 socket, Telnet protocol processing takes place before the bytes reach the input
-queue.
+queue. OpenDoors does not convert incoming UTF-8 to CP437. See
+[Character translation](../../guides/terminal-screen.md#character-translation)
+for an example of reading remote bytes.
 
 This function does not update
 [`od_control.od_last_input`](../control/runtime.md#od_last_input); use the

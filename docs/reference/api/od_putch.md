@@ -14,11 +14,12 @@ N/A
 
 ## Description
 
-[`od_putch()`](od_putch.md) applies `chToDisplay` to the current OpenDoors screen and, in a
-remote session, sends the same byte to the caller. Printable characters are
-displayed at the current cursor position using the current attribute. The
-cursor then advances; output at the end of a row wraps, and output at the end
-of the active window scrolls when scrolling is enabled.
+[`od_putch()`](od_putch.md) applies `chToDisplay` to the current OpenDoors
+screen. In a remote session, [character translation](../../guides/terminal-screen.md#character-translation)
+and Telnet escaping can expand the character into multiple bytes for the caller.
+Printable characters appear at the current cursor position using the current
+attribute. The cursor then advances. Output at the end of a row wraps, and
+output at the end of the active window scrolls when scrolling is enabled.
 
 The following control characters have screen-control meanings:
 
