@@ -1,0 +1,40 @@
+# OpenDoors for Python
+
+Build a BBS door as a standalone Python script. The extension uses the
+safe OpenDoors Rust library and bundles the native console code. A wheel
+requires CPython 3.11 or later with the GIL. The package is unpublished.
+
+```python
+from opendoors import Door
+
+with Door.from_args(name="Hello", version="1.0", errors="replace") as door:
+    door.println(f"Hello, {door.user.name}!")
+    door.println("Press any key to return to the BBS.")
+    door.read_key()
+```
+
+Use one session per process, on the thread that enters the context.
+Run each script in its own process. Fatal native startup errors can exit
+without Python cleanup. Try `python hello.py --local` in a terminal.
+
+Read the [guide](https://realdeuce.github.io/OpenDoors/guides/python/)
+for launcher options, examples, input, timeouts and ownership.
+
+## Building from the source distribution
+
+Use an environment with maturin 1.14 or newer in the 1.x series, Rust
+1.100 or newer, a C99 compiler and archiver, and the dependencies in
+Cargo.lock cached for offline builds. On Windows use MSVC and the Windows
+SDK resource tools. Clear OPENDOORS_PREFIX and OPENDOORS_LINK to bundle
+the C console library. From the unpacked archive run
+
+```sh
+maturin build --release --locked --offline --out dist
+```
+
+The archive includes the Rust crates and the native sources used to
+build the wheel. To rebuild with a modified C library edit the files in
+`rust/opendoors-sys/native` and build with a fresh Cargo target directory.
+For a checkout build run the command in `python/`. The checkout references
+the sibling Rust workspace and its original C sources directly. Use
+`python/tools/verify.py` from the repository root to prepare a distribution.

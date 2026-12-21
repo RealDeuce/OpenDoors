@@ -1,0 +1,20 @@
+[build-system]
+requires = ["maturin>=1.14,<2"]
+build-backend = "maturin"
+
+[project]
+name = "opendoors"
+dynamic = ["version"]
+description = "Write BBS doors in Python with the OpenDoors console library"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "LGPL-2.0-or-later"
+classifiers = ["Programming Language :: Python :: Implementation :: CPython"]
+
+[project.urls]
+Repository = "https://github.com/RealDeuce/OpenDoors"
+
+[tool.maturin]
+manifest-path = "Cargo.toml"
+python-source = "py"
+module-name = "opendoors._native"

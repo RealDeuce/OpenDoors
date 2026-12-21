@@ -99,3 +99,52 @@ impl Drop for Restore<'_> {
         let _ = self.restore();
     }
 }
+
+/// An owned protocol exchange for callers that cannot use a Rust closure.
+/// Call [Self::restore] to resume the session. Dropping the scope without
+/// restoring it attempts restoration and then closes the door.
+#[must_use]
+pub struct SuppressedDoor {
+    door: Option<Door>,
+    previous: bool,
+}
+
+impl Door {
+    /// Temporarily defer unsolicited output across multiple calls.
+    /// On failure the caller retains ownership of the door.
+    /// Prefer [Self::with_unsolicited_output_disabled] for scoped Rust code.
+    pub fn suppress_unsolicited_output(
+        mut self,
+    ) -> std::result::Result<SuppressedDoor, (Door, Error)> {
+        match self.session.unsolicited_output(false) {
+            Ok(previous) => Ok(SuppressedDoor {
+                door: Some(self),
+                previous,
+            }),
+            Err(error) => Err((self, error)),
+        }
+    }
+}
+
+impl SuppressedDoor {
+    /// Borrow the door during this exchange.
+    pub fn door(&mut self) -> &mut Door {
+        self.door.as_mut().expect("active suppression scope")
+    }
+
+    /// Restore the previous setting and return the owner even if the
+    /// cooperative kernel initiated shutdown while resuming output.
+    pub fn restore(mut self) -> (Door, Result<()>) {
+        let mut door = self.door.take().expect("active suppression scope");
+        let result = door.session.unsolicited_output(self.previous).map(|_| ());
+        (door, result)
+    }
+}
+
+impl Drop for SuppressedDoor {
+    fn drop(&mut self) {
+        if let Some(door) = &mut self.door {
+            let _ = door.session.unsolicited_output(self.previous);
+        }
+    }
+}

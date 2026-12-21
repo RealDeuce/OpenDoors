@@ -30,9 +30,12 @@ class Examples(unittest.TestCase):
         self.addCleanup(work.cleanup)
         self.root = Path(work.name).resolve()
 
+    def command(self, program):
+        return [NATIVE if program == "C" else BIN / (program + SUFFIX)]
+
     def launch(self, program, steps, *, user="Ada", node=1, ansi=False, fail=False,
-               telnet=False):
-        binary = NATIVE if program == "C" else BIN / (program + SUFFIX)
+               telnet=False, encoding="IBM437"):
+        args = self.command(program)
         with socket.create_server(("127.0.0.1", 0)) as listener, \
                 socket.create_connection(listener.getsockname()) as peer:
             stream, _ = listener.accept()
@@ -40,10 +43,9 @@ class Examples(unittest.TestCase):
                 path = self.root / f"node-{node}.drp"
                 path.write_text(
                     f"1.0\nsocket\n{stream.fileno()}\n{user}\nID-{node}\n80\n25\n"
-                    f"{'Y' if ansi else 'N'}\nN\n1.332\n\nIBM437\nen-US\n"
+                    f"{'Y' if ansi else 'N'}\nN\n1.332\n\n{encoding}\nen-US\n"
                     f"Example BBS\nFixture\nOperator\n42\n{node}\nN\n", encoding="utf-8")
                 env = dict(clean_env(), BBSDEV_DRP=str(path), OPENDOORS_LOCAL_DISPLAY="off")
-                args = [binary]
                 if telnet:
                     del env["BBSDEV_DRP"]
                     (self.root / "door32.sys").write_text(
@@ -76,7 +78,7 @@ class Examples(unittest.TestCase):
             except (OSError, subprocess.TimeoutExpired) as error:
                 child.kill()
                 output = child.communicate()
-                self.fail(f"{binary} node {node} {error!r} exit {child.returncode} "
+                self.fail(f"{args} node {node} {error!r} exit {child.returncode} "
                           f"{output!r} last bytes {transcript[-600:]!r}")
             self.assertEqual(child.returncode != 0, fail, (program, child.returncode, output))
             return bytes(transcript), output[1]
@@ -87,7 +89,7 @@ class Examples(unittest.TestCase):
         if os.name != "nt":
             env = clean_env()
             env.pop("OPENDOORS_LOCAL_DISPLAY", None)
-            local = subprocess.run([BIN / "hello", "--local", "--silent"],
+            local = subprocess.run([*self.command("hello"), "--local", "--silent"],
                                    input=b"x", env=env, cwd=self.root,
                                    capture_output=True, timeout=5, check=True)
             self.assertIn(b"Press any key", local.stdout)

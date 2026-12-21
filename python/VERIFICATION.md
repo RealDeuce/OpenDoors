@@ -1,0 +1,118 @@
+# Python verification record
+
+## Candidate 0.1.0
+
+Local run on 2026-12-21 in the OpenDoors working tree based on
+`f9a40c6`. The tree includes the owned Rust output suppression scope.
+The build used FreeBSD 15.2-RELEASE amd64, CPython 3.12.16, pip 23.3.2,
+maturin 1.16.0, mypy 2.4.1, Rust and Cargo 1.100.1, PyO3 0.30.1 and
+Clang 21.1.8. Both artifacts use the bundled console library from this
+tree. The package remains unpublished.
+
+| Artifact in `build/python-dist/` | SHA-256 |
+| --- | --- |
+| `opendoors-0.1.0-cp311-abi3-freebsd_15_2_release_amd64.whl` | bb5a91a1db4c9cb23a7249a9da0797325b6ca78b617e59f7390dc4d8efc074fe |
+| `opendoors-0.1.0.tar.gz` | ee8ea50e52fb5b69afbf329d724dda70470c4a0a1b1d3369a1defd877ee021be |
+
+## Reproduce
+
+From the repository root with the [build prerequisites](RELEASING.md)
+and cached dependencies available, run
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 python/tools/verify.py --offline
+```
+
+This host had PyO3 in the FreeBSD ports distfile cache. The run used a
+local Cargo directory source assembled from those archives and the
+existing Cargo crate cache. In this workspace set
+`CARGO_HOME="$PWD/build/python-dev/cargo"` in the command environment
+to reuse it. Other hosts can use an ordinary populated Cargo cache.
+Both Cargo and pip ran offline. No third-party downloads were needed.
+
+The verifier creates a staged source tree in a temporary directory,
+checks the archive against it, builds the wheel and independently
+compiles a second wheel from the unpacked distribution. It uses fresh
+environments without compilers on the installation and test PATH,
+disables index resolution, clears external loader overrides, runs Python
+in isolated mode and checks that the imported package comes from the
+environment. Loader inspection found libthr, libgcc_s, libc and libsys.
+A separate consumer passed strict type checking and exercised a session
+from outside the source tree for each wheel.
+
+## Results by milestone
+
+| Step | Local evidence |
+| --- | --- |
+| 1. Extension and packaging | PyO3 ABI3 build, independent lockfile, bundled library, clean imports, dependency inspection and source rebuild passed. |
+| 2. Lifecycle | Fresh child per session. Tested validation before claim, repeated initialization, thread access, forgotten handles, reload, explicit closure, native exit, interrupts and simultaneous body and cleanup errors. |
+| 3. Values | Local, DOOR.SYS, DOOR32 and BBSDEV data, UTF-8 caller identity, node overrides, time and inactivity changes, snapshots after close and unchanged read-only records passed. |
+| 4. Display and input | Cell and transcript checks, literal output, colors, bounds, saved screens, CP437, fragmented UTF-8, keyboard editing, source and scan codes passed. |
+| 5. Waits | A Python timer advanced during input. SIGINT interrupted a waiting main thread. A reentrant call from the handler was rejected. Expiry and timed reads passed. |
+| 6. Services | Checked competing remote nodes, cancelled requests, reacquisition, callable errors, nested suppression, notifications, log, menu, paging, partial raw sends and Telnet STATUS changes. |
+| 7. Examples | Hello, SQLite Trivia, Vote, Ski and Binary ran under the loopback BBS launcher. Vote shared records with the native C and Rust programs and handled eight simultaneous nodes. Trivia tested guest play, repeated rounds, concurrent callers and a locked database. |
+| 8. Distribution | Both installed packages passed 38 tests each, with the C and Rust Vote binaries available. Strict mypy passed for seven package and example files and both external consumers. Staging, Rust contract, Clippy, inventory, strict unit ownership (579/579), public contract (702 items), version, API documentation and both strict MkDocs builds passed. |
+
+The two guide scripts also ran on a local pseudo-terminal using the
+installed candidate. Hello accepted a key and the custom parser displayed
+its title. The Rust console build emitted existing C warnings for unused
+code, unused parameters and a partial initializer. The Python extension
+passed Clippy with warnings denied.
+
+Additional regressions run from the repository root with the same cache
+included the following. The example command uses the freshly built C
+executable and bundled Rust examples.
+
+```sh
+cargo fmt --manifest-path rust/Cargo.toml --check
+cargo test --manifest-path rust/Cargo.toml --workspace --locked --offline
+cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets --locked --offline -- -D warnings
+RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path rust/Cargo.toml --workspace --no-deps --offline --locked
+cargo build --manifest-path rust/Cargo.toml --offline --locked -p opendoors --examples
+python3 rust/tools/test_examples.py --extended --c-vote build/python-dev/native/bin/ex_vote
+```
+
+The Rust fixture refactor introduced a per-application launch command and
+configurable terminal encoding for shared transcripts. Existing Rust
+checks passed before and after the refactor. This change to the test
+harness alone did not require a new failing application test.
+
+## Test-first record
+
+Run Python tests with the candidate installed in a clean environment.
+During development the targeted invocations below first failed as
+described. The same selections passed after the respective changes and
+are included in the installed-package runs.
+
+| Command | Observed failure before implementation |
+| --- | --- |
+| `python3 -m unittest discover -s python/tests -k test_local` | The initial Hello lifecycle could not import `opendoors`. The remaining first five session tests also failed before the package existed. |
+| `python3 -m unittest discover -s python/tests` | Caller, terminal and wait cases lacked `system`, `Inactivity`, `Color` and `key_pending`. |
+| `python3 -m unittest discover -s python/tests -k test_line -k test_interrupt` | Missing `read_line` and `read_key`. |
+| `cargo test --manifest-path rust/Cargo.toml --locked --offline -p opendoors --test transport` | E0599 for the missing owned `suppress_unsolicited_output` method. |
+| `python3 -m unittest discover -s python/tests -k test_services -k test_raw_local` | Missing `NotificationKind` and `SendError`. |
+| `python3 -m unittest discover -s python/tests -p test_doors.py` | Launcher could not find the five standalone example scripts. |
+| `mypy --strict python/py python/examples` | Missing private extension stubs and untyped results. |
+| `python3 python/tools/test_package.py` | The standalone staging tool was missing. The archive check later caught build output in the staging tree. |
+| `python3 -m unittest discover -s python/tests -k foreign_scope -k test_order -k test_cli` | Nested entry from another thread succeeded, out-of-order exit left output suppressed, and the CLI accepted signed node numbers. |
+| `python3 -m unittest discover -s python/tests -k rect_edges` | The native integer conversion accepted a Boolean rectangle edge. |
+
+The public Python test ownership map is in `tests/test_surface.py`.
+The private Rust backend continues to use `rust/contract.tsv` and the
+native public acceptance contract. No native test hooks or waivers were
+added.
+
+## Limits and release gates
+
+Only FreeBSD amd64 with CPython 3.12 ran locally. The read-only Python
+workflow targets Linux x86-64, both macOS architectures and Windows x64.
+It builds with 3.12 and exercises the same wheel on 3.11 and 3.13–3.15.
+CI has not run for this checkout. Verify the actual runner architectures
+and Linux runtime baseline before promising support. Windows omits the GUI
+C Vote interoperability test and POSIX-specific signal and pipe checks.
+The ABI3 filename alone does not establish support on another interpreter.
+
+Loopback drop files exercise real native sessions. Live BBS installations,
+remote registry publication, alternate SDK linkage, free-threaded Python,
+subinterpreters and V7 remain outside this evidence. See the
+[release checklist](RELEASING.md) before distribution.

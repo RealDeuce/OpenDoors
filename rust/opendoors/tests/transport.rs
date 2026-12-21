@@ -40,6 +40,27 @@ fn child() -> Result<()> {
     };
     let builder = Door::builder().silent();
     match case.as_str() {
+        "owned" => {
+            let door = builder.local().init()?;
+            check_enabled();
+            let mut scope = door.suppress_unsolicited_output().map_err(|(_, e)| e)?;
+            check_disabled();
+            scope
+                .door()
+                .with_unsolicited_output_disabled(|d| d.poll())?;
+            check_disabled();
+            let (door, restored) = scope.restore();
+            restored?;
+            check_enabled();
+            let scope = door.suppress_unsolicited_output().map_err(|(_, e)| e)?;
+            // SAFETY: Static callback installed by the sole session owner.
+            unsafe {
+                (*opendoors_sys::od_control_get()).od_ker_exec = Some(exit_on_resume);
+            }
+            let (door, restored) = scope.restore();
+            assert!(matches!(restored, Err(Error::SessionEnded)));
+            door.finish()?;
+        }
         "scope" => {
             let mut door = builder.local().init()?;
             assert_eq!(door.telnet_binary()?, None);
@@ -212,7 +233,9 @@ fn child() -> Result<()> {
 fn transport() {
     assert!(Door::builder().args(["--telnet-binary", "bad"]).is_err());
     assert!(Door::builder().args(["--telnet-binary"]).is_err());
-    for case in ["raw", "scope", "warning", "none", "rx", "tx", "both"] {
+    for case in [
+        "raw", "owned", "scope", "warning", "none", "rx", "tx", "both",
+    ] {
         let fixture = Fixture::new(case);
         let mut cmd = fixture.command(case);
         if case == "raw" {

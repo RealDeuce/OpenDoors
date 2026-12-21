@@ -30,6 +30,8 @@ historical reference.
 Release and package versions use `6.3.0` for the traditional OpenDoors
 version `6.30`. The [versioning guide](https://realdeuce.github.io/OpenDoors/guides/versioning/)
 documents the compatibility guarantees and the `OD_VERSION` encoding.
+For build rehearsals, release candidates and publication, see the
+[release checklist](https://github.com/RealDeuce/OpenDoors/blob/master/RELEASING.md).
 
 ## Source layout
 
@@ -43,6 +45,10 @@ The optional [Rust workspace](rust/README.md) builds OpenDoors from source
 by default and can also link an installed 6.3 SDK.
 Its [Hello, Vote and Ski examples](rust/opendoors/examples/) accompany the
 existing C programs. Native and DOS builds remain independent of Cargo.
+
+The optional [Python package](python/README.md) includes a PyO3 extension
+over the safe Rust crate. See [Writing a Python door](docs/guides/python.md)
+and the [five example scripts](python/examples/). The package is unpublished.
 
 ## CMake builds
 

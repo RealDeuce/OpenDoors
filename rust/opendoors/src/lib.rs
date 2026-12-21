@@ -39,7 +39,7 @@ pub use input::{Connection, InputEvent, InputSource, Key};
 pub use output::{Destination, SendError};
 pub use screen::{Cell, Color, Rect, SavedScreen};
 pub use services::Notification;
-pub use transport::{TelnetBinary, TelnetStatus};
+pub use transport::{SuppressedDoor, TelnetBinary, TelnetStatus};
 
 /// Exclusive ownership of the process's single OpenDoors session.
 ///
