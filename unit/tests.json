@@ -1603,6 +1603,12 @@
     },
     {
       "source": "src/ODLog.c",
+      "function": "ODLogWriteEntry",
+      "case": "unit/cases/ODLog/ODLogWriteEntry.c",
+      "platforms": ["unix", "windows", "dos16", "dos32"]
+    },
+    {
+      "source": "src/ODLog.c",
       "function": "ODLogClose",
       "case": "unit/cases/ODLog/ODLogClose.c",
       "platforms": ["unix", "windows", "dos16", "dos32"]

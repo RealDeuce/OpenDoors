@@ -3729,9 +3729,9 @@
       "functions": [
         {
           "name": "ODLogTimeRecordSucceeded",
-          "signature_line": 58,
-          "body_line": 68,
-          "end_line": 70,
+          "signature_line": 59,
+          "body_line": 69,
+          "end_line": 71,
           "platforms": [
             "unix",
             "windows",
@@ -3742,9 +3742,9 @@
         },
         {
           "name": "ODLogFormatWorkString",
-          "signature_line": 70,
-          "body_line": 80,
-          "end_line": 96,
+          "signature_line": 71,
+          "body_line": 81,
+          "end_line": 97,
           "platforms": [
             "unix",
             "windows",
@@ -3755,9 +3755,9 @@
         },
         {
           "name": "ODLogEnable",
-          "signature_line": 96,
-          "body_line": 110,
-          "end_line": 114,
+          "signature_line": 97,
+          "body_line": 111,
+          "end_line": 115,
           "platforms": [
             "unix",
             "windows",
@@ -3768,9 +3768,9 @@
         },
         {
           "name": "od_log_open",
-          "signature_line": 114,
-          "body_line": 128,
-          "end_line": 203,
+          "signature_line": 115,
+          "body_line": 129,
+          "end_line": 204,
           "platforms": [
             "unix",
             "windows",
@@ -3781,9 +3781,9 @@
         },
         {
           "name": "ODLogWriteStandardMsg",
-          "signature_line": 203,
-          "body_line": 217,
-          "end_line": 244,
+          "signature_line": 204,
+          "body_line": 218,
+          "end_line": 245,
           "platforms": [
             "unix",
             "windows",
@@ -3794,9 +3794,22 @@
         },
         {
           "name": "od_log_write",
-          "signature_line": 244,
-          "body_line": 257,
-          "end_line": 320,
+          "signature_line": 245,
+          "body_line": 258,
+          "end_line": 294,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODLogWriteEntry",
+          "signature_line": 294,
+          "body_line": 300,
+          "end_line": 332,
           "platforms": [
             "unix",
             "windows",
@@ -3807,9 +3820,9 @@
         },
         {
           "name": "ODLogClose",
-          "signature_line": 320,
-          "body_line": 334,
-          "end_line": 415,
+          "signature_line": 332,
+          "body_line": 346,
+          "end_line": 427,
           "platforms": [
             "unix",
             "windows",
