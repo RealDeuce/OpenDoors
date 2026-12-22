@@ -1169,6 +1169,21 @@ static void stops_reading_unix_keys_when_a_callback_ends_the_session(void)
 #endif
 
 #ifdef ODPLAT_NIX
+static void local_stdio_eof_keeps_the_display_active(void)
+{
+   reset_kernel();
+   od_control.od_force_local = TRUE;
+   od_control.baud = 1;
+   od_control.od_com_method = COM_STDIO;
+   ut_carrier = FALSE;
+   ut_eof = ut_exhausted = TRUE;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(0, ut_shutdown_calls);
+   UT_ASSERT_EQ_UINT(1, ut_time_update_calls);
+   od_control.od_force_local = FALSE;
+   ut_eof = ut_exhausted = FALSE;
+}
+
 static void delays_eof_shutdown_until_input_is_drained(void)
 {
    reset_kernel();
@@ -1193,6 +1208,7 @@ static void delays_eof_shutdown_until_input_is_drained(void)
 static const UTTestCase ut_cases[] = {
 #ifdef ODPLAT_NIX
    {"stream EOF", delays_eof_shutdown_until_input_is_drained},
+   {"local stdin EOF", local_stdio_eof_keeps_the_display_active},
 #endif
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
    {"continuous socket input", yields_to_timers_during_continuous_socket_input},

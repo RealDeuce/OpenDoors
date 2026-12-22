@@ -54,10 +54,12 @@ application which must distinguish the two cases should set
 [`od_carrier()`](od_carrier.md), then inspect it if the function returns
 [`FALSE`](../constants/general.md#false).
 
-When a Unix stream ends, the kernel lets the application read queued input
+When a remote Unix stream ends, the kernel lets the application read queued input
 before automatic carrier-loss shutdown. With `DIS_CARRIERDETECT` set, the
 session stays open and input calls return immediately once the queue is
-empty. Check `od_carrier()` before retrying an empty read.
+empty. Check `od_carrier()` before retrying an empty read. In a forced local
+session that uses standard I/O, end of input ends the wait and leaves the
+session open for output.
 
 ## Example
 
