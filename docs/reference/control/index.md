@@ -60,8 +60,7 @@ The same address can be obtained with
 bindings and environments in which importing a data symbol is inconvenient;
 it does not return a separate copy.
 
-OpenDoors does not internally serialize this object or impose affinity to the
-thread which calls [`od_init()`](../api/od_init.md). A multithreaded application
+OpenDoors does not internally serialize this object. A multithreaded application
 must protect every access to this object, every OpenDoors API call, and every
 other public global or returned pointer with the same application lock. The
 internal Windows UI consumes a cache refreshed by the serialized application

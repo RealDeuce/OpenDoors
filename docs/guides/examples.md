@@ -17,13 +17,25 @@ directory for examples that write files.
 Vote uses the C example's file format. It stores users in 236-byte
 `vote.usr` records and questions in 664-byte little-endian `vote.qst`
 records. The lookup key in `vote.usr` preserves the caller's exact name
-bytes. Use a common terminal encoding across nodes because `vote.qst`
-carries no charset. New questions store the creator in the same encoding
-as the title and answers, up to 35 bytes ending on a character boundary.
-Characters outside CP437 become `?` in a CP437 file or on the V6 screen.
-Results interpret the creator in the question file's encoding. If UTF-8
-decoding fails, Vote reads the entire name as CP437. Old UTF-8 names in
-CP437 files can still display incorrectly because every byte is valid CP437.
+bytes. The question file carries no encoding tag. Use the same encoding
+on all nodes. **Choose CP437 when sharing non-ASCII questions between the
+C example and the bindings.**
+
+The four bindings encode titles, answers and creator names in the session
+encoding. The C example stores titles and answers exactly as
+[`od_input_str()`](../reference/api/od_input_str.md) returns them. With
+[UTF-8 input enabled](../reference/api/od_set_input_utf8.md), it converts
+remote characters to CP437 and skips characters without a mapping. The C
+example chooses the creator name's encoding separately, using
+[`od_cp437_to_utf8_out`](../reference/control/connection.md#od_cp437_to_utf8_out).
+A UTF-8 session can therefore produce a record with a UTF-8 creator name
+and CP437 question text.
+
+New creator names occupy up to 35 bytes ending on a character boundary.
+Characters outside CP437 become `?` when converting the creator name to
+CP437 for storage or display. If UTF-8 decoding of the creator name fails,
+Vote reads the entire name as CP437. Old UTF-8 names in CP437 files can
+still display incorrectly because every byte is valid CP437.
 
 Give simultaneous callers distinct remote nodes. All local sessions
 share one reservation identity. The bindings use `VOTE.SYN` for the

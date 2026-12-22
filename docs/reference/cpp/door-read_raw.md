@@ -12,8 +12,8 @@ std::size_t read_raw(std::span<std::byte> data, std::optional<duration> timeout 
 
 Pass a writable span. Wait for the first byte, then drain immediately available input
 up to capacity. A short read does not mark end of stream. Zero capacity returns
-immediately. Omit the timeout or pass `std::nullopt` to wait indefinitely. Zero
-requests a single attempt. Finite waits round up to whole milliseconds. The maximum is
+immediately. Omit the timeout or pass `std::nullopt` to wait indefinitely. A zero timeout
+skips the initial wait and still drains available bytes. Finite waits round up to whole milliseconds. The maximum is
 4,294,967,294 ms.
 
 Telnet commands are consumed and IAC escaping is undone. NVT can translate CR

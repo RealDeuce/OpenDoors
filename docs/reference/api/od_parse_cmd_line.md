@@ -221,13 +221,18 @@ unknown option, it and any otherwise unclaimed plain arguments are ignored.
 Recognized OpenDoors options are not passed to these callbacks. `-PERSONALITY`
 is also not passed to them because the parser recognizes and ignores it.
 
-Install callbacks before calling [`od_parse_cmd_line()`](od_parse_cmd_line.md):
+Install callbacks before calling [`od_parse_cmd_line()`](od_parse_cmd_line.md).
+This console example accepts the uppercase spellings `-FAST` and `/FAST`.
+On Windows, build it with `OD_WINDOWS_CONSOLE` defined.
 
 ```c
-static BOOL ODCALL
+#include <string.h>
+#include "OpenDoor.h"
+
+static BOOL ODCALLBACK
 handle_flag(const char *option)
 {
-    if (stricmp(option, "-FAST") == 0 || stricmp(option, "/FAST") == 0) {
+    if (strcmp(option, "-FAST") == 0 || strcmp(option, "/FAST") == 0) {
         /* Enable the application's fast mode. */
         return TRUE;
     }
@@ -241,6 +246,8 @@ main(int argc, char **argv)
     od_parse_cmd_line(argc, argv);
     od_init();
     /* ... */
+    od_exit(0, FALSE);
+    return 0;
 }
 ```
 

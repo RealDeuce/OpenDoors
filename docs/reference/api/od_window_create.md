@@ -72,7 +72,7 @@ void *window;
 window = od_window_create(17, 9, 63, 15, "DOS Shell",
     0x1f, 0x1e, 0x17, 0);
 if(window == NULL)
-    od_exit(10);
+    od_exit(10, FALSE);
 
 /* Display and input operations within the window go here. */
 

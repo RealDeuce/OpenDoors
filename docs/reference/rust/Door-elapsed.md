@@ -21,6 +21,8 @@ Returns `Error::SessionEnded` after native shutdown.
 `door` is a `&mut Door` in a function returning `opendoors::Result<()>`.
 
 ```rust
+use std::time::Duration;
+
 let deadline = door.elapsed()? + Duration::from_millis(100);
 let event = door.read_event_until(deadline)?;
 ```

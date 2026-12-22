@@ -8,8 +8,12 @@ should use the public rules in
 
 The public API has one process-wide [`od_control`](../reference/control/index.md)
 object and one active door session. OpenDoors does not serialize application
-access or impose thread affinity. An application using multiple threads must
+access or track an owning thread. An application using multiple threads must
 serialize every public function, public global, and returned public pointer.
+On Unix, [shutdown](../reference/api/od_exit.md) undoes a session's
+`SIGHUP` block on the calling thread. To restore the initializing thread's
+mask, arrange for shutdown to run there.
+
 The implementation must retain the `tODControl` layout and established calling
 conventions, including support for legacy Win32 and 16-bit DOS targets.
 
@@ -20,7 +24,7 @@ communications, detects carrier loss, interprets input, updates time and
 status, runs chat mode, mutates terminal state, invokes callbacks, and
 performs initialization and shutdown.
 
-Windows retains one library UI thread. It owns the top-level window, screen
+Windows GUI applications use one OpenDoors frame thread. It owns the top-level window, screen
 child, and their message queue; converts operator commands to pending
 application operations; and paints published screen generations. Startup and
 shutdown use events and a cooperative message-loop stop followed by a join.
@@ -48,7 +52,7 @@ The input queue mutex protects its indices, event storage, last-activity time,
 and last list-control key. Its semaphore counts available events.
 Communications serialization remains inside the communications module.
 
-## Owner dispatch and callbacks
+## UI dispatch and callbacks
 
 Frame requests are nodes in an ordered linked FIFO: chat, keyboard,
 sysop-next, inactivity, time-limit, lockout, or shutdown. Dispatch detaches the

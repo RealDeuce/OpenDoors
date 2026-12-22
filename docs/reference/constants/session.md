@@ -237,9 +237,11 @@ od_control.od_disable |= DIS_NAME_PROMPT;
 
 ### `DIS_INFOFILE`
 
-Do not read or rewrite a door-information file. The application or command line
-must supply all connection and caller values needed by the session. This is
-stronger than merely setting [`info_path`](../control/connection.md#info_path) to an empty string.
+Skip the ordinary drop-file search, including `BBSDEV_DRP`, and select
+[`NO_DOOR_FILE`](#no_door_file) so there is no drop file to rewrite.
+The configuration reader runs earlier and can still read a
+[custom file](../../guides/door-information-formats.md). Omit those
+settings as well to prevent all drop-file reads.
 
 ### `DIS_CARRIERDETECT`
 
@@ -254,7 +256,8 @@ does not restore the caller.
 
 Disable automatic termination when the caller's available BBS/door time
 expires. It does not disable finite timeouts explicitly passed to input
-functions and does not disable inactivity handling.
+functions and does not disable inactivity handling. Initialization clears
+this bit when `BBSDEV.DRP` supplies a finite deadline.
 
 ### `DIS_LOCAL_OVERRIDE`
 

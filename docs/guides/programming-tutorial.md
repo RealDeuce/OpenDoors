@@ -23,7 +23,7 @@ case-sensitive name:
 ```
 
 [`OpenDoor.h`](../reference/api/index.md) is the application API. Do not include
-private source-tree headers. A DOS personality module additionally includes
+private source-tree headers. A console personality module additionally includes
 [`ODStat.h`](../reference/personality/index.md), but an ordinary door does not.
 
 ### Installed CMake package
@@ -186,8 +186,7 @@ The example contains all of the required phases of a small door:
 3. It calls [`od_init()`](../reference/api/od_init.md) explicitly. At this
    point the drop file has been detected and read, communications have been
    selected, defaults have been installed, and caller fields may be used.
-4. It writes terminal lines with carriage-return/line-feed sequences. A
-   remote terminal normally requires both controls: `\n` advances to the next
+4. It writes a line feed followed by a carriage return. In this example, `\n` advances to the next
    row and `\r` returns to the first column.
 5. It waits with [`od_get_key()`](../reference/api/od_get_key.md), then calls
    [`od_exit()`](../reference/api/od_exit.md) with hangup disabled so the BBS
@@ -512,11 +511,12 @@ It records standard session events, while
 Log messages should be short, factual, and useful to an operator diagnosing a
 session.
 
-The DOS multiple-personality selector is selected with
+Enable the multiple-personality selector with
 [`INCLUDE_MPS`](../reference/constants/components.md#include_mps) in
 [`od_control.od_mps`](../reference/control/customization.md#od_mps).
-Personalities affect only the DOS local status display and sysop keys. They do
-not change drop-file parsing or the remote terminal protocol.
+DOS, DOS32 and standard Windows consoles support personalities for the
+local status display and sysop keys. Expanded Windows consoles skip selection.
+Personalities leave drop-file parsing and the remote terminal protocol unchanged.
 
 Lifecycle callbacks can replace or supplement chat, shell, time-warning,
 configuration, and shutdown behavior. Install them before the phase in which
@@ -605,7 +605,8 @@ historical 664-byte DOS record layout. Multi-byte values are little-endian,
 and creation time is an unsigned 32-bit count of POSIX epoch seconds, covering
 dates through 2106-02-07 06:28:15 UTC. Existing files with another record size
 or invalid field values are rejected with a diagnostic; the example does not
-attempt an ambiguous in-place migration.
+attempt an ambiguous in-place migration. Before sharing data across builds,
+check the [Vote text encoding requirements](examples.md#vote).
 
 The global `nViewResultsFrom` policy begins by allowing results for questions
 already answered by the caller. `nQuestionsVotedOn` accumulates activity for
@@ -640,8 +641,8 @@ enables the configuration reader. The
 callback receives every nonblank setting after the configuration reader has
 processed any matching built-in keyword.
 [`INCLUDE_MPS`](../reference/constants/components.md#include_mps) enables the
-DOS personality selector; it has no effect on the remote terminal or on
-non-DOS local presentation. [`INCLUDE_LOGFILE`](../reference/constants/components.md#include_logfile)
+local personality selector on supported displays.
+[`INCLUDE_LOGFILE`](../reference/constants/components.md#include_logfile)
 enables the logger, and
 [`od_before_exit`](../reference/control/customization.md#od_before_exit)
 provides one final application callback during orderly shutdown.

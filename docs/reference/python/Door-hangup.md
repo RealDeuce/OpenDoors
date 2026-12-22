@@ -13,7 +13,7 @@ door.hangup() -> None
 Choose this only when the launcher should disconnect the caller. For a normal menu
 exit, leave the `with` block. The request is passed to the native shutdown path.
 Actual disconnection depends on the transport. Context exit will not issue another
-native close.
+native close. As with [close](Door-close.md), leave nested scopes first.
 
 ## Return value
 

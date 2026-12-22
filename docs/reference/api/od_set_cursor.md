@@ -15,7 +15,7 @@ N/A
 ## Description
 
 [`od_set_cursor()`](od_set_cursor.md) moves the cursor to one-based row `nRow` and column
-`nColumn` within the active OpenDoors window. ANSI, AVATAR, or RIP operation
+`nColumn` within the active OpenDoors window. ANSI or AVATAR operation
 is required.
 
 Both coordinates must be at least 1 and must not exceed the current window

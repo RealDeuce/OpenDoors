@@ -568,8 +568,8 @@ documentation.
 ## Status line
 
 The status line is the local part of the OpenDoors interface which summarizes
-the caller and session and identifies available sysop controls. DOS personality
-modules can customize its appearance. It is local operator information, not
+the caller and session and identifies available sysop controls. Personality
+modules can customize it on DOS, DOS32 and standard Windows consoles. It is local operator information, not
 part of the remote terminal display, and may be disabled with
 [`od_status_on`](control/customization.md#od_status_on).
 

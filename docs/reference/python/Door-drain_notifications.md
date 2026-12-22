@@ -11,8 +11,10 @@ door.drain_notifications() -> list[Notification]
 ## Description
 
 Enable `notifications=True` before startup. The application then takes over display of
-time and inactivity warnings. Native hooks only queue data. Drain after calls on the
-owner thread. The oldest 32 events are kept in order. A trailing overflow entry counts
+time and inactivity warnings. Any [callbacks](startup.md#operator-callbacks) you
+register still run synchronously. Even a chat cancelled by `before_chat` queues
+both `CHAT_STARTED` and `CHAT_ENDED`. Drain after calls on the owner thread.
+The oldest 32 events are kept in order. A trailing overflow entry counts
 newer events dropped since the previous drain. A time message holds at most 160 CP437
 bytes before conversion.
 

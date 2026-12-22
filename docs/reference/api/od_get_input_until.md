@@ -17,9 +17,9 @@ timeout is an absolute session time obtained from
 [`od_get_time()`](od_get_time.md). `dwSeconds` is the whole-second component and
 `wMilliseconds` must be from 0 through 999.
 
-The deadline bounds the complete operation. If the first byte might begin a
-multi-byte terminal sequence, the normal inter-byte wait is shortened as
-necessary rather than extending past the supplied deadline. When the deadline
+The deadline limits both the initial wait and the time spent waiting for
+the remaining bytes of a terminal sequence. Kernel work and application
+callbacks can still delay the return. When the deadline
 has already been reached, the function returns immediately without removing
 an event from the input queue. If the deadline passes while processing Telnet
 commands, the next read continues the negotiation or retrieves the queued key.

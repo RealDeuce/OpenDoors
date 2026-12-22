@@ -15,12 +15,14 @@ Pass an absolute millisecond value from the `elapsed` clock. Reuse it when readi
 multiple bytes under one time limit.
 
 `input_mode::translated` recognizes terminal sequences and control-key alternatives.
-`raw_controls` translates sequences but leaves control bytes intact. `raw` delivers
+`raw_controls` preserves Ctrl-letter shortcuts but still translates remote DEL
+and terminal sequences. `raw` delivers
 remote bytes individually, including NUL. These modes return saved bytes first.
 Use `cp437` for CP437 input with translated controls or `cp437_raw_controls`
 to preserve controls. Both skip malformed UTF-8 and unmappable characters,
-including leftover continuation bytes after a raw read. An immediate poll
-can stop after 64 samples. Use [`read_event`](door-read_event.md) for Unicode.
+including leftover continuation bytes after a raw read. An expired deadline
+returns `std::nullopt` without consuming a saved byte. Use
+[`read_byte_event(0ms, mode)`](door-read_byte_event.md) for an immediate poll. Use [`read_event`](door-read_event.md) for Unicode.
 
 ## Return value
 

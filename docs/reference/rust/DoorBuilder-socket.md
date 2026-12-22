@@ -18,6 +18,8 @@ Initialization checks the peer address and rejects a zero identifier. Unix socke
 
 ## Example
 
+Here `listener` is a bound `std::net::TcpListener`.
+
 ```rust
 let (stream, _) = listener.accept()?;
 Door::builder().socket(stream).run(|door| door.println("Welcome"))?;

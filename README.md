@@ -75,7 +75,7 @@ existing C programs. Native and DOS builds remain independent of Cargo.
 
 The optional [Python package](python/README.md) includes a PyO3 extension
 over the safe Rust crate. See [Writing a Python door](docs/guides/python.md)
-and the [five example scripts](python/examples/). The package is unpublished.
+and the [example scripts](python/examples/). The package is unpublished.
 
 The unpublished [Go module](go/README.md) builds the console sources with
 cgo by default. Use `-tags opendoors_system` for a matching shared SDK.
@@ -87,10 +87,10 @@ CMake 3.20 or newer can build the shared library, static library, examples,
 and link smoke tests on Windows, Linux, and macOS:
 
 ```sh
-cmake -S . -B build
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
-cmake --install build --prefix /path/to/prefix
+cmake --install build --config Release --prefix /path/to/prefix
 ```
 
 Both library variants are built by default. Set `OPENDOORS_BUILD_SHARED` or

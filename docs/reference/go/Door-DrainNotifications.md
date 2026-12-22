@@ -11,10 +11,11 @@ func (d *Door) DrainNotifications() ([]Notification, error)
 ## Description
 
 Enable `Config.Notifications` before startup. The application then takes over display
-of time and inactivity warnings. Native hooks only queue data. Drain after calls on
-the owner thread. The oldest 32 events are kept in order. A trailing overflow entry
-counts newer events dropped since the previous drain. A time message holds at most 160
-CP437 bytes before conversion.
+of time and inactivity warnings. The bridge records chat, time and exit events
+before invoking any corresponding [application hook](callbacks.md). Drain after
+calls on the owner goroutine. The oldest 32 events are kept in order. A
+trailing overflow entry counts newer events dropped since the previous drain.
+A time message holds at most 160 CP437 bytes before conversion.
 
 `Notification.Kind` is a `NotificationKind`. Handle `ChatStarted`, `ChatEnded`,
 `TimeMessage` (read `Message`), `CarrierLost`, `SessionEnding` and `Overflow` (read
@@ -23,8 +24,8 @@ alone cannot tell you why the session ended.
 
 ## Return value
 
-A `[]Notification` and nil error. Drain before returning from `Run`, even after native
-shutdown. Reading removes these events and resets the overflow count.
+A `[]Notification` and nil error. Drain before the session callback returns,
+even after native shutdown. Reading removes these events and resets the overflow count.
 
 ## Errors
 

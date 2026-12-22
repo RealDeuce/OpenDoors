@@ -54,7 +54,7 @@ BYTE od_control.event_errorlevel;
 
 This is the error level associated with the next event in `EXITINFO.BBS`. It
 begins at zero and is populated only from that format. The RemoteAccess-style
-DOS status personality displays it when the event is enabled; other OpenDoors
+console personality displays it when the event is enabled; other OpenDoors
 code does not interpret the value. Application changes are written back to
 `EXITINFO.BBS`.
 
@@ -93,7 +93,7 @@ char od_control.event_starttime[6];
 This is the scheduled event time as a five-character, null-terminated string.
 It is read from `EXITINFO.BBS` and from the event field of a Wildcat-style
 `DOOR.SYS`; the array is initially empty when neither source supplies it.
-OpenDoors displays it in the RemoteAccess-style DOS status personality and can
+OpenDoors displays it in the RemoteAccess-style console personality and can
 substitute it while displaying a RemoteAccess/QuickBBS file. An application
 replacement is written back to `EXITINFO.BBS` and to the supported
 Wildcat-style `DOOR.SYS` output.
@@ -107,7 +107,7 @@ BYTE od_control.event_status;
 This is the event-status byte from `EXITINFO.BBS`. When it equals
 [`ES_ENABLED`](../constants/session.md#es_enabled), the associated event
 fields describe an enabled event. The byte begins at zero and is populated
-only from `EXITINFO.BBS`. The RemoteAccess-style DOS status personality reads
+only from `EXITINFO.BBS`. The RemoteAccess-style console personality reads
 it to decide whether to show event information. Application changes are
 written back to that record.
 
@@ -119,16 +119,13 @@ written back to that record.
 char od_control.sysop_name[40];
 ```
 
-This is the BBS system operator's name. OpenDoors obtains it from
-`DORINFO?.DEF`, `DOOR.SYS`, `SFDOORS.DAT`, `CALLINFO.BBS`, `CHAIN.TXT`, a
-custom door-information format, or a command-line/configuration override. If
-no source supplies a name, initialization changes the initial empty string to
-`"Sysop"`.
+The system operator's name comes from `DORINFO?.DEF`, Wildcat-style
+`DOOR.SYS`, `TRIBBS.SYS`, `BBSDEV.DRP`, a custom format or a configuration
+override. If the field is empty, initialization supplies `"Sysop"`.
 
-OpenDoors displays the name on its local interface and exposes it to
-applications. It writes an application replacement to formats whose output
-contains the sysop name, including `DORINFO?.DEF` and the supported
-`DOOR.SYS` variants.
+When rewriting Wildcat-style `DOOR.SYS` or `TRIBBS.SYS`,
+[`od_exit()`](../api/od_exit.md) writes the current value. OpenDoors does
+not rewrite `DORINFO?.DEF` or `BBSDEV.DRP`.
 
 ### `system_calls`
 
@@ -137,7 +134,7 @@ INT32 od_control.system_calls;
 ```
 
 This is the BBS-wide call count stored in `EXITINFO.BBS`. It begins at zero and
-is populated only from that format. The RemoteAccess-style DOS status
+is populated only from that format. The RemoteAccess-style console
 personality and the RemoteAccess/QuickBBS display-file substitutions may show
 it as an unsigned decimal count. OpenDoors does not increment it. Application
 changes are written back to `EXITINFO.BBS`.
@@ -150,7 +147,7 @@ char od_control.system_last_caller[36];
 
 This is the previous caller's name from `EXITINFO.BBS`, converted from a Pascal
 string of at most 35 bytes to a null-terminated C string. The array is empty
-when that format is not available. The RemoteAccess-style DOS status
+when that format is not available. The RemoteAccess-style console
 personality and display-file substitutions may show it. An application
 replacement is written back to `EXITINFO.BBS`.
 
@@ -172,16 +169,13 @@ replacement only to that extended record.
 char od_control.system_name[40];
 ```
 
-This is the BBS name. It may be populated from every supported text drop-file
-family, a custom door-information format, or a command-line/configuration
-override. On Unix, if the field is still empty after those sources have been
-processed, OpenDoors uses the host name. Otherwise an unavailable value remains
-the initial empty string.
+The BBS name can come from `DORINFO?.DEF`, `TRIBBS.SYS`, `BBSDEV.DRP`, a
+custom format, the command line or configuration. On Unix, the forced-local
+[name prompt](#user_name) path calls `gethostname()` to set this field
+even if it already contains a name. Other paths can leave it empty.
 
-OpenDoors displays the name on its local interface and exposes it to
-applications. It writes an application replacement to formats whose output
-contains the system name, including `DORINFO?.DEF` and supported `DOOR.SYS`
-variants.
+When rewriting `TRIBBS.SYS`, [`od_exit()`](../api/od_exit.md) writes the
+current system name.
 
 ### `timelog_start_date`
 
@@ -306,7 +300,12 @@ in BBS writeback only when the active record has a corresponding AVATAR flag.
 char od_control.user_birthday[9];
 ```
 
-This variable is a string, in the same format as the od_control.user_lastcall variable, which stores the date of the user's birthday, if it is available. This variable is only available under systems that produce an RA 1.00 and later style extended EXITINFO.BBS or Wildcat style DOOR.SYS file.
+The caller's birth date normally uses the same `MM-DD-YY` format as
+[`user_lastdate`](#user_lastdate). Extended RemoteAccess 1.x and 2.x
+`EXITINFO.BBS`, Wildcat-style `DOOR.SYS` and `TRIBBS.SYS` can supply it.
+The TriBBS reader converts the separators to hyphens. The
+[age helper](../personality/ODStatGetUserAge.md) only uses RemoteAccess
+2.x and Wildcat records.
 
 ### `user_callsign`
 
@@ -417,7 +416,10 @@ This variable is a Boolean value, indicating whether or not the user has entered
 BYTE od_control.user_error_free;
 ```
 
-This variable contains a Boolean value indicating whether or not the user is connected to the BBS via an error free connection (eg. a V.42/MNP or similar modem protocol). This variable is only available under systems that produce an SFDOORS.DAT, Wildcat style DOOR.SYS or RA 1.00 or later style extended EXITINFO.BBS door information file.
+This flag records whether the BBS reports an error-correcting connection,
+such as a modem link using V.42 or MNP. It can come from `SFDOORS.DAT`,
+Wildcat-style `DOOR.SYS`, `TRIBBS.SYS` or an extended RemoteAccess
+`EXITINFO.BBS` record.
 
 ### `user_firstcall`
 
@@ -425,7 +427,9 @@ This variable contains a Boolean value indicating whether or not the user is con
 char od_control.user_firstcall[9];
 ```
 
-This variable is a string which contains the date of the user's first call, in the same format as the od_control. user_lastcall variable. This variable is only available under systems which produce an RA 1.00 and later style extended EXITINFO.BBS door information file.
+The caller's first call date uses the same format as
+[`user_lastdate`](#user_lastdate). Extended RemoteAccess 1.x and 2.x
+`EXITINFO.BBS` records supply this field.
 
 ### `user_flags`
 
@@ -441,13 +445,13 @@ The [`od_control.user_flags`](#user_flags) variable is an array of four sysop de
 char od_control.user_handle[36];
 ```
 
-This variable contains the user's alias or handle name, if any. If the user does not have an alias or handle, this variable will be blank. Door-information formats which supply it include `CHAIN.TXT`, RA 1.00 and later extended `EXITINFO.BBS`, and Wildcat-style `DOOR.SYS`.
+This variable contains the user's alias or handle name, if any. If the user does not have an alias or handle, this variable will be blank. Sources include `CHAIN.TXT`, extended RemoteAccess `EXITINFO.BBS`, Wildcat-style `DOOR.SYS`, `TRIBBS.SYS` and `DOOR32.SYS`.
 
 For `BBSDEV.DRP`, this field contains the caller alias and is identical to
 `user_name`.
 
-During a Unix forced-local login, OpenDoors replaces this field with the login
-name from the current user's account record. If that record or its login name
+On the Unix forced-local [name prompt](#user_name) path, OpenDoors
+replaces this field with the login name from the current user's account record. If that record or its login name
 is unavailable, the existing field is retained. OpenDoors reads the handle for
 status display and writes it back to supported door-information formats. An
 application may supply a value before initialization or change it afterward.
@@ -458,7 +462,9 @@ application may supply a value before initialization or change it afterward.
 char od_control.user_homephone[16];
 ```
 
-This string contains the user's home or data phone number, if available. This value is only available under system that produce one of the following door information files: EXITINFO.BBS, PC-Board/GAP style DOOR.SYS, WildCat style DOOR.SYS or SFDOORS.DAT.
+The caller's home or data phone number can come from `EXITINFO.BBS`,
+GAP or Wildcat-style `DOOR.SYS`, `SFDOORS.DAT`, `CALLINFO.BBS` or
+`TRIBBS.SYS`. The field can be empty.
 
 ### `user_last_pwdchange`
 
@@ -480,7 +486,7 @@ This variable is a string containing the date of the user's last call to the BBS
 "MM-DD-YY"
 ```
 
-Where MM is two digits representing the number of the month of the user's call, with 1 being January, 2 being February, and so on. DD should be two digits representing the day of the month of the user's last call, beginning with 1, and MM should be the last two digits of the year of the user's last call.
+Where MM is two digits representing the number of the month of the user's call, with 1 being January, 2 being February, and so on. DD should be two digits representing the day of the month of the user's last call, beginning with 1, and YY should be the last two digits of the year of the user's last call.
 
 This variable is only available under systems that produce one of the following door information files: CHAIN.TXT, EXITINFO.BBS, PC-Board/GAP style DOOR.SYS or WildCat style DOOR.SYS files.
 
@@ -516,7 +522,13 @@ This variable is only available under systems that produce an EXITINFO.BBS or Wi
 char od_control.user_location[26];
 ```
 
-This string contains the name of the location from which the current user is calling from. This will usually be the name of the city, region (province, state, etc.) and sometimes country where the user lives. The contents of this variable are displayed on the OpenDoors status line. The value of this variable is valid after [`od_init()`](../api/od_init.md) or any other OpenDoors function has been called. Also, you may change the value of this variable if you wish. However, not that these changes may not immediately be reflected in the status line, and may or may not cause the setting to be changed after the user returns to the BBS. This variable is available under systems that produce one of the following door information files: DORINFO?.DEF, EXITINFO.BBS, PC-Board/GAP style DOOR.SYS, WildCat style DOOR.SYS SFDOORS.DAT and CALLINFO.BBS, but is not available under CHAIN.TXT or DoorWay style DOOR.SYS files.
+This field usually holds the caller's city or region. `DORINFO?.DEF`,
+`EXITINFO.BBS`, GAP or Wildcat-style `DOOR.SYS`, `SFDOORS.DAT`,
+`CALLINFO.BBS` and `TRIBBS.SYS` can supply it. A forced-local session
+uses the configured system name if available, otherwise `"Unknown Location"`.
+
+An application change may appear on a later status update. Only formats
+that write this field back can convey the change to the BBS.
 
 ### `user_loginsec`
 
@@ -589,10 +601,12 @@ The field begins empty when the control structure has static storage and is
 populated during initialization unless the application supplied the session
 information itself.
 
-Forced-local initialization uses the configured sysop name as its initial
-caller name. On Unix, OpenDoors replaces that value with the GECOS name from
-the current user's account record when one is available. If the account record
-or its GECOS string is unavailable, the existing caller name is retained.
+If a forced-local login has no caller name, OpenDoors starts with the
+configured sysop name. On Unix, when name prompting is enabled and the
+local display has not been turned off with `OPENDOORS_LOCAL_DISPLAY=off`,
+OpenDoors looks up the current account. It copies the GECOS string into
+this field and the login name into [`user_handle`](#user_handle), retaining
+each existing value if its source is unavailable.
 
 For `BBSDEV.DRP`, OpenDoors stores the display alias here and in
 [`user_handle`](#user_handle). Each field holds up to 35 bytes. The
@@ -637,9 +651,13 @@ This variable is a Boolean value, indicating whether or not the user has entered
 WORD od_control.user_num;
 ```
 
-This variable contains the number of the user's record in the user database file, where 0 is the first record. This can be useful for changing user settings that are not re-read by the BBS, such as the user's phone number or security level which might be altered by a call back verification door. However, the value of this variable itself should not be altered.
+The caller's record number comes from the host. OpenDoors copies the
+number without changing its base. Keep the value supplied by the BBS.
 
-This variable is available under systems which produce any of the following door information file formats: CHAIN.TXT, PC- Board/GAP style DOOR.SYS, Wildcat style DOOR.SYS SFDOORS.DAT and EXITINFO.BBS.
+`CHAIN.TXT`, GAP and Wildcat-style `DOOR.SYS`, `SFDOORS.DAT`, `EXITINFO.BBS`,
+`TRIBBS.SYS` and `DOOR32.SYS` provide a record number. Use
+[`od_get_user_id()`](../api/od_get_user_id.md) for the identifier that
+also supports formats without a record number.
 
 ### `user_numcalls`
 
@@ -734,11 +752,15 @@ selected door-information format supplies a replacement.
 WORD od_control.user_security;
 ```
 
-This variable contains a numerical value representing the user's security access level on the BBS. You may wish to use this value to determine whether or not the current user of your door should have access to certain sysop-only functions. In this case, you may wish to have a configuration file used by your door, in which the sysop may define the minimum security level for sysop access. You would then be able to compare this configuration setting to the security level stored in this variable, in order to determine whether or not sysop function should be available. An alternative method, used by the EX_VOTE.C sample door, of determining whether or not the current user is the sysop is to compare the user's name with the value of the [`od_control.sysop_name`](#sysop_name) variable. This method has the advantage of not requiring a configuration program, but the disadvantage that the door will not function correctly under all BBS systems, as the [`od_control.sysop_name`](#sysop_name) variable is not available under all BBS systems.
+This is the numeric access level supplied by the BBS. Each BBS defines
+its own levels. The door can let the operator configure the minimum level
+for a particular command.
 
-The [`od_control.user_security`](#user_security) variable is available under BBS systems that produce any of the following door information file
-
-formats: CHAIN.TXT, EXITINFO.BBS, PC-Board/GAP and Wildcat style DOOR.SYS, SFDOORS.DAT or CALLINFO.BBS.
+`DORINFO?.DEF`, `CHAIN.TXT`, `EXITINFO.BBS`, GAP and Wildcat-style
+`DOOR.SYS`, `SFDOORS.DAT`, `CALLINFO.BBS`, `TRIBBS.SYS` and `DOOR32.SYS`
+can supply a numeric value. For `BBSDEV.DRP`, OpenDoors caps numeric
+access at 65535. The named roles `sysop` and `cosysop` leave this field
+unchanged.
 
 ### `user_sex`
 

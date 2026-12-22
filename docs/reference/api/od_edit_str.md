@@ -183,7 +183,7 @@ Input a name of at most 25 characters, applying word capitalization:
 char name[26];
 
 od_edit_str(name, "MMMMMMMMMMMMMMMMMMMMMMMMM", 1, 1,
-    0x03, 0x21, 176, EDIT_FLAG_NORMAL);
+    0x03, 0x21, (char)176, EDIT_FLAG_NORMAL);
 ```
 
 Require a complete North American telephone-number form:
@@ -192,7 +192,7 @@ Require a complete North American telephone-number form:
 char phone[13];
 
 od_edit_str(phone, "###'-'###'-'####", 1, 1,
-    0x03, 0x21, 176,
+    0x03, 0x21, (char)176,
     EDIT_FLAG_FILL_STRING | EDIT_FLAG_STRICT_INPUT);
 ```
 
@@ -202,7 +202,7 @@ Edit an existing value, allowing the first typed character to replace it:
 char description[21] = "Existing value";
 
 od_edit_str(description, "????????????????????", 1, 1,
-    0x03, 0x21, 176,
+    0x03, 0x21, (char)176,
     EDIT_FLAG_EDIT_STRING | EDIT_FLAG_AUTO_DELETE |
     EDIT_FLAG_ALLOW_CANCEL);
 ```
@@ -213,7 +213,7 @@ Input a masked, upper-case password:
 char password[17];
 
 od_edit_str(password, "UUUUUUUUUUUUUUUU", 1, 1,
-    0x03, 0x21, 254, EDIT_FLAG_PASSWORD_MODE);
+    0x03, 0x21, (char)254, EDIT_FLAG_PASSWORD_MODE);
 ```
 
 Display a fixed date layout from the start of editing:
@@ -222,7 +222,7 @@ Display a fixed date layout from the start of editing:
 char date[12];
 
 od_edit_str(date, "UUU'-'##'-19'##", 1, 1,
-    0x03, 0x21, 176,
+    0x03, 0x21, (char)176,
     EDIT_FLAG_PERMALITERAL | EDIT_FLAG_FILL_STRING);
 ```
 

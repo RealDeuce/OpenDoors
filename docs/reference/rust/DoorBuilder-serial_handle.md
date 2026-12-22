@@ -18,6 +18,8 @@ Initialization rejects a zero identifier and Unix descriptors above 1023. Device
 
 ## Example
 
+Here `device` is an open `std::fs::File` with read and write access.
+
 ```rust
 let builder = Door::builder().serial_handle(device);
 ```

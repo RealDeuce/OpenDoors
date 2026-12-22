@@ -21,10 +21,9 @@ commands do not enter this queue; other local input can therefore operate the
 door in the same manner as remote input.
 
 If `bWait` is [`TRUE`](../constants/general.md#true), the function waits until
-an acceptable character is available. While waiting, a single-threaded build
-continues normal [`od_kernel()`](od_kernel.md) processing and yields time to
-other tasks. If `bWait` is [`FALSE`](../constants/general.md#false), an empty
-queue causes an immediate zero return. Once Unix standard input ends and
+an acceptable character is available. The wait services [`od_kernel()`](od_kernel.md)
+periodically on all platforms. If `bWait` is
+[`FALSE`](../constants/general.md#false), an empty queue returns zero. Once Unix standard input ends and
 buffered keys run out, even a waiting call returns zero. With automatic
 carrier detection disabled, check [`od_carrier()`](od_carrier.md) before retrying.
 

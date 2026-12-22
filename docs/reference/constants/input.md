@@ -62,9 +62,9 @@ queue, or local/remote origin reporting. It changes key interpretation only.
 
 ### `GETIN_RAWCTRL`
 
-Continue to translate terminal escape sequences into `OD_KEY_*` events, but do
-not map established single-byte control-key alternatives into those extended
-keys. The original control byte is returned as `EVENT_CHARACTER`.
+Translate terminal escape sequences into `OD_KEY_*` events while preserving
+the Ctrl-letter shortcuts as character bytes. Remote DEL (`0x7f`) still
+maps to `OD_KEY_DELETE`. Use [`GETIN_RAW`](#getin_raw) to receive it literally.
 
 This setting is useful when Ctrl-letter input is meaningful to the door while
 cursor and function keys should still be portable across terminals.

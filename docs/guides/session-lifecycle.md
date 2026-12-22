@@ -21,13 +21,22 @@ for small programs, but it also means that changing initialization settings
 after an arbitrary API call may be too late. Set them first and initialize
 explicitly.
 
-The thread which performs initialization owns the session. It must also make
-all subsequent OpenDoors API calls, access
-[`od_control`](../reference/control/index.md), and perform shutdown. See
-[Threads and serialized API
-access](windows.md#threads-and-serialized-api-access) for the callback and
-synchronization rules which apply while the internal Windows UI worker is
-active.
+Only one application thread may use the C API at a time. If several threads
+share a session, use the same lock for every call and every access to
+[`od_control`](../reference/control/index.md) or other public globals. Hold
+the lock through the entire call, including any waits, and until you finish
+using any pointer the call returns.
+
+Another thread may take over between calls. See the
+[Windows guide](windows.md#threads-and-serialized-api-access) for locking
+and callback rules, including restrictions on the GUI frame thread.
+
+On Unix, if initialization blocked `SIGHUP`,
+[shutdown](../reference/api/od_exit.md) unblocks it on the thread performing
+shutdown. The kernel can initiate shutdown during
+an API call, for example when the caller disconnects. The simplest way to
+preserve the signal mask is to keep calls that run the kernel on the
+initializing thread.
 
 [`od_kernel()`](../reference/api/od_kernel.md) services time limits, connection
 status, local function keys, and other housekeeping. Blocking OpenDoors input
@@ -43,8 +52,7 @@ library's `exit()` where an orderly OpenDoors shutdown is required.
 Each loaded OpenDoors instance supports one session. When
 [`od_exit()`](../reference/api/od_exit.md) has completed, including when
 [`od_noexit`](../reference/control/customization.md#od_noexit) lets the host
-process continue, the
-library remains terminal and cannot be initialized again. All later function
-calls are rejected. The host may still directly inspect
+process continue, the library cannot be initialized again. The host may
+still directly inspect
 [`od_control`](../reference/control/index.md), but must perform all further work
 without calling OpenDoors.

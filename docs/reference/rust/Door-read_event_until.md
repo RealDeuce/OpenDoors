@@ -23,6 +23,8 @@ The rounded deadline must fit 32-bit seconds plus 0–999 milliseconds. Otherwis
 `door` is a `&mut Door` in a function returning `opendoors::Result<()>`.
 
 ```rust
+use std::time::Duration;
+
 let end = door.elapsed()? + Duration::from_millis(50);
 while let Some(event) = door.read_event_until(end)? {
     if event.key == Key::Char('q') { break; }

@@ -14,7 +14,10 @@ V6 displays the text on stdout or in a Windows message box and exits. A register
 
 ## Errors
 
-Embedded NUL and unrepresentable CP437 text fail validation. Native text help exits with status one.
+When native arguments are supplied, an embedded NUL fails validation.
+The default strict policy rejects characters outside CP437. With
+[`EncodingErrors::Replace`](DoorBuilder-encoding_errors.md), each becomes
+`?`. Native text help exits with status one.
 
 ## Example
 

@@ -15,7 +15,8 @@ Omit the timeout to block or pass zero to poll. Finite waits round up to whole
 milliseconds and must fall between zero and 4,294,967,294 ms.
 
 `input_mode::translated` recognizes terminal sequences and control-key alternatives.
-`raw_controls` translates sequences but leaves control bytes intact. `raw` delivers
+`raw_controls` preserves Ctrl-letter shortcuts but still translates remote DEL
+and terminal sequences. `raw` delivers
 remote bytes individually, including NUL. These modes return saved bytes first.
 Use `cp437` for CP437 input with translated controls or `cp437_raw_controls`
 to preserve controls. Both skip malformed UTF-8 and unmappable characters,

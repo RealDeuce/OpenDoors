@@ -23,6 +23,8 @@ An out-of-range interval or deadline returns `Error::InvalidParameter` before wa
 `door` is a `&mut Door` with a configured registry.
 
 ```rust
+use std::time::Duration;
+
 let mut ticket = door.request_reservation("Scores")?;
 let end = ticket.door().elapsed()? + Duration::from_secs(1);
 let state = ticket.wait_until(end)?;

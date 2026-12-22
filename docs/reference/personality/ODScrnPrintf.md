@@ -9,5 +9,5 @@ INT ODScrnPrintf(char *pszFormat, ...);
 ```
 
 Formatting follows `printf()` conventions. The result is displayed with the
-current local attribute and is not sent to the remote caller. The return value
-is the formatter's result.
+current local attribute and is not sent to the remote caller. The function returns
+the formatted length on success or `-1` if formatting or allocation fails.

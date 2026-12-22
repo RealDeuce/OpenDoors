@@ -5,19 +5,20 @@ These examples consume an installed OpenDoors 6.4 SDK. Set
 targets:
 
 ```sh
-cmake -S . -B build \
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_PREFIX_PATH=/path/to/opendoors \
   -DOPENDOORS_EXAMPLE_VARIANT=Shared
-cmake --build build
+cmake --build build --config Release
 ```
 
 For the Open Watcom Win32 SDK, follow the `README.TXT` in that ZIP to
 compile and link C examples with `wcc386` and `wlink`.
 
 `Shared` and `Static` are available in every CMake desktop SDK.
-`StaticMT` is available in MSVC SDKs. The examples select the static C
-runtime automatically. Use `--config Release` with the release SDK
-(`/MT`). A Debug build (`/MTd`) requires a matching Debug SDK.
+`StaticMT` is available in MSVC SDKs. When you select `StaticMT`, the
+examples automatically use the static C runtime. Use `--config Release`
+with the release SDK (`/MT`). A Debug build (`/MTd`) requires a matching
+Debug SDK.
 
 For your own CMake target, set the runtime on the executable as well.
 

@@ -80,8 +80,9 @@ available on the current platform is a fatal initialization error; OpenDoors
 does not silently fall back to another drop file.
 
 The `socket` communication type is an inherited raw byte-stream socket, not a
-Telnet socket. `stdio` and POSIX `serial` use the inherited descriptor named by
-the record. The file is never rewritten during [`od_exit()`](../api/od_exit.md).
+Telnet socket. On Unix, `stdio` uses standard input and output and requires an empty
+connection value. POSIX `serial` takes an inherited descriptor. Windows
+`winserial` takes an inherited serial handle. The file is never rewritten during [`od_exit()`](../api/od_exit.md).
 
 OpenDoors writes this member while selecting and parsing the input format and
 reads it later for status presentation and for format-specific updates in
@@ -143,7 +144,8 @@ order:
 
 Some door-information formats subsequently provide their own node number and
 replace that value: `SFDOORS.DAT`, GAP/PCBoard and Wildcat `DOOR.SYS`,
-`TRIBBS.SYS`, and `DOOR32.SYS`. For `DORINFO?.DEF`, the value is used before
+`TRIBBS.SYS`, `DOOR32.SYS` and `BBSDEV.DRP`. The BBSDEV reader caps the
+node at 65535. For `DORINFO?.DEF`, the value is used before
 the file is opened: nodes 1 through 9 select the corresponding digit, nodes
 10 through 35 use the traditional letter suffix, and higher values initially
 fall back to `DORINFO1.DEF`.
@@ -354,7 +356,7 @@ the configuration `PortAddress` keyword supplies the same setting. The
 configuration parser skips leading non-hexadecimal characters and reads the
 first hexadecimal number as a 16-bit value. A setting which contains no
 hexadecimal digits leaves the existing value unchanged. An extended
-`EXITINFO.BBS` record can also populate it.
+`EXITINFO.BBS` record or a DOS `BBSDEV.DRP` UART handoff can also populate it.
 
 OpenDoors applies a nonzero value before opening the internal UART. FOSSIL,
 Windows, socket, Door32, and standard-I/O methods do not use it. The library
@@ -368,8 +370,8 @@ BYTE od_control.od_com_irq;
 
 This optional initialization setting supplies the interrupt request line for
 a direct DOS UART. Zero requests the normal IRQ for the selected port. Values
-1 through 14 are applied; zero and values 15 or greater are left to the
-communications implementation. The `-IRQ` option, `PortIRQ` configuration
+1 through 14 are applied in normal startup. The DOS `BBSDEV.DRP` UART
+handoff supplies the IRQ directly and accepts 0 through 15. The `-IRQ` option, `PortIRQ` configuration
 keyword, and extended `EXITINFO.BBS` record can populate the field.
 
 It is not used by FOSSIL, Windows, socket, Door32, or standard-I/O methods.

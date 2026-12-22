@@ -22,12 +22,13 @@ For a console entry point, pass the argument vector to the explicit
 [`od_parse_cmd_line_cons()`](../reference/api/od_parse_cmd_line_cons.md) interface:
 
 ```c
+#include <string.h>
 #include <OpenDoor.h>
 
 int
 main(int argc, char **argv)
 {
-    od_control.od_prog_name = "Example Door";
+    strcpy(od_control.od_prog_name, "Example Door");
     od_parse_cmd_line_cons(argc, argv);
     od_init();
 
@@ -70,6 +71,7 @@ before initialization so the local window honors the launcher's requested show
 state.
 
 ```c
+#include <string.h>
 #include <OpenDoor.h>
 
 int WINAPI
@@ -80,7 +82,7 @@ WinMain(HINSTANCE instance, HINSTANCE previous,
     (void)previous;
 
     od_control.od_cmd_show = show_command;
-    od_control.od_prog_name = "Example Door";
+    strcpy(od_control.od_prog_name, "Example Door");
     od_parse_cmd_line(command_line);
     od_init();
 
@@ -229,8 +231,8 @@ virtual screen and lets restoration validate the snapshot before using it.
 suppresses the normal local user interface. It does not make the remote session
 local, and it does not suppress output to the caller. Conversely,
 [`od_control.od_force_local`](../reference/control/customization.md#od_force_local)
-selects a local session and ignores a remote drop-file connection. These
-settings solve different problems.
+requests a local session. An explicit `BBSDEV_DRP` handoff takes precedence
+when drop-file reading is enabled. These settings solve different problems.
 
 A console-subsystem application which requests the local interface first uses
 its inherited Windows console. If it has none, OpenDoors allocates a console
@@ -266,10 +268,11 @@ bitmap font. Neither path changes the
 
 ## Threads and serialized API access
 
-The GUI-subsystem interface uses one Windows frame/UI worker. A
-console-subsystem application starts no OpenDoors worker: console keyboard
-input, status handling, communications, and timers all run in the same
-cooperative application flow as DOS. Internal synchronization remains compiled
+The GUI subsystem uses one Windows frame thread. Console applications
+skip that frame thread. The application services console keyboard input,
+status, communications and timers cooperatively. The optional window
+display backend handles its own window events.
+Internal synchronization remains compiled
 into both modes because the same library binary and input-queue implementation
 also serve GUI producer/consumer operation. The public API and ABI are
 process-global and are not internally serialized.

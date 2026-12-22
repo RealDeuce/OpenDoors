@@ -9,7 +9,10 @@ The pages below cover session operations. `Result<T>` means
 `std::result::Result<T, Error>` and durations are `std::time::Duration`.
 Examples assume `use opendoors::*;` and a function returning `Result<()>`.
 In session examples, `door` is the `&mut Door` passed to
-[`DoorBuilder::run`](DoorBuilder-run.md).
+[`DoorBuilder::run`](DoorBuilder-run.md). In callback examples, `panel` is
+the `&mut PersonalityContext` supplied to a
+[personality handler](DoorBuilder-add_personality.md) and `control` is a
+[`ChatControl`](Door-chat_control.md) captured by the callback.
 
 The compile-time `opendoors::HEADER_VERSION` tuple contains the major, minor
 and patch numbers from [the C header](../constants/general.md#od_version).

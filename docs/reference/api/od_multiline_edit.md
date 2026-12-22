@@ -27,7 +27,7 @@ For a fixed buffer and all default options, pass a null third argument:
 char text[4000] = "";
 
 if(od_multiline_edit(text, sizeof(text), NULL) != OD_MULTIEDIT_SUCCESS)
-    od_exit(10);
+    od_exit(10, FALSE);
 ```
 
 To customize the editor, zero a

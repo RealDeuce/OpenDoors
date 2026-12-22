@@ -379,8 +379,8 @@ pointer. On DOS32 it preserves the selected Open Watcom calling convention.
 
 ### `OD_PERSONALITY_PROC`
 
-`OD_PERSONALITY_PROC` is the callback type for a DOS local-interface
-personality:
+`OD_PERSONALITY_PROC` is the callback type for local personalities on DOS,
+DOS32 and standard Windows consoles. Its signature is shown below.
 
 ```c
 void ODCALLBACK personality(BYTE operation);

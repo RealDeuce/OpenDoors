@@ -13,7 +13,9 @@ door.close() -> None
 Use checked shutdown to observe errors writing back eligible legacy caller records.
 DOOR32.SYS and BBSDEV.DRP remain unchanged. Native shutdown is permanent even when it
 reports an error. Context exit calls this automatically. An early close is allowed and
-another close is harmless. Do not close inside a reservation.
+another close is harmless. Leave all nested [resource scopes](resources.md)
+and [output suppression scopes](Door-suppress_unsolicited_output.md) before
+closing the door.
 
 ## Return value
 

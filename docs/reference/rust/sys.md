@@ -45,8 +45,13 @@ when using the installed static library.
 ## Safety obligations
 
 Give one component exclusive responsibility for initialization and
-shutdown. Serialize all calls, globals, callbacks and access through
-returned pointers. Never mix raw access with an active safe `Door`.
+shutdown. Serialize all calls, access to globals and use of returned
+pointers. Hold the same lock throughout blocking calls. Follow the
+[session lifecycle rules](../../guides/session-lifecycle.md) for thread
+handoffs and Unix signal handling. Windows GUI Help and Config callbacks
+run on the [frame thread](../../guides/windows.md#threads-and-serialized-api-access)
+and must avoid all OpenDoors access. Never mix raw access with an active
+safe `Door`.
 
 Keep buffers and callback targets alive for as long as C uses them.
 Respect native sizes, alignment and [calling conventions](../types.md).
@@ -69,7 +74,7 @@ field.
 
 ```rust
 /// # Safety
-/// Call on the session thread with exclusive access to OpenDoors.
+/// Hold exclusive access to OpenDoors throughout the call.
 unsafe fn current_node() -> Option<u16> {
     // SAFETY: The caller owns access to the loaded library.
     let control = unsafe { opendoors_sys::od_control_get() };

@@ -10,11 +10,12 @@ func (d *Door) ReadLineRange(capacity int, low, high byte) (string, error)
 
 ## Description
 
-Set `capacity` to 1–65,534 bytes. The inclusive `low` and `high` bounds
-are unsigned CP437 bytes. Out-of-range and excess characters are ignored.
-Backspace removes the preceding character. CR or LF finishes input, even
-when outside the allowed range. The editor echoes a line break on completion.
-It works on plain text terminals. For Unicode input use [Door.ReadLine](Door-ReadLine.md).
+Set `capacity` to 1–65,534 bytes. The native editor applies the inclusive
+`low` and `high` bounds to individual bytes and ignores out-of-range or
+excess input. Backspace removes the preceding byte. CR finishes input even
+outside the allowed range and echoes a line break. The native key reader
+skips LF. For Unicode input or lines terminated by LF, use
+[Door.ReadLine](Door-ReadLine.md).
 Avoid NUL in text because it terminates the native string.
 
 ## Return value

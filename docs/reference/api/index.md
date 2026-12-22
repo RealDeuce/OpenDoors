@@ -8,16 +8,16 @@ must run before initialization say so explicitly. Unless a page states
 otherwise, failures place an [`ERR_*`](../constants/errors.md) value in
 [`od_control.od_error`](../control/runtime.md).
 
-After [`od_exit()`](od_exit.md) completes, the library is permanently terminal
-and rejects every later function call with
+After [`od_exit()`](od_exit.md) completes, the session is permanently closed.
+Calls guarded by the session lifecycle report
 [`ERR_GENERALFAILURE`](../constants/errors.md#err_generalfailure). A host using
 [`od_noexit`](../control/customization.md#od_noexit) may continue without
 OpenDoors and may directly inspect the exported
 [`od_control`](../control/index.md) object, but it cannot start a second session.
 
-OpenDoors does not serialize API or ABI access and does not require calls to
-remain on the thread which called [`od_init()`](od_init.md). A multithreaded
-application must protect all such access with one application lock.
+OpenDoors leaves serialization to the application. Use one lock for all API
+calls, public globals and returned pointers. See [Session lifecycle](../../guides/session-lifecycle.md)
+for thread handoff and Unix shutdown requirements.
 
 See also [Getting started in C](../../getting-started.md), [types and callbacks](../types.md),
 [constants](../constants.md), the [control structure](../control/index.md) and

@@ -41,7 +41,8 @@ restore a larger drawing area.
 Plain text output works for every connection. Functions which position the
 cursor, manipulate rectangular screen areas, draw windows, or scroll arbitrary
 regions require ANSI or AVATAR terminal support unless their individual page
-states otherwise. The current mode is reported through fields such as
+states otherwise. A RIP flag alone does not enable these text operations.
+The current mode is reported through fields such as
 [`od_control.user_ansi`](../reference/control/caller.md),
 [`user_avatar`](../reference/control/caller.md), and
 [`user_rip`](../reference/control/caller.md).
@@ -143,7 +144,7 @@ Use the regular event method for Unicode. The character is a C++ `char32_t`,
 a Python one-character `str`, a Go `rune` or a Rust `char`. Each binding
 also offers byte events with the input source and extended keys intact.
 
-| Binding | Unicode event | CP437 with control shortcuts | CP437 with literal controls | Wire bytes without key translation |
+| Binding | Unicode event | CP437 with control shortcuts | CP437 with literal Ctrl-letter keys | Wire bytes without key translation |
 | --- | --- | --- | --- | --- |
 | [C++20](../reference/cpp/door-read_byte_event.md) | `d.read_event()` | `input_mode::cp437` | `input_mode::cp437_raw_controls` | `input_mode::raw` |
 | [Python](../reference/python/Door-read_byte_event.md) | `d.read_event()` | `InputMode.CP437` | `InputMode.CP437_RAW_CONTROL` | `InputMode.RAW` |
@@ -152,6 +153,8 @@ also offers byte events with the input source and extended keys intact.
 
 Pass the mode to `read_byte_event` or Go's `ReadInput`. Both CP437 modes
 translate terminal key sequences and skip malformed or unmappable characters.
+Both also translate remote DEL (`0x7f`) to an extended Delete key. Use raw
+mode to preserve the byte.
 A raw read after a timeout returns any buffered UTF-8 prefix first. A key
 already translated and held for the next event must be consumed through the
 event API before switching to a raw stream.

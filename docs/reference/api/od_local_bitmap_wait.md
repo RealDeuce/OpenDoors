@@ -33,6 +33,6 @@ session queue while bitmap mode is open.
 A window-close request produces one `OD_BITMAP_CLOSE` event. Call
 [`od_local_bitmap_close()`](od_local_bitmap_close.md) to return to text,
 or let [`od_exit()`](od_exit.md) end the session. Presenting or waiting
-again after the close event returns `OD_BITMAP_ERROR`. Call on the
-door thread. Callbacks invoked while waiting should return before using
-the bitmap API.
+again after the close event returns `OD_BITMAP_ERROR`. Keep the session
+lock held throughout the wait. Callbacks should leave further bitmap
+operations to the application after the wait returns.

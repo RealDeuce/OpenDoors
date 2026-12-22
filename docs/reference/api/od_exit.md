@@ -21,9 +21,9 @@ door-information files, closes the activity log, optionally disconnects the
 caller, shuts down the kernel and communications objects, restores the local
 display, and terminates the process with `nErrorLevel`.
 
-On Unix, shut down on the thread that initialized the session. The kernel
-unblocks `SIGHUP` only if OpenDoors blocked it, preserving changes to other
-signals. A pending `SIGHUP` that standard I/O did not consume for
+On Unix, if initialization blocked `SIGHUP`, shutdown unblocks it on the
+calling thread. Run shutdown on the initializing thread to restore that
+thread's mask. Other signals are unaffected. A pending `SIGHUP` that standard I/O did not consume for
 [`carrier loss`](od_carrier.md) can then run the host's handler or terminate
 the process under the default disposition.
 
@@ -77,9 +77,8 @@ file. Setting
 [`od_control.od_noexit`](../control/customization.md#od_noexit) causes
 [`od_exit()`](od_exit.md) to perform the complete OpenDoors shutdown and then return instead
 of terminating the process. The application may continue doing work which does
-not use OpenDoors. The library is permanently terminal: it cannot initialize a
-second session, and a later OpenDoors function call is rejected with its normal
-neutral or failure value and
+not use OpenDoors. The library cannot initialize a second session. Calls that
+check the session lifecycle return their neutral or failure value and set
 [`ERR_GENERALFAILURE`](../constants/errors.md#err_generalfailure). The exported
 [`od_control`](../control/index.md) object remains available for direct reads
 by the host after shutdown.

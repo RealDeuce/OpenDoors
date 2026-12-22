@@ -12,7 +12,8 @@ std::string input_bytes(std::size_t capacity, unsigned char low = 32, unsigned c
 
 Capacity counts data bytes. The binding allocates a separate terminator. The default
 range is 32 through 255. V6 handles editing keys and discards input outside the
-range. Use `read_line` when the result must be decoded as UTF-8.
+range. Carriage return finishes the line. The native key reader discards line
+feeds. Use `read_line` when the result must be decoded as UTF-8.
 
 ## Return value
 

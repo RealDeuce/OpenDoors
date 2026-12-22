@@ -10,14 +10,17 @@ but an explicit call to [`od_init()`](reference/api/od_init.md) makes the
 program's startup sequence much clearer.
 
 ```c
+#include <string.h>
 #include "OpenDoor.h"
 
 int main(int argc, char **argv)
 {
-    od_control.od_prog_name = "Hello Door";
-    od_control.od_prog_version = "1.0";
+    strcpy(od_control.od_prog_name, "Hello Door");
+    strcpy(od_control.od_prog_version, "1.0");
 
-#ifndef _WIN32
+#ifdef ODPLAT_WIN32
+    od_parse_cmd_line_cons(argc, argv);
+#else
     od_parse_cmd_line(argc, argv);
 #endif
     od_init();

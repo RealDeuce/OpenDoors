@@ -31,9 +31,8 @@ The following control characters have screen-control meanings:
 | `\t` | Advance to the next eight-column tab stop, wrapping or scrolling if necessary. |
 | `\a` | Ring the local bell and transmit the bell byte in remote mode. |
 
-Other byte values are treated as display characters. In ANSI, AVATAR, or RIP
-mode they use the current color attribute; in plain-ASCII mode no color can be
-transmitted.
+Other bytes are display characters. They use the current text attribute.
+Use [`od_set_attrib()`](od_set_attrib.md) to change it in ANSI or AVATAR mode.
 
 The function periodically gives the OpenDoors kernel an opportunity to run.
 It does not report communications or display errors and returns no value.

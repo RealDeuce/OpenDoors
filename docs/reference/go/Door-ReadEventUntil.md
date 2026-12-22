@@ -14,9 +14,9 @@ Pass an absolute duration from [Door.Elapsed](Door-Elapsed.md) plus the time bud
 
 The same deadline bounds escape translation and UTF-8 continuation bytes.
 A partial UTF-8 character survives a timeout. Resume with a decoded read.
-Once the deadline passes, native input leaves queued bytes alone. A key
-already held for replay by the Go decoder can still be delivered. Use
-[PollEvent](Door-PollEvent.md) to check the queue now.
+An expired deadline leaves both the native input queue and any key held
+for replay by the Go decoder untouched. Use [PollEvent](Door-PollEvent.md)
+to check for input now.
 
 ## Return value
 

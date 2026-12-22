@@ -85,7 +85,7 @@ must bound both the initial wait and any extended-sequence translation wait.
 | [`GETIN_RAW`](../constants/input.md#getin_raw) | Return remote bytes individually as character events, including NUL (`0x00`). |
 | [`GETIN_UNICODE`](../constants/input.md#getin_unicode) | Return one Unicode scalar value in `dwCodePoint`, including characters outside CP437. |
 | [`GETIN_UTF8`](../constants/input.md#getin_utf8) | Preserve remote UTF-8 bytes while recognizing key sequences. |
-| [`GETIN_RAWCTRL`](../constants/input.md#getin_rawctrl) | Translate terminal sequences but return the control-key alternatives as ordinary character events. |
+| [`GETIN_RAWCTRL`](../constants/input.md#getin_rawctrl) | Translate terminal sequences and DEL, but return Ctrl-letter shortcuts as character events. |
 
 [`GETIN_RAW`](../constants/input.md#getin_raw) takes precedence over
 [`GETIN_RAWCTRL`](../constants/input.md#getin_rawctrl) for remote input.

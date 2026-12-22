@@ -12,9 +12,12 @@ func (r *RawStream) Read(p []byte) (int, error)
 
 The adapter calculates the time left at the start of each call. A zero deadline allows
 indefinite waiting. Wait for the first byte, then take immediately available data. Use
-`io.ReadFull` for a fixed-size field. Complete any partial character and consume any
-replayed key first. Otherwise the call reports `ErrUnsupported`. Clearing input
-explicitly discards both and all queued type-ahead.
+`io.ReadFull` for a fixed-size field.
+
+Like [Door.ReadRaw](Door-ReadRaw.md), a read returns the saved bytes of an
+incomplete UTF-8 character first. A key held for replay blocks raw reads
+with `ErrUnsupported`. Consume it with a decoded read or use
+[Door.ClearInput](Door-ClearInput.md) to discard all pending input.
 
 ## Return value
 

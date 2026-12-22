@@ -27,5 +27,5 @@ Kernel callbacks can end the session, in which case presentation returns
 
 The result is `OD_BITMAP_OK` or `OD_BITMAP_ERROR`. Invalid frame
 geometry or an out-of-range palette index leaves the previous frame
-intact. Call on the door thread with a handle returned by
+intact. Use a handle returned by
 [`od_local_bitmap_open()`](od_local_bitmap_open.md).

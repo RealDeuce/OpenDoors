@@ -8,9 +8,9 @@ It also retains legacy makefiles and a separate Open Watcom project for
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
-cmake --install build --prefix /path/to/prefix
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
+cmake --install build --config Release --prefix /path/to/prefix
 ```
 
 The test tree requires a Python 3 interpreter. If `BUILD_TESTING` was not
@@ -28,10 +28,12 @@ cmake -S . -B build \
   -DOPENDOORS_BUILD_STATIC=OFF
 ```
 
-On Unix-like systems this produces `libODoors.so` and `libODoors.a` (or the
-macOS dynamic-library equivalent). On Windows, the shared build produces
-`ODoors64.dll` and `ODoorW.lib`; the static build produces
-`ODoors-static.lib`.
+The example above builds only the shared library. With both variants
+enabled, Unix-like systems produce `libODoors.so` (`libODoors.dylib` on macOS)
+and `libODoors.a`. On Windows, MSVC and MinGW both produce `ODoors64.dll`.
+MSVC names the import and static libraries `ODoorW.lib` and
+`ODoors-static.lib`. MinGW names them `libODoorW.dll.a` and
+`libODoors-static.a`.
 
 The install step installs the selected libraries, [`OpenDoor.h`](../reference/api/index.md),
 [`ODStat.h`](../reference/personality/index.md), the license, and
@@ -47,11 +49,11 @@ target_link_libraries(mydoor PRIVATE OpenDoors::Static)
 
 Use the `Shared` component and `OpenDoors::Shared` target for dynamic linking.
 Requesting a component which was not built causes `find_package()` to fail.
-Windows CMake packages also expose `SharedConsole`, `StaticConsole`, and, when
-enabled, `StaticMTConsole`. Each Console target links the corresponding same
-binary and propagates `OD_WINDOWS_CONSOLE`, which selects the `argc`/`argv`
-spelling of [`od_parse_cmd_line()`](../reference/api/od_parse_cmd_line.md). A
-program may instead link the ordinary target and call
+Windows CMake packages expose a console target for each enabled variant,
+`SharedConsole`, `StaticConsole` or `StaticMTConsole`. Each links the same
+binary as its base target and propagates `OD_WINDOWS_CONSOLE`, which selects
+the `argc`/`argv` spelling of [`od_parse_cmd_line()`](../reference/api/od_parse_cmd_line.md).
+A program may instead link the ordinary target and call
 [`od_parse_cmd_line_cons()`](../reference/api/od_parse_cmd_line_cons.md)
 explicitly.
 On Windows, `OpenDoors::Static` also supplies the required
@@ -90,7 +92,8 @@ programs are self-contained apart from their OpenDoors dependency.
 
 ## Open Watcom for Windows 95 and NT 4.0
 
-Use the `windows-openwatcom-x86.zip` release package for either system.
+Use the `OpenDoors-<version>-windows-openwatcom-x86.zip` release package
+for either system.
 It supplies a static C library and a linker response file. From the
 extracted SDK root, build a console door named `door.c` with Open Watcom 2.0.
 

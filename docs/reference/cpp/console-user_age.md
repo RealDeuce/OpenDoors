@@ -14,8 +14,9 @@ Available in static Windows console builds only ([`ODPLAT_WIN32`](../constants/g
 `OD_WINDOWS_CONSOLE` and [`OD_WIN32_STATIC`](../../guides/building.md)). Call on the operator thread during the
 session or from a personality handler.
 
-The native personality helper derives age from the caller’s birthday when the
-launcher supplies a recognizable date. Test the optional before using it.
+The [native helper](../personality/ODStatGetUserAge.md) uses the caller’s
+birthday only for RemoteAccess 2.x `EXITINFO.BBS` and Wildcat `DOOR.SYS`.
+Test the optional before using it.
 
 ## Return value
 

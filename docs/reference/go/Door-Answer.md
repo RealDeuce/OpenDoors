@@ -23,9 +23,9 @@ pressing lowercase y returns uppercase Y.
 ## Errors
 
 An empty set, control character or non-ASCII choice reports `ErrInvalidParameter`.
-Malformed remote UTF-8 reports `ErrEncoding` in strict mode. Replacement mode yields
-U+FFFD. Carrier loss may report `ErrDisconnected` or `ErrSessionEnded` if the kernel
-has already shut down.
+Malformed remote UTF-8 reports `ErrEncoding` in strict mode. In replacement mode
+the call skips U+FFFD and keeps waiting for a match. Carrier loss may report
+`ErrDisconnected` or `ErrSessionEnded` if the kernel has already shut down.
 
 ## Example
 

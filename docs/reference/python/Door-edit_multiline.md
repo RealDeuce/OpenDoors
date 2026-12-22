@@ -39,7 +39,7 @@ Inside an active `Door` context, with the session named `door`.
 ```python
 from opendoors import MenuAction, MultilineOptions, Rect
 
-def finish(data):
+def finish(data: bytes) -> MenuAction:
     print(f"Edited {len(data)} bytes")
     return MenuAction.EXIT
 
