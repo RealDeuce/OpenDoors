@@ -24,11 +24,12 @@ func receive(t *testing.T, peer net.Conn, want []byte) {
 func TestTransport(t *testing.T) {
 	for _, scenario := range []string{"local", "raw", "none", "rx", "tx", "both"} {
 		t.Run(scenario, func(t *testing.T) {
-			isolated(t, "TestTransport", scenario, func(t *testing.T) {
+			bbsdev := scenario == "raw"
+			isolated(t, "TestTransport", scenario, bbsdev, func(t *testing.T) {
 				cfg := od.Config{Local: true, Silent: true}
 				var peer net.Conn
 				if scenario != "local" {
-					cfg, peer = remote(t, scenario != "raw", "UTF-8", true)
+					cfg, peer = remote(t, !bbsdev, "UTF-8", true)
 				}
 				cfg.TelnetBinary = map[string]od.TelnetBinary{"none": od.BinaryNone, "rx": od.BinaryReceive, "tx": od.BinaryTransmit, "both": od.BinaryBoth}[scenario]
 				t.Setenv("OPENDOORS_TELNET_BINARY", "BOTH")

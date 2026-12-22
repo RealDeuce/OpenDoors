@@ -37,10 +37,11 @@ func awaitKey(t *testing.T, d *od.Door) {
 func TestInput(t *testing.T) {
 	for _, scenario := range []string{"local", "keys", "lines", "timed", "strict", "replace", "lost", "idle"} {
 		t.Run(scenario, func(t *testing.T) {
-			isolated(t, "TestInput", scenario, func(t *testing.T) {
+			bbsdev := scenario != "local"
+			isolated(t, "TestInput", scenario, bbsdev, func(t *testing.T) {
 				cfg := od.Config{Local: true, Silent: true}
 				var peer net.Conn
-				if scenario != "local" {
+				if bbsdev {
 					encoding := "UTF-8"
 					if scenario == "keys" {
 						encoding = "IBM437"

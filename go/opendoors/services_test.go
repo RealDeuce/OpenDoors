@@ -16,10 +16,11 @@ import (
 func TestServices(t *testing.T) {
 	for _, scenario := range []string{"default", "menu", "warning", "disconnected", "setup"} {
 		t.Run(scenario, func(t *testing.T) {
-			isolated(t, "TestServices", scenario, func(t *testing.T) {
+			bbsdev := scenario == "menu" || scenario == "disconnected"
+			isolated(t, "TestServices", scenario, bbsdev, func(t *testing.T) {
 				cfg := od.Config{Local: true, Silent: true}
 				var peer net.Conn
-				if scenario == "menu" || scenario == "disconnected" {
+				if bbsdev {
 					cfg, peer = remote(t, false, "UTF-8", true)
 				}
 				cfg.Notifications = scenario != "default"
@@ -187,7 +188,7 @@ func TestReservation(t *testing.T) {
 	}
 	for _, scenario := range []string{"holder", "contender"} {
 		t.Run(scenario, func(t *testing.T) {
-			isolated(t, "TestReservation", scenario, func(t *testing.T) {
+			isolated(t, "TestReservation", scenario, false, func(t *testing.T) {
 				cfg, _ := remote(t, true, "IBM437", true)
 				data, err := os.ReadFile(cfg.DropFile)
 				must(t, err)

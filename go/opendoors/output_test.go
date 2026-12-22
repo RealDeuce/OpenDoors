@@ -6,7 +6,6 @@ import (
 	"io"
 	"net"
 	"os"
-	"path/filepath"
 	"testing"
 	"text/template"
 	"time"
@@ -52,19 +51,14 @@ func remote(t *testing.T, telnet bool, encoding string, ansi bool) (od.Config, n
 			t.Fatal(err)
 		}
 	} else {
-		path, err := filepath.Abs("BBSDEV.DRP")
-		if err != nil {
-			t.Fatal(err)
-		}
 		graphics := "N"
 		if ansi {
 			graphics = "Y"
 		}
 		text := fmt.Sprintf("1.0\nsocket\n%d\nFixture Caller\n42\n80\n25\n%s\nN\n1.332\n\n%s\nen-US\nBBS 1.0\nFixture\nOperator\n42\n7\nN\n", handle, graphics, encoding)
-		if err := os.WriteFile(path, []byte(text), 0600); err != nil {
+		if err := os.WriteFile("BBSDEV.DRP", []byte(text), 0600); err != nil {
 			t.Fatal(err)
 		}
-		t.Setenv("BBSDEV_DRP", path)
 	}
 	return cfg, peer
 }
@@ -79,8 +73,9 @@ func must(t *testing.T, err error) {
 func TestOutput(t *testing.T) {
 	for _, scenario := range []string{"local", "utf8", "cp437", "plain", "file"} {
 		t.Run(scenario, func(t *testing.T) {
-			isolated(t, "TestOutput", scenario, func(t *testing.T) {
-				if scenario == "local" {
+			bbsdev := scenario != "local"
+			isolated(t, "TestOutput", scenario, bbsdev, func(t *testing.T) {
+				if !bbsdev {
 					cfg := od.Config{Local: true, Silent: true}
 					must(t, cfg.Run(func(d *od.Door) error { testScreen(t, d); return nil }))
 					return

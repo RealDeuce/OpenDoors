@@ -13,7 +13,7 @@ import (
 )
 
 // Each helper runs in a clean directory with a single native session.
-func isolated(t *testing.T, test, scenario string, fn func(*testing.T)) {
+func isolated(t *testing.T, test, scenario string, bbsdev bool, fn func(*testing.T)) {
 	t.Helper()
 	if os.Getenv("OD_GO_CHILD") == test+"/"+scenario {
 		fn(t)
@@ -38,6 +38,11 @@ func isolated(t *testing.T, test, scenario string, fn func(*testing.T)) {
 		cmd.Env = append(cmd.Env, env)
 	}
 	cmd.Env = append(cmd.Env, "OD_GO_CHILD="+test+"/"+scenario, "OPENDOORS_LOCAL_DISPLAY=off")
+	// The Windows C runtime snapshots the launcher environment at startup.
+	// The child writes the drop file once it knows its socket handle.
+	if bbsdev {
+		cmd.Env = append(cmd.Env, "BBSDEV_DRP="+filepath.Join(cmd.Dir, "BBSDEV.DRP"))
+	}
 	if output, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("%v\n%s", err, output)
 	}
@@ -49,7 +54,7 @@ func isolated(t *testing.T, test, scenario string, fn func(*testing.T)) {
 func TestCaller(t *testing.T) {
 	for _, scenario := range []string{"local", "door32", "gap", "bbsdev", "cleanup"} {
 		t.Run(scenario, func(t *testing.T) {
-			isolated(t, "TestCaller", scenario, func(t *testing.T) { caller(t, scenario) })
+			isolated(t, "TestCaller", scenario, scenario == "bbsdev", func(t *testing.T) { caller(t, scenario) })
 		})
 	}
 }
@@ -82,11 +87,6 @@ func caller(t *testing.T, scenario string) {
 	case "bbsdev":
 		path = "BBSDEV.DRP"
 		data = "1.0\nlocal\n\nRenée\n🔑:42\n100\n33\nY\nN\n1.332\n\nIBM437\nen-US\nBBS 1.0\nThe Café\nJörg\n65535\n7\nN\n"
-		full, err := filepath.Abs(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		t.Setenv("BBSDEV_DRP", full)
 		cfg.DropFile = "missing.sys"
 		cfg.Encoding = od.UTF8
 	}
