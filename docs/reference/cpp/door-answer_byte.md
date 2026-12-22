@@ -21,7 +21,8 @@ y when `choices` is `"YN"` returns uppercase Y.
 
 ## Errors
 
-Empty choices or embedded NUL report `errc::invalid_argument`. Finish a partial
+The key reader discards LF. Empty choices, LF-only choices or embedded NUL
+report `errc::invalid_argument`. Finish a partial
 decoded key or deliberately discard it with [`clear_input`](door-clear_input.md)
 first. Pending decoded input reports `errc::unsupported`.
 

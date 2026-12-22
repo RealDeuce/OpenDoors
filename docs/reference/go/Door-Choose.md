@@ -22,7 +22,7 @@ The matching choice as a Go rune. The method does not print the prompt or echo t
 
 ## Errors
 
-Empty choices or embedded NUL give `ErrInvalidParameter`. Characters outside CP437 give `ErrEncoding`. Finish any partial decoded character and consume any replayed key first. Switching with either pending returns `ErrUnsupported`. [ClearInput](Door-ClearInput.md) also discards queued input.
+Empty choices, LF-only choices or embedded NUL give `ErrInvalidParameter`. Characters outside CP437 give `ErrEncoding`. Finish any partial decoded character and consume any replayed key first. Switching with either pending returns `ErrUnsupported`. [ClearInput](Door-ClearInput.md) also discards queued input.
 
 ## Example
 

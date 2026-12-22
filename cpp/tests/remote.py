@@ -153,7 +153,7 @@ def capabilities(directory, program, case):
     with launch(directory, [program, case]) as peer:
         for marker, data in [(b"field", b"2\r"), (b"popup", b"n"),
                              (b"editor", b"hello\x1a\x1a"), (b"range", b"a42\r"),
-                             (b"answer", b"\r"), (b"key", b"z"), (b"event", b"\0")]:
+                             (b"answer", b"\r\ny"), (b"key", b"z"), (b"event", b"\0")]:
             until(peer, marker + b"-start")
             peer.sendall(data)
 

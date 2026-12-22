@@ -1601,7 +1601,7 @@
           "name": "od_get_answer",
           "signature_line": 1626,
           "body_line": 1641,
-          "end_line": 1685,
+          "end_line": 1697,
           "platforms": [
             "unix",
             "windows",
@@ -1612,9 +1612,9 @@
         },
         {
           "name": "od_color_config",
-          "signature_line": 1685,
-          "body_line": 1701,
-          "end_line": 1783,
+          "signature_line": 1697,
+          "body_line": 1713,
+          "end_line": 1795,
           "platforms": [
             "unix",
             "windows",
@@ -1625,9 +1625,9 @@
         },
         {
           "name": "ODPagePrompt",
-          "signature_line": 1783,
-          "body_line": 1798,
-          "end_line": 1874,
+          "signature_line": 1795,
+          "body_line": 1810,
+          "end_line": 1886,
           "platforms": [
             "unix",
             "windows",
@@ -1638,9 +1638,9 @@
         },
         {
           "name": "od_control_get",
-          "signature_line": 1874,
-          "body_line": 1889,
-          "end_line": 1896,
+          "signature_line": 1886,
+          "body_line": 1901,
+          "end_line": 1908,
           "platforms": [
             "unix",
             "windows",
@@ -1651,9 +1651,9 @@
         },
         {
           "name": "od_local_display_is_tty",
-          "signature_line": 1896,
-          "body_line": 1899,
-          "end_line": 1907,
+          "signature_line": 1908,
+          "body_line": 1911,
+          "end_line": 1919,
           "platforms": [
             "unix",
             "windows",

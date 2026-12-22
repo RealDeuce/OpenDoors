@@ -119,7 +119,8 @@ inline char door::answer_byte(std::string_view choices)
 {
     require_idle();
     auto keys = detail::c_string(choices);
-    if (keys.empty()) throw error(errc::invalid_argument, "answer choices");
+    if (keys.find_first_not_of('\n') == std::string::npos)
+        throw error(errc::invalid_argument, "answer choices");
     return native_.call([&](auto&) { return od_get_answer(keys.c_str()); });
 }
 

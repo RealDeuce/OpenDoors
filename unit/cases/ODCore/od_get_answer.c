@@ -27,6 +27,11 @@ char ODCALL utm_od_get_key(BOOL wait)
 {
    UT_ASSERT_EQ_INT(TRUE, wait);
    UT_ASSERT(ut_key_index < ut_key_count);
+   if(ut_key_index >= ut_key_count)
+   {
+      bODInitialized = FALSE;
+      return 0;
+   }
    ++ut_key_index;
    if(ut_key_index == ut_shutdown_key) bODInitialized = FALSE;
    if(ut_key_index == ut_pending_key) eODLifecycleState = kODLifecycleExitPending;
@@ -60,6 +65,33 @@ static void terminal_session_is_rejected(void)
    UT_ASSERT_EQ_INT(0, utt_od_get_answer("nY"));
    UT_ASSERT_EQ_INT(ERR_GENERALFAILURE, od_control.od_error);
    UT_ASSERT_EQ_UINT(0, ut_entries);
+}
+
+static void rejects_unreachable_choices_without_reading(void)
+{
+   static const char *choices[] = {NULL, "", "\n", "\n\n"};
+   unsigned i;
+
+   for(i = 0; i < sizeof(choices) / sizeof(choices[0]); ++i)
+   {
+      reset_answer();
+      od_control.od_error = ERR_NONE;
+      UT_ASSERT_EQ_INT(0, utt_od_get_answer(choices[i]));
+      UT_ASSERT_EQ_INT(ERR_PARAMETER, od_control.od_error);
+      UT_ASSERT_EQ_UINT(0, ut_key_index);
+      UT_ASSERT_EQ_UINT(1, ut_entries);
+      UT_ASSERT_EQ_UINT(1, ut_exits);
+   }
+}
+
+static void accepts_enter_and_ignores_lf_in_mixed_choices(void)
+{
+   reset_answer();
+   ut_keys[0] = '\r';
+   ut_keys[1] = 'y';
+   ut_key_count = 2;
+   UT_ASSERT_EQ_INT('\r', utt_od_get_answer("\r"));
+   UT_ASSERT_EQ_INT('Y', utt_od_get_answer("\nY\r"));
 }
 
 static void ignores_invalid_keys_and_returns_the_option_spelling(void)
@@ -114,6 +146,8 @@ static void stops_on_pending_exit_even_while_initialized(void)
 }
 
 static const UTTestCase ut_cases[] = {
+   {"unreachable choices", rejects_unreachable_choices_without_reading},
+   {"enter and mixed choices", accepts_enter_and_ignores_lf_in_mixed_choices},
    {"pending exit", stops_on_pending_exit_even_while_initialized},
    {"matching answer", ignores_invalid_keys_and_returns_the_option_spelling},
    {"high-bit answer", matches_high_bit_options_without_invalid_ctype_input},

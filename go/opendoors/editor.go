@@ -485,8 +485,9 @@ func (d *Door) PollByte() (byte, bool, error) {
 }
 
 // Choose waits for a CP437 answer, including nonprinting choices such as Enter.
+// Include at least one choice other than LF, which the key reader discards.
 func (d *Door) Choose(choices string) (rune, error) {
-	if choices == "" || strings.IndexByte(choices, 0) >= 0 {
+	if strings.Trim(choices, "\n") == "" || strings.IndexByte(choices, 0) >= 0 {
 		return 0, ErrInvalidParameter
 	}
 	text, err := encode437(choices, Strict)

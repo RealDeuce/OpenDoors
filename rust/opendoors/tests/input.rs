@@ -87,8 +87,8 @@ fn child() -> Result<()> {
             }
             assert_eq!(d.read_key_byte()?, 0x82);
             assert_eq!(d.last_key_source()?, InputSource::Remote);
-            assert_eq!(d.answer_byte(b"\r\n")?, b'\r');
-            assert_eq!(d.answer_byte(b"YN")?, b'Y');
+            assert_eq!(d.answer_byte(b"\r")?, b'\r');
+            assert_eq!(d.answer_byte(b"\nYN")?, b'Y');
             assert_eq!(d.answer_byte(b"\x91")?, 0x91);
             assert_eq!(d.read_byte_event(InputMode::Normal, InputWait::Poll)?, None);
             peer.write_all(b"\xc3")?;

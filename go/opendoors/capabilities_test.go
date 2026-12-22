@@ -13,6 +13,15 @@ import (
 	od "github.com/RealDeuce/OpenDoors/go/opendoors"
 )
 
+func TestInvalidChoices(t *testing.T) {
+	var d od.Door
+	for _, choices := range []string{"", "\n", "\n\n", "a\x00b"} {
+		if _, err := d.Choose(choices); !errors.Is(err, od.ErrInvalidParameter) {
+			t.Fatalf("Choose(%q) returned %v", choices, err)
+		}
+	}
+}
+
 func TestCapabilities(t *testing.T) {
 	for _, name := range []string{"screen", "session", "edit", "files", "settings", "process", "bitmap", "queue"} {
 		t.Run(name, func(t *testing.T) {
@@ -152,13 +161,18 @@ func TestCapabilities(t *testing.T) {
 							t.Fatal("personality")
 						}
 					case "files":
-						keys("qY")
+						keys("q\r\ny")
 						value, err := d.ReadKeyByte()
 						must(t, err)
 						if value != 'q' {
 							t.Fatal(value)
 						}
-						answer, err := d.Choose("YN\r")
+						answer, err := d.Choose("\r")
+						must(t, err)
+						if answer != '\r' {
+							t.Fatal(answer)
+						}
+						answer, err = d.Choose("\nYN\r")
 						must(t, err)
 						if answer != 'Y' {
 							t.Fatal(answer)

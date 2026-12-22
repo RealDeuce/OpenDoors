@@ -63,8 +63,11 @@ void interactive(door& d)
     CHECK(menus == 2);
     d.print("range-start");
     CHECK(d.input_bytes(4, '0', '9') == "42");
+    for (auto invalid : {"", "\n", "\n\n"})
+        expect(errc::invalid_argument, [&] { (void)d.answer_byte(invalid); });
     d.print("answer-start");
-    CHECK(d.answer_byte("Y\r") == '\r');
+    CHECK(d.answer_byte("\r") == '\r');
+    CHECK(d.answer_byte("\nY\r") == 'Y');
     d.print("key-start");
     CHECK(d.key_byte() == 'z');
     d.print("event-start");

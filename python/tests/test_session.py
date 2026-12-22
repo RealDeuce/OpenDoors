@@ -888,12 +888,17 @@ class Sessions(unittest.TestCase):
                 assert d.read_event_until(td()) is None
                 assert d.read_byte_event(timeout=td()) is None
                 assert d.poll_key_byte() is None
-                peer.sendall(b"Z\0ABnX1Q2\r")
+                for choices in (b"", b"\n", b"\n\n"):
+                    try: d.answer_byte(choices)
+                    except ValueError: pass
+                    else: assert False
+                peer.sendall(b"Z\0AB\r\nnX1Q2\r")
                 assert d.read_byte(td(seconds=1)) == 90
                 e = d.read_byte_event(InputMode.RAW, until=d.elapsed+td(seconds=1))
                 assert e.key == 0 and e.source == InputSource.REMOTE
                 assert d.read_key_byte() == 65 and d.last_key_source == InputSource.REMOTE
-                assert d.read_key_byte() == 66 and d.answer_byte(b"YN") == 78
+                assert d.read_key_byte() == 66 and d.answer_byte(b"\r") == 13
+                assert d.answer_byte(b"\nYN") == 78
                 assert d.read_line_bytes(4, 48, 57) == b"12"
                 assert d.hotkey_menu("absent", b"Y") is MenuResult.MISSING
                 d.ansi = True

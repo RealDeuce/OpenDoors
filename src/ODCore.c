@@ -1635,11 +1635,11 @@ void ODCoreSetDTRResult(tODResult Result)
  *
  * Parameters: pszOptions - String listing characters to accept.
  *
- *     Return: void
+ *     Return: Matching option, or zero for invalid options or session end.
  */
 ODAPIDEF char ODCALL od_get_answer(const char *pszOptions)
 {
-   char *pchPossibleOption;
+   const char *pchPossibleOption;
    INT nPressed;
 
    /* Log function entry if running in trace mode. */
@@ -1650,6 +1650,18 @@ ODAPIDEF char ODCALL od_get_answer(const char *pszOptions)
    OD_RETURN_IF_SESSION_ENDED(0);
 
    OD_API_ENTRY();
+
+   /* od_get_key() discards line feeds, so they cannot be answers. */
+   if(pszOptions != NULL)
+   {
+      while(*pszOptions == '\n') ++pszOptions;
+   }
+   if(pszOptions == NULL || *pszOptions == '\0')
+   {
+      od_control.od_error = ERR_PARAMETER;
+      OD_API_EXIT();
+      return('\0');
+   }
 
    for(;;)
    {
@@ -1663,7 +1675,7 @@ ODAPIDEF char ODCALL od_get_answer(const char *pszOptions)
       nPressed = tolower((unsigned char)nPressed);
 
       /* Loop through list of possible options. */
-      pchPossibleOption = (char *)pszOptions;
+      pchPossibleOption = pszOptions;
       while(*pchPossibleOption)
       {
          /* If the key pressed matches this possible option. */
