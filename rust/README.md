@@ -49,8 +49,12 @@ From this repository run the example with standard input attached.
 cargo run --manifest-path rust/Cargo.toml --locked -p opendoors --example hello -- --local --silent
 ```
 
-Cargo resolves the build dependencies in the usual way. Offline builds
-require the locked versions of cc, find-msvc-tools and shlex in the cache.
+Cargo fetches missing dependencies automatically during an online build.
+Ski and Vote use the development dependency `time` for local dates. An
+application that depends on `opendoors` does not inherit this dependency.
+To prepare the workspace for offline builds or the offline verifier, run
+`cargo fetch --locked --manifest-path rust/Cargo.toml` while online.
+
 The build script itself performs no downloads. The optional graphical
 display is available through an installed SDK. Before distributing a
 linked executable, review the [license and relinking notes](RELEASING.md#redistribution).

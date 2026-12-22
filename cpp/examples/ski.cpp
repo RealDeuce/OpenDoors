@@ -25,8 +25,8 @@ void play(opendoors::door& door)
     bool ansi = door.terminal().ansi;
     if (ansi) door.clear_screen();
     door.println("Ski   High scores");
-    for (auto& [points, name] : board)
-        door.println(std::to_string(points) + "   " + name);
+    for (const auto& row : board)
+        door.println(std::to_string(row.points) + "   " + row.name);
     door.println("Steer with arrows or A/D. Press Q to quit.");
     if (ansi) door.set_color(opendoors::color::light_cyan, opendoors::color::black);
 
@@ -51,7 +51,10 @@ void play(opendoors::door& door)
         // Other nodes may have finished a run while we were playing.
         auto lock = door.reserve("SkiScores", 10s);
         board = load();
-        record(board, game.points(), door.user().name);
+        auto now = std::chrono::system_clock::now().time_since_epoch();
+        auto played = std::chrono::duration_cast<std::chrono::seconds>(now).count();
+        if (played < 0 || played > UINT32_MAX) throw std::runtime_error("invalid Ski play date");
+        record(board, game.points(), door.user().name, static_cast<std::uint32_t>(played));
         auto data = serialize(board);
         storage::replace(file, std::as_bytes(std::span(data)));
         lock.release();

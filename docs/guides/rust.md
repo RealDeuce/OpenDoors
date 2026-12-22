@@ -376,6 +376,21 @@ fn scores(door: &mut Door) -> Result<Option<Vec<u8>>> {
 Run the [Rust examples](https://github.com/RealDeuce/OpenDoors/tree/master/rust/opendoors/examples)
 in a disposable working directory. Vote and Ski use the [shared example
 formats](examples.md) for records, scores and reservation names.
+Like the C examples, both display dates in the host’s local time.
+
+In [Grand Slalom](https://github.com/RealDeuce/OpenDoors/blob/master/rust/opendoors/examples/ski.rs),
+press Enter to race, H to see the top 15, or E to return to the BBS
+with exit status 10. Q steers left and W steers right. Each frame uses
+one 100 ms deadline for drawing and input. A bell marks each narrowing
+of the course.
+
+In [Vote](https://github.com/RealDeuce/OpenDoors/blob/master/rust/opendoors/examples/vote.rs),
+press A to create a question, V to answer one, or R to see results.
+Use 1 through 9 and A through H to select a question, N and P to
+change pages, and Q to leave the list. By default R lists only questions
+you have answered. Add `ViewUnanswered Yes` to `door.cfg` to include
+the others. P on the main menu pages the operator. E returns to the
+BBS and H asks for confirmation before hanging up.
 
 The [implementation plan](../development/rust-implementation-plan.md)
 describes the V7 migration contract and the verification gates.

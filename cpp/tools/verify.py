@@ -105,10 +105,11 @@ def verify(work, options):
                 flags.append("-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded")
             build(consumers / name, directory, env, *flags)
             if name == "cpp":
-                # The other bindings use these same Python BBS fixtures.
+                # Binary shares its wire protocol with Rust. CTest drives the
+                # C++ Hello, Ski and Vote prompts, including C interoperability.
                 hello, = directory.rglob("hello.exe" if os.name == "nt" else "hello")
                 run(sys.executable, ROOT / "rust/tools/test_examples.py",
-                    "--bin", hello.parent, "--c-vote", vote, "--extended", env=env)
+                    "--bin", hello.parent, "Examples.test_binary", env=env)
                 run("ctest", "--test-dir", directory, "-C", "Release", "-V",
                     "-R", "^consumer$", "--no-tests=error", env=env)
             run("ctest", "--test-dir", directory, "-C", "Release", "--output-on-failure",

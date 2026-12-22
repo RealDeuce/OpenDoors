@@ -24,5 +24,8 @@ bundled = ["opendoors-sys/bundled"]
 [dependencies]
 opendoors-sys = { version = "~6.4.0", path = "../opendoors-sys", default-features = false }
 
+[dev-dependencies]
+time = { version = "0.3.55", features = ["local-offset"] }
+
 [lints]
 workspace = true

@@ -58,7 +58,12 @@ public:
     }
 };
 
-using scores = std::vector<std::pair<std::uint32_t, std::string>>;
+struct score {
+    std::uint32_t points;
+    std::string name;
+    std::uint32_t played;
+};
+using scores = std::vector<score>;
 
 inline std::string clean_name(std::string_view name)
 {
@@ -76,19 +81,19 @@ inline std::string clean_name(std::string_view name)
     return result;
 }
 
-inline void record(scores& board, std::uint32_t points, std::string_view name)
+inline void record(scores& board, std::uint32_t points, std::string_view name, std::uint32_t played)
 {
-    board.emplace_back(points, clean_name(name));
-    std::stable_sort(board.begin(), board.end(),
-                     [](auto& a, auto& b) { return a.first > b.first; });
+    auto pos = std::find_if(board.begin(), board.end(),
+                            [points](const score& row) { return points >= row.points; });
+    board.insert(pos, score{points, clean_name(name), played});
     if (board.size() > 15) board.resize(15);
 }
 
 inline std::string serialize(const scores& board)
 {
-    std::string text = "SKI1\n";
-    for (auto& [points, name] : board)
-        text += std::to_string(points) + "\t" + name + "\n";
+    std::string text = "SKI2\n";
+    for (auto& [points, name, played] : board)
+        text += std::to_string(points) + "\t" + name + "\t" + std::to_string(played) + "\n";
     if (text.size() > 8192) throw std::runtime_error("score file too large");
     return text;
 }
@@ -97,7 +102,7 @@ inline scores parse(std::string_view text)
 {
     scores board;
     constexpr auto bad = "invalid Ski score record";
-    if (!text.starts_with("SKI1\n")) throw std::runtime_error(bad);
+    if (!text.starts_with("SKI2\n")) throw std::runtime_error(bad);
     text.remove_prefix(5);
     while (!text.empty()) {
         auto end = text.find('\n');
@@ -108,9 +113,14 @@ inline scores parse(std::string_view text)
         auto last = row.data() + row.size();
         auto [ptr, ec] = std::from_chars(row.data(), last, points);
         if (ec != std::errc{} || ptr == last || *ptr != '\t') throw std::runtime_error(bad);
-        std::string name(ptr + 1, last);
+        auto tab = std::find(ptr + 1, last, '\t');
+        if (tab == last) throw std::runtime_error(bad);
+        std::string name(ptr + 1, tab);
         if (name != clean_name(name)) throw std::runtime_error(bad);
-        board.emplace_back(points, std::move(name));
+        std::uint32_t played;
+        auto [stop, error] = std::from_chars(tab + 1, last, played);
+        if (error != std::errc{} || stop != last) throw std::runtime_error(bad);
+        board.push_back({points, std::move(name), played});
     }
     return board;
 }

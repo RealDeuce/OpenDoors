@@ -38,9 +38,12 @@ Ski uses timed input to keep the game moving while the caller steers.
 Recalculate the time left to the same frame boundary after each key.
 
 The bindings share `ski-rust.syn`, the `SkiScores` reservation and
-`ski-rust.tsv`. The UTF-8 score file starts with `SKI1` and LF, followed by
-at most 15 lines. Each line contains a decimal score, a tab, a player
-name and LF. Keep the C game's ABI-dependent `skigame.dat` separate.
+`ski-rust.tsv`. The UTF-8 score file starts with `SKI2` and LF, followed by
+at most 15 LF-terminated lines. Each line contains the score, player
+name and play date, separated by tabs. The score and date are unsigned
+32-bit decimal numbers. The date counts seconds since the Unix epoch.
+Names contain no control characters. Use a fresh file for this format.
+Keep the C game's ABI-dependent `skigame.dat` separate.
 
 ## Binary
 

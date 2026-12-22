@@ -3,9 +3,13 @@ use super::*;
 fn steering_collision_and_idle_frames() {
     let mut run = Run::new(1);
     let x = run.player;
+    assert_eq!(x, 17);
     run.steer(Key::Left);
-    assert_eq!(run.player, x - 1);
     run.steer(Key::Char('d'));
+    assert_eq!(run.player, x);
+    run.steer(Key::Char('Q'));
+    assert_eq!(run.player, x - 1);
+    run.steer(Key::Char('w'));
     assert_eq!(run.player, x);
     assert!(run.advance());
     assert_eq!(run.score, 1);
@@ -14,15 +18,18 @@ fn steering_collision_and_idle_frames() {
     assert_eq!(run.score, 1);
 }
 #[test]
-fn portable_scores() -> Result<()> {
-    let mut scores = Vec::new();
-    for points in 1..=20 {
-        record(&mut scores, points, "Renée");
+fn turns_pause_motion_and_shrinks_move_only_one_edge() {
+    let mut run = Run::new(0);
+    run.left = 20;
+    run.right = 51;
+    run.move_course(true, None);
+    assert_eq!((run.left, run.right, run.direction), (20, 51, -1));
+    run.move_course(false, Some(Side::Left));
+    assert_eq!((run.left, run.right), (20, 50));
+    run.move_course(false, Some(Side::Right));
+    assert_eq!((run.left, run.right), (19, 48));
+    for _ in 0..150 {
+        run.move_course(false, None);
+        assert!(run.left >= 1 && run.right <= 79);
     }
-    assert_eq!(scores.len(), 15);
-    assert_eq!(scores[0].0, 20);
-    assert_eq!(parse(&serialize(&scores))?, scores);
-    assert!(parse("3\tA\n").is_err());
-    assert!(parse("SKI1\nwrong\tA\n").is_err());
-    Ok(())
 }

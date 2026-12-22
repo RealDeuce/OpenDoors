@@ -39,7 +39,7 @@ There is no separate C++ binary or package version.
       first on the loader path. Run `ctest --test-dir BUILD -C Release
       --output-on-failure` for each variant. Check the loaded library
       path, installed package consumer, local Hello, inherited remote
-      sessions, shared Vote records, SKI1 and ODBIN1 fixtures.
+      sessions, shared Vote records, SKI2 and ODBIN1 fixtures.
 - [ ] Verify distribution instructions include applicable license and
       notices, matching runtime dependencies and a way to relink static
       applications with a replacement library. Rebuild applications when

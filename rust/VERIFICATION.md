@@ -1,5 +1,26 @@
 # Rust implementation evidence
 
+## Hello, Grand Slalom and Vote
+
+The following checks ran from the repository root on FreeBSD. The C
+comparison used fresh builds of `ex_hello`, `ex_ski` and `ex_vote` in the
+same directory. All callers used disposable data and loopback sockets.
+
+| Red check | Initial failure |
+| --- | --- |
+| `python3 -B rust/tools/test_examples.py Examples.test_hello Examples.test_ski Examples.test_vote` | The C greeting and menu prompts never arrived. Ski started a race immediately. |
+| `cargo test --offline --locked --manifest-path rust/Cargo.toml -p opendoors --example ski --example vote` | Ski started at column 20 and placed new ties last. Further tests found missing course and graph operations. The score parser then rejected a record containing the play date. |
+| `python3 -B rust/tools/test_examples.py Examples.test_local_dates` | UTC output missed the previous evening in a US Eastern time zone. |
+| `ctest --test-dir "$CPP_BUILD" -R '^slalom$' --output-on-failure` and the same command with `-R '^ski.plain$'` | The C++ reader rejected dated rows and its writer emitted two fields. |
+
+After rebuilding, all seven Rust example unit tests and all 15 checks in
+`python3 -B rust/tools/test_examples.py --extended --c-vote "$C_BIN/ex_vote"`
+passed. The comparisons cover plain and ANSI screens, winter and summer
+score dates, Vote creation time, shared records and eight concurrent
+voters. Rustfmt, Clippy with warnings denied, crate contents, safe consumer
+and staging checks passed. The C++ Hello, Ski, Vote and slalom tests
+passed, as did the mixed C++ and Rust score test.
+
 ## Rust manual and editor help
 
 Run from the repository root with the bundled build.

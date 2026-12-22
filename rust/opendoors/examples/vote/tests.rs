@@ -44,3 +44,10 @@ fn exact_user_names_and_valid_flags() -> Result<()> {
     assert!(validate(&users, USERS).is_err());
     Ok(())
 }
+
+#[test]
+fn results_use_whole_percentages_and_a_31_column_bar() {
+    assert_eq!(result_bar(1, 3), (33, 10));
+    assert_eq!(result_bar(2, 3), (66, 20));
+    assert_eq!(result_bar(u32::MAX, u32::MAX), (100, 31));
+}

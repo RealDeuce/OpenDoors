@@ -24,16 +24,17 @@ int main()
     CHECK(game.player() == 39 && !game.advance() && game.points() == 2700);
     for (int i = 0; i < 50; ++i) game.steer(U'A');
     CHECK(game.player() == 0 && !game.advance());
-    auto board = parse("SKI1\n9\tRenée\n2\tAda\n");
-    record(board, 9, "B\tob\xc2\x80\n");
-    CHECK(serialize(board) == "SKI1\n9\tRenée\n9\tBob\n2\tAda\n");
-    for (int n = 0; n < 20; ++n) record(board, n, "New");
-    CHECK(board.size() == 15 && board.front().first == 19);
-    for (auto bad : {"xxx", "SKI1\n1\tx", "SKI1\n1\t\t\n", "SKI1\n4294967296\tx\n",
-                     "SKI1\n1\t\xff\n", "SKI1\n-1\tx\n", "SKI1\n2x\tx\n", "SKI1\n0\n"}) {
+    auto board = parse("SKI2\n9\tRenée\t200\n2\tAda\t100\n");
+    record(board, 9, "B\tob\xc2\x80\n", 300);
+    CHECK(serialize(board) == "SKI2\n9\tBob\t300\n9\tRenée\t200\n2\tAda\t100\n");
+    for (int n = 0; n < 20; ++n) record(board, n, "New", 400);
+    CHECK(board.size() == 15 && board.front().points == 19);
+    for (auto bad : {"xxx", "SKI2\n1\tx\t1", "SKI2\n1\t\t\t1\n", "SKI2\n4294967296\tx\t1\n",
+                     "SKI2\n1\t\xff\t1\n", "SKI2\n-1\tx\t1\n", "SKI2\n2x\tx\t1\n", "SKI2\n0\n",
+                     "SKI2\n1\tx\n", "SKI2\n1\tx\t4294967296\n", "SKI2\n1\tx\t1x\n"}) {
         try { parse(bad); CHECK(false); }
         catch (const std::runtime_error&) {}
     }
-    try { parse(serialize(board) + "0\textra\n"); CHECK(false); }
+    try { parse(serialize(board) + "0\textra\t1\n"); CHECK(false); }
     catch (const std::runtime_error&) {}
 }

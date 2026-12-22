@@ -39,10 +39,11 @@ def contention(root, program):
     add(root, program)
     # Everyone reaches the prompt before anyone votes. The last two
     # sessions deliberately race on the same identity.
+    voters = 8
     with ExitStack() as sessions:
         peers = [sessions.enter_context(launch(root, [program], node=node, ansi=False,
-                                                user=f"Voter {min(node, 4)}"))
-                 for node in range(2, 6)]
+                                                user=f"Voter {min(node, voters + 1)}"))
+                 for node in range(2, voters + 3)]
         for peer in peers:
             until(peer, b"[E]xit")
             peer.sendall(b"V1\r")
@@ -52,14 +53,14 @@ def contention(root, program):
         results = [until(peer, b"[E]xit") for peer in peers]
         for peer in peers:
             peer.sendall(b"E")
-    if sum(b"Vote recorded" in r for r in results) != 3 or sum(b"Already voted" in r for r in results) != 1:
+    if sum(b"Vote recorded" in r for r in results) != voters or sum(b"Already voted" in r for r in results) != 1:
         raise AssertionError(results)
-    totals(root, 3, 4)
-    if struct.unpack_from("<I", (root / "vote.qst").read_bytes(), 560) != (3,):
+    totals(root, voters, voters + 1)
+    if struct.unpack_from("<I", (root / "vote.qst").read_bytes(), 560) != (voters,):
         raise AssertionError("incorrect answer total")
     play(root, program, [(b"[E]xit", b"V1\r"), (b"Already voted", b"R1\r"),
-                         (b"Total 3", b"E")], node=6, user="Voter 4")
-    totals(root, 3, 4)
+                         (f"Total {voters}".encode(), b"E")], node=voters + 3, user=f"Voter {voters + 1}")
+    totals(root, voters, voters + 1)
 
 
 def append(root, program):

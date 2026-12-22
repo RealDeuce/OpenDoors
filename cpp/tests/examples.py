@@ -65,10 +65,10 @@ def binary(directory, program, case):
 def ski(directory, program, case):
     path = directory / "ski-rust.tsv"
     if case == "corrupt":
-        path.write_bytes(b"SKI1\n11\ttruncated")
+        path.write_bytes(b"SKI2\n11\ttruncated")
         with launch(directory, [program], expected=1, error_text=b"score record"):
             pass
-        assert path.read_bytes() == b"SKI1\n11\ttruncated"
+        assert path.read_bytes() == b"SKI2\n11\ttruncated"
         return
     ansi = case == "ansi"
     with launch(directory, [program], ansi=ansi, user="Ada") as peer:
@@ -85,13 +85,15 @@ def ski(directory, program, case):
         peer.sendall(b"q")
         until(peer, b"Final score ")
     data = path.read_bytes()
-    assert data.startswith(b"SKI1\n") and data.endswith(b"\tAda\n"), data
+    header, row = data.splitlines()
+    points, name, played = row.split(b"\t")
+    assert header == b"SKI2" and points.isdigit() and name == b"Ada" and played.isdigit(), data
     with launch(directory, [program], ansi=ansi, user="Bob") as peer:
         assert b"Ada" in until(peer, b"Steer")
         peer.sendall(b"a" * 30)
         until(peer, b"Off the course!")
         until(peer, b"Final score ")
-    assert path.read_bytes().startswith(data) and path.read_bytes().endswith(b"\tBob\n")
+    assert path.read_bytes().startswith(data) and b"\tBob\t" in path.read_bytes()
 
 
 if __name__ == "__main__":

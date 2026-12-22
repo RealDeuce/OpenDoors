@@ -1,13 +1,12 @@
-//! The smallest complete caller interaction.
+//! Display two lines, wait for a key and return to the BBS, like ex_hello.c.
 mod common;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
     common::launch("Hello", |builder| {
         builder.run(|door| {
-            let user = door.user()?;
-            door.println(format_args!("Hello, {}!", user.name))?;
-            door.println("Press any key to return to the BBS.")?;
+            door.print("Hello world! This is a very simple OpenDoors program.\n\r")?;
+            door.print("Press any key to return to the BBS!\n\r")?;
             door.read_key()?;
             Ok(())
         })
