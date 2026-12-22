@@ -66,6 +66,17 @@ available with other compilers. MinGW uses `OpenDoors::Shared` and
 `OpenDoors::Static`, but its `.dll.a` and `.a` libraries are distinct from
 MSVC's `.lib` files.
 
+When linking `OpenDoors::StaticMT`, select the matching runtime on your
+executable. Use `/MT` for the release SDK and `/MTd` with a Debug SDK.
+The following example assumes `cmake_minimum_required(VERSION 3.20)`
+or later before `project()`.
+
+```cmake
+target_link_libraries(mydoor PRIVATE OpenDoors::StaticMT)
+set_property(TARGET mydoor PROPERTY MSVC_RUNTIME_LIBRARY
+    "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+```
+
 The PowerShell wrapper selects an MSVC architecture and keeps each build tree
 separate:
 

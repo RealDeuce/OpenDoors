@@ -18,6 +18,10 @@ find_package(OpenDoors 6.4 CONFIG REQUIRED
 
 function(opendoors_example name)
     add_executable(${name} ${ARGN})
+    if(OPENDOORS_EXAMPLE_VARIANT STREQUAL "StaticMT")
+        set_property(TARGET ${name} PROPERTY MSVC_RUNTIME_LIBRARY
+            "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    endif()
     target_link_libraries(${name}
         PRIVATE OpenDoors::${OPENDOORS_EXAMPLE_VARIANT})
     add_custom_command(TARGET ${name} POST_BUILD

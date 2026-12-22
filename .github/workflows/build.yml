@@ -591,6 +591,30 @@ jobs:
           $env:PATH = "$env:RUNNER_TEMP\opendoors-install\bin;$env:PATH"
           ctest --test-dir build/acceptance -C Release --output-on-failure
 
+      - name: Link staged StaticMT examples with matching MSVC runtimes
+        if: matrix.variant == 'StaticMT'
+        shell: pwsh
+        run: |
+          python tools/stage_release.py examples --destination build/staged-examples
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($config in @('Release', 'Debug')) {
+              $sdk = "$env:RUNNER_TEMP/opendoors-install"
+              if ($config -eq 'Debug') {
+                  $sdk += '-debug'
+                  cmake --build build/package --config Debug --parallel
+                  if ($LASTEXITCODE) { exit $LASTEXITCODE }
+                  cmake --install build/package --config Debug --prefix $sdk
+                  if ($LASTEXITCODE) { exit $LASTEXITCODE }
+              }
+              # Let the companion select its own CRT. Fail on linker warnings.
+              cmake -S build/staged-examples -B "build/examples-$config" -A x64 `
+                "-DCMAKE_PREFIX_PATH=$sdk" -DOPENDOORS_EXAMPLE_VARIANT=StaticMT `
+                -DCMAKE_EXE_LINKER_FLAGS=/WX
+              if ($LASTEXITCODE) { exit $LASTEXITCODE }
+              cmake --build "build/examples-$config" --config $config --parallel
+              if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+
   dos:
     name: DOS Open Watcom 16-bit
     runs-on: ubuntu-24.04

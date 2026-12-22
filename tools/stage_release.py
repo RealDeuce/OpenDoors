@@ -203,15 +203,7 @@ def copy_distribution_license(name, destination):
     shutil.copy2(source, destination)
 
 
-def companion(args):
-    site = Path(args.site)
-    if not (site / "index.html").is_file():
-        raise SystemExit(f"rendered documentation is missing: {site}")
-
-    destination = Path(args.destination)
-    reset_directory(destination)
-    shutil.copytree(site, destination / "docs")
-    examples = destination / "examples"
+def stage_examples(examples):
     example_data = examples / "data"
     personalities = examples / "personalities"
     personalities.mkdir(parents=True)
@@ -226,6 +218,17 @@ def companion(args):
         shutil.copy2(ROOT / "examples" / "data" / name, example_data / name)
     shutil.copy2(ROOT / "release" / "examples" / "CMakeLists.txt", examples)
     shutil.copy2(ROOT / "release" / "examples" / "README.md", examples)
+
+
+def companion(args):
+    site = Path(args.site)
+    if not (site / "index.html").is_file():
+        raise SystemExit(f"rendered documentation is missing: {site}")
+
+    destination = Path(args.destination)
+    reset_directory(destination)
+    shutil.copytree(site, destination / "docs")
+    stage_examples(destination / "examples")
     shutil.copy2(ROOT / "LICENSE", destination / "LICENSE")
     shutil.copy2(ROOT / "README.md", destination / "README.md")
     shutil.copy2(ROOT / "CHANGELOG.md", destination / "CHANGELOG.md")
@@ -289,6 +292,10 @@ def main():
     dos32_parser.add_argument("--destination", required=True)
     add_metadata_arguments(dos32_parser)
     dos32_parser.set_defaults(function=dos32)
+
+    examples_parser = subparsers.add_parser("examples")
+    examples_parser.add_argument("--destination", type=Path, required=True)
+    examples_parser.set_defaults(function=lambda args: stage_examples(args.destination))
 
     companion_parser = subparsers.add_parser("companion")
     companion_parser.add_argument("--site", required=True)
