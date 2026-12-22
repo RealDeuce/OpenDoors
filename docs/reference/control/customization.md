@@ -293,8 +293,10 @@ pointer is initially `NULL` and is read only by OpenDoors.
 void (*od_control.od_cafter_shell)(void);
 ```
 
-This callback is invoked after the command interpreter returns and after
-OpenDoors displays [`od_after_shell`](#od_after_shell). It can restore screen
+OpenDoors invokes this callback at the end of a shell attempt, even if the
+interpreter could not start. When OpenDoors displays
+[`od_after_shell`](#od_after_shell), the callback follows that message.
+The callback can restore screen
 state saved by [`od_cbefore_shell`](#od_cbefore_shell). The pointer is initially
 `NULL` and is read only by OpenDoors.
 
@@ -1445,7 +1447,8 @@ char *od_control.od_after_shell;
 ```
 
 This string is displayed after the local command interpreter returns and
-before [`od_cafter_shell`](#od_cafter_shell) is called. Its default is
+before [`od_cafter_shell`](#od_cafter_shell) is called. OpenDoors skips the
+message if the spawn call reports failure. Its default is
 `"\n\r...Thanks for waiting\n\r\n\r"`. Assign `NULL` after initialization to
 suppress the message.
 

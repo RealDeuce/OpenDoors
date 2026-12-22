@@ -142,6 +142,19 @@ if(WIN32)
                 ${_opendoors_windows_launcher}
                 --marker "OPENDOORS_WINDOWS_CONSOLE_ACCEPTANCE_OK"
                 "$<TARGET_FILE:opendoors_acceptance_windows_console>" wide)
+        add_executable(opendoors_acceptance_shell_child spawn_child.c)
+        set_target_properties(opendoors_acceptance_shell_child PROPERTIES
+            OUTPUT_NAME "OD Test Shell"
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/shell")
+        add_test(NAME acceptance.windows_shell
+            COMMAND "${Python3_EXECUTABLE}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/expect_success.py"
+                ${_opendoors_windows_launcher}
+                --marker "OPENDOORS_WINDOWS_CONSOLE_ACCEPTANCE_OK"
+                "$<TARGET_FILE:opendoors_acceptance_windows_console>" shell)
+        set_tests_properties(acceptance.windows_shell PROPERTIES
+            TIMEOUT 20
+            WORKING_DIRECTORY "$<TARGET_FILE_DIR:opendoors_acceptance_shell_child>")
         if(OPENDOORS_BUILD_LOCAL_DISPLAY AND NOT OPENDOORS_VARIANT STREQUAL "StaticMT")
             add_test(NAME acceptance.windows_console_wide_window
                 COMMAND "${Python3_EXECUTABLE}"

@@ -24,8 +24,10 @@ INT16 od_spawnvpe(INT16 nModeFlag, const char *pszPath,
   current `PATH` environment variable.
 
 `papszArg`
-: Null-terminated argument array. Supply the executable name in element zero
-  when required by the child program or host C runtime. On Windows and
+: Pass `NULL` to run the program without extra arguments. OpenDoors supplies
+  `{ pszPath, NULL }` on every platform. If you pass a null-terminated array,
+  put the program name in element zero and the first argument in element one.
+  OpenDoors uses the supplied array without inserting another name. On Windows and
   Unix-like systems, each string represents one raw argument; callers do not
   add quotation marks merely because an argument contains spaces. On DOS, the
   compiler runtime serializes the array into a raw command tail, whose eventual
@@ -115,14 +117,17 @@ zombie owned by the door. This operation does not change the application's
 
 Allocation of the DOS screen or directory buffers, or of the temporary Windows
 quoted argument vector, can fail with
-[`ERR_MEMORY`](../constants/errors.md#err_memory). On Windows, a null argument
-array or a null element zero fails with
+[`ERR_MEMORY`](../constants/errors.md#err_memory). On Windows, a supplied
+argument array whose first element is `NULL` fails with
 [`ERR_PARAMETER`](../constants/errors.md#err_parameter). Other native launch
 failures are represented by the return value and the platform runtime's error
 state; this function does not translate every native failure into
 [`od_control.od_error`](../control/runtime.md#od_error).
 
 ## Example
+
+To start the command interpreter with no switches, use
+`od_spawnvpe(P_WAIT, "cmd.exe", NULL, NULL)` on Windows.
 
 This example searches for `TEST.EXE`, supplies two arguments, and gives the
 child a copy of the current environment:

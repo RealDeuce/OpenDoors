@@ -423,7 +423,7 @@ ODAPIDEF BOOL ODCALL od_spawn(const char *pszCommandLine)
  *             pszPath   - Complete path and filename of the program to
  *                         exectute.
  *
- *             papszArg  - Array of string pointers to command line arguments.
+ *             papszArg  - Argument vector, or NULL for just the program name.
  *
  *             papszEnv  - Array of string pointers to environment variables.
  *
@@ -433,10 +433,20 @@ ODAPIDEF BOOL ODCALL od_spawn(const char *pszCommandLine)
 ODAPIDEF INT16 ODCALL od_spawnvpe(INT16 nModeFlag, const char *pszPath,
    const char *const papszArg[], const char *const papszEnv[])
 {
+   const char *apszProgram[2];
+   const char *const *papszEffective = papszArg;
+
+   /* Even a program with no extra arguments needs argv[0] on Windows. */
+   if(papszArg == NULL)
+   {
+      apszProgram[0] = pszPath;
+      apszProgram[1] = NULL;
+      papszEffective = apszProgram;
+   }
 #ifdef ODPLAT_WIN32
-   return(ODSpawnVPEInternal(nModeFlag, pszPath, papszArg, papszEnv, TRUE));
+   return(ODSpawnVPEInternal(nModeFlag, pszPath, papszEffective, papszEnv, TRUE));
 #else
-   return(ODSpawnVPEInternal(nModeFlag, pszPath, papszArg, papszEnv));
+   return(ODSpawnVPEInternal(nModeFlag, pszPath, papszEffective, papszEnv));
 #endif
 }
 

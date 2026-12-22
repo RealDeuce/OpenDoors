@@ -125,6 +125,7 @@ static unsigned ut_before_shell_calls;
 static unsigned ut_after_shell_calls;
 static char *ut_comspec;
 static unsigned ut_spawn_calls;
+static INT16 ut_spawn_result;
 static const char *ut_spawn_path;
 static unsigned ut_chat_start_calls;
 static unsigned ut_chat_end_calls;
@@ -349,7 +350,7 @@ INT16 ODCALL utm_od_spawnvpe(INT16 mode, const char *path,
    UT_ASSERT(bIsShell);
    ++ut_spawn_calls;
    ut_spawn_path = path;
-   return(0);
+   return(ut_spawn_result);
 }
 
 void utm_ODKrnlEndChatMode(void) { ++ut_chat_end_calls; }
@@ -444,6 +445,7 @@ static void reset_kernel(void)
    ut_display_calls = ut_before_shell_calls = ut_after_shell_calls = 0;
    ut_comspec = NULL;
    ut_spawn_calls = 0;
+   ut_spawn_result = 0;
    ut_spawn_path = NULL;
    ut_chat_start_calls = ut_chat_end_calls = 0;
    ut_status_calls = 0;
@@ -818,6 +820,7 @@ static void runs_or_suppresses_the_dos_shell(void)
    od_control.od_before_shell = (char *)"before shell";
    od_control.od_after_shell = (char *)"after shell";
    ut_comspec = (char *)"C:\\DOS\\COMMAND.COM";
+   ut_spawn_result = 7;
    queue_bios_key(od_control.key_dosshell, 0);
    utt_od_kernel();
    UT_ASSERT_EQ_UINT(2, ut_log_calls);
@@ -838,6 +841,24 @@ static void runs_or_suppresses_the_dos_shell(void)
    utt_od_kernel();
    UT_ASSERT_EQ_UINT(1, ut_spawn_calls);
    UT_ASSERT(strcmp("COMMAND.COM", ut_spawn_path) == 0);
+
+   reset_kernel();
+   prepare_keyboard();
+   pfLogWrite = ut_log;
+   od_control.od_cbefore_shell = ut_before_shell_callback;
+   od_control.od_cafter_shell = ut_after_shell_callback;
+   od_control.od_after_shell = (char *)"after shell";
+   ut_spawn_result = -1;
+   queue_bios_key(od_control.key_dosshell, 0);
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(1, ut_spawn_calls);
+   UT_ASSERT_EQ_UINT(1, ut_before_shell_callback_calls);
+   UT_ASSERT_EQ_UINT(1, ut_after_shell_callback_calls);
+   UT_ASSERT_EQ_UINT(0, ut_after_shell_calls);
+   UT_ASSERT_EQ_UINT(1, ut_log_calls);
+   UT_ASSERT_EQ_INT(6, ut_log_events[0]);
+   UT_ASSERT(!bIsShell);
+   UT_ASSERT(!bShellChatActive);
 }
 
 static void toggles_or_defers_chat_according_to_shell_state(void)

@@ -334,6 +334,7 @@ ODAPIDEF void ODCALL od_kernel(void)
    BYTE btShiftStatus;
    INT nKeyIndex;
    char *pszShellName;
+   BOOL bShellReturned;
 #endif
    BOOL bCarrier;
 
@@ -550,13 +551,13 @@ shell_pressed:
                pszShellName = (char *)"COMMAND.COM";
             }
             bIsShell = TRUE;
-            od_spawnvpe(P_WAIT, pszShellName, NULL, NULL);
+            bShellReturned = od_spawnvpe(P_WAIT, pszShellName, NULL, NULL) != -1;
             bIsShell = FALSE;
 
-            if(od_control.od_after_shell != NULL)
+            if(bShellReturned && od_control.od_after_shell != NULL)
                od_disp_str(od_control.od_after_shell);
 
-            /* If a function hook is defined. */
+            /* Restore application state even when the shell never started. */
             if(od_control.od_cafter_shell != NULL)
             {
                /* Then call it. */
@@ -565,7 +566,7 @@ shell_pressed:
                bShellChatActive = FALSE;
             }
 
-            if(pfLogWrite != NULL)
+            if(bShellReturned && pfLogWrite != NULL)
                (*pfLogWrite)(7);
          }
       }

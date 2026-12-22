@@ -200,6 +200,64 @@ static int ODTestExpandedConsole(BOOL window)
    return(0);
 }
 
+static unsigned beforeShellCalls, afterShellCalls;
+
+static void BeforeShell(void) { ++beforeShellCalls; }
+static void AfterShell(void) { ++afterShellCalls; }
+
+static int ODTestConsoleShell(void)
+{
+   HANDLE input;
+   INPUT_RECORD record;
+   DWORD written;
+   unsigned attempt;
+
+   ODTestConfigureLocal();
+   od_control.od_silent_mode = FALSE;
+   od_control.od_disable &= ~DIS_LOCAL_INPUT;
+   od_init();
+   od_control.key_dosshell = 0x3f00;
+   od_control.od_cbefore_shell = BeforeShell;
+   od_control.od_cafter_shell = AfterShell;
+   input = CreateFileA("CONIN$", GENERIC_WRITE, FILE_SHARE_READ |
+      FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+   OD_TEST_CHECK(input != INVALID_HANDLE_VALUE);
+   memset(&record, 0, sizeof(record));
+   record.EventType = KEY_EVENT;
+   record.Event.KeyEvent.bKeyDown = TRUE;
+   record.Event.KeyEvent.wRepeatCount = 1;
+   record.Event.KeyEvent.wVirtualKeyCode = VK_F5;
+   record.Event.KeyEvent.wVirtualScanCode = 0x3f;
+   OD_TEST_CHECK(_putenv("COMSPEC=.\\OD Test Shell.exe") == 0);
+   remove("ODEMPTY.OK");
+   for(attempt = 0; attempt < 3; ++attempt)
+   {
+      if(attempt == 1)
+         OD_TEST_CHECK(od_enable_unsolicited_output(FALSE));
+      if(attempt == 2)
+         OD_TEST_CHECK(_putenv("COMSPEC=.\\missing shell.exe") == 0);
+      OD_TEST_CHECK(WriteConsoleInputA(input, &record, 1, &written));
+      OD_TEST_CHECK(written == 1);
+      od_kernel();
+      if(attempt == 1)
+      {
+         OD_TEST_CHECK(beforeShellCalls == 1 && afterShellCalls == 1);
+         OD_TEST_CHECK(GetFileAttributesA("ODEMPTY.OK") == INVALID_FILE_ATTRIBUTES);
+         OD_TEST_CHECK(!od_enable_unsolicited_output(TRUE));
+      }
+      OD_TEST_CHECK(beforeShellCalls == attempt + 1);
+      OD_TEST_CHECK(afterShellCalls == attempt + 1);
+      if(attempt < 2)
+         OD_TEST_CHECK(remove("ODEMPTY.OK") == 0);
+      else
+         OD_TEST_CHECK(GetFileAttributesA("ODEMPTY.OK") == INVALID_FILE_ATTRIBUTES);
+   }
+   CloseHandle(input);
+   od_exit(0, FALSE);
+   fputs("OPENDOORS_WINDOWS_CONSOLE_ACCEPTANCE_OK\n", stderr);
+   return(0);
+}
+
 int main(int argc, char **argv)
 {
    HANDLE output;
@@ -219,6 +277,8 @@ int main(int argc, char **argv)
    BOOL statusNonblank;
    BOOL extraBlank;
 
+   if(argc == 2 && strcmp(argv[1], "shell") == 0)
+      return(ODTestConsoleShell());
    if(argc == 2 && strcmp(argv[1], "wide") == 0)
       return(ODTestExpandedConsole(FALSE));
    if(argc == 2 && strcmp(argv[1], "wide-window") == 0)
