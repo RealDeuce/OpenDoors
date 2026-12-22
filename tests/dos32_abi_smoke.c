@@ -1,8 +1,27 @@
 #include <stddef.h>
+typedef enum { before_value } BeforeEnum;
+typedef struct { char tag; long value; } BeforePack;
 #include "OpenDoor.h"
+typedef enum { after_value } AfterEnum;
+typedef struct { char tag; long value; } AfterPack;
 
 #define ABI_ASSERT(name, condition) typedef char name[(condition) ? 1 : -1]
 
+ABI_ASSERT(enum_restored, sizeof(BeforeEnum) == sizeof(AfterEnum));
+ABI_ASSERT(pack_restored, offsetof(BeforePack, value) == offsetof(AfterPack, value));
+ABI_ASSERT(enum_bitmap_result_is_byte, sizeof(tODBitmapResult) == 1);
+ABI_ASSERT(enum_bitmap_format_is_byte, sizeof(tODBitmapPixelFormat) == 1);
+ABI_ASSERT(enum_bitmap_event_is_byte, sizeof(tODBitmapEventType) == 1);
+ABI_ASSERT(enum_send_result_is_byte, sizeof(tODSendResult) == 1);
+ABI_ASSERT(enum_reserve_result_is_byte, sizeof(tODReserveResult) == 1);
+ABI_ASSERT(bitmap_mode_size, sizeof(tODBitmapMode) == 24);
+ABI_ASSERT(bitmap_mode_format_offset, offsetof(tODBitmapMode, pixel_format) == 16);
+ABI_ASSERT(bitmap_mode_palette_offset, offsetof(tODBitmapMode, palette_size) == 20);
+ABI_ASSERT(bitmap_color_size, sizeof(tODBitmapColor) == 3);
+ABI_ASSERT(bitmap_frame_size, sizeof(tODBitmapFrame) == 16);
+ABI_ASSERT(bitmap_frame_palette_offset, offsetof(tODBitmapFrame, palette) == 12);
+ABI_ASSERT(bitmap_event_size, sizeof(tODBitmapEvent) == 24);
+ABI_ASSERT(bitmap_event_data_offset, offsetof(tODBitmapEvent, data) == 4);
 ABI_ASSERT(enum_text_format_is_int,
    sizeof(tODEditTextFormat) == sizeof(int));
 ABI_ASSERT(enum_menu_result_is_int,

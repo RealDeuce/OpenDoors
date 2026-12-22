@@ -392,6 +392,12 @@ opendoors_configure_dos32_target(dos32_abi_smoke_hostile 3r)
 target_compile_options(dos32_abi_smoke_hostile PRIVATE -zp16 -em)
 target_link_libraries(dos32_abi_smoke_hostile PRIVATE opendoors_dos32r)
 
+add_executable(dos32_abi_smoke_int
+    "${OPENDOORS_ROOT}/tests/dos32_abi_smoke.c")
+opendoors_configure_dos32_target(dos32_abi_smoke_int 3r)
+target_compile_options(dos32_abi_smoke_int PRIVATE -zp1 -ei)
+target_link_libraries(dos32_abi_smoke_int PRIVATE opendoors_dos32r)
+
 foreach(example IN ITEMS ex_chat ex_diag ex_hello ex_music ex_ski)
     add_executable(${example} "${OPENDOORS_EXAMPLES_DIR}/${example}.c")
     opendoors_configure_dos32_target(${example} 3r)

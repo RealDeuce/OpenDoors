@@ -297,6 +297,12 @@ typedef char               BOOL;           /* Boolean value, at least 1 bit. */
 /* Millisecond time type. */
 typedef DWORD tODMilliSec;
 
+#ifdef ODPLAT_DOS32
+/* Preserve the original Watcom ABI for bitmap and result types. */
+#pragma pack( __push, 8 )
+#pragma enum minimum
+#endif
+
 /* Local bitmap mode and input. */
 typedef struct ODBitmap tODBitmap;
 
@@ -392,7 +398,7 @@ typedef enum
 /* Multi-line editor defintions. */
 
 #ifdef ODPLAT_DOS32
-#pragma pack( __push, 8 )
+#pragma enum pop
 #pragma enum int
 #endif
 
@@ -744,16 +750,16 @@ typedef void(ODFAR OD_PERSONALITY_PROC)(BYTE);
 /* ========================================================================= */
 
 /* Force byte alignment, if possible */
-#ifdef __TURBOC__
+#if defined(__TURBOC__) && !defined(ODPLAT_WIN32)
 #if(__TURBOC__ >= 0x295)
 #pragma option -a-
 #endif /* __TURBOC__ >= 0x295 */
 #endif /* __TURBOC__ */
-#if defined(ODPLAT_WIN32) || \
-   (defined(ODPLAT_DOS) && defined(_MSC_VER))
+#if defined(ODPLAT_WIN32) && !defined(__WATCOMC__)
+#pragma pack(push, 1)
+#elif defined(ODPLAT_DOS) && defined(_MSC_VER)
 #pragma pack(1)
-#endif
-#if defined(ODPLAT_DOS32) || \
+#elif defined(ODPLAT_WIN32) || defined(ODPLAT_DOS32) || \
    (defined(ODPLAT_DOS) && defined(__WATCOMC__))
 #pragma pack( __push, 1 )
 #endif
@@ -1051,11 +1057,11 @@ typedef struct
 } tODControl;
 
 /* Restore original structure alignment, if possible. */
-#if defined(ODPLAT_WIN32) || \
-   (defined(ODPLAT_DOS) && defined(_MSC_VER))
+#if defined(ODPLAT_WIN32) && !defined(__WATCOMC__)
+#pragma pack(pop)
+#elif defined(ODPLAT_DOS) && defined(_MSC_VER)
 #pragma pack()
-#endif
-#if defined(ODPLAT_DOS32) || \
+#elif defined(ODPLAT_WIN32) || defined(ODPLAT_DOS32) || \
    (defined(ODPLAT_DOS) && defined(__WATCOMC__))
 #pragma pack( __pop )
 #endif
