@@ -58,7 +58,9 @@ distinguishable cancel result. Use
 ## Return value
 
 This function returns no value. When Enter is pressed, it null-terminates the
-accepted input in `pszInput`.
+accepted input in `pszInput`. If Unix standard input ends while automatic
+carrier detection is disabled, the function null-terminates the characters
+accepted so far and returns without echoing Enter.
 
 A null destination, a maximum length below one, or a minimum character greater
 than the maximum causes the function to return without accepting input and set

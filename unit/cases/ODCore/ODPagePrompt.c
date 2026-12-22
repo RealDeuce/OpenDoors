@@ -213,7 +213,34 @@ static void stops_on_pending_exit_even_while_initialized(void)
    UT_ASSERT_EQ_UINT(1, ut_display_calls);
 }
 
+#ifdef ODPLAT_NIX
+#define UT_CUSTOM_MOCK_ODInputExhausted
+static BOOL ut_exhausted;
+BOOL utm_ODInputExhausted(void) { return ut_exhausted; }
+static void stops_on_stream_eof(void)
+{
+   BOOL pausing = TRUE;
+   reset_prompt();
+   ut_keys[0] = 0;
+   ut_keys[1] = 'y';
+   ut_key_count = 2;
+   UT_ASSERT(!utt_ODPagePrompt(&pausing));
+   UT_ASSERT_EQ_UINT(2, ut_key_index);
+   reset_prompt();
+   ut_keys[0] = 0;
+   ut_keys[1] = 'y';
+   ut_key_count = 2;
+   ut_exhausted = TRUE;
+   UT_ASSERT(utt_ODPagePrompt(&pausing));
+   UT_ASSERT_EQ_UINT(1, ut_key_index);
+   ut_exhausted = FALSE;
+}
+#endif
+
 static const UTTestCase ut_cases[] = {
+#ifdef ODPLAT_NIX
+   {"stream EOF", stops_on_stream_eof},
+#endif
    {"pending exit", stops_on_pending_exit_even_while_initialized},
    {"pausing disabled", disabled_pausing_returns_without_display},
    {"continue keys", every_continue_key_preserves_pausing},

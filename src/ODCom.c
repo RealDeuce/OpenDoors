@@ -225,6 +225,9 @@ typedef struct
 {
    BOOL bIsOpen;
    BOOL bUsingClientsHandle;
+#ifdef INCLUDE_STDIO_COM
+   BOOL bStdioEOF;
+#endif
    BYTE btFlowControlSetting;
    long lSpeed;
    BYTE btPort;
@@ -1918,6 +1921,7 @@ no_fossil:
 
       /* Set serial I/O method. */
       pPortInfo->Method = kComMethodStdIO;
+      pPortInfo->bStdioEOF = FALSE;
 
       /* Return with success. */
       return(kODRCSuccess);
@@ -2136,6 +2140,7 @@ tODResult ODComOpenFromExistingHandle(tPortHandle hPort,
       if(dwExistingHandle >= (DWORD_PTR)FD_SETSIZE)
          return(kODRCInvalidCall);
       pPortInfo->Method = kComMethodStdIO;
+      pPortInfo->bStdioEOF = FALSE;
       pPortInfo->socket = (int)dwExistingHandle;
       pPortInfo->bUsingClientsHandle = TRUE;
       pPortInfo->bIsOpen = TRUE;
@@ -2444,7 +2449,7 @@ tODResult ODComCarrier(tPortHandle hPort, BOOL *pbIsCarrier)
 	  case kComMethodStdIO:
 	    {
 			sigpending(&sigs);
-			if(sigismember(&sigs,SIGHUP))
+			if(pPortInfo->bStdioEOF || sigismember(&sigs,SIGHUP))
 				*pbIsCarrier = FALSE;
 			else
 				*pbIsCarrier = TRUE;
@@ -3431,41 +3436,60 @@ tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait)
 
 #ifdef INCLUDE_STDIO_COM
       case kComMethodStdIO:
-		{
-			fd_set	socket_set;
-			struct	timeval tv;
-			int		select_ret=-1;
-			int		recv_ret;
-			int		descriptor = pPortInfo->bUsingClientsHandle
-			   ? pPortInfo->socket : STDIN_FILENO;
+      {
+         fd_set readable;
+         struct timeval tv;
+         int descriptor = pPortInfo->bUsingClientsHandle
+            ? pPortInfo->socket : STDIN_FILENO;
+         int ready;
+         ssize_t count;
+         tODMilliSec selectWait = wait;
+         tODResult result = kODRCNothingWaiting;
 
-			while(select_ret==-1) {
-				FD_ZERO(&socket_set);
-				FD_SET(descriptor,&socket_set);
+         if(pPortInfo->bStdioEOF) return kODRCEndOfFile;
+         do
+         {
+            FD_ZERO(&readable);
+            FD_SET(descriptor, &readable);
+            tv.tv_sec = 0;
+            tv.tv_usec = selectWait * 1000;
+            ready = select(descriptor + 1, &readable, NULL, NULL,
+               bWait ? NULL : &tv);
+            if(ready >= 0 || errno != EINTR || !selectWait) break;
+            /* An interrupted wait gets one immediate readiness check. */
+            selectWait = 0;
+         } while(!bWait);
 
-				tv.tv_sec=0;
-				tv.tv_usec=wait * 1000;
+         if(ready == 0) return kODRCNothingWaiting;
+         if(ready > 0)
+         {
+            count = read(descriptor, pbtNext, 1);
+            if(count == 1) break;
+            if(count == 0)
+            {
+               /* A terminal with VMIN == 0 can return zero while connected.
+                * Only a hangup makes that terminal read conclusive. */
+               struct pollfd terminal;
+               terminal.fd = descriptor;
+               terminal.events = POLLIN;
+               if(!isatty(descriptor) || (poll(&terminal, 1, 0) > 0
+                  && (terminal.revents & POLLHUP)))
+               {
+                  pPortInfo->bStdioEOF = TRUE;
+                  return kODRCEndOfFile;
+               }
+            }
+            else if(errno != EINTR && errno != EAGAIN)
+               result = kODRCGeneralFailure;
+         }
+         else if(errno != EINTR && errno != EAGAIN)
+            result = kODRCGeneralFailure;
 
-				select_ret = select(descriptor+1, &socket_set, NULL, NULL,
-				   bWait ? NULL : &tv);
-				if (select_ret == -1) {
-					if(errno==EINTR) {
-						wait = 0;
-						continue;
-					}
-					return (kODRCGeneralFailure);
-				}
-				if (select_ret == 0)
-					return (kODRCNothingWaiting);
-			}
-
-			recv_ret = read(descriptor, pbtNext, 1);
-			if(recv_ret == 1)
-				break;
-			return (kODRCGeneralFailure);
-
-			break;
-		}
+         /* A descriptor can stay ready across unsuccessful reads. Only
+          * back off when the queue has granted a positive wait budget. */
+         if(wait) od_sleep(wait > 10 ? 10 : wait);
+         return result;
+      }
 #endif
 
       default:
@@ -3476,6 +3500,15 @@ tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait)
 
    return(0);
 }
+
+#ifdef ODPLAT_NIX
+BOOL ODStdioEOF(void)
+{
+   tPortInfo *port = ODHANDLE2PTR(hSerialPort, tPortInfo);
+   return od_control.baud && port && port->Method == kComMethodStdIO
+      && port->bStdioEOF;
+}
+#endif
 
 static const WORD cp437_unicode_table[128] = { OD_CP437_HIGH };
 

@@ -67,6 +67,9 @@ BOOL ODReadInput(tODInputEvent *event,
    tODMilliSec timeout, WORD flags, const tODInputDeadline *deadline,
    BOOL literal);
 BOOL ODGetInputBuffered(void);
+#ifdef ODPLAT_NIX
+BOOL ODInputExhausted(void);
+#endif
 void ODGetInputReset(void);
 time_t ODInQueueGetLastActivity(tODInQueueHandle hInQueue);
 void ODInQueueResetLastActivity(tODInQueueHandle hInQueue);

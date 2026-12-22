@@ -386,6 +386,14 @@ ODAPIDEF void ODCALL od_input_str(char *pszInput,
          OD_API_EXIT();
          return;
       }
+#ifdef ODPLAT_NIX
+      if(!chKeyPressed && ODInputExhausted())
+      {
+         pszInput[nPosition] = '\0';
+         OD_API_EXIT();
+         return;
+      }
+#endif
 
       /* If user pressed enter. */
       if(chKeyPressed == '\r' || chKeyPressed == '\n')
@@ -1667,7 +1675,11 @@ ODAPIDEF char ODCALL od_get_answer(const char *pszOptions)
    {
       /* Wait for the next key press by the user. */
       nPressed = (unsigned char)od_get_key(TRUE);
-      if(!bODInitialized || eODLifecycleState >= kODLifecycleExitPending)
+      if(!bODInitialized || eODLifecycleState >= kODLifecycleExitPending
+#ifdef ODPLAT_NIX
+         || (!nPressed && ODInputExhausted())
+#endif
+        )
       {
          OD_API_EXIT();
          return('\0');
@@ -1836,6 +1848,9 @@ BOOL ODPagePrompt(BOOL *pbPausing)
       nKeyPressed = (unsigned char)od_get_key(TRUE);
       if(!bODInitialized || eODLifecycleState >= kODLifecycleExitPending)
          return(TRUE);
+#ifdef ODPLAT_NIX
+      if(!nKeyPressed && ODInputExhausted()) return(TRUE);
+#endif
 
       /* If user chooses to continue. */
       if(nKeyPressed == tolower((unsigned char)od_control.od_continue_yes) ||

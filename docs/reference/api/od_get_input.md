@@ -110,6 +110,11 @@ returned [`bFromRemote`](../types.md#bfromremote) field when the source matters.
 
 ## Return value
 
+On Unix, after the last buffered event from a closed standard input stream,
+the function returns `FALSE` even for `OD_NO_TIMEOUT`. If you disabled
+automatic carrier detection, check [`od_carrier()`](od_carrier.md) before
+retrying the read.
+
 The function returns [`TRUE`](../constants/general.md#true) when it has filled
 `pInputEvent`. A timeout or an immediate empty-queue check returns
 [`FALSE`](../constants/general.md#false) without manufacturing an event. A null

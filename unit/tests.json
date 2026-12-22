@@ -984,6 +984,8 @@
       "case": "unit/cases/ODCom/ODComOpenFromExistingHandle.c",
       "platforms": ["unix", "windows", "dos16", "dos32"]
     },
+    {"source":"src/ODCom.c","function":"ODStdioEOF","case":"unit/cases/ODCom/ODStdioEOF.c","platforms":["unix"]},
+    {"source":"src/ODGetIn.c","function":"ODInputExhausted","case":"unit/cases/ODGetIn/ODInputExhausted.c","platforms":["unix"]},
     {
       "source": "src/ODCom.c",
       "function": "ODComCarrier",

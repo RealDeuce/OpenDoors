@@ -190,8 +190,18 @@ ODAPIDEF void ODCALL od_set_input_utf8(BOOL enabled)
 
 BOOL ODGetInputBuffered(void)
 {
-   return szCurrentSequence[0] || ePendingDoorwayPrefix != kNoDoorwayPrefix;
+   return szCurrentSequence[0] || bDoorwaySequence
+      || ePendingDoorwayPrefix != kNoDoorwayPrefix;
 }
+
+#ifdef ODPLAT_NIX
+/* A final byte may already be in the queue or the sequence parser. */
+BOOL ODInputExhausted(void)
+{
+   return ODStdioEOF() && !ODInQueueWaiting(hODInputQueue)
+      && !ODGetInputBuffered();
+}
+#endif
 
 /* Local private function prototypes. */
 static int ODGetCodeIfLongest(WORD wFlags);
@@ -250,7 +260,7 @@ static tODResult ODGetInputWait(tODInputEvent *pEvent,
 #ifdef OD_THREAD_SUPPORT
       if(Slice != 0) ODSyncAPIReacquire(nSavedAPILevel);
 #endif
-      if(Result == kODRCSuccess || TimeToWait == 0)
+      if(Result == kODRCSuccess || Result == kODRCEndOfFile || TimeToWait == 0)
          return(Result);
       if(TimeToWait != OD_NO_TIMEOUT && ODTimerElapsed(&Timer))
          return(kODRCTimeout);
@@ -324,7 +334,7 @@ static tODResult ODGetInputWaitUntil(tODInputEvent *pEvent,
 #ifdef OD_THREAD_SUPPORT
       ODSyncAPIReacquire(nSavedAPILevel);
 #endif
-      if(Result == kODRCSuccess)
+      if(Result == kODRCSuccess || Result == kODRCEndOfFile)
          return(Result);
       if(ODGetInputDeadlineSlice(pDeadline) == 0)
          return(kODRCTimeout);

@@ -145,7 +145,27 @@ static void stops_on_pending_exit_even_while_initialized(void)
    UT_ASSERT_EQ_INT('Y', utt_od_get_answer("YN"));
 }
 
+#ifdef ODPLAT_NIX
+#define UT_CUSTOM_MOCK_ODInputExhausted
+static BOOL ut_exhausted;
+BOOL utm_ODInputExhausted(void) { return ut_exhausted; }
+static void stops_on_stream_eof(void)
+{
+   reset_answer();
+   ut_keys[0] = 0;
+   ut_keys[1] = 'Y';
+   ut_key_count = 2;
+   ut_exhausted = TRUE;
+   UT_ASSERT_EQ_INT(0, utt_od_get_answer("YN"));
+   UT_ASSERT_EQ_UINT(1, ut_key_index);
+   ut_exhausted = FALSE;
+}
+#endif
+
 static const UTTestCase ut_cases[] = {
+#ifdef ODPLAT_NIX
+   {"stream EOF", stops_on_stream_eof},
+#endif
    {"unreachable choices", rejects_unreachable_choices_without_reading},
    {"enter and mixed choices", accepts_enter_and_ignores_lf_in_mixed_choices},
    {"pending exit", stops_on_pending_exit_even_while_initialized},

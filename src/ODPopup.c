@@ -551,7 +551,11 @@ static void ODPopupCheckForKey(BOOL bWaitForInput)
       if(!od_get_input(&InputEvent, bWaitForInput && !bDoneAnythingYet
          ? OD_NO_TIMEOUT : 0, GETIN_NORMAL))
       {
-         if(!bODInitialized)
+         if(!bODInitialized
+#ifdef ODPLAT_NIX
+            || ODInputExhausted()
+#endif
+           )
             nCommand = POPUP_ESCAPE;
          /* Return right away if no input event is waiting. */
          return;

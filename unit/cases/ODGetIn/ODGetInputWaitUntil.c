@@ -166,7 +166,20 @@ static void relative_and_lifecycle_limits_abort_waiting(void)
    UT_ASSERT_EQ_UINT(1, ut_result_index);
 }
 
+static void eof_ends_deadline_wait(void)
+{
+   tODInputEvent event;
+   tODInputDeadline deadline = {0, 0};
+   reset_fixture();
+   ut_slices[0] = 40; ut_slices[1] = 0; ut_slice_count = 2;
+   ut_results[0] = kODRCEndOfFile; ut_result_count = 1;
+   UT_ASSERT_EQ_INT(kODRCEndOfFile,
+      utt_ODGetInputWaitUntil(&event, &deadline, OD_NO_TIMEOUT));
+   UT_ASSERT_EQ_UINT(1, ut_slice_index);
+}
+
 static const UTTestCase ut_cases[] = {
+   {"end of input", eof_ends_deadline_wait},
    {"deadline", reached_deadline_returns_without_touching_the_queue},
    {"input", returns_input_and_caps_a_relative_sequence_wait},
    {"abort", relative_and_lifecycle_limits_abort_waiting}

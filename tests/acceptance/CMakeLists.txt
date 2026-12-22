@@ -227,6 +227,12 @@ if(UNIX)
             TIMEOUT 20 RESOURCE_LOCK opendoors-dropfiles
             ENVIRONMENT "BBSDEV_DRP=${CMAKE_CURRENT_BINARY_DIR}/spawn.drp;OPENDOORS_LOCAL_DISPLAY=off")
     endforeach()
+    foreach(mode automatic manual)
+        opendoors_acceptance_test(stdio_eof_${mode} stdio_eof_test.c ${mode})
+        set_tests_properties(acceptance.stdio_eof_${mode} PROPERTIES
+            RESOURCE_LOCK opendoors-dropfiles TIMEOUT 5
+            ENVIRONMENT "BBSDEV_DRP=${CMAKE_CURRENT_BINARY_DIR}/pipe.drp;OPENDOORS_LOCAL_DISPLAY=off")
+    endforeach()
     opendoors_acceptance_test(utf8_input utf8_input_test.c)
     set_tests_properties(acceptance.utf8_input PROPERTIES
         ENVIRONMENT "BBSDEV_DRP=${CMAKE_CURRENT_BINARY_DIR}/utf8.drp;OPENDOORS_LOCAL_DISPLAY=off")

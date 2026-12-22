@@ -186,11 +186,23 @@ tODResult utm_ODComCarrier(tPortHandle handle, BOOL *carrier)
    return(kODRCSuccess);
 }
 
+#ifdef ODPLAT_NIX
+#define UT_CUSTOM_MOCK_ODInputExhausted
+static BOOL ut_exhausted;
+BOOL utm_ODInputExhausted(void) { return ut_exhausted; }
+#define UT_CUSTOM_MOCK_ODStdioEOF
+static BOOL ut_eof;
+BOOL utm_ODStdioEOF(void) { return ut_eof; }
+#endif
+
 tODResult utm_ODComGetByte(tPortHandle handle, char *value, BOOL wait)
 {
    (void)handle;
    UT_ASSERT(value != NULL);
    UT_ASSERT(!wait);
+#ifdef ODPLAT_NIX
+   if(ut_eof) return kODRCEndOfFile;
+#endif
    if(ut_remote_index == ut_remote_count)
       return(kODRCNothingWaiting);
    *value = ut_remote_bytes[ut_remote_index++ % sizeof(ut_remote_bytes)];
@@ -1156,7 +1168,32 @@ static void stops_reading_unix_keys_when_a_callback_ends_the_session(void)
 }
 #endif
 
+#ifdef ODPLAT_NIX
+static void delays_eof_shutdown_until_input_is_drained(void)
+{
+   reset_kernel();
+   od_control.baud = 9600;
+   ut_eof = TRUE;
+   ut_carrier = FALSE;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(0, ut_shutdown_calls);
+   ut_exhausted = TRUE;
+   od_control.od_disable = DIS_CARRIERDETECT;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(0, ut_shutdown_calls);
+   od_control.od_disable = 0;
+   ut_carrier = TRUE;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(1, ut_shutdown_calls);
+   UT_ASSERT_EQ_UINT(ERRORLEVEL_NOCARRIER, ut_shutdown_reason);
+   ut_exhausted = ut_eof = FALSE;
+}
+#endif
+
 static const UTTestCase ut_cases[] = {
+#ifdef ODPLAT_NIX
+   {"stream EOF", delays_eof_shutdown_until_input_is_drained},
+#endif
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
    {"continuous socket input", yields_to_timers_during_continuous_socket_input},
 #endif

@@ -27,8 +27,9 @@ taking responsibility for connection-loss handling.
 
 For a serial or FOSSIL connection, the result represents the carrier-detect
 signal. For a socket it represents whether the peer still appears connected;
-for Door32 it reflects the offline event; and for standard input/output it
-reflects the implementation's hangup indication. Consequently, “carrier” in
+for Door32 it reflects the offline event. On Unix, standard I/O reports loss
+of carrier for a pending SIGHUP or once a read detects end of stream. A zero
+read from a terminal without a hangup can be temporary. Consequently, “carrier” in
 this interface means the current communications method's connection state,
 not necessarily a physical modem signal.
 
@@ -46,6 +47,11 @@ application which must distinguish the two cases should set
 [`ERR_NONE`](../constants/errors.md#err_none) before calling
 [`od_carrier()`](od_carrier.md), then inspect it if the function returns
 [`FALSE`](../constants/general.md#false).
+
+When a Unix stream ends, the kernel lets the application read queued input
+before automatic carrier-loss shutdown. With `DIS_CARRIERDETECT` set, the
+session stays open and input calls return immediately once the queue is
+empty. Check `od_carrier()` before retrying an empty read.
 
 ## Example
 

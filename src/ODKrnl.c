@@ -373,7 +373,12 @@ ODAPIDEF void ODCALL od_kernel(void)
       if(!(od_control.od_disable&DIS_CARRIERDETECT))
       {
          ODComCarrier(hSerialPort, &bCarrier);
-         if(!bCarrier)
+         if(!bCarrier
+#ifdef ODPLAT_NIX
+            /* Handle stream EOF below, after any final queued bytes. */
+            && !ODStdioEOF()
+#endif
+           )
          {
             ODKrnlForceOpenDoorsShutdown(ERRORLEVEL_NOCARRIER);
          }
@@ -392,6 +397,15 @@ ODAPIDEF void ODCALL od_kernel(void)
          {
             if(od_control.od_user_keyboard_on)
                ODInQueueCancelReservedEvent(hODInputQueue);
+#ifdef ODPLAT_NIX
+            if(InputResult == kODRCEndOfFile
+               && !(od_control.od_disable & DIS_CARRIERDETECT)
+               && ODInputExhausted())
+            {
+               ODKrnlForceOpenDoorsShutdown(ERRORLEVEL_NOCARRIER);
+               goto kernel_finished;
+            }
+#endif
             break;
          }
          if(od_control.od_user_keyboard_on)

@@ -596,7 +596,29 @@ static void unlimited_wait_uses_kernel_period(void)
    UT_ASSERT_EQ_INT(1, ut_sleep_calls);
 }
 
+#ifdef ODPLAT_NIX
+#define UT_CUSTOM_MOCK_ODStdioEOF
+static BOOL ut_eof;
+BOOL utm_ODStdioEOF(void) { return ut_eof; }
+static void drains_queued_keys_before_eof(void)
+{
+   tODInputEvent output;
+   tODInQueueHandle handle = ut_queue_handle(4, 1, 0);
+   reset_wait_mocks();
+   od_control.baud = 9600;
+   ut_eof = TRUE;
+   ut_events[0].chKeyPress = 'X';
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODInQueueGetNextEvent(handle, &output, 0));
+   UT_ASSERT_EQ_INT('X', output.chKeyPress);
+   UT_ASSERT_EQ_INT(kODRCEndOfFile, utt_ODInQueueGetNextEvent(handle, &output, 0));
+   ut_eof = FALSE;
+}
+#endif
+
 static const UTTestCase ut_cases[] = {
+#ifdef ODPLAT_NIX
+   {"end of input", drains_queued_keys_before_eof},
+#endif
    {"immediate dequeue", removes_immediately_waiting_event_and_wraps},
    {"zero timeout", zero_timeout_checks_kernel_once},
    {"finite timeout", finite_timeout_can_expire},

@@ -204,8 +204,10 @@ static void adopts_a_posix_descriptor(void)
 {
    reset_existing_handle();
    ut_port.Method = kComMethodStdIO;
+   ut_port.bStdioEOF = TRUE;
    UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComOpenFromExistingHandle(
       ODPTR2HANDLE(&ut_port, tPortInfo), (DWORD_PTR)44));
+   UT_ASSERT(!ut_port.bStdioEOF);
    UT_ASSERT_EQ_INT(44, ut_port.socket);
    UT_ASSERT_EQ_INT(TRUE, ut_port.bUsingClientsHandle);
    UT_ASSERT_EQ_INT(TRUE, ut_port.bIsOpen);

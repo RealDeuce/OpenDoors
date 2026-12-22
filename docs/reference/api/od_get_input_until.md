@@ -33,7 +33,8 @@ delay to every iteration.
 
 The function returns [`TRUE`](../constants/general.md#true) after filling
 `pInputEvent`. It returns [`FALSE`](../constants/general.md#false) if the
-deadline is reached first. A null `pInputEvent` or a `wMilliseconds` value of
+deadline is reached first or Unix standard input has ended and no buffered
+input remains. A null `pInputEvent` or a `wMilliseconds` value of
 1000 or greater also returns [`FALSE`](../constants/general.md#false) and sets
 [`od_control.od_error`](../control/runtime.md#od_error) to
 [`ERR_PARAMETER`](../constants/errors.md#err_parameter).

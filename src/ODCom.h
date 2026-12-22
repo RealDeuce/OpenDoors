@@ -129,6 +129,9 @@ tODResult ODComClearOutbound(tPortHandle hPort);
 tODResult ODComInbound(tPortHandle hPort, int *pnInboundWaiting);
 tODResult ODComOutbound(tPortHandle hPort, int *pnOutboundWaiting);
 tODResult ODComCarrier(tPortHandle hPort, BOOL *pbIsCarrier);
+#ifdef ODPLAT_NIX
+BOOL ODStdioEOF(void);
+#endif
 tODResult ODComSetDTR(tPortHandle hPort, BOOL bHigh);
 tODResult ODComSendByte(tPortHandle hPort, BYTE btToSend);
 tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait);

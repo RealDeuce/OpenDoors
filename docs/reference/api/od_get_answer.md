@@ -44,7 +44,8 @@ kernel processing while waiting.
 ## Return value
 
 The function returns the matching byte from `pszOptions`, or zero if the
-session ends. A null pointer, an empty string or a string of only line feeds
+session ends or Unix standard input ends without a matching key.
+A null pointer, an empty string or a string of only line feeds
 sets `od_control.od_error` to `ERR_PARAMETER` and returns zero without waiting
 for a key.
 

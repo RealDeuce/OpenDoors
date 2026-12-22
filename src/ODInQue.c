@@ -43,6 +43,7 @@
 #include "OpenDoor.h"
 #include "ODGen.h"
 #include "ODInQue.h"
+#include "ODCom.h"
 #include "ODPlat.h"
 #include "ODKrnl.h"
 #include "ODSafe.h"
@@ -588,6 +589,9 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
          if(pInputQueueInfo->nInIndex != pInputQueueInfo->nOutIndex)
             break;
 
+#ifdef ODPLAT_NIX
+         if(ODStdioEOF()) return(kODRCEndOfFile);
+#endif
          if (Timeout == 0)
             return(kODRCTimeout);
 

@@ -24,7 +24,9 @@ If `bWait` is [`TRUE`](../constants/general.md#true), the function waits until
 an acceptable character is available. While waiting, a single-threaded build
 continues normal [`od_kernel()`](od_kernel.md) processing and yields time to
 other tasks. If `bWait` is [`FALSE`](../constants/general.md#false), an empty
-queue causes an immediate zero return.
+queue causes an immediate zero return. Once Unix standard input ends and
+buffered keys run out, even a waiting call returns zero. With automatic
+carrier detection disabled, check [`od_carrier()`](od_carrier.md) before retrying.
 
 Line-feed bytes are discarded. This accommodates connections which supply the
 carriage-return/line-feed pair for Enter: the carriage return is returned and

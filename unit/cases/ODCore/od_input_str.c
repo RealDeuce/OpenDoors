@@ -163,7 +163,38 @@ static void stops_on_pending_exit_even_while_initialized(void)
    UT_ASSERT_EQ_INT('?', output[0]);
 }
 
+#ifdef ODPLAT_NIX
+#define UT_CUSTOM_MOCK_ODInputExhausted
+static BOOL ut_exhausted;
+BOOL utm_ODInputExhausted(void) { return ut_exhausted; }
+static void stops_on_stream_eof(void)
+{
+   char output[3] = {'?', '?', '?'};
+   reset_input();
+   ut_keys[0] = 0;
+   ut_keys[1] = '\r';
+   ut_key_count = 2;
+   utt_od_input_str(output, 2, 'A', 'Z');
+   UT_ASSERT_EQ_UINT(2, ut_key_index);
+   reset_input();
+   ut_keys[0] = 'A';
+   ut_keys[1] = 0;
+   ut_keys[2] = '\r';
+   ut_key_count = 3;
+   ut_exhausted = TRUE;
+   utt_od_input_str(output, 2, 'A', 'Z');
+   UT_ASSERT_EQ_UINT(2, ut_key_index);
+   UT_ASSERT_EQ_INT('A', output[0]);
+   UT_ASSERT_EQ_INT(0, output[1]);
+   UT_ASSERT_EQ_UINT(0, ut_disp_calls);
+   ut_exhausted = FALSE;
+}
+#endif
+
 static const UTTestCase ut_cases[] = {
+#ifdef ODPLAT_NIX
+   {"stream EOF", stops_on_stream_eof},
+#endif
    {"pending exit", stops_on_pending_exit_even_while_initialized},
    {"invalid parameters", rejects_each_invalid_parameter},
    {"filtered editing", filters_edits_limits_and_terminates_on_line_feed},

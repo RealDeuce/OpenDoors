@@ -315,6 +315,11 @@ static void reports_stdio_hangup_state(void)
    UT_ASSERT_EQ_INT(kODRCSuccess,
       utt_ODComCarrier(ODPTR2HANDLE(&ut_port, tPortInfo), &carrier));
    UT_ASSERT_EQ_INT(FALSE, carrier);
+   ut_hangup_pending = 0;
+   ut_port.bStdioEOF = TRUE;
+   UT_ASSERT_EQ_INT(kODRCSuccess,
+      utt_ODComCarrier(ODPTR2HANDLE(&ut_port, tPortInfo), &carrier));
+   UT_ASSERT_EQ_INT(FALSE, carrier);
 }
 #endif
 

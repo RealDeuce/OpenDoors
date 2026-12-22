@@ -193,6 +193,19 @@ ssize_t utm_recv(int socket_handle, void *buffer, size_t size, int flags)
 #endif
 
 #ifdef INCLUDE_STDIO_COM
+#define UT_CUSTOM_MOCK_isatty
+#define UT_CUSTOM_MOCK_od_sleep
+static int ut_terminal;
+static unsigned ut_sleep_ms;
+int utm_isatty(int descriptor)
+{
+   UT_ASSERT_EQ_INT(STDIN_FILENO, descriptor);
+   return ut_terminal;
+}
+void ODCALL utm_od_sleep(tODMilliSec ms)
+{
+   ut_sleep_ms += ms;
+}
 #define UT_CUSTOM_MOCK_select
 #define UT_CUSTOM_MOCK_read
 static int ut_stdio_select[3];
@@ -250,6 +263,7 @@ static void reset_get(void)
 #endif
 #ifdef INCLUDE_STDIO_COM
    ut_stdio_select_calls = 0; ut_stdio_read_result = 1;
+   ut_sleep_ms = ut_terminal = 0;
    ut_stdio_descriptor = STDIN_FILENO;
    for(index = 0; index < 3; ++index) ut_stdio_select[index] = 1;
 #endif
@@ -788,9 +802,51 @@ static void reports_stdio_select_and_read_outcomes(void)
       utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
    UT_ASSERT_EQ_INT(200000, ut_wait_us[0]);
    UT_ASSERT_EQ_INT(0, ut_wait_us[1]);
-   reset_get(); ut_port.Method = kComMethodStdIO; ut_stdio_read_result = 0;
-   UT_ASSERT_EQ_INT(kODRCGeneralFailure,
+   reset_get(); ut_port.Method = kComMethodStdIO;
+   ODMaxMSToWait = 20; errno = EINTR;
+   ut_stdio_select[0] = ut_stdio_select[1] = -1;
+   UT_ASSERT_EQ_INT(kODRCNothingWaiting,
+      utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
+   UT_ASSERT_EQ_UINT(2, ut_stdio_select_calls);
+   UT_ASSERT(ut_sleep_ms > 0 && ut_sleep_ms <= 10);
+   reset_get(); ut_port.Method = kComMethodStdIO;
+   ODMaxMSToWait = 10; ut_stdio_select[0] = -1; errno = EINTR;
+   UT_ASSERT_EQ_INT(kODRCNothingWaiting,
       utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, TRUE));
+   reset_get(); ut_port.Method = kComMethodStdIO;
+   ut_stdio_select[0] = -1; errno = EAGAIN;
+   UT_ASSERT_EQ_INT(kODRCNothingWaiting,
+      utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
+   reset_get(); ut_port.Method = kComMethodStdIO; ut_stdio_read_result = 0;
+   UT_ASSERT_EQ_INT(kODRCEndOfFile,
+      utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, TRUE));
+   UT_ASSERT_EQ_INT(kODRCEndOfFile,
+      utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
+   UT_ASSERT_EQ_UINT(1, ut_stdio_select_calls);
+   reset_get(); ut_port.Method = kComMethodStdIO; ut_stdio_read_result = 0;
+   ut_terminal = 1; ODMaxMSToWait = 2;
+   UT_ASSERT_EQ_INT(kODRCNothingWaiting,
+      utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
+   UT_ASSERT(ut_sleep_ms > 0 && ut_sleep_ms <= 2);
+   ut_ready_result = 0;
+   UT_ASSERT_EQ_INT(kODRCNothingWaiting,
+      utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
+   ut_ready_result = 1;
+   ut_ready_events = POLLHUP;
+   UT_ASSERT_EQ_INT(kODRCEndOfFile,
+      utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
+   reset_get(); ut_port.Method = kComMethodStdIO; ut_stdio_read_result = -1;
+   errno = EAGAIN;
+   UT_ASSERT_EQ_INT(kODRCNothingWaiting,
+      utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
+   UT_ASSERT_EQ_UINT(0, ut_sleep_ms);
+   errno = EINTR; ODMaxMSToWait = 50;
+   UT_ASSERT_EQ_INT(kODRCNothingWaiting,
+      utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
+   UT_ASSERT(ut_sleep_ms > 0 && ut_sleep_ms <= 10);
+   errno = EBADF;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure,
+      utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE));
    reset_get(); ut_port.Method = kComMethodStdIO;
    ut_port.bUsingClientsHandle = TRUE; ut_stdio_descriptor = ut_port.socket = 45;
    UT_ASSERT_EQ_INT(kODRCSuccess,
