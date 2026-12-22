@@ -1065,7 +1065,7 @@ ODAPIDEF void ODCALL od_sleep(tODMilliSec Milliseconds)
       Milliseconds %= 1000;
       ts.tv_nsec = (long)Milliseconds * 1000000L;
    }
-   while (nanosleep(&ts, &ts) == EINTR)
+   while(nanosleep(&ts, &ts) == -1 && errno == EINTR)
       ;
 #endif
 

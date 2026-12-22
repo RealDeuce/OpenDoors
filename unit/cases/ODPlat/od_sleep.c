@@ -131,6 +131,9 @@ void WINAPI utm_Sleep(DWORD milliseconds)
 #endif
 
 #ifdef ODPLAT_NIX
+static int ut_errno;
+#define UT_ERRNO_STORAGE ut_errno
+#include "../unix_errno_mock.h"
 #define UT_CUSTOM_MOCK_nanosleep
 static long ut_expected_seconds[6];
 static long ut_expected_nanoseconds[6];
@@ -143,6 +146,11 @@ int utm_nanosleep(CONST struct timespec *requested,
 {
    unsigned index = ut_nanosleep_index++;
    UT_ASSERT(index < ut_nanosleep_count);
+   if(index >= ut_nanosleep_count)
+   {
+      errno = EINVAL;
+      return(-1);
+   }
    UT_ASSERT_EQ_INT(ut_expected_seconds[index], requested->tv_sec);
    UT_ASSERT_EQ_INT(ut_expected_nanoseconds[index], requested->tv_nsec);
    if(ut_nanosleep_results[index] == EINTR)
@@ -150,7 +158,13 @@ int utm_nanosleep(CONST struct timespec *requested,
       remaining->tv_sec = ut_expected_seconds[index + 1];
       remaining->tv_nsec = ut_expected_nanoseconds[index + 1];
    }
-   return(ut_nanosleep_results[index]);
+   if(ut_nanosleep_results[index] != 0)
+   {
+      errno = ut_nanosleep_results[index];
+      return(-1);
+   }
+   /* A successful call may leave errno set by the last interruption. */
+   return(0);
 }
 #ifndef OD_THREAD_SUPPORT
 #define UT_CUSTOM_MOCK_clock_gettime
@@ -193,6 +207,7 @@ static void reset_common(void)
    ut_sleep_index = 0;
 #endif
 #ifdef ODPLAT_NIX
+   ut_errno = 0;
    ut_nanosleep_count = 0;
    ut_nanosleep_index = 0;
 #ifndef OD_THREAD_SUPPORT
@@ -294,19 +309,30 @@ static void sleeps_under_single_threaded_unix(void)
    ut_nanosleep_results[1] = 0;
    utt_od_sleep(0);
    UT_ASSERT_EQ_UINT(1, ut_init_calls);
+   UT_ASSERT_EQ_UINT(2, ut_nanosleep_index);
 
-   ut_nanosleep_count = 4;
+   ut_nanosleep_count = 5;
    ut_expected_seconds[2] = 1;
    ut_expected_nanoseconds[2] = 234000000;
    ut_nanosleep_results[2] = EINTR;
    ut_expected_seconds[3] = 0;
    ut_expected_nanoseconds[3] = 500000000;
-   ut_nanosleep_results[3] = 0;
+   ut_nanosleep_results[3] = EINTR;
+   ut_expected_seconds[4] = 0;
+   ut_expected_nanoseconds[4] = 150000000;
+   ut_nanosleep_results[4] = 0;
    utt_od_sleep(1234);
-   UT_ASSERT_EQ_UINT(2, ut_clock_calls);
-   UT_ASSERT_EQ_UINT(4, ut_nanosleep_index);
-   UT_ASSERT_EQ_UINT(2, ut_entry_calls);
-   UT_ASSERT_EQ_UINT(2, ut_exit_calls);
+   UT_ASSERT_EQ_UINT(5, ut_nanosleep_index);
+
+   ut_nanosleep_count = 6;
+   ut_expected_seconds[5] = 0;
+   ut_expected_nanoseconds[5] = 9000000;
+   ut_nanosleep_results[5] = EINVAL;
+   utt_od_sleep(9);
+   UT_ASSERT_EQ_UINT(3, ut_clock_calls);
+   UT_ASSERT_EQ_UINT(6, ut_nanosleep_index);
+   UT_ASSERT_EQ_UINT(3, ut_entry_calls);
+   UT_ASSERT_EQ_UINT(3, ut_exit_calls);
 }
 #endif
 
