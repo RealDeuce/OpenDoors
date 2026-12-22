@@ -41,8 +41,12 @@ callbacks, bitmap graphics, process launching and platform support.
 The C++ door owns V6 initialization, hooks and shutdown. C compatibility
 aliases and compiler definitions retain their [native test evidence](../tests/acceptance/public-contract.json).
 
+In the native source archive, use `-DBUILD_TESTING=ON` in the example
+above and run `ctest --test-dir build/cpp -C Release --output-on-failure`
+after building. The tests require Python 3.
+
 For an offline check with an installed compiler, CMake, Python 3 and a
-symbol inspection tool, run `python3 cpp/tools/verify.py` from the root.
+symbol inspection tool, run `python3 cpp/tools/verify.py` from a full checkout.
 This builds temporary SDKs and applications, runs both linkage modes
 and exercises the other bindings' Python fixtures without building
 those bindings. See [verification](VERIFICATION.md) and the

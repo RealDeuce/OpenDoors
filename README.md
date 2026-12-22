@@ -12,6 +12,19 @@ both local and remote screens, creates ANSI/AVATAR/RIP control sequences, and
 provides a sysop interface. The 6.2x changes by Rob Swindell added TCP socket
 (Telnet) and Door32.sys support.
 
+## Native source distribution
+
+For C and C++ packages, use `OpenDoors-<version>-src.tar.gz` from the
+[GitHub release](https://github.com/RealDeuce/OpenDoors/releases). Verify
+its digest against the release's `SHA256SUMS`, then unpack it and follow
+the [CMake instructions](#cmake-builds) inside `OpenDoors-<version>/`.
+The archive includes the C library, header-only C++20 API, examples,
+CTest suites, DOS build files and bundled third-party sources.
+
+The [full repository](https://github.com/RealDeuce/OpenDoors) also contains
+the documentation sources, maintainer tools, unit harness, historical files
+and the Go, Python and Rust bindings referenced below.
+
 ## Documentation
 
 The current API and integration documentation is published as the
@@ -142,7 +155,7 @@ the reported OS family and version, screen cells, keyboard input and code
 pages before and after shutdown.
 Compatibility with original Windows installations still needs native testing.
 To repeat the checks on Linux with Open Watcom, 32-bit Wine and Xvfb available,
-run the following from the repository root.
+run the following from a full checkout.
 
 ```sh
 export WATCOM="$HOME/watcom"

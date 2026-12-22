@@ -33,6 +33,14 @@ The public C version macro is `OD_VERSION 0x640`.
   have separate publication steps. See the source guides for build
   instructions and supported targets.
 
+## Native source
+
+Use `OpenDoors-<version>-src.tar.gz` for C and C++ packaging. It includes
+the native build files, DOS support, C++20 headers, examples, tests and
+third-party sources. The archive extracts into `OpenDoors-<version>/`.
+The release includes an attested `SHA256SUMS` file for all 13 archives.
+GitHub's automatic source downloads contain the full repository.
+
 ## SDKs
 
 - MSVC x86 and x64 SDKs contain the shared DLL, import library, `/MD` static

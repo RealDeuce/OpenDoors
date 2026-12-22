@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Stage clean OpenDoors release trees from build and documentation output."""
+"""Stage OpenDoors sources, SDKs and offline documentation for release."""
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 from importlib.metadata import distribution
@@ -15,6 +16,42 @@ EXAMPLE_SOURCES = (
     "ex_vote.c", "ex_votio.c", "ex_votio.h",
 )
 PERSONALITY_SOURCES = ("ODStand.c", "ODPCB.c", "ODRA.c", "ODWCat.c")
+
+# Include the native CMake projects and their test inputs. The maintainer
+# verification scripts that exercise other language bindings need a full clone.
+NATIVE_PATHS = (
+    "VERSION", "LICENSE", "licenses", "README.md", "CHANGELOG.md",
+    "CMakeLists.txt", "cmake", "GNUmakefile", "build-msvc.ps1", "odoors.props",
+    "include", "src", "examples", "tests", "dos", "tools/turboc",
+    "third_party/trio", "third_party/st_console", "tools/local-display",
+    "tools/check_api_docs.py", "tools/check_public_contract.py",
+    "tools/check_public_symbols.py", "tools/wine-ctest",
+    "cpp/CMakeLists.txt", "cpp/README.md", "cpp/examples", "cpp/tests",
+    "cpp/contract.tsv", "cpp/tools/check_contract.py",
+)
+
+
+def source(args):
+    # Pin all reads to one commit, even in a checkout with local build output.
+    revision = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    base = subprocess.check_output(
+        ["git", "show", f"{revision}:VERSION"], cwd=ROOT, text=True).strip()
+    asset = args.asset_version if args.asset_version is not None else base
+    if (not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", base) or
+            not re.fullmatch(rf"{re.escape(base)}(?:-rc[1-9][0-9]*|-dry-run)?", asset)):
+        raise SystemExit(f"invalid source archive version {asset!r} for {base}")
+
+    destination = Path(args.destination).resolve()
+    destination.mkdir(parents=True, exist_ok=True)
+    name = f"OpenDoors-{asset}"
+    archive = destination / f"{name}-src.tar.gz"
+    # Git supplies the commit timestamp, tracked modes and a PAX commit ID.
+    subprocess.run([
+        "git", "-c", "tar.umask=0022", "archive", "--format=tar.gz",
+        f"--prefix={name}/", f"--output={archive}", revision, "--", *NATIVE_PATHS,
+    ], cwd=ROOT, check=True)
+    print(archive)
 
 
 def version():
@@ -218,6 +255,11 @@ def add_metadata_arguments(parser):
 def main():
     parser = argparse.ArgumentParser()
     subparsers = parser.add_subparsers(dest="command", required=True)
+
+    source_parser = subparsers.add_parser("source")
+    source_parser.add_argument("--destination", required=True, help="output directory")
+    source_parser.add_argument("--asset-version", help="version with optional -rcN or -dry-run")
+    source_parser.set_defaults(function=source)
 
     metadata_parser = subparsers.add_parser("metadata")
     metadata_parser.add_argument("--prefix", required=True)

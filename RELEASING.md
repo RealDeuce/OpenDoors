@@ -72,6 +72,8 @@ python3 tools/check_version.py --tag "v$version-rc1"
 python3 tools/check_version.py --tag "v$version"
 python3 tools/check_api_docs.py
 python3 tools/check_public_contract.py
+python3 tools/test_source_release.py
+python3 tools/stage_release.py source --destination build/source-release
 python3 unit/tools/inventory.py --check
 python3 unit/tools/check.py
 mkdocs build --strict
@@ -82,6 +84,14 @@ cmake -S . -B build/release-check -DCMAKE_BUILD_TYPE=Release \
 cmake --build build/release-check --config Release
 ctest --test-dir build/release-check -C Release --output-on-failure
 ```
+
+The source command archives the native paths from the current Git commit.
+It ignores staged, unstaged and untracked changes. The default filename is
+`OpenDoors-$version-src.tar.gz`. Pass `--asset-version "$version-rc1"` or
+`--asset-version "$version-dry-run"` to reproduce the corresponding filename
+and top-level directory. The embedded `VERSION` stays at the base version.
+To check the source commit, use
+`gzip -dc build/source-release/OpenDoors-$version-src.tar.gz | git get-tar-commit-id`.
 
 Rehearse each binding included in the candidate with its own tools. Native
 and DOS builds remain independent of these toolchains.
@@ -138,7 +148,7 @@ gh run download "$run" --name "OpenDoors-$version-dry-run-release-assets" \
   --dir "build/rehearsal-$run"
 ```
 
-Expect **12 archives** from the collection job. Check names and contents
+Expect **13 archives and SHA256SUMS** from the collection job. Check names and contents
 against [the staging script](tools/stage_release.py) and the workflow.
 
 | Count | Contents |
@@ -149,6 +159,13 @@ against [the staging script](tools/stage_release.py) and the workflow.
 | 2 | macOS x86-64 and arm64 |
 | 3 | DOS large model for Turbo C 2.01 and Open Watcom, plus Open Watcom DOS32 |
 | 1 | Offline documentation, C examples, personalities and runtime data |
+| 1 | Native C and C++ source, tests, examples, DOS build files and bundled dependencies |
+
+Run `sha256sum -c SHA256SUMS` in the downloaded directory. Extract
+`OpenDoors-$version-dry-run-src.tar.gz` outside the checkout. Repeat the
+native CMake build and CTest commands there, install into a fresh prefix
+and run the [C++ examples and tests](cpp/README.md) against that installation.
+The release job also stages the Turbo C inputs from this tree.
 
 Unpack in fresh directories. Check `VERSION`, notices and each SDK's
 `BUILDINFO.txt` against the commit, toolchain and target. Open `docs/index.html`
@@ -221,17 +238,19 @@ gh release view "$tag" --json url,tagName,isDraft,isPrerelease,assets
   gh release download "$tag" --dir "build/published-$run"
   diff -qr "build/assets-$run" "build/published-$run"
   set -- "build/published-$run"/*
-  test "$#" -eq 12
+  test "$#" -eq 14
   for file do
     gh attestation verify "$file" --repo RealDeuce/OpenDoors \
       --source-ref "refs/tags/$tag" --source-digest "$sha"
     cmake -E sha256sum "$file"
   done
+  cd "build/published-$run"
+  sha256sum -c SHA256SUMS
 )
 ```
 
 Repeat the archive and consumer checks on the downloaded files. Record
-all 12 successful attestations and SHA-256 hashes. If anything changes,
+all 14 successful asset verifications and SHA-256 hashes. If anything changes,
 rehearse the new commit and use the next unused RC number. Once the RC
 passes review and final publication is approved, set `tag="v$version"`
 and repeat this section on the same commit. The final tag rebuilds every

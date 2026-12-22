@@ -323,6 +323,47 @@ jobs:
           path: build/release/*.tar.gz
           if-no-files-found: error
 
+  source:
+    name: Native C and C++ source distribution
+    needs: validate
+    runs-on: ubuntu-latest
+    env:
+      ASSET_VERSION: ${{ needs.validate.outputs.asset_version }}
+      PYTHONDONTWRITEBYTECODE: '1'
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Package and extract the committed sources
+        run: |
+          python3 tools/test_source_release.py
+          python3 tools/stage_release.py source --destination build/release \
+            --asset-version "$ASSET_VERSION"
+          archive="build/release/OpenDoors-$ASSET_VERSION-src.tar.gz"
+          mkdir "$RUNNER_TEMP/source"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/source"
+
+      - name: Build, test and install from the extracted tree
+        run: |
+          cd "$RUNNER_TEMP/source/OpenDoors-$ASSET_VERSION"
+          tools/turboc/stage "$RUNNER_TEMP/turboc"
+          python3 cpp/tools/check_contract.py
+          cmake -S . -B ../native -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
+            -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/sdk"
+          cmake --build ../native --parallel
+          ctest --test-dir ../native --output-on-failure
+          cmake --install ../native
+          cmake -S cpp -B ../cpp -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
+            -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/sdk"
+          cmake --build ../cpp --parallel
+          ctest --test-dir ../cpp --output-on-failure
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-native-source
+          path: build/release/*-src.tar.gz
+          if-no-files-found: error
+
   companion:
     name: Examples and offline documentation
     needs: validate
@@ -723,6 +764,7 @@ jobs:
       - windows-mingw
       - windows-openwatcom
       - macos
+      - source
       - companion
       - dos-openwatcom
       - dos-openwatcom32
@@ -748,8 +790,13 @@ jobs:
         run: |
           find dist -maxdepth 1 -type f -print -exec file {} \;
           count=$(find dist -maxdepth 1 -type f | wc -l)
-          test "$count" -eq 12
+          test "$count" -eq 13
+          test -s "dist/OpenDoors-${{ needs.validate.outputs.asset_version }}-src.tar.gz"
           test -s "dist/OpenDoors-${{ needs.validate.outputs.asset_version }}-windows-openwatcom-x86.zip"
+          cd dist
+          sha256sum -- *.tar.gz *.zip > SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" -eq 13
+          sha256sum --check SHA256SUMS
 
       - name: Upload combined dry-run artifact
         uses: actions/upload-artifact@v7

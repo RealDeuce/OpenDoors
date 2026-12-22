@@ -20,6 +20,8 @@ Traditional OpenDoors version 6.40.
 
 ### Door development
 
+- Added a native C and C++ source archive for downstream packages and a
+  SHA-256 manifest covering the release archives.
 - Added the Rust workspace with a bundled static library, an installed SDK
   option and Hello, Vote, Ski and binary echo examples. The initial crate
   versions are `opendoors-sys 6.4.0` and `opendoors 0.1.0`.
