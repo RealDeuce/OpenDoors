@@ -50,9 +50,8 @@ int main(int argc, char** argv)
             .parse_args(argc, argv)
             .open();
 
-        auto user = door.user();
-        door.println("Hello, " + user.name + "!");
-        door.println("Press any key to return to the BBS.");
+        door.print("Hello world! This is a very simple OpenDoors program.\n\r");
+        door.print("Press any key to return to the BBS!\n\r");
         door.read_key();
         door.finish();
     } catch (const std::exception& error) {
@@ -340,14 +339,14 @@ inputs for application logic and scripted sessions for end-to-end checks.
 | Example | Evidence |
 | --- | --- |
 | Hello | Greet a fixture caller, read a key and return to the BBS locally and remotely. Check the documented build from a clean directory. |
-| Vote | Add a question, vote, reject duplicates and reload results. Interleave C and C++ nodes, exercise simultaneous updates and test truncated files and failed writes. |
-| Ski | Script steering, collisions, scoring, quit and reload on ANSI and plain displays. Verify frame timing under input load. |
+| Vote | Check filtered pages, configurable results and graphs. Interleave C and C++ nodes, reject duplicates and test simultaneous updates, truncated files and failed writes. |
+| Ski | Script steering, collisions, scoring and menu navigation on ANSI and plain displays. Verify frame timing under input load and display local dates. |
 | Binary | Exchange `ODBIN1` frames with a two-byte big-endian length and up to 4096 payload bytes. Exercise empty, maximum, oversized and partial frames, deadlines and changing Telnet mode. |
 
 Keep Vote's 236-byte users, 664-byte questions, little-endian fields,
 exact caller bytes, `VOTE.SYN`, `VoteUsers` and `VoteQuestions`. Document
 recovery limits across two files. Keep C's ABI-dependent Ski scores
-separate. Verify the `SKI1` format and locking before sharing score files
+separate. Verify the `SKI2` format and locking before sharing score files
 with Rust. Compare Binary against the same wire fixtures as Rust.
 
 ### 8. Verify and document delivery

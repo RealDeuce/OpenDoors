@@ -8,50 +8,42 @@ from remote import launch, until
 
 
 def check(root, services, first, second):
+    menu = b"[E] to Exit:"
     scores = root / "ski-rust.tsv"
-    rust = second != first
-    with launch(root, [first], node=1, user="Ada") as one, \
-            launch(root, [second], node=2, user="Renée", expected=10 if rust else 0) as two:
-        if rust:
-            until(two, b"[E] to Exit:")
-            two.sendall(b"\r")
-            # Wait for the second frame so both entries will have nonzero scores.
-            until(two, b"\xfe")
-            until(two, b"\xfe")
-        else:
-            until(two, b"Score 1")
-        until(one, b"Score 1")
+    with launch(root, [first], node=1, user="Ada", expected=10) as one, \
+            launch(root, [second], node=2, user="Renée", expected=10) as two:
+        for peer in (one, two):
+            until(peer, menu)
+            peer.sendall(b"\r")
+            # Let both players earn a nonzero score before leaving the course.
+            until(peer, b"\xfe")
+            until(peer, b"\xfe")
         with launch(root, [services, "ski_holder"], node=3) as holder:
             until(holder, b"held")
-            one.sendall(b"q")
-            two.sendall(b"q"*30 if rust else b"q")
-            # Even after both sessions quit, the existing lock must defer both saves.
-            # Already queued frame bytes cannot tell us that a node has quit.
-            # Leave the sockets alone and watch the shared file under the lock.
+            for peer in (one, two):
+                peer.sendall(b"q" * 30)
+            for peer in (one, two):
+                until(peer, b"Your Score is:")
+            # The score file must remain absent while the third node holds it.
             time.sleep(.3)
             if scores.exists():
                 raise AssertionError("score file appeared under lock")
             holder.sendall(b"r")
             until(holder, b"free")
-        until(one, b"Final score")
-        if rust:
-            until(two, b"return to menu:")
-            two.sendall(b"\rE")
-        else:
-            until(two, b"Final score")
+        for peer in (one, two):
+            until(peer, b"return to menu:")
+            peer.sendall(b"\rE")
     lines = scores.read_text(encoding="utf8").splitlines()
     if lines[0] != "SKI2" or sorted(line.split("\t")[1] for line in lines[1:]) != ["Ada", "Renée"]:
         raise AssertionError(lines)
     for program in (first, second):
-        menu = rust and program == second
-        with launch(root, [program], encoding="UTF-8", expected=10 if menu else 0) as peer:
-            if menu:
-                until(peer, b"[E] to Exit:")
-                peer.sendall(b"H")
-            table = until(peer, b"to continue:" if menu else b"Steer")
+        with launch(root, [program], encoding="UTF-8", expected=10) as peer:
+            until(peer, menu)
+            peer.sendall(b"H")
+            table = until(peer, b"to continue:")
             if b"Ada" not in table or "Renée".encode() not in table:
                 raise AssertionError(table)
-            peer.sendall(b"\rE" if menu else b"Q")
+            peer.sendall(b"\rE")
 
 
 if __name__ == "__main__":

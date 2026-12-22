@@ -69,6 +69,10 @@ struct user_record {
     }
 };
 
+struct answers_full : std::runtime_error {
+    answers_full() : std::runtime_error("Sorry, this question already has the maximum number of answers.") {}
+};
+
 struct question {
     static constexpr auto path = "vote.qst";
     static constexpr auto resource = "VoteQuestions";
@@ -94,7 +98,8 @@ struct question {
     unsigned append(std::string_view answer)
     {
         auto i = count.get();
-        if (!open.get() || i >= answers.size())
+        if (i >= answers.size()) throw answers_full{};
+        if (!open.get())
             throw std::runtime_error("no more answers allowed");
         answers[i].set(answer);
         votes[i].set(0);

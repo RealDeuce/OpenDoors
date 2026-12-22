@@ -22,9 +22,8 @@ try {
         .program("Hello", "1.0")
         .parse_args(argc, argv)
         .open();
-    auto user = door.user();
-    door.println("Hello, " + user.name + "!");
-    door.println("Press any key to return to the BBS.");
+    door.print("Hello world! This is a very simple OpenDoors program.\n\r");
+    door.print("Press any key to return to the BBS!\n\r");
     door.read_key();
     door.finish();
     return 0;
@@ -122,9 +121,44 @@ explains how to handle a saturated clock.
 
 ## Display and input
 
-The [C++ examples](https://github.com/RealDeuce/OpenDoors/tree/master/cpp/examples)
-use the same installed SDK as Hello. Try Ski to see [timed input and screen
-updates](../reference/cpp/terminal.md) within a fixed frame budget.
+Build the [C++ examples](https://github.com/RealDeuce/OpenDoors/tree/master/cpp)
+with the same installed SDK as Hello. Run Ski and Vote from a writable
+directory for their data files.
+
+### Grand Slalom
+
+Run `ski --local --silent`. Press **Enter** to start, **Q** to ski left
+and **W** to ski right. The arrow keys and **A**/**D** also work. Each
+beep signals a narrower course. After a crash, press **Enter** to return
+to the menu. **H** shows the top 15 scores with local dates. **E** returns
+to the BBS with exit status 10, just like the C game.
+
+In [ski.cpp](https://github.com/RealDeuce/OpenDoors/blob/master/cpp/examples/ski.cpp),
+`race` sets a deadline before drawing each frame. Every call to
+[`read_event_until`](../reference/cpp/door-read_event_until.md) uses that
+same deadline so steering cannot extend the 100 ms frame. Plain terminals
+show an ASCII course. ANSI and AVATAR show block graphics, and ANSI
+cursor movement leaves tracks behind the skier.
+
+The [shared scoreboard](examples.md#ski) uses `SKI2`. Keep older `SKI1`
+files and the native game's `skigame.dat` separate.
+
+### Vote
+
+Run `vote --local --silent`. Press **A** to add a question and up to 15
+answers. End the list with a blank line, decide whether voters may add
+answers and confirm the save. Use **V** to vote and **R** to see results.
+Choose a question with **1–9** or **A–H**. **N** and **P** change pages
+and **Q** leaves the list. Type an answer number and press **Enter**.
+
+By default, results include only questions you have answered. Add
+`ViewUnanswered Yes` to `door.cfg` to include every question. See the
+configuration callback in [vote.cpp](https://github.com/RealDeuce/OpenDoors/blob/master/cpp/examples/vote.cpp).
+Vote tries a [menu file](../reference/cpp/door-menu.md) named `VOTE`
+before drawing its built-in menu. At the main menu, **P** pages the
+operator, **E** returns to the BBS and **H** asks you to confirm hangup.
+
+### Windows and editors
 
 For [windows, editors and local graphics](../reference/cpp/capabilities.md),
 use the same door. For example, save a panel before drawing over it and

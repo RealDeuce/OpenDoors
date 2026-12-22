@@ -38,7 +38,8 @@ int main()
     q.open.set(1);
     for (unsigned n = 0; n < 15; ++n)
         CHECK(q.append(std::to_string(n)) == n);
-    rejects([&] { q.append("more"); });
+    try { q.append("more"); CHECK(false); }
+    catch (const answers_full&) {}
     q.validate();
     q.increment(14);
     CHECK(q.total.get() == 1 && q.votes[14].get() == 1);

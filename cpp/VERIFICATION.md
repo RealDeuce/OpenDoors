@@ -105,7 +105,10 @@ Rust example. The offline verifier requires no Rust, Go or Python binding.
 
 ```sh
 python3 cpp/tests/vote.py "$T/Static/vote" interop "$T/native/bin/ex_vote"
-python3 rust/tools/test_examples.py --bin "$T/Static" --extended --c-vote "$T/native/bin/ex_vote"
+python3 rust/tools/test_examples.py --bin "$T/Static" --extended --c-vote "$T/native/bin/ex_vote" \
+    Examples.test_hello Examples.test_binary Examples.test_c_screens Examples.test_local_dates \
+    Examples.test_ski Examples.test_vote Examples.test_vote_menu Examples.test_vote_pages \
+    Examples.test_vote_errors Examples.test_extended_contention Examples.test_c_vote
 python3 cpp/tests/scores.py "$T/Static/services" "$T/Static/ski" "$PWD/rust/target/debug/examples/ski"
 ```
 
@@ -274,3 +277,28 @@ and permitted assignments for all 235 Unix field tags. The strict MkDocs
 build and native inventory and ownership checks passed. This run used the
 headless bitmap fallback and a deterministic test adapter for successful
 frames. It did not exercise Windows, a graphical display or a physical modem.
+
+### Restoring the C examples
+
+With the installed SDK and C Vote configured in `$T/cpp`, the first
+run of the following command failed all four tests. Hello sent a shorter
+greeting, Slalom started in column 20 instead of 17, and Ski and Vote
+never displayed the expected menus.
+
+```sh
+ctest --test-dir "$T/cpp" -R '^(hello.remote|slalom|ski.plain|vote.append)$' -j4 --output-on-failure
+```
+
+The same command passed after restoration. A separate run of
+`ctest --test-dir "$T/cpp" -R '^vote.last_answer$' --output-on-failure`
+initially reported a file write failure when another voter took the last
+answer slot. It now checks the capacity message, the winning answer and
+rollback of the other caller's vote flag.
+
+On FreeBSD amd64, Clang 21 passed all 81 static CTest cases and GCC 14
+passed the 15 affected shared cases. The C and C++ plain and ANSI screens
+matched for Hello, the Grand Slalom menu, Vote question entry and the
+split-vote results table. The mixed Rust and C++ Ski test verified
+concurrent saves and reloads of dated `SKI2` records. The three restored
+examples and the two record and course test executables cross-linked
+with MinGW-w64 for Windows x64. Windows execution remains unverified.

@@ -110,7 +110,7 @@ if(BUILD_TESTING)
 
     door_program(records tests/records.cpp)
     add_test(NAME records COMMAND records)
-    door_tests(vote vote append errors contention)
+    door_tests(vote vote append errors contention last_answer)
     set(OPENDOORS_C_VOTE "" CACHE FILEPATH "Optional C Vote interoperability test executable")
     if(OPENDOORS_C_VOTE)
         add_test(NAME vote.interop

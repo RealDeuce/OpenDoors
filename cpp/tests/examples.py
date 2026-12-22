@@ -11,7 +11,8 @@ from remote import clean_env, launch, receive, until
 def hello(directory, program, case):
     if case == "remote":
         with launch(directory, [program], user="Ada") as peer:
-            greeting = b"Hello, Ada!\r\nPress any key to return to the BBS.\r\n"
+            greeting = (b"Hello world! This is a very simple OpenDoors program.\n\r"
+                        b"Press any key to return to the BBS!\n\r")
             actual = receive(peer, len(greeting))
             if actual != greeting:
                 raise AssertionError(actual)
@@ -64,35 +65,62 @@ def binary(directory, program, case):
 
 def ski(directory, program, case):
     path = directory / "ski-rust.tsv"
+    menu = b"[H] to view High Scores, [E] to Exit:"
     if case == "corrupt":
-        path.write_bytes(b"SKI2\n11\ttruncated")
-        with launch(directory, [program], expected=1, error_text=b"score record"):
-            pass
-        assert path.read_bytes() == b"SKI2\n11\ttruncated"
+        for data in (b"SKI2\n11\ttruncated", b"SKI1\n11\tAda\n"):
+            path.write_bytes(data)
+            with launch(directory, [program], expected=10) as peer:
+                until(peer, menu)
+                peer.sendall(b"H")
+                until(peer, b"Unable to access high score file!")
+                peer.sendall(b"\r\r" + b"q" * 30)
+                until(peer, b"Unable to access high score file!")
+                peer.sendall(b"\rE")
+            assert path.read_bytes() == data
         return
     ansi = case == "ansi"
-    with launch(directory, [program], ansi=ansi, user="Ada") as peer:
-        start = until(peer, b"Score 0  Player 20")
+    with launch(directory, [program], ansi=ansi, user="Ada", expected=10) as peer:
+        start = until(peer, menu)
+        assert b"Grand Slalom" in start and b"key to ski left" in start
         assert (b"\x1b[" in start) == ansi, start
-        peer.sendall(b"\x1b[D" if ansi else b"a")
+        peer.sendall(b"\r")
+        skier = b"\xfe" if ansi else b"o"
+        first = until(peer, skier)
+        assert first.endswith((b"\xdf" + b"\xdb" * 15 if ansi else b"\\" + b" " * 15) + skier)
+        peer.sendall(b"w")
         if case == "load":
             for _ in range(45):
                 peer.sendall(b"x" * 4)
                 time.sleep(.01)
             peer.settimeout(.2)
-        until(peer, b"Score 2  Player 19")
+        second = until(peer, skier)
+        if ansi:
+            assert b"\x1b[16D" in second and b"\xb2" in second
+        else:
+            assert second.split(b"\r\n")[-1].index(skier) == 17, second
+        if case == "load":
+            for _ in range(3):
+                until(peer, skier)
         peer.settimeout(5)
-        peer.sendall(b"q")
-        until(peer, b"Final score ")
+        peer.sendall(b"q" * 20)
+        finish = until(peer, b"return to menu:")
+        assert b"Game Over" in finish and b"Congratulations!" in finish
+        peer.sendall(b"\rH")
+        board = until(peer, b"to continue:")
+        assert b"Record Date" in board and b"Ada" in board and b" at " in board
+        peer.sendall(b"\rE")
+        until(peer, b"Goodbye from SKIGAME!")
     data = path.read_bytes()
-    header, row = data.splitlines()
+    header, row, end = data.split(b"\n")
     points, name, played = row.split(b"\t")
-    assert header == b"SKI2" and points.isdigit() and name == b"Ada" and played.isdigit(), data
-    with launch(directory, [program], ansi=ansi, user="Bob") as peer:
-        assert b"Ada" in until(peer, b"Steer")
-        peer.sendall(b"a" * 30)
-        until(peer, b"Off the course!")
-        until(peer, b"Final score ")
+    assert header == b"SKI2" and not end and name == b"Ada", data
+    assert int(points) > 0 and 0 < int(played) <= 0xffffffff, data
+    with launch(directory, [program], ansi=ansi, user="Bob", expected=10) as peer:
+        until(peer, menu)
+        peer.sendall(b"\r" + b"W" * 30)
+        until(peer, b"Your Score is: 0")
+        until(peer, b"return to menu:")
+        peer.sendall(b"\rE")
     assert path.read_bytes().startswith(data) and b"\tBob\t" in path.read_bytes()
 
 

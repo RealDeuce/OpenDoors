@@ -25,10 +25,14 @@ on Windows. No Python interpreter is needed to build the examples alone.
 
 | Example | Try it |
 | --- | --- |
-| [Hello](examples/hello.cpp) | Greet a local or remote caller and wait for a key. |
-| [Vote](examples/vote.cpp) | Add a question and vote from separate nodes sharing a directory. |
-| [Ski](examples/ski.cpp) | Steer with arrows or A and D. Press Q to save a score. |
+| [Hello](examples/hello.cpp) | Display the C example's two lines and wait for a key. |
+| [Vote](examples/vote.cpp) | Add a question with A, vote with V and review the results with R. |
+| [Ski](examples/ski.cpp) | Press Enter to race, steer with Q/W and use H at the menu for high scores. E exits with status 10. |
 | [Binary](examples/binary.cpp) | Launch with an inherited remote stream and an ODBIN1 client. |
+
+See the [example controls](../docs/guides/cpp.md#grand-slalom) and
+[shared file formats](../docs/guides/examples.md) before running multiple
+nodes. Grand Slalom shares dated `SKI2` scores with Go, Python and Rust.
 
 The [contract table](contract.tsv) tracks native coverage and the test
 owner for each binding operation. See [settings, editors and operator

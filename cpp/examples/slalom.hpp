@@ -8,53 +8,66 @@
 
 namespace ski {
 
+// Columns are one-based. A turn takes one frame, with no sideways motion.
 class course {
     std::minstd_rand random_;
-    int player_ = 20, left_ = 5, width_ = 30, direction_ = 1;
+    int player_ = 17, left_ = 1, right_ = 32, direction_ = 1;
     std::uint32_t points_ = 0;
 
 public:
     explicit course(unsigned seed) : random_(seed) {}
     int player() const { return player_; }
     int left() const { return left_; }
-    int width() const { return width_; }
+    int right() const { return right_; }
+    int direction() const { return direction_; }
     std::uint32_t points() const { return points_; }
 
-    bool steer(opendoors::key key)
+    void steer(opendoors::key key)
     {
         using opendoors::extended_key;
         if (auto ch = std::get_if<char32_t>(&key)) {
             switch (*ch) {
-            case U'q': case U'Q': case U'\x1b': return false;
-            case U'a': case U'A': key = extended_key::left; break;
-            case U'd': case U'D': key = extended_key::right; break;
-            default: return true;
+            case U'q': case U'Q': case U'a': case U'A': --player_; break;
+            case U'w': case U'W': case U'd': case U'D': ++player_; break;
             }
+        } else {
+            auto arrow = std::get<extended_key>(key);
+            if (arrow == extended_key::left) --player_;
+            if (arrow == extended_key::right) ++player_;
         }
-        auto arrow = std::get<extended_key>(key);
-        if (arrow == extended_key::left && player_ > 0) --player_;
-        if (arrow == extended_key::right && player_ < 39) ++player_;
-        return true;
+    }
+
+    bool move_course()
+    {
+        std::uniform_int_distribution<int> percent(0, 99);
+        if (percent(random_) < 10) {
+            direction_ *= -1;
+        } else {
+            left_ += direction_;
+            right_ += direction_;
+        }
+        bool shrink = (points_ + 1) % 100 == 0;
+        if (shrink) {
+            if (percent(random_) < 50) ++left_;
+            else --right_;
+        }
+        if (left_ < 1) {
+            direction_ = 1;
+            ++left_;
+            ++right_;
+        } else if (right_ > 79) {
+            direction_ = -1;
+            --left_;
+            --right_;
+        }
+        return shrink;
     }
 
     bool advance()
     {
-        if (random_() % 10 == 0) direction_ *= -1;
-        if (left_ + direction_ < 0 || left_ + width_ + direction_ >= 40)
-            direction_ *= -1;
-        left_ += direction_;
-        if (player_ <= left_ || player_ >= left_ + width_ || points_ == UINT32_MAX)
-            return false;
-        if (++points_ % 100 == 0 && width_ > 4) --width_;
+        if (player_ <= left_ || player_ >= right_) return false;
+        ++points_;
         return true;
-    }
-
-    std::string line() const
-    {
-        std::string trail(40, ' ');
-        trail[left_] = trail[left_ + width_] = direction_ > 0 ? '\\' : '/';
-        trail[player_] = 'o';
-        return trail + " Score " + std::to_string(points_) + "  Player " + std::to_string(player_);
     }
 };
 
@@ -81,12 +94,14 @@ inline std::string clean_name(std::string_view name)
     return result;
 }
 
-inline void record(scores& board, std::uint32_t points, std::string_view name, std::uint32_t played)
+inline bool record(scores& board, std::uint32_t points, std::string_view name, std::uint32_t played)
 {
     auto pos = std::find_if(board.begin(), board.end(),
                             [points](const score& row) { return points >= row.points; });
+    if (pos == board.end() && board.size() == 15) return false;
     board.insert(pos, score{points, clean_name(name), played});
     if (board.size() > 15) board.resize(15);
+    return true;
 }
 
 inline std::string serialize(const scores& board)

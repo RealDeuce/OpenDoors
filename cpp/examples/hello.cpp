@@ -8,9 +8,8 @@ try {
         .parse_args(argc, argv)
         .open();
 
-    auto user = door.user();
-    door.println("Hello, " + user.name + "!");
-    door.println("Press any key to return to the BBS.");
+    door.print("Hello world! This is a very simple OpenDoors program.\n\r");
+    door.print("Press any key to return to the BBS!\n\r");
     door.read_key();
     door.finish();
     return 0;
