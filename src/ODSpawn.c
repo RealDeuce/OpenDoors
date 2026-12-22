@@ -58,7 +58,6 @@
 #include "OpenDoor.h"
 #ifdef ODPLAT_NIX
 #include <fcntl.h>
-#include <signal.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -367,36 +366,12 @@ ODAPIDEF BOOL ODCALL od_spawn(const char *pszCommandLine)
 #endif /* ODPLAT_WIN32 */
 
 #ifdef ODPLAT_NIX
-   sigset_t block;
-   sigset_t OriginalMask;
    int retval;
-   int nSystemError;
 
    if(!ODSyncPublicCallAllowed()) return(FALSE);
 
-   /* Suspend kernel */
-   if(sigemptyset(&block) == -1 || sigaddset(&block, SIGALRM) == -1)
-   {
-      return(FALSE);
-   }
-   if(sigprocmask(SIG_BLOCK, &block, &OriginalMask) == -1)
-   {
-      return(FALSE);
-   }
    retval = system(pszCommandLine);
-   nSystemError = errno;
-
-   /* Restore kernel */
-   if(sigprocmask(SIG_SETMASK, &OriginalMask, NULL) == -1)
-   {
-      return(FALSE);
-   }
-
-   if(retval == -1)
-   {
-      errno = nSystemError;
-      return(FALSE);
-   }
+   if(retval == -1) return(FALSE);
    if(WIFEXITED(retval) && WEXITSTATUS(retval) == 127)
    {
       return(FALSE);
