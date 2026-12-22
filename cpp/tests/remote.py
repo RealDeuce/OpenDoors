@@ -146,6 +146,15 @@ def until(peer, marker):
     return bytes(result)
 
 
+def capabilities(directory, program, case):
+    with launch(directory, [program, case]) as peer:
+        for marker, data in [(b"field", b"2\r"), (b"popup", b"n"),
+                             (b"editor", b"hello\x1a\x1a"), (b"range", b"a42\r"),
+                             (b"answer", b"\r"), (b"key", b"z"), (b"event", b"\0")]:
+            until(peer, marker + b"-start")
+            peer.sendall(data)
+
+
 def services(directory, program, case):
     if case == "menu":
         with launch(directory, [program, case], encoding="UTF-8") as peer:
@@ -170,5 +179,5 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as work:
         program, case = sys.argv[1:]
         test = {"display": display, "input": input_case, "transport": transport,
-                "services": services}[Path(program).stem]
+                "services": services, "capabilities": capabilities}[Path(program).stem]
         test(Path(work).resolve(), program, case)

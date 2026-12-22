@@ -31,11 +31,11 @@ on Windows. No Python interpreter is needed to build the examples alone.
 | [Binary](examples/binary.cpp) | Launch with an inherited remote stream and an ODBIN1 client. |
 
 The [contract table](contract.tsv) tracks native coverage and the test
-owner for each binding operation. Rows owned by `native` retain their
-[existing C tests](../tests/acceptance/public-contract.json). These include
-DOS personalities, hardware ports, GUI integration and process spawning.
-Use the C API separately for direct control access. An active C++ door
-owns V6 initialization, hooks and shutdown.
+owner for each binding operation. See [settings, editors and operator
+display](../docs/reference/cpp/capabilities.md) for typed field access,
+callbacks, bitmap graphics, process launching and platform support.
+The C++ door owns V6 initialization, hooks and shutdown. C compatibility
+aliases and compiler definitions retain their [native test evidence](../tests/acceptance/public-contract.json).
 
 For an offline check with an installed compiler, CMake, Python 3 and a
 symbol inspection tool, run `python3 cpp/tools/verify.py` from the root.

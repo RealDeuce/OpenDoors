@@ -5,11 +5,6 @@
 
 namespace opendoors::detail {
 
-inline encoding field_encoding(const tODControl& c)
-{
-    return c.od_info_type == BBSDEVDRP ? encoding::utf8 : encoding::cp437;
-}
-
 inline user_info user(const session& native)
 {
     auto result = native.call([&](const auto& c) {

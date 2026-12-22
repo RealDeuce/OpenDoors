@@ -10,14 +10,32 @@ import re
 ROOT = Path(__file__).resolve().parents[2]
 
 
+# Counted output and C++ formatting cover several C spellings.
+EQUIVALENT = {
+    "od_disp_str": "od_disp",
+    "ODScrnDisplayChar": "ODScrnDisplayBuffer",
+    "ODScrnDisplayString": "ODScrnDisplayBuffer",
+    "ODScrnPrintf": "ODScrnDisplayBuffer",
+}
+
+
 def check():
     contract = json.loads((ROOT / "tests/acceptance/public-contract.json").read_text())
     native = {(row["kind"], row["name"]): row for row in contract["coverage"]}
     cpp = ROOT / "cpp"
     tests = {p.stem for p in (cpp / "tests").glob("*.cpp")}
     cmake = (cpp / "CMakeLists.txt").read_text()
+    # The C acceptance inventory originally listed only DOS for ODStat.
+    # Verify the installed headers' static Windows console guards directly.
+    sdk = (ROOT / "include/ODStat.h").read_text()
+    console = (ROOT / "include/opendoors/detail/console.hpp").read_text()
+    for guard in ("ODPLAT_WIN32", "OD_WINDOWS_CONSOLE", "OD_WIN32_STATIC"):
+        if f"defined({guard})" not in console or (
+                guard != "OD_WIN32_STATIC" and f"defined({guard})" not in sdk):
+            raise SystemExit(f"review console SDK guard {guard}")
     mapped = set()
-    dependencies = {"function": set(), "control-field": set()}
+    dependencies = {"function": set(), "control-field": set(),
+                    "personality-function": set(), "personality-global": set()}
     with (cpp / "contract.tsv").open(encoding="utf-8") as file:
         for group in csv.DictReader(file, delimiter="\t"):
             kind, owner = group["kind"], group["owner"]
@@ -31,13 +49,25 @@ def check():
                     raise SystemExit(f"duplicate or unknown {key}")
                 mapped.add(key)
                 row = native[key]
+                if kind in dependencies and owner == "native":
+                    raise SystemExit(f"missing C++ owner for {key}")
                 if owner == "native":
                     if not row["evidence"] or not set(row["evidence"]) <= contract["tests"].keys():
                         raise SystemExit(f"missing native test evidence for {key}")
+                elif kind.startswith("personality-"):
+                    if (not re.search(rf"\b{name}\b", sdk)
+                            or "personality.sdk" not in row["evidence"]
+                            or not {"dos16", "dos32"} <= set(row["platforms"])):
+                        raise SystemExit(f"review console personality SDK for {key}")
+                elif name in {
+                        "od_parse_cmd_line_cons", "od_app_icon", "od_cmd_show",
+                        "ODPLAT_WIN32", "OD_WIN32_STATIC"}:
+                    if "windows" not in row["platforms"]:
+                        raise SystemExit(f"review Windows support for {key}")
                 elif not {"unix", "windows"} <= set(row["platforms"]):
                     raise SystemExit(f"review platform-specific use of {key}")
-                elif kind in dependencies:
-                    dependencies[kind].add(name)
+                if kind in dependencies:
+                    dependencies[kind].add(EQUIVALENT.get(name, name))
     if mapped != native.keys():
         raise SystemExit(f"unreviewed public entries {native.keys() - mapped}")
     source = "\n".join(p.read_text(encoding="utf-8")
@@ -49,7 +79,7 @@ def check():
         if covered != used:
             raise SystemExit(f"review C++ {kind} mapping {covered ^ used}")
     print(f"C++ scope covers {len(mapped)} entries, including "
-          f"{len(dependencies['function'])} native calls and "
+          f"{len(dependencies['function'])} native function references and "
           f"{len(dependencies['control-field'])} control fields")
 
 

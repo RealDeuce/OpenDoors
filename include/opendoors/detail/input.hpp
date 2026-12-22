@@ -47,6 +47,14 @@ inline wait deadline(const session& native, std::optional<duration> timeout)
     return add_ms(seconds, fraction, ms);
 }
 
+inline wait absolute_wait(std::chrono::milliseconds elapsed)
+{
+    auto ms = elapsed.count();
+    if (ms < 0 || ms / 1000 > std::numeric_limits<DWORD>::max())
+        throw error(errc::invalid_argument, "session deadline");
+    return {static_cast<DWORD>(ms / 1000), static_cast<WORD>(ms % 1000), 0, true};
+}
+
 struct sample {
     bool remote, extended;
     unsigned char byte;
@@ -123,7 +131,11 @@ public:
 
     std::optional<event> read(const session& native, std::optional<duration> timeout)
     {
-        auto limit = deadline(native, timeout);
+        return read(native, deadline(native, timeout));
+    }
+
+    std::optional<event> read(const session& native, wait limit)
+    {
         bool utf8 = terminal(native).charset == encoding::utf8;
         bool local_mode = local(native);
         for (;;) {

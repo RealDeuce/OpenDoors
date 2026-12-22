@@ -3,6 +3,7 @@
 
 #include "notifications.hpp"
 #include <OpenDoor.h>
+#include "hooks.hpp"
 #include <atomic>
 #include <charconv>
 #include <thread>
@@ -21,7 +22,13 @@ struct setup {
     std::optional<telnet_binary> fallback;
     std::optional<std::array<char, 80>> log_path;
     std::optional<std::string> registry;
-    bool local{}, silent{}, notify{};
+    bool local{}, silent{}, notify{}, component_log{};
+    hooks callbacks;
+    using action = std::function<void(tODControl&)>;
+    std::vector<action> startup, live;
+    action parse;
+    std::vector<std::pair<INT16, std::function<void()>>> keys;
+    std::size_t personality_count{};
     encoding_errors policy{};
 };
 
@@ -64,6 +71,7 @@ extern "C" inline void opendoors_cpp_before_exit() noexcept
 {
     ended.store(true);
     notices.push(notification_kind::session_ending);
+    write_back();
 }
 
 inline error failure(std::string_view operation, int code)
@@ -81,6 +89,7 @@ inline error failure(std::string_view operation, int code)
 class session {
     const std::thread::id owner_ = std::this_thread::get_id();
     tODControl* control_{};
+    std::optional<hook_lifetime> callbacks_;
 
     void check_owner() const
     {
@@ -88,13 +97,15 @@ class session {
             throw error(errc::wrong_thread, "door belongs to another thread");
     }
 
-    void close(bool hangup)
+    void close(bool hangup, int status = 0)
     {
         check_owner();
         if (ended.exchange(true))
             return;
         control_->od_error = 0;
-        od_exit(0, hangup);
+        od_exit(status, hangup);
+        callbacks_.reset();
+        check_callbacks();
         // Direct diagnostic reads remain valid after returning shutdown.
         const int code = control_->od_error;
         if (code)
@@ -103,7 +114,7 @@ class session {
 
 public:
     const encoding_errors policy;
-    const bool logging;
+    bool logging;
 
     std::vector<notification> drain() const
     {
@@ -112,7 +123,7 @@ public:
     }
 
 
-    explicit session(const setup& cfg) : policy(cfg.policy), logging(cfg.log_path.has_value())
+    explicit session(const setup& cfg) : policy(cfg.policy), logging(cfg.log_path.has_value() || cfg.component_log)
     {
         if (claimed.exchange(true))
             throw error(errc::already_initialized, "session already claimed");
@@ -142,12 +153,9 @@ public:
             throw error(errc::initialization, "reservation registry", int(c.od_error));
         if (cfg.log_path)
             std::copy(cfg.log_path->begin(), cfg.log_path->end(), c.od_logfile_name);
-        if (cfg.notify) {
-            notices.enabled = true;
-            c.od_cbefore_chat = opendoors_cpp_chat_start;
-            c.od_cafter_chat = opendoors_cpp_chat_end;
-            c.od_time_msg_func = opendoors_cpp_message;
-        }
+        notices.enabled = cfg.notify;
+        callbacks_.emplace();
+        install_hooks(c, cfg.callbacks, cfg.notify);
         if (cfg.local) {
             c.od_force_local = true;
             c.od_disable |= DIS_INFOFILE;
@@ -161,9 +169,30 @@ public:
             c.od_silent_mode = true;
             c.od_disable |= DIS_NAME_PROMPT;
         }
+        for (const auto& apply : cfg.startup)
+            apply(c);
+        if (cfg.parse)
+            cfg.parse(c);
+        check_callbacks();
         c.od_error = 0;
         od_init();
-        check_active();
+        try {
+            check_active();
+            constexpr auto callbacks = key_callbacks(std::make_index_sequence<16>{});
+            for (const auto& [key, fn] : cfg.keys) {
+                if (c.od_num_keys >= callbacks.size())
+                    throw error(errc::initialization, "hotkey table full");
+                auto index = c.od_num_keys;
+                hotkeys[index] = fn;
+                c.od_hot_key[index] = key;
+                c.od_hot_function[index] = callbacks[index];
+                ++c.od_num_keys;
+            }
+        } catch (...) {
+            if (c.od_error != ERR_GENERALFAILURE)
+                close(false);
+            throw;
+        }
         if (c.od_error == ERR_GENERALFAILURE)
             throw error(errc::initialization, "initialization", ERR_GENERALFAILURE);
     }
@@ -177,12 +206,13 @@ public:
         catch (...) { /* Explicit finish or run reports shutdown failures. */ }
     }
 
-    void finish() { close(false); }
-    void hangup() { close(true); }
+    void finish(int status = 0) { close(false, status); }
+    void hangup(int status = 0) { close(true, status); }
 
     void check_active() const
     {
         check_owner();
+        check_callbacks();
         if (ended.load())
             throw error(errc::session_ended, "session ended");
     }

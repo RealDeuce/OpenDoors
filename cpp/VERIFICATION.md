@@ -71,7 +71,7 @@ python3 cpp/tests/examples.py "$T/Static/binary" split
 ```
 
 `python3 cpp/tools/check_contract.py` initially found no C++ disposition
-table. The checked table now covers all 702 native entries, including 41
+table. The original table covered all 702 native entries, including 41
 direct calls and 34 control fields. It names the test executable for each
 wrapped behavior and retains the native contract's evidence for C-only
 entries.
@@ -240,3 +240,36 @@ Linux, macOS, native Windows execution, MSVC static CRT, hosted CI and
 release archive testing remain unverified. The workflow is defined in
 [cpp.yml](../.github/workflows/cpp.yml). No remote jobs or publications
 were initiated.
+
+## Extended hosted binding
+
+The initial command `c++ -std=c++20 -Iinclude -fsyntax-only cpp/tests/capabilities.cpp`
+failed on the missing color, repetition, cell and window APIs. The installed
+SDK build `cmake --build "$T/Static" --target capabilities native_failure`
+also failed before the typed paging flags, startup and exit records, and
+command-tail parser were added. The BBSDEV fixture caught a prompt stored as
+UTF-8 in the CP437 display field. Local checks also caught the inactivity
+default overwriting a configured warning and a one-past-end menu stack index.
+The `capabilities.extended` and `capabilities.startup` fixtures exposed
+page and clock defaults replacing requested values and callbacks retaining
+captures after shutdown. The lifetime check releases the application's own
+copy of the callable before checking the binding's copy.
+
+Run `ctest --test-dir "$T/Static" -R 'capabilities|native_failure|caller.bbsdev|services.contention' --output-on-failure`
+after reinstalling and rebuilding. The remote fixture drives both editors
+and a retained popup. The isolated native adapter exercises bitmap frames,
+input, pointer errors, cleanup and callback exceptions. Windows console
+builds select the personality system, with local SDK tests on static builds.
+
+The contract checker requires binding owners for every public function,
+control field and console helper. It checks direct dependencies separately
+from equivalent counted-output operations. Field ownership is grouped by
+adapter and the tests exercise representative values and boundaries.
+
+On FreeBSD 15.2 amd64 with Clang 21, `CMAKE_GENERATOR=Ninja python3 cpp/tools/verify.py --sanitize`
+passed 79 CTest cases, seven launcher fixtures and the legacy consumer
+for each of Static and Shared. Clang 21 and GCC 14 also compiled reads
+and permitted assignments for all 235 Unix field tags. The strict MkDocs
+build and native inventory and ownership checks passed. This run used the
+headless bitmap fallback and a deterministic test adapter for successful
+frames. It did not exercise Windows, a graphical display or a physical modem.

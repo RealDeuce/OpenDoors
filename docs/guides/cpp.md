@@ -126,6 +126,20 @@ The [C++ examples](https://github.com/RealDeuce/OpenDoors/tree/master/cpp/exampl
 use the same installed SDK as Hello. Try Ski to see [timed input and screen
 updates](../reference/cpp/terminal.md) within a fixed frame budget.
 
+For [windows, editors and local graphics](../reference/cpp/capabilities.md),
+use the same door. For example, save a panel before drawing over it and
+restore the cells afterward.
+
+```cpp
+opendoors::rect panel{0, 0, 19, 2};
+auto saved = door.read_cells(panel);
+door.draw_box(panel);
+door.set_cursor(1, 2);
+door.print_markup("`bright cyan`Press a key");
+door.read_key();
+door.write_cells(panel, saved);
+```
+
 ## Binary transfers
 
 Run Binary with a dedicated [protocol client](examples.md#binary).

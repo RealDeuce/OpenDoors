@@ -130,8 +130,10 @@ int main(int argc, char** argv)
         CHECK(which == "contender");
         expect(errc::timeout, [&] { auto held = d.reserve("VoteUsers", 50ms); });
         { auto other = d.reserve("VoteQuestions", 1s); }
+        auto next = d.request_reservation("VoteUsers");
+        CHECK(!next.wait_for(0ms));
         d.print("cancelled");
-        auto next = d.reserve("VoteUsers", 2s);
+        CHECK(next.wait_until(d.elapsed() + 2s));
         d.print("acquired");
     }
     d.finish();

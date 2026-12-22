@@ -125,6 +125,10 @@ int main(int argc, char** argv)
             d.set_time_remaining(40min);
         } else {
             CHECK(scenario == "bbsdev" || scenario == "deadline");
+            CHECK(d.get(fields::user_name) == "Renée");
+            d.set(fields::before_chat, "Café");
+            CHECK(d.get(fields::before_chat) == "Café");
+            CHECK(std::string_view(od_control_get()->od_before_chat) == "Caf\x82");
             CHECK(user.name == "Renée" && user.alias == user.name && user.name_bytes == user.name);
             CHECK(user.id == "🔑:42" && user.security == 65535);
             CHECK(system.name == "The Café" && system.sysop == "Jörg" && system.node == 7);

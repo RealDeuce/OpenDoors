@@ -135,6 +135,11 @@ inline void door::draw_box(rect area)
 
 inline void door::scroll(rect area, int distance)
 {
+    scroll(area, distance, scroll_mode::clear);
+}
+
+inline void door::scroll(rect area, int distance, scroll_mode mode)
+{
     auto [left, top, right, bottom] = area;
     if (left > right || top > bottom)
         throw error(errc::invalid_argument, "scroll rectangle");
@@ -142,7 +147,8 @@ inline void door::scroll(rect area, int distance)
     auto y1 = detail::coordinate(top), y2 = detail::coordinate(bottom);
     int height = bottom - top + 1;
     native_.checked("scroll", [&] {
-        return od_scroll(x1, y1, x2, y2, std::clamp(distance, -height, height), SCROLL_NORMAL);
+        return od_scroll(x1, y1, x2, y2, std::clamp(distance, -height, height),
+                         mode == scroll_mode::preserve ? SCROLL_NO_CLEAR : SCROLL_NORMAL);
     });
 }
 

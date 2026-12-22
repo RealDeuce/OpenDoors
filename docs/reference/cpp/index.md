@@ -1,6 +1,6 @@
 # C++20 API reference
 
-[C++20 guide](../../guides/cpp.md) · [Display and input](terminal.md) · [Binary I/O and services](services.md)
+[C++20 guide](../../guides/cpp.md) · [Display and input](terminal.md) · [Binary I/O and services](services.md) · [Settings, editors and operator display](capabilities.md)
 
 Include `<opendoors.hpp>`. Public binding names are in `opendoors`.
 The examples use `std::chrono_literals` for time values. In session
@@ -11,7 +11,9 @@ examples, `door` is the `opendoors::door&` passed to
 
 [`door::builder()`](door-builder.md) returns a `door_builder`. Each setting returns
 `door_builder&` for chaining. String arguments are copied. Later settings
-win, including the choice between local mode and a drop file.
+win, including the choice between local mode and a drop file. Startup [field assignments](door_builder-set.md) follow
+these defaults. The [field catalogue](fields.md) lists each tag, its type,
+limits and the phases in which you can write it.
 
 | Setting | Effect |
 | --- | --- |
@@ -25,6 +27,12 @@ win, including the choice between local mode and a drop file.
 | [`log_file(path)`](door_builder-log_file.md), [`registry(path)`](door_builder-registry.md) | Activity log (79 bytes) and shared reservation registry. |
 | [`notifications(enabled = true)`](door_builder-notifications.md) | Queue [notifications](services.md#notifications) and take responsibility for time warnings. |
 | [`parse_args(argc, argv)`](door_builder-parse_args.md) | Parse [launcher options](../../guides/cpp.md#launch-and-lifetime) starting at `argv[1]`. Help throws `errc::help_requested`. |
+| [`set(tag, value)`](door_builder-set.md) | Copy a typed setting. Use the [field catalogue](fields.md) to select a tag. |
+| [`configuration(path)`](door_builder-configuration.md), [`enable_logging()`](door_builder-enable_logging.md) | Enable configuration processing or native logging. |
+| [`port(index)`](door_builder-port.md), [`eight_bit(enabled)`](door_builder-eight_bit.md) | Choose a zero-based port and default character capability. |
+| [`callbacks(hooks)`](door_builder-callbacks.md), [`hotkey(code, callback)`](door_builder-hotkey.md) | Install callbacks or extra operator keys. |
+| [`native_args(args)`](door_builder-native_args.md), [`native_command_line(line)`](door_builder-native_command_line.md) | Run the V6 parser at startup. [`split_command_line`](split_command_line.md) tokenizes a command tail separately. |
+| [`enable_personalities()`](door_builder-enable_personalities.md), [`add_personality(...)`](door_builder-add_personality.md) | Set up the Windows console operator interface. |
 
 Names, versions and paths accept `std::string_view`. Avoid embedded NULs.
 Use native path bytes on Unix and ASCII on Windows.
@@ -80,6 +88,11 @@ retain progress on a failed write.
 | [`time_remaining()`](door-time_remaining.md), [`set_time_remaining(minutes)`](door-set_time_remaining.md) | Read a `time_balance` or set whole `std::chrono::minutes`. |
 | [`inactivity()`](door-inactivity.md), [`set_inactivity(policy)`](door-set_inactivity.md) | Read or replace an `inactivity_policy{timeout, warning}`. |
 | [`reset_inactivity()`](door-reset_inactivity.md) | Restart the inactivity timer after meaningful activity. |
+| [`get(tag)`](door-get.md), [`set(tag, value)`](door-set.md) | Read an owned value or replace a writable field. |
+| [`elapsed()`](door-elapsed.md) | Read the session clock in milliseconds for [input](door-read_event_until.md) and [reservation](reservation-wait_until.md) deadlines. |
+| [`autodetect()`](door-autodetect.md), [`local_display_is_tty()`](door-local_display_is_tty.md) | Probe the caller terminal or query the operator display. |
+| [`eight_bit()`](door-eight_bit.md), [`set_eight_bit(enabled)`](door-set_eight_bit.md) | Query or override eight-bit support. |
+| [`set_dtr(raised)`](door-set_dtr.md) | Control the remote DTR state. Lowering it can disconnect the caller. |
 
 `user()`, `system()` and `terminal()` return owned snapshots. Caller
 `name` is UTF-8. Keep `name_bytes` for byte-exact legacy lookups and

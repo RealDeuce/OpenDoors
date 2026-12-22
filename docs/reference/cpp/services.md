@@ -1,6 +1,6 @@
 # C++20 binary I/O and services
 
-[C++20 guide](../../guides/cpp.md) · [Session and errors](index.md) · [Display and input](terminal.md)
+[C++20 guide](../../guides/cpp.md) · [Session and errors](index.md) · [Display and input](terminal.md) · [Settings, editors and operator display](capabilities.md)
 
 ## Raw transfers
 
@@ -9,6 +9,7 @@
 | [`read_raw(std::span<std::byte> data, timeout = {})`](door-read_raw.md) | `std::size_t` bytes read from the remote stream. |
 | [`write_raw(std::span<const std::byte> data, timeout = {})`](door-write_raw.md) | `std::size_t` source bytes accepted, or `send_error` on failure. |
 | [`suppress_unsolicited_output()`](door-suppress_unsolicited_output.md) | An `output_guard` that defers unsolicited output. |
+| [`set_unsolicited_output(enabled)`](door-set_unsolicited_output.md) | Return the previous state. No output guard may be active. |
 | [`telnet_status()`](door-telnet_status.md) | `std::optional<telnet_info>` with `telnet_binary mode` and `bool reported`. |
 
 Keep a named `auto quiet = door.suppress_unsolicited_output();` guard
@@ -50,16 +51,31 @@ one outstanding request. Close files before [`lock.release()`](reservation-relea
 prompts outside the scope. A timed-out request is cancelled. Release
 also runs on scope exit.
 
+Use [`request_reservation(name)`](door-request_reservation.md) to keep a
+pending request queued across multiple waits. Block with [`wait()`](reservation-wait.md),
+poll or wait for a duration with [`wait_for(timeout)`](reservation-wait_for.md),
+or reuse a session deadline with [`wait_until(deadline)`](reservation-wait_until.md).
+
 Use `release(std::current_exception())` inside a catch block to preserve
 both failures if release also fails. Rethrow the original exception on
 successful release.
 
 ## Log and operator
 
+- [`open_log(path)`](door-open_log.md) opens the activity log if the builder left it unconfigured.
+- [`chat()`](door-chat.md) enters operator chat.
+- [`menu_bytes(path, choices, wait)`](door-menu_bytes.md) accepts encoded hotkeys and can return at end of file.
+- [`set_personality(name)`](door-set_personality.md) and [`set_status_line(line)`](door-set_status_line.md) select the Windows console layout.
 - [`log(message)`](door-log.md) writes one line to the configured log. Pass UTF-8 text without control characters.
 - [`page_sysop()`](door-page_sysop.md) starts the native page prompt.
 - [`menu(path, choices)`](door-menu.md) takes two string views and returns `std::optional<char>`.
   Use printable ASCII choices. A missing menu returns an empty optional.
+
+## Child processes
+
+[`spawn(path, args, environment, mode)`](door-spawn.md) launches an executable
+and returns a status. Use [`run_command(command)`](door-run_command.md) for a
+trusted command line that requires the platform command processor.
 
 ## Notifications
 

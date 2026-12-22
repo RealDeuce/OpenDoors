@@ -6,9 +6,13 @@ End the session and request disconnection.
 
 ```cpp
 void hangup();
+void hangup(int status);
 ```
 
 ## Description
+
+Pass an explicit status for the native shutdown and log record. The
+no-argument form uses zero. Both forms return control to the application.
 
 Choose this only when the launcher should disconnect the caller. For a normal menu
 exit, call `finish()`. The request is passed to the native shutdown path. Actual

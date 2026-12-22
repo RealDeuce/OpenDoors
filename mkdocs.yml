@@ -191,6 +191,8 @@ nav:
       - API reference:
           - C++20 session and errors:
               - Overview: reference/cpp/index.md
+              - Settings, editors and operator display: reference/cpp/capabilities.md
+              - Field catalogue: reference/cpp/fields.md
               - Launching a door:
                   - door::builder: reference/cpp/door-builder.md
                   - door_builder::program: reference/cpp/door_builder-program.md
@@ -209,6 +211,28 @@ nav:
                   - door_builder::parse_args: reference/cpp/door_builder-parse_args.md
                   - door_builder::open: reference/cpp/door_builder-open.md
                   - door_builder::run: reference/cpp/door_builder-run.md
+              - Native startup options:
+                  - split_command_line: reference/cpp/split_command_line.md
+                  - door_builder::native_args: reference/cpp/door_builder-native_args.md
+                  - door_builder::native_command_line: reference/cpp/door_builder-native_command_line.md
+                  - door_builder::configuration: reference/cpp/door_builder-configuration.md
+                  - door_builder::enable_logging: reference/cpp/door_builder-enable_logging.md
+                  - door_builder::port: reference/cpp/door_builder-port.md
+                  - door_builder::eight_bit: reference/cpp/door_builder-eight_bit.md
+              - Field access:
+                  - door_builder::set: reference/cpp/door_builder-set.md
+                  - door::get: reference/cpp/door-get.md
+                  - door::set: reference/cpp/door-set.md
+                  - disabled_features::contains: reference/cpp/disabled_features-contains.md
+                  - operator|: reference/cpp/operator-or.md
+              - Startup and shutdown callbacks:
+                  - door_builder::callbacks: reference/cpp/door_builder-callbacks.md
+                  - startup_fields::get: reference/cpp/startup_fields-get.md
+                  - startup_fields::set: reference/cpp/startup_fields-set.md
+                  - exit_fields::get: reference/cpp/exit_fields-get.md
+                  - exit_fields::set: reference/cpp/exit_fields-set.md
+                  - startup_fields::custom: reference/cpp/startup_fields-custom.md
+                  - door_builder::hotkey: reference/cpp/door_builder-hotkey.md
               - Lifetime and polling:
                   - door::finish: reference/cpp/door-finish.md
                   - door::hangup: reference/cpp/door-hangup.md
@@ -219,6 +243,11 @@ nav:
                   - door::system: reference/cpp/door-system.md
                   - door::terminal: reference/cpp/door-terminal.md
                   - door::connection: reference/cpp/door-connection.md
+                  - door::local_display_is_tty: reference/cpp/door-local_display_is_tty.md
+                  - door::eight_bit: reference/cpp/door-eight_bit.md
+                  - door::set_eight_bit: reference/cpp/door-set_eight_bit.md
+                  - door::set_dtr: reference/cpp/door-set_dtr.md
+                  - door::autodetect: reference/cpp/door-autodetect.md
               - Time limits:
                   - door::time_remaining: reference/cpp/door-time_remaining.md
                   - door::set_time_remaining: reference/cpp/door-set_time_remaining.md
@@ -242,6 +271,12 @@ nav:
                   - door::write_encoded: reference/cpp/door-write_encoded.md
                   - door::write_emulated: reference/cpp/door-write_emulated.md
                   - door::send_file: reference/cpp/door-send_file.md
+                  - door::print_markup: reference/cpp/door-print_markup.md
+                  - door::repeat: reference/cpp/door-repeat.md
+                  - door::put_byte: reference/cpp/door-put_byte.md
+                  - door::emulate_byte: reference/cpp/door-emulate_byte.md
+                  - door::send_file_section: reference/cpp/door-send_file_section.md
+                  - door::list_files: reference/cpp/door-list_files.md
               - Color and cursor:
                   - door::set_color: reference/cpp/door-set_color.md
                   - door::set_attribute: reference/cpp/door-set_attribute.md
@@ -250,11 +285,19 @@ nav:
                   - door::set_cursor: reference/cpp/door-set_cursor.md
                   - door::cursor: reference/cpp/door-cursor.md
                   - door::cell: reference/cpp/door-cell.md
+                  - door::parse_color: reference/cpp/door-parse_color.md
               - Regions and snapshots:
                   - door::draw_box: reference/cpp/door-draw_box.md
                   - door::scroll: reference/cpp/door-scroll.md
                   - door::save_screen: reference/cpp/door-save_screen.md
                   - door::restore_screen: reference/cpp/door-restore_screen.md
+                  - door::read_cells: reference/cpp/door-read_cells.md
+                  - door::write_cells: reference/cpp/door-write_cells.md
+                  - door::screen_snapshot_size: reference/cpp/door-screen_snapshot_size.md
+                  - door::save_local_screen: reference/cpp/door-save_local_screen.md
+                  - door::restore_local_screen: reference/cpp/door-restore_local_screen.md
+                  - door::open_window: reference/cpp/door-open_window.md
+                  - window::close: reference/cpp/window-close.md
               - Keyboard input:
                   - door::read_key: reference/cpp/door-read_key.md
                   - door::read_event: reference/cpp/door-read_event.md
@@ -262,9 +305,20 @@ nav:
                   - door::poll_event: reference/cpp/door-poll_event.md
                   - door::key_pending: reference/cpp/door-key_pending.md
                   - door::clear_input: reference/cpp/door-clear_input.md
+                  - door::elapsed: reference/cpp/door-elapsed.md
+                  - door::read_event_until: reference/cpp/door-read_event_until.md
+                  - door::read_byte_event: reference/cpp/door-read_byte_event.md
+                  - door::read_byte_event_until: reference/cpp/door-read_byte_event_until.md
+                  - door::key_byte: reference/cpp/door-key_byte.md
               - Line editing and choices:
                   - door::read_line: reference/cpp/door-read_line.md
                   - door::answer: reference/cpp/door-answer.md
+                  - door::answer_byte: reference/cpp/door-answer_byte.md
+                  - door::input_bytes: reference/cpp/door-input_bytes.md
+                  - door::popup_menu: reference/cpp/door-popup_menu.md
+                  - door::dismiss_popup: reference/cpp/door-dismiss_popup.md
+                  - door::edit_field: reference/cpp/door-edit_field.md
+                  - door::edit_multiline: reference/cpp/door-edit_multiline.md
           - C++20 binary I/O and services:
               - Overview: reference/cpp/services.md
               - Raw I/O:
@@ -275,14 +329,51 @@ nav:
                   - door::telnet_status: reference/cpp/door-telnet_status.md
                   - door::suppress_unsolicited_output: reference/cpp/door-suppress_unsolicited_output.md
                   - output_guard::restore: reference/cpp/output_guard-restore.md
+                  - door::set_unsolicited_output: reference/cpp/door-set_unsolicited_output.md
               - Notifications and operator:
                   - door::drain_notifications: reference/cpp/door-drain_notifications.md
                   - door::menu: reference/cpp/door-menu.md
                   - door::page_sysop: reference/cpp/door-page_sysop.md
+                  - door::chat: reference/cpp/door-chat.md
+                  - door::menu_bytes: reference/cpp/door-menu_bytes.md
               - Logging and reservations:
                   - door::log: reference/cpp/door-log.md
                   - door::reserve: reference/cpp/door-reserve.md
                   - reservation::release: reference/cpp/reservation-release.md
+                  - door::open_log: reference/cpp/door-open_log.md
+                  - door::request_reservation: reference/cpp/door-request_reservation.md
+                  - reservation::wait: reference/cpp/reservation-wait.md
+                  - reservation::wait_for: reference/cpp/reservation-wait_for.md
+                  - reservation::wait_until: reference/cpp/reservation-wait_until.md
+              - Child processes:
+                  - door::run_command: reference/cpp/door-run_command.md
+                  - door::spawn: reference/cpp/door-spawn.md
+          - C++20 operator display:
+              - Local bitmap display:
+                  - door::open_bitmap: reference/cpp/door-open_bitmap.md
+                  - bitmap::present: reference/cpp/bitmap-present.md
+                  - bitmap::wait: reference/cpp/bitmap-wait.md
+                  - mouse_event::pressed: reference/cpp/mouse_event-pressed.md
+                  - bitmap::pointer_visible: reference/cpp/bitmap-pointer_visible.md
+                  - bitmap::close: reference/cpp/bitmap-close.md
+              - Windows console personalities:
+                  - door_builder::enable_personalities: reference/cpp/door_builder-enable_personalities.md
+                  - door_builder::add_personality: reference/cpp/door_builder-add_personality.md
+                  - door::set_personality: reference/cpp/door-set_personality.md
+                  - door::set_status_line: reference/cpp/door-set_status_line.md
+              - Static Windows console helpers:
+                  - console::add_key: reference/cpp/console-add_key.md
+                  - console::remove_key: reference/cpp/console-remove_key.md
+                  - console::refresh: reference/cpp/console-refresh.md
+                  - console::user_age: reference/cpp/console-user_age.md
+                  - console::status_text: reference/cpp/console-status_text.md
+                  - console::set_status_text: reference/cpp/console-set_status_text.md
+                  - console::set_attribute: reference/cpp/console-set_attribute.md
+                  - console::set_cursor: reference/cpp/console-set_cursor.md
+                  - console::write_encoded: reference/cpp/console-write_encoded.md
+                  - console::print: reference/cpp/console-print.md
+                  - console::read_cells: reference/cpp/console-read_cells.md
+                  - console::write_cells: reference/cpp/console-write_cells.md
   - Go:
       - Writing a Go door: guides/go.md
       - API reference:

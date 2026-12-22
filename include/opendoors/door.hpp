@@ -55,6 +55,8 @@ auto scoped(F&& work, Cleanup cleanup)
 
 } // namespace detail
 
+class window;
+class bitmap;
 class output_guard;
 class reservation;
 class door_builder;
@@ -67,10 +69,15 @@ class door {
     std::size_t suppression_depth_{};
     bool previous_output_{};
 
+    void require_idle();
+    std::optional<byte_event> byte_input(detail::wait limit, input_mode mode);
+
     explicit door(const detail::setup& cfg) : native_(cfg)
     {
         if (cfg.inactivity)
             set_inactivity(*cfg.inactivity);
+        for (const auto& apply : cfg.live)
+            native_.call(apply);
         if (native_.logging)
             native_.checked("open log", [] { return od_log_open(); });
     }
@@ -91,6 +98,77 @@ public:
     void set_time_remaining(std::chrono::minutes value) { detail::remaining(native_, value); }
     inactivity_policy inactivity() const { return detail::inactivity(native_); }
     void set_inactivity(inactivity_policy value) { detail::inactivity(native_, value); }
+
+    template<class Tag>
+    auto get(Tag) const
+    {
+        return native_.call([&](const auto& c) {
+            return detail::read_setting<Tag>(c, native_.policy);
+        });
+    }
+
+    template<class Tag, class V>
+        requires (Tag::permissions == detail::access::both || Tag::permissions == detail::access::live)
+    void set(Tag tag, const V& value)
+    {
+        native_.call([&](auto& c) {
+            detail::store_field<Tag>(c, detail::replacement(tag, value,
+                detail::setting_encoding<Tag>(c), native_.policy));
+        });
+    }
+
+    bool local_display_is_tty() const;
+    bool eight_bit() const;
+    void set_eight_bit(bool enabled);
+    void set_dtr(bool raised);
+    terminal_info autodetect();
+    bool set_unsolicited_output(bool enabled);
+
+    void print_markup(std::string_view text);
+    unsigned char parse_color(std::string_view description) const;
+    void repeat(char32_t character, std::size_t count);
+    void put_byte(char byte);
+    void emulate_byte(char byte);
+    void send_file_section(std::string_view path, std::string_view section);
+    void list_files(std::string_view path = {});
+    std::vector<screen_cell> read_cells(rect area) const;
+    void write_cells(rect area, std::span<const screen_cell> cells);
+    void scroll(rect area, int distance, scroll_mode mode);
+    std::size_t screen_snapshot_size() const;
+    local_screen save_local_screen() const;
+    void restore_local_screen(const local_screen& saved);
+    [[nodiscard]] window open_window(rect area, std::string_view title = {}, window_style style = {});
+    [[nodiscard]] bitmap open_bitmap(bitmap_mode mode);
+    popup_result popup_menu(position at, std::string_view title, std::string_view items,
+                            popup_options options = {});
+    void dismiss_popup(int level = 0);
+
+    std::chrono::milliseconds elapsed() const;
+    std::optional<event> read_event_until(std::chrono::milliseconds deadline)
+    {
+        return input_.read(native_, detail::absolute_wait(deadline));
+    }
+    std::optional<byte_event> read_byte_event(std::optional<duration> timeout = {},
+                                              input_mode mode = input_mode::translated);
+    std::optional<byte_event> read_byte_event_until(std::chrono::milliseconds deadline,
+                                                    input_mode mode = input_mode::translated);
+    char key_byte(bool wait = true);
+    char answer_byte(std::string_view choices);
+    std::string input_bytes(std::size_t capacity, unsigned char low = 32, unsigned char high = 255);
+    edit_result edit_field(position at, std::string_view format, std::string_view initial = {},
+                           field_options options = {});
+    std::string edit_multiline(std::string_view initial = {}, multiline_options options = {});
+
+    void chat();
+    void open_log(std::string_view path);
+    std::optional<char> menu_bytes(std::string_view path, std::string_view choices, bool wait = true);
+    [[nodiscard]] reservation request_reservation(std::string_view name);
+    void run_command(std::string_view command);
+    int spawn(std::string_view path, const std::vector<std::string>& args,
+              std::optional<std::vector<std::string>> environment = {},
+              child_mode mode = child_mode::wait);
+    void set_personality(std::string_view name);
+    void set_status_line(status_line line);
 
     void print(std::string_view text);
     void println(std::string_view text = {});
@@ -147,6 +225,8 @@ public:
 
     void finish() { native_.finish(); }
     void hangup() { native_.hangup(); }
+    void finish(int status) { native_.finish(status); }
+    void hangup(int status) { native_.hangup(status); }
     void poll() { native_.call([](auto&) { od_kernel(); }); }
 };
 
@@ -179,6 +259,45 @@ class door_builder {
     }
 
 public:
+    template<class Tag, class V> requires (Tag::permissions != detail::access::read)
+    door_builder& set(Tag tag, const V& value)
+    {
+        auto prepared = detail::replacement(tag, value, encoding::cp437, options_.policy);
+        // V6 initializes both timeout fields unconditionally. Merge explicit
+        // assignments into the policy so the pair is validated before open.
+        if constexpr (std::is_same_v<Tag, std::remove_const_t<decltype(fields::inactivity)>> ||
+                      std::is_same_v<Tag, std::remove_const_t<decltype(fields::inactive_warning)>>) {
+            auto policy = options_.inactivity.value_or(inactivity_policy{std::chrono::seconds(200), {}});
+            if constexpr (std::is_same_v<Tag, std::remove_const_t<decltype(fields::inactivity)>>)
+                policy.timeout = std::chrono::seconds(prepared);
+            else
+                policy.warning = std::chrono::seconds(prepared);
+            return inactivity(policy);
+        }
+        auto& actions = Tag::permissions == detail::access::live ? options_.live : options_.startup;
+        actions.emplace_back([prepared = std::move(prepared)](tODControl& c) {
+            detail::store_field<Tag>(c, prepared);
+        });
+        return *this;
+    }
+
+    door_builder& callbacks(hooks value)
+    {
+        options_.callbacks = std::move(value);
+        return *this;
+    }
+
+    door_builder& hotkey(std::int16_t key, std::function<void()> callback);
+    door_builder& native_command_line(std::string_view line);
+    door_builder& native_args(std::vector<std::string> args);
+    door_builder& configuration(std::string_view path = "door.cfg");
+    door_builder& enable_logging();
+    door_builder& port(int index);
+    door_builder& eight_bit(bool enabled);
+    door_builder& enable_personalities(personality initial = personality::standard);
+    door_builder& add_personality(std::string_view name, int top, int bottom,
+                                  personality_handler callback);
+
     door_builder& program(std::string_view name, std::string_view version)
     {
         name_ = name;
@@ -312,4 +431,9 @@ inline door_builder door::builder() { return {}; }
 #include "detail/read.hpp"
 #include "detail/transport.hpp"
 #include "detail/services.hpp"
+#include "detail/setup.hpp"
+#include "detail/graphics.hpp"
+#include "detail/console.hpp"
+#include "detail/edit.hpp"
+#include "detail/operations.hpp"
 #endif

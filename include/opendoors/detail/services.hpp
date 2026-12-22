@@ -33,15 +33,24 @@ inline std::optional<char> door::menu(std::string_view path, std::string_view ch
     if (choices.empty() || !std::all_of(choices.begin(), choices.end(),
             [](unsigned char b) { return b >= 32 && b <= 126; }))
         throw error(errc::invalid_argument, "menu choices");
+    return menu_bytes(path, choices);
+}
+
+inline std::optional<char> door::menu_bytes(std::string_view path, std::string_view choices, bool wait)
+{
+    require_idle();
+    detail::check_path(path);
+    if (choices.empty() || choices.find('\0') != choices.npos)
+        throw error(errc::invalid_argument, "menu choices");
     std::string file(path), keys(choices);
     auto [chosen, code] = native_.call([&](auto& c) {
         c.od_error = 0;
-        auto result = od_hotkey_menu(file.data(), keys.data(), true);
+        auto result = od_hotkey_menu(file.data(), keys.data(), wait);
         return std::pair{result, int(c.od_error)};
     });
     if (chosen)
         return chosen;
-    if (code == ERR_FILEOPEN)
+    if (code == ERR_FILEOPEN || (!wait && !code))
         return {};
     throw detail::failure("hotkey menu", code);
 }
@@ -51,7 +60,7 @@ class reservation {
     const detail::session* owner_;
 
     reservation(const detail::session& native, std::string_view name,
-                std::optional<duration> timeout) : owner_(&native)
+                std::optional<duration> timeout, bool queue_only = false) : owner_(&native)
     {
         if (name.empty() || name.size() > 31 || !std::all_of(name.begin(), name.end(),
                 [](unsigned char b) { return b >= 32 && b <= 126; }))
@@ -59,27 +68,40 @@ class reservation {
         auto limit = detail::deadline(native, timeout);
         std::string resource(name);
         native.checked("request reservation", [&] { return od_reserve_request(resource.c_str()); });
+        if (queue_only) return;
         try {
-            auto [status, code] = native.call([&](auto& c) {
-                c.od_error = 0;
-                auto result = limit.absolute
-                    ? od_reserve_wait_until(limit.seconds, limit.fraction)
-                    : od_reserve_wait(limit.relative);
-                return std::pair{result, int(c.od_error)};
-            });
-            if (status == OD_RESERVE_PENDING)
+            if (!wait(limit))
                 throw error(errc::timeout, "reservation timed out");
-            if (status != OD_RESERVE_ACQUIRED) {
-                owner_ = nullptr; // An I/O error detaches the registry.
-                throw detail::failure("wait for reservation", code);
-            }
         } catch (...) {
             release(std::current_exception());
             throw;
         }
     }
 
+    bool wait(detail::wait limit)
+    {
+        if (!owner_) throw error(errc::invalid_argument, "released reservation");
+        if (detail::ended.load()) throw error(errc::session_ended, "session ended");
+        auto [status, code] = owner_->call([&](auto& c) {
+            c.od_error = 0;
+            auto result = limit.absolute
+                ? od_reserve_wait_until(limit.seconds, limit.fraction)
+                : od_reserve_wait(limit.relative);
+            return std::pair{result, int(c.od_error)};
+        });
+        if (status == OD_RESERVE_PENDING) return false;
+        if (status != OD_RESERVE_ACQUIRED) {
+            owner_ = nullptr; // An I/O error detaches the registry.
+            throw detail::failure("wait for reservation", code);
+        }
+        return true;
+    }
+
 public:
+    bool wait_for(duration timeout) { return wait({0, 0, detail::milliseconds(timeout), false}); }
+    bool wait_until(std::chrono::milliseconds deadline) { return wait(detail::absolute_wait(deadline)); }
+    void wait() { (void)wait({0, 0, tODMilliSec(OD_NO_TIMEOUT), false}); }
+
     reservation(const reservation&) = delete;
     reservation& operator=(const reservation&) = delete;
 

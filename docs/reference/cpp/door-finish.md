@@ -6,9 +6,13 @@ End the session and return the connected caller to the BBS.
 
 ```cpp
 void finish();
+void finish(int status);
 ```
 
 ## Description
+
+Pass an explicit status for the native shutdown and log record. The
+no-argument form uses zero. Both forms return control to the application.
 
 Use checked shutdown to observe errors writing back eligible legacy caller records.
 DOOR32.SYS and BBSDEV.DRP remain unchanged. Native shutdown is permanent even when it

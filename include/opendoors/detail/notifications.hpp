@@ -51,21 +51,5 @@ public:
 
 inline notification_queue notices;
 
-extern "C" inline void opendoors_cpp_chat_start() noexcept
-{
-    notices.push(notification_kind::chat_started);
-}
-
-extern "C" inline void opendoors_cpp_chat_end() noexcept
-{
-    notices.push(notification_kind::chat_ended);
-}
-
-extern "C" inline void opendoors_cpp_message(char* text) noexcept
-{
-    if (text)
-        notices.push(notification_kind::time_message, text);
-}
-
 } // namespace opendoors::detail
 #endif

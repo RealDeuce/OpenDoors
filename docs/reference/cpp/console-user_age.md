@@ -1,0 +1,42 @@
+# `console::user_age` (C++20)
+
+Obtain the caller’s age for an operator display.
+
+## Synopsis
+
+```cpp
+std::optional<int> user_age();
+```
+
+## Description
+
+Available in static Windows console builds only (`ODPLAT_WIN32`,
+`OD_WINDOWS_CONSOLE` and `OD_WIN32_STATIC`). Call on the operator thread during the
+session or from a personality handler.
+
+The native personality helper derives age from the caller’s birthday when the
+launcher supplies a recognizable date. Test the optional before using it.
+
+## Return value
+
+An age in years, or `std::nullopt` for the native unknown marker.
+
+## Errors
+
+An unparseable numeric result reports `errc::native`.
+
+## Example
+
+Use `opendoors` names.
+
+```cpp
+auto years = console::user_age();
+console::print(years ? std::to_string(*years) : "?");
+```
+
+## See also
+
+[`console::print`](console-print.md),
+[Field catalogue](fields.md),
+[`ODStatGetUserAge`](../personality/ODStatGetUserAge.md),
+[C++ exceptions](index.md#errors)

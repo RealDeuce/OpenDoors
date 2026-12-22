@@ -38,6 +38,8 @@ extern "C" BOOL ODCALL od_log_open()
 extern "C" void ODCALL od_init()
 {
     ++starts;
+    if (scenario == "callbacks")
+        control.od_no_file_func();
     if (scenario == "startup")
         control.od_error = ERR_GENERALFAILURE;
     if (scenario == "disconnect")
@@ -54,12 +56,114 @@ extern "C" void ODCALL od_exit(INT status, BOOL hangup)
         control.od_error = ERR_FILEOPEN;
 }
 
+struct ODBitmap {};
+static ODBitmap display;
+static int frames, closed, inputs;
+extern "C" int ODCALL od_local_bitmap_open(const tODBitmapMode* m, tODBitmap** out)
+{
+    CHECK(m->width == 2 && m->height == 2 && m->palette_size == 2);
+    CHECK(m->aspect_width == 4 && m->aspect_height == 3 && m->pixel_format == OD_BITMAP_INDEX8);
+    *out = &display;
+    return OD_BITMAP_OK;
+}
+extern "C" int ODCALL od_local_bitmap_present(tODBitmap* b, const tODBitmapFrame* f)
+{
+    CHECK(b == &display && f->length == 5 && f->stride == 3 && f->pixels[4] == 1);
+    CHECK(f->palette[1].blue == 123);
+    return ++frames == 1 ? OD_BITMAP_OK : OD_BITMAP_ERROR;
+}
+extern "C" int ODCALL od_local_bitmap_wait(tODBitmap* b, tODBitmapEvent* e, tODMilliSec ms)
+{
+    CHECK(b == &display && ms == 5);
+    switch (++inputs) {
+    case 1: return OD_BITMAP_TIMEOUT;
+    case 2: e->type = OD_BITMAP_CHARACTER; e->data.key = 0x82; break;
+    case 3: e->type = OD_BITMAP_EXTENDED_KEY; e->data.key = OD_KEY_LEFT; break;
+    case 4: e->type = OD_BITMAP_MOUSE_WHEEL; e->data.mouse = {5, 7, 0, -2, OD_BITMAP_MOUSE_X1}; break;
+    default: e->type = OD_BITMAP_CLOSE;
+    }
+    return OD_BITMAP_OK;
+}
+extern "C" int ODCALL od_local_bitmap_set_pointer_visible(tODBitmap* b, BOOL visible)
+{
+    CHECK(b == &display);
+    return visible ? OD_BITMAP_OK : OD_BITMAP_UNAVAILABLE;
+}
+extern "C" void ODCALL od_local_bitmap_close(tODBitmap* b)
+{
+    CHECK(b == &display && !closed++);
+}
+
+void graphics(door& d)
+{
+    using namespace std::chrono_literals;
+    auto image = d.open_bitmap({2, 2, 2, 4, 3});
+    const unsigned char pixels[]{0, 1, 255, 0, 1};
+    const rgb colors[]{{0, 0, 0}, {1, 2, 123}};
+    expect(errc::invalid_argument, [&] { image.present(pixels, colors, 4); });
+    expect(errc::invalid_argument, [&] { image.present(pixels, {}, 3); });
+    image.present(pixels, colors, 3);
+    expect(errc::native, [&] { image.present(pixels, colors, 3); });
+    image.pointer_visible(true);
+    expect(errc::unsupported, [&] { image.pointer_visible(false); });
+    CHECK(!image.wait(5ms));
+    CHECK(std::get<char32_t>(*image.wait(5ms)) == U'\u00e9');
+    CHECK(std::get<extended_key>(*image.wait(5ms)) == extended_key::left);
+    auto mouse = std::get<mouse_event>(*image.wait(5ms));
+    CHECK(mouse.x == 5 && mouse.wheel_y == -2 && mouse.pressed(mouse_button::x1));
+    CHECK(std::holds_alternative<close_request>(*image.wait(5ms)));
+}
+
+extern "C" void ODCALL od_chat()
+{
+    control.od_cbefore_chat();
+    control.od_cafter_chat();
+}
+extern "C" BOOL ODCALL od_add_personality(const char* name, BYTE top, BYTE bottom,
+                                         OD_PERSONALITY_PROC* fn)
+{
+    CHECK(std::string_view(name) == "TEST" && top == 1 && bottom == 22);
+    fn(PEROP_INITIALIZE);
+    return true;
+}
+
 int main(int argc, char** argv)
 {
     CHECK(argc == 2);
     scenario = argv[1];
     auto cfg = door::builder().silent().local();
-    if (scenario == "startup" || scenario == "disconnect") {
+    if (scenario == "bitmap") {
+        auto d = cfg.open();
+        graphics(d);
+        CHECK(closed == 1);
+    } else if (scenario == "callbacks") {
+        int count = 0;
+        hooks h;
+        h.no_file = [](startup_fields& settings) {
+            settings.set(fields::user_name, "Fallback");
+            settings.custom();
+        };
+        h.configure = [] { throw 42; };
+        h.before_chat = [&] { ++count; };
+        h.after_chat = [] { throw 12; };
+        h.local_input = [&](int n) { count += n; };
+        auto d = cfg.callbacks(h).notifications().hotkey(123, [&] { ++count; })
+            .add_personality("TEST", 0, 21, [&](personality_action a) {
+                CHECK(a == personality_action::initialize);
+                ++count;
+            }).open();
+        CHECK(control.od_info_type == CUSTOM && std::string_view(control.user_name) == "Fallback");
+        std::thread([] { control.od_config_callback(); }).join();
+        try { d.poll(); CHECK(false); }
+        catch (int value) { CHECK(value == 42); }
+        CHECK(count == 1 && control.od_num_keys == 1 && control.od_hot_key[0] == 123);
+        control.od_hot_function[0]();
+        control.od_local_input(3);
+        try { d.chat(); CHECK(false); }
+        catch (int value) { CHECK(value == 12); }
+        CHECK(count == 6 && d.drain_notifications().size() == 2);
+        d.poll();
+    } else if (scenario == "startup" || scenario == "disconnect") {
         expect(scenario == "startup" ? errc::initialization : errc::session_ended,
                [&] { cfg.open(); });
         CHECK(exits == 0);

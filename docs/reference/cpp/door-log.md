@@ -10,7 +10,9 @@ void log(std::string_view message);
 
 ## Description
 
-Set `door_builder::log_file` before startup. Supply plain text without line endings or
+Choose `door_builder::log_file` or [`door_builder::enable_logging`](door_builder-enable_logging.md) before
+startup, or call [`open_log(path)`](door-open_log.md)
+during a session. Supply plain text without line endings or
 controls. The binding applies the CP437 conversion policy. The library adds the local
 time and a line ending. Keeping the message within 67 characters keeps the entry under
 80 columns. An explicit flush completes before the call returns.
