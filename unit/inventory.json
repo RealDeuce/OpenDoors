@@ -4886,7 +4886,7 @@
           "name": "od_reserve_wait",
           "signature_line": 931,
           "body_line": 934,
-          "end_line": 968,
+          "end_line": 979,
           "platforms": [
             "unix",
             "windows",
@@ -4897,9 +4897,9 @@
         },
         {
           "name": "od_reserve_wait_until",
-          "signature_line": 968,
-          "body_line": 972,
-          "end_line": 1020,
+          "signature_line": 979,
+          "body_line": 983,
+          "end_line": 1048,
           "platforms": [
             "unix",
             "windows",
@@ -4910,9 +4910,9 @@
         },
         {
           "name": "od_reserve_end",
-          "signature_line": 1020,
-          "body_line": 1023,
-          "end_line": 1052,
+          "signature_line": 1048,
+          "body_line": 1051,
+          "end_line": 1080,
           "platforms": [
             "unix",
             "windows",
