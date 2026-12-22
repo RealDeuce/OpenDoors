@@ -1,72 +1,79 @@
 use super::{failure, input::Wait, sys, text, Session};
-use crate::{builder::combine, Error, Result};
-use std::{ffi::CString, path::Path, time::Duration};
+use crate::{Error, MenuResult, MenuWait, ReservationStatus, Result};
+use std::{ffi::CString, path::Path};
 
-struct Request<'a> {
-    session: &'a mut Session,
-    active: bool,
-}
-
-impl Request<'_> {
-    fn acquire(&mut self, wait: Wait) -> Result<()> {
-        // SAFETY: This request holds the exclusive session borrow and is
-        // the only outstanding ticket. The deadline was checked by wait().
-        let (status, code) = self.session.call(|ptr| unsafe {
+impl Session {
+    pub(crate) fn wait_reservation(&mut self, wait: Wait) -> Result<ReservationStatus> {
+        // SAFETY: The guard borrows the sole door throughout this wait.
+        let (status, code) = self.call(|ptr| unsafe {
             (*ptr).od_error = 0;
             let status = match wait {
-                Wait::Immediate => sys::od_reserve_wait(0),
+                Wait::Relative(ms) => sys::od_reserve_wait(ms),
                 Wait::Until(s, ms) => sys::od_reserve_wait_until(s, ms),
-                Wait::Forever => sys::od_reserve_wait(sys::OD_NO_TIMEOUT),
             };
             (status, (*ptr).od_error)
         })?;
         match status {
-            sys::OD_RESERVE_ACQUIRED => Ok(()),
-            sys::OD_RESERVE_PENDING => Err(Error::Timeout),
-            _ => {
-                // A synchronization error detaches the native registry.
-                self.active = false;
-                Err(failure("wait for reservation", code))
-            }
+            sys::OD_RESERVE_ACQUIRED => Ok(ReservationStatus::Acquired),
+            sys::OD_RESERVE_PENDING => Ok(ReservationStatus::Pending),
+            _ => Err(failure("wait for reservation", code)),
         }
     }
-    fn release(&mut self) -> Result<()> {
-        if !std::mem::take(&mut self.active) {
-            return Ok(());
-        }
-        // SAFETY: The unique request is released or cancelled at most once.
-        self.session
-            .boolean("release reservation", || unsafe { sys::od_reserve_end() })
-    }
-}
-impl Drop for Request<'_> {
-    fn drop(&mut self) {
-        let _ = self.release();
-    }
-}
 
-impl Session {
-    pub(crate) fn reserve<T>(
-        &mut self,
-        name: &str,
-        timeout: Duration,
-        work: impl FnOnce() -> Result<T>,
-    ) -> Result<T> {
+    pub(crate) fn end_reservation(&mut self) -> Result<()> {
+        // SAFETY: The unique guard releases or cancels this ticket once.
+        self.boolean("release reservation", || unsafe { sys::od_reserve_end() })
+    }
+
+    pub(crate) fn request_reservation(&mut self, name: &str) -> Result<()> {
         if !(1..=31).contains(&name.len()) || !name.bytes().all(|b| (32..=126).contains(&b)) {
             return Err(Error::InvalidParameter("reservation name"));
         }
         let name = CString::new(name).map_err(|_| Error::InvalidParameter("reservation name"))?;
-        let wait = self.wait(Some(timeout))?;
-        // SAFETY: A validated terminated name is copied by the native registry.
+        // SAFETY: The native registry copies the validated name.
         self.boolean("request reservation", || unsafe {
             sys::od_reserve_request(name.as_ptr())
-        })?;
-        let mut request = Request {
-            session: self,
-            active: true,
-        };
-        let result = request.acquire(wait).and_then(|_| work());
-        combine(result, request.release())
+        })
+    }
+
+    pub(crate) fn logging_enabled(&mut self) -> Result<bool> {
+        // SAFETY: Only copy the scalar while the session is active.
+        self.call(|ptr| unsafe { (*ptr).od_logfile_disable == 0 })
+    }
+
+    pub(crate) fn set_logging_enabled(&mut self, enabled: bool) -> Result<()> {
+        // SAFETY: Update the live policy without replacing stream state.
+        self.call(|ptr| unsafe { (*ptr).od_logfile_disable = (!enabled).into() })
+    }
+
+    pub(crate) fn open_log(&mut self) -> Result<()> {
+        // SAFETY: V6 owns the configured file name and stream.
+        let result = self.boolean("open log", || unsafe { sys::od_log_open() });
+        if let Err(Error::Native { code: 0, .. }) = result {
+            // Unix shares errno with Rust. Windows GetLastError is unrelated.
+            #[cfg(unix)]
+            let cause = std::io::Error::last_os_error();
+            #[cfg(windows)]
+            let cause = std::io::Error::other("native log initialization failed");
+            // SAFETY: Copy the bounded path for diagnostics. It can be a
+            // non-Unicode Unix file name or V6's default.
+            let path = self.call(|ptr| unsafe { (*ptr).od_logfile_name })?;
+            let bytes: Vec<_> = path
+                .into_iter()
+                .take_while(|b| *b != 0)
+                .map(|b| b as u8)
+                .collect();
+            return Err(Error::Io(std::io::Error::new(
+                cause.kind(),
+                format!(
+                    "cannot open log {}: {cause}",
+                    String::from_utf8_lossy(&bytes)
+                ),
+            )));
+        }
+        result?;
+        self.logging = true;
+        Ok(())
     }
 
     pub(crate) fn log(&mut self, message: &str) -> Result<()> {
@@ -81,31 +88,54 @@ impl Session {
         // SAFETY: A terminated, literal message lives through the synchronous flush.
         self.boolean("log", || unsafe { sys::od_log_write(bytes.as_ptr()) })
     }
-    pub(crate) fn menu(&mut self, path: &Path, choices: &str) -> Result<Option<char>> {
+    pub(crate) fn menu(
+        &mut self,
+        path: &Path,
+        choices: &[u8],
+        wait: MenuWait,
+    ) -> Result<MenuResult> {
         self.decoder.require_idle()?;
-        if choices.is_empty() || !choices.bytes().all(|b| b.is_ascii_graphic() || b == b' ') {
+        if choices.contains(&0) || (wait == MenuWait::Wait && choices.iter().all(|b| *b == b'\n')) {
             return Err(Error::InvalidParameter("menu choices"));
         }
         let mut path = text::path_bytes(path)?.to_vec();
         path.push(0);
-        let mut keys = choices.as_bytes().to_vec();
+        let mut keys = choices.to_vec();
         keys.push(0);
         // SAFETY: Both writable strings remain alive until the hotkey
         // pointer is cleared by od_hotkey_menu on return, including errors.
         let (key, code) = self.call(|p| unsafe {
             (*p).od_error = 0;
-            let key = sys::od_hotkey_menu(path.as_mut_ptr().cast(), keys.as_mut_ptr().cast(), 1);
+            let key = sys::od_hotkey_menu(
+                path.as_mut_ptr().cast(),
+                keys.as_mut_ptr().cast(),
+                (wait == MenuWait::Wait).into(),
+            );
             (key, (*p).od_error)
         })?;
         if key != 0 {
             self.decoder.after_cr = [false; 2];
-            Ok(Some(key as u8 as char))
+            Ok(MenuResult::Selected(key as u8))
         } else if code as u32 == sys::ERR_FILEOPEN {
-            Ok(None)
+            Ok(MenuResult::Missing)
+        } else if code == 0 && wait == MenuWait::DuringDisplay {
+            Ok(MenuResult::Displayed)
         } else {
             Err(failure("hotkey menu", code))
         }
     }
+    pub(crate) fn chat_active(&mut self) -> Result<bool> {
+        // SAFETY: Copy one live flag without borrowing native memory.
+        self.call(|ptr| unsafe { (*ptr).od_chat_active != 0 })
+    }
+
+    pub(crate) fn chat(&mut self) -> Result<()> {
+        self.decoder.require_idle()?;
+        self.decoder.after_cr = [false; 2];
+        // SAFETY: V6 owns the chat loop, display and input buffers.
+        self.command("chat", || unsafe { sys::od_chat() })
+    }
+
     pub(crate) fn page(&mut self) -> Result<()> {
         self.decoder.require_idle()?;
         self.decoder.after_cr = [false; 2];

@@ -9,8 +9,33 @@ pub const USAGE: &str =
 #[derive(Default, Debug)]
 #[must_use]
 pub struct DoorBuilder {
+    pub(crate) command_line: crate::native_args::CommandLine,
+    pub(crate) configuration: crate::configuration::Configuration,
+    pub(crate) legacy: crate::LegacySettings,
+    pub(crate) copyright: String,
+    pub(crate) window: Option<crate::WindowOptions>,
+    pub(crate) serial: crate::SerialOptions,
+    pub(crate) endpoint: Option<crate::communications::Endpoint>,
+    pub(crate) dtr_command: String,
+    pub(crate) prompts: Vec<(crate::Prompt, String)>,
+    pub(crate) mps: bool,
+    pub(crate) personality: Option<crate::Personality>,
+    pub(crate) personalities: Vec<crate::console::Definition>,
+    pub(crate) hooks: crate::Hooks,
+    pub(crate) features: Vec<(crate::Feature, bool)>,
+    pub(crate) exit: crate::ExitPolicy,
+    pub(crate) capacity: Option<u16>,
+    pub(crate) policy: Option<crate::SessionPolicy>,
+    pub(crate) graphics: Option<crate::Graphics>,
+    pub(crate) log_disabled: bool,
+    pub(crate) style: Option<crate::DisplayStyle>,
     pub(crate) program: Option<(String, String)>,
     pub(crate) drop_file: Option<PathBuf>,
+    pub(crate) color_names: [Option<String>; 12],
+    pub(crate) port: Option<u8>,
+    pub(crate) baud: u32,
+    pub(crate) connect_speed: u32,
+    pub(crate) eight_bit: Option<bool>,
     pub(crate) node: Option<u16>,
     pub(crate) max_time: Duration,
     pub(crate) inactivity: Option<Inactivity>,
@@ -18,6 +43,7 @@ pub struct DoorBuilder {
     pub(crate) encoding_errors: EncodingErrors,
     pub(crate) local: bool,
     pub(crate) silent: bool,
+    pub(crate) defer_log: bool,
     pub(crate) log_file: Option<PathBuf>,
     pub(crate) registry: Option<PathBuf>,
     pub(crate) notifications: bool,
@@ -26,7 +52,10 @@ pub struct DoorBuilder {
 
 impl DoorBuilder {
     /// Run locally without reading or rewriting a BBS drop file.
+    /// On Unix, UTF-8 locales enable UTF-8 output unless [Self::encoding]
+    /// explicitly selects the connection encoding.
     pub fn local(mut self) -> Self {
+        self.endpoint = None;
         self.local = true;
         self.drop_file = None;
         self
@@ -47,6 +76,7 @@ impl DoorBuilder {
     /// Set a native file or directory path (up to 59 bytes in V6).
     /// The launcher's BBSDEV_DRP environment variable takes precedence.
     pub fn drop_file(mut self, path: impl Into<PathBuf>) -> Self {
+        self.endpoint = None;
         self.local = false;
         self.drop_file = Some(path.into());
         self
@@ -55,6 +85,34 @@ impl DoorBuilder {
     /// Supply a default node. TASK, SBBSNNUM or the BBS record can override it.
     pub fn node(mut self, node: u16) -> Self {
         self.node = Some(node);
+        self
+    }
+
+    /// Select a zero-based serial port before drop-file processing. Zero
+    /// explicitly selects COM1, even if a record names a different port.
+    pub fn port(mut self, port: u8) -> Self {
+        self.port = Some(port);
+        self
+    }
+
+    /// Supply a locked line rate. Zero leaves the choice to OpenDoors.
+    /// V6 reserves 1 for stdio and other transports without a serial rate.
+    pub fn baud(mut self, rate: u32) -> Self {
+        self.baud = rate;
+        self
+    }
+
+    /// Set the initial peer rate for display and modem-speed simulation.
+    /// A drop file may replace it. Zero defaults to the line rate.
+    pub fn connect_speed(mut self, rate: u32) -> Self {
+        self.connect_speed = rate;
+        self
+    }
+
+    /// Default character framing. Drop files can override this. Independent
+    /// of text encoding and Telnet BINARY negotiation.
+    pub fn eight_bit(mut self, enabled: bool) -> Self {
+        self.eight_bit = Some(enabled);
         self
     }
 
@@ -81,12 +139,14 @@ impl DoorBuilder {
         self.inactivity(Inactivity::new(limit, warning))
     }
 
-    /// Select the default wire encoding. An explicit BBSDEV record wins.
+    /// Select the default wire encoding. This overrides Unix locale detection.
+    /// An explicit BBSDEV record wins in launcher mode.
     pub fn encoding(mut self, encoding: Encoding) -> Self {
         self.encoding = Some(encoding);
         self
     }
 
+    /// Choose how text conversion handles invalid input and unrepresentable characters. Defaults to strict conversion.
     pub fn encoding_errors(mut self, policy: EncodingErrors) -> Self {
         self.encoding_errors = policy;
         self

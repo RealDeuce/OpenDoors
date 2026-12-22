@@ -45,6 +45,8 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
       od_exit(0, FALSE);
       return(0);
    }
+   if(od_control.od_extended_info)
+      od_control.system_calls++;
    fprintf(stderr, "%s: shutting down\n", name);
    od_exit(0, FALSE);
    fprintf(stderr, "%s: shut down\n", name);
@@ -285,7 +287,7 @@ static int TestExitInfoSize(size_t size, BYTE expected_type)
       return(0);
    result = RunDropFile("exitinfo.bbs", expected_type, "Fixture Caller",
       FALSE);
-   if(!result || od_control.system_calls != 0x12345678UL)
+   if(!result || od_control.system_calls != 0x12345679UL)
       return(0);
    file = fopen("exitinfo.bbs", "rb");
    if(file == NULL || fseek(file, 2, SEEK_SET) != 0 ||
@@ -294,7 +296,7 @@ static int TestExitInfoSize(size_t size, BYTE expected_type)
       if(file != NULL) fclose(file);
       return(0);
    }
-   result = fclose(file) == 0 && calls[0] == 0x78 && calls[1] == 0x56 &&
+   result = fclose(file) == 0 && calls[0] == 0x79 && calls[1] == 0x56 &&
       calls[2] == 0x34 && calls[3] == 0x12;
    return(result);
 }

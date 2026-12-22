@@ -8,6 +8,8 @@ Read the exact caller-name bytes used by legacy records.
 pub fn name_bytes(&self) -> &[u8]
 ```
 
+Related type · [`User`](types.md#user)
+
 ## Description
 
 The binding captures the name before converting it to application text. This matters

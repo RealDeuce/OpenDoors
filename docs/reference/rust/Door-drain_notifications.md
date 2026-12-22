@@ -8,6 +8,8 @@ Take the queued operator and session notifications.
 pub fn drain_notifications(&mut self) -> Vec<Notification>
 ```
 
+Related type · [`Notification`](types.md#notification)
+
 ## Description
 
 Enable `DoorBuilder::notifications()` before startup. The application then takes over

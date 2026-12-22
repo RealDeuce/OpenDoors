@@ -137,10 +137,10 @@ and other common events, while [`od_log_write()`](reference/api/od_log_write.md)
 adds application-specific records. The log filename, message text, and logging
 policy are configurable.
 
-The DOS multiple-personality system controls the local status display and
+The DOS and Windows console personality system controls the local status display and
 operator key arrangement. Standard, PCBoard, RemoteAccess, and Wildcat
 personalities are supplied. A door can install another personality through the
-public DOS personality SDK, giving it the same ability to define status lines,
+public console personality SDK, giving it the same ability to define status lines,
 respond to status updates, and install local keys as the supplied modules.
 
 ## Operator interaction
@@ -206,5 +206,5 @@ skiing and voting. The [binding examples](guides/examples.md) show how
 to implement similar doors with each language's own session and I/O APIs.
 
 Use the [C reference](reference/api/index.md) to look up native functions,
-data structures and the DOS personality SDK. The [language index](index.md#choose-a-language)
+data structures and the console personality SDK. The [language index](index.md#choose-a-language)
 links to each binding's guide and API reference.

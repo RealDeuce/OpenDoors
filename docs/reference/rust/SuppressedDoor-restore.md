@@ -8,6 +8,8 @@ Resume output and return the owned session.
 pub fn restore(mut self) -> (Door, Result<()>)
 ```
 
+Related type · [`SuppressedDoor`](types.md#suppresseddoor)
+
 ## Description
 
 This consumes the suppression scope. If the previous setting enabled output,

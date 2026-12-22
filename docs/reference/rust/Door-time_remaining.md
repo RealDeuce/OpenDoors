@@ -8,6 +8,8 @@ Read the live session balance in whole minutes.
 pub fn time_remaining(&mut self) -> Result<TimeRemaining>
 ```
 
+Related type · [`TimeRemaining`](types.md#timeremaining)
+
 ## Description
 
 The cooperative kernel updates the native counter. Poll first after lengthy

@@ -33,6 +33,7 @@ char *utm_getenv(const char *name)
 #define UT_CUSTOM_MOCK_getsockopt
 #define UT_CUSTOM_MOCK_setsockopt
 
+static int ut_expected_socket;
 static unsigned ut_get_option_calls;
 static unsigned ut_set_option_calls;
 
@@ -59,7 +60,7 @@ int utm_getsockopt(int socket_handle, int level, int option, void *value,
 #endif
 {
    ++ut_get_option_calls;
-   UT_ASSERT_EQ_INT(42, socket_handle);
+   UT_ASSERT_EQ_INT(ut_expected_socket, socket_handle);
    UT_ASSERT_EQ_INT(IPPROTO_TCP, level);
    UT_ASSERT_EQ_INT(TCP_NODELAY, option);
    UT_ASSERT_NOT_NULL(value);
@@ -78,7 +79,7 @@ int utm_setsockopt(int socket_handle, int level, int option,
 #endif
 {
    ++ut_set_option_calls;
-   UT_ASSERT_EQ_INT(42, socket_handle);
+   UT_ASSERT_EQ_INT(ut_expected_socket, socket_handle);
    UT_ASSERT_EQ_INT(IPPROTO_TCP, level);
    UT_ASSERT_EQ_INT(TCP_NODELAY, option);
    UT_ASSERT_NOT_NULL(value);
@@ -94,6 +95,7 @@ static void reset_existing_handle(void)
 {
    memset(&ut_port, 0, sizeof(ut_port));
 #ifdef INCLUDE_SOCKET_COM
+   ut_expected_socket = 42;
    nODTelnetBinary = -1; ut_probes = 0; ut_fail_probe = 0;
    ut_mode = NULL; ut_env_calls = 0;
    ut_get_option_calls = 0;
@@ -210,7 +212,43 @@ static void adopts_a_posix_descriptor(void)
 }
 #endif
 
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+static void resolves_the_default_method_for_a_supplied_handle(void)
+{
+   reset_existing_handle();
+   ut_port.Method = kComMethodUnspecified;
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComOpenFromExistingHandle(
+      ODPTR2HANDLE(&ut_port, tPortInfo), (DWORD_PTR)46));
+   UT_ASSERT_EQ_INT(TRUE, ut_port.bUsingClientsHandle);
+   UT_ASSERT_EQ_INT(TRUE, ut_port.bIsOpen);
+#ifdef ODPLAT_NIX
+   UT_ASSERT_EQ_INT(kComMethodStdIO, ut_port.Method);
+   UT_ASSERT_EQ_INT(46, ut_port.socket);
+   reset_existing_handle();
+   ut_port.Method = kComMethodStdIO;
+   UT_ASSERT_EQ_INT(kODRCInvalidCall, utt_ODComOpenFromExistingHandle(
+      ODPTR2HANDLE(&ut_port, tPortInfo), (DWORD_PTR)FD_SETSIZE));
+   UT_ASSERT(!ut_port.bIsOpen);
+   ut_port.Method = kComMethodSocket;
+   UT_ASSERT_EQ_INT(kODRCInvalidCall, utt_ODComOpenFromExistingHandle(
+      ODPTR2HANDLE(&ut_port, tPortInfo), (DWORD_PTR)INT_MAX + 1));
+   UT_ASSERT(!ut_port.bIsOpen);
+   ut_expected_socket = FD_SETSIZE;
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComOpenFromExistingHandle(
+      ODPTR2HANDLE(&ut_port, tPortInfo), (DWORD_PTR)FD_SETSIZE));
+   UT_ASSERT_EQ_INT(FD_SETSIZE, ut_port.socket);
+   UT_ASSERT(ut_port.bIsOpen);
+#else
+   UT_ASSERT_EQ_INT(kComMethodWin32, ut_port.Method);
+   UT_ASSERT_EQ_PTR((HANDLE)(DWORD_PTR)46, ut_port.hCommDev);
+#endif
+}
+#endif
+
 static const UTTestCase ut_cases[] = {
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   {"default handle method", resolves_the_default_method_for_a_supplied_handle},
+#endif
 #ifdef INCLUDE_SOCKET_COM
    {"Telnet modes", reads_inherited_telnet_modes_only_on_telnet_sockets},
    {"socket", adopts_a_socket_and_disables_nagle},

@@ -545,7 +545,11 @@ available under systems which produce an `EXITINFO.BBS`, a Wildcat-style
 char od_control.user_logonpassword[16];
 ```
 
-This variable is a string which contains the user's password at the time at which the current call to the BBS began. This variable can be used to detect changes by the sysop or other programs to the user's password, which have taken place during the course of the call. In order to detect such changes, simply compare the contents of this string with the contents of the [`od_control.user_password`](#user_password) variable. This variable is only available under systems which produce an EXITINFO.BBS format door information file.
+The classic and RemoteAccess 1.x `EXITINFO.BBS` readers copy the
+password at login when that part of the record is present. This is a
+separate value from [`user_password`](#user_password). Both writers
+include it on shutdown. RemoteAccess 2.x supplies the login checksum
+in [`user_logon_pwd_crc`](#user_logon_pwd_crc).
 
 ### `user_menustack`
 
@@ -656,7 +660,26 @@ The value of this variable contains the total number of times that the user has 
 char od_control.user_password[16];
 ```
 
-This variable contains the user's password for accessing the BBS. OpenDoors does not use this value itself. This variable will contain a valid value only after [`od_init()`](../api/od_init.md) or some OpenDoors function has been called. You may change the value of this variable. Note, however, that changes in this variable may or may not cause the setting to be changed when control returns to the BBS - this will depend upon the particular BBS system your door is running under. This variable is only available under systems that produce one of the following door information files: EXITINFO.BBS, PC-Board/GAP and Wildcat style DOOR.SYS, SFDOORS.DAT, and CALLINFO.BBS.
+After [`od_init()`](../api/od_init.md), this field contains up to 15
+bytes from the BBS password field. A BBS can leave it blank or use a
+placeholder. A successful file update does not guarantee the host will
+accept a password change. Treat the value as private.
+
+| Input format | Source | Updated at exit |
+| --- | --- | --- |
+| GAP/PCBoard or Wildcat `DOOR.SYS` | Line 14 | Yes |
+| `CHAIN.TXT` | Line 23 | Yes |
+| `CALLINFO.BBS` | Line 7 | No |
+| `TRIBBS.SYS` | Line 3 | Yes |
+| `SFDOORS.DAT`, `SFMAIN.DAT`, `SFFILE.DAT`, `SFMESS.DAT`, `SFSYSOP.DAT` | Line 3 | Yes |
+| Classic, QuickBBS and RemoteAccess 1.x `EXITINFO.BBS` | Binary password string | Yes |
+| RemoteAccess 2.x `EXITINFO.BBS` | String introduced in 2.50 | Yes |
+
+Legacy name conversion can change case in `CHAIN.TXT`, `CALLINFO.BBS`
+and the Spitfire family. The TriBBS reader can retain a line terminator.
+RemoteAccess 2.x also carries [`user_pwd_crc`](#user_pwd_crc) and
+[`user_logon_pwd_crc`](#user_logon_pwd_crc). V6 does not recompute either
+value when the password changes.
 
 ### `user_pending`
 

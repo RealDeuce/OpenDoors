@@ -25,29 +25,69 @@
 //!     })
 //! }
 //! ```
-#![deny(unsafe_code)]
+#![deny(unsafe_code, missing_docs)]
 
 #[allow(unsafe_code)]
 mod backend;
+mod bitmap;
 mod builder;
 mod caller;
+mod communications;
+pub use communications::{CommMethod, Communications, FifoTrigger, FlowControl, SerialOptions};
+mod configuration;
+pub use configuration::{ConfigFile, ConfigKeyword, CustomLine};
+mod console;
+mod editor;
 mod error;
+mod hooks;
 mod input;
+mod metadata;
+pub use metadata::{
+    LaunchSettings, LegacySettings, ProgramInfo, WindowIcon, WindowOptions, WindowShow,
+};
+mod native_args;
 mod output;
+mod policy;
+mod popup;
+mod process;
+mod prompts;
+pub use prompts::{LogMessage, PageKeys, Prompt};
 mod screen;
 mod services;
 mod transport;
 
+pub use bitmap::{Bitmap, BitmapEvent, BitmapMode, MouseAction, MouseButtons};
 pub use builder::{DoorBuilder, USAGE};
 pub use caller::{
-    Encoding, EncodingErrors, Inactivity, SystemInfo, Terminal, TimeRemaining, User, UserId,
+    DropFileFormat, DropFileInfo, Encoding, EncodingErrors, EventStatus, Inactivity, LineSettings,
+    Secret, SystemInfo, Terminal, TimeRemaining, User, UserId,
+};
+pub use console::{Personality, PersonalityContext, PersonalityEvent};
+pub use editor::{
+    EditAction, EditedField, EditedText, FieldOptions, MenuAction, MultilineOptions, TextFormat,
 };
 pub use error::{Error, Result};
-pub use input::{Connection, InputEvent, InputSource, Key};
-pub use output::{Destination, SendError};
-pub use screen::{Cell, Color, Rect, SavedScreen};
-pub use services::Notification;
+pub use hooks::{
+    ChatControl, ChatDecision, CustomLogin, FrameHook, Hook, Hooks, MissingFile, OperatorKey,
+    OperatorKeys, TimeMessageHook,
+};
+pub use input::{
+    ByteEvent, ByteKey, Connection, InputEvent, InputMode, InputSource, InputWait, Key,
+};
+pub use output::{ColorMarkup, ColorWord, Destination, FileDisplay, ListingColors, SendError};
+pub use policy::{
+    ExitLevels, ExitPolicy, Feature, Graphics, PagePolicy, Paging, SessionPolicy, Shutdown,
+    StatusLine,
+};
+pub use popup::{Border, DisplayStyle, Popup, PopupMenu, PopupResult};
+pub use process::Program;
+pub use screen::{Cell, Color, LocalScreen, Rect, SavedScreen, ScrollMode, WindowStyle};
+pub use services::{MenuResult, MenuWait, Notification, Reservation, ReservationStatus};
 pub use transport::{SuppressedDoor, TelnetBinary, TelnetStatus};
+
+/// Major, minor and patch of the OpenDoors header used by this binding.
+/// This compile-time value does not query the library loaded at runtime.
+pub const HEADER_VERSION: (u8, u8, u8) = backend::HEADER_VERSION;
 
 /// Exclusive ownership of the process's single OpenDoors session.
 ///

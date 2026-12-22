@@ -42,10 +42,10 @@ the child could not be launched. Otherwise, it returns the exit status supplied
 by the child process. The public return type is
 [`INT16`](../types.md#int16), so a wider native result is narrowed.
 
-With [`P_NOWAIT`](../constants/general.md#p_nowait), `-1` reports that the
-asynchronous child could not be launched. Any other value reports a successful
-launch. The successful value is platform dependent and must not be treated as
-a portable process identifier.
+With [`P_NOWAIT`](../constants/general.md#p_nowait), Windows and Unix return
+zero on successful launch and `-1` on failure. The caller receives no process
+handle, process ID or child exit status. When supporting older releases,
+treat any result other than `-1` as a successful launch.
 
 ## Description
 
@@ -91,12 +91,11 @@ whose value is `two words` reaches a conventional C child as one argument
 containing those two words; caller-supplied quotation marks are preserved as
 literal characters in that argument. Programs which intentionally use a
 different command-line decoder may instead use [`od_spawn()`](od_spawn.md) to
-supply preformatted Windows command text. A successful
-[`P_NOWAIT`](../constants/general.md#p_nowait) value originates as a native
-process handle, but the public interface narrows it to
-[`INT16`](../types.md#int16); portable code must use it only as a success
-result. A waited-for child is accompanied by a local "Running sub-program..."
-message.
+supply preformatted Windows command text. For
+[`P_NOWAIT`](../constants/general.md#p_nowait), OpenDoors checks the
+full-width runtime result for failure and closes the process handle on
+success. The child continues to run. A waited-for child is accompanied by
+a local "Running sub-program..." message.
 
 On Unix-like targets, executable names do not receive DOS `.COM` or `.EXE`
 suffixes. A bare name is checked in the current directory and then in the

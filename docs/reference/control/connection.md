@@ -239,8 +239,11 @@ DWORD_PTR od_control.od_open_handle;
 `od_open_handle` supplies a communications object which the BBS or launcher
 has already opened. Zero means that no object was supplied. On supported
 Windows and Unix-like builds, OpenDoors adopts a nonzero value instead of
-opening a numbered serial port itself; it does not close a caller-supplied
-object during normal communications shutdown.
+opening a numbered serial port itself. The caller retains ownership of a
+Windows serial handle or Unix stream descriptor. OpenDoors takes ownership
+of a socket and closes it on disconnect or communications shutdown. On Unix,
+a non-socket descriptor must be below `FD_SETSIZE` for use with `select`.
+Sockets use `poll` and accept the full nonnegative `int` range.
 
 The [`-HANDLE`](../api/od_parse_cmd_line.md#recognized-options) option accepts
 an unsigned decimal value through the full width of [`DWORD_PTR`](../types.md#dword_ptr).

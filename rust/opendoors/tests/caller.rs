@@ -1,5 +1,5 @@
 mod support;
-use opendoors::{Door, Encoding, Error, Result, TimeRemaining};
+use opendoors::{Door, DropFileFormat, Encoding, Error, Result, Secret, TimeRemaining};
 use std::{fs, time::Duration};
 use support::{success, Fixture};
 
@@ -42,6 +42,43 @@ fn child() -> Result<()> {
         println!("completed {case}");
         return Ok(());
     }
+    if case == "ra2" || case == "qbbs" || case == "classic" {
+        let mut door = builder.drop_file("exitinfo.bbs").init()?;
+        let info = door.drop_file_info()?;
+        assert!(info.extended);
+        assert_eq!(info.remote_access, case == "ra2");
+        let user = door.user()?;
+        assert_eq!(user.password.expose(), b"secret");
+        assert_eq!(user.login_security, 123456);
+        if case == "qbbs" {
+            assert_eq!(info.format, DropFileFormat::QuickBbs275);
+            assert!(door.edit_user(|u| u.menu_depth = 21).is_err());
+            door.edit_user(|u| {
+                u.menu_depth = 20;
+                u.menu_stack[20] = "MAIN".into();
+            })?;
+        } else if case == "ra2" {
+            assert_eq!(info.format, DropFileFormat::RemoteAccess2);
+            assert_eq!(*user.password_crc.expose(), i32::MIN);
+            assert_eq!(*user.login_password_crc.expose(), i32::MAX);
+            door.edit_user(|u| {
+                u.password_crc = Secret::new(-902);
+                u.login_password_crc = Secret::new(253);
+            })?;
+        } else {
+            assert_eq!(info.format, DropFileFormat::ExitInfo);
+            assert_eq!(user.login_password.expose(), b"orig");
+            door.edit_user(|u| u.login_password = Secret::new(b"prev".to_vec()))?;
+        }
+        door.edit_user(|u| {
+            u.login_security = 654321;
+            u.password = Secret::new(b"edited".to_vec());
+        })?;
+        door.edit_system(|s| s.calls = 12345)?;
+        door.finish()?;
+        println!("completed {case}");
+        return Ok(());
+    }
     let mut door = match case.as_str() {
         "door32" => builder.drop_file("door32.sys"),
         "gap" => builder.drop_file("door.sys").max_time(45 * MINUTE),
@@ -67,13 +104,96 @@ fn child() -> Result<()> {
         }
         "gap" => {
             assert_eq!(user.location, "Café");
+            assert_eq!(door.drop_file_info()?.format, DropFileFormat::Gap);
+            assert_eq!(user.password.expose(), b"unused");
+            let password: String = Encoding::Cp437.decode(user.password.expose())?;
+            assert_eq!(password, "unused");
+            assert!(!format!("{user:?}").contains("unused"));
+            door.edit_user(|u| {
+                u.password = Secret::new(b"replacement".to_vec());
+                u.security = 43;
+                u.location = "Québec".into();
+            })?;
+            assert_eq!(door.user()?.security, 43);
+            assert_eq!(door.user()?.location, "Québec");
             assert_eq!(user.security, 42);
             assert_eq!(terminal.rows, 30);
             assert_eq!(remaining, TimeRemaining::Finite(MINUTE * 45));
+            assert_eq!(door.withheld_time()?, MINUTE * 15);
             door.set_time_remaining(MINUTE * 40)?;
         }
         "local" => {
             assert_eq!(system.node, 8);
+            let info = door.drop_file_info()?;
+            assert!(!info.extended && !info.remote_access);
+            door.edit_user(|u| {
+                u.name = "Mélanie".into();
+                u.number = 31;
+                u.net_credit = u32::MAX;
+                u.login_security = -177;
+                u.login_time = "07:40".into();
+                u.login_password = Secret::new(vec![0xff, 97, 98]);
+                u.password_crc = Secret::new(-123456789);
+                u.login_password_crc = Secret::new(1245789);
+                u.menu_stack[49] = "TEST".into();
+                u.menu_depth = 50;
+                u.address[2] = "Bât 4".into();
+                u.flags[3] = 255;
+                u.combined_record[199] = 128;
+                u.protocol = 0xe0;
+                u.expert = true;
+                u.rip_version = 33;
+                u.screen_width = 79;
+            })?;
+            let updated = door.user()?;
+            assert_eq!(updated.name_bytes(), b"M\x82lanie");
+            assert_eq!((updated.number, updated.net_credit), (31, u32::MAX));
+            assert_eq!(updated.login_security, -177);
+            assert_eq!(updated.login_time, "07:40");
+            assert_eq!(updated.login_password.expose(), &[255, 97, 98]);
+            assert_eq!(*updated.password_crc.expose(), -123456789);
+            assert_eq!(*updated.login_password_crc.expose(), 1245789);
+            for secret in ["123456789", "1245789", "255, 97, 98"] {
+                assert!(!format!("{updated:?}").contains(secret));
+            }
+            assert_eq!(updated.menu_stack[49], "TEST");
+            assert_eq!(updated.address[2], "Bât 4");
+            assert_eq!(updated.flags[3], 255);
+            assert_eq!(updated.combined_record[199], 128);
+            assert_eq!(updated.protocol, 0xe0);
+            assert!(updated.expert);
+            assert_eq!(door.terminal()?.rip_version, 33);
+            assert_eq!(door.terminal()?.columns, 79);
+            assert!(door
+                .edit_user(|u| {
+                    u.security = 177;
+                    u.address[2] = "x".repeat(51);
+                })
+                .is_err());
+            assert!(door.edit_user(|u| u.menu_depth = 51).is_err());
+            assert!(door
+                .edit_user(|u| u.password = Secret::new(vec![65; 16]))
+                .is_err());
+            assert!(door.edit_user(|u| u.home_phone = "a\nb".into()).is_err());
+            assert!(door.edit_user(|u| u.id = None).is_err());
+            assert_eq!(updated, door.user()?);
+            door.edit_system(|s| {
+                s.name = "BBS".into();
+                s.calls = i32::MAX;
+                s.busy_per_day[6] = -30;
+                s.busy_per_hour[23] = 19;
+                s.event_start_time = "22:35".into();
+                s.event_days = 0x7f;
+                s.event_force = true;
+            })?;
+            let bbs = door.system()?;
+            assert_eq!((bbs.name.as_str(), bbs.calls), ("BBS", i32::MAX));
+            assert_eq!((bbs.busy_per_day[6], bbs.busy_per_hour[23]), (-30, 19));
+            assert_eq!(bbs.event_start_time, "22:35");
+            assert_eq!(bbs.event_days, 127);
+            assert!(bbs.event_force);
+            assert!(door.edit_system(|s| s.node = 1).is_err());
+            assert_eq!(bbs, door.system()?);
             assert_eq!(terminal.columns, 80);
             assert_eq!(terminal.rows, 23);
             // SAFETY: The only owner is idle. Exercise an empty native identity
@@ -97,6 +217,9 @@ fn child() -> Result<()> {
         }
         "bbsdev" => {
             assert_eq!(user.name, "Renée");
+            assert_eq!(door.drop_file_info()?.format, DropFileFormat::BbsDev);
+            door.edit_user(|u| u.name = "你好".into())?;
+            assert_eq!(door.user()?.name_bytes(), "你好".as_bytes());
             assert_eq!(user.name_bytes(), "Renée".as_bytes());
             assert_eq!(user.alias, user.name);
             assert_eq!(user.security, 65535);
@@ -161,6 +284,8 @@ fn disposable_records() {
     success(&mut f.command("gap"));
     let bytes = fs::read(&path).unwrap();
     let rewritten = String::from_utf8_lossy(&bytes);
+    assert_eq!(rewritten.lines().nth(13), Some("replacement"));
+    assert_eq!(rewritten.lines().nth(14), Some("43"));
     assert_eq!(rewritten.lines().nth(18), Some("55"));
     for case in ["cleanup", "both"] {
         fs::write(&path, &bytes).unwrap();
@@ -180,4 +305,47 @@ fn disposable_records() {
     let out = support::run(f.command("bbsdev").env("BBSDEV_DRP", &path));
     assert_eq!(out.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&out.stderr).contains("BBSDEV.DRP"));
+}
+
+#[test]
+fn binary_records() {
+    let f = Fixture::new("binary-records");
+    // Packed little-endian files. Check the actual disk offsets independently
+    // of the native control block and its generated Rust declaration.
+    let path = f.0.join("exitinfo.bbs");
+    for (case, size, password, level) in [
+        ("classic", 476, 303, 437),
+        ("qbbs", 902, 303, 437),
+        ("ra2", 2363, 1210, 1295),
+    ] {
+        let mut record = vec![0; size];
+        record[password..password + 7].copy_from_slice(b"\x06secret");
+        record[level..level + 4].copy_from_slice(&123456i32.to_le_bytes());
+        if case == "ra2" {
+            record[624..628].copy_from_slice(&i32::MIN.to_le_bytes());
+            record[1313..1317].copy_from_slice(&i32::MAX.to_le_bytes());
+        } else if case == "classic" {
+            record[459..464].copy_from_slice(b"\x04orig");
+        }
+        fs::write(&path, record).unwrap();
+        fs::write(
+            f.0.join("dorinfo1.def"),
+            "BBS\nTest\nSysop\nCOM0\n0\n0\nFixture\nCaller\nLab\n1\n42\n60\n",
+        )
+        .unwrap();
+        success(&mut f.command(case));
+        let record = fs::read(&path).unwrap();
+        assert_eq!(&record[password..password + 7], b"\x06edited");
+        assert_eq!(&record[level..level + 4], &654321i32.to_le_bytes());
+        assert_eq!(&record[2..6], &12345i32.to_le_bytes());
+        match case {
+            "classic" => assert_eq!(&record[459..464], b"\x04prev"),
+            "qbbs" => assert_eq!(&record[635..640], b"\x04MAIN"),
+            "ra2" => {
+                assert_eq!(&record[624..628], &(-902i32).to_le_bytes());
+                assert_eq!(&record[1313..1317], &253i32.to_le_bytes());
+            }
+            _ => unreachable!(),
+        }
+    }
 }

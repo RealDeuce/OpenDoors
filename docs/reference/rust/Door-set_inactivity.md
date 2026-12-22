@@ -8,6 +8,8 @@ Replace both idle timers for the active caller.
 pub fn set_inactivity(&mut self, policy: Inactivity) -> Result<()>
 ```
 
+Related type · [`Inactivity`](types.md#inactivity)
+
 ## Description
 
 Timeout is the full idle interval. Warning is the lead time before expiry. Both are

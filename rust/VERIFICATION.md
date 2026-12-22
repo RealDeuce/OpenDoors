@@ -1,5 +1,432 @@
 # Rust implementation evidence
 
+## Rust manual and editor help
+
+Run from the repository root with the bundled build.
+
+```sh
+RUSTDOCFLAGS='-Dmissing-docs -Dwarnings' cargo doc --offline --locked --manifest-path rust/Cargo.toml -p opendoors --no-deps
+python3 rust/tools/test_contract.py Contract.test_manual_methods Contract.test_manual_types
+python3 rust/tools/test_contract.py Contract.test_compiled_manual
+python3 rust/tools/test_package.py Contents.test_verifier_checks_both_distributions
+python3 rust/tools/manual.py --check-rustdoc rust/target/doc/opendoors
+```
+
+Before the edits, rustdoc reported 404 missing documentation diagnostics.
+A macro can produce several public items at one diagnostic location.
+The first manual checks found no pages for `ConfigKeyword::default_name`
+and `CustomLine::default_name` and no type reference generator. The
+compiled reference test first failed to import `check_rustdoc`. The
+verifier test then caught an attempt to read HTML during a simulated
+Cargo run. The comparison now runs as a separate command after Cargo.
+
+All five commands passed on FreeBSD. The compiled comparison covers 105
+top-level exports, 256 inherent methods and 637 member entries in the
+safe crate. Those entries comprise 297 struct fields, 326 enum variants,
+nine named variant fields and five associated constants. Trait methods
+and variants inherited through a standard-library type alias belong to
+their defining APIs. The check verifies names and coverage. It cannot
+confirm the meaning of prose or compile every manual example. The
+raw crate continues to use the C reference for individual declarations.
+
+## Completion checks
+
+```sh
+python3 rust/tools/verify.py --bindings all --extended
+python3 rust/tools/audit.py > "$TMPDIR/surface.tsv"
+python3 rust/tools/test_contract.py
+python3 tools/check_public_contract.py
+python3 go/tools/check_contract.py
+python3 unit/tools/inventory.py --check
+python3 unit/tools/check.py
+mkdocs build --strict --site-dir "$TMPDIR/site"
+python3 tools/check_api_docs.py
+```
+
+The current audit accounts for 755 entries. It maps 654 directly, resolves
+81 aliases and identifies 19 native-only entries. The physical `user_credit` slot is unused.
+The C macro `user_credit` selects `user_net_credit`, which Rust exposes
+as `User.net_credit`. See `access.tsv`, `capabilities.tsv` and
+`values.tsv` for the operations, tests and access rules.
+
+* On FreeBSD with Rust 1.100.1 the extended verifier passed for bundled,
+  shared and static builds. Each matched 595 layout and constant checks
+  and passed 11 example tests. The run included binding regeneration,
+  package and consumer checks, Clippy, Rust tests and rustdoc.
+* After adding the header version and refining the Unix socket check,
+  the bundled workspace tests, Clippy and rustdoc passed again. Eight
+  integration test binaries passed against each of the shared and static
+  display-enabled builds, including the X11 bitmap test under Xvfb with
+  `OPENDOORS_TEST_BITMAP=x11`.
+* MinGW x86 and x64 C probes linked against fresh DLL and static builds
+  and ran under Wine. The 90 common symbol references and 13 additional
+  static references included the static console interface from `ODStat.h`.
+  On each architecture, the 597 common output lines matched across modes.
+  The static probe also checked the size of `szStatusText`.
+* The native handle, configuration and startup owners passed on FreeBSD,
+  MinGW x86 and x64 under Wine, and DOSBox with Turbo C 2.01, Watcom
+  DOS16 and both DOS32 calling conventions. The inventory and ownership
+  checks passed for all 579 functions.
+* The public and language contract checks and strict MkDocs build passed.
+  The separate API link checker reported 293 unlinked references, all
+  under `docs/reference/cpp/`.
+
+This host has no Windows Rust standard library. Windows Rust linking and
+execution, the Windows GUI, physical serial hardware and Linux and macOS
+runtime behavior still need validation on suitable systems.
+
+## Owned transports, program settings and configuration
+
+Run the following commands from the repository root with a disposable
+`TMPDIR`. The builds here used the existing FreeBSD and MinGW toolchains.
+
+```sh
+python3 unit/tools/run.py --platform unix --function ODComOpenFromExistingHandle --coverage --build "$TMPDIR/handles"
+tools/unit-xvfb --display :181 run --platform windows --windows-architecture x86 --cc i686-w64-mingw32-gcc --wine /usr/local/bin/wine --coverage --function ODComOpenFromExistingHandle --build "$TMPDIR/handles-x86"
+tools/unit-xvfb --display :181 run --platform windows --windows-architecture x64 --cc x86_64-w64-mingw32-gcc --wine /usr/local/bin/wine64 --coverage --function ODComOpenFromExistingHandle --build "$TMPDIR/handles-x64"
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test communications
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test metadata
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test metadata header_version
+python3 unit/tools/run.py --platform unix --function ODConfigInit --coverage --build "$TMPDIR/config"
+```
+
+Unix initially rejected a stream with the default method and accepted
+an explicit stream descriptor at `FD_SETSIZE`. Both Windows tests reported
+the method as unspecified. The first Unix fix also rejected a valid TCP
+socket at descriptor 1024. Rerunning the handle and communications tests
+above with a high socket produced three failed C assertions and Rust's
+`InvalidParameter`. Unix now checks that both descriptor kinds fit in an
+`int` and applies the `FD_SETSIZE` limit only to streams using `select`.
+Sockets use `poll`. The C tests passed with coverage and the Rust test
+exchanged data on a high socket.
+
+The Rust tests initially failed to compile with missing transport types,
+owned endpoint builders, program metadata, legacy settings and Windows
+frame options. Both passed on FreeBSD, including duplex streams, real TCP
+traffic, early disconnect, shutdown and invalid settings.
+The filtered metadata test initially failed with E0425 for the missing
+`opendoors::HEADER_VERSION`. It now checks the public version tuple.
+
+The isolated configuration test caught an unconditional space appended to
+a full name and a surname bound calculated from the wrong field. Its mock
+checks the destination capacity before copying. Both the new case and the
+existing mapping case failed before the fix. All 11 passed on FreeBSD.
+The same owner passed on MinGW x86 and x64 under Wine and on Watcom
+DOS16 and DOS32 under DOSBox.
+
+### Native startup and command lines
+
+```sh
+python3 unit/tools/run.py --platform unix --function od_init --coverage --build "$TMPDIR/startup"
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test configuration
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test native_args
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test policy --test hooks
+python3 rust/tools/test_examples.py Examples.test_configured
+python3 rust/tools/test_contract.py
+```
+
+* The isolated initializer attempted two unbounded copies into the smaller
+  location field and passed a null locale to the substring search. The fixed
+  test passed on FreeBSD with coverage, MinGW x86 and x64 under Wine with
+  coverage and Watcom DOS16 and DOS32 under DOSBox.
+* The Rust configuration and command-line tests failed first on the missing
+  types, configuration methods and native argument entry points. They now
+  exercise startup, all 74 keyword spellings, a real custom drop file,
+  callback ownership, panic containment, a TCP session and help exit codes.
+  The Windows GUI parser is a separate executable-subsystem path.
+* Policy and hook tests initially lacked the chat token, effective launch
+  settings, encoding setter and diagnostic take operation. The passing
+  tests include ending chat from a kernel callback and using the token
+  harmlessly after cleanup.
+* The configured example test initially failed because the example did
+  not exist. After building it with `cargo build --offline --locked
+  --manifest-path rust/Cargo.toml --example configured`, a loopback caller
+  received the custom greeting from `door.cfg`.
+* The contract tests caught the missing mouse union offset in both
+  generated probes and the missing combined coverage report. They now
+  check all 703 contract entries, 17 additional enum values and 35 other
+  members. The original implementation could miss a nested union arm.
+* A host-side metadata check against the packed Windows declarations
+  caught E0793 in the configuration getter. Copying the function pointer
+  before inspecting it fixed the unaligned borrow. Both static and DLL
+  variants then type-checked. This check used FreeBSD descriptor traits
+  in disposable source copies and cannot validate Windows Rust linkage,
+  Windows handle traits or runtime behavior. The path conversion cleanup
+  was a refactor using the existing metadata and configuration tests.
+
+
+## Local Unix display encoding
+
+```sh
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test connection local_stdio
+```
+
+Before the fix, with `LC_ALL=C.UTF-8`, the child reported `Cp437` and
+wrote bytes `82 C4` for `é─`. The same command passed after the fix.
+The test checks output bytes, the reported encoding, category precedence,
+empty settings, explicit overrides and isolation from an invalid inherited
+drop-file path. Connection, config, caller, output and portable tests passed
+on FreeBSD with bundled, shared and static linkage. The bundled unit tests
+also exercise locale modifiers and the codec.
+
+## Binding completion work
+
+### Prompt storage and socket cleanup
+
+```sh
+cargo test --offline --locked -p opendoors --test prompts
+for f in ODComSetDTR ODComClose ODComCarrier; do
+    python3 -B unit/tools/run.py --platform unix --function "$f" --coverage --build "$TMPDIR/dtr"
+done
+```
+
+The staged Rust test failed for missing prompt, log message and page key
+types. It then passed including literal percent signs, bounded message
+expansion, suppression and the custom inactivity warning. The C cases
+initially observed a second socket close, cleanup of an invalid socket
+and a false carrier report. They passed on FreeBSD and both MinGW widths
+under Wine after invalidating the socket on DTR drop and checking for
+that state in later operations.
+
+### Console personalities and callback ownership
+
+```sh
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test console --test hooks
+python3 -B rust/tools/test_contract.py
+python3 -B rust/tools/test_package.py Contents.test_crates
+python3 -B rust/tools/test_examples.py Examples.test_operator
+```
+
+Console tests initially failed with E0432, E0433 and E0599 for missing
+personality, context and status operations. The contract test reported
+missing helper mappings and pages. The package and example checks lacked
+the operator source and executable. The new hook case also failed with
+E0277 for an `Rc<Cell<_>>` capture, using
+`rustc --edition=2021 --emit=metadata --test opendoors/tests/hooks.rs`
+with the previously built crate and sys rlibs supplied by `--extern`.
+Only GUI menu handlers need cross-thread bounds. The FreeBSD tests
+exercise validation, unsupported results and owner-thread callbacks.
+The operator example ran with a loopback caller. On temporary source
+copies, host metadata compilation against the packed Windows declarations
+with Windows-width C long aliases passed for both static and DLL branches,
+including console and hook tests. This checks types and packed field access.
+Windows execution and linking still require Windows Rust targets.
+
+### Application callbacks and operator keys
+
+```sh
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test hooks
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test hooks --test services --test policy
+python3 -B rust/tools/test_contract.py
+```
+
+The first build failed with E0432 and E0599 for missing callback types,
+operator mappings and registration methods. Both Cargo commands then passed
+on FreeBSD. The children exercised real kernel, chat, missing-file, time
+and exit paths. Headless tests also called the installed menu, shell,
+input and hot-key handlers directly. They checked cancellation, removal
+and slot compaction, capacity, panic capture and release of captured state.
+The contract check caught missing method pages before they were written.
+
+During `python3 rust/tools/verify.py --bindings all` the shared process
+worker failed to load the private SDK after replacing its environment.
+Keeping loader variables in that test's explicit environment fixed it.
+The installed shared `--test process` rerun passed all three tests.
+
+### Session policy and shutdown
+
+```sh
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test policy --test lifecycle --test config
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test policy --test caller
+python3 -B rust/tools/test_contract.py
+```
+
+The targeted policy test first failed to compile because the policy types,
+graphics settings, capacity and exit controls were absent. It passed on
+FreeBSD, including a signed shutdown status in the activity log, disabled
+startup logging, custom fatal and carrier-loss codes, explicit process exit
+and validated overnight paging. The caller fixture checks the amount withheld
+by the time cap. The contract check reported missing operation pages and
+passed after they were added.
+
+### Popup menus
+
+```sh
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test popup
+python3 -B rust/tools/test_contract.py
+```
+
+The downstream compile first failed for missing display style, popup
+definition, result and builder operation. The test now passes with a
+real socket, covering shortcuts, cancellation, pulldown navigation,
+retention, nested selection, restored cells and cleanup on application
+error and panic. The contract check initially rejected missing pages
+and failed to recognize the named lifetime on the popup constructor.
+It passed after both were addressed.
+
+### Operator bitmap
+
+```sh
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test bitmap
+python3 -B rust/tools/test_contract.py
+python3 -B rust/tools/test_examples.py Examples.test_bitmap
+python3 -B rust/tools/test_package.py Contents.test_crates
+```
+
+The first run failed for missing bitmap types and open operation. Contract
+checking reported missing method pages. The example and package tests
+failed for the missing binary and source. After adding them and running
+`cargo build --manifest-path rust/Cargo.toml --offline --locked -p opendoors --example bitmap`,
+the example and package tests passed. The bitmap test passed in bundled mode
+and with both shared and static local-display SDKs on FreeBSD. To exercise
+the actual window, set `OPENDOORS_TEST_BITMAP=x11` under Xvfb with a
+display-enabled SDK. The test checks frame bounds and padding, remote input,
+pointer visibility, timeouts, nested open rejection and restoration on unwind.
+Unit cases check keyboard, mouse, margin and close event conversion.
+
+### Caller, system and binary file updates
+
+```sh
+export OPENDOORS_LOCAL_DISPLAY=off CARGO_NET_OFFLINE=true
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test caller
+python3 -B unit/tools/run.py --platform unix --function od_exit --coverage --build "$TMPDIR/exit"
+ctest --test-dir "$TMPDIR/native" -R '^acceptance\.dropfiles\.(exitinfo|qbbs275|ra1|ra2)$' --output-on-failure
+python3 -B unit/tools/run.py --platform unix --function ODInitReadExitInfo --function od_exit --coverage --build "$TMPDIR/exit"
+python3 -B rust/tools/test_contract.py
+```
+
+The downstream test first failed to compile for missing caller fields,
+`Secret`, drop-file reports and edit operations. The added binary fixtures
+then reproduced a shutdown file-open error on FreeBSD. The isolated exit
+test failed the exact lowercase filename check, and all four native binary
+acceptance tests failed to persist a changed call count. Matching the reader's
+lowercase spelling fixed those tests. The Rust RA2 fixture then read login
+security 1 instead of 123456. Both isolated native tests failed for credit,
+pending, messages, file group, last birthday check, extended record number,
+message group and login security. Explicit member assignments now avoid
+Unix alignment gaps without changing any public layout.
+
+All three Rust caller tests and 15 FreeBSD drop-file acceptance tests passed.
+The release and diagnostics exit cases and the binary reader passed with
+strict coverage on FreeBSD, MinGW x86 and x64 under Wine, Open Watcom
+DOS16, DOS32 register and stack conventions and Turbo C 2.01 under DOSBox.
+The contract check failed for missing reference pages and generic Secret
+method discovery before passing with their addition.
+
+### Windows asynchronous child handles
+
+The initial Rust process tests failed to compile for missing `Program`,
+command splitting, time policy and process launch operations. The claim test
+failed for the missing pre-initialization guard. Both passed after implementation.
+
+```sh
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test process
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors-sys --test claim
+tools/unit-xvfb --display :92 run --platform windows --windows-architecture x64 --cc x86_64-w64-mingw32-gcc --wine /usr/local/bin/wine64 --coverage --function ODSpawnVPEInternal
+```
+
+The Windows unit test originally failed three assertions. An asynchronous
+handle with all low 16 bits set appeared to be a failed launch, the close
+count was zero, and the mock received no handle. The real MinGW x64
+`ctest -R '^acceptance\.spawn$' --output-on-failure` run under Wine also
+failed the new zero-on-success assertion. Both tests passed after V6
+started closing the full-width handle. The x86 Wine unit test and Unix
+default and local-display unit cases passed as well.
+
+Rust now delegates asynchronous Windows launches to the fixed V6 path.
+The temporary separate Windows CRT launcher and its quoting test were
+removed. The process integration test passed on FreeBSD before and after
+this refactor. Windows Rust execution remains unverified.
+
+### Connection, input, services and display
+
+Run these focused tests from the repository root, using cached dependencies.
+
+```sh
+export OPENDOORS_LOCAL_DISPLAY=off CARGO_NET_OFFLINE=true
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test connection --test input
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test services
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test display
+python3 -B rust/tools/test_examples.py Examples.test_terminal
+python3 -B rust/tools/test_package.py
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test editors --test display
+python3 -B rust/tools/test_contract.py
+```
+
+- Connection and input initially failed to compile for missing framing,
+  clock, byte event, legacy key and deadline APIs. After implementation
+  they passed on FreeBSD, including a loopback ANSI/RIP responder,
+  socket DTR behavior, queue preservation and split UTF-8 reads.
+- Services initially lacked deferred log setup, chat, menu wait modes,
+  reservation guards and typed wait results. The same test now passes
+  with two real processes contending for a ticket, repeated pending
+  waits, explicit release, drop and unwind cleanup. The chat test uses
+  a native pre-chat callback to cancel before the operator prompt.
+- Display initially lacked markup types, color names, sections and
+  listing operations. The same tests passed with custom keywords, inline
+  and binary attributes, literal percent signs and local screen cells.
+- The example and package checks failed for a missing terminal binary
+  and source. After adding it, build with
+  `cargo build --manifest-path rust/Cargo.toml --offline --locked -p opendoors --example terminal`.
+  Both checks passed. The loopback test checks actual ANSI Escape bytes
+  and plain output.
+- Editors initially failed to compile for absent range and field editing,
+  multiline options and the missing-section error. All passed, including
+  NUL and high bytes, format validation, navigation, cancellation,
+  growth, resume, callback errors, reentry and panic recovery.
+- The contract test rejected missing method pages and did not find
+  `Reservation::poll` in a lifetime-qualified implementation. It passed
+  after adding the pages and recognizing the borrowing guard.
+  All 59 new reference example pages through the editor work were
+  checked together in a temporary downstream Cargo project.
+
+### Screen operations
+
+Run from the repository root with the local display disabled.
+
+```sh
+export OPENDOORS_LOCAL_DISPLAY=off
+cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test screen --test portable --test output
+cargo test --manifest-path rust/Cargo.toml --locked --offline -p opendoors --test screen
+```
+
+The first run failed to compile because the public block, repeat, scroll
+mode, local snapshot and snapshot size APIs were absent. The second command
+failed separately for missing `WindowStyle` and `Door::with_window`. Both
+passed on FreeBSD after implementation. Tests cover local and remote
+rectangles, invalid lengths and bounds, strict and replacement encoding,
+ANSI and AVATAR scrolling, AVATAR repeat bytes, repeated local restoration,
+nested windows and cleanup after an error or panic. A native shutdown
+inside a window prevents further native calls. V6 has no separate release
+operation for a window handle after shutdown.
+
+`python3 rust/tools/verify.py --bindings all` passed on FreeBSD with Clang
+and libclang 21 and cached dependencies for the screen work, including
+all three link modes, both consumer tests and 594 ABI comparisons per mode.
+The eight new reference examples and guide example compiled in an external
+Cargo project. The two strict MkDocs builds passed.
+
+### Windows console declarations and public coverage
+
+```sh
+python3 -B rust/tools/test_contract.py Contract.test_public_capabilities
+python3 -B rust/tools/test_contract.py Contract.test_windows_static_personality
+python3 -B rust/tools/test_contract.py Contract.test_probe_link_mode
+```
+
+The first test found no application coverage inventory. The console test
+found no static-only declaration module and the native inventory omitted
+Windows. The last test initially lacked a link-mode selector. The probe
+now matches the consumer default of shared linkage with an explicit SDK
+prefix and bundled static linkage without an override. All three tests
+passed after the changes.
+
+Both MinGW architectures regenerated matching declarations. Their C ABI
+probes compiled in static and DLL modes. A separate C consumer referencing
+all 13 console symbols linked against both static archives and confirmed
+the imports were absent from both DLL libraries. Windows Rust execution
+still requires a Windows runner.
+
 ## 6.4.0 API review
 
 ### Regression tests

@@ -10,7 +10,7 @@ pub fn log(&mut self, message: &str) -> Result<()>
 
 ## Description
 
-Set `DoorBuilder::log_file` before startup. Supply plain text without line endings or
+Set `DoorBuilder::log_file` or [`deferred_log_file`](DoorBuilder-deferred_log_file.md) before startup, or call [`open_log`](Door-open_log.md). A disabled policy skips writes. Supply plain text without line endings or
 controls. The binding applies the CP437 conversion policy. The library adds the local
 time and a line ending. Keeping the message within 67 characters keeps the entry under
 80 columns. An explicit flush completes before the call returns.

@@ -5,6 +5,18 @@ against an installed OpenDoors 6.4 SDK. The same application code and contract
 tests should be usable when a [V7 backend](v7-api-design.md) becomes available.
 This page tracks the implementation. The V7 API is a draft.
 
+**Binding completion.** The original milestones below covered the examples
+and an initial subset of the safe API. The current goal includes all applicable
+public behavior, including the features originally deferred to the raw layer.
+The coverage report from `python3 rust/tools/audit.py` joins `rust/capabilities.tsv`,
+`rust/access.tsv`, `rust/values.tsv` and the public contract. See the
+[screen reference](../reference/rust/terminal.md#screen) for the new block,
+scrolling, temporary window and local snapshot operations. The
+[display and input reference](../reference/rust/terminal.md) also covers
+color markup, display-file sections, byte input and the native editors.
+[Services](../reference/rust/services.md) include scoped and queued
+reservations, chat, hotkey menus and deferred logging.
+
 **Progress.** The eight milestones have implementations in this checkout.
 See [Writing a Rust door](../guides/rust.md) for usage and
 `rust/VERIFICATION.md` for test evidence and outstanding platform coverage.
@@ -72,12 +84,11 @@ Track each declaration in a table derived from
 `tests/acceptance/public-contract.json`, with its applicable targets, safe
 mapping or reason for raw-only access, and test owner. Include components,
 callbacks, globals and control fields. Account separately for C-only macros,
-aliases and DOS personality declarations. Safe coverage is defined below.
-Keep legacy BBS-specific fields, AVATAR-specific controls, direct port access,
-bitmap pointers, native GUI hooks, arbitrary process spawning and unreviewed
-callbacks at the raw layer. Add safe extensions only with an ownership and
-error contract. Publishing packages and implementing V7 itself are separate
-decisions.
+aliases and DOS or static Windows console personality declarations.
+For legacy BBS-specific fields, AVATAR controls, ports, bitmaps, platform
+hooks, process spawning and callbacks, define the ownership and error contract
+in Rust. Keep foreign pointers and calling conventions inside the backend.
+Publishing packages and implementing V7 itself are separate decisions.
 
 ## Implementation sequence
 

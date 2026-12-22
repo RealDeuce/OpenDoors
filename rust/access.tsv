@@ -1,0 +1,37 @@
+access	fields	additional_methods	test
+startup read write	od_errorlevel od_noexit od_inactivity od_inactive_warning od_disable od_after_chat od_after_shell od_before_chat od_before_shell od_chat_reason	-	-
+startup read write	od_continue od_hanging_up od_exiting od_help_text od_help_text2 od_inactivity_warning od_inactivity_timeout od_no_keyboard od_no_sysop od_no_response	-	-
+startup read write	od_no_time od_offline od_paging od_press_key od_sending_rip od_status_line od_sysop_next od_time_left od_time_warning od_want_chat	-	-
+startup read write	od_day od_month od_logfile_messages od_logfile_disable od_okaytopage od_pagestartmin od_pageendmin od_page_len od_page_statusline od_user_keyboard_on	-	-
+startup read write	od_disable_inactivity od_clear_on_exit od_always_clear od_default_rip_win od_full_color od_full_put od_status_on od_internal_debug od_menu_title_col od_menu_border_col	-	-
+startup read write	od_menu_highlight_col od_menu_highkey_col od_menu_key_col od_menu_text_col od_chat_color1 od_chat_color2 od_local_win_col od_continue_col od_box_chars od_disable_dtr	-	-
+startup read write	od_reg_name od_reg_key od_nocopyright od_max_key_latency od_swapping_disable od_swapping_noems od_swapping_path	-	-
+startup managed	od_config_file od_logfile	-	-
+startup read	od_config_filename od_color_names od_node baud port od_connect_speed od_cfg_text od_cfg_lines od_in_buf_size od_prog_copyright	-	-
+startup read	od_cmd_show od_app_icon od_com_address od_com_fifo_trigger od_com_flow_control od_com_irq od_com_no_fifo od_com_rx_buf od_com_tx_buf od_no_fossil	-	-
+startup read	od_logfile_name info_path od_force_local od_silent_mode od_maxtime	Door::launch_settings	policy.rs
+startup	od_mps od_default_personality od_cmd_line_help	-	-
+read write	od_current_statusline od_update_status_now user_password user_logonpassword user_pwd_crc user_logon_pwd_crc user_name user_location user_dataphone user_homephone	-	-
+read write	user_lasttime user_lastdate user_attribute user_flags user_net_credit user_handle user_comment user_firstcall user_combinedrecord user_birthday	-	-
+read write	user_subdate user_screenwidth user_language user_date_format user_forward_to user_pending user_messages user_lastread user_security user_numcalls	-	-
+read write	user_uploads user_downloads user_upk user_downk user_todayk system_name sysop_name system_calls system_last_caller timelog_start_date	-	-
+read write	timelog_busyperhour timelog_busyperday sysop_next system_last_handle event_status event_starttime event_errorlevel event_days event_force event_last_run	-	-
+read write	user_time_used user_screen_length user_last_pwdchange user_attrib2 user_group user_netmailentered user_echomailentered user_logintime user_logindate user_loginsec	-	-
+read write	user_timelimit od_hot_key user_org user_address user_last_cost_menu user_menu_cost user_rip_ver user_attrib3 user_expert user_reasonforchat	-	-
+read write	user_callsign user_msg_area user_file_area user_protocol user_file_group user_last_birthday_check user_sex user_xi_record user_msg_group user_num	-	-
+read write	user_readthru user_numpages user_downlimit user_timeofcreation user_wantchat user_deducted_time user_menustack user_menustackpointer user_error_free user_emsi_session	-	-
+read write	user_emsi_crtdef user_emsi_protocols user_emsi_capabilities user_emsi_requests user_emsi_software user_hold_attr1 user_hold_attr2 user_hold_len od_list_comment_col od_list_name_col	-	-
+read write	od_list_offline_col od_list_size_col od_list_title_col od_page_pausing od_emu_simulate_modem od_list_pause od_list_stop od_no_ra_codes od_color_char od_color_delimiter	-	-
+read write	od_spawn_freeze_time key_chat key_dosshell key_drop2bbs key_hangup key_keyboardoff key_lesstime key_lockout key_moretime key_status	-	-
+read write	key_sysopnext od_continue_yes od_continue_no od_continue_nonstop	-	-
+read	od_last_input od_info_type od_extended_info od_ra_info od_maxtime_deduction od_last_hot od_num_keys od_cur_attrib od_com_method	-	-
+startup callback	od_cafter_shell od_cbefore_shell od_config_callback od_help_callback od_ker_exec od_local_input od_no_file_func od_before_exit od_cbefore_chat od_cafter_chat	-	-
+startup callback	od_time_msg_func od_cmd_line_flag_handler od_cmd_line_handler od_cmd_line_help_func od_config_function	-	-
+read write callback	od_hot_function	-	-
+physical	user_credit	-	-
+read clear	od_error	-	-
+read cancel	od_chat_active	-	-
+startup read managed	od_open_handle od_use_socket	-	-
+startup read write	od_cp437_to_utf8_out	Door::set_encoding	policy.rs
+startup read write	user_ansi user_avatar user_rip	Door::set_ansi Door::set_avatar Door::set_rip	connection.rs
+startup read	od_prog_name od_prog_version	Door::program_info	metadata.rs

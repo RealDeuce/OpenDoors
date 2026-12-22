@@ -20,6 +20,7 @@ fn local_door_contract() -> Result<()> {
     door.print(format_args!("{}% `é`", 7))?;
     assert_eq!(door.cursor()?, (1, 8));
     assert_eq!(door.cell(1, 6)?.character, 'é');
+    assert!(door.screen_snapshot_size()? > 0);
     let saved = door.save_screen()?;
     door.clear_screen()?;
     door.restore_screen(&saved)?;

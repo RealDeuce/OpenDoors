@@ -1,12 +1,8 @@
 use super::{sys, text, Session};
 use crate::{
-    DoorBuilder, Encoding, Error, Inactivity, Result, SystemInfo, Terminal, TimeRemaining, User,
-    UserId,
+    DoorBuilder, Encoding, Error, Inactivity, LineSettings, Result, Terminal, TimeRemaining,
 };
-use std::{
-    ffi::{c_char, CStr},
-    time::Duration,
-};
+use std::{ffi::c_char, time::Duration};
 
 /// Validate and encode all fallible settings before claiming native state.
 pub(super) struct Setup {
@@ -14,6 +10,7 @@ pub(super) struct Setup {
     pub version: [c_char; 40],
     pub path: [c_char; 60],
     pub maximum: u16,
+    pub color_names: [[c_char; 33]; 12],
     pub log: Option<[c_char; 80]>,
     pub registry: Option<std::ffi::CString>,
     pub inactivity: Option<(i16, i16)>,
@@ -42,7 +39,15 @@ impl Setup {
             Some(path) => text::fixed(text::path_bytes(path)?, "drop file")?,
             None => [0; 60],
         };
+        let mut color_names = [[0; 33]; 12];
+        for (slot, name) in color_names.iter_mut().zip(&config.color_names) {
+            if let Some(name) = name {
+                let bytes = text::encode(&name.to_ascii_uppercase(), config.encoding_errors)?;
+                *slot = text::fixed(&bytes, "color name")?;
+            }
+        }
         Ok(Self {
+            color_names,
             name,
             version,
             path,
@@ -90,54 +95,6 @@ fn intervals(policy: Inactivity) -> Result<(i16, i16)> {
 }
 
 impl Session {
-    pub(crate) fn user(&mut self) -> Result<User> {
-        let errors = self.errors;
-        // SAFETY: Copy the bounded native arrays by value before obtaining
-        // the transient ID pointer, and copy that NUL-terminated key immediately.
-        self.call(|ptr| unsafe {
-            let utf8 = (*ptr).od_info_type == sys::BBSDEVDRP as u8;
-            let name_bytes = (*ptr)
-                .user_name
-                .into_iter()
-                .take_while(|&b| b != 0)
-                .map(|b| b as u8)
-                .collect();
-            let name = text::field(&(*ptr).user_name, utf8, errors)?;
-            let alias = text::field(&(*ptr).user_handle, utf8, errors)?;
-            let location = text::field(&(*ptr).user_location, utf8, errors)?;
-            let security = (*ptr).user_security;
-            let key = sys::od_get_user_id();
-            let id = if key.is_null() {
-                None
-            } else {
-                let bytes = CStr::from_ptr(key).to_bytes();
-                (!bytes.is_empty()).then(|| UserId(bytes.to_vec()))
-            };
-            Ok(User {
-                id,
-                name_bytes,
-                name,
-                alias,
-                location,
-                security,
-            })
-        })?
-    }
-
-    pub(crate) fn system(&mut self) -> Result<SystemInfo> {
-        let errors = self.errors;
-        // SAFETY: The byte arrays are alignment one even on packed targets.
-        // No native call occurs while borrowing them.
-        self.call(|ptr| unsafe {
-            let utf8 = (*ptr).od_info_type == sys::BBSDEVDRP as u8;
-            Ok(SystemInfo {
-                name: text::field(&(*ptr).system_name, utf8, errors)?,
-                sysop: text::field(&(*ptr).sysop_name, utf8, errors)?,
-                node: (*ptr).od_node,
-            })
-        })?
-    }
-
     pub(crate) fn terminal(&mut self) -> Result<Terminal> {
         // SAFETY: The active owner copies each field without taking references.
         self.call(|ptr| unsafe {
@@ -145,7 +102,10 @@ impl Session {
                 columns: (*ptr).user_screenwidth.into(),
                 rows: (*ptr).user_screen_length,
                 ansi: (*ptr).user_ansi != 0,
+                avatar: (*ptr).user_avatar != 0,
                 rip: (*ptr).user_rip != 0,
+                rip_version: (*ptr).user_rip_ver,
+                eight_bit: sys::od_get_user_8bit() != 0,
                 encoding: if (*ptr).od_cp437_to_utf8_out != 0 {
                     Encoding::Utf8
                 } else {
@@ -153,6 +113,77 @@ impl Session {
                 },
             }
         })
+    }
+
+    pub(crate) fn local_display_is_tty(&mut self) -> Result<bool> {
+        // SAFETY: Active session, scalar query with no pointers.
+        self.call(|_| unsafe { sys::od_local_display_is_tty() != 0 })
+    }
+
+    pub(crate) fn set_eight_bit(&mut self, enabled: bool) -> Result<()> {
+        // SAFETY: Synchronous scalar setting on the active session.
+        self.boolean("character framing", || unsafe {
+            sys::od_set_user_8bit(enabled.into())
+        })
+    }
+
+    pub(crate) fn set_ansi(&mut self, enabled: bool) -> Result<()> {
+        // SAFETY: Exclusive session owner, byte assignment by value.
+        self.call(|ptr| unsafe { (*ptr).user_ansi = enabled.into() })
+    }
+
+    pub(crate) fn set_avatar(&mut self, enabled: bool) -> Result<()> {
+        // SAFETY: Exclusive session owner, byte assignment by value.
+        self.call(|ptr| unsafe { (*ptr).user_avatar = enabled.into() })
+    }
+
+    pub(crate) fn set_rip(&mut self, enabled: bool) -> Result<()> {
+        // SAFETY: Exclusive session owner, byte assignment by value.
+        self.call(|ptr| unsafe { (*ptr).user_rip = enabled.into() })
+    }
+
+    pub(crate) fn autodetect(&mut self) -> Result<Terminal> {
+        self.decoder.require_idle()?;
+        // SAFETY: Synchronous probe on the active transport. V6 clears
+        // the queue only if it actually runs a remote test.
+        let probed = self.call(|ptr| unsafe {
+            let probe = (*ptr).baud != 0 && ((*ptr).user_ansi == 0 || (*ptr).user_rip == 0);
+            sys::od_autodetect(sys::DETECT_NORMAL as sys::INT);
+            probe
+        })?;
+        if probed {
+            self.decoder.after_cr = [false; 2];
+        }
+        self.terminal()
+    }
+
+    pub(crate) fn line_settings(&mut self) -> Result<LineSettings> {
+        // SAFETY: Copy packed fields by value without borrowing native data.
+        self.call(|ptr| unsafe {
+            LineSettings {
+                port: u16::try_from((*ptr).port).ok(),
+                baud: (*ptr).baud,
+                connect_speed: (*ptr).od_connect_speed,
+                carrier_detection: (*ptr).od_disable & sys::DIS_CARRIERDETECT as sys::WORD == 0,
+            }
+        })
+    }
+
+    pub(crate) fn set_carrier_detection(&mut self, enabled: bool) -> Result<()> {
+        // SAFETY: Exclusive owner. Preserve all other policy bits.
+        self.call(|ptr| unsafe {
+            let mask = sys::DIS_CARRIERDETECT as sys::WORD;
+            if enabled {
+                (*ptr).od_disable &= !mask;
+            } else {
+                (*ptr).od_disable |= mask;
+            }
+        })
+    }
+
+    pub(crate) fn set_dtr(&mut self, high: bool) -> Result<()> {
+        // SAFETY: V6 owns the communication object and reports errors through od_error.
+        self.command("DTR", || unsafe { sys::od_set_dtr(high.into()) })
     }
 
     pub(crate) fn time_remaining(&mut self) -> Result<TimeRemaining> {
@@ -190,14 +221,18 @@ impl Session {
     }
 
     pub(super) fn apply_inactivity(&mut self, (timeout, warning): (i16, i16)) -> Result<()> {
-        // SAFETY: The warning text is read-only in V6 and has static lifetime.
-        // The native default message always says ten seconds.
+        let custom = self.custom_warning();
+        // SAFETY: V6 only reads the static fallback. A session-owned
+        // warning takes precedence over the ten-second native default.
         self.call(|ptr| unsafe {
             (*ptr).od_inactivity = timeout;
             (*ptr).od_inactive_warning = warning;
-            (*ptr).od_inactivity_warning = c"\r\nInactivity warning. Press a key to continue.\r\n"
-                .as_ptr()
-                .cast_mut();
+            if !custom {
+                (*ptr).od_inactivity_warning =
+                    c"\r\nInactivity warning. Press a key to continue.\r\n"
+                        .as_ptr()
+                        .cast_mut();
+            }
         })
     }
 }

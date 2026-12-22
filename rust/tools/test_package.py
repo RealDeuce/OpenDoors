@@ -17,9 +17,10 @@ class Contents(unittest.TestCase):
                 payload = {file.replace("\\", "/") for file in files}
                 required = {"Cargo.toml", "src/lib.rs", "README.md", "LICENSE"}
                 if name == "opendoors":
-                    required.update(f"examples/{ex}.rs" for ex in ("hello", "vote", "ski", "binary"))
+                    required.update(f"examples/{ex}.rs" for ex in ("hello", "vote", "ski", "binary", "terminal", "bitmap", "operator"))
                 else:
-                    required.update(("build.rs", "src/unix.rs", "src/windows.rs"))
+                    required.update(("build.rs", "src/unix.rs", "src/windows.rs",
+                                     "src/windows_console.rs"))
                 self.assertFalse(required - payload, sorted(required - payload))
                 self.assertEqual((RUST / name / "LICENSE").read_bytes(),
                                  (RUST.parent / "LICENSE").read_bytes())
@@ -47,6 +48,8 @@ class Contents(unittest.TestCase):
             self.assertTrue(any(script in command for command in commands), script)
         self.assertFalse(any(cmd[:2] == ("cargo", "package") for cmd in commands))
         self.assertEqual(sum("tools/check_abi.py" in cmd for cmd in commands), 3)
+        self.assertEqual(commands[-1][1:3], ("tools/manual.py", "--check-rustdoc"))
+        self.assertEqual(Path(commands[-1][-1]).parts[-2:], ("doc", "opendoors"))
         self.assertEqual(sum("tools/test_examples.py" in cmd for cmd in commands), 3)
 
     def test_safe_consumers(self):

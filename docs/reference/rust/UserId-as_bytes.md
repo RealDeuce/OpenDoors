@@ -8,6 +8,8 @@ Obtain the caller’s opaque storage key.
 pub fn as_bytes(&self) -> &[u8]
 ```
 
+Related type · [`UserId`](types.md#userid)
+
 ## Description
 
 Preserve the complete byte sequence. Avoid character conversion, trimming and case

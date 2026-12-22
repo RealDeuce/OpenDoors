@@ -427,8 +427,8 @@ ODAPIDEF BOOL ODCALL od_spawn(const char *pszCommandLine)
  *
  *             papszEnv  - Array of string pointers to environment variables.
  *
- *     Return: -1 on failure or the spawned-to program's return value on
- *             success.
+ *     Return: -1 on launch failure, zero on asynchronous success, or
+ *             the child's exit status for P_WAIT.
  */
 ODAPIDEF INT16 ODCALL od_spawnvpe(INT16 nModeFlag, const char *pszPath,
    const char *const papszArg[], const char *const papszEnv[])
@@ -465,6 +465,7 @@ static INT16 ODSpawnVPEInternal(INT16 nModeFlag, const char *pszPath,
 #endif
 #ifdef ODPLAT_WIN32
    void *pWindow;
+   intptr_t nSpawnResult;
    const char *const *papszWindowsArguments;
    char **papszQuotedWindowsArguments = NULL;
 #endif /* ODPLAT_WIN32 */   
@@ -635,8 +636,19 @@ after_wait_shutdown:
    nToReturn = spawnvpe(nModeFlag, pszPath, papszArg, papszEnv);
 #else
 #ifdef ODPLAT_WIN32
-   nToReturn = (INT16)_spawnvpe(nModeFlag, pszPath, papszWindowsArguments,
+   nSpawnResult = _spawnvpe(nModeFlag, pszPath, papszWindowsArguments,
       papszEnv);
+   /* P_NOWAIT transfers a process handle. Keep its full width until it
+    * is closed, since the public INT16 result can only report success. */
+   if(nModeFlag == P_NOWAIT && nSpawnResult != -1)
+   {
+      CloseHandle((HANDLE)nSpawnResult);
+      nToReturn = 0;
+   }
+   else
+   {
+      nToReturn = (INT16)nSpawnResult;
+   }
    if(papszQuotedWindowsArguments != NULL)
       free(papszQuotedWindowsArguments);
 #else

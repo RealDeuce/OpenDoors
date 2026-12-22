@@ -8,6 +8,8 @@ Display a counted buffer of CP437 bytes.
 pub fn write_encoded(&mut self, bytes: &[u8], to: Destination) -> Result<()>
 ```
 
+Related type · [`Destination`](types.md#destination)
+
 ## Description
 
 Choose `Destination::Both` to update the screen model and send to the caller, or

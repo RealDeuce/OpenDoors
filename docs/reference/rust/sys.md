@@ -23,6 +23,21 @@ codes and platform restrictions.
 | [`BOOL`](../types.md) | Compare against zero. The alias is `c_char` on Unix and `c_int` on Windows. |
 | [`DIRSEP`](../constants/general.md), [`DIRSEP_STR`](../constants/general.md) | Native separator byte and a reference to its two-byte NUL-terminated form. |
 
+## Windows console personalities
+
+Bundled Windows builds and installed Windows SDKs selected with
+`OPENDOORS_LINK=static` expose the [console personality SDK](../personality/index.md)
+under `opendoors_sys`. The declarations in
+[windows_console.rs](https://github.com/RealDeuce/OpenDoors/blob/master/rust/opendoors-sys/src/windows_console.rs)
+include four status helpers, eight local screen functions and the shared
+80-byte [`szStatusText`](../personality/szStatusText.md) buffer. Use the C calling convention for variadic
+[`ODScrnPrintf`](../personality/ODScrnPrintf.md). The other eleven helpers
+use the Windows system calling convention.
+
+These declarations are absent from Unix and Windows DLL builds. An explicit
+`OPENDOORS_PREFIX` alone selects shared linkage. Set the link mode explicitly
+when using the installed static library.
+
 ## Safety obligations
 
 Give one component exclusive responsibility for initialization and

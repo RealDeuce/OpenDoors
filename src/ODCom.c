@@ -2075,6 +2075,12 @@ tODResult ODComOpenFromExistingHandle(tPortHandle hPort,
 
    VERIFY_CALL(!pPortInfo->bIsOpen);
 
+#ifdef ODPLAT_NIX
+   /* Socket I/O uses poll() with an int descriptor. */
+   if(dwExistingHandle > (DWORD_PTR)INT_MAX)
+      return(kODRCInvalidCall);
+#endif
+
 #ifdef INCLUDE_SOCKET_COM
    if(pPortInfo->Method == kComMethodSocket) {
       socklen_t delay=FALSE;
@@ -2122,8 +2128,13 @@ tODResult ODComOpenFromExistingHandle(tPortHandle hPort,
 #endif /* INCLUDE_SOCKET_COM */
 
 #ifdef ODPLAT_NIX
-   if(pPortInfo->Method == kComMethodStdIO)
+   if(pPortInfo->Method == kComMethodStdIO
+      || pPortInfo->Method == kComMethodUnspecified)
    {
+      /* Stream I/O uses select(), with a fixed-size descriptor set. */
+      if(dwExistingHandle >= (DWORD_PTR)FD_SETSIZE)
+         return(kODRCInvalidCall);
+      pPortInfo->Method = kComMethodStdIO;
       pPortInfo->socket = (int)dwExistingHandle;
       pPortInfo->bUsingClientsHandle = TRUE;
       pPortInfo->bIsOpen = TRUE;
@@ -2133,7 +2144,8 @@ tODResult ODComOpenFromExistingHandle(tPortHandle hPort,
 
 #ifdef INCLUDE_WIN32_COM
 
-   /* Store handle to the Win32 handle to the serial port. */
+   /* A supplied serial handle bypasses numbered-port method selection. */
+   pPortInfo->Method = kComMethodWin32;
    pPortInfo->hCommDev = (HANDLE)dwExistingHandle;
 
    /* Remember that read timeout settings have not been set. */
@@ -2265,8 +2277,12 @@ tODResult ODComClose(tPortHandle hPort)
 
 #ifdef INCLUDE_SOCKET_COM
       case kComMethodSocket:
-		 setsockopt(pPortInfo->socket, IPPROTO_TCP, TCP_NODELAY, (void*)&(pPortInfo->old_delay), sizeof(pPortInfo->old_delay));
-         closesocket(pPortInfo->socket);
+         if(pPortInfo->socket != (SOCKET)-1)
+         {
+            setsockopt(pPortInfo->socket, IPPROTO_TCP, TCP_NODELAY,
+               (void *)&pPortInfo->old_delay, sizeof(pPortInfo->old_delay));
+            closesocket(pPortInfo->socket);
+         }
          break;
 #endif /* INCLUDE_SOCKET_COM */
 
@@ -2379,6 +2395,11 @@ tODResult ODComCarrier(tPortHandle hPort, BOOL *pbIsCarrier)
 
 #ifdef INCLUDE_SOCKET_COM
       case kComMethodSocket:
+         if(pPortInfo->socket == (SOCKET)-1)
+         {
+            *pbIsCarrier = FALSE;
+            break;
+         }
 		{
 #ifdef ODPLAT_WIN32
 			int		i;
@@ -2535,7 +2556,13 @@ set_dtr:
       case kComMethodSocket:
          if(bHigh)
             return(kODRCUnsupported);
-         closesocket(pPortInfo->socket);
+         /* An application can continue after lowering DTR. Do not let a
+          * subsequent poll or shutdown operate on a reused descriptor. */
+         if(pPortInfo->socket != (SOCKET)-1)
+         {
+            closesocket(pPortInfo->socket);
+            pPortInfo->socket = (SOCKET)-1;
+         }
          break;
 #endif /* INCLUDE_SOCKET_CO */
 

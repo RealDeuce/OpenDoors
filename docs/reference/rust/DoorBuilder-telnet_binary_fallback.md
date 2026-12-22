@@ -8,6 +8,8 @@ Describe BINARY directions inherited from the BBS.
 pub fn telnet_binary_fallback(self, mode: TelnetBinary) -> Self
 ```
 
+Related type · [`TelnetBinary`](types.md#telnetbinary)
+
 ## Description
 
 `TelnetBinary` has `None`, `Receive`, `Transmit` and `Both`. Receive means bytes

@@ -156,6 +156,12 @@ static char *ut_copy(char *destination, const char *source, size_t maximum)
 
 char *utm_strcpy(char *destination, const char *source)
 {
+   if(destination == od_control.user_location
+      && utm_strlen(source) >= sizeof(od_control.user_location))
+   {
+      UT_ASSERT(0);
+      return ut_copy(destination, source, sizeof(od_control.user_location));
+   }
    return ut_copy(destination, source, utm_strlen(source) + 1);
 }
 
@@ -259,6 +265,8 @@ char *utm_strchr(const char *text, int character)
 char *utm_strstr(const char *text, const char *needle)
 {
    size_t length = utm_strlen(needle);
+   UT_ASSERT(text != NULL);
+   if(text == NULL) return NULL;
    do
    {
       if(utm_strncmp(text, needle, length) == 0)
@@ -916,7 +924,22 @@ static void handles_custom_and_forced_local_inputs(void)
    utt_od_init();
    UT_ASSERT(utm_strcmp("Named BBS", od_control.user_location) == 0);
 
+   reset_init_fixture();
+   utm_strcpy(od_control.system_name, "12345678901234567890123456");
+   utt_od_init();
+   UT_ASSERT(utm_strcmp("1234567890123456789012345", od_control.user_location) == 0);
+
+   reset_init_fixture();
+   bSystemNameSet = TRUE;
+   utm_strcpy(szForcedSystemName, "123456789012345678901234567890");
+   utt_od_init();
+   UT_ASSERT(utm_strcmp("1234567890123456789012345", od_control.user_location) == 0);
+
 #ifdef ODPLAT_NIX
+   reset_init_fixture();
+   ut_locale_value = NULL;
+   utt_od_init();
+   UT_ASSERT_EQ_INT(FALSE, od_control.od_cp437_to_utf8_out);
    reset_init_fixture();
    ut_locale_value = "en_US.UTF-8";
    utt_od_init();

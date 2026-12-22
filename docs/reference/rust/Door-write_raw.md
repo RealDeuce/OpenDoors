@@ -13,6 +13,8 @@ pub fn write_raw<'a>(
 ) -> std::result::Result<(), SendError<'a>>
 ```
 
+Related types · [`Destination`](types.md#destination) · [`SendError`](types.md#senderror)
+
 ## Description
 
 Use caller-encoded bytes. NUL is valid. There is no display conversion, emulation or

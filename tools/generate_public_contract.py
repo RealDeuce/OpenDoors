@@ -13,7 +13,7 @@ import check_public_contract
 
 ROOT = Path(__file__).resolve().parent.parent
 ALL = ["windows", "unix", "dos16", "dos32"]
-DOS = ["dos16", "dos32"]
+PERSONALITY = ["windows", "dos16", "dos32"]
 PLATFORM_CONSTANTS = {
     "ODPLAT_WIN32": ["windows"],
     "ODPLAT_NIX": ["unix"],
@@ -39,7 +39,7 @@ TESTS = {
     "process.spawn": {"tier": "push", "description": "Spawn, environment, logging, sleep, and kernel behavior"},
     "components.lifecycle": {"tier": "push", "description": "Optional component setup and callbacks"},
     "personalities.builtin": {"tier": "push", "description": "Built-in personality lifecycle"},
-    "personality.sdk": {"tier": "push", "description": "DOS personality SDK compile and screen-cell behavior"},
+    "personality.sdk": {"tier": "push", "description": "DOS personality SDK and static Windows console helpers"},
     "windows.control": {"tier": "push", "description": "Windows-only public control fields"},
     "terminal.bitmap": {"tier": "extended", "description": "Local indexed bitmap presentation, input, and text restoration"},
     "reservation.named": {"tier": "push", "description": "Named filesystem reservation lifecycle"},
@@ -131,7 +131,7 @@ def field_evidence(name: str) -> list[str]:
 
 
 def entry(kind: str, name: str) -> dict[str, object]:
-    platforms = DOS if kind.startswith("personality-") else ALL
+    platforms = PERSONALITY if kind.startswith("personality-") else ALL
     if kind == "control-field" and name in {"od_app_icon", "od_cmd_show"}:
         platforms = ["windows"]
     elif kind == "function" and name == "od_parse_cmd_line_cons":

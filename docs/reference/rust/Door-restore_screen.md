@@ -8,6 +8,8 @@ Redraw a previously captured session screen.
 pub fn restore_screen(&mut self, screen: &SavedScreen) -> Result<()>
 ```
 
+Related type · [`SavedScreen`](types.md#savedscreen)
+
 ## Description
 
 Supply an unchanged snapshot from the same session. Current rows, columns and storage
@@ -37,6 +39,7 @@ door.restore_screen(&saved)?;
 
 ## See also
 
+[`Door::restore_local_screen`](Door-restore_local_screen.md),
 [`Door::save_screen`](Door-save_screen.md),
 [`Door::clear_screen`](Door-clear_screen.md),
 [`od_restore_screen_ex`](../api/od_restore_screen_ex.md),

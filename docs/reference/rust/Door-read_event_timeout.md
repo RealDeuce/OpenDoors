@@ -8,13 +8,15 @@ Wait up to a relative timeout for a complete event.
 pub fn read_event_timeout(&mut self, timeout: Duration) -> Result<Option<InputEvent>>
 ```
 
+Related type · [`InputEvent`](types.md#inputevent)
+
 ## Description
 
 Pass a `std::time::Duration`. Finite waits round up to whole milliseconds. The maximum
 is 4,294,967,294 ms. A positive wait uses one deadline across input and escape
 translation. A partial remote UTF-8 sequence survives a timeout or an intervening
-local event. Resume decoded reads to finish it. Clearing input discards it. Recompute
-the time left to a fixed deadline after each event when servicing a frame. A zero
+local event. Resume decoded reads to finish it. Clearing input discards it. Use
+[`read_event_until`](Door-read_event_until.md) to share one deadline across a frame. A zero
 timeout checks the queue without an initial wait. V6 can still wait up to 250 ms
 between bytes of an escape sequence during a poll. Use a positive remaining time for a
 bounded animation frame.

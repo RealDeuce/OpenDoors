@@ -1643,8 +1643,11 @@ force_local:
       /* No door information file is being used. */
       od_control.od_info_type = NO_DOOR_FILE;
 #ifdef ODPLAT_NIX
-      if(strstr(setlocale(LC_ALL, ""), "UTF-8"))
-         od_control.od_cp437_to_utf8_out = TRUE;
+      {
+         const char *pszLocale = setlocale(LC_ALL, "");
+         if(pszLocale != NULL && strstr(pszLocale, "UTF-8"))
+            od_control.od_cp437_to_utf8_out = TRUE;
+      }
 #endif
 
       /* Operate in local mode. */
@@ -1666,11 +1669,13 @@ force_local:
       /* Choose the appropriate system name. */
       if(bSystemNameSet)
       {
-         strcpy(od_control.user_location, szForcedSystemName);
+         ODStringCopy(od_control.user_location, szForcedSystemName,
+            sizeof(od_control.user_location));
       }
       else if(od_control.system_name[0] != '\0')
       {
-         strcpy(od_control.user_location, od_control.system_name);
+         ODStringCopy(od_control.user_location, od_control.system_name,
+            sizeof(od_control.user_location));
       }
       else
       {
@@ -2895,7 +2900,12 @@ static void ODInitReadExitInfo(void)
                ODStringPascalToC(od_control.user_lastdate,pRA2ExitInfoRecord->lastdate,8);
                od_control.user_attribute=pRA2ExitInfoRecord->attrib;
                od_control.user_attrib2=pRA2ExitInfoRecord->attrib2;
-               memcpy(&od_control.user_flags,&pRA2ExitInfoRecord->flags,14);
+               /* tODControl can have padding between disk fields. */
+               memcpy(od_control.user_flags, pRA2ExitInfoRecord->flags,
+                  sizeof(od_control.user_flags));
+               od_control.user_net_credit = pRA2ExitInfoRecord->credit;
+               od_control.user_pending = pRA2ExitInfoRecord->pending;
+               od_control.user_messages = pRA2ExitInfoRecord->posted;
                od_control.user_security=pRA2ExitInfoRecord->sec;
                od_control.user_lastread=pRA2ExitInfoRecord->lastread;
                memcpy(&od_control.user_numcalls,&pRA2ExitInfoRecord->nocalls,29);
@@ -2908,7 +2918,13 @@ static void ODInitReadExitInfo(void)
                od_control.user_language=pRA2ExitInfoRecord->language;
                od_control.user_date_format=pRA2ExitInfoRecord->dateformat;
                ODStringPascalToC(od_control.user_forward_to,pRA2ExitInfoRecord->forwardto,35);
-               memcpy(&od_control.user_msg_area,&pRA2ExitInfoRecord->msgarea,15);
+               od_control.user_msg_area = pRA2ExitInfoRecord->msgarea;
+               od_control.user_file_area = pRA2ExitInfoRecord->filearea;
+               od_control.user_protocol = (char)pRA2ExitInfoRecord->default_protocol;
+               od_control.user_file_group = pRA2ExitInfoRecord->file_group;
+               od_control.user_last_birthday_check = pRA2ExitInfoRecord->last_dob_check;
+               od_control.user_xi_record = pRA2ExitInfoRecord->xirecord;
+               od_control.user_msg_group = pRA2ExitInfoRecord->msg_group;
                od_control.user_sex = (pRA2ExitInfoRecord->sex == 1) ? 'M' : 'F';
                od_control.user_attrib3=pRA2ExitInfoRecord->btAttribute3;
                ODStringPascalToC(od_control.user_password,pRA2ExitInfoRecord->sPassword,15);
@@ -2919,7 +2935,8 @@ static void ODInitReadExitInfo(void)
                memcpy(&od_control.user_netmailentered,&pRA2ExitInfoRecord->netmailentered,2);
                ODStringPascalToC(od_control.user_logintime,pRA2ExitInfoRecord->logintime,5);
                ODStringPascalToC(od_control.user_logindate,pRA2ExitInfoRecord->logindate,8);
-               memcpy(&od_control.user_timelimit,&pRA2ExitInfoRecord->timelimit,6);
+               od_control.user_timelimit = pRA2ExitInfoRecord->timelimit;
+               od_control.user_loginsec = (INT32)pRA2ExitInfoRecord->loginsec;
                memcpy(&od_control.user_num,&pRA2ExitInfoRecord->userrecord,8);
                ODStringPascalToC(od_control.user_timeofcreation,pRA2ExitInfoRecord->timeofcreation,5);
                od_control.user_logon_pwd_crc=pRA2ExitInfoRecord->logonpasswordcrc;

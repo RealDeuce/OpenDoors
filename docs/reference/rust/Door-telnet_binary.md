@@ -8,6 +8,8 @@ Sample the effective Telnet BINARY directions.
 pub fn telnet_binary(&mut self) -> Result<Option<TelnetStatus>>
 ```
 
+Related type · [`TelnetStatus`](types.md#telnetstatus)
+
 ## Description
 
 This query reads current transport state without sending a negotiation or waiting for

@@ -256,6 +256,14 @@ static void restores_and_closes_a_socket(void)
    UT_ASSERT_EQ_INT(kTelnetInputData, ut_port.TelnetInputState);
    UT_ASSERT_EQ_INT(FALSE, ut_port.bTelnetAfterCR);
    UT_ASSERT_EQ_INT(0, ut_port.btTelnetBinary);
+
+   /* DTR already released this socket. Neither setsockopt nor close
+    * may be called with a stale or invalid socket. */
+   reset_close(); ut_port.Method = kComMethodSocket;
+   ut_port.socket = (SOCKET)-1;
+   UT_ASSERT_EQ_INT(kODRCSuccess,
+      utt_ODComClose(ODPTR2HANDLE(&ut_port, tPortInfo)));
+   UT_ASSERT_EQ_INT(FALSE, ut_port.bIsOpen);
 }
 #endif
 

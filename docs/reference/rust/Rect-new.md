@@ -8,6 +8,8 @@ Describe a rectangular screen region.
 pub const fn new(left: u16, top: u16, right: u16, bottom: u16) -> Self
 ```
 
+Related type · [`Rect`](types.md#rect)
+
 ## Description
 
 Pass `Rect::new(left, top, right, bottom)` with zero-based, inclusive edges. The

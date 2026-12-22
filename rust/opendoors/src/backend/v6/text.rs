@@ -13,20 +13,20 @@ const HIGH: [char; 128] = [
 ];
 
 pub(crate) fn encode(text: &str, errors: EncodingErrors) -> Result<Vec<u8>> {
-    text.chars()
-        .map(|ch| {
-            if ch.is_ascii() {
-                return Ok(ch as u8);
-            }
-            if let Some(index) = HIGH.iter().position(|c| *c == ch) {
-                return Ok(128 + index as u8);
-            }
-            match errors {
-                EncodingErrors::Strict => Err(Error::Encoding),
-                EncodingErrors::Replace => Ok(b'?'),
-            }
-        })
-        .collect()
+    text.chars().map(|ch| encode_char(ch, errors)).collect()
+}
+
+pub(super) fn encode_char(ch: char, errors: EncodingErrors) -> Result<u8> {
+    if ch.is_ascii() {
+        return Ok(ch as u8);
+    }
+    if let Some(index) = HIGH.iter().position(|c| *c == ch) {
+        return Ok(128 + index as u8);
+    }
+    match errors {
+        EncodingErrors::Strict => Err(Error::Encoding),
+        EncodingErrors::Replace => Ok(b'?'),
+    }
 }
 
 pub(crate) fn character(byte: u8) -> char {
@@ -76,6 +76,25 @@ pub(super) fn path_bytes(path: &std::path::Path) -> Result<&[u8]> {
     Ok(bytes)
 }
 
+// DIS_INFOFILE bypasses the native setlocale call. Read the character
+// locale without changing the process-wide C locale.
+#[cfg(unix)]
+pub(super) fn local_utf8() -> bool {
+    ["LC_ALL", "LC_CTYPE", "LANG"]
+        .into_iter()
+        .filter_map(std::env::var_os)
+        .find(|value| !value.is_empty())
+        .is_some_and(|value| utf8_locale_name(value.as_encoded_bytes()))
+}
+
+#[cfg(unix)]
+fn utf8_locale_name(name: &[u8]) -> bool {
+    // Accept both language_TERRITORY.codeset@modifier and a bare codeset.
+    let locale = name.split(|&b| b == b'@').next().unwrap_or_default();
+    let codeset = locale.rsplit(|&b| b == b'.').next().unwrap_or_default();
+    codeset.eq_ignore_ascii_case(b"UTF-8") || codeset.eq_ignore_ascii_case(b"UTF8")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -104,6 +123,16 @@ mod tests {
         assert!(fixed::<2>(b"ab", "name").is_err());
         assert!(fixed::<3>(b"a\0", "name").is_err());
         assert_eq!(fixed::<3>(b"ab", "name").unwrap(), [97, 98, 0]);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn character_codeset_ignores_locale_modifiers() {
+        assert!(utf8_locale_name(b"sr_RS.UTF-8@latin"));
+        assert!(utf8_locale_name(b"utf8"));
+        assert!(!utf8_locale_name(b"en_US.ISO8859-1@UTF-8"));
+        assert!(!utf8_locale_name(b"POSIX"));
+        assert!(!utf8_locale_name(b""));
     }
 
     #[cfg(unix)]

@@ -8,6 +8,8 @@ Check whether the session is local or has a live remote carrier.
 pub fn connection(&mut self) -> Result<Connection>
 ```
 
+Related type · [`Connection`](types.md#connection)
+
 ## Description
 
 A local session returns immediately. A remote query checks carrier and can itself

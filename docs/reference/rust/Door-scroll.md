@@ -8,6 +8,8 @@ Move the contents of a rectangle vertically.
 pub fn scroll(&mut self, rect: Rect, distance: i16) -> Result<()>
 ```
 
+Related type · [`Rect`](types.md#rect)
+
 ## Description
 
 Pass `Rect::new(left, top, right, bottom)` with zero-based, inclusive edges. The
@@ -38,6 +40,7 @@ door.scroll(panel, 1)?;
 
 ## See also
 
+[`Door::scroll_with`](Door-scroll_with.md),
 [`Door::draw_box`](Door-draw_box.md),
 [`Door::set_attribute`](Door-set_attribute.md),
 [`Door::cursor`](Door-cursor.md),

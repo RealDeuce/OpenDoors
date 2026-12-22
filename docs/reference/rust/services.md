@@ -4,6 +4,9 @@
 
 ## Raw transfers
 
+[`set_unsolicited_output(enabled)`](Door-set_unsolicited_output.md) returns
+the prior policy. Prefer a scoped change when restoring it on errors matters.
+
 | `Door` method | Result |
 | --- | --- |
 | [`read_raw(bytes: &mut [u8], timeout: Option<Duration>)`](Door-read_raw.md) | `Result<usize>` counting remote bytes. |
@@ -64,6 +67,17 @@ commands and undo IAC escaping. NVT translation can change CR sequences
 before a report arrives. On Windows, an inherited socket stays nonblocking
 when control returns to the BBS.
 
+## Callbacks and operator keys
+
+Use [hooks](DoorBuilder-hooks.md) to cancel chat, handle missed drop files,
+receive shell, time, exit and kernel callbacks or enable Windows GUI menus.
+[Check for callback failures](Door-check_callbacks.md) after a dispatch.
+[Read](Door-operator_keys.md) and [change](Door-set_operator_keys.md)
+built-in commands, or [bind](Door-bind_key.md) an additional
+[operator key](OperatorKey-new.md). [List](Door-hotkeys.md) and
+[remove](Door-unbind_key.md) keys or query the [last one](Door-last_hotkey.md).
+Headless sessions retain assignments without generating operator keystrokes.
+
 ## Notifications
 
 [`drain_notifications()`](Door-drain_notifications.md) returns `Vec<Notification>` directly. Match
@@ -80,11 +94,36 @@ A failed carrier check with no native error can report disconnection.
 An automatic exit during a call can instead return `SessionEnded`.
 V6 reports `SessionEnded` even on time expiry. `TimeExpired` is reserved
 for backends that can identify that cause. V6 exposes no reliable general
-shutdown reason or Windows frame-thread subscription. Drain any remaining
+shutdown reason. Drain any remaining
 facts before consuming the owner.
+
+## Messages and templates
+
+Set [startup messages](DoorBuilder-prompt.md) before opening a log.
+[Read](Door-prompt.md), [replace](Door-set_prompt.md) or
+[suppress](Door-suppress_prompt.md) individual messages during a session.
+Use [page_keys](Door-page_keys.md) and [set_page_keys](Door-set_page_keys.md)
+for continuation responses.
+
+| Prompt | Required substitutions in order |
+| --- | --- |
+| `TimeLeft`, `TimeWarning` | `{minutes}` or `{minutes:4}` |
+| `StatusCaller` | `{name}`, `{location}`, `{baud}` |
+| `Log(LogMessage::Entry)` | `{name}` |
+| `Log(LogMessage::ChatReason)` | `{reason}` |
+| `Log(LogMessage::ExitCode)` | `{code}` |
+
+Double literal braces in templates. Percent signs are literal everywhere.
+The time warning must fit 79 CP437 bytes after expansion, formatted log
+messages 1024 and the continuation prompt 255. Other prompts are literal.
+Calendar indices run from Sunday (0) to Saturday (6) and January (1)
+to December (12).
 
 ## Log and operator
 
+- [`open_log()`](Door-open_log.md) starts logging after initialization. [`logging_enabled()`](Door-logging_enabled.md) and [`set_logging_enabled(bool)`](Door-set_logging_enabled.md) read and change the policy.
+- [`hotkey_menu(path, choices, wait)`](Door-hotkey_menu.md) accepts byte choices during display or waits for a selection afterwards.
+- [`chat()`](Door-chat.md) starts native operator chat and [`chat_active()`](Door-chat_active.md) reads the current flag.
 - [`log(message: &str) -> Result<()>`](Door-log.md) appends and flushes a line to `log_file`. Omit control characters.
 - [`menu(path: impl AsRef<Path>, choices: &str) -> Result<Option<char>>`](Door-menu.md) waits for a printable ASCII choice or returns `Ok(None)` if the file cannot open.
 - [`page_sysop() -> Result<()>`](Door-page_sysop.md) prompts for a reason. Enter cancels.
@@ -93,11 +132,32 @@ If the native log cannot start and supplies no OpenDoors error code,
 `init()` returns `Error::Io` with the requested path. On Unix the error also
 includes the system diagnostic.
 
+## Command lines and child programs
+
+Use [`DoorBuilder::split_command_line`](DoorBuilder-split_command_line.md)
+before initialization or [`Door::split_command_line`](Door-split_command_line.md)
+later to obtain the native argument bytes, including position zero.
+
+Build a [`Program`](Program-new.md) with [`arg`](Program-arg.md) or
+[`args`](Program-args.md). Optionally replace [argument zero](Program-arg0.md)
+and the [environment](Program-environment.md).
+[`run_program`](Door-run_program.md) waits for a status.
+[`launch_program`](Door-launch_program.md) starts the program asynchronously.
+[`run_command`](Door-run_command.md) accepts trusted platform command text.
+Read [`spawn_freeze_time`](Door-spawn_freeze_time.md) or
+[set the time policy](Door-set_spawn_freeze_time.md) before launching.
+
 ## Shared files
 
 [`with_reservation(name: &str, timeout: Duration, work: impl FnOnce() -> Result<T>)`](Door-with_reservation.md)
 returns `Result<T>`. Use 1–31 printable ASCII bytes for the name.
 `Duration::ZERO` tries once. Timeout and unwinding cancel the request.
+
+For repeated attempts, [`request_reservation(name)`](Door-request_reservation.md)
+returns a borrowing guard. [Poll](Reservation-poll.md), [wait indefinitely](Reservation-wait.md),
+[wait with a timeout](Reservation-wait_timeout.md) or [share a deadline](Reservation-wait_until.md).
+A pending guard keeps its ticket. [Borrow the door](Reservation-door.md)
+between waits and [end the request](Reservation-end.md) to check cleanup.
 
 Configure one registry path across all cooperating nodes. Use
 `with_reservation` for short file operations. Flush changes and close

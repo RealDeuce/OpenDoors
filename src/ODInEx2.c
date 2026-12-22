@@ -426,7 +426,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
 
    if(od_control.od_extended_info)     /* Update EXITINFO.BBS, if applicable */
    {
-      ODMakeFilename(szExitinfoBBSPath, szExitinfoBBSPath, "EXITINFO.BBS",
+      ODMakeFilename(szExitinfoBBSPath, szExitinfoBBSPath, "exitinfo.bbs",
          sizeof(szExitinfoBBSPath));
       if(ODDropFileOpen(&BinaryDropFile, szExitinfoBBSPath, "r+b"))
       {
@@ -458,7 +458,12 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
                ODStringCToPascal(pRA2ExitInfoRecord->lastdate,8,od_control.user_lastdate);
                pRA2ExitInfoRecord->attrib=od_control.user_attribute;
                pRA2ExitInfoRecord->attrib2=od_control.user_attrib2;
-               memcpy(&pRA2ExitInfoRecord->flags,&od_control.user_flags,14);
+               /* tODControl can have padding between disk fields. */
+               memcpy(pRA2ExitInfoRecord->flags, od_control.user_flags,
+                  sizeof(od_control.user_flags));
+               pRA2ExitInfoRecord->credit = od_control.user_net_credit;
+               pRA2ExitInfoRecord->pending = od_control.user_pending;
+               pRA2ExitInfoRecord->posted = od_control.user_messages;
                pRA2ExitInfoRecord->sec=od_control.user_security;
                pRA2ExitInfoRecord->lastread=od_control.user_lastread;
                memcpy(&pRA2ExitInfoRecord->nocalls,&od_control.user_numcalls,29);
@@ -471,7 +476,13 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
                pRA2ExitInfoRecord->language=od_control.user_language;
                pRA2ExitInfoRecord->dateformat=od_control.user_date_format;
                ODStringCToPascal(pRA2ExitInfoRecord->forwardto,35,od_control.user_forward_to);
-               memcpy(&pRA2ExitInfoRecord->msgarea,&od_control.user_msg_area,15);
+               pRA2ExitInfoRecord->msgarea = od_control.user_msg_area;
+               pRA2ExitInfoRecord->filearea = od_control.user_file_area;
+               pRA2ExitInfoRecord->default_protocol = (BYTE)od_control.user_protocol;
+               pRA2ExitInfoRecord->file_group = od_control.user_file_group;
+               pRA2ExitInfoRecord->last_dob_check = od_control.user_last_birthday_check;
+               pRA2ExitInfoRecord->xirecord = od_control.user_xi_record;
+               pRA2ExitInfoRecord->msg_group = od_control.user_msg_group;
                pRA2ExitInfoRecord->sex = (od_control.user_sex == 'M') ? 1 : 2;
                pRA2ExitInfoRecord->btAttribute3=od_control.user_attrib3;
                ODStringCToPascal(pRA2ExitInfoRecord->sPassword,15,od_control.user_password);
@@ -482,7 +493,8 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
                memcpy(&pRA2ExitInfoRecord->netmailentered,&od_control.user_netmailentered,2);
                ODStringCToPascal(pRA2ExitInfoRecord->logintime,5,od_control.user_logintime);
                ODStringCToPascal(pRA2ExitInfoRecord->logindate,8,od_control.user_logindate);
-               memcpy(&pRA2ExitInfoRecord->timelimit,&od_control.user_timelimit,6);
+               pRA2ExitInfoRecord->timelimit = od_control.user_timelimit;
+               pRA2ExitInfoRecord->loginsec = (DWORD)od_control.user_loginsec;
                memcpy(&pRA2ExitInfoRecord->userrecord,&od_control.user_num,8);
                ODStringCToPascal(pRA2ExitInfoRecord->timeofcreation,5,od_control.user_timeofcreation);
                pRA2ExitInfoRecord->logonpasswordcrc=od_control.user_logon_pwd_crc;

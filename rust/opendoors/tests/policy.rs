@@ -1,0 +1,171 @@
+#[path = "support/socket.rs"]
+mod socket;
+mod support;
+
+use opendoors::{
+    Door, Error, ExitLevels, ExitPolicy, Feature, PagePolicy, Paging, Result, SessionPolicy,
+    Shutdown, StatusLine,
+};
+use std::{fs, time::Duration};
+use support::{success, Fixture};
+
+fn levels() -> ExitLevels {
+    ExitLevels {
+        critical: 37,
+        carrier_lost: 38,
+        hangup: 39,
+        time_expired: 40,
+        inactivity: 41,
+        return_to_bbs: 42,
+        normal: 43,
+    }
+}
+
+#[test]
+fn settings_and_exit() {
+    let f = Fixture::new("policy");
+    success(&mut f.command("policy"));
+    let log = fs::read_to_string(f.0.join("door.log")).unwrap();
+    assert!(log.contains("errorlevel -45678"), "{log}");
+    for (case, code) in [("fatal", 37), ("exit", 57), ("carrier", 38)] {
+        let mut cmd = f.command(case);
+        if case == "fatal" {
+            cmd.env("BBSDEV_DRP", "invalid-relative-path");
+        }
+        let result = support::run(&mut cmd);
+        assert_eq!(result.status.code(), Some(code), "{result:?}");
+    }
+}
+
+#[test]
+fn child() -> Result<()> {
+    let Ok(case) = std::env::var("RUST_DOOR_SCENARIO") else {
+        return Ok(());
+    };
+    let policy = ExitPolicy {
+        levels: Some(levels()),
+        terminate_on_automatic_exit: false,
+    };
+    let builder = Door::builder().silent().exit_policy(policy);
+    if case == "fatal" {
+        let _ = builder.init();
+        panic!("startup should fail");
+    }
+    if case == "carrier" {
+        let peer = socket::pair(true, "IBM437", true);
+        let mut door = builder
+            .drop_file("door32.sys")
+            .exit_policy(ExitPolicy {
+                terminate_on_automatic_exit: true,
+                ..policy
+            })
+            .init()?;
+        drop(peer);
+        for _ in 0..100 {
+            door.poll()?;
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        panic!("automatic shutdown did not terminate");
+    }
+    if case == "exit" {
+        builder.local().init()?.exit_process(Shutdown {
+            code: 57,
+            hangup: false,
+        });
+    }
+    let options = SessionPolicy {
+        caller_keyboard: false,
+        inactivity_suspended: true,
+        full_color: true,
+        full_updates: true,
+        clear_on_exit: false,
+        always_clear: false,
+        rip_window: true,
+        page: Paging {
+            policy: PagePolicy::Hours,
+            start_minute: 1320,
+            end_minute: 360,
+            beep: Duration::from_secs(7),
+            status: Some(StatusLine::Alternate5),
+        },
+        ..Default::default()
+    };
+    assert!(matches!(
+        Door::builder()
+            .input_capacity(u16::MAX)
+            .local()
+            .silent()
+            .init(),
+        Err(Error::InvalidParameter(_))
+    ));
+    let mut door = builder
+        .local()
+        .input_capacity(32)
+        .log_file("door.log")
+        .logging_enabled(false)
+        .graphics(opendoors::Graphics {
+            ansi: true,
+            avatar: true,
+            rip: false,
+        })
+        .session_policy(options)
+        .disable(Feature::TimeLimit)
+        .disable(Feature::OperatorKeys)
+        .disable(Feature::CarrierDetection)
+        .enable(Feature::CarrierDetection)
+        .init()?;
+    assert!(!door.logging_enabled()?);
+    door.log("suppressed")?;
+    assert!(!std::path::Path::new("door.log").exists());
+    door.set_logging_enabled(true)?;
+    door.log("live")?;
+    assert_eq!(door.exit_policy()?, policy);
+    assert_eq!(door.input_capacity()?, 32);
+    assert_eq!(door.withheld_time()?, Duration::ZERO);
+    assert_eq!(door.last_diagnostic()?, None);
+    let settings = door.launch_settings()?;
+    assert!(settings.silent && settings.force_local);
+    assert_eq!(settings.log_file, std::path::PathBuf::from("door.log"));
+    assert_eq!(settings.drop_file, None);
+    assert_eq!(settings.max_time, None);
+    assert!(door.send_file_section("missing", "absent").is_err());
+    let last = door.last_diagnostic()?;
+    assert!(last.is_some());
+    assert_eq!(door.take_diagnostic()?, last);
+    assert_eq!(door.last_diagnostic()?, None);
+    door.set_encoding(opendoors::Encoding::Utf8)?;
+    assert_eq!(door.terminal()?.encoding, opendoors::Encoding::Utf8);
+    door.set_encoding(opendoors::Encoding::Cp437)?;
+    assert_eq!(door.terminal()?.encoding, opendoors::Encoding::Cp437);
+    assert_eq!(door.session_policy()?, options);
+    let t = door.terminal()?;
+    assert!(t.ansi && t.avatar && !t.rip);
+    assert!(!door.feature_enabled(Feature::TimeLimit)?);
+    assert!(door.feature_enabled(Feature::CarrierDetection)?);
+    assert!(!door.feature_enabled(Feature::OperatorKeys)?);
+    assert!(door.set_feature_enabled(Feature::DropFiles, true).is_err());
+    door.set_feature_enabled(Feature::TimeLimit, true)?;
+    assert!(door.feature_enabled(Feature::TimeLimit)?);
+    assert!(!door.feature_enabled(Feature::OperatorKeys)?);
+    let mut changed = options;
+    changed.caller_keyboard = true;
+    changed.page.start_minute = 1440;
+    assert!(door.set_session_policy(changed).is_err());
+    assert_eq!(door.session_policy()?, options);
+    changed.page.start_minute = 0;
+    changed.page.beep = Duration::from_millis(1);
+    assert!(door.set_session_policy(changed).is_err());
+    changed.page.beep = Duration::from_secs(0);
+    changed.page.policy = PagePolicy::Never;
+    changed.page.status = None;
+    door.set_session_policy(changed)?;
+    assert_eq!(door.session_policy()?, changed);
+    door.set_exit_policy(ExitPolicy::default())?;
+    assert_eq!(door.exit_policy()?, ExitPolicy::default());
+    door.shutdown(Shutdown {
+        code: -45678,
+        hangup: false,
+    })?;
+    println!("completed {case}");
+    Ok(())
+}

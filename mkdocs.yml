@@ -49,7 +49,7 @@ nav:
           - Session lifecycle: guides/session-lifecycle.md
           - Terminal and screen model: guides/terminal-screen.md
           - Windows programming: guides/windows.md
-          - DOS personalities: guides/personalities.md
+          - Console personalities: guides/personalities.md
           - Configuration and command lines: guides/configuration.md
           - Custom door-information formats: guides/door-information-formats.md
           - Log-file system: guides/logging.md
@@ -169,7 +169,7 @@ nav:
               - Runtime state and policy: reference/control/runtime.md
               - Customization and callbacks: reference/control/customization.md
           - Compatibility interfaces: reference/compatibility.md
-      - DOS personality SDK:
+      - Console personality SDK:
           - Overview: reference/personality/index.md
           - Helpers:
               - ODStatAddKey: reference/personality/ODStatAddKey.md
@@ -614,38 +614,116 @@ nav:
       - API reference:
           - Rust session and errors:
               - Overview: reference/rust/index.md
+              - Types, fields and options: reference/rust/types.md
               - Launching a door:
                   - Door::builder: reference/rust/Door-builder.md
                   - DoorBuilder::program: reference/rust/DoorBuilder-program.md
+                  - DoorBuilder::copyright: reference/rust/DoorBuilder-copyright.md
+                  - DoorBuilder::legacy: reference/rust/DoorBuilder-legacy.md
+                  - DoorBuilder::window: reference/rust/DoorBuilder-window.md
+                  - DoorBuilder::color_name: reference/rust/DoorBuilder-color_name.md
                   - DoorBuilder::local: reference/rust/DoorBuilder-local.md
                   - DoorBuilder::silent: reference/rust/DoorBuilder-silent.md
                   - DoorBuilder::drop_file: reference/rust/DoorBuilder-drop_file.md
+                  - DoorBuilder::config_file: reference/rust/DoorBuilder-config_file.md
+                  - DoorBuilder::config_keyword: reference/rust/DoorBuilder-config_keyword.md
+                  - ConfigKeyword::default_name: reference/rust/ConfigKeyword-default_name.md
+                  - DoorBuilder::custom_line: reference/rust/DoorBuilder-custom_line.md
+                  - CustomLine::default_name: reference/rust/CustomLine-default_name.md
+                  - DoorBuilder::on_config_line: reference/rust/DoorBuilder-on_config_line.md
                   - DoorBuilder::node: reference/rust/DoorBuilder-node.md
+                  - DoorBuilder::enable: reference/rust/DoorBuilder-enable.md
+                  - DoorBuilder::disable: reference/rust/DoorBuilder-disable.md
+                  - DoorBuilder::graphics: reference/rust/DoorBuilder-graphics.md
+                  - DoorBuilder::input_capacity: reference/rust/DoorBuilder-input_capacity.md
+                  - DoorBuilder::exit_policy: reference/rust/DoorBuilder-exit_policy.md
+                  - DoorBuilder::session_policy: reference/rust/DoorBuilder-session_policy.md
+                  - DoorBuilder::logging_enabled: reference/rust/DoorBuilder-logging_enabled.md
                   - DoorBuilder::max_time: reference/rust/DoorBuilder-max_time.md
                   - DoorBuilder::inactivity: reference/rust/DoorBuilder-inactivity.md
                   - DoorBuilder::inactivity_timeout: reference/rust/DoorBuilder-inactivity_timeout.md
                   - DoorBuilder::encoding: reference/rust/DoorBuilder-encoding.md
                   - DoorBuilder::encoding_errors: reference/rust/DoorBuilder-encoding_errors.md
+                  - DoorBuilder::eight_bit: reference/rust/DoorBuilder-eight_bit.md
+                  - DoorBuilder::port: reference/rust/DoorBuilder-port.md
+                  - DoorBuilder::serial: reference/rust/DoorBuilder-serial.md
+                  - DoorBuilder::socket: reference/rust/DoorBuilder-socket.md
+                  - DoorBuilder::serial_handle: reference/rust/DoorBuilder-serial_handle.md
+                  - DoorBuilder::disable_dtr_command: reference/rust/DoorBuilder-disable_dtr_command.md
+                  - DoorBuilder::baud: reference/rust/DoorBuilder-baud.md
+                  - DoorBuilder::connect_speed: reference/rust/DoorBuilder-connect_speed.md
                   - DoorBuilder::telnet_binary_fallback: reference/rust/DoorBuilder-telnet_binary_fallback.md
                   - DoorBuilder::log_file: reference/rust/DoorBuilder-log_file.md
+                  - DoorBuilder::deferred_log_file: reference/rust/DoorBuilder-deferred_log_file.md
                   - DoorBuilder::registry: reference/rust/DoorBuilder-registry.md
                   - DoorBuilder::notifications: reference/rust/DoorBuilder-notifications.md
+                  - DoorBuilder::hooks: reference/rust/DoorBuilder-hooks.md
+                  - DoorBuilder::prompt: reference/rust/DoorBuilder-prompt.md
+                  - DoorBuilder::multiple_personalities: reference/rust/DoorBuilder-multiple_personalities.md
+                  - DoorBuilder::default_personality: reference/rust/DoorBuilder-default_personality.md
+                  - DoorBuilder::add_personality: reference/rust/DoorBuilder-add_personality.md
                   - DoorBuilder::parse_args: reference/rust/DoorBuilder-parse_args.md
                   - DoorBuilder::args: reference/rust/DoorBuilder-args.md
+                  - DoorBuilder::native_args: reference/rust/DoorBuilder-native_args.md
+                  - DoorBuilder::native_byte_args: reference/rust/DoorBuilder-native_byte_args.md
+                  - DoorBuilder::win_main_args: reference/rust/DoorBuilder-win_main_args.md
+                  - DoorBuilder::on_native_flag: reference/rust/DoorBuilder-on_native_flag.md
+                  - DoorBuilder::on_native_option: reference/rust/DoorBuilder-on_native_option.md
+                  - DoorBuilder::native_help: reference/rust/DoorBuilder-native_help.md
+                  - DoorBuilder::on_native_help: reference/rust/DoorBuilder-on_native_help.md
+                  - DoorBuilder::split_command_line: reference/rust/DoorBuilder-split_command_line.md
                   - DoorBuilder::init: reference/rust/DoorBuilder-init.md
                   - DoorBuilder::run: reference/rust/DoorBuilder-run.md
               - Lifetime and polling:
                   - Door::finish: reference/rust/Door-finish.md
+                  - Door::shutdown: reference/rust/Door-shutdown.md
+                  - Door::exit_process: reference/rust/Door-exit_process.md
+                  - Door::exit_policy: reference/rust/Door-exit_policy.md
+                  - Door::set_exit_policy: reference/rust/Door-set_exit_policy.md
+                  - Door::last_diagnostic: reference/rust/Door-last_diagnostic.md
+                  - Door::take_diagnostic: reference/rust/Door-take_diagnostic.md
+                  - Door::launch_settings: reference/rust/Door-launch_settings.md
+                  - Door::set_encoding: reference/rust/Door-set_encoding.md
                   - Door::hangup: reference/rust/Door-hangup.md
                   - Door::poll: reference/rust/Door-poll.md
                   - Door::sleep: reference/rust/Door-sleep.md
               - Caller and terminal:
                   - Door::user: reference/rust/Door-user.md
+                  - Door::edit_user: reference/rust/Door-edit_user.md
+                  - Door::drop_file_info: reference/rust/Door-drop_file_info.md
+                  - Door::config_file: reference/rust/Door-config_file.md
+                  - Door::config_keyword: reference/rust/Door-config_keyword.md
+                  - Door::custom_line: reference/rust/Door-custom_line.md
+                  - Secret::new: reference/rust/Secret-new.md
+                  - Secret::expose: reference/rust/Secret-expose.md
                   - UserId::as_bytes: reference/rust/UserId-as_bytes.md
                   - User::name_bytes: reference/rust/User-name_bytes.md
                   - Door::system: reference/rust/Door-system.md
+                  - Door::program_info: reference/rust/Door-program_info.md
+                  - Door::legacy: reference/rust/Door-legacy.md
+                  - Door::set_legacy: reference/rust/Door-set_legacy.md
+                  - Door::window_options: reference/rust/Door-window_options.md
+                  - Door::edit_system: reference/rust/Door-edit_system.md
                   - Door::terminal: reference/rust/Door-terminal.md
+                  - Door::feature_enabled: reference/rust/Door-feature_enabled.md
+                  - Door::set_feature_enabled: reference/rust/Door-set_feature_enabled.md
+                  - Door::input_capacity: reference/rust/Door-input_capacity.md
+                  - Door::session_policy: reference/rust/Door-session_policy.md
+                  - Door::set_session_policy: reference/rust/Door-set_session_policy.md
+                  - Door::withheld_time: reference/rust/Door-withheld_time.md
+                  - Door::autodetect: reference/rust/Door-autodetect.md
+                  - Door::set_ansi: reference/rust/Door-set_ansi.md
+                  - Door::set_avatar: reference/rust/Door-set_avatar.md
+                  - Door::set_rip: reference/rust/Door-set_rip.md
+                  - Door::set_eight_bit: reference/rust/Door-set_eight_bit.md
+                  - Door::local_display_is_tty: reference/rust/Door-local_display_is_tty.md
                   - Door::connection: reference/rust/Door-connection.md
+                  - Door::line_settings: reference/rust/Door-line_settings.md
+                  - Door::communications: reference/rust/Door-communications.md
+                  - Door::set_disable_dtr_command: reference/rust/Door-set_disable_dtr_command.md
+                  - Door::set_carrier_detection: reference/rust/Door-set_carrier_detection.md
+                  - Door::set_dtr: reference/rust/Door-set_dtr.md
+                  - Door::elapsed: reference/rust/Door-elapsed.md
               - Time limits:
                   - Door::time_remaining: reference/rust/Door-time_remaining.md
                   - Door::set_time_remaining: reference/rust/Door-set_time_remaining.md
@@ -658,15 +736,27 @@ nav:
               - Text and encoding:
                   - Door::print: reference/rust/Door-print.md
                   - Door::println: reference/rust/Door-println.md
+                  - Door::print_colored: reference/rust/Door-print_colored.md
+                  - Door::write_colored: reference/rust/Door-write_colored.md
+                  - Door::color_markup: reference/rust/Door-color_markup.md
+                  - Door::set_color_markup: reference/rust/Door-set_color_markup.md
+                  - Door::color_name: reference/rust/Door-color_name.md
+                  - Door::parse_color: reference/rust/Door-parse_color.md
+                  - Door::repeat: reference/rust/Door-repeat.md
                   - Encoding::encode: reference/rust/Encoding-encode.md
                   - Encoding::decode: reference/rust/Encoding-decode.md
               - Display streams and files:
                   - Door::write_encoded: reference/rust/Door-write_encoded.md
                   - Door::write_emulated: reference/rust/Door-write_emulated.md
                   - Door::send_file: reference/rust/Door-send_file.md
+                  - Door::send_file_section: reference/rust/Door-send_file_section.md
+                  - Door::list_files: reference/rust/Door-list_files.md
+                  - Door::file_display: reference/rust/Door-file_display.md
+                  - Door::set_file_display: reference/rust/Door-set_file_display.md
               - Color and cursor:
                   - Door::set_color: reference/rust/Door-set_color.md
                   - Door::set_attribute: reference/rust/Door-set_attribute.md
+                  - Door::attribute: reference/rust/Door-attribute.md
                   - Door::clear_screen: reference/rust/Door-clear_screen.md
                   - Door::clear_line: reference/rust/Door-clear_line.md
                   - Door::set_cursor: reference/rust/Door-set_cursor.md
@@ -675,18 +765,51 @@ nav:
               - Regions and snapshots:
                   - Rect::new: reference/rust/Rect-new.md
                   - Door::draw_box: reference/rust/Door-draw_box.md
+                  - Door::with_window: reference/rust/Door-with_window.md
+                  - DoorBuilder::display_style: reference/rust/DoorBuilder-display_style.md
+                  - Door::display_style: reference/rust/Door-display_style.md
+                  - Door::set_display_style: reference/rust/Door-set_display_style.md
+                  - PopupMenu::new: reference/rust/PopupMenu-new.md
+                  - Door::popup_menu: reference/rust/Door-popup_menu.md
+                  - Door::with_popup: reference/rust/Door-with_popup.md
+                  - Popup::choose: reference/rust/Popup-choose.md
+                  - Popup::door: reference/rust/Popup-door.md
+                  - BitmapMode::new: reference/rust/BitmapMode-new.md
+                  - BitmapMode::aspect: reference/rust/BitmapMode-aspect.md
+                  - Door::open_bitmap: reference/rust/Door-open_bitmap.md
+                  - Bitmap::present: reference/rust/Bitmap-present.md
+                  - Bitmap::set_pointer_visible: reference/rust/Bitmap-set_pointer_visible.md
+                  - Bitmap::wait: reference/rust/Bitmap-wait.md
+                  - Bitmap::door: reference/rust/Bitmap-door.md
+                  - Bitmap::close: reference/rust/Bitmap-close.md
                   - Door::scroll: reference/rust/Door-scroll.md
+                  - Door::scroll_with: reference/rust/Door-scroll_with.md
+                  - Door::read_cells: reference/rust/Door-read_cells.md
+                  - Door::write_cells: reference/rust/Door-write_cells.md
+                  - Door::screen_snapshot_size: reference/rust/Door-screen_snapshot_size.md
                   - Door::save_screen: reference/rust/Door-save_screen.md
                   - Door::restore_screen: reference/rust/Door-restore_screen.md
+                  - Door::save_local_screen: reference/rust/Door-save_local_screen.md
+                  - Door::restore_local_screen: reference/rust/Door-restore_local_screen.md
               - Keyboard input:
                   - Door::read_key: reference/rust/Door-read_key.md
                   - Door::read_event: reference/rust/Door-read_event.md
                   - Door::read_event_timeout: reference/rust/Door-read_event_timeout.md
+                  - Door::read_event_until: reference/rust/Door-read_event_until.md
+                  - Door::read_byte_event: reference/rust/Door-read_byte_event.md
+                  - Door::read_key_byte: reference/rust/Door-read_key_byte.md
+                  - Door::poll_key_byte: reference/rust/Door-poll_key_byte.md
+                  - Door::last_key_source: reference/rust/Door-last_key_source.md
+                  - Door::answer_byte: reference/rust/Door-answer_byte.md
                   - Door::poll_event: reference/rust/Door-poll_event.md
                   - Door::key_pending: reference/rust/Door-key_pending.md
                   - Door::clear_input: reference/rust/Door-clear_input.md
               - Line editing and choices:
                   - Door::read_line: reference/rust/Door-read_line.md
+                  - Door::read_line_bytes: reference/rust/Door-read_line_bytes.md
+                  - Door::edit_field: reference/rust/Door-edit_field.md
+                  - Door::edit_multiline: reference/rust/Door-edit_multiline.md
+                  - Door::edit_multiline_with: reference/rust/Door-edit_multiline_with.md
                   - Door::answer: reference/rust/Door-answer.md
           - Rust binary I/O and services:
               - Overview: reference/rust/services.md
@@ -697,16 +820,76 @@ nav:
               - Protocol scopes and Telnet:
                   - Door::telnet_binary: reference/rust/Door-telnet_binary.md
                   - Door::with_unsolicited_output_disabled: reference/rust/Door-with_unsolicited_output_disabled.md
+                  - Door::set_unsolicited_output: reference/rust/Door-set_unsolicited_output.md
                   - Door::suppress_unsolicited_output: reference/rust/Door-suppress_unsolicited_output.md
                   - SuppressedDoor::door: reference/rust/SuppressedDoor-door.md
                   - SuppressedDoor::restore: reference/rust/SuppressedDoor-restore.md
               - Notifications and operator:
                   - Door::drain_notifications: reference/rust/Door-drain_notifications.md
+                  - Door::check_callbacks: reference/rust/Door-check_callbacks.md
+                  - Door::prompt: reference/rust/Door-prompt.md
+                  - Door::set_prompt: reference/rust/Door-set_prompt.md
+                  - Door::suppress_prompt: reference/rust/Door-suppress_prompt.md
+                  - Door::page_keys: reference/rust/Door-page_keys.md
+                  - Door::set_page_keys: reference/rust/Door-set_page_keys.md
+                  - OperatorKey::new: reference/rust/OperatorKey-new.md
+                  - Door::operator_keys: reference/rust/Door-operator_keys.md
+                  - Door::set_operator_keys: reference/rust/Door-set_operator_keys.md
+                  - Door::bind_key: reference/rust/Door-bind_key.md
+                  - Door::unbind_key: reference/rust/Door-unbind_key.md
+                  - Door::hotkeys: reference/rust/Door-hotkeys.md
+                  - Door::last_hotkey: reference/rust/Door-last_hotkey.md
+                  - Door::set_personality: reference/rust/Door-set_personality.md
+                  - Door::set_status_line: reference/rust/Door-set_status_line.md
+                  - Door::status_line: reference/rust/Door-status_line.md
+                  - Door::request_status_redraw: reference/rust/Door-request_status_redraw.md
+                  - Door::status_redraw_pending: reference/rust/Door-status_redraw_pending.md
+                  - Door::force_status_update: reference/rust/Door-force_status_update.md
+                  - PersonalityContext::has_console_helpers: reference/rust/PersonalityContext-has_console_helpers.md
+                  - PersonalityContext::add_key: reference/rust/PersonalityContext-add_key.md
+                  - PersonalityContext::remove_key: reference/rust/PersonalityContext-remove_key.md
+                  - PersonalityContext::user_age: reference/rust/PersonalityContext-user_age.md
+                  - PersonalityContext::status_text: reference/rust/PersonalityContext-status_text.md
+                  - PersonalityContext::set_status_text: reference/rust/PersonalityContext-set_status_text.md
+                  - PersonalityContext::set_cursor: reference/rust/PersonalityContext-set_cursor.md
+                  - PersonalityContext::set_attribute: reference/rust/PersonalityContext-set_attribute.md
+                  - PersonalityContext::write_bytes: reference/rust/PersonalityContext-write_bytes.md
+                  - PersonalityContext::print: reference/rust/PersonalityContext-print.md
+                  - PersonalityContext::read_cells: reference/rust/PersonalityContext-read_cells.md
+                  - PersonalityContext::write_cells: reference/rust/PersonalityContext-write_cells.md
                   - Door::menu: reference/rust/Door-menu.md
+                  - Door::hotkey_menu: reference/rust/Door-hotkey_menu.md
+                  - Door::chat: reference/rust/Door-chat.md
+                  - Door::chat_active: reference/rust/Door-chat_active.md
+                  - Door::chat_control: reference/rust/Door-chat_control.md
+                  - ChatControl::is_active: reference/rust/ChatControl-is_active.md
+                  - ChatControl::end: reference/rust/ChatControl-end.md
                   - Door::page_sysop: reference/rust/Door-page_sysop.md
+              - Command lines and programs:
+                  - Door::split_command_line: reference/rust/Door-split_command_line.md
+                  - Program::new: reference/rust/Program-new.md
+                  - Program::arg0: reference/rust/Program-arg0.md
+                  - Program::arg: reference/rust/Program-arg.md
+                  - Program::args: reference/rust/Program-args.md
+                  - Program::environment: reference/rust/Program-environment.md
+                  - Door::run_program: reference/rust/Door-run_program.md
+                  - Door::launch_program: reference/rust/Door-launch_program.md
+                  - Door::run_command: reference/rust/Door-run_command.md
+                  - Door::spawn_freeze_time: reference/rust/Door-spawn_freeze_time.md
+                  - Door::set_spawn_freeze_time: reference/rust/Door-set_spawn_freeze_time.md
               - Logging and reservations:
                   - Door::log: reference/rust/Door-log.md
+                  - Door::open_log: reference/rust/Door-open_log.md
+                  - Door::logging_enabled: reference/rust/Door-logging_enabled.md
+                  - Door::set_logging_enabled: reference/rust/Door-set_logging_enabled.md
                   - Door::with_reservation: reference/rust/Door-with_reservation.md
+                  - Door::request_reservation: reference/rust/Door-request_reservation.md
+                  - Reservation::poll: reference/rust/Reservation-poll.md
+                  - Reservation::wait: reference/rust/Reservation-wait.md
+                  - Reservation::wait_until: reference/rust/Reservation-wait_until.md
+                  - Reservation::wait_timeout: reference/rust/Reservation-wait_timeout.md
+                  - Reservation::door: reference/rust/Reservation-door.md
+                  - Reservation::end: reference/rust/Reservation-end.md
           - Raw C bindings: reference/rust/sys.md
   - Development:
       - Threading and session ownership: development/threading.md

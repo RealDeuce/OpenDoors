@@ -45,7 +45,7 @@ def signatures(source):
         yield name, f'_Static_assert(_Generic(&{name}, {pointer}: 1, default: 0), "{name}");'
 
 
-def probe_sources(platform):
+def probe_sources(platform, *, static=False):
     source = (SYS / "src" / f"{platform}.rs").read_text()
     contract = json.loads(CONTRACT.read_text())["coverage"]
 
@@ -53,6 +53,14 @@ def probe_sources(platform):
         return {i["name"] for i in contract if i["kind"] == kind and platform in i["platforms"]}
 
     c = ['#include <stddef.h>', '#include <stdio.h>', '#include "OpenDoor.h"']
+    expected = names("function")
+    console = platform == "windows" and static
+    if console:
+        # Select the companion API after OpenDoor.h so the console parser
+        # alias cannot mask the ordinary Windows od_parse_cmd_line symbol.
+        c.extend(["#define OD_WINDOWS_CONSOLE", '#include "ODStat.h"'])
+        source += (SYS / "src/windows_console.rs").read_text()
+        expected |= names("personality-function")
     # The C compatibility macro masks a separate physical field of the same name.
     c.extend(['_Static_assert(offsetof(tODControl, user_credit) == '
               'offsetof(tODControl, user_net_credit), "user_credit alias");',
@@ -60,8 +68,8 @@ def probe_sources(platform):
     rust = ["use opendoors_sys::*;", "use std::mem::{align_of,offset_of,size_of};",
             "fn main() {"]
     functions = dict(signatures(source))
-    if functions.keys() != names("function"):
-        sys.exit(f"{platform} function mismatch: {functions.keys() ^ names('function')}")
+    if functions.keys() != expected:
+        sys.exit(f"{platform} function mismatch: {functions.keys() ^ expected}")
     c.extend(functions.values())
     for name in functions:
         rust.append(f"std::hint::black_box({name} as *const ());")
@@ -71,6 +79,12 @@ def probe_sources(platform):
     def compare(label, c_expr, rust_expr):
         c.append(f'printf("{label} %lld\\n", (long long)({c_expr}));')
         rust.append(f'println!("{label} {{}}", ({rust_expr}) as i64);')
+
+    if console:
+        compare("sizeof.szStatusText", "sizeof(szStatusText)",
+                "std::mem::size_of::<[std::ffi::c_char; 80]>()")
+        rust.append("let status: *mut [std::ffi::c_char; 80] = std::ptr::addr_of_mut!(szStatusText);")
+        rust.append("std::hint::black_box(status);")
 
     for name in sorted(names("type")):
         if name == "tODBitmap":  # opaque
@@ -90,7 +104,7 @@ def probe_sources(platform):
         if struct == "tODControl" and set(fields) != expected:
             sys.exit(f"{platform} control field mismatch: {set(fields) ^ expected}")
         if struct == "tODBitmapEvent":
-            fields += ["data.key", "data.mouse.x", "data.mouse.y", "data.mouse.wheel_x",
+            fields += ["data.key", "data.mouse", "data.mouse.x", "data.mouse.y", "data.mouse.wheel_x",
                        "data.mouse.wheel_y", "data.mouse.buttons"]
         for field in fields:
             cname = "type" if field == "type_" else field
@@ -111,10 +125,17 @@ def probe_sources(platform):
     return "\n".join(c), "\n".join(rust)
 
 
+def static_link():
+    """Match the default-feature consumer's build.rs library selection."""
+    default = "shared" if "OPENDOORS_PREFIX" in os.environ else "static"
+    return os.environ.get("OPENDOORS_LINK", default) == "static"
+
+
 def check(work, prefix):
     os.environ["OPENDOORS_LOCAL_DISPLAY"] = "off"
     windows = os.name == "nt"
-    c, rust = probe_sources("windows" if windows else "unix")
+    static = static_link()
+    c, rust = probe_sources("windows" if windows else "unix", static=static)
     (work / "abi.c").write_text(c)
     (work / "src").mkdir()
     (work / "src/main.rs").write_text(rust)
@@ -129,7 +150,7 @@ def check(work, prefix):
     dest = work / ("abi.exe" if windows else "abi")
     compiler = os.environ.get("CC", "cl" if windows else "cc")
     flags = [f"-I{prefix / 'include'}"]
-    if windows and os.environ.get("OPENDOORS_LINK", "static") == "static":
+    if windows and static:
         flags.append("-DOD_WIN32_STATIC")
     if Path(compiler).stem == "cl":
         args = ["/nologo", "/std:c11", "abi.c", "/Fe:abi.exe"]

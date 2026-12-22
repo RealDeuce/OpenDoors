@@ -56,6 +56,53 @@ fn child() -> Result<()> {
         .init()?;
     assert_eq!(d.connection()?, Connection::Connected);
     match case.as_str() {
+        "modes" => {
+            use opendoors::{ByteKey, InputMode, InputWait};
+            let start = d.elapsed()?;
+            d.sleep(Duration::from_millis(10))?;
+            assert!(d.elapsed()? >= start);
+            assert_eq!(d.poll_key_byte()?, None);
+            assert!(d.answer_byte(b"").is_err());
+            assert!(d.answer_byte(b"a\0").is_err());
+            assert!(d.answer_byte(b"\n").is_err());
+            peer.write_all(b"\x05\x05\0\xff\x1b[A\n\x82\r\nxy\x91")?;
+            await_queue(&mut d)?;
+            assert!(d.read_event_until(Duration::MAX).is_err());
+            assert_eq!(d.read_event_until(Duration::ZERO)?, None);
+            let until = d.elapsed()? + Duration::from_secs(1);
+            let event = d
+                .read_byte_event(InputMode::Normal, InputWait::Until(until))?
+                .unwrap();
+            assert_eq!(event.source, InputSource::Remote);
+            assert_eq!(event.key, ByteKey::Extended(Key::Up));
+            let event = d
+                .read_byte_event(InputMode::RawControl, InputWait::Forever)?
+                .unwrap();
+            assert_eq!(event.key, ByteKey::Byte(5));
+            for b in b"\0\xff\x1b[A" {
+                let event = d
+                    .read_byte_event(InputMode::Raw, InputWait::Timeout(Duration::from_secs(1)))?
+                    .unwrap();
+                assert_eq!(event.key, ByteKey::Byte(*b));
+            }
+            assert_eq!(d.read_key_byte()?, 0x82);
+            assert_eq!(d.last_key_source()?, InputSource::Remote);
+            assert_eq!(d.answer_byte(b"\r\n")?, b'\r');
+            assert_eq!(d.answer_byte(b"YN")?, b'Y');
+            assert_eq!(d.answer_byte(b"\x91")?, 0x91);
+            assert_eq!(d.read_byte_event(InputMode::Normal, InputWait::Poll)?, None);
+            peer.write_all(b"\xc3")?;
+            let end = d.elapsed()? + Duration::from_millis(100);
+            assert_eq!(d.read_event_until(end)?, None);
+            assert!(d.elapsed()? >= end);
+            assert!(d.poll_key_byte().is_err());
+            assert!(d.autodetect().is_err());
+            assert!(d.read_byte_event(InputMode::Raw, InputWait::Poll).is_err());
+            peer.write_all(b"\xa9\nZ")?;
+            assert_eq!(d.read_event_until(until)?.unwrap().key, Key::Char('é'));
+            await_queue(&mut d)?;
+            assert_eq!(d.poll_key_byte()?, Some(b'Z'));
+        }
         "keys" => {
             peer.write_all(b"Z\x82\x1b[A\x1b[24~\x05\x00\x4b")?;
             await_queue(&mut d)?;
@@ -174,7 +221,9 @@ fn child() -> Result<()> {
 
 #[test]
 fn timed_and_blocking() {
-    for case in ["local", "keys", "time", "utf8", "lossy", "lost", "lines"] {
+    for case in [
+        "local", "modes", "keys", "time", "utf8", "lossy", "lost", "lines",
+    ] {
         let f = Fixture::new(case);
         let mut child = f.command(case);
         if case != "local" {

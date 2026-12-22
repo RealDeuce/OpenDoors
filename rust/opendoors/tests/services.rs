@@ -89,7 +89,53 @@ fn child() -> Result<()> {
             assert!(d.drain_notifications().is_empty());
             d.finish()?;
         }
+        "deferred" => {
+            let mut d = builder.local().deferred_log_file("later.log").init()?;
+            assert!(!std::path::Path::new("later.log").exists());
+            assert!(d.logging_enabled()?);
+            d.set_logging_enabled(false)?;
+            d.open_log()?;
+            d.log("silenced")?;
+            assert!(!std::path::Path::new("later.log").exists());
+            d.set_logging_enabled(true)?;
+            d.open_log()?;
+            let start = fs::read("later.log")?;
+            assert!(!start.is_empty());
+            d.open_log()?;
+            assert_eq!(fs::read("later.log")?, start);
+            d.log("published")?;
+            d.set_logging_enabled(false)?;
+            d.log("silent again")?;
+            d.finish()?;
+            let log = fs::read_to_string("later.log")?;
+            assert!(log.contains("published") && !log.contains("silen"));
+        }
+        "lazy" => {
+            let mut d = builder.local().deferred_log_file("lazy.log").init()?;
+            d.log("first entry")?;
+            assert!(fs::read_to_string("lazy.log")?.contains("first entry"));
+            d.finish()?;
+        }
+        "chat" => {
+            let mut d = builder.local().notifications().init()?;
+            // SAFETY: The native pre-chat hook may cancel chat. No
+            // references to the control block escape the synchronous hook.
+            unsafe extern "C" fn cancel() {
+                // SAFETY: One scalar write in the native callback.
+                unsafe {
+                    (*opendoors_sys::od_control_get()).od_chat_active = 0;
+                }
+            }
+            // SAFETY: This isolated process owns the idle session.
+            unsafe {
+                (*opendoors_sys::od_control_get()).od_cbefore_chat = Some(cancel);
+            }
+            d.chat()?;
+            assert!(!d.chat_active()?);
+            d.finish()?;
+        }
         "menu" => {
+            use opendoors::{MenuResult, MenuWait};
             let mut peer = socket::pair(false, "UTF-8", true);
             let mut d = builder.log_file("session.log").init()?;
             assert!(d.log("bad\nmessage").is_err());
@@ -97,6 +143,27 @@ fn child() -> Result<()> {
             assert!(d.menu("menu", "").is_err());
             assert_eq!(d.menu("menu", "AB")?, None);
             fs::write("menu.ans", "choice")?;
+            assert!(d.hotkey_menu("menu", b"", MenuWait::Wait).is_err());
+            assert!(d
+                .hotkey_menu("menu", b"Y\0", MenuWait::DuringDisplay)
+                .is_err());
+            assert_eq!(
+                d.hotkey_menu("missing", b"Y", MenuWait::DuringDisplay)?,
+                MenuResult::Missing
+            );
+            assert_eq!(
+                d.hotkey_menu("menu", b"Q\r", MenuWait::DuringDisplay)?,
+                MenuResult::Displayed
+            );
+            peer.write_all(b"\r\x90")?;
+            assert_eq!(
+                d.hotkey_menu("menu", b"Q\r", MenuWait::Wait)?,
+                MenuResult::Selected(b'\r')
+            );
+            assert_eq!(
+                d.hotkey_menu("menu", b"\x90", MenuWait::Wait)?,
+                MenuResult::Selected(0x90)
+            );
             peer.write_all(b"b")?;
             assert_eq!(d.menu("menu", "AB")?, Some('B'));
             peer.write_all(b"\r")?;
@@ -105,6 +172,7 @@ fn child() -> Result<()> {
             assert!(d.read_event_timeout(Duration::from_millis(30))?.is_none());
             assert!(matches!(d.menu("menu", "AB"), Err(Error::Unsupported(_))));
             assert!(matches!(d.page_sysop(), Err(Error::Unsupported(_))));
+            assert!(matches!(d.chat(), Err(Error::Unsupported(_))));
             peer.write_all(b"\xa9")?;
             assert_eq!(d.read_key()?, opendoors::Key::Char('é'));
             d.finish()?;
@@ -151,7 +219,31 @@ fn child() -> Result<()> {
                     d.with_reservation("VoteQuestions", Duration::ZERO, || Ok(9))?,
                     9
                 );
-                fs::write("release", "")?;
+                use opendoors::ReservationStatus::{Acquired, Pending};
+                {
+                    let mut ticket = d.request_reservation("VoteUsers")?;
+                    assert_eq!(ticket.poll()?, Pending);
+                    assert_eq!(ticket.wait_timeout(Duration::from_millis(20))?, Pending);
+                    assert_eq!(ticket.wait_until(Duration::ZERO)?, Pending);
+                    assert!(ticket.wait_until(Duration::MAX).is_err());
+                    assert!(ticket.wait_timeout(Duration::MAX).is_err());
+                    ticket.end()?;
+                }
+                drop(d.request_reservation("VoteUsers")?);
+                {
+                    let mut ticket = d.request_reservation("VoteUsers")?;
+                    let deadline = ticket.door().elapsed()? + limit;
+                    assert_eq!(ticket.poll()?, Pending);
+                    fs::write("release", "")?;
+                    assert_eq!(ticket.wait_until(deadline)?, Acquired);
+                    assert_eq!(ticket.wait_until(Duration::ZERO)?, Acquired);
+                    ticket.end()?;
+                }
+                {
+                    let mut ticket = d.request_reservation("VoteUsers")?;
+                    ticket.wait()?;
+                    assert_eq!(ticket.poll()?, Acquired);
+                }
                 let early =
                     d.with_reservation("VoteUsers", limit, || Err::<(), _>(Error::Encoding));
                 assert!(matches!(early, Err(Error::Encoding)));
@@ -236,6 +328,9 @@ fn wait_for(path: impl AsRef<std::path::Path>) {
 #[test]
 fn services() {
     for case in [
+        "deferred",
+        "lazy",
+        "chat",
         "missing-log",
         "defaults",
         "notify",

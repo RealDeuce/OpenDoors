@@ -8,6 +8,8 @@ Read a complete key together with its origin.
 pub fn read_event(&mut self) -> Result<InputEvent>
 ```
 
+Related type · [`InputEvent`](types.md#inputevent)
+
 ## Description
 
 `InputEvent.key` holds the key. `InputEvent.source` is `InputSource::Local` or

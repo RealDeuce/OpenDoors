@@ -1,8 +1,11 @@
 use super::{failure, milliseconds, sys, text, Session};
-use crate::{Connection, Encoding, EncodingErrors, Error, InputEvent, InputSource, Key, Result};
+use crate::{
+    ByteEvent, ByteKey, Connection, Encoding, EncodingErrors, Error, InputEvent, InputMode,
+    InputSource, InputWait, Key, Result,
+};
 use std::time::{Duration, Instant};
 
-fn extended(code: u8) -> Key {
+pub(super) fn extended(code: u8) -> Key {
     match u32::from(code) {
         sys::OD_KEY_F1..=sys::OD_KEY_F10 => Key::Function(code - sys::OD_KEY_F1 as u8 + 1),
         sys::OD_KEY_F11 => Key::Function(11),
@@ -97,9 +100,8 @@ impl Decoder {
 }
 
 #[derive(Clone, Copy)]
-pub(super) enum Wait {
-    Immediate,
-    Forever,
+pub(crate) enum Wait {
+    Relative(u32),
     Until(u32, u16),
 }
 fn add_ms(seconds: u32, fraction: u16, delta: u32) -> Result<(u32, u16)> {
@@ -110,20 +112,42 @@ fn add_ms(seconds: u32, fraction: u16, delta: u32) -> Result<(u32, u16)> {
     Ok((end, (total % 1000) as u16))
 }
 
+impl Wait {
+    pub(crate) fn relative(duration: Duration) -> Result<Self> {
+        Ok(Self::Relative(milliseconds(duration)?))
+    }
+
+    pub(crate) fn until(deadline: Duration) -> Result<Self> {
+        let ms = deadline.as_nanos().div_ceil(1_000_000);
+        let seconds = u32::try_from(ms / 1000).map_err(|_| Error::InvalidParameter("deadline"))?;
+        Ok(Self::Until(seconds, (ms % 1000) as u16))
+    }
+}
+
 impl Session {
-    pub(super) fn wait(&mut self, timeout: Option<Duration>) -> Result<Wait> {
-        let Some(time) = timeout else {
-            return Ok(Wait::Forever);
-        };
-        let delta = milliseconds(time)?;
-        if delta == 0 {
-            return Ok(Wait::Immediate);
-        }
+    fn clock(&mut self) -> Result<(u32, u16)> {
         let (mut seconds, mut fraction) = (0, 0);
         // SAFETY: Two distinct writable slots of the required size.
         self.command("session time", || unsafe {
             sys::od_get_time(&mut seconds, &mut fraction)
         })?;
+        Ok((seconds, fraction))
+    }
+
+    pub(crate) fn elapsed(&mut self) -> Result<Duration> {
+        let (s, ms) = self.clock()?;
+        Ok(Duration::from_secs(s.into()) + Duration::from_millis(ms.into()))
+    }
+
+    pub(crate) fn wait(&mut self, timeout: Option<Duration>) -> Result<Wait> {
+        let Some(time) = timeout else {
+            return Ok(Wait::Relative(sys::OD_NO_TIMEOUT));
+        };
+        let delta = milliseconds(time)?;
+        if delta == 0 {
+            return Ok(Wait::Relative(0));
+        }
+        let (seconds, fraction) = self.clock()?;
         let (s, ms) = add_ms(seconds, fraction, delta)?;
         Ok(Wait::Until(s, ms))
     }
@@ -200,8 +224,7 @@ impl Session {
             (*ptr).od_error = 0;
             let ok = match wait {
                 Wait::Until(s, ms) => sys::od_get_input_until(&mut event, s, ms, flags),
-                Wait::Immediate => sys::od_get_input(&mut event, 0, flags),
-                Wait::Forever => sys::od_get_input(&mut event, sys::OD_NO_TIMEOUT, flags),
+                Wait::Relative(ms) => sys::od_get_input(&mut event, ms, flags),
             };
             (ok, (*ptr).od_error)
         })?;
@@ -220,6 +243,72 @@ impl Session {
             byte: event.chKeyPress as u8,
         }))
     }
+    pub(crate) fn byte_event(
+        &mut self,
+        mode: InputMode,
+        wait: InputWait,
+    ) -> Result<Option<ByteEvent>> {
+        self.decoder.require_idle()?;
+        let flags = match mode {
+            InputMode::Normal => sys::GETIN_NORMAL,
+            InputMode::RawControl => sys::GETIN_RAWCTRL,
+            InputMode::Raw => sys::GETIN_RAW,
+        };
+        let wait = match wait {
+            InputWait::Forever => Wait::Relative(sys::OD_NO_TIMEOUT),
+            InputWait::Poll => Wait::Relative(0),
+            InputWait::Timeout(duration) => Wait::Relative(milliseconds(duration)?),
+            InputWait::Until(end) => Wait::until(end)?,
+        };
+        let Some(sample) = self.sample(wait, flags as u16)? else {
+            return Ok(None);
+        };
+        let source = if sample.remote && !self.local()? {
+            InputSource::Remote
+        } else {
+            InputSource::Local
+        };
+        self.decoder.after_cr[source as usize] = false;
+        let key = if sample.extended {
+            ByteKey::Extended(extended(sample.byte))
+        } else {
+            ByteKey::Byte(sample.byte)
+        };
+        Ok(Some(ByteEvent { source, key }))
+    }
+
+    pub(crate) fn last_key_source(&mut self) -> Result<InputSource> {
+        // SAFETY: Exclusive access, copy the queue flag by value.
+        self.call(|ptr| unsafe {
+            if (*ptr).od_last_input == 0 {
+                InputSource::Remote
+            } else {
+                InputSource::Local
+            }
+        })
+    }
+
+    pub(crate) fn key_byte(&mut self, wait: bool) -> Result<u8> {
+        self.decoder.require_idle()?;
+        // SAFETY: Active session, shared native queue, no borrowed buffers.
+        let byte = self.call(|_| unsafe { sys::od_get_key(wait.into()) as u8 })?;
+        self.decoder.after_cr = [false; 2];
+        Ok(byte)
+    }
+
+    pub(crate) fn answer_byte(&mut self, choices: &[u8]) -> Result<u8> {
+        if choices.iter().all(|b| *b == b'\n') {
+            return Err(Error::InvalidParameter("choices"));
+        }
+        let choices =
+            std::ffi::CString::new(choices).map_err(|_| Error::InvalidParameter("choices"))?;
+        self.decoder.require_idle()?;
+        // SAFETY: Nonempty terminated choices remain live throughout the wait.
+        let byte = self.call(|_| unsafe { sys::od_get_answer(choices.as_ptr()) as u8 })?;
+        self.decoder.after_cr = [false; 2];
+        Ok(byte)
+    }
+
     pub(crate) fn read_raw(
         &mut self,
         bytes: &mut [u8],
@@ -238,7 +327,7 @@ impl Session {
                 Ok(Some(s)) if s.remote && !s.extended => {
                     self.decoder.after_cr[InputSource::Remote as usize] = false;
                     *byte = s.byte;
-                    wait = Wait::Immediate;
+                    wait = Wait::Relative(0);
                     continue;
                 }
                 Ok(Some(s)) => {
@@ -255,6 +344,19 @@ impl Session {
 
     pub(crate) fn read(&mut self, timeout: Option<Duration>) -> Result<Option<InputEvent>> {
         let wait = self.wait(timeout)?;
+        self.decoded(wait)
+    }
+
+    pub(crate) fn read_until(&mut self, deadline: Duration) -> Result<Option<InputEvent>> {
+        self.decoded(Wait::until(deadline)?)
+    }
+
+    fn decoded(&mut self, wait: Wait) -> Result<Option<InputEvent>> {
+        if let Wait::Until(s, ms) = wait {
+            if self.decoder.replay.is_some() && self.clock()? >= (s, ms) {
+                return Ok(None);
+            }
+        }
         let utf8 = self.terminal()?.encoding == Encoding::Utf8;
         let local = self.local()?;
         loop {

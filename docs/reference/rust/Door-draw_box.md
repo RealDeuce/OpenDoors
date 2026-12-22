@@ -8,6 +8,8 @@ Draw a border and fill its interior with the current attribute.
 pub fn draw_box(&mut self, rect: Rect) -> Result<()>
 ```
 
+Related type · [`Rect`](types.md#rect)
+
 ## Description
 
 Pass `Rect::new(left, top, right, bottom)` with zero-based, inclusive edges. The
@@ -38,6 +40,7 @@ door.draw_box(panel)?;
 
 ## See also
 
+[`Door::with_window`](Door-with_window.md),
 [`Door::scroll`](Door-scroll.md),
 [`Door::save_screen`](Door-save_screen.md),
 [`Door::set_color`](Door-set_color.md),

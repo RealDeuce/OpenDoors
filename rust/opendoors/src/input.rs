@@ -1,28 +1,45 @@
 use crate::{Door, Encoding, Error, Result};
 use std::time::Duration;
 
+/// Connection state observed when the door checks for a caller.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum Connection {
+    /// The session uses local input and output.
     Local,
+    /// A remote caller is present.
     Connected,
+    /// The remote carrier has been lost.
     Disconnected,
 }
 
+/// A decoded character or a translated keyboard command.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum Key {
+    /// One decoded character, including ordinary control characters.
     Char(char),
+    /// Up arrow.
     Up,
+    /// Down arrow.
     Down,
+    /// Left arrow.
     Left,
+    /// Right arrow.
     Right,
+    /// Home key.
     Home,
+    /// End key.
     End,
+    /// Page Up key.
     PageUp,
+    /// Page Down key.
     PageDown,
+    /// Insert key.
     Insert,
+    /// Delete key.
     Delete,
+    /// Reverse tab from Shift+Tab.
     ShiftTab,
     /// Function key numbered 1 to 12.
     Function(u8),
@@ -30,21 +47,119 @@ pub enum Key {
     Extended(u8),
 }
 
+/// Origin of an input event.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum InputSource {
+    /// Operator keyboard or local console.
     Local,
+    /// Input received from the caller.
     Remote,
 }
 
+/// A decoded keystroke together with its origin.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct InputEvent {
+    /// Where the key was entered.
     pub source: InputSource,
+    /// Decoded character or keyboard command.
     pub key: Key,
 }
 
+/// Native key translation for a single byte event.
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub enum InputMode {
+    /// Translate terminal sequences and control shortcuts such as Ctrl-E.
+    Normal,
+    /// Translate terminal sequences but preserve control bytes.
+    RawControl,
+    /// Preserve individual remote bytes, including NUL and Escape.
+    Raw,
+}
+
+/// Choose how long to wait for [Door::read_byte_event].
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub enum InputWait {
+    /// Check the queue immediately.
+    Poll,
+    /// Wait indefinitely for input.
+    Forever,
+    /// Bound the initial wait. Sequence translation can take additional time.
+    Timeout(Duration),
+    /// Bound the whole operation using the clock from [Door::elapsed].
+    Until(Duration),
+}
+
+/// A byte prior to text decoding, or a translated extended key.
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub enum ByteKey {
+    /// One input byte, including zero in raw mode.
+    Byte(u8),
+    /// A named key or [Key::Extended]. Never contains [Key::Char].
+    Extended(Key),
+}
+
+/// A single byte or extended key before character decoding.
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub struct ByteEvent {
+    /// Where the byte or key was entered.
+    pub source: InputSource,
+    /// Input after the requested key translation.
+    pub key: ByteKey,
+}
+
 impl Door {
+    /// Millisecond-resolution session wall time since initialization.
+    /// V6 clamps backward clock changes and follows forward jumps.
+    pub fn elapsed(&mut self) -> Result<Duration> {
+        self.session.elapsed()
+    }
+
+    /// Read a decoded event by a deadline measured from session startup.
+    /// Rounds up to milliseconds. An expired deadline consumes no input.
+    pub fn read_event_until(&mut self, deadline: Duration) -> Result<Option<InputEvent>> {
+        self.session.read_until(deadline)
+    }
+
+    /// Read a byte or extended key from either source, without decoding
+    /// text or folding CRLF. Returns None on timeout. A partial decoded
+    /// character must be completed or cleared before switching to bytes.
+    pub fn read_byte_event(
+        &mut self,
+        mode: InputMode,
+        wait: InputWait,
+    ) -> Result<Option<ByteEvent>> {
+        self.session.byte_event(mode, wait)
+    }
+
+    /// Wait for one untranslated byte from either keyboard, skipping LF.
+    pub fn read_key_byte(&mut self) -> Result<u8> {
+        self.session.key_byte(true)
+    }
+
+    /// Check for a non-LF byte. V6 reports both NUL and an empty queue
+    /// as None. Use [Self::read_byte_event] to distinguish them.
+    pub fn poll_key_byte(&mut self) -> Result<Option<u8>> {
+        Ok(match self.session.key_byte(false)? {
+            0 => None,
+            byte => Some(byte),
+        })
+    }
+
+    /// Legacy byte queue source. Initially Remote, even before any input.
+    /// Event reads report their source directly and leave this flag unchanged.
+    pub fn last_key_source(&mut self) -> Result<InputSource> {
+        self.session.last_key_source()
+    }
+
+    /// Wait for a case-insensitive single-byte choice, preserving the
+    /// spelling in choices. The native queue skips LF. Include at least
+    /// one other choice and no NUL bytes.
+    pub fn answer_byte(&mut self, choices: &[u8]) -> Result<u8> {
+        self.session.answer_byte(choices)
+    }
+
     /// Native carrier detection can end a session before a disconnected
     /// state can be queried. A generic shutdown yields [Error::SessionEnded].
     pub fn connection(&mut self) -> Result<Connection> {
@@ -54,6 +169,7 @@ impl Door {
     pub fn sleep(&mut self, duration: Duration) -> Result<()> {
         self.session.sleep(duration)
     }
+    /// Restart the idle interval and rearm its warning without changing the time balance.
     pub fn reset_inactivity(&mut self) -> Result<()> {
         self.session.reset_inactivity()
     }
@@ -70,6 +186,7 @@ impl Door {
     pub fn read_event(&mut self) -> Result<InputEvent> {
         self.session.read(None)?.ok_or(Error::SessionEnded)
     }
+    /// Wait for one decoded key. Use [Door::read_event] to retain the input source.
     pub fn read_key(&mut self) -> Result<Key> {
         Ok(self.read_event()?.key)
     }

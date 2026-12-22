@@ -69,6 +69,7 @@ def verify(work, options):
     run(sys.executable, ROOT / "tools/check_public_contract.py")
     run("cargo", "fmt", "--all", "--", "--check")
     common = ["--workspace", "--offline", "--locked"]
+    target = Path(env["CARGO_TARGET_DIR"]) / env.get("CARGO_BUILD_TARGET", "")
     for mode in ("shared", "static", "bundled"):
         if mode == "bundled":
             env.pop("OPENDOORS_PREFIX")
@@ -83,11 +84,12 @@ def verify(work, options):
         run("cargo", "test", *common, "--all-targets")
         run("cargo", "test", *common, "--doc")
         run("cargo", "build", *common, "--examples")
-        examples = Path(env["CARGO_TARGET_DIR"]) / env.get("CARGO_BUILD_TARGET", "") / "debug/examples"
+        examples = target / "debug/examples"
         run(sys.executable, "tools/test_examples.py", "--bin", examples,
             "--c-vote", binaries / ("ex_vote" + suffix),
             *(["--extended"] if options.extended else []))
     run("cargo", "doc", *common, "--no-deps")
+    run(sys.executable, "tools/manual.py", "--check-rustdoc", target / "doc/opendoors")
 
 
 def main():

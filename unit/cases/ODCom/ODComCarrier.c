@@ -288,6 +288,16 @@ static void reports_socket_carrier_state(void)
       utt_ODComCarrier(ODPTR2HANDLE(&ut_port, tPortInfo), &carrier));
    UT_ASSERT_EQ_INT(FALSE, carrier);
 #endif
+   ut_port.socket = (SOCKET)-1;
+#ifdef ODPLAT_WIN32
+   ut_select_result = 0;
+#else
+   ut_poll_result = 0;
+#endif
+   carrier = TRUE;
+   UT_ASSERT_EQ_INT(kODRCSuccess,
+      utt_ODComCarrier(ODPTR2HANDLE(&ut_port, tPortInfo), &carrier));
+   UT_ASSERT_EQ_INT(FALSE, carrier);
 }
 #endif
 

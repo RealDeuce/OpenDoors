@@ -8,18 +8,23 @@ Copy the advertised screen dimensions and capabilities.
 pub fn terminal(&mut self) -> Result<Terminal>
 ```
 
+Related type · [`Terminal`](types.md#terminal)
+
 ## Description
 
 The reported dimensions describe the session screen. A smaller active window can still
 limit drawing. Check ANSI capability before cursor positioning. RIP capability is
-independent. The effective encoding includes launcher overrides and governs remote
-text input. Display cells remain CP437. Read a new snapshot to observe changed
+independent. The effective encoding includes launcher overrides and
+[locale detection for local Unix sessions](DoorBuilder-local.md). It governs outgoing
+display conversion and remote text input. Display cells remain CP437. Read a new snapshot to observe changed
 settings.
 
 ## Return value
 
-`Ok(Terminal)` with `columns` and `rows` as `u16`, `ansi` and `rip` as booleans and
-`encoding` as `Encoding`.
+`Ok(Terminal)` with `columns` and `rows` as `u16`, `ansi`, `avatar`, `rip` and
+`eight_bit` as booleans, `rip_version` as the RemoteAccess version byte
+(zero when unavailable) and `encoding` as `Encoding`. The eight-bit flag
+reports character framing independently of encoding and Telnet BINARY.
 
 ## Errors
 
@@ -38,6 +43,8 @@ if t.ansi && t.columns >= 40 { door.set_cursor(0, 39)?; }
 
 ## See also
 
+[`Door::autodetect`](Door-autodetect.md),
+[`Door::set_eight_bit`](Door-set_eight_bit.md),
 [`Door::connection`](Door-connection.md),
 [`Door::set_cursor`](Door-set_cursor.md),
 [`Door::read_line`](Door-read_line.md),

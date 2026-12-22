@@ -39,6 +39,10 @@ installation. Fatal native startup errors may exit the process. See the
 Hello, Vote and Ski examples for interactive input, shared data and timed
 frames. Use a disposable working directory when testing.
 
+The `terminal` example reports the active graphics modes, encoding and
+framing, prints a colored heading when supported and waits for a key
+until a session deadline. Run it with `cargo run --example terminal -- --local --silent`.
+
 For a remote byte protocol, see the `binary` example. It uses
 `with_unsolicited_output_disabled`, `read_raw` and resumable `write_raw`.
 Telnet framing still applies. Configure the inherited BINARY directions

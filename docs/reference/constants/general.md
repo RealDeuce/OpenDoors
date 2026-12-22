@@ -241,10 +241,10 @@ described by the spawn function and
 ### `P_NOWAIT`
 
 `P_NOWAIT` requests asynchronous process creation on targets which support it.
-[`od_spawnvpe()`](../api/od_spawnvpe.md) returns `-1` when the asynchronous
-child cannot be launched; any other value reports a successful launch. The
-successful value is platform dependent and is not a portable process
-identifier. Passing this value on DOS, which supports only `P_WAIT`, returns
+On Windows and Unix, [`od_spawnvpe()`](../api/od_spawnvpe.md) returns zero
+when the child starts and `-1` on failure. OpenDoors releases the Windows
+process handle before returning. Passing this value on DOS, which supports
+only `P_WAIT`, returns
 `-1` and sets [`od_control.od_error`](../control/runtime.md#od_error) to
 `ERR_PARAMETER`.
 

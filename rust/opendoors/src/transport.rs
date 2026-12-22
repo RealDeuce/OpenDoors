@@ -5,9 +5,13 @@ use std::time::Duration;
 /// IAC escaping still applies in both directions.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum TelnetBinary {
+    /// Neither direction uses BINARY.
     None,
+    /// Receive binary data from the peer.
     Receive,
+    /// Transmit binary data to the peer.
     Transmit,
+    /// Use BINARY for sending and receiving.
     Both,
 }
 
@@ -15,6 +19,7 @@ pub enum TelnetBinary {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct TelnetStatus {
+    /// Effective BINARY directions, including any fallback before a report.
     pub mode: TelnetBinary,
     /// True once the peer has supplied a valid STATUS snapshot.
     pub reported: bool,
@@ -57,6 +62,13 @@ impl Door {
             Err(Error::Timeout) => Ok(None),
             Err(error) => Err(error),
         }
+    }
+
+    /// Set kernel output policy and return its previous value. Enabling
+    /// output can run deferred work immediately. Prefer the scoped
+    /// [Self::with_unsolicited_output_disabled] for temporary suppression.
+    pub fn set_unsolicited_output(&mut self, enabled: bool) -> Result<bool> {
+        self.session.unsolicited_output(enabled)
     }
 
     /// Defer kernel warnings and operator chat and shell requests while

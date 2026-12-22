@@ -140,7 +140,12 @@ void *utm_ODScrnShowMessage(char *text, int flags) { (void)text; (void)flags; re
 void utm_ODScrnRemoveMessage(void *window) { (void)window; }
 void utm_ODDirChangeCurrent(char *path) { (void)path; }
 tODResult utm_ODMakeFilename(char *out, const char *path, const char *name, INT maximum)
-{ (void)out; (void)path; (void)name; (void)maximum; return(kODRCSuccess); }
+{
+   (void)out; (void)path; (void)maximum;
+   /* Match the exact name used by ODInitReadExitInfo. */
+   UT_ASSERT(strcmp(name, "exitinfo.bbs") == 0);
+   return(kODRCSuccess);
+}
 BOOL ODCALL utm_ODDropFileOpen(tODDropFileWriter *writer, const char *path, const char *mode)
 { (void)path; (void)mode; writer->pFile = (FILE *)&ut_now; return(ut_drop_open); }
 BOOL ODCALL utm_ODDropFileClose(tODDropFileWriter *writer) { (void)writer; return(TRUE); }
@@ -388,11 +393,57 @@ static void run_extended(BYTE type, BOOL term)
    od_control.od_info_type = type; od_control.od_noexit = TRUE;
    od_control.user_sex = 'M'; od_control.user_menustackpointer = 1;
    od_control.user_rip = TRUE; ut_drop_open = TRUE;
+   od_control.user_flags[3] = 117;
+   od_control.user_net_credit = 0x12345678UL;
+   od_control.user_pending = 0x12344321UL;
+   od_control.user_messages = 67;
+   od_control.user_numcalls = 0x12345678UL;
+   od_control.user_uploads = 71;
+   od_control.user_downloads = 72;
+   od_control.user_upk = 73;
+   od_control.user_downk = 74;
+   od_control.user_todayk = 75;
+   od_control.user_time_used = 76;
+   od_control.user_screen_length = 32;
+   od_control.user_last_pwdchange = 6;
+   od_control.user_msg_area = 1234;
+   od_control.user_file_area = 2345;
+   od_control.user_protocol = 'Z';
+   od_control.user_file_group = 3456;
+   od_control.user_last_birthday_check = 24;
+   od_control.user_xi_record = 0x12345678UL;
+   od_control.user_msg_group = 4567;
+   od_control.user_timelimit = 54;
+   od_control.user_loginsec = 123456L;
    utt_od_exit(7, term);
    UT_ASSERT_NULL(pRA2ExitInfoRecord); UT_ASSERT_NULL(pExitInfoRecord);
    UT_ASSERT_NULL(pExtendedExitInfo);
    if(type == RA2EXITINFO)
+   {
+      UT_ASSERT(ut_ra2_record.flags[3] == 117);
+      UT_ASSERT(ut_ra2_record.credit == 0x12345678UL);
+      UT_ASSERT(ut_ra2_record.pending == 0x12344321UL);
+      UT_ASSERT(ut_ra2_record.posted == 67);
+      UT_ASSERT(ut_ra2_record.nocalls == 0x12345678UL);
+      UT_ASSERT(ut_ra2_record.ups == 71);
+      UT_ASSERT(ut_ra2_record.downs == 72);
+      UT_ASSERT(ut_ra2_record.upk == 73);
+      UT_ASSERT(ut_ra2_record.downk == 74);
+      UT_ASSERT(ut_ra2_record.todayk == 75);
+      UT_ASSERT(ut_ra2_record.elapsed == 76);
+      UT_ASSERT(ut_ra2_record.screenlen == 32);
+      UT_ASSERT(ut_ra2_record.lastpwdchange == 6);
+      UT_ASSERT(ut_ra2_record.msgarea == 1234);
+      UT_ASSERT(ut_ra2_record.filearea == 2345);
+      UT_ASSERT(ut_ra2_record.default_protocol == 'Z');
+      UT_ASSERT(ut_ra2_record.file_group == 3456);
+      UT_ASSERT(ut_ra2_record.last_dob_check == 24);
+      UT_ASSERT(ut_ra2_record.xirecord == 0x12345678UL);
+      UT_ASSERT(ut_ra2_record.msg_group == 4567);
+      UT_ASSERT(ut_ra2_record.timelimit == 54);
+      UT_ASSERT(ut_ra2_record.loginsec == 123456L);
       UT_ASSERT_EQ_UINT(1, ut_ra2_endian_calls);
+   }
    else if(type == RA1EXITINFO)
       UT_ASSERT_EQ_UINT(1, ut_extended_endian_calls);
 }

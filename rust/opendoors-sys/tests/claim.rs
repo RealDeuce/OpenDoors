@@ -1,5 +1,17 @@
 #[test]
 fn cannot_reclaim_the_same_native_instance() {
-    assert!(opendoors_sys::try_claim_session());
-    assert!(!opendoors_sys::try_claim_session());
+    use opendoors_sys::{try_claim_session, try_with_preinit};
+
+    assert_eq!(
+        try_with_preinit(|| {
+            assert!(!try_claim_session());
+            assert!(try_with_preinit(|| ()).is_none());
+            std::thread::spawn(try_claim_session).join().unwrap()
+        }),
+        Some(false)
+    );
+    assert!(std::panic::catch_unwind(|| try_with_preinit(|| panic!("cancel"))).is_err());
+    assert!(try_claim_session());
+    assert!(!try_claim_session());
+    assert!(try_with_preinit(|| ()).is_none());
 }

@@ -1,0 +1,108 @@
+status	native	methods	test	behavior
+mapped	od_init	DoorBuilder::init DoorBuilder::run	lifecycle.rs	Explicit and scoped startup
+mapped	od_exit od_errorlevel od_noexit	Door::shutdown Door::exit_process DoorBuilder::exit_policy Door::exit_policy Door::set_exit_policy	policy.rs	Returning and terminating shutdown, full log status, native automatic exit and reason codes
+mapped	od_kernel	Door::poll	lifecycle.rs	Cooperative processing
+mapped	od_reset_inactivity	Door::reset_inactivity	input.rs	Restart inactivity interval
+mapped	od_sleep	Door::sleep	input.rs	Cooperative wait
+mapped	od_get_time	Door::elapsed	input.rs	Session wall time in milliseconds
+mapped	od_carrier	Door::connection	input.rs	Local, connected and disconnected states
+mapped	od_parse_cmd_line od_parse_cmd_line_cons	DoorBuilder::native_args DoorBuilder::native_byte_args DoorBuilder::win_main_args	native_args.rs	Full native console and Windows GUI parser with owned arguments and endpoint checks
+mapped	od_split_cmd_line od_free_split_cmd_line	DoorBuilder::split_command_line Door::split_command_line	process.rs	Pre-start and live native byte tokenization with automatic native release
+mapped	ODConfigInit od_config_file od_config_filename	DoorBuilder::config_file Door::config_file	configuration.rs	Optional default and required native configuration with retained path
+mapped	ODLogEnable od_logfile od_log_open od_log_write od_logfile_name	DoorBuilder::log_file DoorBuilder::deferred_log_file Door::open_log Door::log	services.rs	Checked equivalent of component setup, lazy, explicit and startup opening
+mapped	ODMPSEnable od_mps od_add_personality od_set_personality	DoorBuilder::multiple_personalities DoorBuilder::add_personality Door::set_personality	console.rs	Windows console registration and named selection
+mapped	od_set_statusline od_current_statusline od_update_status_now	Door::set_status_line Door::status_line Door::request_status_redraw Door::status_redraw_pending	console.rs	Status selection, hidden state and complete redraw
+mapped	pdef_od_onerow pdef_opendoors pdef_pcboard pdef_ra pdef_wildcat od_default_personality	DoorBuilder::default_personality Door::set_personality	console.rs	C callback bridges and typed built-ins
+mapped	ODStatAddKey ODStatRemoveKey ODStatGetUserAge szStatusText	PersonalityContext::has_console_helpers PersonalityContext::add_key PersonalityContext::remove_key PersonalityContext::user_age PersonalityContext::status_text PersonalityContext::set_status_text	console.rs	Static Windows callback key, age and scratch operations
+mapped	ODStatForceStatusUpdate	Door::force_status_update	console.rs	Static console incremental kernel refresh
+mapped	ODScrnDisplayBuffer ODScrnDisplayChar ODScrnDisplayString ODScrnPrintf	PersonalityContext::write_bytes PersonalityContext::print	console.rs	Counted local bytes including NUL and Rust formatting on static Windows
+mapped	ODScrnGetText ODScrnPutText ODScrnSetAttribute ODScrnSetCursorPos	PersonalityContext::read_cells PersonalityContext::write_cells PersonalityContext::set_attribute PersonalityContext::set_cursor	console.rs	Bounded local drawing during static Windows display and update
+mapped	od_set_port od_set_dtr	DoorBuilder::port Door::set_dtr Door::set_carrier_detection	connection.rs	Zero-based port override and carrier policy for DTR control
+mapped	od_get_user_8bit od_set_user_8bit	DoorBuilder::eight_bit Door::terminal Door::set_eight_bit	connection.rs	Startup default, detected framing and live override
+mapped	od_autodetect	Door::autodetect	connection.rs	Remote ANSI and RIP queries and local ANSI
+mapped	od_local_display_is_tty	Door::local_display_is_tty	connection.rs	Operator display TTY query including platform fallback
+mapped	od_get_telnet_binary od_set_telnet_binary_fallback	Door::telnet_binary DoorBuilder::telnet_binary_fallback	transport.rs	Effective and fallback Telnet BINARY directions
+mapped	od_enable_unsolicited_output	Door::set_unsolicited_output Door::with_unsolicited_output_disabled	connection.rs	Previous state and scoped suppression
+mapped	od_send	Door::write_raw	output.rs	Remote transport with accepted byte count
+mapped	od_disp od_disp_str od_putch	Door::write_encoded	output.rs	Counted display including single bytes
+mapped	od_disp_emu od_emulate	Door::write_emulated	output.rs	Emulated streams including one-byte fragments
+mapped	od_printf	Door::print_colored Door::write_colored	display.rs	Rust formatting and binary color markers with literal percent signs
+mapped	od_repeat	Door::repeat	screen.rs	Native character repetition
+mapped	od_clr_line od_clr_scr	Door::clear_line Door::clear_screen	output.rs	Clear line or screen
+mapped	od_set_attrib od_set_color	Door::set_attribute Door::set_color	output.rs	Attributes and palette
+mapped	od_color_config od_color_names	DoorBuilder::color_name Door::color_name Door::parse_color	display.rs	Twelve configurable keywords and native color parsing
+mapped	od_get_cursor od_set_cursor	Door::cursor Door::set_cursor	output.rs	Zero-based cursor
+mapped	od_gettext od_puttext	Door::read_cells Door::write_cells	screen.rs	Rectangular character and attribute blocks
+mapped	od_draw_box	Door::draw_box	output.rs	Box drawing
+mapped	od_scroll	Door::scroll_with	screen.rs	Clear and overwrite modes
+mapped	od_save_screen od_restore_screen	Door::save_local_screen Door::restore_local_screen	screen.rs	Legacy 80-column operator window
+mapped	od_save_screen_size od_save_screen_ex od_restore_screen_ex	Door::screen_snapshot_size Door::save_screen Door::restore_screen	portable.rs	Size-aware session snapshots
+mapped	od_window_create od_window_remove	Door::with_window	screen.rs	Text windows and restoration
+mapped	od_popup_menu	PopupMenu::new Door::popup_menu Door::with_popup Popup::choose Popup::door	popup.rs	Selection, cancellation and pulldown navigation with retained levels and automatic restoration
+mapped	od_local_bitmap_open od_local_bitmap_present od_local_bitmap_wait od_local_bitmap_set_pointer_visible od_local_bitmap_close	BitmapMode::new BitmapMode::aspect Door::open_bitmap Bitmap::present Bitmap::set_pointer_visible Bitmap::door Bitmap::wait Bitmap::close	bitmap.rs	Indexed RGB frames, pointer visibility, mouse, keyboard and close events, borrowing and automatic release
+mapped	od_send_file	Door::send_file	output.rs	Display file selection
+mapped	od_send_file_section od_list_files	Door::send_file_section Door::list_files	display.rs	Case-sensitive section prefixes and current, directory and explicit index paths
+mapped	od_hotkey_menu	Door::menu Door::hotkey_menu	services.rs	Byte choices, missing file, display only or wait
+mapped	od_get_answer	Door::answer_byte	input.rs	Native option matching including high and control bytes
+mapped	od_get_key od_last_input	Door::read_key_byte Door::poll_key_byte Door::last_key_source	input.rs	Blocking and polling shared byte queue, LF filtering and last source
+mapped	od_get_input od_get_input_until	Door::read_event Door::read_event_timeout Door::read_event_until Door::read_byte_event	input.rs	Decoded keys and all three byte translation modes, relative initial wait and absolute deadline
+mapped	od_clear_keybuffer od_key_pending	Door::clear_input Door::key_pending	input.rs	Queue handling including decoder state
+mapped	od_input_str	Door::read_line_bytes	editors.rs	Legacy byte queue with unsigned range, destructive backspace, capacity and NUL preservation
+mapped	od_edit_str	Door::edit_field	editors.rs	Native format grammar and all flag combinations with typed outcomes
+mapped	od_multiline_edit	Door::edit_multiline Door::edit_multiline_with	editors.rs	Four formats, rectangle, fixed or growing storage and scoped synchronous menu
+mapped	od_page	Door::page_sysop	services.rs	Prompt and page operator
+mapped	od_chat	Door::chat	services.rs	Native chat loop including pre-chat cancellation
+mapped	od_spawn od_spawnvpe	Door::run_command Door::run_program Door::launch_program Program::new Program::arg0 Program::arg Program::args Program::environment	process.rs	Platform command text, literal arguments, replacement environment, waited and asynchronous child launches
+mapped	od_reserve_configure	DoorBuilder::registry	services.rs	Shared registry path
+mapped	od_reserve_request od_reserve_wait od_reserve_wait_until od_reserve_end	Door::with_reservation Door::request_reservation Reservation::poll Reservation::wait Reservation::wait_timeout Reservation::wait_until Reservation::door Reservation::end	services.rs	Borrowed ticket retains queue position on timeout, explicit cancellation and automatic release
+mapped	od_control od_control_get	Door::user Door::system Door::terminal	caller.rs	Exclusive session access through typed operations tracked per control field
+mapped	od_get_user_id	Door::user	caller.rs	Opaque caller identifier
+mapped	user_password user_logonpassword user_pwd_crc user_logon_pwd_crc	Door::user Door::edit_user Secret::new Secret::expose	caller.rs	Explicit private password bytes and signed CRC fields, redacted diagnostics
+mapped	user_name user_location user_dataphone user_homephone user_lasttime user_lastdate user_attribute user_flags user_net_credit	Door::user Door::edit_user	caller.rs	Owned caller snapshot and validated changes, persistence depends on drop file
+mapped	user_handle user_comment user_firstcall user_combinedrecord user_birthday user_subdate user_screenwidth user_language user_date_format user_forward_to	Door::user Door::edit_user	caller.rs	Owned caller snapshot and validated changes, persistence depends on drop file
+mapped	user_pending user_messages user_lastread user_security user_numcalls user_uploads user_downloads user_upk user_downk user_todayk	Door::user Door::edit_user	caller.rs	Owned caller snapshot and validated changes, persistence depends on drop file
+mapped	system_name sysop_name system_calls system_last_caller timelog_start_date timelog_busyperhour timelog_busyperday sysop_next system_last_handle event_status event_starttime event_errorlevel event_days event_force event_last_run	Door::system Door::edit_system	caller.rs	Traffic, scheduled events and host details with checked edits
+mapped	user_ansi user_avatar user_rip	DoorBuilder::graphics Door::terminal	policy.rs	Startup defaults for sessions with no drop file, live flags via edit_user or individual setters
+mapped	user_time_used user_screen_length user_last_pwdchange user_attrib2 user_group user_netmailentered user_echomailentered user_logintime user_logindate user_loginsec	Door::user Door::edit_user	caller.rs	Owned caller snapshot and validated changes, persistence depends on drop file
+mapped	user_timelimit	Door::time_remaining Door::set_time_remaining	caller.rs	Whole-minute balance
+mapped	od_inactivity od_inactive_warning	Door::inactivity Door::set_inactivity	config.rs	Timeout and advance warning
+mapped	od_node	DoorBuilder::node Door::system	caller.rs	Requested and effective node
+mapped	od_cp437_to_utf8_out	DoorBuilder::local DoorBuilder::encoding Door::terminal	connection.rs	Unix local character locale, explicit overrides and effective output encoding
+mapped	info_path	DoorBuilder::drop_file	caller.rs	Select drop file
+mapped	od_maxtime	DoorBuilder::max_time	caller.rs	Set time cap
+mapped	od_force_local	DoorBuilder::local	lifecycle.rs	Force local mode
+mapped	od_prog_name od_prog_version od_silent_mode	DoorBuilder::program DoorBuilder::silent	config.rs	Startup metadata and silent mode
+mapped	od_chat_active	Door::chat_active Door::chat_control ChatControl::is_active ChatControl::end	hooks.rs	Live owner-thread chat status and callback termination
+mapped	od_cafter_shell od_cbefore_shell od_config_callback od_help_callback od_ker_exec od_local_input od_no_file_func od_before_exit od_cbefore_chat od_cafter_chat od_time_msg_func	DoorBuilder::hooks Door::check_callbacks Door::chat_active	hooks.rs	Owned synchronous callbacks, missing-file login, chat cancellation, frame-thread dispatch and panic capture
+mapped	od_disable	DoorBuilder::enable DoorBuilder::disable Door::feature_enabled Door::set_feature_enabled	policy.rs	Nine startup controls and mutable live switches
+mapped	od_error	Door::last_diagnostic Door::take_diagnostic	policy.rs	Read and explicitly clear V6 diagnostics
+mapped	od_info_type od_extended_info od_ra_info	Door::drop_file_info	caller.rs	Read-only active file format, extended record and RemoteAccess reports
+mapped	od_maxtime_deduction	Door::withheld_time	caller.rs	Read-only time held back by startup cap
+mapped	od_after_chat od_after_shell od_before_chat od_before_shell od_chat_reason od_continue od_hanging_up od_exiting od_help_text od_help_text2 od_inactivity_warning od_inactivity_timeout od_no_keyboard od_no_sysop od_no_response od_no_time od_offline od_paging od_press_key od_sending_rip od_status_line od_sysop_next od_time_left od_time_warning od_want_chat od_day od_month od_logfile_messages	DoorBuilder::prompt Door::prompt Door::set_prompt Door::suppress_prompt	prompts.rs	Session-owned CP437 prompts, calendar and bounded named log and display templates
+mapped	baud port od_connect_speed	DoorBuilder::port DoorBuilder::baud DoorBuilder::connect_speed Door::line_settings	connection.rs	Pre-initialization settings and actual rates
+mapped	od_hot_function od_hot_key od_last_hot od_num_keys	Door::bind_key Door::unbind_key Door::last_hotkey Door::hotkeys	hooks.rs	Owned handlers and table shared with personalities
+mapped	user_org user_address user_last_cost_menu user_menu_cost user_rip_ver user_attrib3 user_expert	Door::user Door::edit_user	caller.rs	Owned caller snapshot and validated changes, persistence depends on drop file
+mapped	user_reasonforchat user_callsign user_msg_area user_file_area user_protocol user_file_group user_last_birthday_check user_sex user_xi_record user_msg_group	Door::user Door::edit_user	caller.rs	Owned caller snapshot and validated changes, persistence depends on drop file
+internal	user_credit	-	-	Unused physical ABI slot, C compatibility spelling selects user_net_credit exposed as User.net_credit
+mapped	user_num user_readthru user_numpages user_downlimit user_timeofcreation user_wantchat user_deducted_time user_menustack user_menustackpointer	Door::user Door::edit_user	caller.rs	Owned caller snapshot and validated changes, persistence depends on drop file
+mapped	user_error_free user_emsi_session user_emsi_crtdef user_emsi_protocols user_emsi_capabilities user_emsi_requests user_emsi_software user_hold_attr1 user_hold_attr2 user_hold_len	Door::user Door::edit_user	caller.rs	Owned caller snapshot and validated changes, persistence depends on drop file
+mapped	od_logfile_disable	DoorBuilder::logging_enabled Door::logging_enabled Door::set_logging_enabled	policy.rs	Suppression before startup and while active
+mapped	od_cur_attrib	Door::attribute	display.rs	Current logical attribute or unknown
+mapped	od_list_comment_col od_list_name_col od_list_offline_col od_list_size_col od_list_title_col od_page_pausing od_emu_simulate_modem od_list_pause od_list_stop od_no_ra_codes	Door::file_display Door::set_file_display	display.rs	Live page, stop, pause, emulation policy and listing colors
+mapped	od_okaytopage od_pagestartmin od_pageendmin od_page_len od_page_statusline od_user_keyboard_on od_disable_inactivity od_clear_on_exit od_always_clear od_default_rip_win od_full_color od_full_put od_status_on od_internal_debug	DoorBuilder::session_policy Door::session_policy Door::set_session_policy	policy.rs	Validated paging hours, display, status, keyboard and session policy
+mapped	od_menu_title_col od_menu_border_col od_menu_highlight_col od_menu_highkey_col od_menu_key_col od_menu_text_col od_chat_color1 od_chat_color2 od_local_win_col od_continue_col od_box_chars	DoorBuilder::display_style Door::display_style Door::set_display_style	popup.rs	Startup and live attributes, CP437 border glyphs and inherited edges
+mapped	od_color_char od_color_delimiter	Door::color_markup Door::set_color_markup	display.rs	Binary and delimited forms independently optional
+mapped	od_cfg_text od_cfg_lines	DoorBuilder::config_keyword DoorBuilder::custom_line Door::config_keyword Door::custom_line	configuration.rs	All 49 keyword and 25 custom field spellings before and after startup
+mapped	od_cmd_line_flag_handler od_cmd_line_handler	DoorBuilder::on_native_flag DoorBuilder::on_native_option	native_args.rs	Standalone flags and joined application option values
+mapped	od_cmd_line_help od_cmd_line_help_func	DoorBuilder::native_help DoorBuilder::on_native_help	native_args.rs	Text and callback help with native exit semantics
+mapped	od_disable_dtr	DoorBuilder::disable_dtr_command Door::set_disable_dtr_command Door::communications	communications.rs	Bounded exit modem command before and during a session
+mapped	od_config_function	DoorBuilder::on_config_line	configuration.rs	Owner-thread callbacks for built-in and custom lines with panic containment
+mapped	od_in_buf_size	DoorBuilder::input_capacity Door::input_capacity	policy.rs	Input ring in usable events
+mapped	od_reg_name od_reg_key od_nocopyright od_max_key_latency od_swapping_disable od_swapping_noems od_swapping_path	DoorBuilder::legacy Door::legacy Door::set_legacy	metadata.rs	Validated compatibility storage for registration, input latency and DOS swapping
+mapped	od_prog_copyright	DoorBuilder::copyright Door::program_info	metadata.rs	Program copyright and identification snapshot
+mapped	od_spawn_freeze_time	Door::spawn_freeze_time Door::set_spawn_freeze_time	process.rs	Live policy for time charged to waited children
+mapped	key_chat key_dosshell key_drop2bbs key_hangup key_keyboardoff key_lesstime key_lockout key_moretime key_status key_sysopnext	Door::operator_keys Door::set_operator_keys	hooks.rs	All built-in command mappings and nine display choices
+mapped	od_continue_yes od_continue_no od_continue_nonstop	Door::page_keys Door::set_page_keys	prompts.rs	Listing response characters
+mapped	od_cmd_show od_app_icon	DoorBuilder::window Door::window_options	metadata.rs	Windows frame startup command and shared icon selection
+mapped	od_com_address od_com_fifo_trigger od_com_flow_control od_com_irq od_com_no_fifo od_com_rx_buf od_com_tx_buf od_no_fossil	DoorBuilder::serial Door::communications	communications.rs	Typed serial settings and driver defaults including legacy UART options
+mapped	od_com_method od_open_handle od_use_socket	DoorBuilder::socket DoorBuilder::serial_handle Door::communications	communications.rs	Owned connections with automatic shutdown and transport reporting

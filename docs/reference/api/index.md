@@ -21,7 +21,7 @@ application must protect all such access with one application lock.
 
 See also [Getting started in C](../../getting-started.md), [types and callbacks](../types.md),
 [constants](../constants.md), the [control structure](../control/index.md) and
-the [DOS personality SDK](../personality/index.md). For other languages,
+the [console personality SDK](../personality/index.md). For other languages,
 [choose a binding](../../index.md#choose-a-language).
 
 ## Function groups

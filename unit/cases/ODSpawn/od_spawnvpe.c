@@ -26,6 +26,7 @@ static unsigned ut_suspend_calls, ut_resume_calls, ut_publish_calls, ut_shutdown
 #define UT_CUSTOM_MOCK_ODSyncAPIReacquire
 #endif
 #ifdef ODPLAT_WIN32
+#define UT_CUSTOM_MOCK_CloseHandle
 #define UT_CUSTOM_MOCK_ODWindowsQuoteArguments
 #define UT_CUSTOM_MOCK_ODScrnShowMessage
 #define UT_CUSTOM_MOCK_ODScrnRemoveMessage
@@ -64,7 +65,14 @@ static unsigned ut_suspend_calls, ut_resume_calls, ut_publish_calls, ut_shutdown
 
 static const char *ut_arguments[] = {"program", "argument", NULL};
 static const char *ut_environment[] = {"NAME=value", NULL};
-static INT16 ut_spawn_result;
+#ifdef ODPLAT_WIN32
+typedef intptr_t UTSpawnResult;
+static unsigned ut_process_close_calls;
+static HANDLE ut_closed_process;
+#else
+typedef INT16 UTSpawnResult;
+#endif
+static UTSpawnResult ut_spawn_result;
 static BOOL ut_wait_aborts;
 static BOOL ut_init_succeeds;
 static time_t ut_times[2];
@@ -137,7 +145,7 @@ void utm_ODKrnlForceOpenDoorsShutdown(BYTE reason)
 }
 #endif
 
-static INT16 ut_spawn_primitive(INT16 mode, const char *path,
+static UTSpawnResult ut_spawn_primitive(INT16 mode, const char *path,
    const char *const arguments[], const char *const environment[])
 {
    ++ut_spawn_calls; UT_ASSERT(mode == P_WAIT || mode == P_NOWAIT);
@@ -158,7 +166,7 @@ int utm_spawnvpe(int mode, const char *path, const char *const arguments[],
 #ifdef ODPLAT_WIN32
 intptr_t utm__spawnvpe(int mode, const char *path, const char *const arguments[],
    const char *const environment[])
-{ return((intptr_t)ut_spawn_primitive((INT16)mode, path, arguments, environment)); }
+{ return(ut_spawn_primitive((INT16)mode, path, arguments, environment)); }
 #else
 int utm__spawnvpe(int mode, const char *path, const char *const arguments[],
    const char *const environment[])
@@ -174,6 +182,13 @@ void utm_ODSyncAPIReacquire(unsigned level)
 
 #ifdef ODPLAT_WIN32
 static unsigned ut_show_calls, ut_remove_calls, ut_disable_dtr_calls;
+BOOL WINAPI utm_CloseHandle(HANDLE process)
+{
+   ++ut_process_close_calls;
+   ut_closed_process = process;
+   return(TRUE);
+}
+
 char **utm_ODWindowsQuoteArguments(const char *const arguments[])
 {
    ++ut_quote_calls;
@@ -271,6 +286,8 @@ static void reset_spawnvpe(void)
    ut_expect_quoted_arguments = TRUE;
    ut_quote_calls = 0;
    ut_windows_free_calls = 0;
+   ut_process_close_calls = 0;
+   ut_closed_process = NULL;
 #endif
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
    ut_malloc_calls = ut_malloc_fail_at = ut_free_calls = 0;
@@ -308,7 +325,25 @@ static void rejects_a_terminal_session_after_initialization(void)
 static void covers_waiting_and_nonwaiting_modes(void)
 {
    reset_spawnvpe();
+#ifdef ODPLAT_WIN32
+   /* A successful handle can look like -1 after narrowing to INT16. */
+   ut_spawn_result = 0x1234ffffL;
+#ifdef _WIN64
+   ut_spawn_result |= (intptr_t)1 << 32;
+#endif
+   UT_ASSERT_EQ_INT(0, TEST_SPAWNVPE(P_NOWAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_UINT(1, ut_process_close_calls);
+   UT_ASSERT_EQ_PTR((HANDLE)ut_spawn_result, ut_closed_process);
+   UT_ASSERT_EQ_UINT(1, ut_windows_free_calls);
+   UT_ASSERT_EQ_UINT(0, ut_wait_calls); UT_ASSERT_EQ_UINT(0, ut_reset_activity_calls);
+
+   reset_spawnvpe(); ut_spawn_result = -1;
+   UT_ASSERT_EQ_INT(-1, TEST_SPAWNVPE(P_NOWAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_UINT(0, ut_process_close_calls);
+   UT_ASSERT_EQ_UINT(1, ut_windows_free_calls);
+#else
    UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_NOWAIT, "program", ut_arguments, ut_environment));
+#endif
    UT_ASSERT_EQ_UINT(0, ut_wait_calls); UT_ASSERT_EQ_UINT(0, ut_reset_activity_calls);
    reset_spawnvpe(); ut_wait_aborts = TRUE;
    UT_ASSERT_EQ_INT(-1, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
@@ -318,6 +353,7 @@ static void covers_waiting_and_nonwaiting_modes(void)
    UT_ASSERT_EQ_UINT(1, ut_close_calls); UT_ASSERT_EQ_UINT(1, ut_open_calls);
 #ifdef ODPLAT_WIN32
    UT_ASSERT_EQ_UINT(1, ut_disable_dtr_calls); UT_ASSERT_EQ_UINT(1, ut_remove_calls);
+   UT_ASSERT_EQ_UINT(0, ut_process_close_calls);
 #endif
 }
 #endif

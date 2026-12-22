@@ -63,7 +63,7 @@
     },
     "personality.sdk": {
       "tier": "push",
-      "description": "DOS personality SDK compile and screen-cell behavior"
+      "description": "DOS personality SDK and static Windows console helpers"
     },
     "windows.control": {
       "tier": "push",
@@ -9234,6 +9234,7 @@
       "kind": "personality-function",
       "name": "ODScrnDisplayBuffer",
       "platforms": [
+        "windows",
         "dos16",
         "dos32"
       ],
@@ -9245,6 +9246,7 @@
       "kind": "personality-function",
       "name": "ODScrnDisplayChar",
       "platforms": [
+        "windows",
         "dos16",
         "dos32"
       ],
@@ -9256,6 +9258,7 @@
       "kind": "personality-function",
       "name": "ODScrnDisplayString",
       "platforms": [
+        "windows",
         "dos16",
         "dos32"
       ],
@@ -9267,6 +9270,7 @@
       "kind": "personality-function",
       "name": "ODScrnGetText",
       "platforms": [
+        "windows",
         "dos16",
         "dos32"
       ],
@@ -9278,6 +9282,7 @@
       "kind": "personality-function",
       "name": "ODScrnPrintf",
       "platforms": [
+        "windows",
         "dos16",
         "dos32"
       ],
@@ -9289,6 +9294,7 @@
       "kind": "personality-function",
       "name": "ODScrnPutText",
       "platforms": [
+        "windows",
         "dos16",
         "dos32"
       ],
@@ -9300,6 +9306,7 @@
       "kind": "personality-function",
       "name": "ODScrnSetAttribute",
       "platforms": [
+        "windows",
         "dos16",
         "dos32"
       ],
@@ -9311,6 +9318,7 @@
       "kind": "personality-function",
       "name": "ODScrnSetCursorPos",
       "platforms": [
+        "windows",
         "dos16",
         "dos32"
       ],
@@ -9322,6 +9330,7 @@
       "kind": "personality-function",
       "name": "ODStatAddKey",
       "platforms": [
+        "windows",
         "dos16",
         "dos32"
       ],
@@ -9333,6 +9342,7 @@
       "kind": "personality-function",
       "name": "ODStatForceStatusUpdate",
       "platforms": [
+        "windows",
         "dos16",
         "dos32"
       ],
@@ -9344,6 +9354,7 @@
       "kind": "personality-function",
       "name": "ODStatGetUserAge",
       "platforms": [
+        "windows",
         "dos16",
         "dos32"
       ],
@@ -9355,6 +9366,7 @@
       "kind": "personality-function",
       "name": "ODStatRemoveKey",
       "platforms": [
+        "windows",
         "dos16",
         "dos32"
       ],
@@ -9366,6 +9378,7 @@
       "kind": "personality-global",
       "name": "szStatusText",
       "platforms": [
+        "windows",
         "dos16",
         "dos32"
       ],

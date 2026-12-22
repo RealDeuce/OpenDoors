@@ -10,6 +10,8 @@ pub fn suppress_unsolicited_output(
 ) -> std::result::Result<SuppressedDoor, (Door, Error)>
 ```
 
+Related types · [`Error`](types.md#error) · [`SuppressedDoor`](types.md#suppresseddoor)
+
 ## Description
 
 Use this when a protocol spans several calls that cannot share a closure. Keep

@@ -8,6 +8,8 @@ Inspect the active idle policy.
 pub fn inactivity(&mut self) -> Result<Inactivity>
 ```
 
+Related type · [`Inactivity`](types.md#inactivity)
+
 ## Description
 
 Timeout is the full idle interval. Warning is the lead time before expiry. Both are

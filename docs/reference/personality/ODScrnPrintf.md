@@ -1,6 +1,6 @@
 # `ODScrnPrintf()`
 
-Formats text on the DOS local screen.
+Formats text on the local console screen.
 
 ## Synopsis
 

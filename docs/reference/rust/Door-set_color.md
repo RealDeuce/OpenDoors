@@ -8,6 +8,8 @@ Select foreground and background colors for subsequent output.
 pub fn set_color(&mut self, foreground: Color, background: Color) -> Result<()>
 ```
 
+Related type · [`Color`](types.md#color)
+
 ## Description
 
 Pass the foreground first. The foreground occupies the low four bits of the IBM

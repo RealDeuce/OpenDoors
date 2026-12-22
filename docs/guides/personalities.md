@@ -79,8 +79,10 @@ through 23 leave lines 24 and 25 for the personality.
 
 ## Detailed reference
 
-The personality SDK is supported by DOS and by Windows console applications
-that define `OD_WINDOWS_CONSOLE` (directly or through a Console CMake target).
+DOS applications and statically linked Windows console applications can use
+the personality SDK. On Windows, `OpenDoors::StaticConsole` defines
+`OD_WINDOWS_CONSOLE` and selects the static library. The DLL lacks the
+personality helpers and shared status buffer.
 Current public declarations are in [`ODStat.h`](../reference/personality/index.md); the operational description below is the complete original reference.
 
 The OpenDoors Multiple Personality System allows  the DOS version of OpenDoors to support multiple sysop function key / status line "personalities". Most commonly, you will use this feature in conjunction with the "Personality" setting in the OpenDoors configuration file, to allow the sysop to choose one of the built-in personalities that most closely mimics the BBS software they are using. OpenDoors includes the following personalities:

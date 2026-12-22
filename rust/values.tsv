@@ -1,0 +1,58 @@
+kind	native	via	representation
+constant	ODAPIDEF ODCALL ODFAR ODPLAT_DOS ODPLAT_DOS32 ODPLAT_NIX ODPLAT_WIN32 ODVCALL OD_API_VAR_DECL OD_API_VAR_DEFN OD_DLL OD_EXPORT OD_GLOBAL_CONV OD_IMPORT OD_NAMING_CONVENTION OD_WIN32_STATIC	-	C build macros. Rust cfg, generated calling conventions and build.rs select the ABI.
+constant	OD_VERSION	opendoors::HEADER_VERSION	Compile-time (major, minor, patch) tuple.
+constant	CURRENT IRET	-	DOS-only swap markers, no Unix or Windows execution semantics.
+constant	MAYBE	-	Historical value 2 without a general three-state API. Paging uses PagePolicy::Hours.
+constant	FALSE TRUE	od_get_user_8bit	Rust bool, normalized at the ABI boundary.
+constant	DIRSEP DIRSEP_STR	info_path	Path and PathBuf use the host directory separator.
+constant	INCLUDE_CONFIG_FILE NO_CONFIG_FILE	ODConfigInit	Absent component or ConfigFile.
+constant	INCLUDE_LOGFILE NO_LOGFILE	od_logfile	Absent, eager or deferred log opening.
+constant	INCLUDE_MPS NO_MPS	od_mps	Boolean multiple-personality setting.
+constant	PER_OD_ONEROW PER_OPENDOORS PER_PCBOARD PER_RA PER_WILDCAT	od_default_personality	Built-in Personality variants.
+constant	PEROP_CUSTOMKEY PEROP_DEINITIALIZE PEROP_DISPLAY1 PEROP_DISPLAY2 PEROP_DISPLAY3 PEROP_DISPLAY4 PEROP_DISPLAY5 PEROP_DISPLAY6 PEROP_DISPLAY7 PEROP_DISPLAY8 PEROP_INITIALIZE PEROP_UPDATE1 PEROP_UPDATE2 PEROP_UPDATE3 PEROP_UPDATE4 PEROP_UPDATE5 PEROP_UPDATE6 PEROP_UPDATE7 PEROP_UPDATE8	od_add_personality	PersonalityEvent display and update lines, hotkey and lifecycle.
+constant	STATUS_ALTERNATE_1 STATUS_ALTERNATE_2 STATUS_ALTERNATE_3 STATUS_ALTERNATE_4 STATUS_ALTERNATE_5 STATUS_ALTERNATE_6 STATUS_ALTERNATE_7 STATUS_NONE STATUS_NORMAL	od_set_statusline	StatusLine normal, alternates and hidden.
+constant	B_BLACK B_BLUE B_BROWN B_CYAN B_GREEN B_GREY B_MAGENTA B_RED B_WHITE B_YELLOW D_BLACK D_BLUE D_BROWN D_CYAN D_GREEN D_GREY D_MAGENTA D_RED L_BLACK L_BLUE L_CYAN L_GREEN L_MAGENTA L_RED L_WHITE L_YELLOW	od_set_color	Color and attribute bytes, including bright aliases.
+constant	BOX_BOTTOM BOX_LEFT BOX_LOWERLEFT BOX_LOWERRIGHT BOX_RIGHT BOX_TOP BOX_UPPERLEFT BOX_UPPERRIGHT	od_box_chars	Named Border edges and corners.
+constant	COM_DEFAULT_FLOW COM_NO_FLOW COM_RTSCTS_FLOW	od_com_flow_control	FlowControl default, RTS/CTS or disabled.
+constant	COM_DOOR32 COM_FOSSIL COM_INTERNAL COM_SOCKET COM_STDIO COM_WIN32	od_com_method	CommMethod variants for all drivers.
+constant	DETECT_NORMAL	od_autodetect	Only supported native detection mode.
+constant	DIS_BPS_SETTING DIS_CARRIERDETECT DIS_DTR_DISABLE DIS_INFOFILE DIS_LOCAL_INPUT DIS_LOCAL_OVERRIDE DIS_NAME_PROMPT DIS_SYSOP_KEYS DIS_TIMEOUT	od_disable	Feature selections and live policy checks.
+constant	EDIT_FLAG_ALLOW_CANCEL EDIT_FLAG_AUTO_DELETE EDIT_FLAG_AUTO_ENTER EDIT_FLAG_EDIT_STRING EDIT_FLAG_FIELD_MODE EDIT_FLAG_FILL_STRING EDIT_FLAG_KEEP_BLANK EDIT_FLAG_LEAVE_BLANK EDIT_FLAG_NORMAL EDIT_FLAG_NO_REDRAW EDIT_FLAG_PASSWORD_MODE EDIT_FLAG_PERMALITERAL EDIT_FLAG_SHOW_SIZE EDIT_FLAG_STRICT_INPUT EDIT_RETURN_ACCEPT EDIT_RETURN_CANCEL EDIT_RETURN_ERROR EDIT_RETURN_NEXT EDIT_RETURN_PREVIOUS	od_edit_str	FieldOptions, initial contents, EditAction and Result.
+constant	EDIT_MENU_DO_NOTHING EDIT_MENU_EXIT_EDITOR EFLAG_NORMAL FORMAT_FTSC_MESSAGE FORMAT_LINE_BREAKS FORMAT_NO_WORDWRAP FORMAT_PARAGRAPH_BREAKS OD_MULTIEDIT_ERROR OD_MULTIEDIT_SUCCESS	od_multiline_edit	MenuAction, TextFormat, sole normal editor flag and Result.
+constant	ERRORLEVEL_CRITICAL ERRORLEVEL_DROPTOBBS ERRORLEVEL_ENABLE ERRORLEVEL_HANGUP ERRORLEVEL_INACTIVITY ERRORLEVEL_NOCARRIER ERRORLEVEL_NORMAL ERRORLEVEL_TIMEOUT	od_errorlevel	ExitLevels and ExitPolicy.
+constant	ERR_FILEOPEN ERR_FILEREAD ERR_GENERALFAILURE ERR_LIMIT ERR_MEMORY ERR_NOGRAPHICS ERR_NOMATCH ERR_NONE ERR_NOREMOTE ERR_NOTHINGWAITING ERR_PARAMETER ERR_UNSUPPORTED	od_error	Error variants and original signed diagnostic, zero as None.
+constant	ES_DELETED ES_DISABLED ES_ENABLED	event_status	EventStatus variants.
+constant	EVENT_CHARACTER EVENT_EXTENDED_KEY GETIN_NORMAL GETIN_RAW GETIN_RAWCTRL OD_KEY_DELETE OD_KEY_DOWN OD_KEY_END OD_KEY_F1 OD_KEY_F10 OD_KEY_F11 OD_KEY_F12 OD_KEY_F2 OD_KEY_F3 OD_KEY_F4 OD_KEY_F5 OD_KEY_F6 OD_KEY_F7 OD_KEY_F8 OD_KEY_F9 OD_KEY_HOME OD_KEY_INSERT OD_KEY_LEFT OD_KEY_PGDN OD_KEY_PGUP OD_KEY_RIGHT OD_KEY_SHIFTTAB OD_KEY_UP	od_get_input	InputMode and ByteKey, decoded Key including function keys 1 through 12.
+constant	MENU_ALLOW_CANCEL MENU_DESTROY MENU_KEEP MENU_NORMAL MENU_PULLDOWN POPUP_ERROR POPUP_ESCAPE POPUP_LEFT POPUP_RIGHT	od_popup_menu	PopupMenu flags, Popup lifetime, PopupResult and Result.
+constant	OD_BITMAP_MOUSE_LEFT OD_BITMAP_MOUSE_MIDDLE OD_BITMAP_MOUSE_RIGHT OD_BITMAP_MOUSE_X1 OD_BITMAP_MOUSE_X2	od_local_bitmap_wait	MouseButtons bit set including side buttons.
+constant	OD_NO_TIMEOUT	od_get_input od_send od_reserve_wait od_local_bitmap_wait	Blocking waits, InputWait::Forever or no relative timeout.
+constant	PAGE_DISABLE PAGE_ENABLE PAGE_USE_HOURS	od_okaytopage	PagePolicy variants.
+constant	P_NOWAIT P_WAIT	od_spawnvpe	Separate waiting and detached operations.
+constant	SCROLL_NORMAL SCROLL_NO_CLEAR	od_scroll	ScrollMode with and without clearing.
+constant	BBSDEVDRP CALLINFO CHAINTXT CUSTOM DOOR32SYS DOORSYS_DRWY DOORSYS_GAP DOORSYS_WILDCAT DORINFO1 EXITINFO NO_DOOR_FILE QBBS275EXITINFO RA1EXITINFO RA2EXITINFO SFDOORSDAT TRIBBSSYS	od_info_type	DropFileFormat identifies each supported native layout.
+type	BOOL	od_get_user_8bit	bool
+type	BYTE WORD DWORD INT INT8 INT16 INT32 UINT	od_control	Checked Rust integers, typed enums and bounded collections.
+type	DWORD_PTR	od_open_handle	Owned Rust streams or devices with a pointer-width diagnostic identifier.
+type	OD_COMPONENT	ODConfigInit ODLogEnable ODMPSEnable	Builder options select components.
+type	OD_PERSONALITY_PROC	od_add_personality	Owner-thread personality callback with borrowed context.
+type	tODControl	od_control	Exclusive Door plus typed snapshots and setters listed in access.tsv.
+type	tODMilliSec	od_get_time	Duration and checked wait conversions.
+type	tODBitmap tODBitmapMode tODBitmapPixelFormat tODBitmapResult	od_local_bitmap_open	Scoped Bitmap, BitmapMode, indexed pixels and Result.
+type	tODBitmapColor tODBitmapFrame	od_local_bitmap_present	Borrowed pixels and RGB triples.
+type	tODBitmapEvent tODBitmapEventType	od_local_bitmap_wait	BitmapEvent with typed payload.
+type	tODEditOptions tODEditMenuResult tODEditTextFormat	od_multiline_edit	MultilineOptions, MenuAction and TextFormat.
+type	tODInputEvent tODInputEventType	od_get_input	ByteEvent or InputEvent.
+type	tODReserveResult	od_reserve_wait	ReservationStatus or Error.
+type	tODSendResult	od_send	Result with SendError and accepted byte count.
+enum-value	OD_BITMAP_INDEX8	od_local_bitmap_open	Only accepted pixel format, represented by u8 indices.
+enum-value	OD_BITMAP_CHARACTER OD_BITMAP_EXTENDED_KEY OD_BITMAP_MOUSE_MOVE OD_BITMAP_MOUSE_BUTTON OD_BITMAP_MOUSE_WHEEL OD_BITMAP_CLOSE	od_local_bitmap_wait	BitmapEvent, ByteKey and MouseAction variants.
+enum-value	OD_BITMAP_ERROR OD_BITMAP_OK OD_BITMAP_TIMEOUT OD_BITMAP_UNAVAILABLE	od_local_bitmap_wait	Result, None on timeout and Unsupported on unavailable displays.
+enum-value	OD_RESERVE_ERROR OD_RESERVE_ACQUIRED OD_RESERVE_PENDING	od_reserve_wait	Result and ReservationStatus.
+enum-value	OD_SEND_ERROR OD_SEND_OK OD_SEND_TIMEOUT	od_send	Result and SendError with timeout and byte progress.
+struct-field	tODInputEvent.EventType tODInputEvent.bFromRemote tODInputEvent.chKeyPress	od_get_input	Typed source and key payload.
+struct-field	tODBitmapMode.width tODBitmapMode.height tODBitmapMode.aspect_width tODBitmapMode.aspect_height tODBitmapMode.pixel_format tODBitmapMode.palette_size	od_local_bitmap_open	BitmapMode dimensions, aspect ratio and indexed palette size.
+struct-field	tODBitmapColor.red tODBitmapColor.green tODBitmapColor.blue	od_local_bitmap_present	RGB triples.
+struct-field	tODBitmapFrame.pixels tODBitmapFrame.length tODBitmapFrame.stride tODBitmapFrame.palette	od_local_bitmap_present	Slice length, explicit stride and borrowed palette.
+struct-field	tODBitmapEvent.type tODBitmapEvent.data tODBitmapEvent.data.key tODBitmapEvent.data.mouse tODBitmapEvent.data.mouse.x tODBitmapEvent.data.mouse.y tODBitmapEvent.data.mouse.wheel_x tODBitmapEvent.data.mouse.wheel_y tODBitmapEvent.data.mouse.buttons	od_local_bitmap_wait	Tagged BitmapEvent with key or mouse action, optional position and buttons.
+struct-field	tODEditOptions.nAreaLeft tODEditOptions.nAreaTop tODEditOptions.nAreaRight tODEditOptions.nAreaBottom tODEditOptions.TextFormat tODEditOptions.dwEditFlags	od_multiline_edit	Rect and TextFormat with the sole supported EFLAG_NORMAL.
+struct-field	tODEditOptions.pfMenuCallback tODEditOptions.pfBufferRealloc tODEditOptions.pszFinalBuffer tODEditOptions.unFinalBufferSize	od_multiline_edit	Scoped menu and managed reallocating storage, returned in EditedText.

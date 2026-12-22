@@ -630,7 +630,8 @@ operation without reading a door-information file. The standard
 Forced local initialization enables ANSI, supplies a 60-minute limit when no
 limit has been provided, uses the BBS name as the caller's location or
 `"Unknown Location"` when the BBS name is empty, and selects the sysop name as
-the default caller name. If the caller name is still absent and
+the default caller name. At most 25 bytes of the BBS name fit the location field.
+If the caller name is still absent and
 [`DIS_NAME_PROMPT`](../constants/session.md#dis_name_prompt) is clear,
 supported local interfaces obtain a local identity. The Unix interface uses
 the current account's login and GECOS names when available and otherwise

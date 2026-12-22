@@ -8,6 +8,8 @@ Decode a complete record into application text.
 pub fn decode(self, bytes: &[u8]) -> Result<String>
 ```
 
+Related type · [`Encoding`](types.md#encoding)
+
 ## Description
 
 Select the charset of the original record. CP437 maps one byte at a time, preserving

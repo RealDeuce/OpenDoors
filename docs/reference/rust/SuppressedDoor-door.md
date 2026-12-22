@@ -8,6 +8,8 @@ Borrow the door inside an owned suppression scope.
 pub fn door(&mut self) -> &mut Door
 ```
 
+Related type · [`SuppressedDoor`](types.md#suppresseddoor)
+
 ## Description
 
 The mutable borrow is valid only while the scope is owned. Use normal door methods

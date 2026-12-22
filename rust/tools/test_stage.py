@@ -17,12 +17,14 @@ class Release(unittest.TestCase):
             command = [sys.executable, RUST / "tools/stage.py", dest]
             subprocess.run(command, check=True)
             bundled = dest / "opendoors-sys/native"
-            for item in ("VERSION", "src/ODLog.c", "include/OpenDoor.h", "src/ODConsole.c",
+            for item in ("VERSION", "src/ODLog.c", "include/OpenDoor.h", "include/ODStat.h",
+                         "src/ODConsole.c",
                          "src/ODRes.rc", "src/ODApp.ico", "src/ODInfo.ico", "src/Toolbar.bmp",
                          "third_party/trio/README", "third_party/trio/trio.c"):
                 self.assertEqual((bundled / item).read_bytes(), (ROOT / item).read_bytes())
             for item in ("opendoors/Cargo.toml", "Cargo.lock", "Cargo.toml",
-                         "opendoors/examples/hello.rs", "opendoors-sys/bundled.rs"):
+                         "opendoors/examples/hello.rs", "opendoors-sys/bundled.rs",
+                         "opendoors-sys/src/windows_console.rs"):
                 self.assertEqual((dest / item).read_bytes(), (RUST / item).read_bytes())
             self.assertFalse((bundled / "third_party/st_console").exists())
             self.assertFalse((bundled / "src/ODDisplayConsole.c").exists())

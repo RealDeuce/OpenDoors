@@ -8,6 +8,8 @@ Read a decoded key without its source.
 pub fn read_key(&mut self) -> Result<Key>
 ```
 
+Related type · [`Key`](types.md#key)
+
 ## Description
 
 This consumes one key and discards the local or remote origin. Ordinary controls

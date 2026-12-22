@@ -8,6 +8,8 @@ Choose how to handle invalid or unrepresentable text.
 pub fn encoding_errors(self, policy: EncodingErrors) -> Self
 ```
 
+Related type · [`EncodingErrors`](types.md#encodingerrors)
+
 ## Description
 
 `EncodingErrors::Strict` is the default. Use `EncodingErrors::Replace` to substitute a

@@ -8,6 +8,8 @@ Encode application text for a file or record.
 pub fn encode(self, text: &str) -> Result<Vec<u8>>
 ```
 
+Related type · [`Encoding`](types.md#encoding)
+
 ## Description
 
 Choose CP437 for legacy data or UTF-8 to retain Unicode. No terminator is appended.

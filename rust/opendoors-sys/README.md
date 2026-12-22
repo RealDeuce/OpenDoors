@@ -17,6 +17,10 @@ serialization, callback ABI, bounds, pointer lifetimes and unaligned access
 to packed Windows fields. A callback must never unwind through C. Native
 calls can initialize or shut down the toolkit and can exit the process.
 
-Declarations generated from OpenDoor.h in Brian Pirie's OpenDoors toolkit.
+Windows bundled and installed static builds include the console personality
+helpers and `szStatusText` from `ODStat.h`. Use the same static library for
+every consumer of these symbols. The DLL does not export them.
+
+Declarations generated from OpenDoor.h and ODStat.h in Brian Pirie's OpenDoors toolkit.
 Licensed under LGPL-2.0-or-later. The distributed LICENSE contains the
 repository's LGPL 2.1 text.

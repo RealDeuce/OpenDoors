@@ -8,6 +8,8 @@ Set the idle timeout and advance warning used at startup.
 pub fn inactivity(self, policy: Inactivity) -> Self
 ```
 
+Related type · [`Inactivity`](types.md#inactivity)
+
 ## Description
 
 The warning is time before expiry. Both values must be whole seconds from 0 through

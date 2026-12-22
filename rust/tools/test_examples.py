@@ -94,6 +94,27 @@ class Examples(unittest.TestCase):
                                    capture_output=True, timeout=5, check=True)
             self.assertIn(b"Press any key", local.stdout)
 
+    def test_terminal(self):
+        for ansi in (False, True):
+            wire, _ = self.launch("terminal", [(b"Press a key", b"q"),
+                                              (b"Remote: Char('q')", b"")], ansi=ansi)
+            self.assertIn(b"80x25", wire)
+            self.assertIn(b"8-bit: true", wire)
+            self.assertEqual(b"\x1b[" in wire, ansi)
+
+    def test_configured(self):
+        (self.root / "door.cfg").write_text("Greeting Good morning\n", encoding="ascii")
+        wire, _ = self.launch("configured", [(b"Good morning, Ada!", b"")])
+        self.assertIn(b"Good morning, Ada!", wire)
+
+    def test_operator(self):
+        wire, _ = self.launch("operator", [(b"Operator callbacks ready", b"")])
+        self.assertNotIn(b"Status panel", wire)
+
+    def test_bitmap(self):
+        wire, _ = self.launch("bitmap", [(b"Operator graphics unavailable", b"")])
+        self.assertIn(b"Operator graphics unavailable", wire)
+
     def test_binary(self):
         # A length-prefixed binary echo, including terminal control bytes.
         data = b"\x00\xff\r\x00\x1b[A\x80\r\n"

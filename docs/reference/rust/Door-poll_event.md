@@ -8,6 +8,8 @@ Take a queued event without an initial wait.
 pub fn poll_event(&mut self) -> Result<Option<InputEvent>>
 ```
 
+Related type · [`InputEvent`](types.md#inputevent)
+
 ## Description
 
 A zero timeout checks the queue without an initial wait. V6 can still wait up to 250

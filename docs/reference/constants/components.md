@@ -243,5 +243,5 @@ Personality modules include [`ODStat.h`](../personality/index.md), use the [`OD_
 convention, and link only against the documented SDK helpers. [`OpenDoor.h`](../api/index.md)
 remains the application API; private screen, frame, string, communication, and
 parser headers are not personality interfaces. See
-[DOS personalities](../../guides/personalities.md) for module structure,
+[Console personalities](../../guides/personalities.md) for module structure,
 installation, and build testing.

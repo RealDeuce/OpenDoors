@@ -1,18 +1,185 @@
-use crate::{Door, Error, Result};
+use crate::{Door, DoorBuilder, Error, Result};
 use std::{fmt, path::Path, time::Duration};
+
+/// Keywords in native color descriptions, including synonyms and modifiers.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ColorWord {
+    /// Keyword for black.
+    Black,
+    /// Keyword for blue.
+    Blue,
+    /// Keyword for green.
+    Green,
+    /// Keyword for cyan.
+    Cyan,
+    /// Keyword for red.
+    Red,
+    /// Keyword for magenta.
+    Magenta,
+    /// Keyword for yellow.
+    Yellow,
+    /// Keyword for white.
+    White,
+    /// Keyword for brown.
+    Brown,
+    /// Keyword for grey.
+    Grey,
+    /// Modifier for high-intensity foreground text.
+    Bright,
+    /// Modifier for blinking text on compatible terminals.
+    Flashing,
+}
+
+/// Markers used only by color-aware formatted output. Each marker must
+/// encode as one nonzero CP437 byte. A missing marker disables that form.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ColorMarkup {
+    /// Surround a color description. Takes priority if both markers match.
+    pub delimiter: Option<char>,
+    /// Introduce a single attribute byte.
+    pub attribute_prefix: Option<char>,
+}
+
+impl ColorMarkup {
+    /// Treat both marker forms as ordinary text.
+    pub const DISABLED: Self = Self {
+        delimiter: None,
+        attribute_prefix: None,
+    };
+}
+
+impl Default for ColorMarkup {
+    fn default() -> Self {
+        Self {
+            delimiter: Some('`'),
+            attribute_prefix: None,
+        }
+    }
+}
+
+/// IBM-PC attributes used by [Door::list_files].
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ListingColors {
+    /// Attribute for the listing heading.
+    pub title: u8,
+    /// Attribute for each filename.
+    pub name: u8,
+    /// Attribute for the file size.
+    pub size: u8,
+    /// Attribute for the offline file indicator.
+    pub offline: u8,
+    /// Attribute for the file description.
+    pub comment: u8,
+}
+
+/// File display and terminal emulation policy. Start with [Door::file_display]
+/// to preserve the caller's page preference and configured colors.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct FileDisplay {
+    /// Prompt for continuation at page boundaries.
+    pub page_pausing: bool,
+    /// Let the caller pause and resume file output.
+    pub allow_pause: bool,
+    /// Let the caller interrupt the display before the end.
+    pub allow_stop: bool,
+    /// Interpret RemoteAccess and QuickBBS substitutions in trusted output.
+    pub remote_access_codes: bool,
+    /// Pace emulated output to simulate the modem rate.
+    pub simulate_modem: bool,
+    /// IBM text attributes used for FILES.BBS listings.
+    pub colors: ListingColors,
+}
+
+impl DoorBuilder {
+    /// Replace one color keyword before setup. ASCII letters are uppercased.
+    /// An empty name restores the default. Maximum 32 CP437 bytes.
+    pub fn color_name(mut self, word: ColorWord, name: impl Into<String>) -> Self {
+        self.color_names[word as usize] = Some(name.into());
+        self
+    }
+}
+
+impl Door {
+    /// Current logical attribute, or None before V6 knows the attribute.
+    pub fn attribute(&mut self) -> Result<Option<u8>> {
+        self.session.attribute()
+    }
+
+    /// Read one configured color keyword.
+    pub fn color_name(&mut self, word: ColorWord) -> Result<String> {
+        self.session.color_name(word)
+    }
+
+    /// Interpret a color description using the current keyword table.
+    /// Unrecognized words are ignored. The starting attribute is 0x07.
+    pub fn parse_color(&mut self, description: &str) -> Result<u8> {
+        self.session.parse_color(description)
+    }
+
+    /// Read the current color markup markers.
+    pub fn color_markup(&mut self) -> Result<ColorMarkup> {
+        self.session.color_markup()
+    }
+
+    /// Set both markers after checking that each fits one nonzero CP437 byte.
+    pub fn set_color_markup(&mut self, markup: ColorMarkup) -> Result<()> {
+        self.session.set_color_markup(markup)
+    }
+
+    /// Format trusted text with inline color changes. Percent signs stay
+    /// literal. Use [Self::print] for text that may contain user input.
+    pub fn print_colored(&mut self, text: impl fmt::Display) -> Result<()> {
+        self.session.print_colored(&text.to_string())
+    }
+
+    /// Display CP437 bytes with inline color markup. Use this to supply
+    /// binary attributes after a configured prefix. NUL is invalid.
+    pub fn write_colored(&mut self, bytes: &[u8]) -> Result<()> {
+        self.session.write_colored(bytes)
+    }
+
+    /// Read the current listing, pausing and emulation options.
+    pub fn file_display(&mut self) -> Result<FileDisplay> {
+        self.session.file_display()
+    }
+
+    /// Update file display, listing and terminal emulation options.
+    pub fn set_file_display(&mut self, display: FileDisplay) -> Result<()> {
+        self.session.set_file_display(display)
+    }
+
+    /// Display a section starting at a case-sensitive `@#` marker.
+    /// The section is a prefix of up to 253 CP437 bytes without the marker.
+    pub fn send_file_section(&mut self, path: impl AsRef<Path>, section: &str) -> Result<()> {
+        self.session.send_file_section(path.as_ref(), section)
+    }
+
+    /// Display a FILES.BBS index, a directory containing one, or a named
+    /// compatible index. An empty path uses the current directory.
+    pub fn list_files(&mut self, path: impl AsRef<Path>) -> Result<()> {
+        self.session.list_files(path.as_ref())
+    }
+}
 
 /// Which displays receive output. Each operation lists supported destinations.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub enum Destination {
+    /// Send output to the operator display only.
     Local,
+    /// Send output to the remote caller only.
     Remote,
+    /// Send output to both local and remote displays.
     Both,
 }
 
 /// Progress in original input bytes, even when Telnet expands a byte on the wire.
 pub struct SendError<'a> {
+    /// Number of input bytes accepted before the failure.
     pub accepted: usize,
+    /// Remaining slice of the original input. Retry only this suffix when appropriate.
     pub unsent: &'a [u8],
+    /// Reason the send stopped.
     pub error: Error,
 }
 
@@ -50,6 +217,12 @@ impl Door {
     /// As [Self::print], followed by CR LF in the same block.
     pub fn println(&mut self, text: impl fmt::Display) -> Result<()> {
         self.session.print(&format!("{text}\r\n"))
+    }
+    /// Display a character up to 255 times in the current attribute.
+    /// Uses the AVATAR repeat command when available. Prefer printable
+    /// characters because terminals differ in their handling of controls.
+    pub fn repeat(&mut self, character: char, count: u8) -> Result<()> {
+        self.session.repeat(character, count)
     }
     /// Counted CP437 display, including NUL. Supports Both or Remote.
     /// Native display operations cannot confirm delivery. For progress

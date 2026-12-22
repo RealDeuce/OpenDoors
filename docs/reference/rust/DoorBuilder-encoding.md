@@ -8,10 +8,14 @@ Choose the default connection encoding.
 pub fn encoding(self, encoding: Encoding) -> Self
 ```
 
+Related type · [`Encoding`](types.md#encoding)
+
 ## Description
 
-Select `Encoding::Cp437` or `Encoding::Utf8`. An explicit BBSDEV terminal encoding
-overrides this choice. Check the terminal snapshot after startup. Display cells remain
+Select `Encoding::Cp437` or `Encoding::Utf8`. In [local mode](DoorBuilder-local.md)
+this overrides Unix locale detection. In launcher mode an explicit BBSDEV
+terminal encoding overrides this choice. Check the terminal snapshot after
+startup. Display cells remain
 CP437 and local keyboard bytes are decoded as CP437. This option does not change the
 encoding of caller fields or raw transfers.
 

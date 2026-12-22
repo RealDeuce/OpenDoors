@@ -8,6 +8,8 @@ Capture the entire session screen and display state.
 pub fn save_screen(&mut self) -> Result<SavedScreen>
 ```
 
+Related type · [`SavedScreen`](types.md#savedscreen)
+
 ## Description
 
 The snapshot owns character and attribute bytes, cursor position, window boundaries,
@@ -40,6 +42,8 @@ door.restore_screen(&saved)?;
 
 ## See also
 
+[`Door::save_local_screen`](Door-save_local_screen.md),
+[`Door::screen_snapshot_size`](Door-screen_snapshot_size.md),
 [`Door::restore_screen`](Door-restore_screen.md),
 [`Door::terminal`](Door-terminal.md),
 [`od_save_screen_size`](../api/od_save_screen_size.md),

@@ -8,6 +8,8 @@ Read one character and attribute without moving the cursor.
 pub fn cell(&mut self, row: u16, column: u16) -> Result<Cell>
 ```
 
+Related type · [`Cell`](types.md#cell)
+
 ## Description
 
 Rows and columns start at zero inside the active window. Supply the row first. The
@@ -37,6 +39,7 @@ door.set_attribute(first.attribute)?;
 
 ## See also
 
+[`Door::read_cells`](Door-read_cells.md),
 [`Door::cursor`](Door-cursor.md),
 [`Door::set_attribute`](Door-set_attribute.md),
 [`Door::save_screen`](Door-save_screen.md),

@@ -8,6 +8,8 @@ Construct an inactivity policy.
 pub const fn new(timeout: Duration, warning: Duration) -> Self
 ```
 
+Related type · [`Inactivity`](types.md#inactivity)
+
 ## Description
 
 Timeout is the full idle interval. Warning is the lead time before expiry. Both are

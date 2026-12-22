@@ -1,17 +1,42 @@
+mod bitmap;
+pub(crate) use bitmap::BitmapHandle;
 mod caller;
+mod communications;
+mod configuration;
+mod console;
+pub(crate) use console::Console;
+mod editor;
+pub(crate) use editor::edit_multiline;
+mod hooks;
 mod input;
+mod metadata;
+mod native_args;
 mod notifications;
 mod output;
+mod policy;
+mod popup;
+mod process;
+mod prompts;
+pub(crate) use process::split_before_init;
+mod records;
 mod screen;
 mod services;
 mod text;
 
 use crate::{DoorBuilder, Encoding, EncodingErrors, Error, Result, TelnetBinary, TelnetStatus};
+pub(crate) use input::Wait;
 use opendoors_sys as sys;
-pub(crate) use screen::Snapshot;
+pub(crate) use screen::{with_window, LocalSnapshot, Snapshot};
 use std::ptr::NonNull;
 use std::sync::atomic::{AtomicBool, Ordering};
 pub(crate) use text::{character, encode};
+
+const VERSION: u32 = sys::OD_VERSION;
+pub(crate) const HEADER_VERSION: (u8, u8, u8) = (
+    ((VERSION >> 8) & 15) as u8,
+    ((VERSION >> 4) & 15) as u8,
+    (VERSION & 15) as u8,
+);
 
 // V6 can initiate shutdown from inside any cooperative call. The hook is
 // process-lifetime, cannot unwind and never reaches back into a Rust borrow.
@@ -20,6 +45,7 @@ static EXITING: AtomicBool = AtomicBool::new(false);
 unsafe extern "C" fn before_exit() {
     EXITING.store(true, Ordering::Release);
     notifications::ending();
+    hooks::ending();
 }
 
 pub(crate) struct Session {
@@ -28,13 +54,33 @@ pub(crate) struct Session {
     control: NonNull<sys::tODControl>,
     errors: EncodingErrors,
     decoder: input::Decoder,
+    popups: u8,
     logging: bool,
     lost: bool,
+    #[cfg(windows)]
+    window_icon: Option<crate::WindowIcon>,
+    _config_path: Option<std::ffi::CString>,
+    _device: Option<std::fs::File>,
+    _hooks: hooks::Registration,
+    _console: console::Registration,
+    prompts: Vec<prompts::Message>,
 }
 
 impl Session {
     pub(crate) fn start(config: DoorBuilder) -> Result<Self> {
+        if matches!(config.capacity, Some(0 | u16::MAX)) {
+            return Err(Error::InvalidParameter("input capacity"));
+        }
+        if let Some(policy) = config.policy {
+            policy.validate()?;
+        }
+        let arguments = native_args::Setup::prepare(&config)?;
+        let metadata = metadata::Setup::prepare(&config)?;
+        let configuration = configuration::Setup::prepare(&config)?;
+        let command = communications::prepare(&config)?;
+        let messages = prompts::Message::prepare(&config)?;
         let setup = caller::Setup::prepare(&config)?;
+        let personality = console::prepare(&config)?;
         if !sys::try_claim_session() {
             return Err(Error::AlreadyInitialized);
         }
@@ -44,13 +90,33 @@ impl Session {
         unsafe {
             let control = NonNull::new(sys::od_control_get()).ok_or(Error::SessionEnded)?;
             let ptr = control.as_ptr();
-            // Some fatal V6 paths bypass od_exit and call exit directly.
-            // Never let an initialization failure look like process success.
-            (*ptr).od_errorlevel[sys::ERRORLEVEL_CRITICAL as usize] = 1;
+            metadata.install(ptr, &config);
+            policy::startup(ptr, &config);
+            communications::startup(ptr, &config, command);
+            if let Some(style) = config.style {
+                popup::colors(ptr, style);
+            }
             (*ptr).od_prog_name = setup.name;
             (*ptr).od_prog_version = setup.version;
             (*ptr).info_path = setup.path;
             (*ptr).od_maxtime = setup.maximum;
+            (*ptr).od_color_names = setup.color_names;
+            if let Some(port) = config.port {
+                if sys::od_set_port(port.into()) == 0 {
+                    return Err(Error::Initialization);
+                }
+            }
+            if let Some(enabled) = config.eight_bit {
+                if sys::od_set_user_8bit(enabled.into()) == 0 {
+                    return Err(Error::Initialization);
+                }
+            }
+            if !config.local && config.baud != 0 {
+                (*ptr).baud = config.baud;
+            }
+            if config.connect_speed != 0 {
+                (*ptr).od_connect_speed = config.connect_speed;
+            }
             if let Some(node) = config.node {
                 (*ptr).od_node = node;
             }
@@ -64,7 +130,6 @@ impl Session {
                     return Err(Error::Initialization);
                 }
             }
-            (*ptr).od_noexit = 1;
             (*ptr).od_before_exit = Some(before_exit);
             if let Some(log) = setup.log {
                 (*ptr).od_logfile_name = log;
@@ -75,12 +140,9 @@ impl Session {
                     return Err(Error::Initialization);
                 }
             }
-            if config.notifications {
-                notifications::enable();
-                (*ptr).od_cbefore_chat = Some(notifications::start);
-                (*ptr).od_cafter_chat = Some(notifications::end);
-                (*ptr).od_time_msg_func = Some(notifications::time);
-            }
+            let console = console::install(ptr, config.personalities, config.mps, personality)?;
+            configuration.install(ptr, &config.configuration);
+            let registration = hooks::install(ptr, config.hooks, config.notifications);
             if config.local {
                 // DIS_INFOFILE also skips the V6 forced-local defaults.
                 // Set them here so an inherited BBSDEV_DRP cannot override
@@ -91,6 +153,9 @@ impl Session {
                 #[cfg(unix)]
                 {
                     (*ptr).baud = 1;
+                    if config.encoding.is_none() && text::local_utf8() {
+                        (*ptr).od_cp437_to_utf8_out = 1;
+                    }
                 }
                 (*ptr).user_ansi = 1;
                 (*ptr).user_timelimit = 60;
@@ -101,7 +166,21 @@ impl Session {
                 (*ptr).od_disable |= sys::DIS_NAME_PROMPT as sys::WORD;
             }
             (*ptr).od_error = 0;
+            if let Some(arguments) = arguments {
+                if let Err(error) = arguments.parse(ptr) {
+                    configuration.finish();
+                    return Err(error);
+                }
+            }
             sys::od_init();
+            let config_path = configuration.finish();
+            let device = config.endpoint.and_then(|endpoint| {
+                endpoint.after_init(
+                    u32::from((*ptr).od_com_method) == sys::COM_SOCKET
+                        && ((*ptr).od_error != sys::ERR_GENERALFAILURE as sys::INT16
+                            || EXITING.load(Ordering::Acquire)),
+                )
+            });
             if EXITING.load(Ordering::Acquire) {
                 return Err(Error::SessionEnded);
             }
@@ -110,31 +189,43 @@ impl Session {
             if (*ptr).od_error == sys::ERR_GENERALFAILURE as sys::INT16 {
                 return Err(Error::Initialization);
             }
+            if let Some(style) = config.style {
+                (*ptr).od_box_chars = popup::glyphs(style.border);
+            }
+            if (*ptr).od_info_type == sys::NO_DOOR_FILE as u8 {
+                if let Some(g) = config.graphics {
+                    (*ptr).user_ansi = g.ansi.into();
+                    (*ptr).user_avatar = g.avatar.into();
+                    (*ptr).user_rip = g.rip.into();
+                }
+            }
             let mut session = Self {
                 control,
                 errors: config.encoding_errors,
                 decoder: input::Decoder::default(),
+                popups: 0,
                 logging: setup.log.is_some(),
                 lost: false,
+                #[cfg(windows)]
+                window_icon: config.window.and_then(|w| w.icon),
+                _config_path: config_path,
+                _device: device,
+                _hooks: registration,
+                _console: console,
+                prompts: Vec::new(),
             };
+            session.check_callbacks()?;
+            if let Some(policy) = config.policy {
+                session.set_session_policy(policy)?;
+            }
             if let Some(policy) = setup.inactivity {
                 session.apply_inactivity(policy)?;
             }
-            if let Some(path) = &config.log_file {
-                let result = session.boolean("open log", || sys::od_log_open());
-                if let Err(Error::Native { code: 0, .. }) = result {
-                    // V6 leaves file errors in the C runtime. Unix shares
-                    // errno with Rust. Windows GetLastError is unrelated.
-                    #[cfg(unix)]
-                    let cause = std::io::Error::last_os_error();
-                    #[cfg(windows)]
-                    let cause = std::io::Error::other("native log initialization failed");
-                    return Err(Error::Io(std::io::Error::new(
-                        cause.kind(),
-                        format!("cannot open log {}: {cause}", path.display()),
-                    )));
-                }
-                result?;
+            for message in messages {
+                session.install_message(message)?;
+            }
+            if session.logging && !config.defer_log {
+                session.open_log()?;
             }
             Ok(session)
         }
@@ -203,25 +294,32 @@ impl Session {
     }
 
     pub(crate) fn close(&mut self, hangup: bool) -> Result<()> {
+        self.shutdown(crate::Shutdown { code: 0, hangup })
+    }
+
+    pub(crate) fn shutdown(&mut self, options: crate::Shutdown) -> Result<()> {
         if EXITING.swap(true, Ordering::AcqRel) {
-            return Ok(());
+            return hooks::take_error();
         }
         // SAFETY: This is the sole transition to closing. The stored pointer
         // remains valid for direct reads after native shutdown. Clear stale
         // diagnostics so only errors reported during cleanup are surfaced.
         let code = unsafe {
             (*self.control.as_ptr()).od_error = 0;
-            sys::od_exit(0, hangup.into());
+            // Explicit cleanup, including Drop, always returns to Rust.
+            (*self.control.as_ptr()).od_noexit = 1;
+            sys::od_exit(options.code, options.hangup.into());
             (*self.control.as_ptr()).od_error
         };
-        if code == 0 {
+        let cleanup = if code == 0 {
             Ok(())
         } else {
             Err(Error::Native {
                 operation: "shutdown",
                 code: code.into(),
             })
-        }
+        };
+        crate::builder::combine(hooks::take_error(), cleanup)
     }
 }
 
@@ -280,5 +378,28 @@ impl Session {
             op();
             None
         })
+    }
+}
+
+#[derive(Clone)]
+pub(crate) struct ChatFlag(NonNull<sys::tODControl>);
+impl Session {
+    pub(crate) fn chat_flag(&self) -> ChatFlag {
+        ChatFlag(self.control)
+    }
+}
+impl ChatFlag {
+    pub(crate) fn active(&self) -> bool {
+        // SAFETY: NonNull confines this token to the application thread.
+        // The V6 control block has static storage and the exit hook disables
+        // the token before cleanup. This read never reenters the library.
+        !EXITING.load(Ordering::Acquire) && unsafe { (*self.0.as_ptr()).od_chat_active != 0 }
+    }
+    pub(crate) fn end(&self) {
+        if self.active() {
+            // SAFETY: V6 explicitly supports clearing this flag from owner
+            // callbacks. No reference into the control record crosses a call.
+            unsafe { (*self.0.as_ptr()).od_chat_active = 0 }
+        }
     }
 }

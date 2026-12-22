@@ -32,6 +32,8 @@ failure records
 [`ERR_GENERALFAILURE`](../constants/errors.md#err_generalfailure). Because the
 text formats are opened in replacement mode and `EXITINFO.BBS` is updated in
 place, a failed rewrite may leave a truncated or partially updated file.
+On case-sensitive filesystems, use the lowercase name `exitinfo.bbs` for
+the binary file. Both startup and shutdown use this spelling.
 
 If `bTermCall` is [`TRUE`](../constants/general.md#true), OpenDoors treats the operation as termination of the
 call. For a remote session it waits up to ten seconds for pending output,

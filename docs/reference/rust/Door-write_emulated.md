@@ -8,6 +8,8 @@ Interpret a trusted terminal display stream.
 pub fn write_emulated(&mut self, bytes: &[u8], to: Destination) -> Result<()>
 ```
 
+Related type · [`Destination`](types.md#destination)
+
 ## Description
 
 Pass a NUL-free stream containing plain bytes, ANSI, AVATAR or supported BBS codes.

@@ -84,6 +84,7 @@ fn invalid_settings_do_not_consume_the_session() -> Result<()> {
         let warning = (*ptr).od_inactive_warning;
         assert_eq!(warning, 17);
     }
+    assert_eq!(door.terminal()?.encoding, Encoding::Cp437);
     assert_eq!(door.time_remaining()?, TimeRemaining::Finite(MINUTE * 4));
     assert_eq!(
         door.inactivity()?,
