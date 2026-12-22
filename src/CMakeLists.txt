@@ -54,6 +54,7 @@ set(OPENDOORS_PUBLIC_HEADERS
     "${PROJECT_SOURCE_DIR}/include/OpenDoor.h")
 set(OPENDOORS_PRIVATE_HEADERS
     ODCom.h
+    ODCP437.h
     ODConsole.h
     ODCore.h
     ODFormat.h

@@ -53,6 +53,13 @@ jobs:
     with:
       full: true
 
+  windows-openwatcom:
+    name: Open Watcom Win32 SDK
+    needs: validate
+    uses: ./.github/workflows/windows-watcom.yml
+    with:
+      asset_version: ${{ needs.validate.outputs.asset_version }}
+
   windows-msvc:
     name: MSVC ${{ matrix.architecture }} SDK
     needs: validate
@@ -714,6 +721,7 @@ jobs:
       - validate
       - windows-msvc
       - windows-mingw
+      - windows-openwatcom
       - macos
       - companion
       - dos-openwatcom
@@ -740,7 +748,8 @@ jobs:
         run: |
           find dist -maxdepth 1 -type f -print -exec file {} \;
           count=$(find dist -maxdepth 1 -type f | wc -l)
-          test "$count" -eq 11
+          test "$count" -eq 12
+          test -s "dist/OpenDoors-${{ needs.validate.outputs.asset_version }}-windows-openwatcom-x86.zip"
 
       - name: Upload combined dry-run artifact
         uses: actions/upload-artifact@v7

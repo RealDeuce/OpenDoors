@@ -135,6 +135,25 @@ installed-package and extended socket-driven test commands. Behavioral and
 design problems discovered while characterizing the current implementation
 should be reported through the project issue tracker.
 
+The regression and release workflows build one Open Watcom x86 SDK for
+Windows 95 and NT 4.0. They unpack the ZIP, link its GUI example, and run
+console and public lifecycle tests under both Wine profiles. Checks cover
+the reported OS family and version, screen cells, keyboard input and code
+pages before and after shutdown.
+Compatibility with original Windows installations still needs native testing.
+To repeat the checks on Linux with Open Watcom, 32-bit Wine and Xvfb available,
+run the following from the repository root.
+
+```sh
+export WATCOM="$HOME/watcom"
+export PATH="$WATCOM/binl:$PATH"
+xvfb-run -a python3 tools/test_windows_console.py
+```
+
+The runner writes the tested `OpenDoors-*-windows-openwatcom-x86.zip`
+and its private Wine prefix under `build/win32-console`.
+Use `--build DIRECTORY` to choose another location.
+
 Tests require a Python 3 interpreter. When `BUILD_TESTING` is not specified,
 CMake disables it automatically if Python 3 is unavailable, so Python is not
 required to build or install the libraries and examples. Explicitly setting

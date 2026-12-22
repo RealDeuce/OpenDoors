@@ -138,13 +138,14 @@ gh run download "$run" --name "OpenDoors-$version-dry-run-release-assets" \
   --dir "build/rehearsal-$run"
 ```
 
-Expect **11 archives** from the collection job. Check names and contents
+Expect **12 archives** from the collection job. Check names and contents
 against [the staging script](tools/stage_release.py) and the workflow.
 
 | Count | Contents |
 | ---: | --- |
 | 2 | MSVC x86 and x64, including both static runtimes |
 | 3 | MinGW i686, MinGW x86-64 and UCRT64 x86-64 |
+| 1 | Open Watcom Win32 x86 for Windows 95 and NT 4.0 |
 | 2 | macOS x86-64 and arm64 |
 | 3 | DOS large model for Turbo C 2.01 and Open Watcom, plus Open Watcom DOS32 |
 | 1 | Offline documentation, C examples, personalities and runtime data |
@@ -152,7 +153,12 @@ against [the staging script](tools/stage_release.py) and the workflow.
 Unpack in fresh directories. Check `VERSION`, notices and each SDK's
 `BUILDINFO.txt` against the commit, toolchain and target. Open `docs/index.html`
 offline from the companion bundle and build its examples using its README.
-For a matching desktop SDK, set `prefix` to its absolute extracted root.
+For the Open Watcom Win32 ZIP, follow its `README.TXT` to link the GUI
+example. Check that the workflow built consumers from the extracted SDK
+and passed both console and lifecycle tests in the win95 and nt40 Wine
+profiles. The archive contains a single static library for both systems.
+
+For a matching CMake SDK, set `prefix` to its absolute extracted root.
 Test the [external consumer](tests/package_consumer/CMakeLists.txt) with
 the matching compiler and put the SDK's DLL directory on `PATH` on Windows.
 
@@ -215,7 +221,7 @@ gh release view "$tag" --json url,tagName,isDraft,isPrerelease,assets
   gh release download "$tag" --dir "build/published-$run"
   diff -qr "build/assets-$run" "build/published-$run"
   set -- "build/published-$run"/*
-  test "$#" -eq 11
+  test "$#" -eq 12
   for file do
     gh attestation verify "$file" --repo RealDeuce/OpenDoors \
       --source-ref "refs/tags/$tag" --source-digest "$sha"
@@ -225,7 +231,7 @@ gh release view "$tag" --json url,tagName,isDraft,isPrerelease,assets
 ```
 
 Repeat the archive and consumer checks on the downloaded files. Record
-all 11 successful attestations and SHA-256 hashes. If anything changes,
+all 12 successful attestations and SHA-256 hashes. If anything changes,
 rehearse the new commit and use the next unused RC number. Once the RC
 passes review and final publication is approved, set `tag="v$version"`
 and repeat this section on the same commit. The final tag rebuilds every

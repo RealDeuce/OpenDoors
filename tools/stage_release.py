@@ -61,6 +61,25 @@ def metadata(args):
     write_buildinfo(destination / "BUILDINFO.txt", args)
 
 
+def win32(args):
+    destination = Path(args.destination)
+    reset_directory(destination)
+    for directory in ("include", "lib", "examples", "licenses"):
+        (destination / directory).mkdir()
+    for header in ("OpenDoor.h", "ODStat.h"):
+        shutil.copy2(ROOT / "include" / header, destination / "include")
+    shutil.copy2(args.library, destination / "lib/ODWin32.lib")
+    shutil.copy2(args.resources, destination / "lib/ODRes.res")
+    shutil.copy2(ROOT / "examples/ex_hello.c", destination / "examples")
+    shutil.copy2(ROOT / "LICENSE", destination / "licenses/OpenDoors.txt")
+    shutil.copy2(ROOT / "VERSION", destination / "VERSION")
+    write_buildinfo(destination / "BUILDINFO.txt", args)
+    for name in ("README.TXT", "odoors.rsp"):
+        source = ROOT / "release/win32" / name
+        with (destination / name).open("w", encoding="ascii", newline="\r\n") as output:
+            output.write(source.read_text(encoding="ascii"))
+
+
 def dos(args):
     destination = Path(args.destination)
     reset_directory(destination)
@@ -204,6 +223,13 @@ def main():
     metadata_parser.add_argument("--prefix", required=True)
     add_metadata_arguments(metadata_parser)
     metadata_parser.set_defaults(function=metadata)
+
+    win32_parser = subparsers.add_parser("win32")
+    win32_parser.add_argument("--library", required=True)
+    win32_parser.add_argument("--resources", required=True)
+    win32_parser.add_argument("--destination", required=True)
+    add_metadata_arguments(win32_parser)
+    win32_parser.set_defaults(function=win32)
 
     dos_parser = subparsers.add_parser("dos")
     dos_parser.add_argument("--library", required=True)

@@ -40,6 +40,9 @@ The public C version macro is `OD_VERSION 0x640`.
 - MinGW SDKs are supplied for MINGW32/i686, MINGW64/x86_64, and
   UCRT64/x86_64. They are separate from and not link-compatible with MSVC
   libraries.
+- One Open Watcom x86 SDK covers Windows 95 and NT 4.0. It includes the
+  static C library, compiled Windows resources, a linker response file and
+  a GUI example. Console and lifecycle tests run under both Wine profiles.
 - macOS SDKs are supplied separately for x86_64 targeting macOS 10.13 and
   arm64 targeting macOS 11.0.
 - DOS large-model SDKs are supplied for Open Watcom and Turbo C 2.01. The

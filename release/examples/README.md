@@ -11,7 +11,10 @@ cmake -S . -B build \
 cmake --build build
 ```
 
-`Shared` and `Static` are available in every current desktop SDK.
+For the Open Watcom Win32 SDK, follow the `README.TXT` in that ZIP to
+compile and link C examples with `wcc386` and `wlink`.
+
+`Shared` and `Static` are available in every CMake desktop SDK.
 `StaticMT` is available in MSVC SDKs and uses Microsoft's static C runtime.
 
 The `ex_vote` target enables its multi-node sidecar locking and uses a fixed,

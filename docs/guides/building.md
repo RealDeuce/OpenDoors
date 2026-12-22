@@ -35,7 +35,7 @@ macOS dynamic-library equivalent). On Windows, the shared build produces
 
 The install step installs the selected libraries, [`OpenDoor.h`](../reference/api/index.md),
 [`ODStat.h`](../reference/personality/index.md), the license, and
-CMake package files. Desktop SDKs also include the [C++20 interface](../reference/cpp/index.md)
+CMake package files. CMake desktop SDKs also include the [C++20 interface](../reference/cpp/index.md)
 `opendoors.hpp` and its supporting headers. When upgrading from 6.3,
 [rebuild against the new ABI](versioning.md#upgrading-from-63-to-64).
 A downstream CMake project can request either installed library variant.
@@ -47,7 +47,7 @@ target_link_libraries(mydoor PRIVATE OpenDoors::Static)
 
 Use the `Shared` component and `OpenDoors::Shared` target for dynamic linking.
 Requesting a component which was not built causes `find_package()` to fail.
-Windows packages also expose `SharedConsole`, `StaticConsole`, and, when
+Windows CMake packages also expose `SharedConsole`, `StaticConsole`, and, when
 enabled, `StaticMTConsole`. Each Console target links the corresponding same
 binary and propagates `OD_WINDOWS_CONSOLE`, which selects the `argc`/`argv`
 spelling of [`od_parse_cmd_line()`](../reference/api/od_parse_cmd_line.md). A
@@ -76,6 +76,23 @@ separate:
 
 Use `-Clean` when the selected build tree must be recreated. All example
 programs are self-contained apart from their OpenDoors dependency.
+
+## Open Watcom for Windows 95 and NT 4.0
+
+Use the `windows-openwatcom-x86.zip` release package for either system.
+It supplies a static C library and a linker response file. From the
+extracted SDK root, build a console door named `door.c` with Open Watcom 2.0.
+
+```sh
+wcc386 -bt=nt -bm -3r -za99 -dWIN32 -dOD_WIN32_STATIC -dOD_WINDOWS_CONSOLE -i=include -fo=door.obj door.c
+wlink system win95 runtime console=4.0 name door.exe file door.obj @odoors.rsp
+```
+
+The response file links `lib/ODWin32.lib` and Winsock 1 and embeds
+`lib/ODRes.res`. Use the multithreaded runtime (`-bm`) and register calling
+convention (`-3r`) throughout the door. See the SDK's `README.TXT` for the
+included GUI example and [Windows programming](windows.md#console-character-encoding)
+for console encoding on each system.
 
 ## Unix operator display
 

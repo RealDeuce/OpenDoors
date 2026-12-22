@@ -210,6 +210,7 @@ shared-lib: ${ODOORS_SHLIB}${LIB_SUFFIX}
 # Name of all headers.
 #
 HEADERS= ${HEADERDIR}ODCom.h\
+         ${HEADERDIR}ODCP437.h\
          ${HEADERDIR}ODCore.h\
          ${HEADERDIR}ODFormat.h\
          ${HEADERDIR}ODGen.h\

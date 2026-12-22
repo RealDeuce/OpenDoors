@@ -31,6 +31,9 @@ Traditional OpenDoors version 6.40.
   headers, sources and example data while preserving the C examples.
   Vote supports portable shared files and Ski builds without xpdev.
 - Added a cooperative Windows console frontend and a one-row personality.
+  The native console uses Unicode on NT-based Windows and leaves the
+  console code pages unchanged. The Windows 9x fallback requests CP437
+  and continues if Windows rejects the request.
   The optional graphical operator display supports indexed bitmap frames,
   mouse input and pointer visibility. Doors can query whether local output
   uses a terminal.

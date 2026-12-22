@@ -1,7 +1,9 @@
 # Windows programming
 
 OpenDoors supports native Windows doors built with current 32-bit or 64-bit
-MSVC and MinGW toolchains. A Windows door can use a socket inherited from a
+MSVC and MinGW toolchains. For Windows 95 and NT 4.0, use the
+[Open Watcom Win32 SDK](building.md#open-watcom-for-windows-95-and-nt-40).
+A Windows door can use a socket inherited from a
 BBS, a caller-supplied communications handle, or local mode. The public API is
 the same API used on DOS and Unix-like systems, so most door logic should not
 need Windows-specific source code.
@@ -239,6 +241,28 @@ display. A remote session may instead fall back to silent operation when
 console creation fails.
 [`od_control.od_silent_mode`](../reference/control/runtime.md#od_silent_mode)
 continues to bypass console creation and console state management.
+
+### Console character encoding
+
+The native console on Windows NT and later uses Unicode keyboard and
+screen-buffer calls. OpenDoors leaves the console's input and output code
+pages alone. A door still supplies CP437 cells. For example, byte `0xB3`
+displays as `│` and typing `é` produces byte `0x82`. Graphics in cells
+`0x01` through `0x1F` and `0x7F` use their IBM glyphs. Keyboard control
+characters keep their usual byte values. A character outside CP437
+produces `?`. The console font determines which glyphs are visible.
+
+On Windows 95, 98 and Me, the 32-bit console code uses byte-oriented
+calls. It requests code page 437 for input and output and restores the
+saved code pages on shutdown. A failed code-page request leaves the
+session running. Local characters may then differ from the intended
+CP437 characters. Running a door on these systems also requires a
+compatible executable, runtime and system libraries.
+
+The traditional GUI uses the Windows stock OEM font. The optional
+`OPENDOORS_LOCAL_DISPLAY=window` console backend uses its own 8×16
+bitmap font. Neither path changes the
+[remote output encoding](../reference/control/connection.md#od_cp437_to_utf8_out).
 
 ## Threads and serialized API access
 
