@@ -148,6 +148,13 @@ static void ODTestKernelExec(void)
    ++kernelExecCalls;
 }
 
+static unsigned windowExitCalls;
+
+static void ODTestWindowExit(void)
+{
+   ++windowExitCalls;
+}
+
 static int ODTestExpandedConsole(BOOL window)
 {
    HANDLE output;
@@ -162,6 +169,8 @@ static int ODTestExpandedConsole(BOOL window)
    od_control.user_ansi = TRUE;
    od_control.user_screenwidth = 100;
    od_control.user_screen_length = 30;
+   if(window)
+      od_control.od_before_exit = ODTestWindowExit;
    od_init();
    od_set_cursor(30, 95);
    od_disp_str("WIDER");
@@ -171,13 +180,23 @@ static int ODTestExpandedConsole(BOOL window)
    {
       unsigned attempt;
       HWND display = NULL;
+      tODInputEvent event;
 
       for(attempt = 0; attempt < 100 && display == NULL; ++attempt)
       {
-         display = FindWindowA("STConsoleGDI", NULL);
+         DWORD owner = 0;
+         while((display = FindWindowExA(NULL, display, "STConsoleGDI", NULL)) != NULL)
+         {
+            GetWindowThreadProcessId(display, &owner);
+            if(owner == GetCurrentProcessId()) break;
+         }
          if(display == NULL) Sleep(10);
       }
       OD_TEST_CHECK(display != NULL);
+      OD_TEST_CHECK(PostMessageA(display, WM_CLOSE, 0, 0));
+      OD_TEST_CHECK(!od_get_input(&event, 4000, GETIN_NORMAL));
+      OD_TEST_CHECK(windowExitCalls == 1);
+      OD_TEST_CHECK(od_control_get() == NULL);
    }
    else
    {
@@ -194,8 +213,8 @@ static int ODTestExpandedConsole(BOOL window)
       OD_TEST_CHECK(info.dwCursorPosition.X == origin.X + 5);
       OD_TEST_CHECK(info.dwCursorPosition.Y == origin.Y);
       CloseHandle(output);
+      od_exit(0, FALSE);
    }
-   od_exit(0, FALSE);
    fputs("OPENDOORS_WINDOWS_CONSOLE_ACCEPTANCE_OK\n", stderr);
    return(0);
 }

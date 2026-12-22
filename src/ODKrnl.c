@@ -528,8 +528,18 @@ check_keyboard_again:
 #ifdef ODPLAT_WIN32
    if(ODPlatGetWindowsSubsystem() != kODWindowsSubsystemConsole)
       goto after_console_text_interface;
-#endif
 
+   {
+      int result = ODConsoleReadKey(&wKey, &btShiftStatus);
+      if(result < 0)
+      {
+         ODKrnlForceOpenDoorsShutdown(ERRORLEVEL_DROPTOBBS);
+         goto kernel_finished;
+      }
+      if(result == 0)
+         goto after_key_check;
+   }
+#else /* !ODPLAT_WIN32 */
    /* Don't check local keyboard if sysop DIS_SYSOP_KEYS is set, or if we */
    /* are operatingin silent mode.                                        */
    if(od_control.od_disable & DIS_SYSOP_KEYS
@@ -538,10 +548,6 @@ check_keyboard_again:
       goto after_key_check;
    }
 
-#ifdef ODPLAT_WIN32
-   if(!ODConsoleReadKey(&wKey, &btShiftStatus))
-      goto after_key_check;
-#else /* !ODPLAT_WIN32 */
 #if defined(__WATCOMC__)
    if(_bios_keybrd(_KEYBRD_READY) == 0)
       goto after_key_check;

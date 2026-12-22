@@ -11,7 +11,6 @@
 #include "ODCP437.h"
 #ifdef OD_WINDOWS_LOCAL_DISPLAY
 #include "ODDisplayConsole.h"
-#include "ODKrnl.h"
 #endif
 
 #ifdef ODPLAT_WIN32
@@ -403,7 +402,7 @@ BOOL ODConsoleWrite(const BYTE *pCells, INT nWidth, INT nHeight,
    return(TRUE);
 }
 
-BOOL ODConsoleReadKey(WORD *pwKey, BYTE *pbtShiftStatus)
+int ODConsoleReadKey(WORD *pwKey, BYTE *pbtShiftStatus)
 {
    INPUT_RECORD Record;
    DWORD dwRead;
@@ -411,22 +410,23 @@ BOOL ODConsoleReadKey(WORD *pwKey, BYTE *pbtShiftStatus)
    WORD wVirtualKey;
    BYTE btChar;
    BOOL bResult;
+   BOOL bSuppressKeys = (od_control.od_disable & DIS_SYSOP_KEYS)
+      || od_control.od_silent_mode;
 
+   if(pwKey == NULL || pbtShiftStatus == NULL)
+      return(0);
 #ifdef OD_WINDOWS_LOCAL_DISPLAY
    if(pWindowConsole != NULL)
    {
       int result;
 
-      if(pwKey == NULL || pbtShiftStatus == NULL)
-         return(FALSE);
+      /* A close event shares the window's queue with keyboard input. */
       result = ODDisplayConsoleReadKey(pWindowConsole, pwKey, pbtShiftStatus);
-      if(result < 0)
-         ODKrnlRequestShutdown(ERRORLEVEL_DROPTOBBS);
-      return(result > 0);
+      return(bSuppressKeys && result > 0 ? 0 : result);
    }
 #endif
-   if(!bConsoleActive || pwKey == NULL || pbtShiftStatus == NULL)
-      return(FALSE);
+   if(!bConsoleActive || bSuppressKeys)
+      return(0);
    if(wRepeatCount != 0)
    {
       --wRepeatCount;

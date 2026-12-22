@@ -185,9 +185,7 @@ static void handles_read_failure_and_zero_repeat(void)
 #ifdef OD_WINDOWS_LOCAL_DISPLAY
 
 #define UT_CUSTOM_MOCK_ODDisplayConsoleReadKey
-#define UT_CUSTOM_MOCK_ODKrnlRequestShutdown
 static int ut_window_result;
-static unsigned ut_window_closes;
 int utm_ODDisplayConsoleReadKey(tODDisplayConsole *console, unsigned short *key,
    unsigned char *shift)
 {
@@ -197,13 +195,7 @@ int utm_ODDisplayConsoleReadKey(tODDisplayConsole *console, unsigned short *key,
    return(ut_window_result);
 }
 
-void utm_ODKrnlRequestShutdown(BYTE reason)
-{
-   UT_ASSERT_EQ_UINT(ERRORLEVEL_DROPTOBBS, reason);
-   ++ut_window_closes;
-}
-
-static void passes_gdi_keys_and_requests_shutdown_on_text_window_close(void)
+static void distinguishes_gdi_keys_idle_and_close(void)
 {
    WORD key;
    BYTE shift;
@@ -216,16 +208,35 @@ static void passes_gdi_keys_and_requests_shutdown_on_text_window_close(void)
    UT_ASSERT(utt_ODConsoleReadKey(&key, &shift));
    UT_ASSERT_EQ_UINT(OD_KEY_F12 << 8, key);
    UT_ASSERT_EQ_UINT(2, shift);
+   od_control.od_disable = DIS_SYSOP_KEYS;
+   UT_ASSERT_EQ_INT(0, utt_ODConsoleReadKey(&key, &shift));
    ut_window_result = -1;
-   UT_ASSERT(!utt_ODConsoleReadKey(&key, &shift));
-   UT_ASSERT_EQ_UINT(1, ut_window_closes);
+   UT_ASSERT_EQ_INT(-1, utt_ODConsoleReadKey(&key, &shift));
+   od_control.od_disable = 0;
+   UT_ASSERT_EQ_INT(-1, utt_ODConsoleReadKey(&key, &shift));
    pWindowConsole = NULL;
 }
 #endif
 
+static void leaves_suppressed_native_input_unread(void)
+{
+   WORD key;
+   BYTE shift;
+   reset_fixture();
+   wRepeatCount = 1;
+   od_control.od_disable = DIS_SYSOP_KEYS;
+   UT_ASSERT(!utt_ODConsoleReadKey(&key, &shift));
+   od_control.od_disable = 0;
+   od_control.od_silent_mode = TRUE;
+   UT_ASSERT(!utt_ODConsoleReadKey(&key, &shift));
+   od_control.od_silent_mode = FALSE;
+   UT_ASSERT_EQ_UINT(1, wRepeatCount);
+}
+
 static const UTTestCase ut_cases[] = {
+   {"suppressed native input", leaves_suppressed_native_input_unread},
 #ifdef OD_WINDOWS_LOCAL_DISPLAY
-   {"GDI keyboard and close", passes_gdi_keys_and_requests_shutdown_on_text_window_close},
+   {"GDI keyboard and close", distinguishes_gdi_keys_idle_and_close},
 #endif
 
    {"Win9x keys", reads_legacy_console_bytes},

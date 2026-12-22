@@ -268,8 +268,16 @@ tODWindowsSubsystem utm_ODPlatGetWindowsSubsystem(void)
    return(ut_subsystem);
 }
 
-BOOL utm_ODConsoleReadKey(WORD *key, BYTE *shift)
+static BOOL ut_window_close;
+int utm_ODConsoleReadKey(WORD *key, BYTE *shift)
 {
+   if(ut_window_close)
+   {
+      ut_window_close = FALSE;
+      *key = 0;
+      *shift = 0;
+      return -1;
+   }
    if(ut_bios_index >= ut_bios_count)
       return(FALSE);
    *key = ut_bios_keys[ut_bios_index];
@@ -780,6 +788,17 @@ static void handles_hangup_and_drop_keys(void)
    utt_od_kernel();
    UT_ASSERT_EQ_UINT(1, ut_shutdown_calls);
    UT_ASSERT_EQ_UINT(ERRORLEVEL_DROPTOBBS, ut_shutdown_reason);
+#ifdef ODPLAT_WIN32
+   reset_kernel();
+   prepare_keyboard();
+   ut_window_close = TRUE;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(1, ut_shutdown_calls);
+   UT_ASSERT_EQ_UINT(ERRORLEVEL_DROPTOBBS, ut_shutdown_reason);
+   UT_ASSERT_EQ_UINT(0, ut_dispatches);
+   UT_ASSERT_EQ_UINT(0, ut_time_update_calls);
+   UT_ASSERT(!bKernelActive);
+#endif
 }
 
 static void defers_chat_and_shell_without_blocking_control_keys(void)
