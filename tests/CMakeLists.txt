@@ -48,12 +48,12 @@ if(OPENDOORS_BUILD_STATIC)
         foreach(name IN ITEMS
             config_callback config_paths config_directory_failure
             custom_drop_lines default_config sfdoors_login_time dir_basename
-            dir_stat dir_file_type unix_spawn telnet_socket)
+            dir_stat dir_file_type unix_spawn spawn_time telnet_socket)
             opendoors_add_library_test(${name})
         endforeach()
         set_tests_properties(
             config_callback config_paths config_directory_failure
-            custom_drop_lines default_config sfdoors_login_time unix_spawn telnet_socket
+            custom_drop_lines default_config sfdoors_login_time unix_spawn spawn_time telnet_socket
             PROPERTIES TIMEOUT 10)
     endif()
 

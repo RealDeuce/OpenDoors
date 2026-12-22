@@ -5961,7 +5961,7 @@
           "name": "ODSpawnVPEInternal",
           "signature_line": 441,
           "body_line": 456,
-          "end_line": 748,
+          "end_line": 803,
           "platforms": [
             "unix",
             "windows",
@@ -5972,9 +5972,9 @@
         },
         {
           "name": "_spawnvpe",
-          "signature_line": 748,
-          "body_line": 772,
-          "end_line": 822,
+          "signature_line": 803,
+          "body_line": 827,
+          "end_line": 877,
           "platforms": [
             "unix",
             "dos16"
@@ -5983,9 +5983,9 @@
         },
         {
           "name": "addvect",
-          "signature_line": 822,
-          "body_line": 837,
-          "end_line": 873,
+          "signature_line": 877,
+          "body_line": 892,
+          "end_line": 928,
           "platforms": [
             "dos16"
           ],
@@ -5993,9 +5993,9 @@
         },
         {
           "name": "savevect",
-          "signature_line": 873,
-          "body_line": 886,
-          "end_line": 904,
+          "signature_line": 928,
+          "body_line": 941,
+          "end_line": 959,
           "platforms": [
             "dos16"
           ],
@@ -6003,9 +6003,9 @@
         },
         {
           "name": "testfile",
-          "signature_line": 904,
-          "body_line": 921,
-          "end_line": 987,
+          "signature_line": 959,
+          "body_line": 976,
+          "end_line": 1042,
           "platforms": [
             "dos16"
           ],
@@ -6013,9 +6013,9 @@
         },
         {
           "name": "tempfile",
-          "signature_line": 987,
-          "body_line": 1002,
-          "end_line": 1039,
+          "signature_line": 1042,
+          "body_line": 1057,
+          "end_line": 1094,
           "platforms": [
             "dos16"
           ],
@@ -6023,9 +6023,9 @@
         },
         {
           "name": "cmdenv",
-          "signature_line": 1039,
-          "body_line": 1061,
-          "end_line": 1182,
+          "signature_line": 1094,
+          "body_line": 1116,
+          "end_line": 1237,
           "platforms": [
             "dos16"
           ],
@@ -6033,9 +6033,9 @@
         },
         {
           "name": "doxspawn",
-          "signature_line": 1182,
-          "body_line": 1200,
-          "end_line": 1289,
+          "signature_line": 1237,
+          "body_line": 1255,
+          "end_line": 1344,
           "platforms": [
             "dos16"
           ],
@@ -6043,9 +6043,9 @@
         },
         {
           "name": "_spawnve",
-          "signature_line": 1289,
-          "body_line": 1309,
-          "end_line": 1350,
+          "signature_line": 1344,
+          "body_line": 1364,
+          "end_line": 1405,
           "platforms": [
             "dos16"
           ],
@@ -6053,9 +6053,9 @@
         },
         {
           "name": "ODUnixExecProgram",
-          "signature_line": 1355,
-          "body_line": 1362,
-          "end_line": 1421,
+          "signature_line": 1410,
+          "body_line": 1417,
+          "end_line": 1476,
           "platforms": [
             "unix"
           ],
@@ -6063,9 +6063,9 @@
         },
         {
           "name": "ODUnixReportSpawnError",
-          "signature_line": 1421,
-          "body_line": 1426,
-          "end_line": 1450,
+          "signature_line": 1476,
+          "body_line": 1481,
+          "end_line": 1505,
           "platforms": [
             "unix"
           ],
@@ -6073,9 +6073,9 @@
         },
         {
           "name": "ODUnixReadSpawnError",
-          "signature_line": 1450,
-          "body_line": 1455,
-          "end_line": 1484,
+          "signature_line": 1505,
+          "body_line": 1510,
+          "end_line": 1539,
           "platforms": [
             "unix"
           ],
@@ -6083,9 +6083,9 @@
         },
         {
           "name": "ODUnixWaitForChild",
-          "signature_line": 1484,
-          "body_line": 1487,
-          "end_line": 1496,
+          "signature_line": 1539,
+          "body_line": 1542,
+          "end_line": 1551,
           "platforms": [
             "unix"
           ],
@@ -6093,9 +6093,9 @@
         },
         {
           "name": "_spawnvpe",
-          "signature_line": 1496,
-          "body_line": 1516,
-          "end_line": 1673,
+          "signature_line": 1551,
+          "body_line": 1571,
+          "end_line": 1728,
           "platforms": [
             "unix",
             "dos16"

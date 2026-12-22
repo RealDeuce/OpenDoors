@@ -5,7 +5,6 @@
 #define UT_CUSTOM_MOCK_ODWaitDrain
 #define UT_CUSTOM_MOCK_ODComClose
 #define UT_CUSTOM_MOCK_ODComOpen
-#define UT_CUSTOM_MOCK_ODDWordDivide
 #define UT_CUSTOM_MOCK_ODInQueueResetLastActivity
 #define UT_CUSTOM_MOCK_od_clear_keybuffer
 #ifdef OD_UNIX_LOCAL_DISPLAY
@@ -74,6 +73,55 @@ typedef INT16 UTSpawnResult;
 #endif
 static UTSpawnResult ut_spawn_result;
 static BOOL ut_wait_aborts;
+static BOOL ut_resume_fails;
+static BOOL ut_close_fails;
+#ifdef ODPLAT_NIX
+static int ut_errno_value;
+#define UT_ERRNO_STORAGE ut_errno_value
+#include "../unix_errno_mock.h"
+#endif
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+static BOOL ut_inheritable;
+static unsigned ut_inherit_calls, ut_inherit_fail_at;
+#ifdef ODPLAT_NIX
+#include <stdarg.h>
+#define UT_CUSTOM_MOCK_fcntl
+int utm_fcntl(int file, int command, ...)
+{
+   va_list args;
+   UT_ASSERT_EQ_INT((int)od_control.od_open_handle, file);
+   if(++ut_inherit_calls == ut_inherit_fail_at)
+   {
+      errno = EIO;
+      return(-1);
+   }
+   if(command == F_GETFD) return(ut_inheritable ? 0 : FD_CLOEXEC);
+   UT_ASSERT_EQ_INT(F_SETFD, command);
+   va_start(args, command);
+   ut_inheritable = !(va_arg(args, int) & FD_CLOEXEC);
+   va_end(args);
+   return(0);
+}
+#else
+#define UT_CUSTOM_MOCK_GetHandleInformation
+#define UT_CUSTOM_MOCK_SetHandleInformation
+BOOL WINAPI utm_GetHandleInformation(HANDLE handle, LPDWORD flags)
+{
+   UT_ASSERT_EQ_PTR((HANDLE)od_control.od_open_handle, handle);
+   if(++ut_inherit_calls == ut_inherit_fail_at) return(FALSE);
+   *flags = ut_inheritable ? HANDLE_FLAG_INHERIT : 0;
+   return(TRUE);
+}
+BOOL WINAPI utm_SetHandleInformation(HANDLE handle, DWORD mask, DWORD flags)
+{
+   UT_ASSERT_EQ_PTR((HANDLE)od_control.od_open_handle, handle);
+   UT_ASSERT_EQ_INT(HANDLE_FLAG_INHERIT, mask);
+   if(++ut_inherit_calls == ut_inherit_fail_at) return(FALSE);
+   ut_inheritable = (flags & HANDLE_FLAG_INHERIT) != 0;
+   return(TRUE);
+}
+#endif
+#endif
 static BOOL ut_init_succeeds;
 static time_t ut_times[2];
 static unsigned ut_time_index;
@@ -103,13 +151,13 @@ time_t utm_time(time_t *storage)
 void utm_ODWaitDrain(tODMilliSec maximum)
 { UT_ASSERT(maximum == 10000); ++ut_wait_calls; if(ut_wait_aborts) bODInitialized = FALSE; }
 tODResult utm_ODComClose(tPortHandle port)
-{ UT_ASSERT_EQ_PTR(hSerialPort, port); ++ut_close_calls; return(kODRCSuccess); }
+{ UT_ASSERT_EQ_PTR(hSerialPort, port); ++ut_close_calls;
+  return(ut_close_fails ? kODRCGeneralFailure : kODRCSuccess); }
 tODResult utm_ODComOpen(tPortHandle port)
-{ UT_ASSERT_EQ_PTR(hSerialPort, port); ++ut_open_calls; return(kODRCSuccess); }
-BOOL utm_ODDWordDivide(DWORD *quotient, DWORD *remainder, DWORD dividend, DWORD divisor)
 {
-   UT_ASSERT_NOT_NULL(quotient); UT_ASSERT_NULL(remainder); UT_ASSERT(divisor == 60);
-   *quotient = dividend / divisor; return(TRUE);
+   UT_ASSERT_EQ_PTR(hSerialPort, port);
+   ++ut_open_calls;
+   return(ut_resume_fails ? kODRCGeneralFailure : kODRCSuccess);
 }
 void utm_ODInQueueResetLastActivity(tODInQueueHandle queue)
 { UT_ASSERT_EQ_PTR(hODInputQueue, queue); ++ut_reset_activity_calls; }
@@ -149,6 +197,10 @@ static UTSpawnResult ut_spawn_primitive(INT16 mode, const char *path,
    const char *const arguments[], const char *const environment[])
 {
    ++ut_spawn_calls; UT_ASSERT(mode == P_WAIT || mode == P_NOWAIT);
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   if(mode == P_WAIT && od_control.baud && (od_control.od_open_handle || bBBSDevOpenHandleSet))
+      UT_ASSERT(!ut_inheritable);
+#endif
    UT_ASSERT(strcmp(path, "program") == 0);
 #ifdef ODPLAT_WIN32
    UT_ASSERT_EQ_PTR(ut_expect_quoted_arguments ? ut_quoted_arguments :
@@ -263,6 +315,15 @@ void utm_ODDirChangeCurrent(char *directory)
 
 static void reset_spawnvpe(void)
 {
+   ut_close_fails = ut_resume_fails = FALSE;
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   ut_inherit_calls = ut_inherit_fail_at = 0;
+   ut_inheritable = TRUE;
+   bBBSDevOpenHandleSet = FALSE;
+#ifdef ODPLAT_NIX
+   errno = 0;
+#endif
+#endif
    bBBSDevSession = bBBSDevDeadlineSet = FALSE;
    memset(&od_control, 0, sizeof(od_control)); bODInitialized = TRUE;
    ut_init_succeeds = TRUE;
@@ -443,6 +504,78 @@ static void covers_dos_screen_wait_and_serial_paths(void)
 }
 #endif
 
+static void reports_failure_to_resume_a_numbered_port(void)
+{
+   reset_spawnvpe();
+   od_control.baud = 9600;
+   ut_close_fails = TRUE;
+   UT_ASSERT_EQ_INT(-1, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_INT(ERR_GENERALFAILURE, od_control.od_error);
+   UT_ASSERT_EQ_UINT(0, ut_spawn_calls);
+   UT_ASSERT_EQ_UINT(0, ut_open_calls);
+
+   reset_spawnvpe();
+   od_control.baud = 9600;
+   ut_resume_fails = TRUE;
+   UT_ASSERT_EQ_INT(-1, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_INT(ERR_GENERALFAILURE, od_control.od_error);
+   UT_ASSERT_EQ_UINT(1, ut_spawn_calls);
+   UT_ASSERT_EQ_UINT(1, ut_open_calls);
+   UT_ASSERT_EQ_UINT(0, ut_clear_calls);
+   UT_ASSERT_EQ_UINT(1, ut_api_exit_calls);
+}
+
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+static void leaves_supplied_transports_open(void)
+{
+   unsigned failure;
+   reset_spawnvpe();
+   od_control.baud = 38400;
+   od_control.od_open_handle = 42;
+   od_control.od_com_method = COM_SOCKET;
+   UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_UINT(0, ut_close_calls);
+   UT_ASSERT_EQ_UINT(0, ut_open_calls);
+   UT_ASSERT_EQ_UINT(1, ut_clear_calls);
+   UT_ASSERT(ut_inheritable);
+   UT_ASSERT_EQ_UINT(3, ut_inherit_calls);
+
+   reset_spawnvpe();
+   od_control.baud = 9600;
+   bBBSDevOpenHandleSet = TRUE;
+   ut_spawn_result = -1;
+   UT_ASSERT_EQ_INT(-1, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_UINT(1, ut_spawn_calls);
+   UT_ASSERT_EQ_UINT(0, ut_close_calls);
+   UT_ASSERT_EQ_UINT(0, ut_open_calls);
+   UT_ASSERT(ut_inheritable);
+
+   reset_spawnvpe();
+   od_control.baud = 9600;
+   od_control.od_open_handle = 42;
+   ut_inheritable = FALSE;
+   UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_UINT(1, ut_inherit_calls);
+   UT_ASSERT(!ut_inheritable);
+
+   for(failure = 1; failure <= 3; ++failure)
+   {
+      reset_spawnvpe();
+      od_control.baud = 9600;
+      od_control.od_open_handle = 42;
+      ut_inherit_fail_at = failure;
+      UT_ASSERT_EQ_INT(-1, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
+      UT_ASSERT_EQ_INT(ERR_GENERALFAILURE, od_control.od_error);
+      UT_ASSERT_EQ_UINT(failure == 3, ut_spawn_calls);
+      UT_ASSERT_EQ_UINT(0, ut_open_calls);
+      UT_ASSERT_EQ_UINT(1, ut_api_exit_calls);
+#ifdef ODPLAT_NIX
+      UT_ASSERT_EQ_INT(EIO, errno);
+#endif
+   }
+}
+#endif
+
 static void covers_time_accounting_modes(void)
 {
    reset_spawnvpe();
@@ -450,26 +583,33 @@ static void covers_time_accounting_modes(void)
    od_control.user_timelimit = 32767;
    UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
    UT_ASSERT_EQ_INT(32767, od_control.user_timelimit);
+   UT_ASSERT(nNextTimeDeductTime == 120);
 
    reset_spawnvpe();
    bBBSDevSession = TRUE;
    UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
-   UT_ASSERT_EQ_INT(18, od_control.user_timelimit);
+   UT_ASSERT_EQ_INT(20, od_control.user_timelimit);
+   UT_ASSERT(nNextTimeDeductTime == 0);
 
    reset_spawnvpe();
    bBBSDevSession = bBBSDevDeadlineSet = TRUE;
    od_control.user_timelimit = 32767;
    UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
-   UT_ASSERT_EQ_INT(32765, od_control.user_timelimit);
+   UT_ASSERT_EQ_INT(32767, od_control.user_timelimit);
+   UT_ASSERT(nNextTimeDeductTime == 0);
 
    reset_spawnvpe();
    od_control.user_timelimit = 32767;
    UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
-   UT_ASSERT_EQ_INT(32765, od_control.user_timelimit);
+   UT_ASSERT_EQ_INT(32767, od_control.user_timelimit);
+   UT_ASSERT(nNextTimeDeductTime == 0);
 
    reset_spawnvpe();
    UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
-   UT_ASSERT_EQ_INT(18, od_control.user_timelimit);
+   /* The real buffer clear runs the kernel. This isolated mock does not. */
+   UT_ASSERT_EQ_INT(20, od_control.user_timelimit);
+   UT_ASSERT(nNextTimeDeductTime == 0);
+   UT_ASSERT_EQ_UINT(1, ut_clear_calls);
    reset_spawnvpe(); bIsShell = TRUE;
    UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
    UT_ASSERT(nNextTimeDeductTime == 120);
@@ -507,6 +647,10 @@ static void hands_the_terminal_to_a_blocking_subprocess(void)
 #endif
 
 static const UTTestCase ut_cases[] = {
+   {"port resume failure", reports_failure_to_resume_a_numbered_port},
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   {"supplied transports", leaves_supplied_transports_open},
+#endif
 #ifdef OD_UNIX_LOCAL_DISPLAY
    {"local terminal handoff", hands_the_terminal_to_a_blocking_subprocess},
 #endif

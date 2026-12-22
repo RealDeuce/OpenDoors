@@ -456,7 +456,17 @@ static INT16 ODSpawnVPEInternal(INT16 nModeFlag, const char *pszPath,
 {
    INT16 nToReturn;
    time_t nStartUnixTime;
-   DWORD dwQuotient;
+   BOOL bSuspendPort = FALSE;
+   BOOL bPortError = FALSE;
+#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
+   BOOL bRestoreInheritance = FALSE;
+#ifdef ODPLAT_WIN32
+   DWORD dwHandleFlags;
+#else
+   int nDescriptorFlags = 0;
+   int nSpawnError;
+#endif
+#endif
 #ifdef OD_UNIX_LOCAL_DISPLAY
    int nDisplaySuspended = 0;
 #endif
@@ -606,9 +616,39 @@ static INT16 ODSpawnVPEInternal(INT16 nModeFlag, const char *pszPath,
       }
 #endif
 
+      /* Only ports opened by OpenDoors can be reopened by number. Keep
+       * supplied handles and all Telnet state intact in the parent. */
+      bSuspendPort = od_control.baud != 0;
+#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
+      if(bSuspendPort && (od_control.od_open_handle != 0 || bBBSDevOpenHandleSet))
+      {
+         bSuspendPort = FALSE;
+#ifdef ODPLAT_WIN32
+         if(!GetHandleInformation((HANDLE)od_control.od_open_handle, &dwHandleFlags))
+            bPortError = TRUE;
+         else if(dwHandleFlags & HANDLE_FLAG_INHERIT)
+         {
+            bRestoreInheritance = SetHandleInformation(
+               (HANDLE)od_control.od_open_handle, HANDLE_FLAG_INHERIT, 0);
+            bPortError = !bRestoreInheritance;
+         }
+#else
+         nDescriptorFlags = fcntl((int)od_control.od_open_handle, F_GETFD);
+         if(nDescriptorFlags == -1)
+            bPortError = TRUE;
+         else if(!(nDescriptorFlags & FD_CLOEXEC))
+         {
+            bRestoreInheritance = fcntl((int)od_control.od_open_handle,
+               F_SETFD, nDescriptorFlags | FD_CLOEXEC) != -1;
+            bPortError = !bRestoreInheritance;
+         }
+#endif
+      }
+#endif
+
 #ifdef ODPLAT_WIN32
       /* Send any configured modem command before closing communications. */
-      if(od_control.baud != 0)
+      if(bSuspendPort)
          ODInExDisableDTR();
 #endif /* ODPLAT_WIN32 */
 
@@ -616,10 +656,10 @@ static INT16 ODSpawnVPEInternal(INT16 nModeFlag, const char *pszPath,
       nSavedAPILevel = ODSyncAPIRelease();
 #endif /* OD_THREAD_SUPPORT */
 
-      /* Close serial port. */
-      if(od_control.baud != 0)
+      if(bSuspendPort && ODComClose(hSerialPort) != kODRCSuccess)
       {
-         ODComClose(hSerialPort);
+         bSuspendPort = FALSE;
+         bPortError = TRUE;
       }
    }
 #if !defined(ODPLAT_DOS) && !defined(ODPLAT_DOS32)
@@ -631,13 +671,16 @@ after_wait_shutdown:
       nSavedAPILevel = ODSyncAPIRelease();
 #endif /* OD_THREAD_SUPPORT */
 
-   /* Execute specified program with the specified arguments. */
+   /* Never launch with an unintended inherited connection. */
 #ifdef ODPLAT_DOS32
-   nToReturn = spawnvpe(nModeFlag, pszPath, papszArg, papszEnv);
+   nToReturn = bPortError ? -1 : spawnvpe(nModeFlag, pszPath, papszArg, papszEnv);
 #else
 #ifdef ODPLAT_WIN32
-   nSpawnResult = _spawnvpe(nModeFlag, pszPath, papszWindowsArguments,
-      papszEnv);
+   nSpawnResult = bPortError ? -1 : _spawnvpe(nModeFlag, pszPath,
+      papszWindowsArguments, papszEnv);
+   if(bRestoreInheritance && !SetHandleInformation(
+      (HANDLE)od_control.od_open_handle, HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT))
+      bPortError = TRUE;
    /* P_NOWAIT transfers a process handle. Keep its full width until it
     * is closed, since the public INT16 result can only report success. */
    if(nModeFlag == P_NOWAIT && nSpawnResult != -1)
@@ -652,7 +695,16 @@ after_wait_shutdown:
    if(papszQuotedWindowsArguments != NULL)
       free(papszQuotedWindowsArguments);
 #else
-   nToReturn = _spawnvpe(nModeFlag, pszPath, papszArg, papszEnv);
+   nToReturn = bPortError ? -1 : _spawnvpe(nModeFlag, pszPath, papszArg, papszEnv);
+#ifdef ODPLAT_NIX
+   nSpawnError = errno;
+   if(bRestoreInheritance && fcntl((int)od_control.od_open_handle,
+      F_SETFD, nDescriptorFlags) == -1)
+   {
+      nSpawnError = errno;
+      bPortError = TRUE;
+   }
+#endif
 #endif
 #endif
 
@@ -678,26 +730,20 @@ after_wait_shutdown:
    if(nModeFlag != P_WAIT) goto after_wait_restart;
 #endif
    {
-      /* Re-open serial port. */
-      if(od_control.baud != 0)
-      {
-         ODComOpen(hSerialPort);
-      }
+      if(bSuspendPort && ODComOpen(hSerialPort) != kODRCSuccess)
+         bPortError = TRUE;
 
 #ifdef OD_THREAD_SUPPORT
       ODSyncAPIReacquire(nSavedAPILevel);
 #endif /* OD_THREAD_SUPPORT */
 
-      if(!(bIsShell || od_control.od_spawn_freeze_time
+      /* The cooperative kernel owns all deductions, including any partial
+       * first minute. Only move its deadline for a suspended clock. */
+      if(bIsShell || od_control.od_spawn_freeze_time
          || (bBBSDevSession && !bBBSDevDeadlineSet
-            && od_control.user_timelimit == OD_TIMELIMIT_MAX)))
+            && od_control.user_timelimit == OD_TIMELIMIT_MAX))
       {
-        ODDWordDivide(&dwQuotient, NULL, time(NULL) - nStartUnixTime, 60L);
-        od_control.user_timelimit -= (int)dwQuotient;
-      }
-      else
-      {
-        nNextTimeDeductTime += time(NULL) - nStartUnixTime;
+         nNextTimeDeductTime += time(NULL) - nStartUnixTime;
       }
 
       /* Reset the time of the last input activity to the current time. */
@@ -705,8 +751,14 @@ after_wait_shutdown:
       /* how long the spawned-to program was active.                    */
       ODInQueueResetLastActivity(hODInputQueue);
 
-      /* Clear inbound buffer. */
-      od_clear_keybuffer();
+      /* Clearing input runs the kernel, which requires a working port. */
+      if(!bPortError)
+         od_clear_keybuffer();
+      else
+      {
+         od_control.od_error = ERR_GENERALFAILURE;
+         nToReturn = -1;
+      }
 
       /* Remove the spawn message box under Win32. */
 #ifdef ODPLAT_WIN32
@@ -744,6 +796,9 @@ RestoreDOSState:
 
    /* Return appropriate value. */
    OD_API_EXIT();
+#ifdef ODPLAT_NIX
+   if(nToReturn == -1) errno = nSpawnError;
+#endif
    return(nToReturn);
 }
 

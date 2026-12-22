@@ -62,6 +62,8 @@ opendoors_acceptance_test(command_line command_line_test.c)
 opendoors_acceptance_test(screen screen_test.c)
 if(WIN32)
     target_link_libraries(opendoors_acceptance_screen PRIVATE ws2_32)
+    opendoors_acceptance_test(spawn_socket spawn_transport_test.c)
+    target_link_libraries(opendoors_acceptance_spawn_socket PRIVATE ws2_32)
     opendoors_acceptance_test(windows_chat windows_chat_test.c)
     set_target_properties(opendoors_acceptance_windows_chat PROPERTIES
         WIN32_EXECUTABLE TRUE)
@@ -202,6 +204,16 @@ foreach(format IN ITEMS dorinfo chain sfdoors doorway gap wildcat callinfo
 endforeach()
 
 if(UNIX)
+    opendoors_acceptance_test(spawn_telnet spawn_transport_test.c telnet)
+    set_tests_properties(acceptance.spawn_telnet PROPERTIES
+        RESOURCE_LOCK opendoors-dropfiles ENVIRONMENT "OPENDOORS_LOCAL_DISPLAY=off")
+    foreach(transport IN ITEMS socket serial)
+        add_test(NAME "acceptance.spawn_${transport}"
+            COMMAND opendoors_acceptance_spawn_telnet ${transport})
+        set_tests_properties("acceptance.spawn_${transport}" PROPERTIES
+            TIMEOUT 20 RESOURCE_LOCK opendoors-dropfiles
+            ENVIRONMENT "BBSDEV_DRP=${CMAKE_CURRENT_BINARY_DIR}/spawn.drp;OPENDOORS_LOCAL_DISPLAY=off")
+    endforeach()
     opendoors_acceptance_test(telnet_binary telnet_binary_test.c)
     set_tests_properties(acceptance.telnet_binary PROPERTIES
         RESOURCE_LOCK opendoors-dropfiles

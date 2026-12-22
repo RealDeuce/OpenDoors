@@ -38,8 +38,11 @@ INT16 od_spawnvpe(INT16 nModeFlag, const char *pszPath,
 ## Return value
 
 With [`P_WAIT`](../constants/general.md#p_wait), the function returns `-1` if
-the child could not be launched. Otherwise, it returns the exit status supplied
-by the child process. The public return type is
+the launch fails or OpenDoors cannot suspend or restore communications.
+In the latter case, [`od_control.od_error`](../control/runtime.md#od_error)
+is [`ERR_GENERALFAILURE`](../constants/errors.md#err_generalfailure).
+The child may already have run when restoration fails. Otherwise, the
+function returns the child's exit status. The public return type is
 [`INT16`](../types.md#int16), so a wider native result is narrowed.
 
 With [`P_NOWAIT`](../constants/general.md#p_nowait), Windows and Unix return
@@ -55,13 +58,17 @@ child's environment, searches for an executable named without a directory, and
 returns the child's exit status when called with
 [`P_WAIT`](../constants/general.md#p_wait).
 
-Before a waited-for launch, OpenDoors drains pending output and suspends the
-communications and kernel resources which cannot remain active across the
-child. On platforms with a local screen, it preserves the screen state as
-described below. After the child finishes, OpenDoors reopens those resources,
-clears stale input, restores the saved local state, and adjusts the caller's
-remaining-time accounting according to
-[`od_spawn_freeze_time`](../control/customization.md#od_spawn_freeze_time).
+Before a waited-for launch, OpenDoors drains pending output. It keeps supplied
+sockets and serial handles open in the parent, including any Telnet negotiation
+in progress. It prevents the child from inheriting the supplied handle and
+restores its inheritance settings even if the launch fails. Ports opened by
+OpenDoors are suspended and reopened around the wait.
+
+When the wait ends, OpenDoors clears stale input and restores the saved local
+state. The kernel charges each elapsed minute boundary once, including a
+partial first minute on a BBSDEV deadline. Set
+[`od_spawn_freeze_time`](../control/customization.md#od_spawn_freeze_time)
+to preserve the remaining balance and the time until the next deduction.
 
 On Windows, OpenDoors quotes and escapes each raw argument before passing it to
 the target's `_spawnvpe()`-compatible interface. Unix-like targets pass the
