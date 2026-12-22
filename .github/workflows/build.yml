@@ -458,9 +458,9 @@ jobs:
       - name: Verify installed public headers
         run: |
           diff -u \
-            <(printf '%s\n' ODStat.h OpenDoor.h) \
+            <(printf '%s\n' ODStat.h OpenDoor.h opendoors.hpp) \
             <(find '${{ runner.temp }}/opendoors-install/include' \
-              -maxdepth 1 -type f -printf '%f\n' | sort)
+              -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort)
 
       - name: Build installed-package consumer
         run: |
@@ -547,7 +547,7 @@ jobs:
             "$env:RUNNER_TEMP/opendoors-install/include" |
             Sort-Object Name |
             ForEach-Object Name
-          $expected = @('ODStat.h', 'OpenDoor.h')
+          $expected = @('ODStat.h', 'OpenDoor.h', 'opendoors.hpp')
           if (Compare-Object $expected $headers) {
               throw "Unexpected installed headers: $($headers -join ', ')"
           }

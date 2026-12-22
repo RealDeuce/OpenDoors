@@ -238,12 +238,21 @@ class Sessions(unittest.TestCase):
                     try: d.read_event(timeout=bad)
                     except ValueError: continue
                     assert False
+                # Exclude worker startup from the timed read on busy runners.
+                ready = threading.Barrier(2)
                 done = threading.Event()
-                t = threading.Timer(0.025, done.set)
+                def advance():
+                    ready.wait()
+                    time.sleep(0.025)
+                    done.set()
+                t = threading.Thread(target=advance)
                 t.start()
+                ready.wait()
                 before = time.monotonic()
-                assert d.read_event(timeout=td(milliseconds=120)) is None
-                assert done.is_set() and time.monotonic()-before >= 0.09
+                assert d.read_event(timeout=td(milliseconds=500)) is None
+                elapsed = time.monotonic() - before
+                assert elapsed >= 0.47, elapsed
+                assert done.is_set(), "worker did not run during read_event"
                 t.join()
                 d.sleep(td(milliseconds=5))
         """)

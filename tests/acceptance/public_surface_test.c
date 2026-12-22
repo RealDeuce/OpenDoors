@@ -86,7 +86,8 @@ int main(void)
    OD_TEST_CHECK(offsetof(tODControl, user_timelimit) == (sizeof(void *) == 8 ? 509 : 505));
    OD_TEST_CHECK(offsetof(tODControl, od_error) == (sizeof(void *) == 8 ? 1991 : 1987));
    OD_TEST_CHECK(offsetof(tODControl, od_hot_function) == (sizeof(void *) == 8 ? 5660 : 5520));
-#elif defined(ODPLAT_NIX) && defined(__LP64__)
+#endif
+#if defined(ODPLAT_NIX) && defined(__LP64__)
    OD_TEST_CHECK(sizeof(tODControl) == 6144);
    OD_TEST_CHECK(offsetof(tODControl, user_name) == 292);
    OD_TEST_CHECK(offsetof(tODControl, user_timelimit) == 512);
