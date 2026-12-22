@@ -42,6 +42,11 @@ void reserve(door& d)
         auto lock = d.reserve("VoteQuestions");
         throw 1;
     } catch (int) {}
+    auto ticket = d.request_reservation("VoteQuestions");
+    CHECK(!ticket.wait_until(0ms));
+    CHECK(ticket.wait_for(0ms));
+    CHECK(ticket.wait_until(0ms));
+    ticket.release();
     auto lock = d.reserve("VoteQuestions", 0s);
     lock.release();
     lock.release();

@@ -46,8 +46,9 @@ kernel processing while waiting.
 The function returns the matching byte from `pszOptions`, or zero if the
 session ends or Unix standard input ends without a matching key.
 A null pointer, an empty string or a string of only line feeds
-sets `od_control.od_error` to `ERR_PARAMETER` and returns zero without waiting
-for a key.
+sets [`od_control.od_error`](../control/runtime.md#od_error) to
+[`ERR_PARAMETER`](../constants/errors.md#err_parameter) and returns zero
+without waiting for a key.
 
 ## See also
 

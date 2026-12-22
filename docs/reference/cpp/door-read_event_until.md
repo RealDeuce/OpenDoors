@@ -10,8 +10,12 @@ std::optional<event> read_event_until(std::chrono::milliseconds deadline);
 
 ## Description
 
-Compute the deadline with `elapsed`. An expired deadline still permits available
-input. The decoder retains an incomplete multibyte character across a timeout.
+Compute the deadline with `elapsed`. If the deadline has already passed or
+equals the current session time, the call returns `std::nullopt` without
+consuming queued input or a sample saved for replay. Use `poll_event()` or
+`read_event_for(0ms)` to try an immediate read.
+
+The decoder retains an incomplete multibyte character across a timeout.
 Resume with a decoded read or deliberately clear pending input.
 
 ## Return value

@@ -55,7 +55,8 @@ application which must distinguish the two cases should set
 [`FALSE`](../constants/general.md#false).
 
 When a remote Unix stream ends, the kernel lets the application read queued input
-before automatic carrier-loss shutdown. With `DIS_CARRIERDETECT` set, the
+before automatic carrier-loss shutdown. With
+[`DIS_CARRIERDETECT`](../constants/session.md#dis_carrierdetect) set, the
 session stays open and input calls return immediately once the queue is
 empty. Check `od_carrier()` before retrying an empty read. In a forced local
 session that uses standard I/O, end of input ends the wait and leaves the

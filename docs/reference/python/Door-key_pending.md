@@ -15,6 +15,11 @@ a multibyte character, and a replayed sample can be waiting in the decoder. A tr
 result does not guarantee that a blocking read can finish immediately. Use the event
 poll when the next step requires a complete key.
 
+If a timed read consumes only the first byte of a UTF-8 character, the decoder
+keeps that byte. With no queued input or replayed sample, `key_pending()`
+returns `False`. A later decoded read can finish the character when the
+remaining bytes arrive.
+
 ## Return value
 
 A `bool` indicating pending input.

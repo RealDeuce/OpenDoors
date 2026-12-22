@@ -871,6 +871,11 @@ class Sessions(unittest.TestCase):
                 d.encoding = Encoding.UTF8
                 peer.sendall(b"\xc3")
                 assert d.read_event(td(milliseconds=50)) is None
+                assert not d.key_pending()
+                peer.sendall(b"\xa9")
+                assert d.read_key(td(seconds=1)).char == "é"
+                peer.sendall(b"\xc3")
+                assert d.read_event(td(milliseconds=50)) is None
                 assert d.read_byte_event(InputMode.RAW, td()).key == 0xc3
                 peer.sendall(b"\xa9\xff" + "🔑é\x05\x05é�".encode())
                 end = d.elapsed + td(seconds=1)

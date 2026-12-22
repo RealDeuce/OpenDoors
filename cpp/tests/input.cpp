@@ -154,6 +154,7 @@ int main(int argc, char** argv)
         CHECK(clock_type::now() - before >= 15ms);
         d.print("esc");
         await_queue(d);
+        CHECK(!d.read_event_until(0ms));
         before = clock_type::now();
         auto escape = d.read_event_for(20ms);
         CHECK(escape && escape->value == key(U'\x1b'));
@@ -180,6 +181,7 @@ int main(int argc, char** argv)
             else
                 expect(errc::encoding, [&] { d.read_key(); });
             CHECK(d.key_pending());
+            CHECK(!d.read_event_until(0ms));
             CHECK(d.read_key() == key(next));
         }
         CHECK(!d.read_event_for(30ms));

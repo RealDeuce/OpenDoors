@@ -11,8 +11,10 @@ bool wait_until(std::chrono::milliseconds deadline);
 ## Description
 
 Compute the absolute deadline with `door::elapsed`. Reuse it to share one budget
-across several operations. An expired deadline allows an immediate attempt.
-Filesystem calls can outlast the deadline.
+across several operations. Once the deadline is reached, a pending ticket
+returns `false` without another registry scan. A ticket already acquired
+returns `true`. Use `wait_for(0ms)` to try once without waiting.
+Filesystem calls already in progress can outlast the deadline.
 
 ## Return value
 
