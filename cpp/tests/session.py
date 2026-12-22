@@ -6,10 +6,37 @@ import sys
 import tempfile
 
 
+def local_encoding(program, directory, env):
+    env.pop("OPENDOORS_LOCAL_DISPLAY", None)
+    env["BBSDEV_DRP"] = str(directory / "must-be-ignored.drp")
+    for lc_all, ctype, lang, requested, expected in [
+        ("C.UTF-8", "C", "C", "default", "utf8"),
+        ("C", "C.UTF-8", "C.UTF-8", "default", "cp437"),
+        ("", "en_US.utf8", "C", "default", "utf8"),
+        ("", "C", "C.UTF-8", "default", "cp437"),
+        ("", "", "en_CA.UtF-8@modifier", "default", "utf8"),
+        ("", "", "UTF8", "default", "utf8"),
+        ("", "", "C@UTF-8", "default", "cp437"),
+        ("", "", "xx.NOTUTF-8", "default", "cp437"),
+        ("", "", "", "default", "cp437"),
+        ("C.UTF-8", "", "", "cp437", "cp437"),
+        ("C", "", "", "utf8", "utf8"),
+    ]:
+        env.update(LC_ALL=lc_all, LC_CTYPE=ctype, LANG=lang)
+        child = subprocess.run([program, "local_encoding", requested], cwd=directory,
+                               env=env, input=b"", capture_output=True, timeout=12, check=True)
+        if ("[é─]".encode(expected) not in child.stdout or
+                expected.encode() not in child.stdout):
+            raise RuntimeError(f"{lc_all=}, {ctype=}, {lang=}, {requested=}: "
+                               f"expected {expected}, got {child.stdout!r}")
+
+
 def run(program, case, directory):
     env = dict(os.environ, OPENDOORS_LOCAL_DISPLAY="off")
     for key in ("BBSDEV_DRP", "OPENDOORS_TELNET_BINARY", "TASK", "SBBSNNUM"):
         env.pop(key, None)
+    if case == "local_encoding":
+        return local_encoding(program, directory, env)
     if case == "fatal":
         env["BBSDEV_DRP"] = "invalid-relative-path"
     if case == "config":

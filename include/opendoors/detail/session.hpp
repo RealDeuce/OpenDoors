@@ -6,6 +6,7 @@
 #include "hooks.hpp"
 #include <atomic>
 #include <charconv>
+#include <cstdlib>
 #include <thread>
 #include <type_traits>
 #include <utility>
@@ -49,6 +50,23 @@ inline int number(std::string_view value, int minimum, int maximum)
         throw error(errc::invalid_argument, "numeric option");
     return result;
 }
+
+#ifndef _WIN32
+inline bool utf8_locale(std::string_view name)
+{
+    // Accept a bare codeset or language_TERRITORY.codeset@modifier.
+    name = name.substr(0, name.find('@'));
+    if (auto dot = name.rfind('.'); dot != name.npos)
+        name.remove_prefix(dot + 1);
+    if (name.size() != 4 && name.size() != 5)
+        return false;
+    std::string codeset(name);
+    for (auto& c : codeset)
+        if (c >= 'A' && c <= 'Z')
+            c = static_cast<char>(c - 'A' + 'a');
+    return codeset == "utf8" || codeset == "utf-8";
+}
+#endif
 
 inline telnet_binary parse_binary(std::string mode)
 {
@@ -161,6 +179,18 @@ public:
             c.od_disable |= DIS_INFOFILE;
 #ifndef _WIN32
             c.baud = 1;
+            // DIS_INFOFILE skips native locale detection. Read the character
+            // locale without changing the process-wide C locale.
+            if (!cfg.charset) {
+                for (auto key : {"LC_ALL", "LC_CTYPE", "LANG"}) {
+                    auto value = std::getenv(key);
+                    if (!value || !*value)
+                        continue;
+                    if (utf8_locale(value))
+                        c.od_cp437_to_utf8_out = true;
+                    break;
+                }
+            }
 #endif
             c.user_ansi = true;
             c.user_timelimit = 60;

@@ -97,6 +97,7 @@ identified as a shared fixture.
 | `python3 cpp/tests/examples.py "$T/Static/ski" ansi` | Missing Ski executable. Steering, scoring, collision, quit and reload passed. Additional cases cover plain text, sustained input and truncated scores. |
 | `python3 rust/tools/test_examples.py --bin "$T/Static" Examples.test_vote` | The shared fixture timed out waiting for “Question saved” while the new door printed “Question added”. The aligned confirmation now passes the shared fixture. |
 | `ctest --test-dir "$T/Static" -R '^input.lines$' --output-on-failure` | The second line was empty after a CR LF pair. Text reads now coalesce a matching LF even across a timeout. Raw input preserves it. All ten input tests passed after reinstalling and rebuilding `input`. |
+| `ctest --test-dir "$T/Static" -R '^display\.local_encoding$' --output-on-failure --no-tests=error` | With `LC_ALL=C.UTF-8`, local startup reported CP437 and printed `82 C4` for é─. The test checks the terminal charset and output bytes for locale precedence, codeset spellings, fallback and explicit overrides. |
 
 For the interoperation checks use the native example from the same build.
 The final command below was a separate local check using an already built

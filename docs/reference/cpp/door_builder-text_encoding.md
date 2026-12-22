@@ -15,6 +15,9 @@ overrides this choice. Check the terminal snapshot after startup. Display cells 
 CP437 and local keyboard bytes are decoded as CP437. This option does not change the
 encoding of caller fields or raw transfers.
 
+For [local sessions](door_builder-local.md) on Unix, this setting overrides
+the terminal encoding inferred from the character locale.
+
 ## Return value
 
 A reference to the same builder. Later calls can replace this setting.

@@ -79,9 +79,26 @@ void screen(door& d)
 
 int main(int argc, char** argv)
 {
-    CHECK(argc == 2);
+    CHECK(argc >= 2);
     std::string_view scenario(argv[1]);
     auto cfg = door::builder().silent();
+    if (scenario == "local_encoding") {
+        CHECK(argc == 3);
+        cfg.local();
+        std::string_view requested(argv[2]);
+        if (requested == "utf8")
+            cfg.text_encoding(encoding::utf8);
+        else if (requested == "cp437")
+            cfg.text_encoding(encoding::cp437);
+        else
+            CHECK(requested == "default");
+        auto d = cfg.open();
+        d.print("[é─]");
+        std::cout << (d.terminal().charset == encoding::utf8 ? "utf8" : "cp437");
+        d.finish();
+        return 0;
+    }
+    CHECK(argc == 2);
     if (scenario == "local_screen")
         cfg.local();
     if (scenario == "utf8" || scenario == "cp437")

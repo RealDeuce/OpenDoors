@@ -7,6 +7,15 @@ using namespace std::literals;
 
 int main()
 {
+#ifndef _WIN32
+    CHECK(utf8_locale("en_CA.UTF-8"));
+    CHECK(utf8_locale("sr_RS.uTf8@latin"));
+    CHECK(utf8_locale("UTF-8"));
+    CHECK(!utf8_locale("en_US.ISO8859-1@UTF-8"));
+    CHECK(!utf8_locale("xx.NOTUTF-8"));
+    CHECK(!utf8_locale("C"));
+    CHECK(!utf8_locale(""));
+#endif
     CHECK(opendoors::from_utf8("Café", encoding::cp437) == "Caf\x82");
     CHECK(opendoors::from_utf8("Café", encoding::utf8) == "Café");
     CHECK(opendoors::from_utf8("☃", encoding::cp437, replace) == "?");

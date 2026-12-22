@@ -73,6 +73,9 @@ if(BUILD_TESTING)
 
     door_program(display tests/display.cpp)
     door_tests(session display local_screen)
+    if(UNIX)
+        door_tests(session display local_encoding)
+    endif()
     door_tests(remote display screen cp437 utf8 plain file)
 
     door_program(input tests/input.cpp)

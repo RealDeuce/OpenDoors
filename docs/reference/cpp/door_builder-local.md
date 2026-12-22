@@ -15,6 +15,12 @@ including `BBSDEV_DRP`. A subsequent drop-file option selects launcher mode agai
 Local callers share the same reservation identity even if given different node
 numbers. Use silent mode separately to suppress the name prompt.
 
+On Unix, local terminal output follows the first nonempty value of
+`LC_ALL`, `LC_CTYPE` or `LANG`. A codeset of `UTF-8` or `UTF8` (case insensitive)
+enables UTF-8 output. Other locales default to CP437. The binding leaves the
+process locale unchanged. Use [`text_encoding()`](door_builder-text_encoding.md)
+to override this default.
+
 ## Return value
 
 A reference to the same builder. Later calls can replace this setting.
