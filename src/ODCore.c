@@ -381,7 +381,7 @@ ODAPIDEF void ODCALL od_input_str(char *pszInput,
    for(;;)
    {
       chKeyPressed = (unsigned char)od_get_key(TRUE);
-      if(!bODInitialized)
+      if(!bODInitialized || eODLifecycleState >= kODLifecycleExitPending)
       {
          OD_API_EXIT();
          return;
@@ -1700,7 +1700,7 @@ ODAPIDEF char ODCALL od_get_answer(const char *pszOptions)
    {
       /* Wait for the next key press by the user. */
       nPressed = (unsigned char)od_get_key(TRUE);
-      if(!bODInitialized)
+      if(!bODInitialized || eODLifecycleState >= kODLifecycleExitPending)
       {
          OD_API_EXIT();
          return('\0');
@@ -1867,7 +1867,8 @@ BOOL ODPagePrompt(BOOL *pbPausing)
    {
       /* Obtain the next key from the user. */
       nKeyPressed = (unsigned char)od_get_key(TRUE);
-      if(!bODInitialized) return(TRUE);
+      if(!bODInitialized || eODLifecycleState >= kODLifecycleExitPending)
+         return(TRUE);
 
       /* If user chooses to continue. */
       if(nKeyPressed == tolower((unsigned char)od_control.od_continue_yes) ||

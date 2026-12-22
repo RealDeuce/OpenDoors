@@ -51,11 +51,20 @@ endfunction()
 
 opendoors_acceptance_test(public_surface public_surface_test.c)
 opendoors_acceptance_test(lifecycle lifecycle_test.c)
+foreach(operation IN ITEMS answer input popup chat)
+    add_test(NAME "acceptance.lifecycle_${operation}"
+        COMMAND opendoors_acceptance_lifecycle "${operation}")
+    set_tests_properties("acceptance.lifecycle_${operation}" PROPERTIES TIMEOUT 10)
+    opendoors_acceptance_library_path("acceptance.lifecycle_${operation}")
+endforeach()
 opendoors_acceptance_test(lifecycle_init_exit lifecycle_init_exit_test.c)
 opendoors_acceptance_test(command_line command_line_test.c)
 opendoors_acceptance_test(screen screen_test.c)
 if(WIN32)
     target_link_libraries(opendoors_acceptance_screen PRIVATE ws2_32)
+    opendoors_acceptance_test(windows_chat windows_chat_test.c)
+    set_target_properties(opendoors_acceptance_windows_chat PROPERTIES
+        WIN32_EXECUTABLE TRUE)
     opendoors_acceptance_test(windows_screen windows_screen_test.c)
     set_target_properties(opendoors_acceptance_windows_screen PROPERTIES
         WIN32_EXECUTABLE TRUE)

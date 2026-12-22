@@ -22,9 +22,10 @@ static void CountSleepKernel(void)
    ++sleep_kernel_calls;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
    tODInputEvent event;
+   char input[16];
 #if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
    BOOL rx, tx, reported;
    OD_TEST_CHECK(od_set_telnet_binary_fallback(TRUE, FALSE));
@@ -88,9 +89,31 @@ int main(void)
 
    od_kernel();
 
+   od_control.user_ansi = TRUE;
    od_control.od_noexit = FALSE;
    od_control.od_ker_exec = KernelExit;
-   OD_TEST_CHECK(!od_get_input(&event, OD_NO_TIMEOUT, GETIN_RAW));
+   if(argc == 1)
+   {
+      OD_TEST_CHECK(!od_get_input(&event, OD_NO_TIMEOUT, GETIN_RAW));
+   }
+   else if(strcmp(argv[1], "answer") == 0)
+   {
+      OD_TEST_CHECK(od_get_answer("YN") == '\0');
+   }
+   else if(strcmp(argv[1], "input") == 0)
+   {
+      od_input_str(input, 15, 32, 126);
+   }
+   else if(strcmp(argv[1], "popup") == 0)
+   {
+      OD_TEST_CHECK(od_popup_menu(NULL, "One|Two", 1, 1, 0, 0) == POPUP_ESCAPE);
+   }
+   else
+   {
+      OD_TEST_CHECK(strcmp(argv[1], "chat") == 0);
+      od_chat();
+      OD_TEST_CHECK(!od_control.od_chat_active);
+   }
    OD_TEST_CHECK(kernel_exit_calls == 1);
    OD_TEST_CHECK(before_exit_calls == 1);
    OD_TEST_CHECK(od_control_get() == NULL);

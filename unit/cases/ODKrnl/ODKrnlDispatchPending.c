@@ -12,6 +12,9 @@ static BOOL ut_refresh;
 static unsigned ut_refresh_failures;
 static unsigned ut_force_calls;
 static unsigned ut_chat_start_calls;
+static unsigned ut_freed_at_start;
+static BOOL ut_kernel_active_at_start;
+static BOOL ut_exit_in_chat;
 static unsigned ut_chat_end_calls;
 static unsigned ut_free_calls;
 static BYTE ut_reason;
@@ -23,10 +26,22 @@ static tODUIChange ut_changes[8];
 void utm_ODMutexLock(tODMutex *mutex) { UT_ASSERT_EQ_PTR(&KernelStateLock, mutex); }
 void utm_ODMutexUnlock(tODMutex *mutex) { UT_ASSERT_EQ_PTR(&KernelStateLock, mutex); }
 void utm_ODKrnlForceOpenDoorsShutdown(BYTE reason) { ++ut_force_calls; ut_reason = reason; }
-void utm_ODKrnlChatMode(void) { ++ut_chat_start_calls; od_control.od_chat_active = TRUE; }
+void utm_ODKrnlChatMode(void)
+{
+   ++ut_chat_start_calls;
+   ut_freed_at_start = ut_free_calls;
+   ut_kernel_active_at_start = bKernelActive;
+   UT_ASSERT(!(nKrnlFuncPending & KERNEL_FUNC_CHATTOGGLE));
+   od_control.od_chat_active = TRUE;
+   if(ut_exit_in_chat) eODLifecycleState = kODLifecycleExitPending;
+}
 void utm_ODKrnlEndChatMode(void) { ++ut_chat_end_calls; od_control.od_chat_active = FALSE; }
 BOOL utm_ODKrnlRefreshUIState(void)
-{ if(ut_refresh_failures != 0) { --ut_refresh_failures; return(FALSE); } return(ut_refresh); }
+{
+   UT_ASSERT_EQ_INT(kODLifecycleActive, eODLifecycleState);
+   if(ut_refresh_failures != 0) { --ut_refresh_failures; return(FALSE); }
+   return(ut_refresh);
+}
 void utm_free(void *memory) { (void)memory; ++ut_free_calls; }
 void ODCALL utm_od_exit(INT error_level, BOOL term_call)
 {
@@ -39,6 +54,9 @@ static void reset_pending(void)
    memset(&od_control, 0, sizeof(od_control));
    memset(ut_changes, 0, sizeof(ut_changes));
    bKernelStateLockInitialized = TRUE;
+   bKernelActive = FALSE;
+   ut_exit_in_chat = FALSE;
+   nKrnlFuncPending = 0;
    pPendingUIHead = pPendingUITail = NULL;
    ut_refresh = TRUE;
    ut_refresh_failures = 0;
@@ -155,9 +173,61 @@ static void defers_gui_chat_but_processes_other_commands(void)
    UT_ASSERT_EQ_INT(0, nKrnlFuncPending);
    UT_ASSERT_EQ_UINT(0, ut_chat_end_calls);
    bDeferOutput = FALSE;
+
+   /* A stop/start pair supersedes a start still pending at resume. */
+   reset_pending();
+   nKrnlFuncPending = KERNEL_FUNC_CHATTOGGLE | KERNEL_FUNC_SHELL;
+   append_change(0, kODUIChangeChat, FALSE, 0, 0);
+   append_change(1, kODUIChangeChat, TRUE, 0, 0);
+   utt_ODKrnlDispatchPending(TRUE);
+   UT_ASSERT_EQ_UINT(1, ut_chat_start_calls);
+   UT_ASSERT_EQ_INT(KERNEL_FUNC_SHELL, nKrnlFuncPending);
+}
+
+static void drains_commands_before_entering_blocking_chat(void)
+{
+   reset_pending();
+   append_change(0, kODUIChangeChat, TRUE, 0, 0);
+   append_change(1, kODUIChangeChat, FALSE, 0, 0);
+   utt_ODKrnlDispatchPending(TRUE);
+   UT_ASSERT_EQ_UINT(0, ut_chat_start_calls);
+   UT_ASSERT_EQ_UINT(2, ut_free_calls);
+
+   reset_pending();
+   append_change(0, kODUIChangeChat, TRUE, 0, 0);
+   append_change(1, kODUIChangeExit, FALSE, 23, TRUE);
+   utt_ODKrnlDispatchPending(TRUE);
+   UT_ASSERT_EQ_UINT(0, ut_chat_start_calls);
+   UT_ASSERT_EQ_UINT(1, ut_exit_calls);
+
+   reset_pending();
+   bKernelActive = TRUE;
+   append_change(0, kODUIChangeChat, TRUE, 0, 0);
+   append_change(1, kODUIChangeKeyboard, TRUE, 0, 0);
+   utt_ODKrnlDispatchPending(TRUE);
+   UT_ASSERT_EQ_UINT(1, ut_chat_start_calls);
+   UT_ASSERT_EQ_UINT(2, ut_freed_at_start);
+   UT_ASSERT(!ut_kernel_active_at_start);
+   UT_ASSERT(bKernelActive);
+
+   reset_pending();
+   ut_exit_in_chat = TRUE;
+   append_change(0, kODUIChangeChat, TRUE, 0, 0);
+   utt_ODKrnlDispatchPending(TRUE);
+   UT_ASSERT_EQ_INT(kODLifecycleExitPending, eODLifecycleState);
+   UT_ASSERT(!bKernelActive);
+
+   reset_pending();
+   od_control.od_chat_active = TRUE;
+   append_change(0, kODUIChangeChat, FALSE, 0, 0);
+   append_change(1, kODUIChangeChat, TRUE, 0, 0);
+   utt_ODKrnlDispatchPending(TRUE);
+   UT_ASSERT_EQ_UINT(0, ut_chat_start_calls);
+   UT_ASSERT(od_control.od_chat_active);
 }
 
 static const UTTestCase ut_cases[] = {
+   {"chat batch", drains_commands_before_entering_blocking_chat},
    {"deferred GUI chat", defers_gui_chat_but_processes_other_commands},
    {"initialization", rejects_uninitialized_dispatch},
    {"FIFO", applies_fifo_changes_in_order},

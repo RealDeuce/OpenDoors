@@ -8,6 +8,7 @@ static char ut_keys[4];
 static unsigned ut_key_count;
 static unsigned ut_key_index;
 static unsigned ut_shutdown_key;
+static unsigned ut_pending_key;
 static unsigned ut_init_calls;
 static unsigned ut_entries;
 static unsigned ut_exits;
@@ -28,6 +29,7 @@ char ODCALL utm_od_get_key(BOOL wait)
    UT_ASSERT(ut_key_index < ut_key_count);
    ++ut_key_index;
    if(ut_key_index == ut_shutdown_key) bODInitialized = FALSE;
+   if(ut_key_index == ut_pending_key) eODLifecycleState = kODLifecycleExitPending;
    return ut_keys[ut_key_index - 1];
 }
 
@@ -44,6 +46,8 @@ static void reset_answer(void)
    ut_key_count = 0;
    ut_key_index = 0;
    ut_shutdown_key = 0;
+   ut_pending_key = 0;
+   eODLifecycleState = kODLifecycleActive;
    ut_init_calls = 0;
    ut_entries = 0;
    ut_exits = 0;
@@ -93,7 +97,24 @@ static void matches_high_bit_options_without_invalid_ctype_input(void)
    UT_ASSERT_EQ_UINT(1, ut_key_index);
 }
 
+static void stops_on_pending_exit_even_while_initialized(void)
+{
+   reset_answer();
+   ut_keys[0] = '\0';
+   ut_keys[1] = 'y';
+   ut_key_count = 2;
+   ut_pending_key = 1;
+   UT_ASSERT_EQ_INT(0, utt_od_get_answer("YN"));
+   UT_ASSERT_EQ_UINT(1, ut_exits);
+   UT_ASSERT_EQ_UINT(1, ut_key_index);
+
+   reset_answer();
+   ut_key_count = 2;
+   UT_ASSERT_EQ_INT('Y', utt_od_get_answer("YN"));
+}
+
 static const UTTestCase ut_cases[] = {
+   {"pending exit", stops_on_pending_exit_even_while_initialized},
    {"matching answer", ignores_invalid_keys_and_returns_the_option_spelling},
    {"high-bit answer", matches_high_bit_options_without_invalid_ctype_input},
    {"session shutdown", returns_nul_if_the_session_ends_while_waiting},

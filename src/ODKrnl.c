@@ -1314,6 +1314,8 @@ void ODKrnlDispatchPending(BOOL bAllowApplicationCallbacks)
 
    for(;;)
    {
+      int nChatRequest = -1;
+
       ODMutexLock(&KernelStateLock);
       pChange = pPendingUIHead;
       pPendingUIHead = NULL;
@@ -1322,10 +1324,8 @@ void ODKrnlDispatchPending(BOOL bAllowApplicationCallbacks)
 
       if(pChange == NULL)
       {
-#ifdef ODPLAT_WIN32
          if(!ODKrnlRefreshUIState())
             continue;
-#endif
          return;
       }
 
@@ -1335,19 +1335,9 @@ void ODKrnlDispatchPending(BOOL bAllowApplicationCallbacks)
          switch(pChange->Type)
          {
             case kODUIChangeChat:
-               if(pChange->bValue && !od_control.od_chat_active)
-               {
-                  if(bDeferOutput)
-                     nKrnlFuncPending |= KERNEL_FUNC_CHATTOGGLE;
-                  else
-                     ODKrnlChatMode();
-               }
-               else if(!pChange->bValue)
-               {
-                  nKrnlFuncPending &= ~KERNEL_FUNC_CHATTOGGLE;
-                  if(od_control.od_chat_active)
-                     ODKrnlEndChatMode();
-               }
+               /* Each toggle carries the resulting state. Finish the batch
+                * before entering chat, which blocks until it is stopped. */
+               nChatRequest = pChange->bValue;
                break;
             case kODUIChangeKeyboard:
                od_control.od_user_keyboard_on = pChange->bValue;
@@ -1390,6 +1380,33 @@ void ODKrnlDispatchPending(BOOL bAllowApplicationCallbacks)
                pChange = pNext;
             }
             return;
+         }
+      }
+
+      if(nChatRequest == FALSE)
+      {
+         nKrnlFuncPending &= ~KERNEL_FUNC_CHATTOGGLE;
+         if(od_control.od_chat_active)
+         {
+            ODKrnlEndChatMode();
+            /* Let this chat unwind before accepting another start. */
+            return;
+         }
+      }
+      else if(nChatRequest == TRUE && !od_control.od_chat_active)
+      {
+         if(bDeferOutput)
+            nKrnlFuncPending |= KERNEL_FUNC_CHATTOGGLE;
+         else
+         {
+            /* Dispatch can run from od_kernel's own API exit. */
+            BOOL bWasKernelActive = bKernelActive;
+            /* The startup kernel must not replay a deferred chat start. */
+            nKrnlFuncPending &= ~KERNEL_FUNC_CHATTOGGLE;
+            bKernelActive = FALSE;
+            ODKrnlChatMode();
+            bKernelActive = bWasKernelActive;
+            if(eODLifecycleState != kODLifecycleActive) return;
          }
       }
    }
@@ -1487,6 +1504,7 @@ static void ODKrnlChatMode(void)
 
    bForceStatusUpdate = TRUE;
    CALL_KERNEL_IF_NEEDED();
+   if(eODLifecycleState >= kODLifecycleExitPending) goto cleanup;
 
    /* Note that chat mode is now active. */
    od_control.od_chat_active = TRUE;
@@ -1499,7 +1517,8 @@ static void ODKrnlChatMode(void)
       bShellChatActive = FALSE;
 
       /* If chat has been deactivated, then return right away */
-      if(!od_control.od_chat_active) goto cleanup;
+      if(!od_control.od_chat_active || eODLifecycleState >= kODLifecycleExitPending)
+         goto cleanup;
    }
 
    /* Display a message indicating that the sysop has entered chat mode. */
@@ -1520,11 +1539,11 @@ static void ODKrnlChatMode(void)
    /* Start a timer that will elapse after 25 milliseconds. */
    ODTimerStart(&Timer, CHAT_YIELD_PERIOD);
 
-   /* Loop while sysop chat mode is stilil on. */
-   while(od_control.od_chat_active)
+   while(od_control.od_chat_active && eODLifecycleState < kODLifecycleExitPending)
    {
       /* Obtain the next key from the user. */
       chKeyPressed = od_get_key(FALSE);
+      if(eODLifecycleState >= kODLifecycleExitPending) goto cleanup;
 
       /* If color not set correctly. */
       if(od_control.od_last_input != bSysopColor)
@@ -1662,9 +1681,14 @@ static void ODKrnlChatMode(void)
          goto cleanup;
       }
 
-      /* Give up processor after 25 milliseconds elapsed. */
-      else if(ODTimerElapsed(&Timer))
+      /* Service operator controls even when characters arrive continuously. */
+      if(ODTimerElapsed(&Timer))
       {
+#ifdef ODPLAT_WIN32
+         /* Publish output and process the GUI while this chat is active.
+          * A local stop must unwind before another start is dispatched. */
+         if(od_control.od_chat_active && !ODSyncAPICheckpoint()) goto cleanup;
+#endif
          od_sleep(0);
 
          /* Restart the timer, so that it will elapse after another */

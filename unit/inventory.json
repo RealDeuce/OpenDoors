@@ -1549,7 +1549,7 @@
           "name": "ODPagePrompt",
           "signature_line": 1828,
           "body_line": 1843,
-          "end_line": 1918,
+          "end_line": 1919,
           "platforms": [
             "unix",
             "windows",
@@ -1560,9 +1560,9 @@
         },
         {
           "name": "od_control_get",
-          "signature_line": 1918,
-          "body_line": 1933,
-          "end_line": 1940,
+          "signature_line": 1919,
+          "body_line": 1934,
+          "end_line": 1941,
           "platforms": [
             "unix",
             "windows",
@@ -1573,9 +1573,9 @@
         },
         {
           "name": "od_local_display_is_tty",
-          "signature_line": 1940,
-          "body_line": 1943,
-          "end_line": 1951,
+          "signature_line": 1941,
+          "body_line": 1944,
+          "end_line": 1952,
           "platforms": [
             "unix",
             "windows",
@@ -3601,7 +3601,7 @@
           "name": "ODKrnlDispatchPending",
           "signature_line": 1304,
           "body_line": 1307,
-          "end_line": 1399,
+          "end_line": 1416,
           "platforms": [
             "unix",
             "windows",
@@ -3612,9 +3612,9 @@
         },
         {
           "name": "ODKrnlEndChatMode",
-          "signature_line": 1408,
-          "body_line": 1420,
-          "end_line": 1422,
+          "signature_line": 1425,
+          "body_line": 1437,
+          "end_line": 1439,
           "platforms": [
             "unix",
             "windows",
@@ -3625,9 +3625,9 @@
         },
         {
           "name": "od_chat",
-          "signature_line": 1422,
-          "body_line": 1437,
-          "end_line": 1453,
+          "signature_line": 1439,
+          "body_line": 1454,
+          "end_line": 1470,
           "platforms": [
             "unix",
             "windows",
@@ -3638,9 +3638,9 @@
         },
         {
           "name": "ODKrnlChatMode",
-          "signature_line": 1453,
-          "body_line": 1466,
-          "end_line": 1678,
+          "signature_line": 1470,
+          "body_line": 1483,
+          "end_line": 1702,
           "platforms": [
             "unix",
             "windows",
@@ -3651,9 +3651,9 @@
         },
         {
           "name": "ODKrnlChatCleanup",
-          "signature_line": 1678,
-          "body_line": 1692,
-          "end_line": 1722,
+          "signature_line": 1702,
+          "body_line": 1716,
+          "end_line": 1746,
           "platforms": [
             "unix",
             "windows",
@@ -4428,7 +4428,7 @@
           "name": "od_popup_menu",
           "signature_line": 122,
           "body_line": 160,
-          "end_line": 516,
+          "end_line": 521,
           "platforms": [
             "unix",
             "windows",
@@ -4439,9 +4439,9 @@
         },
         {
           "name": "ODPopupCheckForKey",
-          "signature_line": 516,
-          "body_line": 535,
-          "end_line": 656,
+          "signature_line": 521,
+          "body_line": 540,
+          "end_line": 661,
           "platforms": [
             "unix",
             "windows",
@@ -4452,9 +4452,9 @@
         },
         {
           "name": "ODPopupDisplayMenuItem",
-          "signature_line": 656,
-          "body_line": 690,
-          "end_line": 735,
+          "signature_line": 661,
+          "body_line": 695,
+          "end_line": 740,
           "platforms": [
             "unix",
             "windows",
@@ -6387,7 +6387,7 @@
           "name": "ODSyncAPIExit",
           "signature_line": 108,
           "body_line": 111,
-          "end_line": 128,
+          "end_line": 129,
           "platforms": [
             "unix",
             "windows",
@@ -6398,9 +6398,9 @@
         },
         {
           "name": "ODSyncAPICheckpoint",
-          "signature_line": 128,
-          "body_line": 131,
-          "end_line": 144,
+          "signature_line": 129,
+          "body_line": 132,
+          "end_line": 145,
           "platforms": [
             "unix",
             "windows",
@@ -6411,9 +6411,9 @@
         },
         {
           "name": "ODSyncAPIRelease",
-          "signature_line": 144,
-          "body_line": 147,
-          "end_line": 156,
+          "signature_line": 145,
+          "body_line": 148,
+          "end_line": 157,
           "platforms": [
             "unix",
             "windows",
@@ -6424,9 +6424,9 @@
         },
         {
           "name": "ODSyncAPIReacquire",
-          "signature_line": 156,
-          "body_line": 159,
-          "end_line": 162,
+          "signature_line": 157,
+          "body_line": 160,
+          "end_line": 163,
           "platforms": [
             "unix",
             "windows",

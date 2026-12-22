@@ -36,6 +36,23 @@ static unsigned ut_timer_checks;
 static unsigned ut_sleep_calls;
 static unsigned ut_kernel_calls;
 static BOOL ut_timer_elapsed;
+static BOOL ut_pending_on_read;
+static BOOL ut_pending_in_kernel;
+static BOOL ut_pending_in_callback;
+static BOOL ut_pending_on_output;
+#ifdef ODPLAT_WIN32
+#define UT_CUSTOM_MOCK_ODSyncAPICheckpoint
+static BOOL ut_stop_in_dispatch;
+static BOOL ut_exit_in_dispatch;
+static unsigned ut_dispatch_calls;
+BOOL utm_ODSyncAPICheckpoint(void)
+{
+   ++ut_dispatch_calls;
+   if(ut_stop_in_dispatch) od_control.od_chat_active = FALSE;
+   if(ut_exit_in_dispatch) eODLifecycleState = kODLifecycleExitPending;
+   return(eODLifecycleState == kODLifecycleActive);
+}
+#endif
 
 static void add_key(BYTE key, BOOL local)
 {
@@ -53,6 +70,7 @@ char ODCALL utm_od_get_key(BOOL wait)
    ++ut_nonwaiting_calls;
    od_control.od_last_input = ut_sources[position];
    ++ut_key_index;
+   if(ut_pending_on_read) eODLifecycleState = kODLifecycleExitPending;
    if(ut_key_index == ut_stop_after)
       od_control.od_chat_active = FALSE;
    return((char)ut_keys[position]);
@@ -87,6 +105,7 @@ void ODCALL utm_od_putch(char value)
 {
    UT_ASSERT(ut_output_calls < UT_CHAT_MAX_CALLS);
    ut_output[ut_output_calls++] = (BYTE)value;
+   if(ut_pending_on_output) eODLifecycleState = kODLifecycleExitPending;
 }
 
 void utm_ODKrnlChatCleanup(void)
@@ -103,6 +122,7 @@ static void ut_before_callback(void)
 {
    ++ut_before_callback_calls;
    UT_ASSERT(bShellChatActive);
+   if(ut_pending_in_callback) eODLifecycleState = kODLifecycleExitPending;
    if(ut_disable_in_before_callback)
       od_control.od_chat_active = FALSE;
 }
@@ -134,7 +154,11 @@ void ODCALL utm_od_sleep(tODMilliSec duration)
    ++ut_sleep_calls;
 }
 
-void ODCALL utm_od_kernel(void) { ++ut_kernel_calls; }
+void ODCALL utm_od_kernel(void)
+{
+   ++ut_kernel_calls;
+   if(ut_pending_in_kernel) eODLifecycleState = kODLifecycleExitPending;
+}
 
 
 static void reset_chat(void)
@@ -152,6 +176,14 @@ static void reset_chat(void)
       ut_attributes[index] = 0;
    ut_timer_starts = ut_timer_checks = ut_sleep_calls = ut_kernel_calls = 0;
    ut_timer_elapsed = FALSE;
+   eODLifecycleState = kODLifecycleActive;
+   ut_pending_on_read = FALSE;
+   ut_pending_in_kernel = ut_pending_in_callback = FALSE;
+   ut_pending_on_output = FALSE;
+#ifdef ODPLAT_WIN32
+   ut_stop_in_dispatch = ut_exit_in_dispatch = FALSE;
+   ut_dispatch_calls = 0;
+#endif
    bChatted = FALSE;
    bSysopColor = FALSE;
    bShellChatActive = FALSE;
@@ -311,7 +343,78 @@ static void yields_only_after_the_chat_timer_elapses(void)
    UT_ASSERT_EQ_UINT(2, ut_timer_starts);
 }
 
+static void unwinds_on_pending_shutdown(void)
+{
+   reset_chat();
+   ut_pending_in_kernel = TRUE;
+   add_key(27, TRUE);
+   utt_ODKrnlChatMode();
+   UT_ASSERT_EQ_UINT(0, ut_key_index);
+   UT_ASSERT_EQ_UINT(1, ut_cleanup_calls);
+
+   reset_chat();
+   ut_pending_in_callback = TRUE;
+   od_control.od_cbefore_chat = ut_before_callback;
+   add_key(27, TRUE);
+   utt_ODKrnlChatMode();
+   UT_ASSERT_EQ_UINT(0, ut_attribute_calls);
+   UT_ASSERT_EQ_UINT(0, ut_key_index);
+   UT_ASSERT_EQ_UINT(1, ut_cleanup_calls);
+
+   reset_chat();
+   ut_pending_on_read = TRUE;
+   add_key(0, TRUE);
+   add_key(27, TRUE);
+   utt_ODKrnlChatMode();
+   UT_ASSERT_EQ_UINT(1, ut_key_index);
+   UT_ASSERT_EQ_UINT(1, ut_cleanup_calls);
+   UT_ASSERT(!od_control.od_chat_active);
+
+   reset_chat();
+   ut_pending_on_output = TRUE;
+   add_key('x', TRUE);
+   add_key(27, TRUE);
+   utt_ODKrnlChatMode();
+   UT_ASSERT_EQ_UINT(1, ut_key_index);
+   UT_ASSERT_EQ_UINT(1, ut_cleanup_calls);
+}
+
+#ifdef ODPLAT_WIN32
+static void services_gui_while_chatting(void)
+{
+   reset_chat();
+   ut_timer_elapsed = ut_stop_in_dispatch = TRUE;
+   add_key(0, TRUE);
+   add_key(27, TRUE);
+   utt_ODKrnlChatMode();
+   UT_ASSERT_EQ_UINT(1, ut_key_index);
+   UT_ASSERT_EQ_UINT(1, ut_cleanup_calls);
+
+   reset_chat();
+   ut_timer_elapsed = ut_exit_in_dispatch = TRUE;
+   add_key('x', FALSE);
+   add_key(27, TRUE);
+   utt_ODKrnlChatMode();
+   UT_ASSERT_EQ_INT(kODLifecycleExitPending, eODLifecycleState);
+   UT_ASSERT_EQ_UINT(1, ut_key_index);
+   UT_ASSERT_EQ_UINT(1, ut_cleanup_calls);
+   UT_ASSERT_EQ_UINT(0, ut_sleep_calls);
+
+   /* A local stop during the read must unwind before a queued start. */
+   reset_chat();
+   ut_timer_elapsed = TRUE;
+   ut_stop_after = 1;
+   add_key(0, TRUE);
+   utt_ODKrnlChatMode();
+   UT_ASSERT_EQ_UINT(0, ut_dispatch_calls);
+}
+#endif
+
 static const UTTestCase ut_cases[] = {
+   {"pending shutdown", unwinds_on_pending_shutdown},
+#ifdef ODPLAT_WIN32
+   {"GUI during chat", services_gui_while_chatting},
+#endif
    {"entry", initializes_chat_and_handles_optional_entry_actions},
    {"prechat cancellation", honors_a_prechat_callback_that_cancels_chat},
    {"colors", switches_colors_for_local_and_remote_input},

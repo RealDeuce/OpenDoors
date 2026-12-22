@@ -13,12 +13,19 @@ static unsigned ut_exit_calls;
 static INT ut_error_level;
 static BOOL ut_term_call;
 static unsigned ut_shutdown_calls;
+static BOOL ut_exit_in_dispatch;
 
 void ODCALL utm_od_exit(INT error_level, BOOL term_call)
 {
    ++ut_exit_calls;
    ut_error_level = error_level;
    ut_term_call = term_call;
+   if(ut_exit_in_dispatch)
+   {
+      UT_ASSERT_EQ_INT(kODLifecycleFinalizing, eODLifecycleState);
+      UT_ASSERT_EQ_UINT(1, nAPILevel);
+      eODLifecycleState = kODLifecycleTerminal;
+   }
 }
 
 void utm_ODSyncSessionShutdown(void) { ++ut_shutdown_calls; }
@@ -28,6 +35,12 @@ void utm_ODKrnlDispatchPending(BOOL allow_callbacks)
    ++ut_pending_dispatches;
    ut_allow_callbacks = allow_callbacks;
    ut_call_order[ut_call_order_length++] = 'D';
+   if(ut_exit_in_dispatch)
+   {
+      nODPendingExitErrorLevel = 42;
+      bODPendingExitTermCall = TRUE;
+      eODLifecycleState = kODLifecycleExitPending;
+   }
 }
 #if defined(ODPLAT_WIN32) || defined(OD_UNIX_LOCAL_DISPLAY)
 void utm_ODScrnPublish(void)
@@ -104,7 +117,26 @@ static void shuts_down_synchronization_after_terminal_unwind(void)
    UT_ASSERT_EQ_UINT(1, ut_shutdown_calls);
 }
 
+static void finalizes_exit_requested_during_last_dispatch(void)
+{
+   nAPILevel = 1;
+   eODLifecycleState = kODLifecycleActive;
+   ut_call_order_length = ut_pending_dispatches = ut_publishes = 0;
+   ut_exit_calls = ut_shutdown_calls = 0;
+   ut_exit_in_dispatch = TRUE;
+   utt_ODSyncAPIExit();
+   ut_exit_in_dispatch = FALSE;
+   UT_ASSERT_EQ_UINT(1, ut_pending_dispatches);
+   UT_ASSERT_EQ_UINT(1, ut_exit_calls);
+   UT_ASSERT_EQ_INT(42, ut_error_level);
+   UT_ASSERT(ut_term_call);
+   UT_ASSERT_EQ_UINT(0, nAPILevel);
+   UT_ASSERT_EQ_UINT(0, ut_publishes);
+   UT_ASSERT_EQ_UINT(1, ut_shutdown_calls);
+}
+
 static const UTTestCase ut_cases[] = {
+   {"exit in last dispatch", finalizes_exit_requested_during_last_dispatch},
    {"inactive exit", returns_defensively_when_no_api_level_is_active},
    {"nested exit", defers_release_until_the_outermost_exit},
    {"pending exit", finalizes_a_pending_exit_at_the_outermost_boundary},

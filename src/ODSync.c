@@ -111,13 +111,14 @@ void ODSyncAPIExit(void)
 {
    ASSERT(nAPILevel != 0);
    if(nAPILevel == 0) return;
+   /* Dispatch can itself request a returning exit at this last boundary. */
+   if(nAPILevel == 1 && eODLifecycleState == kODLifecycleActive)
+      ODKrnlDispatchPending(TRUE);
    if(nAPILevel == 1 && eODLifecycleState == kODLifecycleExitPending)
    {
       eODLifecycleState = kODLifecycleFinalizing;
       od_exit(nODPendingExitErrorLevel, bODPendingExitTermCall);
    }
-   if(nAPILevel == 1 && eODLifecycleState == kODLifecycleActive)
-      ODKrnlDispatchPending(TRUE);
 #if defined(ODPLAT_WIN32) || defined(OD_UNIX_LOCAL_DISPLAY)
    if(nAPILevel == 1 && eODLifecycleState == kODLifecycleActive)
       ODScrnPublish();
