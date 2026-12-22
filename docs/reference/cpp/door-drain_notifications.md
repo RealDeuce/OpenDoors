@@ -12,7 +12,7 @@ std::vector<notification> drain_notifications();
 
 Enable `door_builder::notifications()` before startup. The application then takes over
 display of time and inactivity warnings. Native hooks only queue data. Drain after
-calls on the owner thread. The oldest 32 events are kept in order. A trailing overflow
+calls. The oldest 32 events are kept in order. A trailing overflow
 entry counts newer events dropped since the previous drain. A time message holds at
 most 160 CP437 bytes before conversion.
 
@@ -23,13 +23,12 @@ alone cannot tell you why the session ended.
 
 ## Return value
 
-A `std::vector<notification>`. The owner may drain after `finish()` while the door
+A `std::vector<notification>`. You may drain after `finish()` while the door
 object exists. Reading removes these events and resets the overflow count.
 
 ## Errors
 
-Wrong-thread access throws `errc::wrong_thread`. Overflow is data in the batch. Do not
-attempt to display messages on an ended session.
+Overflow is data in the batch. Do not attempt to display messages on an ended session.
 
 ## Example
 

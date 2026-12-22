@@ -1,6 +1,8 @@
 #ifndef OPENDOORS_DETAIL_GRAPHICS_HPP
 #define OPENDOORS_DETAIL_GRAPHICS_HPP
 
+#include <memory>
+
 namespace opendoors::detail {
 
 inline char glyph(char32_t ch, encoding_errors policy)
@@ -120,7 +122,11 @@ inline void door::restore_local_screen(const local_screen& saved)
 class window {
     friend class door;
     const detail::session& owner_;
-    void* handle_{};
+    struct remove_window {
+        void operator()(void* handle) const noexcept { od_window_remove(handle); }
+    };
+    // Own the handle before checked() can rethrow a callback exception.
+    std::unique_ptr<void, remove_window> handle_;
 
     window(const detail::session& owner, rect r, std::string_view title, window_style style)
         : owner_(owner)
@@ -128,8 +134,8 @@ class window {
         auto label = detail::encoded_field(title, encoding::cp437, owner.policy);
         detail::cell_count(r);
         owner.checked("create window", [&] {
-            handle_ = od_window_create(r.left + 1, r.top + 1, r.right + 1, r.bottom + 1,
-                label.data(), style.border, style.title, style.interior, 0);
+            handle_.reset(od_window_create(r.left + 1, r.top + 1, r.right + 1, r.bottom + 1,
+                label.data(), style.border, style.title, style.interior, 0));
             return handle_ != nullptr;
         });
     }
@@ -140,8 +146,12 @@ public:
 
     void close()
     {
-        if (!handle_ || detail::ended.load()) return;
-        owner_.checked("remove window", [&] { return od_window_remove(std::exchange(handle_, nullptr)); });
+        if (!handle_) return;
+        if (detail::ended.load()) {
+            handle_.reset(); // Only the saved cells remain after shutdown.
+            return;
+        }
+        owner_.checked("remove window", [&] { return od_window_remove(handle_.release()); });
     }
 
     ~window() noexcept { try { close(); } catch (...) {} }

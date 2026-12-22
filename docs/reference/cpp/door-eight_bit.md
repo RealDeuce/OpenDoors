@@ -21,8 +21,7 @@ character.
 
 ## Errors
 
-Using the door after shutdown or on a different thread can report
-`errc::session_ended` or `errc::wrong_thread`.
+Using the door after shutdown reports `errc::session_ended`.
 
 ## Example
 

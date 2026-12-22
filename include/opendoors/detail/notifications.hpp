@@ -7,7 +7,7 @@ namespace opendoors::detail {
 
 // These V6 callbacks run synchronously on the serialized application flow.
 // They have no context pointer. Use fixed process-lifetime storage and
-// defer string conversion and all application work until the owner drains it.
+// defer string conversion and all application work until the application drains it.
 class notification_queue {
     struct entry {
         notification_kind kind;

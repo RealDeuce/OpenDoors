@@ -99,23 +99,56 @@ and version each fit 39 CP437 bytes. Drop and log paths have limits of 59
 and 79 bytes. Use native path bytes on Unix and ASCII paths on Windows.
 Embedded NULs in these settings are invalid.
 
-Use one session per process, owned by a single application module. Keep
-the noncopyable, nonmovable door on its opening thread. Pass it by
-`opendoors::door&`, and keep all guards within its lifetime. Avoid
-concurrent or reentrant calls. All C++ names are under `opendoors`.
+Use one session per process, owned by a single application module. Pass
+the noncopyable, nonmovable door by `opendoors::door&` and keep all guards
+within its lifetime. All C++ names are under `opendoors`.
 The umbrella header also includes [OpenDoor.h](../reference/api/index.md),
 so the original global C declarations and compatibility macros remain
 visible. Leave the lifecycle, hooks and control structure to the binding.
 Independent plugins or another binding cannot coordinate initialization
 through the C++ inline state.
 
-On Unix, include `feature::sighup` in the builder's disabled features
-when handling `SIGHUP` yourself. A signal handler or listener thread can call
-[`door::notify_hangup()`](../reference/cpp/door-notify_hangup.md) without a door reference.
-
 Call `finish()` to return to the BBS and report shutdown errors. Use
 `hangup()` only to request disconnection. For checked cleanup when your
 application throws, pass a callable to [`door_builder::run`](../reference/cpp/index.md#opening-and-closing).
+
+### Sharing a session between threads
+
+Any application thread can use or destroy the door once the previous thread
+has finished with it. **The application must serialize access.** Hand off
+with `std::thread::join()` or use a shared mutex. Hold the lock for each
+complete operation, including blocking reads, notification drains, guard
+cleanup and shutdown. Stop all users before destroying the door. Apply the
+same rule to native helpers such as
+[`split_command_line()`](../reference/cpp/split_command_line.md) and
+Windows console functions. Avoid reentering the door from callbacks. The
+[Windows frame callbacks](../reference/cpp/door_builder-callbacks.md)
+may only signal work to the application.
+
+On Unix, threaded applications should manage `SIGHUP` themselves. Include
+`feature::sighup` in the builder's disabled features before opening the door.
+Otherwise shutdown can undo the startup signal mask change on the wrong
+thread. A signal handler or listener thread can call
+[`door::notify_hangup()`](../reference/cpp/door-notify_hangup.md) without
+taking the application lock, even during a blocking read.
+
+For example, after arranging signal delivery on Unix, a worker can read a
+line while the main thread handles unrelated work. Include `<future>`.
+Calling `get()` waits for the read to finish and propagates any exception.
+The main thread can then use the door again.
+
+```cpp
+using namespace opendoors;
+auto builder = door::builder();
+#ifdef ODPLAT_NIX
+builder.set(fields::disable, disabled_features{feature::sighup});
+#endif
+auto d = builder.open();
+auto reader = std::async(std::launch::async, [&] { return d.read_line(80); });
+// Do work here that does not access OpenDoors.
+auto line = reader.get();
+d.finish();
+```
 
 ## Caller and clock
 

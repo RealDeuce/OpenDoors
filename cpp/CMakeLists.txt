@@ -53,7 +53,7 @@ if(BUILD_TESTING)
     endfunction()
     door_program(lifecycle tests/lifecycle.cpp tests/reopen.cpp)
     target_link_libraries(lifecycle PRIVATE Threads::Threads)
-    door_tests(session lifecycle finish hangup scope unwind run race automatic fatal)
+    door_tests(session lifecycle finish hangup scope unwind run race automatic fatal handoff destroy)
     # Compile against real declarations but supply deterministic native calls
     # in this executable alone, including failed initialization and shutdown.
     add_executable(native_failure tests/native_failure.cpp)
@@ -62,7 +62,7 @@ if(BUILD_TESTING)
         "$<TARGET_PROPERTY:OpenDoors::${component},INTERFACE_INCLUDE_DIRECTORIES>")
     target_compile_definitions(native_failure PRIVATE OD_WIN32_STATIC OD_WINDOWS_CONSOLE)
     target_link_libraries(native_failure PRIVATE Threads::Threads)
-    door_tests(session native_failure startup shutdown both stale disconnect carrier_error lost partial interrupted log_open bitmap callbacks interleaved)
+    door_tests(session native_failure startup shutdown both stale disconnect carrier_error lost partial interrupted log_open bitmap callbacks interleaved window_late window_callback)
 
     door_program(caller tests/caller.cpp)
     door_tests(session caller config door32 gap bbsdev deadline cleanup double_failure)

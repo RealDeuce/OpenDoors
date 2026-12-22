@@ -1,5 +1,6 @@
 #include "check.hpp"
 #include <atomic>
+#include <memory>
 #include <thread>
 #include <type_traits>
 #include <vector>
@@ -27,7 +28,27 @@ int main(int argc, char** argv)
         return 2;
     }
     auto local = door::builder().local().silent();
-    if (scenario == "race") {
+#ifdef ODPLAT_NIX
+    if (scenario == "handoff" || scenario == "destroy" || scenario == "race")
+        local.set(fields::disable, feature::info_file | feature::name_prompt | feature::sighup);
+#endif
+    if (scenario == "handoff") {
+        auto d = local.notifications().open();
+        auto w = d.open_window({0, 0, 16, 5});
+        std::thread([&] {
+            d.poll();
+            w.close();
+            auto late = d.open_window({0, 0, 16, 5});
+            d.finish();
+            auto events = d.drain_notifications();
+            CHECK(!events.empty() && events.back().kind == notification_kind::session_ending);
+        }).join();
+        CHECK(d.drain_notifications().empty());
+        expect(errc::session_ended, [&] { d.poll(); });
+    } else if (scenario == "destroy") {
+        auto d = std::unique_ptr<door>(new door(local.open()));
+        std::thread([owned = std::move(d)]() mutable { owned.reset(); }).join();
+    } else if (scenario == "race") {
         std::atomic<int> winners{};
         std::atomic<bool> start{};
         std::vector<std::thread> workers;
@@ -66,11 +87,6 @@ int main(int argc, char** argv)
         CHECK(control->od_prog_name == "Caf\x82"sv);
         CHECK(control->user_ansi && control->user_timelimit == 60);
         check_reopen();
-        std::thread foreign([&] {
-            expect(errc::wrong_thread, [&] { d.poll(); });
-            expect(errc::wrong_thread, [&] { d.finish(); });
-        });
-        foreign.join();
         d.poll();
         if (scenario == "automatic") {
             control->od_ker_exec = request_exit;

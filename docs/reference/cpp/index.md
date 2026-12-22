@@ -41,13 +41,17 @@ Use native path bytes on Unix and ASCII on Windows.
 
 | Call | Contract |
 | --- | --- |
-| [`builder.open()`](door_builder-open.md) | Return a noncopyable, nonmovable `door`. Pass it by reference on the opening thread. |
+| [`builder.open()`](door_builder-open.md) | Return a noncopyable, nonmovable `door`. Pass it by reference and serialize access. |
 | [`builder.run(work)`](door_builder-run.md) | Invoke `work(door&)`, check shutdown and return the result by value, or return `void` for a void callable. |
 | [`door.finish()`](door-finish.md), [`door.hangup()`](door-hangup.md) | Return to the BBS or request disconnection. Both return `void`. |
 | [`door.poll()`](door-poll.md), [`door.sleep(duration)`](door-sleep.md) | Service the kernel during computation or a delay. Both return `void`. |
 
-Keep all guards within the lifetime of the door. Avoid concurrent or
-reentrant calls and let the binding own native hooks and shutdown.
+Keep all guards within the lifetime of the door. Let the binding own native
+hooks and shutdown. Any application thread may take over between operations.
+[The caller serializes access](../../guides/cpp.md#sharing-a-session-between-threads),
+including guard cleanup and destruction. Avoid reentrant calls. Threaded Unix
+applications should disable native SIGHUP handling before opening the door
+and use [`door::notify_hangup()`](door-notify_hangup.md) outside the lock.
 
 An invalid builder setting can be corrected before native startup. Once
 startup begins the process has used its single attempt, even on failure.
@@ -70,9 +74,12 @@ is an optional integer.
 
 | Category | `errc` values |
 | --- | --- |
-| Configuration and ownership | `invalid_argument`, `help_requested`, `already_initialized`, `wrong_thread`, `initialization` |
+| Configuration and ownership | `invalid_argument`, `help_requested`, `already_initialized`, `initialization` |
 | Operations | `encoding`, `unsupported`, `timeout`, `native` |
 | Session and cleanup | `disconnected`, `session_ended`, `cleanup` |
+
+`errc::wrong_thread` remains available for compatibility. The binding no longer
+raises it.
 
 Catch [`send_error`](services.md#raw-transfers) before the base class to
 retain progress on a failed write.

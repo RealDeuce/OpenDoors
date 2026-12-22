@@ -46,7 +46,8 @@ by itself is not tested: either
 
 On success, the returned value is an opaque, allocated window handle. Pass it
 exactly once to [`od_window_remove()`](od_window_remove.md), which restores the
-saved cells and releases the allocation. Windows may overlap, but they must be
+saved cells and releases the allocation. After shutdown it only releases the
+allocation. Windows may overlap, but they must be
 removed in reverse creation order if each one is to reveal the screen contents
 which existed before it was drawn.
 

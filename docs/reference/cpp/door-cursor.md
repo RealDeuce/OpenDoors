@@ -21,8 +21,7 @@ A `position` with integer `row` and `column` members.
 
 ## Errors
 
-An invalid position returned by the native model reports `errc::invalid_argument`. Use
-the opening thread. A different thread raises `errc::wrong_thread`.
+An invalid position returned by the native model reports `errc::invalid_argument`.
 
 ## Example
 

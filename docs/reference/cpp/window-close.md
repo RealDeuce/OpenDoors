@@ -10,9 +10,9 @@ void close();
 
 ## Description
 
-Close the most recently opened overlapping window first. Calling `close` again or
-after the session has ended does nothing. The destructor attempts the same operation
-and suppresses exceptions.
+Close the most recently opened overlapping window first. After shutdown,
+`close` releases the saved cells without touching the screen. Repeated calls
+are harmless. The destructor attempts the same cleanup and suppresses exceptions.
 
 ## Return value
 
@@ -20,7 +20,7 @@ Returns `void` on success.
 
 ## Errors
 
-A native removal failure throws `opendoors::error`. The binding relinquishes the
+During an active session, a native removal failure throws `opendoors::error`. The binding relinquishes the
 handle when removal starts, even if restoration fails.
 
 ## Example

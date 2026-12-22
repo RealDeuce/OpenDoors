@@ -11,8 +11,9 @@ void write_cells(rect r, std::span<const screen_cell> cells);
 ## Description
 
 Available in static Windows console builds only ([`ODPLAT_WIN32`](../constants/general.md#odplat_win32),
-`OD_WINDOWS_CONSOLE` and [`OD_WIN32_STATIC`](../../guides/building.md)). Call on the operator thread during the
-session or from a personality handler.
+`OD_WINDOWS_CONSOLE` and [`OD_WIN32_STATIC`](../../guides/building.md)).
+Serialize calls with other session operations. You can also call this from
+a personality handler.
 
 Supply a zero-based inclusive `rect{left, top, right, bottom}` and one cell for each
 position in row-major order. The binding converts the characters to CP437 and

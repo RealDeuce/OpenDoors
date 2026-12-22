@@ -15,7 +15,7 @@ builder when the application manages `SIGHUP`. Assigning this field replaces
 the entire mask. Include `feature::info_file` for local mode and
 `feature::name_prompt` for silent mode if those options are in use.
 A signal handler or listener thread may call this static method without
-taking the session lock.
+taking the application's session lock.
 
 The next standard I/O carrier check observes the disconnect. Repeated reports
 are harmless. The report cannot be cleared and does not wake a blocked system

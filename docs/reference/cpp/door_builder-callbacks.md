@@ -39,8 +39,9 @@ Returns the same `door_builder&` for chaining.
 
 ## Errors
 
-The binding catches exceptions before they cross the C boundary. The first pending
-exception is rethrown at an owner check. A native parser path that exits the process
+The binding catches exceptions before they cross the C boundary. It rethrows
+the first pending exception when the application next checks session state,
+usually as the native call returns. A native parser path that exits the process
 cannot return an exception to the caller.
 
 ## Example

@@ -83,7 +83,9 @@ not use OpenDoors. The library cannot initialize a second session. Calls that
 check the session lifecycle return their neutral or failure value and set
 [`ERR_GENERALFAILURE`](../constants/errors.md#err_generalfailure). The exported
 [`od_control`](../control/index.md) object remains available for direct reads
-by the host after shutdown.
+by the host after shutdown. If a window handle remains outstanding,
+[`od_window_remove()`](od_window_remove.md) releases it even though it
+returns [`FALSE`](../constants/general.md#false) and leaves the screen alone.
 
 The before-exit callback runs before OpenDoors decides whether
 [`od_noexit`](../control/customization.md#od_noexit) applies, so it may set or

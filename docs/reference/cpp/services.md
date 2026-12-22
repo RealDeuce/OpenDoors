@@ -80,8 +80,8 @@ trusted command line that requires the platform command processor.
 
 Opt in with `.notifications()` to intercept time messages and receive
 chat, observed disconnect and shutdown events. Your door must display
-intercepted warnings. Drain regularly with [`drain_notifications()`](door-drain_notifications.md) on
-the owner thread, including after shutdown. The queue holds 32 entries
+intercepted warnings. Drain regularly with [`drain_notifications()`](door-drain_notifications.md),
+including after shutdown. The queue holds 32 entries
 with up to 160 message bytes each. Overflow reports the dropped count.
 
 `drain_notifications()` returns `std::vector<notification>` in order.

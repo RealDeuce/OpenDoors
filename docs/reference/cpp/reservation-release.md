@@ -22,7 +22,7 @@ Returns `void` on success.
 
 ## Errors
 
-Call on the owner thread. Native release failure throws `error`. A release failure
+Native release failure throws `error`. A release failure
 with a primary exception throws `cleanup_error` holding both. A successful release
 leaves rethrowing the primary exception to the caller. The destructor alone suppresses
 errors.

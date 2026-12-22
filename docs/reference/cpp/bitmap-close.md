@@ -20,7 +20,6 @@ Returns `void` on success.
 
 ## Errors
 
-Call on the session thread. A thread mismatch can report `errc::wrong_thread`.
 Destruction suppresses exceptions.
 
 ## Example

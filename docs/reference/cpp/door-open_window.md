@@ -27,7 +27,9 @@ A noncopyable, nonmovable `window`. Bind it to a local variable to keep it visib
 
 Embedded NUL reports `errc::invalid_argument`. In strict mode invalid UTF-8 or a
 character outside CP437 reports `errc::encoding`. Invalid geometry, unsupported
-terminals or native allocation failures can prevent creation.
+terminals or native allocation failures can prevent creation. If a callback
+throws after native creation succeeds, the binding releases the handle and
+attempts to restore the saved cells before propagating the exception.
 
 ## Example
 

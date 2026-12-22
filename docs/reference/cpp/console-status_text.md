@@ -11,8 +11,9 @@ std::string status_text();
 ## Description
 
 Available in static Windows console builds only ([`ODPLAT_WIN32`](../constants/general.md#odplat_win32),
-`OD_WINDOWS_CONSOLE` and [`OD_WIN32_STATIC`](../../guides/building.md)). Call on the operator thread during the
-session or from a personality handler.
+`OD_WINDOWS_CONSOLE` and [`OD_WIN32_STATIC`](../../guides/building.md)).
+Serialize calls with other session operations. You can also call this from
+a personality handler.
 
 The built-in personalities can overwrite this buffer on the next callback. Take a
 copy before performing other status work.

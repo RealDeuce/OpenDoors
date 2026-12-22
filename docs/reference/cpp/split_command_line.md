@@ -12,7 +12,8 @@ std::vector<std::string> split_command_line(std::string_view line);
 
 Supply the text following the program name. V6 supplies element zero using the
 platform rules. The function only tokenizes the line. It does not apply options or
-open a session.
+open a session. It uses native lifecycle and error state. Serialize it with
+all other OpenDoors calls, including startup and shutdown.
 
 ## Return value
 

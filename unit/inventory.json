@@ -7017,7 +7017,7 @@
           "name": "od_window_remove",
           "signature_line": 268,
           "body_line": 284,
-          "end_line": 320,
+          "end_line": 329,
           "platforms": [
             "unix",
             "windows",

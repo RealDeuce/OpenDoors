@@ -20,7 +20,7 @@ platform gaps.
 | Milestone | Local evidence |
 | --- | --- |
 | 1. Installed headers | The C-only build installs the tree. The relocated archive passes multi-file C++20 and unchanged legacy consumer tests. |
-| 2. Session ownership | Competing opens, thread ownership, fatal and returning errors, scope exit and dual failures are exercised in isolated processes. |
+| 2. Session ownership | Competing opens, thread handoff, fatal and returning errors, scope exit and dual failures are exercised in isolated processes. |
 | 3. Startup and caller | Fixtures cover launcher precedence, BBSDEV deadlines, legacy rewrites, unchanged read-only records and owned snapshots. |
 | 4. Text and screens | Cell checks and socket transcripts verify CP437, UTF-8, literal and formatted output, coordinates and restoration. |
 | 5. Input and timing | Key, scan code, CR LF, fragmented Unicode, timeout, idle and loaded frame tests pass. |
@@ -192,13 +192,13 @@ copy elision. Retain all storage that V6 can reference through shutdown.
 | --- | --- |
 | Unclaimed | Parse and validate repeatedly. Invalid options leave the claim available. |
 | Starting | Atomically claim once across translation units. Reject competing opens. |
-| Active | Use and destroy the door on its opening thread. Only one call may be in progress. |
+| Active | Allow serialized thread handoff. Include destruction and guard cleanup in the application lock. |
 | Ended | Never restart. Reject further I/O and make repeated cleanup harmless. |
 
 Use a single owning application module. An inline guard cannot guarantee
 coordination across independently loaded plugins or other bindings.
 Prohibit competing raw initialization, changes to lifecycle hooks and
-concurrent native access. The owner-thread rule belongs to the binding.
+concurrent native access. The application serializes complete C++ operations.
 See the native [threading model](threading.md).
 
 Set [`od_noexit`](../reference/control/customization.md#od_noexit)
@@ -222,7 +222,7 @@ ended. Provide a scoped `run` helper when callers need both an application
 exception and a cleanup failure. Preserve both with `std::exception_ptr`.
 
 **Acceptance.** Check type traits, cross-file and competing opens,
-wrong-thread calls, preflight retry, returning and fatal startup failures,
+thread handoff and destruction, preflight retry, returning and fatal startup failures,
 normal scope exit, unwinding, explicit hangup, automatic exit inside a
 wait, failed final writes and exactly one shutdown.
 
@@ -318,7 +318,7 @@ handling and changes during reads. A raw operation still uses Telnet
 framing. See the [binary protocol](../guides/examples.md#binary).
 
 **Services.** Queue opted-in notifications in bounded, nonthrowing
-callbacks and drain them on the owner thread. Report overflow and explain
+callbacks and drain them between serialized operations. Report overflow and explain
 who displays intercepted warnings. Include logging, paging and menus.
 Use scoped named reservations for short shared-file operations. Service
 the kernel while waiting, cancel outstanding requests on failure and

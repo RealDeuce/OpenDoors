@@ -1,9 +1,9 @@
 # C++20 settings, editors and operator display
 
 Include `<opendoors.hpp>`. These examples use `opendoors` names and
-`std::chrono_literals`. The variable `d` is the active `door&`. Keep guards
-and callbacks on the [session's owning thread](index.md#opening-and-closing)
-except for the Windows frame callbacks described below.
+`std::chrono_literals`. The variable `d` is the active `door&`.
+[Serialize all session operations](index.md#opening-and-closing), including
+guard cleanup. Observe the Windows frame callback restrictions below.
 
 ## Settings and launch
 
@@ -247,5 +247,6 @@ Static Windows console builds also provide `opendoors::console` for
 [local personality output](../personality/index.md). It exposes
 [`add_key`](console-add_key.md), [`remove_key`](console-remove_key.md), [`refresh`](console-refresh.md), optional [`user_age`](console-user_age.md), [`status_text`](console-status_text.md),
 [`set_status_text`](console-set_status_text.md), [`set_cursor`](console-set_cursor.md), [`set_attribute`](console-set_attribute.md), [`print`](console-print.md), [`write_encoded`](console-write_encoded.md),
-[`read_cells`](console-read_cells.md) and [`write_cells`](console-write_cells.md). Use these functions on the operator thread
-during the session or a personality callback. The DLL omits those symbols.
+[`read_cells`](console-read_cells.md) and [`write_cells`](console-write_cells.md).
+Serialize these calls with other session operations. You can also use them
+in a personality callback. The DLL omits those symbols.

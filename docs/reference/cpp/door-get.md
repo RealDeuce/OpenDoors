@@ -23,9 +23,8 @@ after shutdown.
 
 ## Errors
 
-Strict decoding of malformed UTF-8 reports `errc::encoding`. Using the door after
-shutdown or on a different thread can report `errc::session_ended` or
-`errc::wrong_thread`.
+Strict decoding of malformed UTF-8 reports `errc::encoding`. Using the door after shutdown
+reports `errc::session_ended`.
 
 ## Example
 

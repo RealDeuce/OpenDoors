@@ -22,8 +22,7 @@ An owned `system_info` with `name`, `sysop` and `node`.
 ## Errors
 
 Malformed UTF-8 in a BBSDEV field reports `errc::encoding` under strict conversion.
-Replacement mode substitutes U+FFFD. Use the opening thread. A different thread raises
-`errc::wrong_thread`.
+Replacement mode substitutes U+FFFD.
 
 ## Example
 

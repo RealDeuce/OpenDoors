@@ -20,8 +20,8 @@ Returns `void` on success.
 
 ## Errors
 
-V6 does not report incomplete or unknown sequences. Using the door after shutdown or
-on a different thread can report `errc::session_ended` or `errc::wrong_thread`.
+V6 does not report incomplete or unknown sequences. Using the door after shutdown
+reports `errc::session_ended`.
 
 ## Example
 

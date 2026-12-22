@@ -20,8 +20,8 @@ The number of bytes in the native extended snapshot, including its metadata.
 
 ## Errors
 
-A native size failure throws `opendoors::error`. Using the door after shutdown or on
-a different thread can report `errc::session_ended` or `errc::wrong_thread`.
+A native size failure throws `opendoors::error`. Using the door after shutdown
+reports `errc::session_ended`.
 
 ## Example
 

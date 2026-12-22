@@ -21,8 +21,7 @@ during a call.
 
 ## Return value
 
-A noncopyable, nonmovable `bitmap`. Keep it on the session thread and close it
-before the door ends. Scope exit also restores text mode.
+A noncopyable, nonmovable `bitmap`. Close it before the door ends. Scope exit also restores text mode.
 
 ## Errors
 

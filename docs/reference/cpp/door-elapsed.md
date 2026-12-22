@@ -21,8 +21,8 @@ cannot reduce the elapsed value already reported.
 
 ## Errors
 
-A native time query can fail. Using the door after shutdown or on a different thread
-can report `errc::session_ended` or `errc::wrong_thread`.
+A native time query can fail. Using the door after shutdown
+reports `errc::session_ended`.
 
 ## Example
 

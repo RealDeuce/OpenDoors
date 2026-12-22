@@ -11,8 +11,9 @@ void remove_key(std::uint16_t code);
 ## Description
 
 Available in static Windows console builds only ([`ODPLAT_WIN32`](../constants/general.md#odplat_win32),
-`OD_WINDOWS_CONSOLE` and [`OD_WIN32_STATIC`](../../guides/building.md)). Call on the operator thread during the
-session or from a personality handler.
+`OD_WINDOWS_CONSOLE` and [`OD_WIN32_STATIC`](../../guides/building.md)).
+Serialize calls with other session operations. You can also call this from
+a personality handler.
 
 Pass the same 16-bit value used with `add_key`. Remove each registration during
 `personality_action::deinitialize` so it does not remain active for the next

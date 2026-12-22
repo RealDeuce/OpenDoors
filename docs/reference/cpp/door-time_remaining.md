@@ -20,8 +20,7 @@ A `time_balance` containing `std::chrono::minutes` or the marker `at_maximum`.
 
 ## Errors
 
-Use the opening thread. A different thread raises `errc::wrong_thread`. An operation
-that triggers native shutdown reports `errc::session_ended`.
+An operation that triggers native shutdown reports `errc::session_ended`.
 
 ## Example
 

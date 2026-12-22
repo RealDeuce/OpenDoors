@@ -10,7 +10,7 @@ void restore(std::exception_ptr primary = {});
 
 ## Description
 
-Call on the owner thread before the door goes out of scope. Only the last active guard
+Call before the door goes out of scope. Only the last active guard
 restores the previous setting. Repeated restoration has no effect. If the session has
 already ended, no native restore is needed. Passing `std::current_exception()` from a
 handler lets the guard retain a primary failure alongside a restoration failure.

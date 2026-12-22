@@ -12,11 +12,14 @@ door open() const;
 
 Use one session per process. Validation precedes the native initialization claim.
 After that claim, even failed startup uses the only attempt. Some fatal V6 startup
-errors exit the process directly. Use the opening thread. A different thread raises
-`errc::wrong_thread`. Startup discovers caller information unless local mode is
-forced, opens configured services and installs hooks. Do not access native globals,
+errors exit the process directly. Startup discovers caller information unless local
+mode is forced, opens configured services and installs hooks. Do not access native globals,
 initialize another wrapper or leave guards alive after the owner. The object cannot be
 copied or moved. Initialize the variable directly from the returned prvalue.
+
+You can hand the door to another application thread between operations.
+[Coordinate access](../../guides/cpp.md#sharing-a-session-between-threads)
+through shutdown and destruction.
 
 ## Return value
 

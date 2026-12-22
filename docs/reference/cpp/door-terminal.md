@@ -23,8 +23,7 @@ A `terminal_info` with unsigned `columns` and `rows`, booleans `ansi` and `rip`,
 
 ## Errors
 
-This reads the session state without probing the peer. Use the opening thread. A
-different thread raises `errc::wrong_thread`. An operation that triggers native
+This reads the session state without probing the peer. An operation that triggers native
 shutdown reports `errc::session_ended`.
 
 ## Example

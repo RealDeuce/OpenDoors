@@ -11,8 +11,9 @@ void set_status_text(std::string_view text);
 ## Description
 
 Available in static Windows console builds only ([`ODPLAT_WIN32`](../constants/general.md#odplat_win32),
-`OD_WINDOWS_CONSOLE` and [`OD_WIN32_STATIC`](../../guides/building.md)). Call on the operator thread during the
-session or from a personality handler.
+`OD_WINDOWS_CONSOLE` and [`OD_WIN32_STATIC`](../../guides/building.md)).
+Serialize calls with other session operations. You can also call this from
+a personality handler.
 
 Pass up to 79 CP437 bytes as UTF-8 text. The helper reserves a byte for the
 terminator. The buffer is shared across callbacks. To display the text use

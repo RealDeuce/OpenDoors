@@ -22,8 +22,7 @@ An `inactivity_policy` with `timeout` and `warning` in `std::chrono::seconds`.
 
 ## Errors
 
-Use the opening thread. A different thread raises `errc::wrong_thread`. An operation
-that triggers native shutdown reports `errc::session_ended`.
+An operation that triggers native shutdown reports `errc::session_ended`.
 
 ## Example
 

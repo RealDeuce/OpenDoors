@@ -60,5 +60,7 @@ Each loaded OpenDoors instance supports one session. When
 [`od_noexit`](../reference/control/customization.md#od_noexit) lets the host
 process continue, the library cannot be initialized again. The host may
 still directly inspect
-[`od_control`](../reference/control/index.md), but must perform all further work
-without calling OpenDoors.
+[`od_control`](../reference/control/index.md). Use
+[`od_window_remove()`](../reference/api/od_window_remove.md) to release any
+remaining window handles without restoring the screen. Perform all other
+work without calling OpenDoors.

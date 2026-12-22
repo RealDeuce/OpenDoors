@@ -1,4 +1,5 @@
 #include "check.hpp"
+#include <thread>
 
 using namespace opendoors;
 static tODControl control{};
@@ -109,6 +110,26 @@ extern "C" void ODCALL od_exit(INT status, BOOL hangup)
         control.od_error = ERR_FILEOPEN;
 }
 
+static int window_removals;
+extern "C" void* ODCALL od_window_create(INT, INT, INT, INT, char*, BYTE, BYTE, BYTE, INT)
+{
+    if (scenario == "window_callback")
+        control.od_ker_exec();
+    return &window_removals;
+}
+extern "C" BOOL ODCALL od_window_remove(void* handle)
+{
+    CHECK(handle == &window_removals);
+    ++window_removals;
+    if (scenario == "window_callback") {
+        CHECK(exits == 0);
+        return true;
+    }
+    CHECK(exits == 1);
+    control.od_error = ERR_GENERALFAILURE;
+    return false;
+}
+
 struct ODBitmap {};
 static ODBitmap display;
 static int frames, closed, inputs;
@@ -189,6 +210,26 @@ int main(int argc, char** argv)
         auto d = door::builder().open();
         control.baud = 9600;
         interleaved_lines(d);
+    } else if (scenario == "window_callback") {
+        hooks h;
+        h.kernel = [] { throw 42; };
+        auto d = cfg.callbacks(h).open();
+        try {
+            auto w = d.open_window({0, 0, 16, 5});
+            CHECK(false);
+        } catch (int value) {
+            CHECK(value == 42);
+        }
+        CHECK(window_removals == 1);
+    } else if (scenario == "window_late") {
+        auto d = cfg.open();
+        {
+            auto w = d.open_window({0, 0, 16, 5});
+            d.finish();
+            w.close();
+            w.close();
+        }
+        CHECK(window_removals == 1);
     } else if (scenario == "bitmap") {
         auto d = cfg.open();
         graphics(d);

@@ -11,8 +11,9 @@ std::vector<screen_cell> read_cells(rect r);
 ## Description
 
 Available in static Windows console builds only ([`ODPLAT_WIN32`](../constants/general.md#odplat_win32),
-`OD_WINDOWS_CONSOLE` and [`OD_WIN32_STATIC`](../../guides/building.md)). Call on the operator thread during the
-session or from a personality handler.
+`OD_WINDOWS_CONSOLE` and [`OD_WIN32_STATIC`](../../guides/building.md)).
+Serialize calls with other session operations. You can also call this from
+a personality handler.
 
 Use a zero-based inclusive `rect{left, top, right, bottom}`. The full 80 by 25
 operator screen is addressable, including reserved status rows.

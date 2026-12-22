@@ -105,19 +105,13 @@ inline error failure(std::string_view operation, int code)
 }
 
 class session {
-    const std::thread::id owner_ = std::this_thread::get_id();
+    // Retain the former owner slot for layout compatibility.
+    [[maybe_unused]] const std::thread::id reserved_{};
     tODControl* control_{};
     std::optional<hook_lifetime> callbacks_;
 
-    void check_owner() const
-    {
-        if (std::this_thread::get_id() != owner_)
-            throw error(errc::wrong_thread, "door belongs to another thread");
-    }
-
     void close(bool hangup, int status = 0)
     {
-        check_owner();
         if (ended.exchange(true))
             return;
         control_->od_error = 0;
@@ -136,7 +130,7 @@ public:
 
     std::vector<notification> drain() const
     {
-        check_owner(); // Final notifications remain readable after shutdown.
+        // Final notifications remain readable after shutdown.
         return notices.drain();
     }
 
@@ -243,7 +237,6 @@ public:
 
     void check_active() const
     {
-        check_owner();
         check_callbacks();
         if (ended.load())
             throw error(errc::session_ended, "session ended");
