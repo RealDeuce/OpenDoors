@@ -92,7 +92,10 @@ The [Go guide](../docs/guides/go.md) covers flag precedence and session
 ownership. See [Example doors](../docs/guides/examples.md) for file formats.
 From the root try `go run ./go/examples/hello --local --silent`. Run
 [Vote](examples/vote/) and [Ski](examples/ski/) from disposable working
-directories. They share data with other language examples. [Binary](examples/binary/)
+directories. [Vote](../docs/guides/go.md#vote) demonstrates a custom
+configuration keyword, paged menus and multi-node updates.
+[Grand Slalom](../docs/guides/go.md#grand-slalom) demonstrates timed
+steering, terminal graphics and dated high scores. [Binary](examples/binary/)
 expects a remote protocol client and a length-prefixed frame.
 
 For a bundled Windows cross-build with an installed MinGW toolchain, use

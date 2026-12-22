@@ -227,7 +227,7 @@ class Build(unittest.TestCase):
         for tag in ("", "opendoors_system"):
             self.go("build", "-tags", tag, "-o", str(self.exe), ".")
             text = self.command(self.exe, "--local", "--silent", input=b"x")
-            self.assertIn("Hello, ", text)
+            self.assertIn("Hello world! This is a very simple OpenDoors program.", text)
             self.assertIn("Press any key", text)
 
     def test_bundled(self):

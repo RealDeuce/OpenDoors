@@ -1,36 +1,61 @@
-// Vote shares the original fixed-width files and reservation names with C and Rust.
+// Vote uses the same records and reservation names as ex_vote.c.
+// Only the door callback reads input, draws menus or updates the files.
 package main
 
 import (
-	"bytes"
 	"errors"
 	"flag"
 	"fmt"
 	"log"
 	"math"
-	"slices"
-	"strconv"
 	"strings"
 	"time"
 
+	"github.com/RealDeuce/OpenDoors/go/examples/internal/display"
 	"github.com/RealDeuce/OpenDoors/go/opendoors"
 )
 
 type poll struct {
-	door     *opendoors.Door
-	caller   []byte
-	encoding opendoors.Encoding
+	door                     *opendoors.Door
+	caller                   []byte
+	encoding                 opendoors.Encoding
+	graphics, viewUnanswered bool
+	voted                    int
 }
 
-func (p poll) prompt(label string, limit int) (string, error) {
-	if err := p.door.Print(label); err != nil {
-		return "", err
+func (p poll) pause(message string) error {
+	if message != "" {
+		if err := p.door.Println(message); err != nil {
+			return err
+		}
 	}
-	return p.door.ReadLine(limit)
+	if err := display.Markup(p.door, "`bright white`Press [ENTER] to continue.\n\r"); err != nil {
+		return err
+	}
+	_, err := display.Choice(p.door, "\r")
+	return err
+}
+
+func (p poll) rule() error {
+	line := '-'
+	if p.graphics {
+		line = '─'
+	}
+	if err := p.door.Repeat(line, 79); err != nil {
+		return err
+	}
+	return p.door.PrintMarkup("\n\r")
+}
+
+func (p poll) heading(title string) error {
+	if err := display.Markup(p.door, "`bright red`"+title+"\n\r`dark red`"); err != nil {
+		return err
+	}
+	return p.rule()
 }
 
 func (p poll) confirm(label string) (bool, error) {
-	if err := p.door.Print(label + " [Y/N] "); err != nil {
+	if err := display.Markup(p.door, label+" (Y/N) `dark green`"); err != nil {
 		return false, err
 	}
 	answer, err := p.door.Answer("YN")
@@ -38,7 +63,18 @@ func (p poll) confirm(label string) (bool, error) {
 }
 
 func (p poll) add() error {
-	title, err := p.prompt("Question (blank cancels) > ", 70)
+	d := p.door
+	if err := d.ClearScreen(); err != nil {
+		return err
+	}
+	if err := p.heading("                                Add A Question"); err != nil {
+		return err
+	}
+	if err := display.Markup(d, "\n\r`bright green`Enter Your Question (blank line cancels)\n\r"+
+		"`dark green`[----------------------------------------------------------------------]\n\r "); err != nil {
+		return err
+	}
+	title, err := d.ReadLine(70)
 	if err != nil || title == "" {
 		return err
 	}
@@ -46,9 +82,16 @@ func (p poll) add() error {
 	if err != nil {
 		return err
 	}
+	if err := display.Markup(d, "\n\r`bright green`Enter Possible Answers (blank line when done)\n\r"+
+		"`dark green`   [------------------------------]\n\r"); err != nil {
+		return err
+	}
 	var answers [][]byte
 	for len(answers) < 15 {
-		answer, err := p.prompt(fmt.Sprintf("Answer %d (blank ends) > ", len(answers)+1), 30)
+		if err := display.Markup(d, fmt.Sprintf("`bright green`%2d: `dark green`", len(answers)+1)); err != nil {
+			return err
+		}
+		answer, err := d.ReadLine(30)
 		if err != nil {
 			return err
 		}
@@ -64,205 +107,85 @@ func (p poll) add() error {
 	if len(answers) == 0 {
 		return nil
 	}
-	allow, err := p.confirm("Let voters add answers?")
+	allow, err := p.confirm("\n\r`bright green`Should voters be able to add their own options?")
 	if err != nil {
 		return err
 	}
-	if save, err := p.confirm("\nSave this question?"); err != nil || !save {
+	response := "No"
+	if allow {
+		response = "Yes"
+	}
+	if save, err := p.confirm(response + "\n\r\n\r`bright green`Do you wish to save this new question?"); err != nil || !save {
 		return err
 	}
 	now := time.Now().Unix()
 	if now < 0 || now > math.MaxUint32 {
-		return badRecord
+		return p.pause("Unable to represent the question creation time.")
 	}
 	row, err := newQuestion(text, answers, p.caller, uint32(now), allow)
 	if err != nil {
 		return err
 	}
-	_, err = questions.access(p.door, func(data *[]byte) error { *data = append(*data, row...); return nil })
-	if err != nil {
-		return err
-	}
-	if err = p.door.Log("Question added"); err != nil {
-		return err
-	}
-	return p.door.Println("\nQuestion saved")
-}
-
-func (p poll) show(q []byte, results bool) error {
-	title, err := p.encoding.Decode(field(q[:72]))
-	if err != nil {
-		return err
-	}
-	if err = p.door.Println(title); err != nil {
-		return err
-	}
-	for i := range int(number(q, answerCount)) {
-		answer, err := p.encoding.Decode(field(slot(q, i)))
-		if err != nil {
-			return err
+	full := errors.New("question file full")
+	committed, err := questions.access(d, func(data *[]byte) error {
+		if len(*data) >= questions.size*questions.limit {
+			return full
 		}
-		if results {
-			answer += fmt.Sprintf("   %d", number(q, counts+4*i))
-		}
-		if err = p.door.Printf("  %d. %s\n", i+1, answer); err != nil {
-			return err
-		}
-	}
-	if results {
-		return p.door.Printf("Total %d\n", number(q, total))
-	}
-	return nil
-}
-
-func (p poll) choose(results bool) error {
-	var rows []byte
-	_, err := questions.access(p.door, func(data *[]byte) error { rows = *data; return nil })
-	if err != nil {
-		return err
-	}
-	if len(rows) == 0 {
-		return p.door.Println("No questions yet.")
-	}
-	i := 0
-	for row := range slices.Chunk(rows, questions.size) {
-		i++
-		title, err := p.encoding.Decode(field(row[:72]))
-		if err != nil {
-			return err
-		}
-		if err = p.door.Printf("%d. %s\n", i, title); err != nil {
-			return err
-		}
-	}
-	choice, err := p.prompt("Question number (blank cancels) > ", 3)
-	if err != nil {
-		return err
-	}
-	n, err := strconv.Atoi(choice)
-	if err != nil || n < 1 || n > i {
-		return nil
-	}
-	q := rows[(n-1)*questions.size : n*questions.size]
-	if results {
-		return p.show(q, true)
-	}
-	return p.vote(n-1, q)
-}
-
-func (p poll) user(edit func([]byte) error) error {
-	_, err := users.access(p.door, func(data *[]byte) error {
-		u, err := findUser(data, p.caller)
-		if err != nil {
-			return err
-		}
-		return edit(u)
-	})
-	return err
-}
-
-var duplicate = errors.New("already voted")
-
-func (p poll) vote(index int, q []byte) error {
-	check := func(u []byte) error {
-		if u[36+index] != 0 {
-			return duplicate
-		}
-		return nil
-	}
-	if err := p.user(check); err != nil {
-		if errors.Is(err, duplicate) {
-			return p.door.Println("Already voted")
-		}
-		return err
-	}
-	if err := p.show(q, false); err != nil {
-		return err
-	}
-	allow := number(q, open) == 1 && number(q, answerCount) < 15
-	if allow {
-		if err := p.door.Println("[A]dd your own answer"); err != nil {
-			return err
-		}
-	}
-	choice, err := p.prompt("Answer number (blank cancels) > ", 2)
-	if err != nil {
-		return err
-	}
-	var extra []byte
-	var answer int
-	if allow && strings.EqualFold(choice, "a") {
-		text, err := p.prompt("New answer > ", 30)
-		if err != nil || text == "" {
-			return err
-		}
-		extra, err = p.encoding.Encode(text)
-		if err != nil {
-			return err
-		}
-	} else {
-		n, err := strconv.Atoi(choice)
-		if err != nil || n < 1 || n > int(number(q, answerCount)) {
-			return nil
-		}
-		answer = n - 1
-	}
-
-	// Recheck after prompting. Another session for this caller may have voted.
-	err = p.user(func(u []byte) error {
-		if err := check(u); err != nil {
-			return err
-		}
-		u[36+index] = 1
+		*data = append(*data, row...)
 		return nil
 	})
+	if errors.Is(err, full) {
+		return p.pause(fmt.Sprintf("Cannot add another question, Vote is limited to %d questions.", questions.limit))
+	}
+	if err != nil && !committed {
+		log.Print(err)
+		return p.pause("Unable to write to question file.")
+	}
 	if err != nil {
-		if errors.Is(err, duplicate) {
-			return p.door.Println("Already voted")
-		}
 		return err
 	}
-	committed, err := questions.access(p.door, func(data *[]byte) error {
-		if index >= len(*data)/questions.size {
-			return badRecord
-		}
-		row := (*data)[index*questions.size : (index+1)*questions.size]
-		if !bytes.Equal(row[:72], q[:72]) {
-			return badRecord
-		}
-		if extra != nil {
-			i, err := appendAnswer(row, extra)
-			if err != nil {
-				return err
-			}
-			answer = i
-		} else if !bytes.Equal(slot(row, answer), slot(q, answer)) {
-			return badRecord
-		}
-		if err := increment(row, answer); err != nil {
-			return err
-		}
-		q = row
-		return nil
-	})
-	if err != nil {
-		// V6 has one ticket. Compensate after releasing VoteQuestions.
-		if !committed {
-			cleanup := p.user(func(u []byte) error { u[36+index] = 0; return nil })
-			err = errors.Join(err, cleanup)
-		}
-		return err
-	}
-	if err = p.door.Log("Vote recorded"); err != nil {
-		return err
-	}
-	if err = p.door.Println("Vote recorded"); err != nil {
-		return err
-	}
-	return p.show(q, true)
+	return d.Log("User adding questions: " + title)
 }
 
-func run(d *opendoors.Door) error {
+const menu = "\n\r\n\r`dark green`" +
+	"                        [`bright green`V`dark green`] Vote on a question\n\r\n\r" +
+	"                        [`bright green`R`dark green`] View the results of question\n\r\n\r" +
+	"                        [`bright green`A`dark green`] Add a new question\n\r\n\r" +
+	"                        [`bright green`P`dark green`] Page system operator for chat\n\r\n\r" +
+	"                        [`bright green`E`dark green`] Exit door and return to the BBS\n\r\n\r" +
+	"                        [`bright green`H`dark green`] End call (hangup)\n\r\n\r\n\r" +
+	"`bright white`Press the key corresponding to the option of your choice."
+
+func (p poll) mainMenu() (rune, error) {
+	const keys = "VRAPEH"
+	d := p.door
+	if err := d.ClearScreen(); err != nil {
+		return 0, err
+	}
+	// A sysop can supply a VOTE display file instead of the built-in menu.
+	key, found, err := d.Menu("VOTE", keys)
+	if err != nil || found {
+		return key, err
+	}
+	if err := p.heading("                     Vote - OpenDoors 6.00 example program"); err != nil {
+		return 0, err
+	}
+	left, err := d.TimeRemaining()
+	if err != nil {
+		return 0, err
+	}
+	minutes := int(left.Duration / time.Minute)
+	if left.AtMaximum {
+		// The C menu shows the saturated V6 minute counter verbatim.
+		minutes = math.MaxInt16
+	}
+	if err := display.Markup(d, menu+fmt.Sprintf(" (%d mins)", minutes)+"\n\r`dark green`"); err != nil {
+		return 0, err
+	}
+	return d.Answer(keys)
+}
+
+func (p *poll) run(d *opendoors.Door) (err error) {
 	user, err := d.User()
 	if err != nil {
 		return err
@@ -271,37 +194,59 @@ func run(d *opendoors.Door) error {
 	if err != nil {
 		return err
 	}
-	p := poll{d, user.NameBytes(), term.Encoding}
-	if _, err := questions.access(d, func(*[]byte) error { return nil }); err != nil {
+	settings, err := d.Settings()
+	if err != nil {
 		return err
 	}
-	if err := p.user(func([]byte) error { return nil }); err != nil {
-		return err
+	p.door, p.caller, p.encoding = d, user.NameBytes(), term.Encoding
+	p.graphics = term.ANSI || settings.Caller.Avatar != 0
+
+	// Hooks cannot call Door methods. Log the session total while the door
+	// is still live, before either normal cleanup or an explicit hangup.
+	hangup := false
+	defer func() {
+		err = errors.Join(err, d.Log(fmt.Sprintf("User has voted on %d question(s)", p.voted)))
+		if hangup {
+			err = errors.Join(err, d.Hangup())
+		}
+	}()
+
+	for _, t := range []table{questions, users} {
+		_, err := t.access(d, func(data *[]byte) error {
+			if t == users {
+				_, err := findUser(data, p.caller)
+				return err
+			}
+			return nil
+		})
+		if err != nil {
+			message := "Unable to access " + t.path + ". File may be locked or full."
+			if errors.Is(err, badRecord) {
+				message = fmt.Sprintf("%s is not in the portable %d-byte record format.", t.path, t.size)
+			}
+			return errors.Join(err, d.Log(message), p.pause(message))
+		}
 	}
+
 	for {
-		const keys = "AVRPE"
-		key, found, err := d.Menu("VOTE", keys)
+		key, err := p.mainMenu()
 		if err != nil {
 			return err
 		}
-		if !found {
-			if err = d.Println("Vote   [A]dd  [V]ote  [R]esults  [P]age operator  [E]xit"); err != nil {
-				return err
-			}
-			key, err = d.Answer(keys)
-			if err != nil {
-				return err
-			}
-		}
 		switch key {
 		case 'E':
-			return nil
+			return d.Println("Returning to BBS, please wait...")
+		case 'H':
+			hangup, err = p.confirm("\n\rAre you sure you wish to hangup?")
+			if hangup {
+				return err
+			}
 		case 'A':
 			err = p.add()
 		case 'P':
 			err = d.PageSysop()
 		case 'V', 'R':
-			err = p.choose(key == 'R')
+			err = p.browse(key == 'R')
 		}
 		if err != nil {
 			return err
@@ -310,10 +255,23 @@ func run(d *opendoors.Door) error {
 }
 
 func main() {
-	cfg := opendoors.Config{Program: "Vote", Version: "1.0", Registry: "VOTE.SYN", LogFile: "vote.log"}
+	cfg := opendoors.Config{Program: "Vote", Version: "Version 6.00", Registry: "VOTE.SYN", LogFile: "vote.log"}
 	cfg.RegisterFlags(flag.CommandLine)
 	flag.Parse()
-	if err := cfg.Run(run); err != nil {
+
+	var p poll
+	setup := opendoors.Setup{UseDefaultConfig: true, MultiplePersonalities: true}
+	setup.Hooks.ConfigLine = func(_ *opendoors.HookContext, key, value string) {
+		if strings.EqualFold(key, "ViewUnanswered") {
+			switch strings.ToLower(strings.TrimSpace(value)) {
+			case "yes":
+				p.viewUnanswered = true
+			case "no":
+				p.viewUnanswered = false
+			}
+		}
+	}
+	if err := cfg.RunWith(setup, p.run); err != nil {
 		log.Fatal(err)
 	}
 }

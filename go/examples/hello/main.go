@@ -1,4 +1,4 @@
-// Hello greets the caller and returns control to the BBS after one key.
+// Hello displays two lines and returns control to the BBS after one key.
 package main
 
 import (
@@ -18,16 +18,13 @@ func main() {
 }
 
 func hello(d *opendoors.Door) error {
-	user, err := d.User()
-	if err != nil {
+	// PrintMarkup preserves the original C door's LF-CR line endings.
+	// Use Println for ordinary Go text, including text supplied by callers.
+	if err := d.PrintMarkup("Hello world! This is a very simple OpenDoors program.\n\r" +
+		"Press any key to return to the BBS!\n\r"); err != nil {
 		return err
 	}
-	if err := d.Printf("Hello, %s!\n", user.Name); err != nil {
-		return err
-	}
-	if err := d.Println("Press any key to return to the BBS."); err != nil {
-		return err
-	}
-	_, err = d.ReadKey()
+	// Returning from the callback lets Run shut down the door.
+	_, err := d.ReadKey()
 	return err
 }

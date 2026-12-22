@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"math"
 	"slices"
 	"time"
@@ -170,4 +171,67 @@ func increment(q []byte, i int) error {
 	put(q, offset, a+1)
 	put(q, total, b+1)
 	return nil
+}
+
+func (p poll) user(edit func([]byte) error) error {
+	_, err := users.access(p.door, func(data *[]byte) error {
+		u, err := findUser(data, p.caller)
+		if err != nil {
+			return err
+		}
+		return edit(u)
+	})
+	return err
+}
+
+var failedWrite = errors.New("question update rolled back")
+var duplicate = errors.New("already voted")
+
+func (p poll) cast(index int, q []byte, answer int, extra []byte) ([]byte, error) {
+	// Recheck after prompting. Another session for this caller may have voted.
+	err := p.user(func(u []byte) error {
+		if u[36+index] != 0 {
+			return duplicate
+		}
+		u[36+index] = 1
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	committed, err := questions.access(p.door, func(data *[]byte) error {
+		if index >= len(*data)/questions.size {
+			return badRecord
+		}
+		row := (*data)[index*questions.size : (index+1)*questions.size]
+		if !bytes.Equal(row[:72], q[:72]) {
+			return badRecord
+		}
+		if extra != nil {
+			i, err := appendAnswer(row, extra)
+			if err != nil {
+				return err
+			}
+			answer = i
+		} else if !bytes.Equal(slot(row, answer), slot(q, answer)) {
+			return badRecord
+		}
+		if err := increment(row, answer); err != nil {
+			return err
+		}
+		q = row
+		return nil
+	})
+	if err != nil {
+		// V6 has one ticket. Compensate after releasing VoteQuestions.
+		if !committed {
+			cleanup := p.user(func(u []byte) error { u[36+index] = 0; return nil })
+			if cleanup != nil {
+				return nil, errors.Join(err, cleanup)
+			}
+			return nil, fmt.Errorf("%w: %w", failedWrite, err)
+		}
+		return nil, err
+	}
+	return q, nil
 }

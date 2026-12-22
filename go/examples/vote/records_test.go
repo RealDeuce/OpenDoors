@@ -46,3 +46,18 @@ func TestRecords(t *testing.T) {
 		}
 	}
 }
+
+func TestResults(t *testing.T) {
+	for _, tt := range []struct {
+		count, votes   uint32
+		percent, width int
+	}{
+		{1, 3, 33, 10}, {2, 3, 66, 20}, {1, 100, 1, 0}, {0, 0, 0, 0},
+		{^uint32(0), ^uint32(0), 100, 31},
+	} {
+		pct, width := resultBar(tt.count, tt.votes)
+		if pct != tt.percent || width != tt.width {
+			t.Fatalf("%d/%d got %d%% and %d columns", tt.count, tt.votes, pct, width)
+		}
+	}
+}

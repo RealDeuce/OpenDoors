@@ -10,7 +10,8 @@ For method signatures and return values, see the [Go API reference](../reference
 
 ## Greet a caller
 
-From the OpenDoors root, run the example with an attached keyboard.
+From the OpenDoors root, run Hello with an attached keyboard. Like the C
+example, it prints two lines and waits for one key before returning to the BBS.
 
 ```sh
 go run ./go/examples/hello --local --silent
@@ -25,7 +26,7 @@ go mod edit -require github.com/RealDeuce/OpenDoors@v0.0.0
 go mod edit -replace github.com/RealDeuce/OpenDoors=/absolute/path/to/OpenDoors
 ```
 
-Create `main.go` with this code.
+To personalize the greeting, create `main.go` with this code.
 
 ```go
 package main
@@ -121,10 +122,46 @@ starting if you want to report configuration problems separately.
 
 ## Display and events
 
-The [Go examples](https://github.com/RealDeuce/OpenDoors/tree/master/go/examples)
-build with the same options as Hello. Run `go run ./go/examples/ski --local --silent`
-from the repository root to try [timed keyboard events](../reference/go/terminal.md#keyboard).
-Ski writes scores in the working directory.
+Build the [Go examples](https://github.com/RealDeuce/OpenDoors/tree/master/go/examples)
+from the repository root. Run the executables from a disposable directory
+so the examples can create their [shared files](examples.md) there.
+
+```sh
+work=$(mktemp -d)
+go build -o "$work/" ./go/examples/ski ./go/examples/vote
+cd "$work"
+```
+
+### Grand Slalom
+
+Run `./ski --local --silent`. Press Enter to start, Q to steer left and W
+to steer right. The arrow keys and A/D also work. Each beep marks a
+narrower course. After a collision, press Enter to return to the menu.
+H shows the top 15 scores and E returns to the BBS with exit status 10,
+as in the C example. The `go run` launcher reports this as `exit status 10`.
+
+Follow `race` in `go/examples/ski/main.go` to see how drawing and
+[timed keyboard events](../reference/go/terminal.md#keyboard) share one
+100 ms deadline. ANSI terminals redraw the skier as a track. AVATAR
+terminals use block graphics and plain terminals use an ASCII course.
+The score table uses the [SKI2 format](examples.md#ski). Keep older
+`SKI1` files separate. Go displays record dates in local time.
+
+### Vote
+
+Run `./vote --local --silent`. Press A to create a question, V to answer
+one and R to see the results. Select a question with 1–9 or A–H, use
+N and P to change pages and Q to leave the list. Type an answer number
+and press Enter. Open questions also accept A for a new response.
+On the main menu P pages the operator, E returns to the BBS and H asks
+for confirmation before hanging up.
+
+By default the results list contains only questions you have answered.
+Put `ViewUnanswered Yes` in `door.cfg` to see all questions. The
+`ConfigLine` hook in `go/examples/vote/main.go` handles this option.
+The example tries a terminal-specific `VOTE` menu file before drawing
+its own menu. See `cast` in `records.go` for the vote flag recheck and
+recovery when writing the question fails.
 
 ## Edit a multiline message
 

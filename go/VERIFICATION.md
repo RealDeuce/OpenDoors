@@ -243,6 +243,27 @@ linkage modes. Inventory and strict native ownership passed (579/579).
   Go nodes, a failed second-file replacement, and Ski score reloads in both
   directions. All test directories and caller records were disposable.
 
+### Matching the C examples
+
+| First failing check | Failure before the change |
+| --- | --- |
+| `go test ./go/examples/...` | Ski started in column 20 instead of 17 and ranked older scores first on ties. The new course, date and result graph tests also required missing helpers. |
+| `python3 go/tools/test_examples.py Examples.test_hello Examples.test_vote_menu Examples.test_ski` | Hello printed a personalized greeting. Vote lacked the full menu and Ski started a race immediately. All three callers timed out waiting for the C prompts. |
+| `python3 go/tools/test_build.py Build.test_external_hello` | The standalone consumer still printed the old greeting. |
+| `python3 go/tools/test_examples.py Examples.test_incompatible_scores` | The scoreboard accepted an undated SKI1 file after the shared tests switched to SKI2. |
+| `python3 go/tools/test_examples.py Examples.test_unicode_score Examples.test_same_caller` | Ski exited with a text encoding error for a valid UTF-8 name outside CP437. The simultaneous vote check already passed. |
+| `python3 go/tools/test_examples.py Examples.test_menu_display Examples.test_unanswered_results` | Vote cleared the screen twice before the built-in menu. |
+| `python3 go/tools/test_examples.py Examples.test_c_screens` | The wire comparison found different line endings, banner and prompt colors, and display of the maximum minute count. |
+
+Set `GO_C_VOTE` to the CMake build's `ex_vote` executable alongside
+`ex_hello` and `ex_ski`, and `GO_RUST_EXAMPLES` to the directory containing
+the matching Rust executables. Run `python3 go/tools/test_examples.py`
+with the bundled library, then set `GO_EXAMPLE_TAGS=opendoors_system`
+and repeat with the shared SDK. The screen check compares Hello, the Ski
+menu, and Vote's menu and cancelled question entry in plain and ANSI mode.
+The multi-node tests also exercise simultaneous SKI2 updates and a second
+session voting while the first session is waiting for an answer.
+
 ## Distribution and review
 
 - `python3 go/tools/check_contract.py` initially found no mapping. A
