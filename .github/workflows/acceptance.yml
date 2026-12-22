@@ -105,6 +105,72 @@ jobs:
             build/acceptance/acceptance-*.xml
             build/acceptance/Testing/Temporary/LastTest.log
 
+  local-display:
+    name: Operator display (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Prepare X11 and the SDL helper
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends xvfb xauth libx11-dev libsdl2-dev
+
+      - name: Build a separate display-enabled static SDK and its consumer
+        run: |
+          platform=()
+          backend=()
+          consumer=opendoors_acceptance_windows_console
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            backend=(-DST_CONSOLE_X11=ON -DST_CONSOLE_WAYLAND=OFF
+                     -DST_CONSOLE_SDL=ON -DST_DEP_SDL2_SOURCE=INSTALLED)
+            consumer=opendoors_acceptance_local_display_door
+          else
+            platform=(-A x64)
+          fi
+          cmake -S . -B build/display "${platform[@]}" "${backend[@]}" \
+            -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
+            -DOPENDOORS_BUILD_EXAMPLES=OFF -DSYNCTERM_DEPENDENCY_DOWNLOADS=OFF \
+            -DOPENDOORS_BUILD_SHARED=OFF -DOPENDOORS_BUILD_STATIC=ON \
+            -DOPENDOORS_BUILD_LOCAL_DISPLAY=ON
+          cmake --build build/display --config Release --parallel
+          cmake --install build/display --config Release --prefix "$RUNNER_TEMP/display-sdk"
+          cmake -S tests/acceptance -B build/acceptance "${platform[@]}" \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/display-sdk" \
+            -DOPENDOORS_VARIANT=Static -DOPENDOORS_BUILD_LOCAL_DISPLAY=ON
+          cmake --build build/acceptance --config Release --parallel \
+            --target opendoors_acceptance_local_bitmap "$consumer"
+
+      - name: Require window, local bitmap and remote bitmap tests
+        run: |
+          launcher=()
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            launcher=(xvfb-run -a)
+          fi
+          "${launcher[@]}" ctest --test-dir build/acceptance -C Release \
+            -R '^acceptance\.(unix_local_display|local_bitmap(_remote)?|windows_console_wide_window)$' \
+            --no-tests=error --output-on-failure --output-junit display.xml
+          python tools/check_display_tests.py "$RUNNER_OS" build/acceptance/display.xml
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: acceptance-display-${{ matrix.os }}
+          path: |
+            build/acceptance/display.xml
+            build/acceptance/Testing/Temporary/LastTest.log
+
   macos:
     name: macOS ${{ matrix.architecture }} ${{ matrix.variant }}
     needs: changes
