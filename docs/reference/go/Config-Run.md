@@ -20,6 +20,20 @@ goroutine may use the supplied door, including writers and streams. Door copies 
 state. Return errors to `Run`. A panic unwinds through cleanup, but `os.Exit` and
 `log.Fatal` skip deferred functions.
 
+### Local encoding
+
+On Unix, `Config.Local` with `DefaultEncoding` uses the first nonempty value
+of `LC_ALL`, `LC_CTYPE` and `LANG`, in that order. A codeset of `UTF-8` or
+`UTF8` selects UTF-8 regardless of case. A trailing locale modifier such as
+`@euro` is ignored. Other codesets and an empty environment leave the default
+at CP437. For example, `LC_ALL=C` takes precedence over `LANG=en_US.UTF-8`.
+
+Set `Config.Encoding` to `CP437` or `UTF8` to override detection. Check
+[`Door.Terminal`](Door-Terminal.md) for the effective encoding. The
+[display cells](terminal.md#text-and-files) still use CP437. The locale
+check leaves the process locale unchanged and does not apply to Windows
+or to sessions launched through drop files.
+
 ## Return value
 
 `nil` when startup, the callback and shutdown succeed. Unless already closed, `Run`

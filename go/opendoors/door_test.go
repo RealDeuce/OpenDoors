@@ -30,6 +30,9 @@ func TestLifecycle(t *testing.T) {
 			cmd.Dir = t.TempDir()
 			cmd.Env = append(os.Environ(), "OD_GO_CASE="+scenario, "BBSDEV_DRP="+filepath.Join(cmd.Dir, "absent.drp"))
 			cmd.Env = append(cmd.Env, "OPENDOORS_LOCAL_DISPLAY=off")
+			if scenario == "flush" {
+				cmd.Env = append(cmd.Env, "LC_ALL=C.UTF-8")
+			}
 			if scenario == "fatal" {
 				cmd.Env = append(cmd.Env, "BBSDEV_DRP=invalid-relative-path")
 			}
@@ -43,8 +46,8 @@ func TestLifecycle(t *testing.T) {
 			if err != nil {
 				t.Fatalf("%v\n%s", err, out)
 			}
-			if scenario == "flush" && !bytes.Contains(out, []byte("prompt?after")) {
-				t.Fatalf("expected flushed prompt before direct stdout write, got %q", out)
+			if scenario == "flush" && !bytes.Contains(out, []byte("café?after")) {
+				t.Fatalf("expected flushed UTF-8 prompt before direct stdout write, got %q", out)
 			}
 			if _, err := os.Stat(filepath.Join(cmd.Dir, "done")); err != nil {
 				t.Fatal("native exit bypassed cleanup")
@@ -122,7 +125,7 @@ func lifecycle(t *testing.T, scenario string) {
 				})
 			case "flush":
 				w := d.TextWriter()
-				_, err := w.Write([]byte("prompt\xc3"))
+				_, err := w.Write([]byte("café\xc3"))
 				must(t, err)
 				must(t, w.Flush())
 				_, err = os.Stdout.WriteString("after")

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"flag"
 	"io"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -81,5 +82,44 @@ func TestValidation(t *testing.T) {
 	got, err := cfg.prepare()
 	if err != nil || got.Program != strings.Repeat("\x82", 39) || got.Version != "?" || got.Node != 42 || got.Minutes != 1440 {
 		t.Fatal(got, err)
+	}
+}
+
+func TestLocalEncoding(t *testing.T) {
+	unix := runtime.GOOS != "windows"
+	for _, tc := range []struct {
+		name, all, ctype, lang string
+		wantUTF8               bool
+	}{
+		{"LC_ALL", "C.UTF-8", "C", "C", unix},
+		{"LC_ALL overrides", "C", "C.UTF-8", "C.UTF-8", false},
+		{"LC_CTYPE", "", "en_US.utf8", "C", unix},
+		{"LC_CTYPE overrides", "", "en_US.ISO8859-1", "C.UTF-8", false},
+		{"LANG", "", "", "en_CA.UtF-8@modifier", unix},
+		{"bare codeset", "", "", "UTF-8", unix},
+		{"modifier only", "", "", "C@UTF-8", false},
+		{"unrelated codeset", "", "", "xx.NOTUTF-8", false},
+		{"empty", "", "", "", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("LC_ALL", tc.all)
+			t.Setenv("LC_CTYPE", tc.ctype)
+			t.Setenv("LANG", tc.lang)
+			for _, test := range []struct {
+				cfg       Config
+				set, utf8 bool
+			}{
+				{Config{Local: true}, tc.wantUTF8, tc.wantUTF8},
+				{Config{Local: true, Encoding: CP437}, true, false},
+				{Config{Local: true, Encoding: UTF8}, true, true},
+				{Config{}, false, false},
+			} {
+				got, err := test.cfg.prepare()
+				if err != nil || got.SetEncoding != test.set || got.UTF8 != test.utf8 {
+					t.Errorf("local=%t encoding=%d: set=%t UTF8=%t err=%v, want set=%t UTF8=%t",
+						test.cfg.Local, test.cfg.Encoding, got.SetEncoding, got.UTF8, err, test.set, test.utf8)
+				}
+			}
+		})
 	}
 }

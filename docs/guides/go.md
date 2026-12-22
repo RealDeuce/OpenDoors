@@ -110,6 +110,11 @@ Register flags on your own `flag.FlagSet` or set the fields directly.
 | `--silent` | Suppress the name prompt and request silent local presentation. |
 | `--telnet-binary` | Supply an inherited fallback of `none`, `rx`, `tx` or `both`. |
 
+On Unix, `--local` and `Config.Local` automatically select UTF-8 for a
+[UTF-8 locale](../reference/go/Config-Run.md#local-encoding). To run a local
+door in a CP437 terminal regardless of the locale, set
+`cfg.Encoding = opendoors.CP437` before calling `Run`.
+
 Program and version fields each fit 39 CP437 bytes. Drop and log paths
 fit 59 and 79 bytes. Windows paths must be ASCII. Use `Validate` before
 starting if you want to report configuration problems separately.

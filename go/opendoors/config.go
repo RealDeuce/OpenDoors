@@ -1,8 +1,10 @@
 package opendoors
 
 import (
+	"cmp"
 	"flag"
 	"fmt"
+	"os"
 	"runtime"
 	"strconv"
 	"strings"
@@ -39,7 +41,7 @@ type Config struct {
 	Node             uint16        // Zero leaves node selection to the launcher.
 	MaxTime          time.Duration // Whole minutes up to 24 hours. Zero removes the cap.
 	Inactivity       *Inactivity   // Nil preserves native defaults.
-	Encoding         Encoding
+	Encoding         Encoding      // DefaultEncoding follows the character locale in Unix local mode.
 	EncodingErrors   EncodingErrors
 	TelnetBinary     TelnetBinary
 	LogFile          string
@@ -176,6 +178,16 @@ func (cfg Config) prepare() (native.Config, error) {
 	}
 	c.Node = cfg.Node
 	c.Minutes = uint16(cfg.MaxTime / time.Minute)
+	// Local mode disables drop files, which also skips V6's locale check.
+	// Read the character locale without changing the process-wide C locale.
+	if cfg.Local && cfg.Encoding == DefaultEncoding && runtime.GOOS != "windows" {
+		locale := cmp.Or(os.Getenv("LC_ALL"), os.Getenv("LC_CTYPE"), os.Getenv("LANG"))
+		locale, _, _ = strings.Cut(locale, "@")
+		codeset := locale[strings.LastIndexByte(locale, '.')+1:]
+		if strings.EqualFold(codeset, "UTF-8") || strings.EqualFold(codeset, "UTF8") {
+			cfg.Encoding = UTF8
+		}
+	}
 	c.SetEncoding = cfg.Encoding != DefaultEncoding
 	c.UTF8 = cfg.Encoding == UTF8
 	c.SetBinary = cfg.TelnetBinary != BinaryDefault
