@@ -19,13 +19,14 @@ Door(
     telnet_binary: TelnetBinary | None = None,
     log_file: str | os.PathLike[str] | None = None,
     registry: str | os.PathLike[str] | None = None,
-    notifications: bool = False
+    notifications: bool = False,
+    **options
 ) -> Door
 ```
 
 ## Description
 
-All arguments are keyword-only. See [configuration
+All arguments are keyword-only. Both constructors also accept [advanced startup options](startup.md). See [configuration
 fields](index.md#door-configuration) for path limits, encoding policies and service
 switches. Supply actual booleans for `local`, `silent` and `notifications`.
 `local=True` conflicts with an explicit `drop`. Pass a whole-minute `max_time` through

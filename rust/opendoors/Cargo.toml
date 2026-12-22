@@ -16,6 +16,8 @@ readme = "README.md"
 targets = ["x86_64-unknown-linux-gnu"]
 
 [features]
+# Owned context manager support for language bindings.
+binding = []
 default = ["bundled"]
 bundled = ["opendoors-sys/bundled"]
 

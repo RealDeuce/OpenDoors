@@ -2,21 +2,28 @@
 from __future__ import annotations
 
 import argparse
-from collections.abc import Callable, Iterator, Sequence
+import os
+import sys
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, ContextDecorator, contextmanager
 from dataclasses import dataclass
 from datetime import timedelta
-from enum import IntEnum, StrEnum
-import os
-import sys
+from enum import Enum, IntEnum, StrEnum
+from pathlib import Path as FilePath
+from socket import socket as Socket
 from threading import get_ident
-from types import TracebackType
-from typing import TYPE_CHECKING, Literal, NamedTuple, Never, Self, TypeVar, overload
 from time import monotonic_ns
+from types import TracebackType
+from typing import (
+    TYPE_CHECKING, Any, BinaryIO, Generic, Literal, NamedTuple, Never, Self,
+    TypedDict, TypeVar, Unpack, overload,
+)
 
 from . import _native
 from ._native import (
-    SavedScreen as SavedScreen,
+    SavedScreen as SavedScreen, LocalScreen as LocalScreen,
+    ChatControl as ChatControl, SectionNotFound as SectionNotFound,
+    HEADER_VERSION as HEADER_VERSION, USAGE as USAGE, PersonalityContext as PersonalityContext,
     DoorError as DoorError, OwnershipError as OwnershipError,
     InitializationError as InitializationError, SessionEnded as SessionEnded,
     Disconnected as Disconnected, TimeExpired as TimeExpired,
@@ -24,12 +31,23 @@ from ._native import (
 )
 
 __all__ = [
-    "Door", "DoorError", "OwnershipError", "InitializationError", "SessionEnded",
-    "Disconnected", "TimeExpired", "Unsupported", "NativeError", "SendError",
-    "User", "SystemInfo", "Terminal", "Connection", "Inactivity", "TimeRemaining",
-    "Encoding", "Destination", "Color", "Rect", "Cell", "SavedScreen",
-    "Key", "KeyKind", "InputEvent", "InputSource", "Notification", "NotificationKind",
-    "TelnetBinary", "TelnetStatus",
+    "Bitmap", "BitmapEvent", "Border", "ByteEvent", "Cell", "ChatControl", "ChatDecision",
+    "Color", "ColorMarkup", "ColorWord", "CommMethod", "Communications", "ConfigKeyword",
+    "Connection", "ConsolePersonality", "CustomLine", "CustomLogin", "Destination",
+    "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileFormat", "DropFileInfo",
+    "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitLevels",
+    "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
+    "Graphics", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode",
+    "InputSource", "Key", "KeyKind", "LaunchSettings", "LegacySettings", "LineSettings",
+    "ListingColors", "LocalScreen", "LogMessage", "MenuAction", "MenuResult", "MissingFile",
+    "MouseButtons", "MultilineOptions", "NativeError", "Notification", "NotificationKind",
+    "OperatorKey", "OperatorKeys", "OwnershipError", "PageKeys", "PagePolicy", "Paging",
+    "Personality", "PersonalityContext", "PersonalityEvent", "Popup", "PopupMenu", "PopupResult",
+    "ProgramInfo", "Prompt", "Rect", "Reservation", "SavedScreen", "Secret", "SectionNotFound",
+    "SendError", "SerialOptions", "SessionEnded", "SessionPolicy", "StatusLine", "SystemInfo",
+    "TelnetBinary", "TelnetStatus", "Terminal", "TextFormat", "TimeExpired", "TimeRemaining",
+    "Unsupported", "USAGE", "User", "WindowIcon", "WindowOptions", "WindowShow", "WindowStyle",
+    "split_command_line",
 ]
 
 # Keep the native exception identity and its picklable (operation, code) args.
@@ -42,19 +60,17 @@ Path = str | os.PathLike[str]
 _ErrorPolicy = Literal["strict", "replace"]
 
 
-@dataclass(frozen=True, slots=True)
-class User:
-    name: str
-    alias: str
-    location: str
-    security: int
-    name_bytes: bytes
-    id: bytes | None
-
-
 class Encoding(StrEnum):
     CP437 = "cp437"
     UTF8 = "utf-8"
+
+    def encode_text(self, text: str) -> bytes:
+        """Encode strictly using the OpenDoors character table."""
+        return _native.encode(self, text)
+
+    def decode_bytes(self, data: bytes) -> str:
+        """Decode strictly using the OpenDoors character table."""
+        return _native.decode(self, data)
 
 
 class TelnetBinary(StrEnum):
@@ -79,22 +95,6 @@ def _units(name: str, duration: timedelta, unit: timedelta, maximum: int) -> int
     if remainder:
         raise ValueError(f"{name} must be a whole multiple of {unit}")
     return _number(name, count, 0, maximum)
-
-
-@dataclass(frozen=True, slots=True)
-class SystemInfo:
-    name: str
-    sysop: str
-    node: int
-
-
-@dataclass(frozen=True, slots=True)
-class Terminal:
-    columns: int
-    rows: int
-    ansi: bool
-    rip: bool
-    encoding: Encoding
 
 
 @dataclass(frozen=True, slots=True)
@@ -248,6 +248,813 @@ class SendError(DoorError):
         super().__init__(f"send failed after {accepted} bytes")
 
 
+@dataclass(frozen=True, slots=True, repr=False)
+class Secret(Generic[_T]):
+    """Keep legacy passwords and checksums out of ordinary display."""
+
+    _value: _T
+
+    def expose(self) -> _T:
+        """Return the enclosed value. Do not log it."""
+        return self._value
+
+    def __repr__(self) -> str:
+        return "Secret([redacted])"
+
+
+def split_command_line(command: bytes) -> list[bytes]:
+    """Split a native command before initialization, including argument zero."""
+    return _native.split_command_line(command)
+
+
+class EventStatus(StrEnum):
+    DELETED = "Deleted"
+    ENABLED = "Enabled"
+    DISABLED = "Disabled"
+
+
+class DropFileFormat(StrEnum):
+    DOR_INFO = "DorInfo"
+    EXIT_INFO = "ExitInfo"
+    REMOTE_ACCESS1 = "RemoteAccess1"
+    REMOTE_ACCESS2 = "RemoteAccess2"
+    QUICK_BBS275 = "QuickBbs275"
+    CHAIN = "Chain"
+    SPITFIRE = "Spitfire"
+    CALL_INFO = "CallInfo"
+    GAP = "Gap"
+    DOOR_WAY = "DoorWay"
+    WILDCAT = "Wildcat"
+    TRI_BBS = "TriBbs"
+    DOOR32 = "Door32"
+    BBS_DEV = "BbsDev"
+    CUSTOM = "Custom"
+    NONE = "None"
+
+
+class CommMethod(StrEnum):
+    LOCAL = "Local"
+    FOSSIL = "Fossil"
+    INTERNAL = "Internal"
+    WIN32 = "Win32"
+    DOOR32 = "Door32"
+    SOCKET = "Socket"
+    STDIO = "Stdio"
+
+
+class FifoTrigger(StrEnum):
+    DEFAULT = "Default"
+    ONE = "One"
+    FOUR = "Four"
+    EIGHT = "Eight"
+    FOURTEEN = "Fourteen"
+
+
+class FlowControl(StrEnum):
+    DEFAULT = "Default"
+    RTS_CTS = "RtsCts"
+    NONE = "None"
+
+
+class Feature(StrEnum):
+    DROP_FILES = "DropFiles"
+    CARRIER_DETECTION = "CarrierDetection"
+    TIME_LIMIT = "TimeLimit"
+    LOCAL_OVERRIDE = "LocalOverride"
+    DRIVER_RATE = "DriverRate"
+    LOCAL_INPUT = "LocalInput"
+    OPERATOR_KEYS = "OperatorKeys"
+    DTR_SCRIPT = "DtrScript"
+    NAME_PROMPT = "NamePrompt"
+
+
+class PagePolicy(StrEnum):
+    NEVER = "Never"
+    ALWAYS = "Always"
+    HOURS = "Hours"
+
+
+class StatusLine(StrEnum):
+    NORMAL = "Normal"
+    ALTERNATE1 = "Alternate1"
+    ALTERNATE2 = "Alternate2"
+    ALTERNATE3 = "Alternate3"
+    ALTERNATE4 = "Alternate4"
+    ALTERNATE5 = "Alternate5"
+    ALTERNATE6 = "Alternate6"
+    ALTERNATE7 = "Alternate7"
+    HIDDEN = "Hidden"
+
+
+class WindowShow(StrEnum):
+    DEFAULT = "Default"
+    MINIMIZED = "Minimized"
+
+
+class WindowIcon(StrEnum):
+    APPLICATION = "Application"
+    INFORMATION = "Information"
+    WARNING = "Warning"
+    ERROR = "Error"
+    QUESTION = "Question"
+    SHIELD = "Shield"
+
+
+class ColorWord(StrEnum):
+    BLACK = "Black"
+    BLUE = "Blue"
+    GREEN = "Green"
+    CYAN = "Cyan"
+    RED = "Red"
+    MAGENTA = "Magenta"
+    YELLOW = "Yellow"
+    WHITE = "White"
+    BROWN = "Brown"
+    GREY = "Grey"
+    BRIGHT = "Bright"
+    FLASHING = "Flashing"
+
+
+class EditAction(StrEnum):
+    ACCEPTED = "Accepted"
+    CANCELLED = "Cancelled"
+    PREVIOUS = "Previous"
+    NEXT = "Next"
+
+
+class TextFormat(StrEnum):
+    PARAGRAPHS = "Paragraphs"
+    LINES = "Lines"
+    NO_WORD_WRAP = "NoWordWrap"
+    FTSC = "Ftsc"
+
+
+class MenuAction(StrEnum):
+    RESUME = "Resume"
+    EXIT = "Exit"
+
+
+class InputMode(StrEnum):
+    NORMAL = "Normal"
+    RAW_CONTROL = "RawControl"
+    RAW = "Raw"
+
+
+class LogMessage(Enum):
+    CARRIER_LOST = "CarrierLost"
+    HANGUP = "Hangup"
+    TIME_EXPIRED = "TimeExpired"
+    INACTIVITY = "Inactivity"
+    RETURN_TO_BBS = "ReturnToBbs"
+    EXIT_CODE = "ExitCode"
+    BEFORE_SHELL = "BeforeShell"
+    AFTER_SHELL = "AfterShell"
+    PAGING = "Paging"
+    BEFORE_CHAT = "BeforeChat"
+    AFTER_CHAT = "AfterChat"
+    ENTRY = "Entry"
+    CHAT_REASON = "ChatReason"
+    EXIT = "Exit"
+
+
+class Prompt(StrEnum):
+    AFTER_CHAT = "AfterChat"
+    AFTER_SHELL = "AfterShell"
+    BEFORE_CHAT = "BeforeChat"
+    BEFORE_SHELL = "BeforeShell"
+    CHAT_REASON = "ChatReason"
+    CONTINUE = "Continue"
+    HANGING_UP = "HangingUp"
+    EXITING = "Exiting"
+    HELP = "Help"
+    HELP2 = "Help2"
+    INACTIVITY_WARNING = "InactivityWarning"
+    INACTIVITY_TIMEOUT = "InactivityTimeout"
+    NO_KEYBOARD = "NoKeyboard"
+    NO_SYSOP = "NoSysop"
+    NO_RESPONSE = "NoResponse"
+    NO_TIME = "NoTime"
+    OFFLINE = "Offline"
+    PAGING = "Paging"
+    PRESS_KEY = "PressKey"
+    SENDING_RIP = "SendingRip"
+    STATUS_TOP = "StatusTop"
+    STATUS_CALLER = "StatusCaller"
+    STATUS_BOTTOM = "StatusBottom"
+    SYSOP_NEXT = "SysopNext"
+    TIME_LEFT = "TimeLeft"
+    TIME_WARNING = "TimeWarning"
+    WANT_CHAT = "WantChat"
+
+    @staticmethod
+    def day(index: int) -> tuple[str, int]:
+        """Select Sunday (0) through Saturday (6)."""
+        return ("Day", _number("day", index, 0, 6))
+
+    @staticmethod
+    def month(index: int) -> tuple[str, int]:
+        """Select January (1) through December (12)."""
+        return ("Month", _number("month", index, 1, 12))
+
+    @staticmethod
+    def log(message: LogMessage) -> LogMessage:
+        """Select an activity log template."""
+        return LogMessage(message)
+
+
+_Prompt = Prompt | LogMessage | tuple[str, int]
+
+
+class ChatDecision(StrEnum):
+    ENTER = "Enter"
+    CANCEL = "Cancel"
+
+
+class MissingFile(StrEnum):
+    CONTINUE = "Continue"
+    LOCAL = "Local"
+
+
+class Personality(StrEnum):
+    STANDARD = "STANDARD"
+    ONE_ROW = "OD_ONEROW"
+    REMOTE_ACCESS = "REMOTEACCESS"
+    WILDCAT = "WILDCAT"
+    PC_BOARD = "PCBOARD"
+
+
+class PersonalityEvent(StrEnum):
+    DISPLAY = "Display"
+    UPDATE = "Update"
+    HOTKEY = "Hotkey"
+    INITIALIZE = "Initialize"
+    DEINITIALIZE = "Deinitialize"
+
+
+class MenuResult(StrEnum):
+    MISSING = "Missing"
+    DISPLAYED = "Displayed"
+
+
+class PopupResult(StrEnum):
+    CANCELLED = "Cancelled"
+    LEFT = "Left"
+    RIGHT = "Right"
+
+
+class ConfigKeyword(StrEnum):
+    NODE = "Node"
+    BBS_DIR = "BBSDir"
+    DOOR_DIR = "DoorDir"
+    LOG_FILE_NAME = "LogFileName"
+    DISABLE_LOGGING = "DisableLogging"
+    SUNDAY_PAGING_HOURS = "SundayPagingHours"
+    MONDAY_PAGING_HOURS = "MondayPagingHours"
+    TUESDAY_PAGING_HOURS = "TuesdayPagingHours"
+    WEDNESDAY_PAGING_HOURS = "WednesdayPagingHours"
+    THURSDAY_PAGING_HOURS = "ThursdayPagingHours"
+    FRIDAY_PAGING_HOURS = "FridayPagingHours"
+    SATURDAY_PAGING_HOURS = "SaturdayPagingHours"
+    MAXIMUM_DOOR_TIME = "MaximumDoorTime"
+    SYSOP_NAME = "SysopName"
+    SYSTEM_NAME = "SystemName"
+    SWAPPING_DISABLE = "SwappingDisable"
+    SWAPPING_DIR = "SwappingDir"
+    SWAPPING_NO_EMS = "SwappingNoEMS"
+    LOCKED_BPS = "LockedBPS"
+    SERIAL_PORT = "SerialPort"
+    CUSTOM_FILE_NAME = "CustomFileName"
+    CUSTOM_FILE_LINE = "CustomFileLine"
+    INACTIVITY_TIMEOUT = "InactivityTimeout"
+    PAGE_DURATION = "PageDuration"
+    CHAT_USER_COLOR = "ChatUserColour"
+    CHAT_SYSOP_COLOR = "ChatSysopColour"
+    FILE_LIST_TITLE_COLOR = "FileListTitleColour"
+    FILE_LIST_NAME_COLOR = "FileListNameColour"
+    FILE_LIST_SIZE_COLOR = "FileListSizeColour"
+    FILE_LIST_DESCRIPTION_COLOR = "FileListDescriptionColour"
+    FILE_LIST_OFFLINE_COLOR = "FileListOfflineColour"
+    PERSONALITY = "Personality"
+    NO_FOSSIL = "NoFossil"
+    PORT_ADDRESS = "PortAddress"
+    PORT_IRQ = "PortIRQ"
+    RECEIVE_BUFFER = "ReceiveBuffer"
+    TRANSMIT_BUFFER = "TransmitBuffer"
+    PAGE_PROMPT_COLOR = "PagePromptColour"
+    LOCAL_MODE = "LocalMode"
+    POPUP_MENU_TITLE_COLOR = "PopupMenuTitleColour"
+    POPUP_MENU_BORDER_COLOR = "PopupMenuBorderColour"
+    POPUP_MENU_TEXT_COLOR = "PopupMenuTextColour"
+    POPUP_MENU_KEY_COLOR = "PopupMenuKeyColour"
+    POPUP_MENU_HIGHLIGHT_COLOR = "PopupMenuHighlightColour"
+    POPUP_MENU_HIGH_KEY_COLOR = "PopupMenuHighKeyColour"
+    NO_FIFO = "NoFIFO"
+    FIFO_TRIGGER_SIZE = "FIFOTriggerSize"
+    DISABLE_DTR = "DisableDTR"
+    NO_DTR_DISABLE = "NoDTRDisable"
+
+    def default_name(self) -> str:
+        """Return the original spelling before configuration overrides."""
+        return self.value
+
+
+class CustomLine(StrEnum):
+    IGNORE = "Ignore"
+    COM_PORT = "ComPort"
+    FOSSIL_PORT = "FossilPort"
+    MODEM_BPS = "ModemBPS"
+    LOCAL_MODE = "LocalMode"
+    USER_NAME = "UserName"
+    USER_FIRST_NAME = "UserFirstName"
+    USER_LAST_NAME = "UserLastName"
+    ALIAS = "Alias"
+    HOURS_LEFT = "HoursLeft"
+    MINUTES_LEFT = "MinutesLeft"
+    SECONDS_LEFT = "SecondsLeft"
+    ANSI = "ANSI"
+    AVATAR = "AVATAR"
+    PAGE_PAUSING = "PagePausing"
+    SCREEN_LENGTH = "ScreenLength"
+    SCREEN_CLEARING = "ScreenClearing"
+    SECURITY = "Security"
+    CITY = "City"
+    NODE = "Node"
+    SYSOP_NAME = "SysopName"
+    SYSOP_FIRST_NAME = "SysopFirstName"
+    SYSOP_LAST_NAME = "SysopLastName"
+    SYSTEM_NAME = "SystemName"
+    RIP = "RIP"
+
+    def default_name(self) -> str:
+        """Return the original spelling before configuration overrides."""
+        return self.value
+
+
+@dataclass(frozen=True, slots=True)
+class User:
+    name: str
+    alias: str
+    location: str
+    security: int
+    name_bytes: bytes
+    id: bytes | None
+    password: Secret[bytes] = Secret(b"")
+    data_phone: str = ""
+    home_phone: str = ""
+    last_time: str = ""
+    last_date: str = ""
+    attribute: int = 0
+    flags: bytes = bytes(4)
+    net_credit: int = 0
+    pending: int = 0
+    messages: int = 0
+    last_read: int = 0
+    calls: int = 0
+    uploads: int = 0
+    downloads: int = 0
+    upload_kb: int = 0
+    download_kb: int = 0
+    today_kb: int = 0
+    minutes_used: int = 0
+    screen_length: int = 0
+    calls_since_password_change: int = 0
+    attrib2: int = 0
+    group: int = 0
+    netmail_entered: bool = False
+    echomail_entered: bool = False
+    login_time: str = ""
+    login_date: str = ""
+    login_security: int = 0
+    number: int = 0
+    read_through: int = 0
+    pages: int = 0
+    download_limit_kb: int = 0
+    created_at: str = ""
+    login_password: Secret[bytes] = Secret(b"")
+    wants_chat: bool = False
+    ansi: bool = False
+    minutes_deducted: int = 0
+    menu_stack: tuple[str, ...] = ("",) * 50
+    menu_depth: int = 0
+    comment: str = ""
+    first_call: str = ""
+    combined_record: bytes = bytes(200)
+    birthday: str = ""
+    subscription_expiry_date: str = ""
+    screen_width: int = 0
+    language: int = 0
+    date_format: int = 0
+    forward_to: str = ""
+    error_free: bool = False
+    emsi_session: bool = False
+    emsi_terminal: str = ""
+    emsi_protocols: str = ""
+    emsi_capabilities: str = ""
+    emsi_requests: str = ""
+    emsi_software: str = ""
+    hold_attr1: int = 0
+    hold_attr2: int = 0
+    hold_len: int = 0
+    chat_reason: str = ""
+    call_sign: str = ""
+    message_area: int = 0
+    file_area: int = 0
+    protocol: int = 0
+    file_group: int = 0
+    last_birthday_check: int = 0
+    sex: int = 0
+    xi_record: int = 0
+    message_group: int = 0
+    avatar: bool = False
+    organization: str = ""
+    address: tuple[str, ...] = ("",) * 3
+    password_crc: Secret[int] = Secret(0)
+    login_password_crc: Secret[int] = Secret(0)
+    last_cost_menu: str = ""
+    menu_cost: int = 0
+    rip: bool = False
+    rip_version: int = 0
+    attrib3: int = 0
+    expert: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class SystemInfo:
+    name: str
+    sysop: str
+    node: int
+    calls: int = 0
+    last_caller: str = ""
+    start_date: str = ""
+    busy_per_hour: tuple[int, ...] = (0,) * 24
+    busy_per_day: tuple[int, ...] = (0,) * 7
+    sysop_next: bool = False
+    last_handle: str = ""
+    event_status: EventStatus | int = EventStatus.DELETED
+    event_start_time: str = ""
+    event_error_level: int = 0
+    event_days: int = 0
+    event_force: bool = False
+    event_last_run: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class Terminal:
+    columns: int
+    rows: int
+    ansi: bool
+    rip: bool
+    encoding: Encoding
+    avatar: bool = False
+    rip_version: int = 0
+    eight_bit: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class DropFileInfo:
+    format: DropFileFormat | int
+    extended: bool
+    remote_access: bool
+
+
+@dataclass(frozen=True, slots=True)
+class LineSettings:
+    port: int | None
+    baud: int
+    connect_speed: int
+    carrier_detection: bool
+
+
+@dataclass(frozen=True, slots=True)
+class SerialOptions:
+    address: int = 0
+    irq: int = 0
+    flow: FlowControl = FlowControl.DEFAULT
+    receive_buffer: int = 0
+    transmit_buffer: int = 0
+    fifo_trigger: FifoTrigger | int = FifoTrigger.DEFAULT
+    disable_fifo: bool = False
+    disable_fossil: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class Communications:
+    method: CommMethod | int
+    serial: SerialOptions
+    uses_socket: bool
+    handle: int | None
+    disable_dtr_command: str
+
+
+@dataclass(frozen=True, slots=True)
+class ProgramInfo:
+    name: str
+    version: str
+    copyright: str
+
+
+@dataclass(frozen=True, slots=True)
+class LegacySettings:
+    registration_name: str = ""
+    registration_key: int = 0
+    no_copyright: bool = False
+    max_key_latency: timedelta = timedelta()
+    swapping_disabled: bool = False
+    no_ems: bool = False
+    swap_path: FilePath | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class WindowOptions:
+    show: WindowShow | int = WindowShow.DEFAULT
+    icon: WindowIcon | int | str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class LaunchSettings:
+    drop_file: FilePath | None
+    log_file: FilePath
+    max_time: timedelta | None
+    force_local: bool
+    silent: bool
+
+
+@dataclass(frozen=True, slots=True)
+class Graphics:
+    ansi: bool = False
+    avatar: bool = False
+    rip: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class ExitLevels:
+    critical: int
+    carrier_lost: int
+    hangup: int
+    time_expired: int
+    inactivity: int
+    return_to_bbs: int
+    normal: int
+
+
+@dataclass(frozen=True, slots=True)
+class ExitPolicy:
+    levels: ExitLevels | None = None
+    terminate_on_automatic_exit: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class Paging:
+    policy: PagePolicy = PagePolicy.HOURS
+    start_minute: int = 480
+    end_minute: int = 1320
+    beep: timedelta = timedelta(seconds=15)
+    status: StatusLine | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class SessionPolicy:
+    page: Paging = Paging()
+    caller_keyboard: bool = True
+    inactivity_suspended: bool = False
+    clear_on_exit: bool = True
+    always_clear: bool = True
+    rip_window: bool = False
+    full_color: bool = False
+    full_updates: bool = False
+    status_enabled: bool = True
+    diagnostics: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class ColorMarkup:
+    delimiter: str | None = "`"
+    attribute_prefix: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ListingColors:
+    title: int
+    name: int
+    size: int
+    offline: int
+    comment: int
+
+
+@dataclass(frozen=True, slots=True)
+class FileDisplay:
+    page_pausing: bool
+    allow_pause: bool
+    allow_stop: bool
+    remote_access_codes: bool
+    simulate_modem: bool
+    colors: ListingColors
+
+
+@dataclass(frozen=True, slots=True)
+class FieldOptions:
+    row: int = 0
+    column: int = 0
+    normal: int = 7
+    highlight: int = 14
+    blank: str = "_"
+    no_redraw: bool = False
+    field_mode: bool = False
+    strict: bool = False
+    password: bool = False
+    allow_cancel: bool = False
+    require_full: bool = False
+    auto_enter: bool = False
+    auto_delete: bool = False
+    keep_blank: bool = False
+    fixed_literals: bool = False
+    leave_blank: bool = False
+    show_size: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class MultilineOptions:
+    area: Rect | None = None
+    format: TextFormat = TextFormat.PARAGRAPHS
+    capacity: int = 3999
+    grow: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class EditedField:
+    action: EditAction
+    bytes: bytes
+
+
+@dataclass(frozen=True, slots=True)
+class EditedText:
+    bytes: bytes
+    capacity: int
+
+
+@dataclass(frozen=True, slots=True)
+class OperatorKey:
+    scan: int = 0
+    ascii: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class OperatorKeys:
+    chat: OperatorKey
+    shell: OperatorKey
+    return_to_bbs: OperatorKey
+    hangup: OperatorKey
+    keyboard_toggle: OperatorKey
+    less_time: OperatorKey
+    lockout: OperatorKey
+    more_time: OperatorKey
+    status: tuple[OperatorKey, ...]
+    sysop_next: OperatorKey
+
+
+@dataclass(frozen=True, slots=True)
+class CustomLogin:
+    name: str = ""
+    location: str = ""
+    security: int = 0
+    minutes: int = 0
+    graphics: Graphics = Graphics()
+    baud: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class PageKeys:
+    yes: str
+    no: str
+    nonstop: str
+
+
+@dataclass(frozen=True, slots=True)
+class Border:
+    upper_left: int = 218
+    top: int = 196
+    upper_right: int = 191
+    left: int = 179
+    lower_left: int = 192
+    lower_right: int = 217
+    bottom: int = 0
+    right: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class DisplayStyle:
+    border: Border = Border()
+    chat_operator: int = 12
+    chat_caller: int = 15
+    page_prompt: int = 15
+    local_window: int = 25
+    menu_title: int = 116
+    menu_border: int = 112
+    menu_text: int = 112
+    menu_hotkey: int = 127
+    menu_selected: int = 7
+    menu_selected_hotkey: int = 15
+
+
+@dataclass(frozen=True, slots=True)
+class WindowStyle:
+    border: int = 31
+    title: int = 30
+    interior: int = 23
+
+
+@dataclass(frozen=True, slots=True)
+class MouseButtons:
+    left: bool
+    middle: bool
+    right: bool
+    x1: bool
+    x2: bool
+
+
+@dataclass(frozen=True, slots=True)
+class ByteEvent:
+    source: InputSource
+    key: int | Key
+
+
+@dataclass(frozen=True, slots=True)
+class BitmapEvent:
+    kind: Literal["key", "close", "move", "button", "wheel"]
+    key: int | Key | None = None
+    position: tuple[int, int] | None = None
+    buttons: MouseButtons | None = None
+    wheel: tuple[int, int] | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class PopupMenu:
+    row: int
+    column: int
+    items: Sequence[str]
+    title: str | None = None
+    allow_cancel: bool = False
+    pulldown: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class ConsolePersonality:
+    name: str
+    handler: Callable[[PersonalityEvent, StatusLine | OperatorKey | None, PersonalityContext], None]
+    top: int = 0
+    bottom: int = 22
+
+
+class _Startup(TypedDict, total=False):
+    copyright: str
+    legacy: LegacySettings
+    window: WindowOptions
+    native_args: Sequence[str]
+    native_byte_args: Sequence[bytes]
+    win_main_args: bytes
+    native_help: str
+    on_native_flag: Callable[[str], bool]
+    on_native_option: Callable[[str, str], None]
+    on_native_help: Callable[[], None]
+    config_file: Path | bool
+    config_keywords: Mapping[ConfigKeyword, str]
+    custom_lines: Mapping[CustomLine, str]
+    on_config_line: Callable[[str, str], None]
+    serial: SerialOptions
+    socket: Socket
+    serial_handle: BinaryIO
+    port: int
+    baud: int
+    connect_speed: int
+    eight_bit: bool
+    disable_dtr_command: str
+    inactivity: Inactivity
+    graphics: Graphics
+    session_policy: SessionPolicy
+    exit_policy: ExitPolicy
+    features: Mapping[Feature, bool]
+    input_capacity: int
+    logging_enabled: bool
+    deferred_log_file: Path
+    color_names: Mapping[ColorWord, str]
+    display_style: DisplayStyle
+    prompts: Mapping[_Prompt, str]
+    multiple_personalities: bool
+    default_personality: Personality | str
+    personalities: Sequence[ConsolePersonality]
+    before_exit: Callable[[], None]
+    before_chat: Callable[[], ChatDecision]
+    after_chat: Callable[[], None]
+    before_shell: Callable[[], None]
+    after_shell: Callable[[], None]
+    kernel: Callable[[], None]
+    help: Callable[[], None]
+    configure: Callable[[], None]
+    missing_file: Callable[[], MissingFile | CustomLogin]
+    local_input: Callable[[OperatorKey], None]
+    time_message: Callable[[str], None]
+
+
 class Door:
     """Configure one caller session for use as a single-use context manager.
 
@@ -262,7 +1069,7 @@ class Door:
                  max_time: timedelta = timedelta(), errors: _ErrorPolicy = "strict",
                  encoding: Encoding | None = None, telnet_binary: TelnetBinary | None = None,
                  log_file: Path | None = None, registry: Path | None = None,
-                 notifications: bool = False) -> None:
+                 notifications: bool = False, **options: Unpack[_Startup]) -> None:
         for flag, value in (("local", local), ("silent", silent), ("notifications", notifications)):
             if not isinstance(value, bool):
                 raise TypeError(f"{flag} must be a bool")
@@ -283,11 +1090,24 @@ class Door:
         if telnet_binary is not None:
             args.extend(("--telnet-binary", TelnetBinary(telnet_binary).value))
         utf8 = None if encoding is None else Encoding(encoding) == Encoding.UTF8
+        unknown = options.keys() - _Startup.__annotations__.keys()
+        if unknown:
+            raise TypeError(f"unexpected option {min(unknown)!r}")
+        if "socket" in options and not isinstance(options["socket"], Socket):
+            raise TypeError("socket must be a socket.socket")
+        if "serial_handle" in options and not callable(getattr(options["serial_handle"], "fileno", None)):
+            raise TypeError("serial_handle must be an open file")
+        if ("socket" in options) + ("serial_handle" in options) + local + (drop is not None) > 1:
+            raise ValueError("choose one of socket, serial_handle, local or drop")
+        if log_file is not None and "deferred_log_file" in options:
+            raise ValueError("choose log_file or deferred_log_file")
+        if len({"native_args", "native_byte_args", "win_main_args"} & options.keys()) > 1:
+            raise ValueError("choose one native argument source")
         self._config = (name, version, args, errors == "replace", utf8,
-                        log_file, registry, notifications)
+                        log_file, registry, notifications, options)
         self._session: _native.Session | None = None
         self._busy = False
-        self._scopes: list[object] = []
+        self._scopes: list[_Scope[Any]] = []
         # The line editor returns on CR without waiting for a possible LF.
         self._after_cr: set[InputSource] = set()
         self._owner: tuple[int, int] | None = None
@@ -296,7 +1116,7 @@ class Door:
     def from_args(cls, argv: Sequence[str] | None = None, *, name: str = "Door",
                   version: str = "", errors: _ErrorPolicy = "strict", registry: Path | None = None,
                   log_file: Path | None = None, notifications: bool = False,
-                  encoding: Encoding | None = None) -> Self:
+                  encoding: Encoding | None = None, **options: Unpack[_Startup]) -> Self:
         """Parse launcher options without invoking the native exiting parser."""
         def decimal(value: str) -> int:
             if not value.isascii() or not value.isdecimal():
@@ -321,7 +1141,7 @@ class Door:
                    log_file=log_file, notifications=notifications, encoding=encoding,
                    local=opts.launch is True, silent=opts.silent, node=opts.node,
                    drop=opts.launch if isinstance(opts.launch, str) else None,
-                   max_time=timedelta(minutes=opts.time), telnet_binary=opts.telnet_binary)
+                   max_time=timedelta(minutes=opts.time), telnet_binary=opts.telnet_binary, **options)
 
     def __reduce__(self) -> Never:
         raise TypeError("a Door cannot be copied or pickled")
@@ -352,18 +1172,16 @@ class Door:
                 raise
             raise BaseExceptionGroup("application and shutdown", [exc, cleanup]) from None
 
-    def _finish(self, hangup: bool) -> None:
+    def _finish(self, hangup: bool, code: int = 0) -> None:
         if self._busy:
             raise OwnershipError("operation already in progress")
         if self._session is not None:
-            try:
-                self._session.close(hangup)
-            except OwnershipError:
-                raise
-            except BaseException:
-                self._session = None
-                raise
+            errors = self._session.close(hangup, code)
             self._session = None
+            if len(errors) == 1:
+                raise errors[0]
+            if errors:
+                raise BaseExceptionGroup("exit hook and shutdown", errors)
 
     def close(self) -> None:
         """Return to the BBS, keeping the caller connected."""
@@ -379,10 +1197,582 @@ class Door:
 
     @property
     def user(self) -> User:
-        """Frozen caller snapshot, including the optional opaque byte ID."""
-        name, alias, location, security, raw, uid = self._active.user()
-        return User(name, alias, location, security, bytes(raw),
-                    None if uid is None else bytes(uid))
+        """Copy the caller profile. Assign a modified snapshot to update it."""
+        return self._active.user()
+
+    @user.setter
+    def user(self, value: User) -> None:
+        if not isinstance(value, User):
+            raise TypeError("user must be a User")
+        self._active.set_user(value)
+
+    @property
+    def system(self) -> SystemInfo:
+        """Copy BBS information. The active node cannot change."""
+        return self._active.system()
+
+    @system.setter
+    def system(self, value: SystemInfo) -> None:
+        if not isinstance(value, SystemInfo):
+            raise TypeError("system must be a SystemInfo")
+        self._active.set_system(value)
+
+    @property
+    def terminal(self) -> Terminal:
+        """Copy the screen size, capabilities and wire encoding."""
+        return self._active.terminal()
+
+    @property
+    def local_display_is_tty(self) -> bool:
+        """Whether the local display is attached to a terminal."""
+        return self._active.local_display_is_tty()
+
+    @property
+    def line_settings(self) -> LineSettings:
+        """Current line rate, port and carrier detection policy."""
+        return self._active.line_settings()
+
+    @property
+    def drop_file_info(self) -> DropFileInfo:
+        """Active drop-file format and extended record indicators."""
+        return self._active.drop_file_info()
+
+    @property
+    def communications(self) -> Communications:
+        """Effective transport, serial settings and diagnostic handle."""
+        return self._active.communications()
+
+    @property
+    def program_info(self) -> ProgramInfo:
+        """Program name, version and copyright."""
+        return self._active.program_info()
+
+    @property
+    def legacy(self) -> LegacySettings:
+        """Read or replace registration and swapping settings."""
+        return self._active.legacy()
+
+    @legacy.setter
+    def legacy(self, value: LegacySettings) -> None:
+        if not isinstance(value, LegacySettings):
+            raise TypeError("legacy must be a LegacySettings")
+        self._active.set_legacy(value)
+
+    @property
+    def window_options(self) -> WindowOptions:
+        """Windows frame startup settings."""
+        return self._active.window_options()
+
+    @property
+    def launch_settings(self) -> LaunchSettings:
+        """Effective paths, time cap and local launch flags."""
+        return self._active.launch_settings()
+
+    @property
+    def config_file(self) -> FilePath | None:
+        """Selected configuration path, if enabled."""
+        return self._active.config_file()
+
+    @property
+    def input_capacity(self) -> int:
+        """Native input queue capacity."""
+        return self._active.input_capacity()
+
+    @property
+    def session_policy(self) -> SessionPolicy:
+        """Read or replace the session and paging policies."""
+        return self._active.session_policy()
+
+    @session_policy.setter
+    def session_policy(self, value: SessionPolicy) -> None:
+        if not isinstance(value, SessionPolicy):
+            raise TypeError("session_policy must be a SessionPolicy")
+        self._active.set_session_policy(value)
+
+    @property
+    def exit_policy(self) -> ExitPolicy:
+        """Exit codes and automatic termination policy."""
+        return self._active.exit_policy()
+
+    @exit_policy.setter
+    def exit_policy(self, value: ExitPolicy) -> None:
+        if not isinstance(value, ExitPolicy):
+            raise TypeError("exit_policy must be a ExitPolicy")
+        self._active.set_exit_policy(value)
+
+    @property
+    def withheld_time(self) -> timedelta:
+        """Time kept back by the maximum session limit."""
+        return self._active.withheld_time()
+
+    @property
+    def last_diagnostic(self) -> int | None:
+        """Most recent native diagnostic without clearing it."""
+        return self._active.last_diagnostic()
+
+    @property
+    def display_style(self) -> DisplayStyle:
+        """Frame glyphs and built-in attributes for future drawing."""
+        return self._active.display_style()
+
+    @display_style.setter
+    def display_style(self, value: DisplayStyle) -> None:
+        if not isinstance(value, DisplayStyle):
+            raise TypeError("display_style must be a DisplayStyle")
+        self._active.set_display_style(value)
+
+    @property
+    def attribute(self) -> int | None:
+        """Current screen attribute when available."""
+        return self._active.attribute()
+
+    @property
+    def color_markup(self) -> ColorMarkup:
+        """Delimiters for explicitly marked-up output."""
+        return self._active.color_markup()
+
+    @color_markup.setter
+    def color_markup(self, value: ColorMarkup) -> None:
+        if not isinstance(value, ColorMarkup):
+            raise TypeError("color_markup must be a ColorMarkup")
+        self._active.set_color_markup(value)
+
+    @property
+    def file_display(self) -> FileDisplay:
+        """File paging, controls, modem simulation and listing colors."""
+        return self._active.file_display()
+
+    @file_display.setter
+    def file_display(self, value: FileDisplay) -> None:
+        if not isinstance(value, FileDisplay):
+            raise TypeError("file_display must be a FileDisplay")
+        self._active.set_file_display(value)
+
+    @property
+    def screen_snapshot_size(self) -> int:
+        """Bytes required for a complete native screen snapshot."""
+        return self._active.screen_snapshot_size()
+
+    @property
+    def elapsed(self) -> timedelta:
+        """Session wall time with millisecond resolution."""
+        return self._active.elapsed()
+
+    @property
+    def operator_keys(self) -> OperatorKeys:
+        """Built-in local command mappings."""
+        return self._active.operator_keys()
+
+    @operator_keys.setter
+    def operator_keys(self, value: OperatorKeys) -> None:
+        if not isinstance(value, OperatorKeys):
+            raise TypeError("operator_keys must be a OperatorKeys")
+        self._active.set_operator_keys(value)
+
+    @property
+    def last_hotkey(self) -> OperatorKey | None:
+        """Last custom operator key if still recorded."""
+        return self._active.last_hotkey()
+
+    @property
+    def status_line(self) -> StatusLine:
+        """Selected Windows console status display."""
+        return self._active.status_line()
+
+    @status_line.setter
+    def status_line(self, value: StatusLine) -> None:
+        if not isinstance(value, StatusLine):
+            raise TypeError("status_line must be a StatusLine")
+        self._active.set_status_line(value)
+
+    @property
+    def status_redraw_pending(self) -> bool:
+        """Whether the console needs a full redraw."""
+        return self._active.status_redraw_pending()
+
+    @property
+    def page_keys(self) -> PageKeys:
+        """Case-insensitive responses to the listing prompt."""
+        return self._active.page_keys()
+
+    @page_keys.setter
+    def page_keys(self, value: PageKeys) -> None:
+        if not isinstance(value, PageKeys):
+            raise TypeError("page_keys must be a PageKeys")
+        self._active.set_page_keys(value)
+
+    @property
+    def chat_active(self) -> bool:
+        """Whether native operator chat is running."""
+        return self._active.chat_active()
+
+    @property
+    def logging_enabled(self) -> bool:
+        """Policy for future log entries."""
+        return self._active.logging_enabled()
+
+    @logging_enabled.setter
+    def logging_enabled(self, value: bool) -> None:
+        if not isinstance(value, bool):
+            raise TypeError("logging_enabled must be a bool")
+        self._active.set_logging_enabled(value)
+
+    @property
+    def spawn_freeze_time(self) -> bool:
+        """Whether a waited child freezes the caller clock."""
+        return self._active.spawn_freeze_time()
+
+    @spawn_freeze_time.setter
+    def spawn_freeze_time(self, value: bool) -> None:
+        if not isinstance(value, bool):
+            raise TypeError("spawn_freeze_time must be a bool")
+        self._active.set_spawn_freeze_time(value)
+
+    @property
+    def ansi(self) -> bool:
+        """Read or change the live ANSI setting."""
+        return self.terminal.ansi
+
+    @ansi.setter
+    def ansi(self, value: bool) -> None:
+        self._active.set_ansi(value)
+
+    @property
+    def avatar(self) -> bool:
+        """Read or change the live AVATAR setting."""
+        return self.terminal.avatar
+
+    @avatar.setter
+    def avatar(self, value: bool) -> None:
+        self._active.set_avatar(value)
+
+    @property
+    def rip(self) -> bool:
+        """Read or change the live RIP setting."""
+        return self.terminal.rip
+
+    @rip.setter
+    def rip(self, value: bool) -> None:
+        self._active.set_rip(value)
+
+    @property
+    def eight_bit(self) -> bool:
+        """Read or change the live eight bit setting."""
+        return self.terminal.eight_bit
+
+    @eight_bit.setter
+    def eight_bit(self, value: bool) -> None:
+        self._active.set_eight_bit(value)
+
+    @property
+    def encoding(self) -> Encoding:
+        """Read or change the live encoding setting."""
+        return self.terminal.encoding
+
+    @encoding.setter
+    def encoding(self, value: Encoding) -> None:
+        self._active.set_encoding(value)
+
+    @property
+    def carrier_detection(self) -> bool:
+        """Read or change the live carrier detection setting."""
+        return self.line_settings.carrier_detection
+
+    @carrier_detection.setter
+    def carrier_detection(self, value: bool) -> None:
+        self._active.set_carrier_detection(value)
+
+    def force_status_update(self) -> None:
+        """Refresh the Windows operator status immediately."""
+        self._active.force_status_update()
+
+    def request_status_redraw(self) -> None:
+        """Schedule a full console redraw."""
+        self._active.request_status_redraw()
+
+    def open_log(self) -> None:
+        """Open the configured log or DOOR.LOG."""
+        self._active.open_log()
+
+    def chat(self) -> None:
+        """Start native operator chat."""
+        self._active.chat()
+        self._after_cr.clear()
+
+    def take_diagnostic(self) -> int | None:
+        """Return and clear the last diagnostic."""
+        return self._active.take_diagnostic()
+
+    def autodetect(self) -> Terminal:
+        """Probe for terminal capabilities and return a fresh snapshot."""
+        return self._active.autodetect()
+
+    def config_keyword(self, keyword: ConfigKeyword) -> str:
+        """Get the active configuration spelling."""
+        return self._active.config_keyword(keyword)
+
+    def custom_line(self, line: CustomLine) -> str:
+        """Get the active custom drop-file field spelling."""
+        return self._active.custom_line(line)
+
+    def color_name(self, word: ColorWord) -> str:
+        """Get the localized color word."""
+        return self._active.color_name(word)
+
+    def feature_enabled(self, feature: Feature) -> bool:
+        """Check a native feature switch."""
+        return self._active.feature_enabled(feature)
+
+    def unbind_key(self, key: OperatorKey) -> bool:
+        """Remove an application hotkey, returning whether it existed."""
+        return self._active.unbind_key(key)
+
+    def prompt(self, prompt: _Prompt) -> str | None:
+        """Read a message template, or None for a suppressed message."""
+        return self._active.prompt(prompt)
+
+    def suppress_prompt(self, prompt: _Prompt) -> None:
+        """Suppress an optional chat, shell or hangup message."""
+        self._active.suppress_prompt(prompt)
+
+    def set_personality(self, personality: Personality | str) -> None:
+        """Select a built-in or registered Windows console personality."""
+        self._active.set_personality(personality)
+
+    def set_dtr(self, high: bool) -> None:
+        """Raise or lower the serial DTR line."""
+        self._active.set_dtr(high)
+
+    def set_disable_dtr_command(self, command: str) -> None:
+        """Replace the modem hangup command."""
+        self._active.set_disable_dtr_command(command)
+
+    def parse_color(self, description: str) -> int:
+        """Parse a localized attribute description."""
+        return self._active.parse_color(description)
+
+    def print_colored(self, text: str) -> None:
+        """Display trusted text with color markup."""
+        self._active.print_colored(text)
+
+    def write_colored(self, data: bytes) -> None:
+        """Display marked-up CP437 bytes."""
+        self._active.write_colored(data)
+
+    def list_files(self, path: Path) -> None:
+        """Display a FILES.BBS listing or a directory listing."""
+        self._active.list_files(path)
+
+    def run_command(self, command: str) -> None:
+        """Run trusted native command text and wait."""
+        self._active.run_command(command)
+
+    def set_unsolicited_output(self, enabled: bool) -> bool:
+        """Set kernel output policy and return the previous value."""
+        return self._active.set_unsolicited_output(enabled)
+
+    def set_feature_enabled(self, feature: Feature, enabled: bool) -> None:
+        """Change an adjustable native feature switch."""
+        self._active.set_feature_enabled(feature, enabled)
+
+    def set_prompt(self, prompt: _Prompt, text: str) -> None:
+        """Replace a literal or formatted native message."""
+        self._active.set_prompt(prompt, text)
+
+    def send_file_section(self, path: Path, section: str) -> None:
+        """Display one named section of a screen file."""
+        self._active.send_file_section(path, section)
+
+    def shutdown(self, code: int = 0, *, hangup: bool = False) -> None:
+        """Close with a native exit code and optional disconnect."""
+        if not isinstance(hangup, bool):
+            raise TypeError("hangup must be a bool")
+        self._finish(hangup, _number("code", code, -2147483648, 2147483647))
+
+    def exit_process(self, code: int = 0, *, hangup: bool = False) -> Never:
+        """Shut down, then signal normal Python process exit."""
+        self.shutdown(code, hangup=hangup)
+        raise SystemExit(code)
+
+    def check_callbacks(self) -> None:
+        """Raise the first pending exception from a synchronous native hook."""
+        self._active.check_callbacks()
+
+    @property
+    def chat_control(self) -> ChatControl:
+        """A stop handle safe to use in an owner-thread callback."""
+        return self._active.chat_control()
+
+    @property
+    def hotkeys(self) -> list[OperatorKey]:
+        """Additional keys registered by the application or personality."""
+        return self._active.hotkeys()
+
+    def bind_key(self, key: OperatorKey, handler: Callable[[], None]) -> None:
+        """Call handler synchronously on a local operator key."""
+        if not callable(handler):
+            raise TypeError("handler must be callable")
+        self._active.bind_key(key, handler)
+
+    def split_command_line(self, command: bytes) -> list[bytes]:
+        """Split native command bytes, retaining the program-name position."""
+        return self._active.split_command_line(command)
+
+    def run_program(self, path: Path, args: Sequence[str] = (), *,
+                    env: Mapping[str, str] | None = None, arg0: str | None = None) -> int:
+        """Run a program with literal arguments and return the native exit status."""
+        return self._active.program(path, args, None if env is None else list(env.items()), arg0, True)
+
+    def launch_program(self, path: Path, args: Sequence[str] = (), *,
+                       env: Mapping[str, str] | None = None, arg0: str | None = None) -> None:
+        """Launch without waiting. The child may outlive this session."""
+        self._active.program(path, args, None if env is None else list(env.items()), arg0, False)
+
+    def read_event_until(self, deadline: timedelta) -> InputEvent | None:
+        """Read through an absolute session deadline. Expired deadlines consume nothing."""
+        if not isinstance(deadline, timedelta):
+            raise TypeError("deadline must be a timedelta")
+        with self._operation() as session:
+            while (event := session.event(0, deadline)) is not None:
+                remote, kind, char, number = event
+                source = InputSource.REMOTE if remote else InputSource.LOCAL
+                if source in self._after_cr:
+                    self._after_cr.remove(source)
+                    if char == "\n":
+                        continue
+                return InputEvent(source, Key(KeyKind(kind), char, number))
+        return None
+
+    def read_byte(self, timeout: timedelta | None = None) -> int | None:
+        """Read one remote data byte, returning None on timeout."""
+        try:
+            return self.read_raw(1, timeout)[0]
+        except TimeoutError:
+            return None
+
+    def read_byte_event(self, mode: InputMode = InputMode.NORMAL,
+                        timeout: timedelta | None = None, *,
+                        until: timedelta | None = None) -> ByteEvent | None:
+        """Read an undecoded byte or extended key with source information."""
+        _wait(timeout, until)
+        event = self._active.byte_event(mode, timeout, until)
+        if event is not None:
+            self._after_cr.discard(event.source)
+        return event
+
+    @property
+    def last_key_source(self) -> InputSource:
+        """Source of the most recent legacy byte queue read."""
+        return self._active.last_key_source()
+
+    def read_key_byte(self) -> int:
+        """Wait for a legacy keyboard byte, skipping LF."""
+        result = self._active.key_byte(True)
+        assert result is not None
+        self._after_cr.discard(self.last_key_source)
+        return result
+
+    def poll_key_byte(self) -> int | None:
+        """Return an available non-LF byte. NUL and an empty queue both give None."""
+        result = self._active.key_byte(False)
+        if result is not None:
+            self._after_cr.discard(self.last_key_source)
+        return result
+
+    def answer_byte(self, choices: bytes) -> int:
+        """Match single-byte choices without echo, retaining their supplied case."""
+        result = self._active.answer_byte(choices)
+        self._after_cr.discard(self.last_key_source)
+        return result
+
+    def read_line_bytes(self, capacity: int, minimum: int = 0, maximum: int = 255) -> bytes:
+        """Echo bytes in the inclusive range. Enter completes and Backspace erases."""
+        result = self._active.line_bytes(_number("capacity", capacity, 1, 2147483647),
+                                         _number("minimum", minimum, 0, 255),
+                                         _number("maximum", maximum, 0, 255))
+        self._after_cr.clear()
+        return result
+
+    def edit_field(self, format: str, initial: bytes | None = None,
+                   options: FieldOptions = FieldOptions()) -> EditedField:
+        """Edit a formatted byte field and return the text and navigation action."""
+        result = self._active.edit_field(format, initial, options)
+        self._after_cr.clear()
+        return result
+
+    def edit_multiline(self, initial: bytes = b"", options: MultilineOptions = MultilineOptions(),
+                       menu: Callable[[bytes], MenuAction] | None = None) -> EditedText:
+        """Edit a byte document, optionally calling menu on Escape or Ctrl-Z."""
+        result = self._active.edit_multiline(initial, options, menu)
+        self._after_cr.clear()
+        return result
+
+    def hotkey_menu(self, path: Path, choices: bytes, *, wait: bool = True) -> int | MenuResult:
+        """Accept a single-byte choice during display or optionally wait afterwards."""
+        result = self._active.hotkey_menu(path, choices, wait)
+        if isinstance(result, int):
+            self._after_cr.clear()
+        return result
+
+    def repeat(self, character: str, count: int) -> None:
+        """Display a character up to 255 times."""
+        self._active.repeat(character, _number("count", count, 0, 255))
+
+    def read_cells(self, rect: Rect) -> list[Cell]:
+        """Copy an inclusive rectangle in row-major order."""
+        return self._active.read_cells(_checked_rect(rect))
+
+    def write_cells(self, rect: Rect, cells: Sequence[Cell]) -> None:
+        """Replace an inclusive rectangle with row-major character/attribute pairs."""
+        self._active.write_cells(_checked_rect(rect), cells)
+
+    def save_local_screen(self) -> LocalScreen:
+        """Capture the legacy local window, up to 80 by 25."""
+        return self._active.save_local_screen()
+
+    def restore_local_screen(self, screen: LocalScreen) -> None:
+        """Restore a legacy local snapshot."""
+        self._active.restore_local_screen(screen)
+
+    def window(self, rect: Rect, title: str = "",
+               style: WindowStyle = WindowStyle()) -> AbstractContextManager[None]:
+        """Draw a temporary framed window and restore its contents on exit."""
+        return _Scope(self, lambda s: s.window(_checked_rect(rect), title, style), None)
+
+    def popup_menu(self, menu: PopupMenu) -> int | PopupResult:
+        """Display a one-shot menu and return a zero-based index or navigation result."""
+        result = self._active.choose(menu, False)
+        self._after_cr.clear()
+        return result
+
+    def popup(self, menu: PopupMenu) -> AbstractContextManager[Popup]:
+        """Retain the menu between selections inside a with block."""
+        popup = Popup(self, menu)
+        return _Scope(self, lambda s: s.popup(), popup)
+
+    def bitmap(self, width: int, height: int, colors: int, *,
+               aspect_ratio: tuple[int, int] | None = None) -> AbstractContextManager[Bitmap]:
+        """Open indexed operator graphics until context exit."""
+        return _Scope(self, lambda s: s.bitmap(width, height, colors, aspect_ratio), Bitmap(self))
+
+    def _check_reservation(self) -> None:
+        if any(isinstance(scope._value, Reservation) for scope in self._scopes):
+            raise OwnershipError("a reservation is already outstanding")
+
+    def request_reservation(self, name: str) -> AbstractContextManager[Reservation]:
+        """Queue a ticket on entry. Wait for acquisition before opening shared files."""
+        def enter(session: _native.Session) -> None:
+            self._check_reservation()
+            session.request(name)
+        return _Scope(self, enter, Reservation(self))
+
+    @contextmanager
+    def reservation(self, name: str, timeout: timedelta | None = None) -> Iterator[None]:
+        """Acquire a named ticket before entering the protected block."""
+        with self.request_reservation(name) as ticket:
+            if not ticket.wait(timeout):
+                raise TimeoutError("reservation timed out")
+            yield
 
     def print(self, text: str) -> None:
         """Display literal text on both screens."""
@@ -391,17 +1781,6 @@ class Door:
     def println(self, text: str = "") -> None:
         """Display literal text followed by CR LF."""
         self.print(text + "\r\n")
-
-    @property
-    def system(self) -> SystemInfo:
-        """Snapshot of the BBS name, operator and node number."""
-        return SystemInfo(*self._active.system())
-
-    @property
-    def terminal(self) -> Terminal:
-        """Snapshot of the screen size, capabilities and wire encoding."""
-        columns, rows, ansi, rip, utf8 = self._active.terminal()
-        return Terminal(columns, rows, ansi, rip, Encoding.UTF8 if utf8 else Encoding.CP437)
 
     @property
     def connection(self) -> Connection:
@@ -488,9 +1867,9 @@ class Door:
         """Draw a box with inclusive edges in the first 80 columns and 25 rows."""
         self._active.draw_box(_checked_rect(rect))
 
-    def scroll(self, rect: Rect, distance: int) -> None:
+    def scroll(self, rect: Rect, distance: int, *, overwrite: bool = False) -> None:
         """Scroll an inclusive rectangle up by positive rows or down by negative rows."""
-        self._active.scroll(_checked_rect(rect), _number("distance", distance, -32768, 32767))
+        self._active.scroll(_checked_rect(rect), _number("distance", distance, -2147483648, 2147483647), overwrite)
 
     def save_screen(self) -> SavedScreen:
         """Capture the screen for later restoration in this session."""
@@ -540,7 +1919,7 @@ class Door:
         """Return the next decoded event, or None when the wait expires."""
         with self._operation() as session:
             for ms in _slices(timeout):
-                event = session.event(ms)
+                event = session.event(ms, None)
                 while event is not None:
                     remote, kind, char, number = event
                     source = InputSource.REMOTE if remote else InputSource.LOCAL
@@ -549,7 +1928,7 @@ class Door:
                         if char == "\n":
                             # Timed reads resume with the remaining budget.
                             # A zero poll can still find another queued key.
-                            event = session.event(0) if ms == 0 else None
+                            event = session.event(0, None) if ms == 0 else None
                             continue
                     return InputEvent(source, Key(KeyKind(kind), char, number))
         return None
@@ -630,6 +2009,7 @@ class Door:
         Finish all protected I/O before returning. A returned coroutine or
         generator would run after the reservation has been released.
         """
+        self._check_reservation()
         result: _T
         errors: list[BaseException] = []
 
@@ -693,41 +2073,126 @@ class Door:
         raise SendError(accepted, data[accepted:]) from TimeoutError("send timed out")
 
 
-class _Suppression(AbstractContextManager[None], ContextDecorator):
-    """One scope. Reject invalid exits before consuming the owner's token."""
+def _wait(timeout: timedelta | None, until: timedelta | None) -> None:
+    if timeout is not None:
+        _milliseconds(timeout)
+        if until is not None:
+            raise ValueError("choose timeout or until")
 
-    def __init__(self, door: Door) -> None:
+
+class _Scope(AbstractContextManager[_T]):
+    """A single stack entry. Validate ownership before consuming a handle."""
+
+    def __init__(self, door: Door, enter: Callable[[_native.Session], None], value: _T):
         self._door = door
-        self._token = object()
+        self._enter = enter
+        self._value = value
         self._entered = False
+        self._abandoned = False
 
-    def _recreate_cm(self) -> _Suppression:
-        # ContextDecorator needs a fresh token on every decorated call.
-        return _Suppression(self._door)
-
-    def __enter__(self) -> None:
+    def __enter__(self) -> _T:
         if self._entered:
-            raise OwnershipError("suppression context already entered")
+            raise OwnershipError("scope already entered")
         with self._door._operation() as session:
-            if not self._door._scopes:
-                session.suppress(True)
-            self._door._scopes.append(self._token)
+            self._enter(session)
+            self._door._scopes.append(self)
             self._entered = True
+            return self._value
 
     def __exit__(self, typ: type[BaseException] | None, exc: BaseException | None,
                  tb: TracebackType | None) -> None:
+        errors: list[BaseException] = []
         try:
             with self._door._operation() as session:
                 scopes = self._door._scopes
-                if self._token not in scopes:
-                    raise OwnershipError("suppression context is not active")
-                if scopes[-1] is not self._token:
-                    scopes.remove(self._token)
-                    raise OwnershipError("suppression contexts exited out of order")
-                scopes.pop()
-                if not scopes:
-                    session.suppress(False)
-        except BaseException as cleanup:
-            if exc is None:
-                raise
-            raise BaseExceptionGroup("output restoration", [exc, cleanup]) from None
+                if self not in scopes or self._abandoned:
+                    raise OwnershipError("scope is not active")
+                self._abandoned = True
+                if scopes[-1] is not self:
+                    raise OwnershipError("scopes exited out of order")
+                while scopes and scopes[-1]._abandoned:
+                    scopes.pop()
+                    try:
+                        session.pop()
+                    except BaseException as error:
+                        errors.append(error)
+        except BaseException as error:
+            errors.append(error)
+        if errors:
+            if exc is not None:
+                errors.insert(0, exc)
+            if len(errors) == 1:
+                raise errors[0]
+            raise BaseExceptionGroup("scope cleanup", errors) from None
+
+
+class _Suppression(_Scope[None], ContextDecorator):
+    def __init__(self, door: Door):
+        super().__init__(door, lambda s: s.suppress(), None)
+
+    def _recreate_cm(self) -> _Suppression:
+        return _Suppression(self._door)
+
+
+class _Resource:
+    def __init__(self, door: Door):
+        self._door = door
+
+    @property
+    def _active(self) -> _native.Session:
+        session = self._door._active
+        scopes = self._door._scopes
+        if not scopes or scopes[-1]._value is not self:
+            raise OwnershipError("resource is closed or hidden by an inner scope")
+        return session
+
+
+class Reservation(_Resource):
+    """Pending or acquired reservation. Context exit cancels or releases it."""
+
+    def poll(self) -> bool:
+        """Check once for acquisition without waiting."""
+        return self.wait(timedelta())
+
+    def wait(self, timeout: timedelta | None = None) -> bool:
+        """Wait for acquisition, preserving queue position on timeout."""
+        _wait(timeout, None)
+        return self._active.acquired(timeout, None)
+
+    def wait_until(self, deadline: timedelta) -> bool:
+        """Check for acquisition by an absolute session deadline."""
+        if not isinstance(deadline, timedelta):
+            raise TypeError("deadline must be a timedelta")
+        return self._active.acquired(None, deadline)
+
+
+class Popup(_Resource):
+    """An active menu level in a Door.popup block."""
+
+    def __init__(self, door: Door, menu: PopupMenu):
+        super().__init__(door)
+        self._menu = menu
+
+    def choose(self) -> int | PopupResult:
+        """Display or resume the menu, retaining a selection until exit."""
+        result = self._active.choose(self._menu, True)
+        self._door._after_cr.clear()
+        return result
+
+
+class Bitmap(_Resource):
+    """Local indexed graphics within a Door.bitmap block."""
+
+    def present(self, pixels: bytes, stride: int, palette: Sequence[tuple[int, int, int]]) -> None:
+        """Present one complete image using a palette of RGB triples."""
+        self._active.present(pixels, stride, palette)
+
+    def set_pointer_visible(self, visible: bool) -> None:
+        """Show or hide the host pointer without disabling input."""
+        self._active.pointer(visible)
+
+    def wait(self, timeout: timedelta | None = None, *,
+             until: timedelta | None = None) -> BitmapEvent | None:
+        """Read local graphics input, returning None on timeout."""
+        _wait(timeout, until)
+        return self._active.bitmap_event(timeout, until)

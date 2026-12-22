@@ -24,6 +24,9 @@ Returns `None` on success.
 A busy session or wrong thread raises `OwnershipError`. A native shutdown diagnostic
 becomes `NativeError`.
 
+When a callback and native cleanup both fail, an exception group contains
+the callback error first and the shutdown error second.
+
 ## Example
 
 Inside a `with` block, finish before performing unrelated work.

@@ -2,6 +2,9 @@
 
 [Python guide](../../guides/python.md) · [Session and errors](index.md) · [Display and input](terminal.md)
 
+See [callbacks](startup.md#operator-callbacks), [child processes](operations.md#child-processes)
+and [resource handles](resources.md).
+
 ## Raw transfers
 
 | `Door` method | Result |
@@ -54,8 +57,32 @@ All local sessions share one reservation identity.
 
 Finish protected work and close files inside the synchronous callable.
 A returned coroutine or generator would run after release. Keep door calls
-outside the reservation. If the callable and cleanup both fail, the
+outside the synchronous callable. If the callable and cleanup both fail, the
 exception group contains the application error first.
+
+For a block of Python statements, prefer [reservation](Door-reservation.md).
+Use [request_reservation](Door-request_reservation.md) to poll while keeping
+your queue position. Both context managers release or cancel on exit.
+
+## Messages and templates
+
+Use the [startup mapping](startup.md#session-and-display) for log entries
+written at initialization. Later, [read](Door-prompt.md),
+[replace](Door-set_prompt.md) or [suppress](Door-suppress_prompt.md)
+individual messages. Supply these substitutions exactly once in order.
+
+| Message | Required fields |
+| --- | --- |
+| `Prompt.TIME_LEFT`, `Prompt.TIME_WARNING` | `{minutes}` or `{minutes:4}` |
+| `Prompt.STATUS_CALLER` | `{name}`, `{location}`, `{baud}` |
+| `Prompt.log(LogMessage.ENTRY)` | `{name}` |
+| `Prompt.log(LogMessage.CHAT_REASON)` | `{reason}` |
+| `Prompt.log(LogMessage.EXIT_CODE)` | `{code}` |
+
+Double braces to show literal braces in templates. Percent signs remain
+literal. Time warnings must fit 79 CP437 bytes after expansion, formatted
+log entries 1,024 and continuation text 255. Other messages are literal.
+Calendar and log entries reject control characters.
 
 ## Log and operator
 

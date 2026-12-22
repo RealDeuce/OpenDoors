@@ -15,6 +15,10 @@ on:
       - 'LICENSE'
       - 'tests/acceptance/public-contract.json'
       - 'docs/guides/python.md'
+      - 'docs/reference/python/**'
+      - 'docs/reference/rust/**'
+      - 'mkdocs.yml'
+      - 'mkdocs-release.yml'
       - 'docs/development/python-implementation-plan.md'
       - '.github/workflows/python.yml'
   pull_request:

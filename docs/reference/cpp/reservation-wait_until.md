@@ -21,7 +21,7 @@ position. Retry on the same guard or release it to cancel.
 
 ## Errors
 
-A negative deadline or one whose seconds exceed the native `DWORD` range reports
+A negative deadline or one whose seconds exceed the native [`DWORD`](../types.md#dword) range reports
 `errc::invalid_argument`. Waiting after release reports `errc::invalid_argument`. A
 registry I/O failure throws and detaches the ticket.
 

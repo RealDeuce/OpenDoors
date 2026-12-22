@@ -24,6 +24,9 @@ Returns `None` on success.
 A native shutdown error reports `NativeError`. A busy or foreign session raises
 `OwnershipError`.
 
+When a callback and native cleanup both fail, an exception group contains
+the callback error first and the shutdown error second.
+
 ## Example
 
 ```python

@@ -26,7 +26,7 @@ An optional `byte_event` containing `unsigned char byte`, `bool extended` and
 
 ## Errors
 
-A negative deadline or one whose seconds exceed the native `DWORD` range reports
+A negative deadline or one whose seconds exceed the native [`DWORD`](../types.md#dword) range reports
 `errc::invalid_argument`. Carrier loss can report `errc::disconnected`. Finish a
 partial decoded key or deliberately discard it with
 [`clear_input`](door-clear_input.md) first. Pending decoded input reports

@@ -10,7 +10,9 @@ door.log(message: str) -> None
 
 ## Description
 
-Set `log_file` before startup. Supply plain text without line endings or controls. The
+Supply `log_file` or `deferred_log_file` before startup, or call
+[open_log](Door-open_log.md). A disabled [logging policy](Door-logging_enabled.md)
+skips writes. Supply plain text without line endings or controls. The
 binding applies the CP437 conversion policy. The library adds the local time and a
 line ending. Keeping the message within 67 characters keeps the entry under 80
 columns. An explicit flush completes before the call returns.

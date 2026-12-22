@@ -133,7 +133,7 @@ class Sessions(unittest.TestCase):
         self.child("""
             from datetime import timedelta as td
             from opendoors import Door, Inactivity, Connection, Encoding
-            with Door(local=True, silent=True, node=8) as d:
+            with Door(local=True, silent=True, node=8, encoding=Encoding.CP437) as d:
                 user = d.user
                 assert d.system.node == 8
                 assert d.terminal.columns == 80 and d.terminal.encoding == Encoding.CP437
@@ -596,4 +596,449 @@ class Sessions(unittest.TestCase):
                     assert False
                 inner.__exit__(None, None, None)
                 d.poll()
+        """)
+
+    def test_profiles(self):
+        self.child("""
+            from dataclasses import replace
+            from opendoors import *
+            with Door(local=True, silent=True) as d:
+                old = d.user
+                assert len(old.menu_stack) == 50 and len(old.flags) == 4
+                d.user = replace(old, name="René", login_security=-12,
+                                    login_password=Secret(b"hidden"), net_credit=2**32-1)
+                assert d.user.name == "René" and d.user.login_security == -12
+                assert d.user.login_password.expose() == b"hidden"
+                assert "hidden" not in repr(d.user)
+                d.system = replace(d.system, calls=123)
+                assert d.system.calls == 123 and len(d.system.busy_per_hour) == 24
+                assert not d.drop_file_info.extended
+                for op in [lambda: setattr(d,"system",replace(d.system, node=55)),
+                           lambda: setattr(d,"user",replace(d.user, name_bytes=b"?")),
+                           lambda: setattr(d,"user",replace(d.user, security=True)),
+                           lambda: setattr(d,"user",replace(d.user, flags=b"x"))]:
+                    try:
+                        op()
+                    except (ValueError, TypeError):
+                        continue
+                    assert False
+                assert d.user.name == "René"
+                d.eight_bit = True
+                d.ansi = True
+                d.avatar = True
+                d.rip = True
+                d.encoding = Encoding.CP437
+                t = d.terminal
+                assert t.eight_bit and t.ansi and t.avatar and t.rip
+                assert isinstance(t.rip_version, int)
+                assert t.encoding.decode_bytes(t.encoding.encode_text("é")) == "é"
+                assert isinstance(d.local_display_is_tty, bool)
+                assert d.line_settings.baud == 0
+                d.carrier_detection = False
+                try:
+                    d.set_dtr(False)
+                except Unsupported:
+                    pass
+        """)
+
+    def test_settings(self):
+        self.child("""
+            from dataclasses import replace
+            from datetime import timedelta as td
+            from pathlib import Path
+            import os
+            from opendoors import *
+            assert HEADER_VERSION[:2] == (6, 4)
+            Path("game.cfg").write_text("Title Test BBS\\nExtra value\\n")
+            lines = []
+            options = dict(config_file="game.cfg", copyright="2026",
+                config_keywords={ConfigKeyword.SYSTEM_NAME:"Title"},
+                custom_lines={CustomLine.USER_NAME:"caller"},
+                on_config_line=lambda *a: lines.append(a),
+                input_capacity=512, serial=SerialOptions(irq=4),
+                graphics=Graphics(ansi=True), deferred_log_file="later.log",
+                session_policy=SessionPolicy(clear_on_exit=False))
+            with Door.from_args(["--local","--silent"], **options) as d:
+                assert d.program_info.copyright == "2026"
+                assert d.config_file == Path("game.cfg")
+                assert d.config_keyword(ConfigKeyword.SYSTEM_NAME) == "TITLE"
+                assert d.custom_line(CustomLine.USER_NAME) == "CALLER"
+                assert ("EXTRA", "value") in lines
+                assert d.system.name == "Test BBS"
+                assert d.launch_settings.silent
+                d.legacy = replace(d.legacy, max_key_latency=td(milliseconds=20))
+                assert d.legacy.max_key_latency == td(milliseconds=20)
+                assert d.input_capacity == 512
+                d.session_policy = replace(d.session_policy, caller_keyboard=False)
+                assert not d.session_policy.caller_keyboard
+                d.exit_policy = ExitPolicy(ExitLevels(1,2,3,4,5,6,7))
+                assert d.exit_policy.levels.normal == 7
+                d.set_feature_enabled(Feature.OPERATOR_KEYS, False)
+                assert not d.feature_enabled(Feature.OPERATOR_KEYS)
+                assert d.communications.serial.irq == 4
+                d.set_disable_dtr_command("AT|")
+                assert d.communications.disable_dtr_command == "AT|"
+                assert d.withheld_time == td()
+                assert d.last_diagnostic == d.take_diagnostic()
+                assert not Path("later.log").exists()
+                d.open_log()
+                d.logging_enabled = True
+                assert d.logging_enabled
+                d.log("checked")
+                assert "checked" in Path("later.log").read_text()
+                if os.name == "nt":
+                    assert isinstance(d.window_options, WindowOptions)
+                else:
+                    try: d.window_options
+                    except Unsupported: pass
+                    else: assert False
+                d.shutdown(code=3)
+        """)
+
+    def test_native_options(self):
+        self.child("""
+            from opendoors import *
+            seen = []
+            opts = dict(native_args=["/LOCAL","-N","5","-flag","-theme","Blue","Sky"],
+                on_native_flag=lambda k:k=="-flag", on_native_option=lambda *a:seen.append(a))
+            with Door(silent=True, **opts) as d:
+                assert seen == [("-theme", "Blue Sky")]
+                assert d.system.node == 5
+        """)
+        self.child("""
+            from opendoors import *
+            with Door(silent=True, native_byte_args=[b"/LOCAL"]) as d:
+                d.exit_process(17)
+        """, 17)
+
+    def test_operator(self):
+        self.child("""
+            from dataclasses import replace
+            import os
+            from opendoors import *
+            seen = []
+            def cancel():
+                seen.append("start")
+                return ChatDecision.CANCEL
+            hooks = dict(before_chat=cancel, after_chat=lambda:seen.append("end"),
+                          before_exit=lambda:seen.append("exit"))
+            with Door(local=True, silent=True, **hooks) as d:
+                control = d.chat_control
+                d.chat()
+                d.check_callbacks()
+                assert not control.is_active() and not d.chat_active
+                d.operator_keys = replace(d.operator_keys, chat=OperatorKey(65))
+                assert d.operator_keys.chat.scan == 65
+                key = OperatorKey(147)
+                d.bind_key(key, lambda:None)
+                assert key in d.hotkeys and d.last_hotkey is None
+                assert d.unbind_key(key) and not d.unbind_key(key)
+                for op in (lambda:d.set_personality(Personality.STANDARD),
+                           lambda:setattr(d,"status_line",StatusLine.NORMAL),
+                           d.request_status_redraw, d.force_status_update,
+                           lambda:d.status_line, lambda:d.status_redraw_pending):
+                    try: op()
+                    except Unsupported: assert os.name != "nt" or not PersonalityContext.has_console_helpers()
+            assert seen == ["start","end","exit"]
+            control.end()
+            assert not control.is_active()
+        """)
+        self.child("""
+            from opendoors import *
+            def bad():
+                raise LookupError("chat")
+            with Door(local=True, silent=True, before_chat=bad) as d:
+                d.chat()
+                try: d.check_callbacks()
+                except LookupError as exc: assert str(exc) == "chat"
+                else: assert False
+                d.check_callbacks()
+        """)
+
+    def test_display(self):
+        self.child("""
+            from opendoors import *
+            from pathlib import Path
+            from dataclasses import replace
+            opts = dict(color_names={ColorWord.RED:"rouge"}, prompts={Prompt.PRESS_KEY:"go"})
+            with Door(local=True, silent=True, **opts) as d:
+                d.ansi = True
+                assert d.prompt(Prompt.PRESS_KEY) == "go"
+                d.set_prompt(Prompt.day(0), "Sun")
+                assert d.prompt(Prompt.day(0)) == "Sun"
+                d.suppress_prompt(Prompt.AFTER_CHAT)
+                assert d.prompt(Prompt.AFTER_CHAT) is None
+                d.page_keys = PageKeys("Y","N","C")
+                assert d.page_keys.nonstop == "C"
+                d.display_style = replace(d.display_style, menu_title=42)
+                assert d.display_style.menu_title == 42
+                assert d.color_name(ColorWord.RED) == "ROUGE"
+                assert d.parse_color("bright rouge on blue flashing") == 156
+                d.color_markup = ColorMarkup("~")
+                d.clear_screen()
+                d.print_colored("~rouge~X")
+                assert d.attribute == 4
+                d.repeat("Y", 2)
+                d.write_colored(b"Z")
+                area = Rect(0,0,3,0)
+                cells = d.read_cells(area)
+                assert "".join(c.character for c in cells) == "XYYZ"
+                d.write_cells(area, cells[::-1])
+                assert d.cell(0,0) == cells[-1]
+                assert d.screen_snapshot_size > 0
+                d.scroll(Rect(0,0,5,3), -1, overwrite=True)
+                try:
+                    screen = d.save_local_screen()
+                    d.restore_local_screen(screen)
+                except Unsupported: pass
+                area = Rect(1,1,16,8)
+                before = d.read_cells(area)
+                def inside():
+                    assert d.read_cells(area) != before
+                    try: d.close()
+                    except OwnershipError: pass
+                    else: assert False
+                    raise LookupError
+                try:
+                    with d.window(area, "Test"):
+                        inside()
+                except LookupError: pass
+                else: assert False
+                assert d.read_cells(area) == before
+                d.file_display = replace(d.file_display, page_pausing=False)
+                Path("screens.ans").write_bytes(b"@#ONE\\r\\nOnly\\r\\n")
+                d.send_file_section("screens","ONE")
+                try: d.send_file_section("screens","none")
+                except SectionNotFound: pass
+                else: assert False
+                Path("FILES.BBS").write_bytes(b" TITLE\\r\\n")
+                d.list_files("")
+                try:
+                    with d.bitmap(0,1,2): pass
+                except (ValueError, Unsupported): pass
+                else: assert False
+        """)
+
+    def test_programs(self):
+        self.child("""
+            import os, sys
+            from pathlib import Path
+            from datetime import timedelta as td
+            from opendoors import *
+            args = split_command_line(b"-a b")
+            with Door(local=True, silent=True, registry="reg") as d:
+                assert d.split_command_line(b"-a b") == args and args[1:] == [b"-a", b"b"]
+                d.spawn_freeze_time = True
+                assert d.spawn_freeze_time
+                assert d.run_program(sys.executable, ["-c","raise SystemExit(23)"]) == 23
+                d.launch_program(sys.executable, ["-c","open('done','w').close()"])
+                for i in range(100):
+                    if Path("done").exists(): break
+                    d.sleep(td(milliseconds=20))
+                assert Path("done").exists()
+                if os.name != "nt": d.run_command("echo ok > result")
+                saved = []
+                def work(ticket):
+                    saved.append(ticket)
+                    assert ticket.poll() is True
+                    assert ticket.wait_until(d.elapsed) is True
+                    ticket.wait(td(seconds=1))
+                    d.poll()
+                    return 23
+                with d.request_reservation("scores") as ticket:
+                    assert work(ticket) == 23
+                with d.reservation("scores"):
+                    d.poll()
+                try: saved[0].poll()
+                except OwnershipError: pass
+                else: assert False
+                old = d.set_unsolicited_output(False)
+                d.set_unsolicited_output(old)
+        """)
+
+    def test_socket(self):
+        self.child(r"""
+            from opendoors import *
+            from datetime import timedelta as td
+            import socket
+            with socket.socket() as listener:
+                listener.bind(("127.0.0.1",0))
+                listener.listen()
+                peer = socket.create_connection(listener.getsockname())
+                stream, _ = listener.accept()
+            with Door(silent=True, socket=stream) as d:
+                assert d.communications.uses_socket
+                assert d.read_event_until(td()) is None
+                assert d.read_byte_event(timeout=td()) is None
+                assert d.poll_key_byte() is None
+                peer.sendall(b"Z\0ABnX1Q2\r")
+                assert d.read_byte(td(seconds=1)) == 90
+                e = d.read_byte_event(InputMode.RAW, until=d.elapsed+td(seconds=1))
+                assert e.key == 0 and e.source == InputSource.REMOTE
+                assert d.read_key_byte() == 65 and d.last_key_source == InputSource.REMOTE
+                assert d.read_key_byte() == 66 and d.answer_byte(b"YN") == 78
+                assert d.read_line_bytes(4, 48, 57) == b"12"
+                assert d.hotkey_menu("absent", b"Y") is MenuResult.MISSING
+                d.ansi = True
+                peer.sendall(b"7\r")
+                assert d.edit_field("#").bytes == b"7"
+                peer.sendall(b"hi\x1a")
+                def menu(data):
+                    d.poll()
+                    assert data.startswith(b"hi")
+                    return MenuAction.EXIT
+                assert d.edit_multiline(b"", MultilineOptions(area=Rect(1,1,29,6)),menu).bytes.startswith(b"hi")
+                m = PopupMenu(2,4,["^Open","E^xit"])
+                peer.sendall(b"xo")
+                assert d.popup_menu(m) == 1
+                with d.popup(m) as popup:
+                    assert popup.choose() == 0
+            stream.close()
+            peer.close()
+        """)
+
+    @unittest.skipIf(os.name == "nt", "Unix character locales")
+    def test_locale(self):
+        for locale, expected in [("C", "cp437"), ("en_US.UTF-8", "utf-8")]:
+            self.child(f"""
+                import os
+                from opendoors import Door
+                os.environ["LC_ALL"] = {locale!r}
+                with Door(local=True, silent=True) as d:
+                    assert d.encoding == {expected!r}
+            """)
+
+    def test_codec(self):
+        self.child("""
+            from opendoors import Encoding
+            assert Encoding.CP437.encode() == b"cp437"
+            assert Encoding.CP437.encode_text("é") == bytes([130])
+            assert Encoding.UTF8.decode_bytes(b"abc") == "abc"
+        """)
+
+    def test_startup_callbacks(self):
+        self.child("""
+            from opendoors import *
+            def login():
+                return CustomLogin("René", "City", 42, 17)
+            with Door(silent=True, drop="absent", missing_file=login) as d:
+                assert d.user.name == "René" and d.user.security == 42
+        """)
+        self.child("""
+            from opendoors import *
+            def fail():
+                raise LookupError("shutdown")
+            try:
+                with Door(local=True, silent=True, before_exit=fail):
+                    raise KeyError
+            except BaseExceptionGroup as group:
+                assert [type(e) for e in group.exceptions] == [KeyError, LookupError]
+            else: assert False
+        """)
+        self.child("""
+            from opendoors import *
+            attempts = []
+            def kernel():
+                if attempts:
+                    d.poll()
+            with Door(local=True, silent=True, kernel=kernel) as d:
+                attempts.append(True)
+                d.poll()
+                attempts.clear()
+                try: d.check_callbacks()
+                except OwnershipError: pass
+                else: assert False
+        """)
+
+    def test_resources(self):
+        self.child("""
+            from opendoors import *
+            with Door(local=True, silent=True, registry="local.reg") as d:
+                assert d.autodetect().ansi
+                with d.request_reservation("first") as ticket:
+                    assert ticket.wait()
+                    for op in (lambda:d.with_reservation("another", lambda:None),
+                               d.request_reservation("another").__enter__):
+                        try: op()
+                        except OwnershipError: pass
+                        else: assert False
+                    assert ticket.poll()
+                with d.suppress_unsolicited_output():
+                    with d.window(Rect(1,1,20,8)):
+                        d.print("test")
+                with d.reservation("first"):
+                    d.poll()
+        """)
+
+    def test_prompt_namespaces(self):
+        self.child("""
+            from opendoors import *
+            log = Prompt.log(LogMessage.BEFORE_CHAT)
+            prompts = {Prompt.BEFORE_CHAT: "Talk", log: "In chat"}
+            with Door(local=True, silent=True, prompts=prompts) as d:
+                assert d.prompt(Prompt.BEFORE_CHAT) == "Talk"
+                assert d.prompt(log) == "In chat"
+        """)
+
+    def test_custom_endpoints(self):
+        if os.name != "nt":
+            self.child("""
+                import socket
+                from opendoors import *
+                left, right = socket.socketpair()
+                with left.makefile("rwb", buffering=0) as device:
+                    with Door(silent=True, serial_handle=device) as d:
+                        right.sendall(b"A")
+                        assert d.read_key_byte() == 65
+                        assert d.write_raw(b"B") == 1
+                        assert right.recv(1) == b"B"
+                    assert device.fileno() >= 0
+                left.close()
+                right.close()
+            """)
+        self.child("""
+            from opendoors import *
+            for args in [dict(serial=SerialOptions(irq=15)),
+                         dict(input_capacity=True), dict(socket=True),
+                         dict(port=256), dict(when_entering=True),
+                         dict(config_keywords={ConfigKeyword.NODE:"too long"}),
+                         dict(native_args=[], native_byte_args=[])]:
+                try:
+                    with Door(silent=True, **args):
+                        assert False
+                except (TypeError, ValueError, OverflowError):
+                    continue
+                assert False
+        """)
+
+    def test_shutdown_failures(self):
+        self.child(r"""
+            from pathlib import Path
+            from opendoors import Door, NativeError
+            def fail():
+                raise LookupError("exit hook")
+            fields = ["0"] * 31
+            for i, value in {0:"COM0:STDIO", 2:"8N1", 3:"3", 4:"N", 9:"Caller",
+                             14:"42", 18:"60", 19:"GR", 20:"30", 25:"17"}.items():
+                fields[i] = value
+            path = Path("door.sys")
+            path.write_bytes(("\n".join(fields)+"\n").encode("cp437"))
+            try:
+                with Door(drop=path, silent=True, before_exit=fail):
+                    path.unlink()
+                    path.mkdir()
+            except BaseExceptionGroup as errors:
+                hook, native = errors.exceptions
+                assert isinstance(hook, LookupError)
+                assert isinstance(native, NativeError) and native.operation == "shutdown"
+            else: assert False
+        """)
+        self.child("""
+            from opendoors import Door, OwnershipError
+            def fail():
+                raise OwnershipError("exit hook")
+            with Door(local=True, silent=True, before_exit=fail) as d:
+                try: d.close()
+                except OwnershipError as e: assert str(e) == "exit hook"
+                else: assert False
         """)

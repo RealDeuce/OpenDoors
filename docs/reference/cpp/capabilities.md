@@ -31,18 +31,18 @@ follows the [control record](../control/index.md) in declaration order.
 Keep `user_`, `system_` and `key_` prefixes and drop the initial `od_`.
 Use `continue_prompt`, `sysop_next_prompt`, `configuration_path` and
 `command_help` for the corresponding prompt and configuration fields.
-`user_loginsec` holds the caller’s [security level at login](fields.md#example)
-from EXITINFO.BBS. `user_security` holds the current level.
-`account_credit` selects the signed account balance and `user_net_credit`
+[`user_loginsec`](../control/caller.md#user_loginsec) holds the caller’s [security level at login](fields.md#example)
+from EXITINFO.BBS. [`user_security`](../control/caller.md#user_security) holds the current level.
+`account_credit` selects the signed account balance and [`user_net_credit`](../control/caller.md#user_net_credit)
 selects network credit.
 
 | Field kind | C++ representation |
 | --- | --- |
 | Fixed text or borrowed prompt | Owned UTF-8 `std::string`. Embedded NUL and oversized writes fail. The encoded text must leave room for its terminator. |
-| Tables such as `user_address`, `user_menustack` and `color_names` | `std::array` of strings. Read the array, edit the desired entries and write it back. |
+| Tables such as [`user_address`](../control/caller.md#user_address), [`user_menustack`](../control/caller.md#user_menustack) and `color_names` | `std::array` of strings. Read the array, edit the desired entries and write it back. |
 | Binary records, flags, box characters and key tables | Fixed-size `std::array`. Box characters are CP437 bytes. Screen cells expose Unicode characters. |
 | Numeric values | Native field width with range checks on assignment. Paging times use minutes after midnight. |
-| `info_type`, `event_status`, `okaytopage`, `com_method`, `com_flow_control` | `drop_format`, `event_state`, `paging`, `communication`, `flow_control`. |
+| `info_type`, [`event_status`](../control/caller.md#event_status), `okaytopage`, `com_method`, `com_flow_control` | `drop_format`, `event_state`, `paging`, `communication`, `flow_control`. |
 | `disable` | `disabled_features`. Test a flag with [`flags.contains(feature::timeout)`](disabled_features-contains.md). |
 
 To disable an additional feature while preserving the existing mask, use

@@ -609,6 +609,108 @@ nav:
               - Logging and reservations:
                   - Door.log: reference/python/Door-log.md
                   - Door.with_reservation: reference/python/Door-with_reservation.md
+          - Python options and records:
+              - Operations by task: reference/python/operations.md
+              - Startup and callbacks: reference/python/startup.md
+              - Types and fields: reference/python/types.md
+              - Resource and helper methods: reference/python/resources.md
+          - Session settings:
+              - Door.program_info: reference/python/Door-program_info.md
+              - Door.launch_settings: reference/python/Door-launch_settings.md
+              - Door.config_file: reference/python/Door-config_file.md
+              - Door.config_keyword: reference/python/Door-config_keyword.md
+              - Door.custom_line: reference/python/Door-custom_line.md
+              - Door.legacy: reference/python/Door-legacy.md
+              - Door.window_options: reference/python/Door-window_options.md
+              - Door.input_capacity: reference/python/Door-input_capacity.md
+              - Door.session_policy: reference/python/Door-session_policy.md
+              - Door.exit_policy: reference/python/Door-exit_policy.md
+              - Door.feature_enabled: reference/python/Door-feature_enabled.md
+              - Door.set_feature_enabled: reference/python/Door-set_feature_enabled.md
+              - Door.withheld_time: reference/python/Door-withheld_time.md
+              - Door.last_diagnostic: reference/python/Door-last_diagnostic.md
+              - Door.take_diagnostic: reference/python/Door-take_diagnostic.md
+              - Door.shutdown: reference/python/Door-shutdown.md
+              - Door.exit_process: reference/python/Door-exit_process.md
+          - Connection and encoding:
+              - Door.drop_file_info: reference/python/Door-drop_file_info.md
+              - Door.line_settings: reference/python/Door-line_settings.md
+              - Door.communications: reference/python/Door-communications.md
+              - Door.local_display_is_tty: reference/python/Door-local_display_is_tty.md
+              - Door.carrier_detection: reference/python/Door-carrier_detection.md
+              - Door.set_dtr: reference/python/Door-set_dtr.md
+              - Door.set_disable_dtr_command: reference/python/Door-set_disable_dtr_command.md
+              - Door.ansi: reference/python/Door-ansi.md
+              - Door.avatar: reference/python/Door-avatar.md
+              - Door.rip: reference/python/Door-rip.md
+              - Door.eight_bit: reference/python/Door-eight_bit.md
+              - Door.encoding: reference/python/Door-encoding.md
+              - Door.autodetect: reference/python/Door-autodetect.md
+          - Text, files and windows:
+              - Door.attribute: reference/python/Door-attribute.md
+              - Door.color_name: reference/python/Door-color_name.md
+              - Door.parse_color: reference/python/Door-parse_color.md
+              - Door.color_markup: reference/python/Door-color_markup.md
+              - Door.print_colored: reference/python/Door-print_colored.md
+              - Door.write_colored: reference/python/Door-write_colored.md
+              - Door.repeat: reference/python/Door-repeat.md
+              - Door.file_display: reference/python/Door-file_display.md
+              - Door.list_files: reference/python/Door-list_files.md
+              - Door.send_file_section: reference/python/Door-send_file_section.md
+              - Door.display_style: reference/python/Door-display_style.md
+              - Door.read_cells: reference/python/Door-read_cells.md
+              - Door.write_cells: reference/python/Door-write_cells.md
+              - Door.screen_snapshot_size: reference/python/Door-screen_snapshot_size.md
+              - Door.save_local_screen: reference/python/Door-save_local_screen.md
+              - Door.restore_local_screen: reference/python/Door-restore_local_screen.md
+              - Door.window: reference/python/Door-window.md
+          - Keyboard, editors and menus:
+              - Door.elapsed: reference/python/Door-elapsed.md
+              - Door.read_event_until: reference/python/Door-read_event_until.md
+              - Door.read_byte: reference/python/Door-read_byte.md
+              - Door.read_byte_event: reference/python/Door-read_byte_event.md
+              - Door.read_key_byte: reference/python/Door-read_key_byte.md
+              - Door.poll_key_byte: reference/python/Door-poll_key_byte.md
+              - Door.last_key_source: reference/python/Door-last_key_source.md
+              - Door.answer_byte: reference/python/Door-answer_byte.md
+              - Door.read_line_bytes: reference/python/Door-read_line_bytes.md
+              - Door.edit_field: reference/python/Door-edit_field.md
+              - Door.edit_multiline: reference/python/Door-edit_multiline.md
+              - Door.hotkey_menu: reference/python/Door-hotkey_menu.md
+              - Door.popup_menu: reference/python/Door-popup_menu.md
+              - Door.popup: reference/python/Door-popup.md
+          - Logging, prompts and callbacks:
+              - Door.open_log: reference/python/Door-open_log.md
+              - Door.logging_enabled: reference/python/Door-logging_enabled.md
+              - Door.prompt: reference/python/Door-prompt.md
+              - Door.set_prompt: reference/python/Door-set_prompt.md
+              - Door.suppress_prompt: reference/python/Door-suppress_prompt.md
+              - Door.page_keys: reference/python/Door-page_keys.md
+              - Door.chat: reference/python/Door-chat.md
+              - Door.chat_active: reference/python/Door-chat_active.md
+              - Door.chat_control: reference/python/Door-chat_control.md
+              - Door.check_callbacks: reference/python/Door-check_callbacks.md
+              - Door.operator_keys: reference/python/Door-operator_keys.md
+              - Door.hotkeys: reference/python/Door-hotkeys.md
+              - Door.last_hotkey: reference/python/Door-last_hotkey.md
+              - Door.bind_key: reference/python/Door-bind_key.md
+              - Door.unbind_key: reference/python/Door-unbind_key.md
+              - Door.set_personality: reference/python/Door-set_personality.md
+              - Door.status_line: reference/python/Door-status_line.md
+              - Door.status_redraw_pending: reference/python/Door-status_redraw_pending.md
+              - Door.request_status_redraw: reference/python/Door-request_status_redraw.md
+              - Door.force_status_update: reference/python/Door-force_status_update.md
+          - Graphics and shared files:
+              - Door.bitmap: reference/python/Door-bitmap.md
+              - Door.request_reservation: reference/python/Door-request_reservation.md
+              - Door.reservation: reference/python/Door-reservation.md
+              - Door.set_unsolicited_output: reference/python/Door-set_unsolicited_output.md
+          - Child processes:
+              - Door.split_command_line: reference/python/Door-split_command_line.md
+              - Door.run_program: reference/python/Door-run_program.md
+              - Door.launch_program: reference/python/Door-launch_program.md
+              - Door.run_command: reference/python/Door-run_command.md
+              - Door.spawn_freeze_time: reference/python/Door-spawn_freeze_time.md
   - Rust:
       - Writing a Rust door: guides/rust.md
       - API reference:

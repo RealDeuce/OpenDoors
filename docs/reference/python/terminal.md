@@ -5,6 +5,10 @@
 These methods belong to `Door`. Commands without a listed result return
 `None` and report failures through [exceptions](index.md#ownership-and-errors).
 
+See also [color and window operations](operations.md#text-files-and-windows),
+[byte input and editing](operations.md#keyboard-editors-and-menus) and
+[local graphics](Door-bitmap.md).
+
 ## Text and files
 
 | Call | Effect |
@@ -31,7 +35,7 @@ Check `door.terminal.ansi` before drawing. Rows and columns start at zero.
 | [`cell(row, column)`](Door-cell.md) | Return `Cell(character, attribute)` without moving the cursor. |
 | [`set_color(foreground, background)`](Door-set_color.md), [`set_attribute(attribute)`](Door-set_attribute.md) | Supply two `Color` values (`BLACK` through `WHITE`) or one attribute byte (0–255). |
 | [`clear_screen()`](Door-clear_screen.md), [`clear_line()`](Door-clear_line.md) | Clear and home, or erase to the end of the line. |
-| [`draw_box(rect)`](Door-draw_box.md), [`scroll(rect, distance)`](Door-scroll.md) | Boxes fit within 80 by 25. Positive distance scrolls up, negative down. |
+| [`draw_box(rect)`](Door-draw_box.md), [`scroll(rect, distance, *, overwrite=False)`](Door-scroll.md) | Boxes fit within 80 by 25. Positive distance scrolls up, negative down. |
 | [`save_screen()`](Door-save_screen.md), [`restore_screen(screen)`](Door-restore_screen.md) | Capture a `SavedScreen` or restore it on the same session at unchanged dimensions. |
 
 ## Keyboard

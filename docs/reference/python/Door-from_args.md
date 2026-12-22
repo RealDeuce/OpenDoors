@@ -13,17 +13,19 @@ Door.from_args(
     registry: str | os.PathLike[str] | None = None,
     log_file: str | os.PathLike[str] | None = None,
     notifications: bool = False,
-    encoding: Encoding | None = None
+    encoding: Encoding | None = None,
+    **options
 ) -> Door
 ```
 
 ## Description
 
 Pass a sequence without the script name or omit `argv` to use `sys.argv[1:]`. Keyword
-settings are forwarded to the constructor. The [launcher
+settings, including [advanced options](startup.md), are forwarded to the constructor. The [launcher
 options](../../guides/python.md#configure-the-launcher) determine local mode, drop
 path, silent mode, node, time and Telnet fallback. The last local or drop option wins.
-Parse application-specific flags first. Abbreviations are disabled.
+Parse application-specific flags first. Abbreviations are disabled. Use
+[`USAGE`](types.md#usage) to include the launcher options in your own help.
 
 ## Return value
 

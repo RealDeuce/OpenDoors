@@ -114,3 +114,55 @@ Vote and Ski share [data files](examples.md) with the other bindings.
 Give simultaneous callers distinct remote nodes and use the same
 [reservation registry](../reference/python/services.md#shared-files).
 Binary requires a dedicated [ODBIN1 client](examples.md#binary).
+
+## Work with snapshots and context managers
+
+Use the [startup options](../reference/python/startup.md) as ordinary
+keyword arguments. On Unix, local sessions recognize a UTF-8 character
+locale unless you specify an encoding. The first nonempty setting among
+`LC_ALL`, `LC_CTYPE` and `LANG` determines the default. Screen cells
+still use CP437.
+
+A property such as [user](../reference/python/Door-user.md) gives you a
+frozen copy. Assign a changed copy to update the live record. The
+[active drop format](../reference/python/Door-drop_file_info.md) determines
+what the BBS can receive on shutdown.
+
+```python
+from dataclasses import replace
+from datetime import timedelta
+from opendoors import Door, Inactivity
+
+with Door.from_args(inactivity=Inactivity(timedelta(minutes=5))) as door:
+    if door.user.screen_length == 0:
+        door.user = replace(door.user, screen_length=door.terminal.rows)
+    door.println(f"Hello, {door.user.name}!")
+```
+
+For a [temporary window](../reference/python/Door-window.md),
+[popup](../reference/python/Door-popup.md), [bitmap](../reference/python/Door-bitmap.md)
+or [reservation](../reference/python/Door-reservation.md), use another
+`with` block. The door stays available. Let each inner context finish
+before leaving the session.
+
+```python
+from datetime import timedelta
+from opendoors import Door, Rect
+
+with Door.from_args(registry="game.syn") as door:
+    if door.ansi and door.terminal.columns >= 32 and door.terminal.rows >= 6:
+        with door.window(Rect(1, 1, 30, 5), "Scoreboard"):
+            door.set_cursor(3, 3)
+            with door.reservation("scores", timedelta(seconds=2)):
+                with open("scores.dat", "ab") as scores:
+                    scores.write(b"1\n")
+            door.println("Score recorded")
+            door.read_key()
+```
+
+For more examples see [configured.py](https://github.com/RealDeuce/OpenDoors/blob/master/python/examples/configured.py)
+for configuration lines, [terminal.py](https://github.com/RealDeuce/OpenDoors/blob/master/python/examples/terminal.py)
+for input deadlines, [operator.py](https://github.com/RealDeuce/OpenDoors/blob/master/python/examples/operator.py)
+for callbacks and [bitmap.py](https://github.com/RealDeuce/OpenDoors/blob/master/python/examples/bitmap.py)
+for local graphics. The [operations index](../reference/python/operations.md)
+links to signatures, errors and examples by task.

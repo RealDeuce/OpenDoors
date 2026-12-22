@@ -218,7 +218,7 @@ impl Session {
 // nor remove a parent window underneath a child.
 struct Window<'a> {
     door: &'a mut Door,
-    handle: Option<NonNull<c_void>>,
+    handle: Option<WindowHandle>,
 }
 
 impl Window<'_> {
@@ -226,10 +226,17 @@ impl Window<'_> {
         let Some(handle) = self.handle.take() else {
             return Ok(());
         };
+        handle.remove(self.door)
+    }
+}
+
+pub(crate) struct WindowHandle(NonNull<c_void>);
+impl WindowHandle {
+    pub(crate) fn remove(self, door: &mut Door) -> Result<()> {
         // SAFETY: V6 consumes this unique handle even on a redraw error.
         // The session check prevents native reentry after automatic shutdown.
-        self.door.session.boolean("remove window", || unsafe {
-            sys::od_window_remove(handle.as_ptr())
+        door.session.boolean("remove window", || unsafe {
+            sys::od_window_remove(self.0.as_ptr())
         })
     }
 }
@@ -247,37 +254,44 @@ pub(crate) fn with_window<T>(
     style: WindowStyle,
     work: impl FnOnce(&mut Door) -> Result<T>,
 ) -> Result<T> {
-    if r.right >= 80
-        || r.bottom >= 25
-        || r.right.saturating_sub(r.left) < 2
-        || r.bottom.saturating_sub(r.top) < 2
-    {
-        return Err(Error::InvalidParameter("window rectangle"));
-    }
-    let mut title = CString::new(text::encode(title, door.session.errors)?)
-        .map_err(|_| Error::InvalidParameter("window title"))?
-        .into_bytes_with_nul();
-    // SAFETY: The title is writable and terminated for the entire call.
-    // V6 checks the active window bounds and retains only its own allocation.
-    let handle = door.session.call(|ptr| unsafe {
-        (*ptr).od_error = 0;
-        let raw = sys::od_window_create(
-            native(r.left),
-            native(r.top),
-            native(r.right),
-            native(r.bottom),
-            title.as_mut_ptr().cast(),
-            style.border,
-            style.title,
-            style.interior,
-            0,
-        );
-        NonNull::new(raw).ok_or_else(|| failure("create window", (*ptr).od_error))
-    })??;
+    let handle = WindowHandle::open(door, r, title, style)?;
     let mut window = Window {
         door,
         handle: Some(handle),
     };
     let result = work(window.door);
     combine(result, window.remove())
+}
+
+impl WindowHandle {
+    pub(crate) fn open(door: &mut Door, r: Rect, title: &str, style: WindowStyle) -> Result<Self> {
+        if r.right >= 80
+            || r.bottom >= 25
+            || r.right.saturating_sub(r.left) < 2
+            || r.bottom.saturating_sub(r.top) < 2
+        {
+            return Err(Error::InvalidParameter("window rectangle"));
+        }
+        let mut title = CString::new(text::encode(title, door.session.errors)?)
+            .map_err(|_| Error::InvalidParameter("window title"))?
+            .into_bytes_with_nul();
+        // SAFETY: The title is writable and terminated for the entire call.
+        // V6 checks the active window bounds and retains only its own allocation.
+        let handle = door.session.call(|ptr| unsafe {
+            (*ptr).od_error = 0;
+            let raw = sys::od_window_create(
+                native(r.left),
+                native(r.top),
+                native(r.right),
+                native(r.bottom),
+                title.as_mut_ptr().cast(),
+                style.border,
+                style.title,
+                style.interior,
+                0,
+            );
+            NonNull::new(raw).ok_or_else(|| failure("create window", (*ptr).od_error))
+        })??;
+        Ok(Self(handle))
+    }
 }

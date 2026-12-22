@@ -21,7 +21,7 @@ or `origin::remote`), or `std::nullopt` on timeout.
 
 ## Errors
 
-A negative deadline or one whose seconds exceed the native `DWORD` range reports
+A negative deadline or one whose seconds exceed the native [`DWORD`](../types.md#dword) range reports
 `errc::invalid_argument`. Strict decoding errors report `errc::encoding`. Loss of
 carrier can report `errc::disconnected`.
 

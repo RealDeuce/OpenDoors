@@ -10,6 +10,11 @@ even when bundling is enabled. See the
 [workspace guide](https://github.com/RealDeuce/OpenDoors/tree/master/rust)
 for linking, platform support and redistribution notes.
 
+The optional `binding` feature supplies `opendoors::binding::Session`
+for language bindings whose context managers span calls. It owns a door
+and a stack of resources, including windows, popups and reservations.
+Rust applications can use the regular `Door` methods directly.
+
 Run this example with `cargo run -- --local --silent`.
 
 ```rust,no_run

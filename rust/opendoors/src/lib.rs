@@ -29,6 +29,8 @@
 
 #[allow(unsafe_code)]
 mod backend;
+#[cfg(feature = "binding")]
+pub mod binding;
 mod bitmap;
 mod builder;
 mod caller;

@@ -18,8 +18,11 @@ settings.
 
 ## Return value
 
-A frozen `Terminal(columns, rows, ansi, rip, encoding)` with `Encoding.CP437` or
-`Encoding.UTF8`.
+A frozen [Terminal](types.md#terminal) with columns, rows, ANSI, RIP,
+encoding, AVATAR, RIP version and eight-bit framing. To change settings
+assign [ansi](Door-ansi.md), [avatar](Door-avatar.md), [rip](Door-rip.md),
+[eight_bit](Door-eight_bit.md) or [encoding](Door-encoding.md) on the door.
+Use [autodetect](Door-autodetect.md) only when it is safe to discard input.
 
 ## Errors
 

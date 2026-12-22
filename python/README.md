@@ -19,7 +19,11 @@ without Python cleanup. Try `python hello.py --local` in a terminal.
 
 Read the [guide](https://realdeuce.github.io/OpenDoors/guides/python/)
 for launcher options and examples. See the [Python API reference](https://realdeuce.github.io/OpenDoors/reference/python/)
-for the session, input, timeouts and errors.
+for [startup keywords and callbacks](https://realdeuce.github.io/OpenDoors/reference/python/startup/),
+[operations by task](https://realdeuce.github.io/OpenDoors/reference/python/operations/)
+and [types and fields](https://realdeuce.github.io/OpenDoors/reference/python/types/).
+Use keyword arguments to configure a door, `dataclasses.replace` to edit a
+caller profile and `with` blocks for windows, menus and file reservations.
 
 ## Building from the source distribution
 

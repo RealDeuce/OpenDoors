@@ -20,6 +20,8 @@ mod prompts;
 pub(crate) use process::split_before_init;
 mod records;
 mod screen;
+#[cfg(feature = "binding")]
+pub(crate) use screen::WindowHandle;
 mod services;
 mod text;
 

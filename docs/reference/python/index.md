@@ -5,15 +5,21 @@
 Import public names from `opendoors`. Use `datetime.timedelta` for
 durations and `str` or `os.PathLike[str]` for paths.
 
+Browse [operations by task](operations.md), [all startup keywords and callbacks](startup.md),
+[types and fields](types.md) or [resource and helper methods](resources.md).
+The module also exports `HEADER_VERSION`, a tuple of the build header’s
+major, minor and patch numbers, and [USAGE](types.md#usage), the portable
+command-line synopsis.
+
 ## Door configuration
 
 ```text
 Door(*, name="Door", version="", local=False, silent=False, drop=None,
      node=None, max_time=timedelta(), errors="strict", encoding=None,
-     telnet_binary=None, log_file=None, registry=None, notifications=False)
+     telnet_binary=None, log_file=None, registry=None, notifications=False, **options)
 
 Door.from_args(argv=None, *, name="Door", version="", errors="strict",
-               registry=None, log_file=None, notifications=False, encoding=None)
+               registry=None, log_file=None, notifications=False, encoding=None, **options)
 ```
 
 Both forms return a single-use context manager. Enter it with
@@ -33,6 +39,11 @@ Help raises `SystemExit(0)` and invalid usage raises `SystemExit(2)`.
 | `telnet_binary` | [`TelnetBinary`](services.md#telnet) fallback for inherited connections. |
 | `log_file`, `registry` | Log path (79 bytes maximum) and shared reservation registry. Use ASCII paths on Windows. |
 | `notifications` | Boolean. Enabling [notifications](services.md#notifications) makes the application responsible for time warnings. |
+
+Both forms accept [additional keyword arguments](startup.md), including
+configuration files, direct connections, features, prompts and callbacks.
+The portable parser remains the default for `from_args`. Direct native
+parsing is opt-in and can terminate the process.
 
 ## Ownership and errors
 
@@ -60,7 +71,9 @@ call or input wait. Only more specific errors such as `Disconnected` or
 `TimeExpired` identify a cause. `Unsupported` reports missing capabilities.
 `NativeError.operation` names the failed operation and `NativeError.code`
 gives the numeric OpenDoors error. Both remain in `args` in that order.
-Validation, encoding, timeouts and file errors use Python's corresponding
+`SectionNotFound` identifies a missing [file section](Door-send_file_section.md).
+Check for [deferred hook exceptions](Door-check_callbacks.md) after native
+operations that invoke callbacks. Validation, encoding, timeouts and file errors use Python's corresponding
 built-in exceptions.
 
 `Disconnected` and `TimeExpired` derive from `SessionEnded`. V6 may
@@ -70,13 +83,14 @@ preserves write progress and chains the cause.
 ## Caller and clock
 
 Read these properties on an active [`Door`](Door.md). The caller, system and terminal
-values are frozen snapshots.
+values are frozen snapshots. Assign a modified `user` or `system` using
+`dataclasses.replace`. See the [complete field list](types.md#user).
 
 | Property | Value |
 | --- | --- |
-| [`user`](Door-user.md) | `User(name, alias, location, security, name_bytes, id)`. Preserve `name_bytes` for exact legacy lookup. `id` is opaque bytes or `None`. |
-| [`system`](Door-system.md) | `SystemInfo(name, sysop, node)`. |
-| [`terminal`](Door-terminal.md) | `Terminal(columns, rows, ansi, rip, encoding)`. |
+| [`user`](Door-user.md) | [User](types.md#user) with identity, profile and legacy counters. Preserve `name_bytes` for exact legacy lookup. `id` is opaque bytes or `None`. |
+| [`system`](Door-system.md) | [SystemInfo](types.md#systeminfo) with BBS identity, node, traffic and event data. |
+| [`terminal`](Door-terminal.md) | [Terminal](types.md#terminal) with dimensions, encoding, framing, ANSI, AVATAR, RIP and version. |
 | [`connection`](Door-connection.md) | `Connection.LOCAL`, `CONNECTED` or `DISCONNECTED`. |
 | [`time_remaining`](Door-time_remaining.md) | Whole-minute `timedelta` or `TimeRemaining.AT_MAXIMUM` for a saturated counter. Assign a whole-minute duration, leaving room for any legacy startup deduction. |
 | [`inactivity`](Door-inactivity.md) | Read or assign `Inactivity(timeout, warning=timedelta())`. Use whole seconds through 32767 with warning at most timeout. Zero disables the corresponding timer. |

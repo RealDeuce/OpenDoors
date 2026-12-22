@@ -437,9 +437,13 @@ explicitly. Revisit thread handoff if the safe Rust contract changes.
 
 **Local implementation.** The first FreeBSD probe exercised a Rust owner
 through Python ctypes. The full implementation uses PyO3 and maturin with
-the safe Rust crate. It implements reservations with a callable, and
-suppression with an owned Rust scope. Python handles launcher syntax
-through argparse, then passes normalized options to the Rust builder.
+the safe Rust crate. Python handles portable launch options with argparse
+and accepts [startup keywords and callbacks](../reference/python/startup.md).
+The optional Rust `binding` feature keeps windows, popups, reservations,
+bitmap displays and output suppression alive between Python context entry
+and exit. The [operations index](../reference/python/operations.md) lists
+the public session interface. Installed-package tests check it against
+the Rust reference and check the Python manual against the package.
 The verifier builds an independent wheel from the unpacked source
 distribution and runs both installed packages through the same tests.
 

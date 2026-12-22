@@ -1,16 +1,24 @@
 //! Python owns a token. Only the thread that initialized the Rust Door
 //! can borrow it, including when Python releases the interpreter lock.
+mod callbacks;
+mod startup;
+mod values;
+use callbacks::{ChatControl, Errors, PersonalityContext, EDITOR};
+use opendoors::{self as od, binding::Session as Owner};
 use opendoors::{Connection, Destination, Inactivity, InputSource, Key, Rect, TimeRemaining};
 use opendoors::{Door, Encoding, EncodingErrors, Error, Result};
-use opendoors::{Notification, SuppressedDoor, TelnetBinary};
+use opendoors::{Notification, TelnetBinary};
 use pyo3::types::PyBytes;
+use pyo3::types::PyDict;
 use pyo3::{create_exception, exceptions::*, prelude::*};
+use std::ffi::OsString;
 use std::time::Duration;
 use std::{
     cell::RefCell,
     path::PathBuf,
     thread::{self, ThreadId},
 };
+use values::*;
 
 create_exception!(opendoors, DoorError, PyException);
 create_exception!(opendoors, OwnershipError, DoorError);
@@ -21,6 +29,8 @@ create_exception!(opendoors, TimeExpired, SessionEnded);
 create_exception!(opendoors, Unsupported, DoorError);
 create_exception!(opendoors, NativeError, DoorError);
 
+create_exception!(opendoors, SectionNotFound, DoorError);
+
 fn translate(e: Error) -> PyErr {
     let message = e.to_string();
     match e {
@@ -30,6 +40,7 @@ fn translate(e: Error) -> PyErr {
         Error::TimeExpired => TimeExpired::new_err(message),
         Error::Disconnected => Disconnected::new_err(message),
         Error::NoAnsi | Error::Unsupported(_) => Unsupported::new_err(message),
+        Error::SectionNotFound => SectionNotFound::new_err(message),
         Error::Timeout => PyTimeoutError::new_err(message),
         Error::InvalidParameter(_) => PyValueError::new_err(message),
         Error::Encoding => PyUnicodeError::new_err(message),
@@ -39,18 +50,6 @@ fn translate(e: Error) -> PyErr {
     }
 }
 
-enum Owner {
-    Active(Door),
-    Quiet(SuppressedDoor),
-}
-impl Owner {
-    fn door(&mut self) -> &mut Door {
-        match self {
-            Self::Active(d) => d,
-            Self::Quiet(s) => s.door(),
-        }
-    }
-}
 type Notice = (&'static str, Option<String>, Option<usize>);
 type Progress = (usize, Option<Py<PyBaseException>>);
 
@@ -62,6 +61,7 @@ thread_local! {
 struct Session {
     thread: ThreadId,
     pid: u32,
+    errors: Errors,
 }
 
 fn busy() -> PyErr {
@@ -86,12 +86,62 @@ impl Session {
         py: Python<'_>,
         f: impl FnOnce(&mut Door) -> Result<R> + Send,
     ) -> PyResult<R> {
+        if self.pid != std::process::id() || self.thread != thread::current().id() {
+            return Err(busy());
+        }
         py.detach(|| {
-            self.access(|slot| f(slot.as_mut().ok_or_else(busy)?.door()).map_err(translate))
+            EDITOR.with(|slot| {
+                if slot.available() {
+                    slot.call(f)
+                } else {
+                    self.access(|slot| f(slot.as_mut().ok_or_else(busy)?.door()).map_err(translate))
+                }
+            })
         })
+    }
+    fn scope<R: Send>(
+        &self,
+        py: Python<'_>,
+        f: impl FnOnce(&mut Owner) -> Result<R> + Send,
+    ) -> PyResult<R> {
+        py.detach(|| self.access(|slot| f(slot.as_mut().ok_or_else(busy)?).map_err(translate)))
     }
 }
 
+#[pyclass(frozen, module = "opendoors")]
+struct LocalScreen(od::LocalScreen);
+
+fn cells(values: &Value<'_>) -> PyResult<Vec<od::Cell>> {
+    values.try_iter()?.map(|x| od::Cell::read(&x?)).collect()
+}
+fn wait(timeout: Option<Duration>, until: Option<Duration>) -> od::InputWait {
+    use od::InputWait::*;
+    match (timeout, until) {
+        (_, Some(d)) => Until(d),
+        (None, None) => Forever,
+        (Some(Duration::ZERO), _) => Poll,
+        (Some(d), _) => Timeout(d),
+    }
+}
+fn source(py: Python<'_>, src: InputSource) -> PyResult<Object> {
+    let name = match src {
+        InputSource::Local => "LOCAL",
+        InputSource::Remote => "REMOTE",
+        _ => return Err(invalid("source")),
+    };
+    Ok(class(py, "InputSource")?.getattr(name)?.unbind())
+}
+fn byte_key(py: Python<'_>, k: od::ByteKey) -> PyResult<Object> {
+    match k {
+        od::ByteKey::Byte(n) => n.object(py),
+        od::ByteKey::Extended(k) => {
+            let (kind, ch, num) = key(k)?;
+            Ok(class(py, "Key")?
+                .call1((class(py, "KeyKind")?.call1((kind,))?, ch, num))?
+                .unbind())
+        }
+    }
+}
 #[pyclass(frozen, module = "opendoors._native")]
 struct SavedScreen(opendoors::SavedScreen);
 
@@ -104,13 +154,31 @@ fn destination(value: &str) -> PyResult<Destination> {
     }
 }
 type Event = (bool, String, Option<char>, Option<u8>);
-type Caller = (String, String, String, u16, Vec<u8>, Option<Vec<u8>>);
+fn key(key: Key) -> PyResult<(&'static str, Option<char>, Option<u8>)> {
+    Ok(match key {
+        Key::Char(c) => ("char", Some(c), None),
+        Key::Function(n) => ("function", None, Some(n)),
+        Key::Extended(n) => ("extended", None, Some(n)),
+        Key::Up => ("up", None, None),
+        Key::Down => ("down", None, None),
+        Key::Left => ("left", None, None),
+        Key::Right => ("right", None, None),
+        Key::Home => ("home", None, None),
+        Key::End => ("end", None, None),
+        Key::PageUp => ("page_up", None, None),
+        Key::PageDown => ("page_down", None, None),
+        Key::Insert => ("insert", None, None),
+        Key::Delete => ("delete", None, None),
+        Key::ShiftTab => ("shift_tab", None, None),
+        _ => return Err(Unsupported::new_err("unknown key")),
+    })
+}
 
 #[pymethods]
 impl Session {
     #[new]
     #[allow(clippy::too_many_arguments)]
-    #[pyo3(signature=(name, version, args, replace, utf8, log, registry, notifications))]
+    #[pyo3(signature=(name, version, args, replace, utf8, log, registry, notifications, options))]
     fn new(
         py: Python<'_>,
         name: String,
@@ -121,55 +189,73 @@ impl Session {
         log: Option<PathBuf>,
         registry: Option<PathBuf>,
         notifications: bool,
+        options: Py<PyDict>,
     ) -> PyResult<Self> {
-        let mut b = Door::builder()
-            .program(name, version)
-            .args(args)
-            .map_err(translate)?;
-        if replace {
-            b = b.encoding_errors(EncodingErrors::Replace);
-        }
-        if let Some(utf8) = utf8 {
-            b = b.encoding(if utf8 {
-                Encoding::Utf8
-            } else {
-                Encoding::Cp437
-            });
-        }
-        if let Some(path) = log {
-            b = b.log_file(path);
-        }
-        if let Some(path) = registry {
-            b = b.registry(path);
-        }
-        if notifications {
-            b = b.notifications();
-        }
         let token = Self {
             thread: thread::current().id(),
             pid: std::process::id(),
+            errors: Errors::default(),
         };
         py.detach(|| {
             token.access(|slot| {
-                *slot = Some(Owner::Active(b.init().map_err(translate)?));
+                if slot.is_some() {
+                    return Err(busy());
+                }
+                // Build here. Native hooks are owned by this thread and the
+                // configured DoorBuilder cannot cross the detach boundary.
+                let mut b = Door::builder()
+                    .program(name, version)
+                    .args(args)
+                    .map_err(translate)?;
+                if replace {
+                    b = b.encoding_errors(EncodingErrors::Replace)
+                }
+                if let Some(utf8) = utf8 {
+                    b = b.encoding(if utf8 {
+                        Encoding::Utf8
+                    } else {
+                        Encoding::Cp437
+                    })
+                }
+                if let Some(p) = log {
+                    b = b.log_file(p)
+                }
+                if let Some(p) = registry {
+                    b = b.registry(p)
+                }
+                if notifications {
+                    b = b.notifications()
+                }
+                let b =
+                    Python::attach(|py| startup::configure(b, options.bind(py), &token.errors))?;
+                let result = b.init().map_err(translate);
+                token.errors.take()?;
+                *slot = Some(Owner::new(result?));
                 Ok(())
             })
         })?;
         Ok(token)
     }
-
-    fn close(&self, py: Python<'_>, hangup: bool) -> PyResult<()> {
-        py.detach(|| {
+    fn close(&self, py: Python<'_>, hangup: bool, code: i32) -> PyResult<Vec<Py<PyBaseException>>> {
+        let errors = py.detach(|| {
             self.access(|s| {
-                if !matches!(s, Some(Owner::Active(_))) {
+                if !s.as_ref().is_some_and(Owner::is_empty) {
                     return Err(busy());
                 }
-                let Some(Owner::Active(door)) = s.take() else {
-                    return Err(busy());
-                };
-                if hangup { door.hangup() } else { door.finish() }.map_err(translate)
+                let door = s.take().ok_or_else(busy)?.finish();
+                let result = door
+                    .shutdown(od::Shutdown { code, hangup })
+                    .map_err(translate);
+                // Once shutdown has consumed the session, even an OwnershipError
+                // raised by a hook must leave the Python door closed.
+                Ok([self.errors.take().err(), result.err()])
             })
-        })
+        })?;
+        Ok(errors
+            .into_iter()
+            .flatten()
+            .map(|e| e.into_value(py))
+            .collect())
     }
 
     fn poll(&self, py: Python<'_>) -> PyResult<()> {
@@ -180,35 +266,530 @@ impl Session {
         self.call(py, |d| d.print(text))
     }
 
-    fn user(&self, py: Python<'_>) -> PyResult<Caller> {
-        let u = self.call(py, Door::user)?;
-        let bytes = u.name_bytes().to_vec();
-        Ok((
-            u.name,
-            u.alias,
-            u.location,
-            u.security,
-            bytes,
-            u.id.map(|x| x.as_bytes().to_vec()),
-        ))
+    fn user(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::user)?.object(py)
     }
-
-    fn system(&self, py: Python<'_>) -> PyResult<(String, String, u16)> {
-        let s = self.call(py, Door::system)?;
-        Ok((s.name, s.sysop, s.node))
+    fn set_user(&self, py: Python<'_>, value: &Value<'_>) -> PyResult<()> {
+        let mut new = self.call(py, Door::user)?;
+        if field::<Vec<u8>>(value, "name_bytes")? != new.name_bytes()
+            || field::<Option<Vec<u8>>>(value, "id")?.as_deref()
+                != new.id.as_ref().map(od::UserId::as_bytes)
+        {
+            return Err(invalid("derived user identity"));
+        }
+        new.update(value)?;
+        self.call(py, |d| d.edit_user(|v| *v = new))
     }
-
-    fn terminal(&self, py: Python<'_>) -> PyResult<(u16, u16, bool, bool, bool)> {
-        let t = self.call(py, Door::terminal)?;
-        Ok((
-            t.columns,
-            t.rows,
-            t.ansi,
-            t.rip,
-            t.encoding == Encoding::Utf8,
-        ))
+    fn system(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::system)?.object(py)
     }
-
+    fn set_system(&self, py: Python<'_>, value: &Value<'_>) -> PyResult<()> {
+        let mut new = self.call(py, Door::system)?;
+        new.update(value)?;
+        self.call(py, |d| d.edit_system(|v| *v = new))
+    }
+    fn terminal(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::terminal)?.object(py)
+    }
+    fn local_display_is_tty(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::local_display_is_tty)?.object(py)
+    }
+    fn line_settings(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::line_settings)?.object(py)
+    }
+    fn drop_file_info(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::drop_file_info)?.object(py)
+    }
+    fn communications(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::communications)?.object(py)
+    }
+    fn program_info(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::program_info)?.object(py)
+    }
+    fn legacy(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::legacy)?.object(py)
+    }
+    fn set_legacy(&self, py: Python<'_>, value: &Value<'_>) -> PyResult<()> {
+        let new = od::LegacySettings::read(value)?;
+        self.call(py, |d| d.set_legacy(&new))
+    }
+    fn window_options(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::window_options)?.object(py)
+    }
+    fn launch_settings(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::launch_settings)?.object(py)
+    }
+    fn config_file(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::config_file)?.object(py)
+    }
+    fn input_capacity(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::input_capacity)?.object(py)
+    }
+    fn session_policy(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::session_policy)?.object(py)
+    }
+    fn set_session_policy(&self, py: Python<'_>, value: &Value<'_>) -> PyResult<()> {
+        let new = od::SessionPolicy::read(value)?;
+        self.call(py, |d| d.set_session_policy(new))
+    }
+    fn exit_policy(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::exit_policy)?.object(py)
+    }
+    fn set_exit_policy(&self, py: Python<'_>, value: &Value<'_>) -> PyResult<()> {
+        let new = od::ExitPolicy::read(value)?;
+        self.call(py, |d| d.set_exit_policy(new))
+    }
+    fn withheld_time(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::withheld_time)?.object(py)
+    }
+    fn last_diagnostic(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::last_diagnostic)?.object(py)
+    }
+    fn display_style(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::display_style)?.object(py)
+    }
+    fn set_display_style(&self, py: Python<'_>, value: &Value<'_>) -> PyResult<()> {
+        let new = od::DisplayStyle::read(value)?;
+        self.call(py, |d| d.set_display_style(new))
+    }
+    fn attribute(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::attribute)?.object(py)
+    }
+    fn color_markup(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::color_markup)?.object(py)
+    }
+    fn set_color_markup(&self, py: Python<'_>, value: &Value<'_>) -> PyResult<()> {
+        let new = od::ColorMarkup::read(value)?;
+        self.call(py, |d| d.set_color_markup(new))
+    }
+    fn file_display(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::file_display)?.object(py)
+    }
+    fn set_file_display(&self, py: Python<'_>, value: &Value<'_>) -> PyResult<()> {
+        let mut new = self.call(py, Door::file_display)?;
+        new.update(value)?;
+        self.call(py, |d| d.set_file_display(new))
+    }
+    fn screen_snapshot_size(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::screen_snapshot_size)?.object(py)
+    }
+    fn elapsed(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::elapsed)?.object(py)
+    }
+    fn operator_keys(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::operator_keys)?.object(py)
+    }
+    fn set_operator_keys(&self, py: Python<'_>, value: &Value<'_>) -> PyResult<()> {
+        let new = od::OperatorKeys::read(value)?;
+        self.call(py, |d| d.set_operator_keys(new))
+    }
+    fn last_hotkey(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::last_hotkey)?.object(py)
+    }
+    fn status_line(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::status_line)?.object(py)
+    }
+    fn set_status_line(&self, py: Python<'_>, value: &Value<'_>) -> PyResult<()> {
+        let new = od::StatusLine::read(value)?;
+        self.call(py, |d| d.set_status_line(new))
+    }
+    fn status_redraw_pending(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::status_redraw_pending)?.object(py)
+    }
+    fn page_keys(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::page_keys)?.object(py)
+    }
+    fn set_page_keys(&self, py: Python<'_>, value: &Value<'_>) -> PyResult<()> {
+        let new = od::PageKeys::read(value)?;
+        self.call(py, |d| d.set_page_keys(new))
+    }
+    fn chat_active(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::chat_active)?.object(py)
+    }
+    fn logging_enabled(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::logging_enabled)?.object(py)
+    }
+    fn set_logging_enabled(&self, py: Python<'_>, value: &Value<'_>) -> PyResult<()> {
+        let new = bool::read(value)?;
+        self.call(py, |d| d.set_logging_enabled(new))
+    }
+    fn spawn_freeze_time(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::spawn_freeze_time)?.object(py)
+    }
+    fn set_spawn_freeze_time(&self, py: Python<'_>, value: &Value<'_>) -> PyResult<()> {
+        let new = bool::read(value)?;
+        self.call(py, |d| d.set_spawn_freeze_time(new))
+    }
+    fn set_ansi(&self, py: Python<'_>, v: &Value<'_>) -> PyResult<()> {
+        let value = bool::read(v)?;
+        self.call(py, |d| d.set_ansi(value))
+    }
+    fn set_avatar(&self, py: Python<'_>, v: &Value<'_>) -> PyResult<()> {
+        let value = bool::read(v)?;
+        self.call(py, |d| d.set_avatar(value))
+    }
+    fn set_rip(&self, py: Python<'_>, v: &Value<'_>) -> PyResult<()> {
+        let value = bool::read(v)?;
+        self.call(py, |d| d.set_rip(value))
+    }
+    fn set_eight_bit(&self, py: Python<'_>, v: &Value<'_>) -> PyResult<()> {
+        let value = bool::read(v)?;
+        self.call(py, |d| d.set_eight_bit(value))
+    }
+    fn set_encoding(&self, py: Python<'_>, v: &Value<'_>) -> PyResult<()> {
+        let value = Encoding::read(v)?;
+        self.call(py, |d| d.set_encoding(value))
+    }
+    fn set_carrier_detection(&self, py: Python<'_>, v: &Value<'_>) -> PyResult<()> {
+        let value = bool::read(v)?;
+        self.call(py, |d| d.set_carrier_detection(value))
+    }
+    fn force_status_update(&self, py: Python<'_>) -> PyResult<()> {
+        self.call(py, Door::force_status_update)
+    }
+    fn request_status_redraw(&self, py: Python<'_>) -> PyResult<()> {
+        self.call(py, Door::request_status_redraw)
+    }
+    fn open_log(&self, py: Python<'_>) -> PyResult<()> {
+        self.call(py, Door::open_log)
+    }
+    fn chat(&self, py: Python<'_>) -> PyResult<()> {
+        self.call(py, Door::chat)
+    }
+    fn take_diagnostic(&self, py: Python<'_>) -> PyResult<Option<i16>> {
+        self.call(py, Door::take_diagnostic)
+    }
+    fn autodetect(&self, py: Python<'_>) -> PyResult<Object> {
+        self.call(py, Door::autodetect)?.object(py)
+    }
+    fn config_keyword(&self, py: Python<'_>, v: &Value<'_>) -> PyResult<String> {
+        let a = od::ConfigKeyword::read(v)?;
+        self.call(py, |d| d.config_keyword(a))
+    }
+    fn custom_line(&self, py: Python<'_>, v: &Value<'_>) -> PyResult<String> {
+        let a = od::CustomLine::read(v)?;
+        self.call(py, |d| d.custom_line(a))
+    }
+    fn color_name(&self, py: Python<'_>, v: &Value<'_>) -> PyResult<String> {
+        let a = od::ColorWord::read(v)?;
+        self.call(py, |d| d.color_name(a))
+    }
+    fn feature_enabled(&self, py: Python<'_>, v: &Value<'_>) -> PyResult<bool> {
+        let a = od::Feature::read(v)?;
+        self.call(py, |d| d.feature_enabled(a))
+    }
+    fn unbind_key(&self, py: Python<'_>, v: &Value<'_>) -> PyResult<bool> {
+        let a = od::OperatorKey::read(v)?;
+        self.call(py, |d| d.unbind_key(a))
+    }
+    fn prompt(&self, py: Python<'_>, v: &Value<'_>) -> PyResult<Option<String>> {
+        let a = od::Prompt::read(v)?;
+        self.call(py, |d| d.prompt(a))
+    }
+    fn suppress_prompt(&self, py: Python<'_>, v: &Value<'_>) -> PyResult<()> {
+        let a = od::Prompt::read(v)?;
+        self.call(py, |d| d.suppress_prompt(a))
+    }
+    fn set_personality(&self, py: Python<'_>, a: &str) -> PyResult<()> {
+        self.call(py, |d| d.set_personality(a))
+    }
+    fn set_dtr(&self, py: Python<'_>, a: bool) -> PyResult<()> {
+        self.call(py, |d| d.set_dtr(a))
+    }
+    fn set_disable_dtr_command(&self, py: Python<'_>, a: &str) -> PyResult<()> {
+        self.call(py, |d| d.set_disable_dtr_command(a))
+    }
+    fn parse_color(&self, py: Python<'_>, a: &str) -> PyResult<u8> {
+        self.call(py, |d| d.parse_color(a))
+    }
+    fn print_colored(&self, py: Python<'_>, a: &str) -> PyResult<()> {
+        self.call(py, |d| d.print_colored(a))
+    }
+    fn write_colored(&self, py: Python<'_>, a: &[u8]) -> PyResult<()> {
+        self.call(py, |d| d.write_colored(a))
+    }
+    fn list_files(&self, py: Python<'_>, a: PathBuf) -> PyResult<()> {
+        self.call(py, |d| d.list_files(a))
+    }
+    fn run_command(&self, py: Python<'_>, a: String) -> PyResult<()> {
+        self.call(py, |d| d.run_command(a))
+    }
+    fn set_unsolicited_output(&self, py: Python<'_>, a: bool) -> PyResult<bool> {
+        self.call(py, |d| d.set_unsolicited_output(a))
+    }
+    fn set_feature_enabled(&self, py: Python<'_>, v: &Value<'_>, enabled: bool) -> PyResult<()> {
+        let k = od::Feature::read(v)?;
+        self.call(py, |d| d.set_feature_enabled(k, enabled))
+    }
+    fn set_prompt(&self, py: Python<'_>, v: &Value<'_>, text: &str) -> PyResult<()> {
+        let k = od::Prompt::read(v)?;
+        self.call(py, |d| d.set_prompt(k, text))
+    }
+    fn send_file_section(&self, py: Python<'_>, path: PathBuf, section: &str) -> PyResult<()> {
+        self.call(py, |d| d.send_file_section(path, section))
+    }
+    fn check_callbacks(&self, py: Python<'_>) -> PyResult<()> {
+        self.call(py, Door::check_callbacks)?;
+        self.errors.take()
+    }
+    fn chat_control(&self, py: Python<'_>) -> PyResult<ChatControl> {
+        self.call(py, |d| Ok(ChatControl::new(d.chat_control())))
+    }
+    fn hotkeys(&self, py: Python<'_>) -> PyResult<Vec<Object>> {
+        self.call(py, Door::hotkeys)?
+            .iter()
+            .map(|k| k.object(py))
+            .collect()
+    }
+    fn bind_key(&self, py: Python<'_>, key: &Value<'_>, handler: Object) -> PyResult<()> {
+        let k = od::OperatorKey::read(key)?;
+        self.call(py, |d| {
+            d.bind_key(k, callbacks::signal(handler, self.errors.clone()))
+        })
+    }
+    fn repeat(&self, py: Python<'_>, c: char, n: u8) -> PyResult<()> {
+        self.call(py, |d| d.repeat(c, n))
+    }
+    fn read_cells(&self, py: Python<'_>, rect: &Value<'_>) -> PyResult<Vec<Object>> {
+        let r = Rect::read(rect)?;
+        self.call(py, |d| d.read_cells(r))?
+            .iter()
+            .map(|x| x.object(py))
+            .collect()
+    }
+    fn write_cells(&self, py: Python<'_>, rect: &Value<'_>, data: &Value<'_>) -> PyResult<()> {
+        let r = Rect::read(rect)?;
+        let data = cells(data)?;
+        self.call(py, |d| d.write_cells(r, &data))
+    }
+    fn save_local_screen(&self, py: Python<'_>) -> PyResult<LocalScreen> {
+        self.call(py, Door::save_local_screen).map(LocalScreen)
+    }
+    fn restore_local_screen(&self, py: Python<'_>, screen: &LocalScreen) -> PyResult<()> {
+        self.call(py, |d| d.restore_local_screen(&screen.0))
+    }
+    fn window(
+        &self,
+        py: Python<'_>,
+        rect: &Value<'_>,
+        title: &str,
+        style: &Value<'_>,
+    ) -> PyResult<()> {
+        let r = Rect::read(rect)?;
+        let style = od::WindowStyle::read(style)?;
+        self.scope(py, |s| s.window(r, title, style))
+    }
+    fn popup(&self, py: Python<'_>) -> PyResult<()> {
+        self.scope(py, |s| {
+            s.popup();
+            Ok(())
+        })
+    }
+    fn choose(&self, py: Python<'_>, value: &Value<'_>, keep: bool) -> PyResult<Object> {
+        let items = value.getattr("items")?.extract::<Vec<String>>()?;
+        let labels = items.iter().map(String::as_str).collect::<Vec<_>>();
+        let title = field::<Option<String>>(value, "title")?;
+        let menu = od::PopupMenu {
+            row: field(value, "row")?,
+            column: field(value, "column")?,
+            title: title.as_deref(),
+            items: &labels,
+            allow_cancel: field(value, "allow_cancel")?,
+            pulldown: field(value, "pulldown")?,
+        };
+        if keep {
+            self.scope(py, |s| s.choose(menu))
+        } else {
+            self.call(py, |d| d.popup_menu(menu))
+        }?
+        .object(py)
+    }
+    fn pop(&self, py: Python<'_>) -> PyResult<()> {
+        self.scope(py, Owner::pop)
+    }
+    fn request(&self, py: Python<'_>, name: &str) -> PyResult<()> {
+        self.scope(py, |s| s.request(name))
+    }
+    fn acquired(
+        &self,
+        py: Python<'_>,
+        timeout: Option<Duration>,
+        until: Option<Duration>,
+    ) -> PyResult<bool> {
+        self.scope(py, |s| s.acquired(wait(timeout, until)))
+    }
+    fn bitmap(
+        &self,
+        py: Python<'_>,
+        width: u32,
+        height: u32,
+        colors: u16,
+        aspect: Option<(u32, u32)>,
+    ) -> PyResult<()> {
+        self.scope(py, |s| {
+            s.bitmap(od::BitmapMode {
+                width,
+                height,
+                colors,
+                aspect_ratio: aspect,
+            })
+        })
+    }
+    fn present(
+        &self,
+        py: Python<'_>,
+        pixels: &[u8],
+        stride: u32,
+        palette: Vec<[u8; 3]>,
+    ) -> PyResult<()> {
+        self.scope(py, |s| s.present(pixels, stride, &palette))
+    }
+    fn pointer(&self, py: Python<'_>, visible: bool) -> PyResult<()> {
+        self.scope(py, |s| s.pointer(visible))
+    }
+    fn bitmap_event(
+        &self,
+        py: Python<'_>,
+        timeout: Option<Duration>,
+        until: Option<Duration>,
+    ) -> PyResult<Object> {
+        use od::{BitmapEvent::*, MouseAction::*};
+        let event = self.scope(py, |s| s.wait(wait(timeout, until)))?;
+        let ty = class(py, "BitmapEvent")?;
+        Ok(match event {
+            None => py.None(),
+            Some(Key(k)) => ty.call1(("key", byte_key(py, k)?))?.unbind(),
+            Some(Close) => ty.call1(("close",))?.unbind(),
+            Some(Mouse {
+                action,
+                position,
+                buttons,
+            }) => {
+                let (kind, delta) = match action {
+                    Move => ("move", None),
+                    Button => ("button", None),
+                    Wheel {
+                        horizontal,
+                        vertical,
+                    } => ("wheel", Some((horizontal, vertical))),
+                };
+                ty.call1((kind, py.None(), position, buttons.object(py)?, delta))?
+                    .unbind()
+            }
+        })
+    }
+    fn byte_event(
+        &self,
+        py: Python<'_>,
+        mode: &Value<'_>,
+        timeout: Option<Duration>,
+        until: Option<Duration>,
+    ) -> PyResult<Object> {
+        let mode = od::InputMode::read(mode)?;
+        let Some(e) = self.call(py, |d| d.read_byte_event(mode, wait(timeout, until)))? else {
+            return Ok(py.None());
+        };
+        Ok(class(py, "ByteEvent")?
+            .call1((source(py, e.source)?, byte_key(py, e.key)?))?
+            .unbind())
+    }
+    fn key_byte(&self, py: Python<'_>, block: bool) -> PyResult<Option<u8>> {
+        if block {
+            self.call(py, Door::read_key_byte).map(Some)
+        } else {
+            self.call(py, Door::poll_key_byte)
+        }
+    }
+    fn last_key_source(&self, py: Python<'_>) -> PyResult<Object> {
+        source(py, self.call(py, Door::last_key_source)?)
+    }
+    fn answer_byte(&self, py: Python<'_>, choices: &[u8]) -> PyResult<u8> {
+        self.call(py, |d| d.answer_byte(choices))
+    }
+    fn line_bytes(&self, py: Python<'_>, capacity: usize, min: u8, max: u8) -> PyResult<Vec<u8>> {
+        self.call(py, |d| d.read_line_bytes(capacity, min..=max))
+    }
+    fn edit_field(
+        &self,
+        py: Python<'_>,
+        format: &str,
+        initial: Option<&[u8]>,
+        options: &Value<'_>,
+    ) -> PyResult<Object> {
+        let options = od::FieldOptions::read(options)?;
+        self.call(py, |d| d.edit_field(format, initial, options))?
+            .object(py)
+    }
+    fn edit_multiline(
+        &self,
+        py: Python<'_>,
+        initial: &[u8],
+        options: &Value<'_>,
+        menu: Option<Object>,
+    ) -> PyResult<Object> {
+        let options = od::MultilineOptions::read(options)?;
+        let Some(menu) = menu else {
+            return self
+                .call(py, |d| d.edit_multiline(initial, options))?
+                .object(py);
+        };
+        let errors = Errors::default();
+        let result = self.call(py, |d| {
+            d.edit_multiline_with(initial, options, |door, text| {
+                Ok(errors.run(od::MenuAction::Exit, |py| {
+                    EDITOR.with(|slot| {
+                        slot.lend(door, || {
+                            od::MenuAction::read(&menu.bind(py).call1((PyBytes::new(py, text),))?)
+                        })
+                    })
+                }))
+            })
+        });
+        errors.take()?;
+        result?.object(py)
+    }
+    fn hotkey_menu(
+        &self,
+        py: Python<'_>,
+        path: PathBuf,
+        choices: &[u8],
+        block: bool,
+    ) -> PyResult<Object> {
+        let mode = if block {
+            od::MenuWait::Wait
+        } else {
+            od::MenuWait::DuringDisplay
+        };
+        self.call(py, |d| d.hotkey_menu(path, choices, mode))?
+            .object(py)
+    }
+    fn split_command_line(&self, py: Python<'_>, command: &[u8]) -> PyResult<Vec<Vec<u8>>> {
+        self.call(py, |d| d.split_command_line(command))
+    }
+    fn program(
+        &self,
+        py: Python<'_>,
+        path: PathBuf,
+        args: Vec<OsString>,
+        env: Option<Vec<(OsString, OsString)>>,
+        arg0: Option<OsString>,
+        block: bool,
+    ) -> PyResult<i16> {
+        let mut p = od::Program::new(path).args(args);
+        if let Some(env) = env {
+            p = p.environment(env)
+        }
+        if let Some(arg0) = arg0 {
+            p = p.arg0(arg0)
+        }
+        self.call(py, |d| {
+            if block {
+                d.run_program(&p)
+            } else {
+                d.launch_program(&p).map(|_| 0)
+            }
+        })
+    }
     fn connection(&self, py: Python<'_>) -> PyResult<&'static str> {
         match self.call(py, Door::connection)? {
             Connection::Local => Ok("local"),
@@ -296,9 +877,23 @@ impl Session {
         })
     }
 
-    fn scroll(&self, py: Python<'_>, rect: (u16, u16, u16, u16), distance: i16) -> PyResult<()> {
+    fn scroll(
+        &self,
+        py: Python<'_>,
+        rect: (u16, u16, u16, u16),
+        distance: i32,
+        overwrite: bool,
+    ) -> PyResult<()> {
         self.call(py, |d| {
-            d.scroll(Rect::new(rect.0, rect.1, rect.2, rect.3), distance)
+            d.scroll_with(
+                Rect::new(rect.0, rect.1, rect.2, rect.3),
+                distance,
+                if overwrite {
+                    od::ScrollMode::Overwrite
+                } else {
+                    od::ScrollMode::Clear
+                },
+            )
         })
     }
 
@@ -326,8 +921,12 @@ impl Session {
         self.call(py, |d| d.sleep(Duration::from_millis(ms)))
     }
 
-    fn event(&self, py: Python<'_>, ms: u64) -> PyResult<Option<Event>> {
-        let Some(e) = self.call(py, |d| d.read_event_timeout(Duration::from_millis(ms)))? else {
+    fn event(&self, py: Python<'_>, ms: u64, until: Option<Duration>) -> PyResult<Option<Event>> {
+        let Some(e) = self.call(py, |d| match until {
+            Some(limit) => d.read_event_until(limit),
+            None => d.read_event_timeout(Duration::from_millis(ms)),
+        })?
+        else {
             return Ok(None);
         };
         let remote = match e.source {
@@ -335,23 +934,7 @@ impl Session {
             InputSource::Local => false,
             _ => return Err(Unsupported::new_err("unknown input source")),
         };
-        let (kind, ch, num) = match e.key {
-            Key::Char(c) => ("char", Some(c), None),
-            Key::Function(n) => ("function", None, Some(n)),
-            Key::Extended(n) => ("extended", None, Some(n)),
-            Key::Up => ("up", None, None),
-            Key::Down => ("down", None, None),
-            Key::Left => ("left", None, None),
-            Key::Right => ("right", None, None),
-            Key::Home => ("home", None, None),
-            Key::End => ("end", None, None),
-            Key::PageUp => ("page_up", None, None),
-            Key::PageDown => ("page_down", None, None),
-            Key::Insert => ("insert", None, None),
-            Key::Delete => ("delete", None, None),
-            Key::ShiftTab => ("shift_tab", None, None),
-            _ => return Err(Unsupported::new_err("unknown key")),
-        };
+        let (kind, ch, num) = key(e.key)?;
         Ok(Some((remote, kind.into(), ch, num)))
     }
 
@@ -397,26 +980,9 @@ impl Session {
         result
     }
 
-    fn suppress(&self, py: Python<'_>, enabled: bool) -> PyResult<()> {
-        py.detach(|| {
-            self.access(|slot| {
-                let (owner, result) = match (slot.take().ok_or_else(busy)?, enabled) {
-                    (Owner::Active(d), true) => match d.suppress_unsolicited_output() {
-                        Ok(s) => (Owner::Quiet(s), Ok(())),
-                        Err((d, e)) => (Owner::Active(d), Err(translate(e))),
-                    },
-                    (Owner::Quiet(s), false) => {
-                        let (d, r) = s.restore();
-                        (Owner::Active(d), r.map_err(translate))
-                    }
-                    (other, _) => (other, Err(busy())),
-                };
-                *slot = Some(owner);
-                result
-            })
-        })
+    fn suppress(&self, py: Python<'_>) -> PyResult<()> {
+        self.scope(py, Owner::suppress)
     }
-
     fn telnet(&self, py: Python<'_>) -> PyResult<Option<(&'static str, bool)>> {
         Ok(self.call(py, Door::telnet_binary)?.map(|t| {
             (
@@ -457,9 +1023,30 @@ impl Session {
     }
 }
 
+#[pyfunction]
+fn encode(enc: &Value<'_>, text: &str) -> PyResult<Vec<u8>> {
+    Encoding::read(enc)?.encode(text).map_err(translate)
+}
+#[pyfunction]
+fn decode(enc: &Value<'_>, data: &[u8]) -> PyResult<String> {
+    Encoding::read(enc)?.decode(data).map_err(translate)
+}
+#[pyfunction]
+fn split_command_line(command: &[u8]) -> PyResult<Vec<Vec<u8>>> {
+    od::DoorBuilder::split_command_line(command).map_err(translate)
+}
+
 #[pymodule]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Session>()?;
+    m.add_class::<LocalScreen>()?;
+    m.add_class::<ChatControl>()?;
+    m.add_class::<PersonalityContext>()?;
+    m.add("HEADER_VERSION", od::HEADER_VERSION)?;
+    m.add("USAGE", od::USAGE)?;
+    m.add_function(wrap_pyfunction!(encode, m)?)?;
+    m.add_function(wrap_pyfunction!(decode, m)?)?;
+    m.add_function(wrap_pyfunction!(split_command_line, m)?)?;
     m.add_class::<SavedScreen>()?;
     macro_rules! errors {
         ($($name:ident),*) => { $(m.add(stringify!($name),m.py().get_type::<$name>())?;)* };
@@ -472,6 +1059,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
         Disconnected,
         TimeExpired,
         Unsupported,
+        SectionNotFound,
         NativeError
     );
     Ok(())

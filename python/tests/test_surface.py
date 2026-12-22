@@ -15,6 +15,26 @@ OWNERS = {
     "Sessions.test_line": "read_line answer",
     "Sessions.test_door32": "send_file",
     "Sessions.test_services": "log with_reservation drain_notifications",
+    "Sessions.test_profiles": "drop_file_info ansi avatar rip eight_bit encoding line_settings "
+                              "local_display_is_tty carrier_detection set_dtr",
+    "Sessions.test_settings": "program_info config_file config_keyword custom_line launch_settings "
+                              "legacy input_capacity session_policy exit_policy set_feature_enabled "
+                              "feature_enabled communications set_disable_dtr_command withheld_time "
+                              "last_diagnostic take_diagnostic open_log logging_enabled window_options shutdown",
+    "Sessions.test_native_options": "exit_process",
+    "Sessions.test_operator": "chat_control chat check_callbacks chat_active operator_keys bind_key "
+                              "hotkeys last_hotkey unbind_key set_personality status_line "
+                              "request_status_redraw force_status_update status_redraw_pending",
+    "Sessions.test_display": "prompt set_prompt suppress_prompt page_keys display_style color_name "
+                             "parse_color color_markup print_colored attribute repeat write_colored "
+                             "read_cells write_cells screen_snapshot_size save_local_screen "
+                             "restore_local_screen window file_display send_file_section list_files bitmap",
+    "Sessions.test_programs": "split_command_line spawn_freeze_time run_program launch_program "
+                              "run_command elapsed request_reservation reservation set_unsolicited_output",
+    "Sessions.test_resources": "autodetect",
+    "Sessions.test_socket": "read_event_until read_byte_event poll_key_byte read_byte read_key_byte "
+                            "last_key_source answer_byte read_line_bytes hotkey_menu edit_field "
+                            "edit_multiline popup_menu popup",
     "Doors.test_menu": "menu page_sysop",
     "Doors.test_wire": "save_screen restore_screen write_raw read_raw",
     "Doors.test_binary": "suppress_unsolicited_output telnet_binary",
@@ -36,11 +56,20 @@ class Surface(unittest.TestCase):
 
     def test_exports(self):
         expected = set("""
-            Door DoorError OwnershipError InitializationError SessionEnded
-            Disconnected TimeExpired Unsupported NativeError SendError SavedScreen
-            User Encoding TelnetBinary SystemInfo Terminal Inactivity Connection
-            TimeRemaining Destination Color Rect Cell KeyKind InputSource Key
-            InputEvent NotificationKind Notification TelnetStatus
+            Bitmap BitmapEvent Border ByteEvent Cell ChatControl ChatDecision Color ColorMarkup
+            ColorWord CommMethod Communications ConfigKeyword Connection ConsolePersonality
+            CustomLine CustomLogin Destination Disconnected DisplayStyle Door DoorError
+            DropFileFormat DropFileInfo EditAction EditedField EditedText Encoding EventStatus
+            ExitLevels ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Graphics
+            HEADER_VERSION Inactivity InitializationError InputEvent InputMode InputSource Key
+            KeyKind LaunchSettings LegacySettings LineSettings ListingColors LocalScreen LogMessage
+            MenuAction MenuResult MissingFile MouseButtons MultilineOptions NativeError
+            Notification NotificationKind OperatorKey OperatorKeys OwnershipError PageKeys
+            PagePolicy Paging Personality PersonalityContext PersonalityEvent Popup PopupMenu
+            PopupResult ProgramInfo Prompt Rect Reservation SavedScreen Secret SectionNotFound
+            SendError SerialOptions SessionEnded SessionPolicy StatusLine SystemInfo TelnetBinary
+            TelnetStatus Terminal TextFormat TimeExpired TimeRemaining Unsupported USAGE User WindowIcon
+            WindowOptions WindowShow WindowStyle split_command_line
         """.split())
         self.assertCountEqual(opendoors.__all__, expected)
         for name in expected:
@@ -50,3 +79,149 @@ class Surface(unittest.TestCase):
         missing = [name for name in dir(opendoors.Door) if not name.startswith("_")
                    and not getattr(opendoors.Door, name).__doc__]
         self.assertEqual(missing, [])
+
+    def test_manual(self):
+        """Every public door operation and value needs an installed API reference."""
+        import ast
+        from dataclasses import fields, is_dataclass
+        from enum import Enum
+        from pathlib import Path
+        import re
+
+        root = Path(__file__).resolve().parents[2]
+        docs = root / "docs/reference/python"
+        nav = (root / "mkdocs.yml").read_text(encoding="utf-8")
+        pages = {p.stem[5:] for p in docs.glob("Door-*.md")}
+        self.assertEqual(pages, {k for k in dir(opendoors.Door) if not k.startswith("_")})
+        for page in docs.glob("*.md"):
+            self.assertIn(f"reference/python/{page.name}", nav)
+            text = page.read_text(encoding="utf-8")
+            if page.stem.startswith("Door"):
+                for heading in ("Synopsis", "Description", "Return value", "Errors", "Example", "See also"):
+                    self.assertIn("## " + heading, text, page)
+            for example in re.findall(r"(?ms)^```python\n(.*?)^```", text.partition("## Description")[2]):
+                ast.parse(example, filename=str(page))
+
+        types = (docs / "types.md").read_text(encoding="utf-8")
+        sections = dict(re.findall(r"(?ms)^## (\w+)\n(.*?)(?=^## |\Z)", types))
+        self.assertEqual(set(sections), set(opendoors.__all__))
+        for name, section in sections.items():
+            value = getattr(opendoors, name)
+            members = []
+            if is_dataclass(value):
+                members = [f.name for f in fields(value) if not f.name.startswith("_")]
+            elif isinstance(value, type) and issubclass(value, Enum):
+                members = list(value.__members__)
+            elif hasattr(value, "_fields"):
+                members = value._fields
+            for member in members:
+                self.assertRegex(section, rf"\b{member}\b", name)
+
+    def test_backend_coverage(self):
+        """Account for the safe API, including members folded into Python syntax."""
+        from pathlib import Path
+        import inspect
+        import re
+
+        root = Path(__file__).resolve().parents[2]
+        startup = set(opendoors._Startup.__annotations__)
+        options = startup | set(inspect.signature(opendoors.Door).parameters)
+        manual = (root / "docs/reference/python/startup.md").read_text(encoding="utf-8")
+        for name in startup:
+            self.assertIn(f"`{name}`", manual)
+        keywords = {
+            "add_personality": "personalities", "color_name": "color_names",
+            "config_keyword": "config_keywords", "custom_line": "custom_lines",
+            "enable": "features", "disable": "features", "drop_file": "drop",
+            "encoding_errors": "errors", "inactivity_timeout": "inactivity",
+            "program": "name", "prompt": "prompts", "telnet_binary_fallback": "telnet_binary",
+        }
+        equivalents = {
+            "PersonalityContext.set_status_text": "PersonalityContext.status_text",
+            "Door.builder": "Door", "Door.finish": "Door.close",
+            "Door.with_window": "Door.window", "Door.with_popup": "Door.popup",
+            "Door.open_bitmap": "Door.bitmap", "Door.scroll_with": "Door.scroll",
+            "Door.poll_event": "Door.read_event", "Door.read_event_timeout": "Door.read_event",
+            "Door.read_byte_timeout": "Door.read_byte", "Door.edit_multiline_with": "Door.edit_multiline",
+            "Door.with_unsolicited_output_disabled": "Door.suppress_unsolicited_output",
+            "DoorBuilder.args": "Door.from_args", "DoorBuilder.parse_args": "Door.from_args",
+            "DoorBuilder.init": "Door.__enter__", "DoorBuilder.run": "Door.__exit__",
+            "DoorBuilder.split_command_line": "split_command_line",
+            "Encoding.encode": "Encoding.encode_text", "Encoding.decode": "Encoding.decode_bytes",
+            "Reservation.wait_timeout": "Reservation.wait", "Reservation.end": "Door.request_reservation",
+            "Bitmap.close": "Door.bitmap", "UserId.as_bytes": "User.id",
+            "BitmapMode.new": "Door.bitmap", "BitmapMode.aspect": "Door.bitmap",
+            "SuppressedDoor.restore": "Door.suppress_unsolicited_output",
+        }
+        for page in (root / "docs/reference/rust").glob("*-*.md"):
+            owner, method = page.stem.split("-", 1)
+            with self.subTest(method=page.stem):
+                path = equivalents.get(f"{owner}.{method}")
+                if path is None and owner == "DoorBuilder":
+                    if method == "hooks":
+                        source = (root / "rust/opendoors/src/hooks.rs").read_text()
+                        hooks = source.split("pub struct Hooks {")[1].split("\n}")[0]
+                        self.assertFalse(set(re.findall(r"pub (\w+):", hooks)) - startup)
+                    else:
+                        self.assertIn(keywords.get(method, method), options)
+                    continue
+                if path is None and owner == "Program":
+                    self.assertIn({"environment":"env", "arg":"args", "new":"path"}.get(method, method),
+                                  inspect.signature(opendoors.Door.run_program).parameters)
+                    continue
+                if path is None and method == "door":
+                    # Context managers leave the original door in scope.
+                    self.assertIn(owner, {"Reservation", "Bitmap", "Popup", "SuppressedDoor"})
+                    continue
+                if path is None and method == "new":
+                    path = owner
+                if path is None and method.startswith(("set_", "edit_")):
+                    attribute = getattr(getattr(opendoors, owner), method, None)
+                    if attribute is None:
+                        prop = getattr(getattr(opendoors, owner), method.split("_", 1)[1])
+                        self.assertIsNotNone(prop.fset)
+                        continue
+                target = opendoors
+                for part in (path or f"{owner}.{method}").split("."):
+                    target = getattr(target, part)
+
+    def test_backend_records(self):
+        """Check named fields and configuration spellings against the safe library."""
+        from dataclasses import fields, is_dataclass
+        from pathlib import Path
+        import re
+        import runpy
+        import inspect
+
+        root = Path(__file__).resolve().parents[2]
+        declarations = runpy.run_path(str(root / "rust/tools/manual.py"))["declarations"]()
+        for name, (_, rows) in declarations.items():
+            record = getattr(opendoors, name, None)
+            if record in (opendoors.ConfigKeyword, opendoors.CustomLine):
+                words = [match[1] for _, text in rows
+                         if (match := re.search(r"Default spelling is `([^`]+)`", text))]
+                self.assertEqual(words, [item.default_name() for item in record])
+            expected = {label.split(":")[0] for label, _ in rows if re.match(r"\w+: ", label)}
+            if not expected or name == "Hooks":
+                continue
+            if name in {"BitmapMode", "Shutdown"}:
+                # Python accepts these small records directly as keyword arguments.
+                method = opendoors.Door.bitmap if name == "BitmapMode" else opendoors.Door.shutdown
+                actual = set(inspect.signature(method).parameters) - {"self"}
+            elif name == "SendError":
+                error = opendoors.SendError(1, b"b")
+                actual = set(vars(error))
+                # Python chains the original exception as __cause__.
+                expected.remove("error")
+            elif record is not None and is_dataclass(record):
+                actual = {field.name for field in fields(record)}
+            else:
+                actual = set(record._fields)
+            if name == "User":
+                expected.add("name_bytes")
+            self.assertEqual(expected, actual, name)
+
+    def test_usage(self):
+        """A launcher can display the portable synopsis without exiting."""
+        for flag in ("--local", "--drop", "--node", "--time", "--silent", "--telnet-binary", "--help"):
+            self.assertIn(flag, opendoors.USAGE)

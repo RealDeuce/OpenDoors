@@ -1,5 +1,93 @@
 # Python verification record
 
+## Python binding coverage review
+
+Tested on FreeBSD 15.2-RELEASE amd64 with CPython 3.12.16, starting
+from `c9e4340`. The [operation map](tests/test_surface.py) checks the
+installed module against the safe Rust reference. It accounts for Python
+properties, keyword arguments, context managers and operations combined
+under a single signature. It checks record fields and configuration names
+against the Rust declarations and checks manual coverage for all 133 public
+door members, exports, fields and enum members.
+
+### Initial failures and focused reruns
+
+Run these commands from the repository root. `$PY` is the Python executable
+in the isolated test environment. The first tests used the previous binding.
+The following groups document the failures observed before each fix.
+
+```sh
+"$PY" -I -B -m unittest discover -s python/tests -k test_profiles -k test_settings -k test_native_options -k test_operator -k test_display -k test_programs -k test_socket
+"$PY" -I -B -m unittest discover -s python/tests -k Doors.test_terminal -k Doors.test_configured -k Doors.test_bitmap -k Sessions.test_local
+"$PY" -I -B -m unittest discover -s python/tests -k Sessions.test_profiles -k Sessions.test_settings -k Sessions.test_native_options -k Sessions.test_operator -k Sessions.test_display -k Sessions.test_programs -k Sessions.test_socket -v
+(cd rust && cargo test --locked --offline -p opendoors --features binding --test binding)
+"$PY" -I -B -m unittest discover -s python/tests -k Sessions.test_resources -k Sessions.test_codec -k Sessions.test_startup_callbacks -k Sessions.test_locale -v
+"$PY" -I -B -m unittest discover -s python/tests -k Sessions.test_prompt_namespaces -k Sessions.test_custom_endpoints -v
+"$PY" -I -B -m unittest discover -s python/tests -k Sessions.test_shutdown_failures
+"$PY" -I -B -m unittest discover -s python/tests -k Surface.test_usage
+```
+
+- The first two commands exposed missing session APIs and four missing
+  example scripts. After refining the interface to use direct keyword
+  arguments, the seven focused session tests failed on `User.menu_stack`,
+  `HEADER_VERSION`, `native_args`, `before_chat`, `ColorWord`,
+  `split_command_line` and `socket`. Building the old extension against
+  the current Rust crate also failed with E0277 because the builder
+  contained thread-bound callbacks when moved into a detached closure.
+- Cargo initially rejected the missing `binding` feature. The separate
+  window handle refactor preserved behavior. All five existing Rust
+  screen tests passed before and after that refactor.
+- The codec overrode the string enum's own `encode` method. A second
+  reservation reached the registry and produced a parameter error.
+  The paired startup callback and locale checks already passed.
+- Two prompt selectors with the same spelling collided as dictionary
+  keys. Passing a Boolean socket exposed an internal attribute error.
+- An exit hook exception hid a simultaneous drop-file rewrite error.
+  A hook raising `OwnershipError` also needed to leave the session closed.
+- The portable launcher synopsis `USAGE` was missing.
+
+The focused checks passed after the changes. Documentation edits have no
+separate behavior change. The installed-package tests check the reference
+examples for Python syntax and the navigation for missing pages.
+
+### Local results
+
+`python3 python/tools/verify.py --offline` used a temporary output directory
+and the local crate cache described below. Both the primary wheel and the
+independent rebuild from the source archive passed all 69 installed tests,
+including the C and Rust Vote checks. Strict mypy passed for the package,
+example scripts and external consumers. The safe crate passed all 74
+tests including doctests with the optional binding support enabled.
+
+```sh
+(cd rust && cargo fmt --check)
+(cd rust && cargo clippy --offline --locked -p opendoors --features binding -- -D warnings)
+(cd rust && cargo test --offline --locked -p opendoors --features binding)
+PYTHONDONTWRITEBYTECODE=1 python3 unit/tools/inventory.py --check
+PYTHONDONTWRITEBYTECODE=1 python3 unit/tools/check.py
+```
+
+The native inventory and ownership checks passed for all 579 functions.
+The public contract covered 702 items. The shared API documentation check
+initially reported missing C reference links on 18 C++ pages. Linking the
+existing terms to their definitions resolved those findings. The version
+check and strict builds of both the development and release manuals passed.
+
+A separate local check extracted the 133 `Door` examples, type-checked
+them and ran each against the rebuilt wheel in its own process. It used
+local or loopback TCP sessions with a headless operator display, test files
+and scripted input. All examples completed. Windows console helpers and
+live graphics require separate testing on compatible systems.
+
+The first run uncovered a native session limitation. With the same child
+command in two local and two explicit TCP sessions, the child printed
+`42` in all four runs. Both local calls to `run_program` returned the
+requested exit status 23. Both socket calls raised `SessionEnded`. The
+wait path in `src/ODSpawn.c` calls `ODComOpen` to resume communications.
+In `src/ODCom.c`, sockets are opened by `ODComOpenFromExistingHandle`.
+The Python reference describes the risk and uses a local example.
+No operating system comparison was performed.
+
 ## Candidate 0.1.0 with OpenDoors 6.4.0
 
 On 2026-12-21 the [API review](#python-api-review) used an isolated
