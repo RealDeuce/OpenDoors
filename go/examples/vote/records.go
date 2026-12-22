@@ -127,9 +127,24 @@ func findUser(data *[]byte, name []byte) ([]byte, error) {
 	return (*data)[len(*data)-users.size:], nil
 }
 
-func newQuestion(title []byte, answers [][]byte, caller []byte, created uint32, allow bool) ([]byte, error) {
+func creatorBytes(name string, encoding opendoors.Encoding) []byte {
+	result := make([]byte, 0, 35)
+	for _, ch := range name {
+		data, err := encoding.Encode(string(ch))
+		if err != nil {
+			data = []byte{'?'}
+		}
+		if len(result)+len(data) > 35 {
+			break
+		}
+		result = append(result, data...)
+	}
+	return result
+}
+
+func newQuestion(title []byte, answers [][]byte, creator []byte, created uint32, allow bool) ([]byte, error) {
 	q := make([]byte, questions.size)
-	if len(answers) == 0 || store(q[:72], title) != nil || store(q[624:660], caller) != nil {
+	if len(answers) == 0 || store(q[:72], title) != nil || store(q[624:660], creator) != nil {
 		return nil, badRecord
 	}
 	put(q, 660, created)

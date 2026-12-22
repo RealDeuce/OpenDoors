@@ -33,6 +33,12 @@ int main()
     u.name.bytes.fill('x');
     rejects([&] { u.validate(); });
     question q{};
+    using opendoors::encoding;
+    CHECK(creator_bytes("José🙂", encoding::cp437) == "Jos\x82?");
+    CHECK(creator_bytes(std::string(34, 'x') + "é", encoding::utf8) == std::string(34, 'x'));
+    CHECK(creator_bytes(std::string(33, 'x') + "é", encoding::utf8).size() == 35);
+    CHECK(creator_text("Jos\x82", encoding::utf8) == "José");
+    CHECK(creator_text("José", encoding::cp437) == opendoors::to_utf8("José", encoding::cp437));
     q.title.set("Favorite?");
     rejects([&] { q.append("closed"); });
     q.open.set(1);

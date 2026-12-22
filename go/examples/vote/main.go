@@ -18,6 +18,7 @@ import (
 type poll struct {
 	door                     *opendoors.Door
 	caller                   []byte
+	creator                  []byte
 	encoding                 opendoors.Encoding
 	graphics, viewUnanswered bool
 	voted                    int
@@ -122,7 +123,7 @@ func (p poll) add() error {
 	if now < 0 || now > math.MaxUint32 {
 		return p.pause("Unable to represent the question creation time.")
 	}
-	row, err := newQuestion(text, answers, p.caller, uint32(now), allow)
+	row, err := newQuestion(text, answers, p.creator, uint32(now), allow)
 	if err != nil {
 		return err
 	}
@@ -199,6 +200,7 @@ func (p *poll) run(d *opendoors.Door) (err error) {
 		return err
 	}
 	p.door, p.caller, p.encoding = d, user.NameBytes(), term.Encoding
+	p.creator = creatorBytes(user.Name, term.Encoding)
 	p.graphics = term.ANSI || settings.Caller.Avatar != 0
 
 	// Hooks cannot call Door methods. Log the session total while the door

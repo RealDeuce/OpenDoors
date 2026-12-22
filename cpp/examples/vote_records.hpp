@@ -5,6 +5,7 @@
 #include <charconv>
 #include <cstdint>
 #include <optional>
+#include <opendoors.hpp>
 #include <stdexcept>
 #include <string_view>
 #include <type_traits>
@@ -12,6 +13,30 @@
 // The record format is shared with examples/ex_votio.c. Use byte arrays
 // throughout so existing padding and inactive answer slots survive edits.
 namespace vote {
+
+inline std::string creator_bytes(std::string_view name, opendoors::encoding charset)
+{
+    auto bytes = opendoors::from_utf8(name, charset, opendoors::encoding_errors::replace);
+    if (bytes.size() > 35) {
+        std::size_t end = 35;
+        if (charset == opendoors::encoding::utf8)
+            while ((static_cast<unsigned char>(bytes[end]) & 0xc0) == 0x80)
+                --end;
+        bytes.resize(end);
+    }
+    return bytes;
+}
+
+inline std::string creator_text(std::string_view bytes, opendoors::encoding charset)
+{
+    try {
+        return opendoors::to_utf8(bytes, charset);
+    } catch (const opendoors::error& e) {
+        if (charset != opendoors::encoding::utf8 || e.code() != opendoors::errc::encoding)
+            throw;
+        return opendoors::to_utf8(bytes, opendoors::encoding::cp437);
+    }
+}
 
 struct le32 {
     std::array<unsigned char, 4> bytes{};

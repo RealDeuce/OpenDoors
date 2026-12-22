@@ -2,8 +2,27 @@ package main
 
 import (
 	"bytes"
+	"strings"
 	"testing"
+
+	"github.com/RealDeuce/OpenDoors/go/opendoors"
 )
+
+func TestCreator(t *testing.T) {
+	if got := creatorBytes("José🙂", opendoors.CP437); string(got) != "Jos\x82?" {
+		t.Fatal(got)
+	}
+	for _, n := range []int{33, 34} {
+		prefix := strings.Repeat("x", n)
+		want := prefix
+		if n == 33 {
+			want += "é"
+		}
+		if got := creatorBytes(prefix+"é", opendoors.UTF8); string(got) != want {
+			t.Fatal(got)
+		}
+	}
+}
 
 func TestRecords(t *testing.T) {
 	data := []byte{}

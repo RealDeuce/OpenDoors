@@ -23,11 +23,38 @@ def add(root, program):
                          (MENU, b"E")], user="Renée", node=1)
     data = (root / "vote.qst").read_bytes()
     if (len(data) != 664 or data[:7] != b"Fruit?\0" or data[72:78] != b"Apple\0"
-            or data[104:109] != b"Pear\0" or data[624:631] != "Renée\0".encode()
+            or data[104:109] != b"Pear\0" or data[624:630] != b"Ren\x82e\0"
             or struct.unpack_from("<I", data, 552) != (2,)):
         raise AssertionError(data)
     if not (root / "VOTE.SYN").exists():
         raise AssertionError("registry missing")
+
+
+def creator(root, program, native):
+    for encoding, expected in (("IBM437", b"Jos\x82?"), ("UTF-8", "José🙂".encode())):
+        directory = root / encoding
+        directory.mkdir()
+        name = "José🙂"
+        play(directory, program, [(MENU, b"AFruit?\rApple\rPear\r\rNY"), (MENU, b"E")],
+             user=name, encoding=encoding)
+        path = directory / "vote.qst"
+        row = bytearray(path.read_bytes())
+        assert row[624:660].split(b"\0")[0] == expected, row[624:660]
+        assert (directory / "vote.usr").read_bytes()[:36].split(b"\0")[0] == name.encode()
+        # The native and binding screens both use CP437 cells.
+        label = "Question created by José? on ".encode(encoding)
+        play(directory, native, [(MENU, b"V11\r"), (label, b"\r\rE")],
+             user=name, encoding=encoding)
+        play(directory, program, [(MENU, b"R1"), (label, b"\rQE")],
+             user=name, encoding=encoding)
+        assert (directory / "vote.usr").stat().st_size == 236
+        # A legacy creator in the opposite encoding. Trust valid CP437
+        # even when the bytes would also form a valid UTF-8 string.
+        row = bytearray(path.read_bytes())
+        row[624:660] = (b"Jos\x82" if encoding == "UTF-8" else "José".encode()).ljust(36, b"\0")
+        path.write_bytes(row)
+        play(directory, program, [(MENU, b"R1"), (b"Question created by Jos\xc3\xa9 on ", b"\rQE")],
+             user=name, encoding=encoding)
 
 
 def totals(root, count, users):
@@ -196,7 +223,7 @@ def interop(root, program, native):
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as work:
         test = {"append": append, "contention": contention, "errors": errors,
-                "interop": interop, "last_answer": last_answer,
+                "interop": interop, "last_answer": last_answer, "creator": creator,
                 "same_question": same_question,
                 "different_questions": different_questions}[sys.argv[2]]
         test(Path(work).resolve(), sys.argv[1], *sys.argv[3:])

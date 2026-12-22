@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/RealDeuce/OpenDoors/go/examples/internal/display"
+	"github.com/RealDeuce/OpenDoors/go/opendoors"
 )
 
 // Keep the file index even when filtering out questions or changing pages.
@@ -250,7 +251,16 @@ func (p poll) results(q []byte) error {
 	if err := p.title(q); err != nil {
 		return err
 	}
-	author, err := p.encoding.Decode(field(q[624:660]))
+	raw := field(q[624:660])
+	author, err := p.encoding.Decode(raw)
+	if p.encoding == opendoors.UTF8 {
+		if errors.Is(err, opendoors.ErrEncoding) {
+			author, err = opendoors.CP437.Decode(raw)
+		} else if err == nil {
+			// V6 screen cells are CP437 even on a UTF-8 connection.
+			author, err = opendoors.CP437.Decode(creatorBytes(author, opendoors.CP437))
+		}
+	}
 	if err != nil {
 		return err
 	}

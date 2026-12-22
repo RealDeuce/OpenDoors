@@ -151,7 +151,15 @@ def menu(door: Door) -> str:
     return door.answer(CHOICES)
 
 
-def add(door: Door, caller: bytes) -> None:
+def creator_bytes(name: str, encoding: str) -> bytes:
+    data = name.encode(encoding, errors="replace")
+    if len(data) > 35:
+        # Drop only a partial final character from the encoded prefix.
+        data = data[:35].decode(encoding, errors="ignore").encode(encoding)
+    return data
+
+
+def add(door: Door) -> None:
     heading(door, "Add A Question")
     colored(door, "\n\r`bright green`Enter Your Question (blank line cancels)\n\r"
                        "`dark green`[" + "-" * 70 + "]\n\r ")
@@ -178,7 +186,7 @@ def add(door: Door, caller: bytes) -> None:
     if door.answer("YN") == "N":
         return
     U32.pack_into(row, 620, int(opened))
-    row[624:660] = record(caller, 36)
+    row[624:660] = record(creator_bytes(door.user.name, encoding), 36)
     created = int(time())
     if not 0 <= created <= 0xffffffff:
         pause(door, "Unable to represent the question creation time.")
@@ -335,7 +343,12 @@ def display_results(door: Door, row: bytearray) -> None:
     except (OverflowError, ValueError, OSError):
         date = f"epoch second {created} UTC"
     colored(door, "`dark red`Question created by ")
-    door.print(f"{field(row[624:660]).decode(encoding)} on {date}\n\r")
+    raw = field(row[624:660])
+    try:
+        creator = raw.decode(encoding)
+    except UnicodeDecodeError:
+        creator = raw.decode("cp437")
+    door.print(f"{creator} on {date}\n\r")
     colored(door, "`bright green`Response                        Votes  Percent  Graph\n\r`dark green`")
     rule(door)
     bar = "▄" if door.ansi or door.avatar else "="
@@ -386,7 +399,7 @@ def play(door: Door, view_all: bool) -> None:
         elif choice == "P":
             door.page_sysop()
         elif choice == "A":
-            add(door, caller)
+            add(door)
         elif choice in "VR":
             results = choice == "R"
             page = 0

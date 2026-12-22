@@ -9,6 +9,7 @@ endfunction()
 add_executable(opendoors_vote_io_test vote_io_test.c
     "${PROJECT_SOURCE_DIR}/examples/ex_votio.c")
 target_include_directories(opendoors_vote_io_test PRIVATE
+    "${PROJECT_SOURCE_DIR}/src"
     "${PROJECT_SOURCE_DIR}/examples" "${PROJECT_SOURCE_DIR}/include")
 set_target_properties(opendoors_vote_io_test PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
@@ -19,6 +20,7 @@ if(WIN32)
     target_compile_definitions(opendoors_vote_cast_test PRIVATE OD_WIN32_STATIC)
 endif()
 target_include_directories(opendoors_vote_cast_test PRIVATE
+    "${PROJECT_SOURCE_DIR}/src"
     "${PROJECT_SOURCE_DIR}/examples" "${PROJECT_SOURCE_DIR}/include")
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/vote_cast")
 add_test(NAME vote_cast COMMAND opendoors_vote_cast_test)

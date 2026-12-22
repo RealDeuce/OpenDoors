@@ -41,7 +41,7 @@ fn heading(d: &mut Door, title: &str) -> Result<()> {
     rule(d)
 }
 
-fn add(d: &mut Door, caller: &[u8], encoding: Encoding) -> Result<()> {
+fn add(d: &mut Door, name: &str, encoding: Encoding) -> Result<()> {
     heading(d, "                                Add A Question")?;
     colored(
         d,
@@ -92,7 +92,8 @@ fn add(d: &mut Door, caller: &[u8], encoding: Encoding) -> Result<()> {
         d.print("Unable to represent the question creation time.\n\r")?;
         return wait(d);
     };
-    let record = new_question(&encoding.encode(&title)?, &answers, caller, now, open)?;
+    let creator = creator_bytes(name, encoding)?;
+    let record = new_question(&encoding.encode(&title)?, &answers, &creator, now, open)?;
     let saved = access(d, QUESTIONS, |data| {
         if data.len() == QUESTIONS.size * QUESTIONS.limit {
             return Ok(false);
@@ -129,7 +130,11 @@ fn results(d: &mut Door, q: &[u8], encoding: Encoding) -> Result<()> {
     colored(d, "`bright red`")?;
     d.print(encoding.decode(field(&q[..72])?)?)?;
     colored(d, "\n\r`dark red`")?;
-    let creator = encoding.decode(field(&q[624..660])?)?;
+    let raw = field(&q[624..660])?;
+    let creator = match encoding.decode(raw) {
+        Err(Error::Encoding) if encoding == Encoding::Utf8 => Encoding::Cp437.decode(raw)?,
+        result => result?,
+    };
     let created = number(q, 660);
     let stamp = match date::local(created) {
         Some(t) => format!(
@@ -413,7 +418,7 @@ fn run(mut door: Door, results: View) -> Result<()> {
                 }
                 continue;
             }
-            'A' => add(d, caller, encoding),
+            'A' => add(d, &user.name, encoding),
             'P' => d.page_sysop(),
             'V' => browse(d, caller, encoding, View::Vote, &mut votes),
             'R' => browse(d, caller, encoding, results, &mut votes),

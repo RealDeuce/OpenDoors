@@ -651,7 +651,8 @@ void AddQuestion(void)
    QuestionRecord.uTotalVotes = 0;
    
    /* Set creator name and creation time for this question. */
-   strcpy(QuestionRecord.szCreatorName, od_control.user_name);
+   VoteCreatorName(QuestionRecord.szCreatorName, od_control.user_name,
+      od_control.od_info_type == BBSDEVDRP, od_control.od_cp437_to_utf8_out);
    CreationTime = time(NULL);
    if(CreationTime == (time_t)-1
       || (time_t)(DWORD)CreationTime != CreationTime)
@@ -977,6 +978,7 @@ void DisplayQuestionResult(tQuestionRecord *pQuestionRecord)
    int nAnswer;
    int uPercent;
    char szCreationTime[64];
+   char szCreator[36];
 
    /* Clear the screen. */
    od_clr_scr();
@@ -995,8 +997,11 @@ void DisplayQuestionResult(tQuestionRecord *pQuestionRecord)
    od_printf("`bright red`%s\n\r", pQuestionRecord->szQuestion);
 
    /* Display author's name. */
-   od_printf("`dark red`Question created by %s on %s\n\r",
-      pQuestionRecord->szCreatorName,
+   VoteCreatorName(szCreator, pQuestionRecord->szCreatorName,
+      od_control.od_cp437_to_utf8_out, FALSE);
+   od_printf("`dark red`Question created by ");
+   od_disp_str(szCreator);
+   od_printf(" on %s\n\r",
       FormatCreationTime(pQuestionRecord->uCreationTime,
          szCreationTime));
    

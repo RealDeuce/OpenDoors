@@ -219,6 +219,7 @@ def companion(args):
 
     for name in EXAMPLE_SOURCES:
         shutil.copy2(ROOT / "examples" / name, examples / name)
+    shutil.copy2(ROOT / "src/ODCP437.h", examples)
     for name in PERSONALITY_SOURCES:
         shutil.copy2(ROOT / "src" / name, personalities / name)
     for name in ("door.cfg", "DORINFO1.DEF"):

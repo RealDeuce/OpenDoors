@@ -210,7 +210,7 @@ add_executable(vote_io_test
     "${OPENDOORS_VOTE_IO_SOURCE}")
 set_target_properties(vote_io_test PROPERTIES OUTPUT_NAME odvtest)
 target_include_directories(vote_io_test PRIVATE
-    "${OPENDOORS_INCLUDE_DIR}" "${OPENDOORS_EXAMPLES_DIR}")
+    "${OPENDOORS_INCLUDE_DIR}" "${OPENDOORS_EXAMPLES_DIR}" "${OPENDOORS_SOURCE_DIR}")
 target_compile_options(vote_io_test PRIVATE -ml -zq -za99)
 if(OPENDOORS_WARNINGS_AS_ERRORS)
     target_compile_options(vote_io_test PRIVATE -we)

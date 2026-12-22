@@ -197,6 +197,12 @@ with Door() as door:
                                     (f"TOTAL: {total}".encode(), b"\rQE"),
                                     (b"Returning to BBS", b"")], node=node, user=user)[0]
 
+    def test_vote_creator(self):
+        creator = runpy.run_path(str(EXAMPLES / "vote.py"))["creator_bytes"]
+        self.assertEqual(creator("José🙂", "cp437"), b"Jos\x82?")
+        self.assertEqual(creator("x" * 34 + "é", "utf-8"), b"x" * 34)
+        self.assertEqual(creator("x" * 33 + "é", "utf-8"), b"x" * 33 + "é".encode())
+
     def test_vote(self):
         self.add()
         with ThreadPoolExecutor(2) as workers:

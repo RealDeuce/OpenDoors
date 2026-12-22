@@ -1,5 +1,17 @@
 use super::*;
 #[test]
+fn creator_encoding() -> Result<()> {
+    assert_eq!(creator_bytes("José🙂", Encoding::Cp437)?, b"Jos\x82?");
+    for n in [33, 34] {
+        let name = "x".repeat(n) + "é";
+        let bytes = creator_bytes(&name, Encoding::Utf8)?;
+        assert_eq!(bytes.len(), if n == 33 { 35 } else { 34 });
+        assert!(std::str::from_utf8(&bytes).is_ok());
+    }
+    Ok(())
+}
+
+#[test]
 fn c_record_offsets_and_boundaries() -> Result<()> {
     let mut bytes = new_question(
         b"Test",

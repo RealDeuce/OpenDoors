@@ -1,6 +1,78 @@
 #include "ex_votio.h"
+#include "ODCP437.h"
 
 #include <string.h>
+
+/* Convert a display name, never the vote.usr key. The screen uses CP437
+ * cells even when the terminal and the question file use UTF-8. */
+void VoteCreatorName(char *pszDest, const char *pszName,
+   BOOL bSourceUTF8, BOOL bDestUTF8)
+{
+   static const WORD aHigh[] = { OD_CP437_HIGH };
+   const unsigned char *p = (const unsigned char *)pszName;
+   size_t n = 0;
+   int i, width;
+   DWORD ch;
+
+   while(*p && n < 35)
+   {
+      ch = *p++;
+      if(ch < 128)
+      {
+         pszDest[n++] = (char)ch;
+         continue;
+      }
+      if(bSourceUTF8)
+      {
+         if(ch < 0xc2 || ch > 0xf4)
+            goto legacy;
+         width = ch < 0xe0 ? 2 : ch < 0xf0 ? 3 : 4;
+         ch &= 0x7f >> width;
+         for(i = 1; i < width; ++i)
+         {
+            if((*p & 0xc0) != 0x80)
+               goto legacy;
+            ch = (ch << 6) | (*p++ & 63);
+         }
+         if((width == 3 && ch < 0x800) || (width == 4 && ch < 0x10000UL)
+            || (ch >= 0xd800 && ch <= 0xdfff) || ch > 0x10ffffUL)
+            goto legacy;
+         if(bDestUTF8)
+         {
+            if(n + width > 35)
+               break;
+            memcpy(pszDest + n, p - width, width);
+            n += width;
+            continue;
+         }
+         for(i = 0; i < 128 && aHigh[i] != ch; ++i)
+            ;
+         pszDest[n++] = i == 128 ? '?' : (char)(128 + i);
+      }
+      else if(bDestUTF8)
+      {
+         ch = aHigh[(int)ch - 128];
+         if(n + (ch < 0x800 ? 2 : 3) > 35)
+            break;
+         if(ch < 0x800)
+            pszDest[n++] = (char)(0xc0 | (ch >> 6));
+         else
+         {
+            pszDest[n++] = (char)(0xe0 | (ch >> 12));
+            pszDest[n++] = (char)(0x80 | ((ch >> 6) & 63));
+         }
+         pszDest[n++] = (char)(0x80 | (ch & 63));
+      }
+      else
+         pszDest[n++] = (char)ch;
+   }
+   pszDest[n] = '\0';
+   return;
+
+legacy:
+   /* Invalid UTF-8 means the entire legacy field is CP437. */
+   VoteCreatorName(pszDest, pszName, FALSE, bDestUTF8);
+}
 
 static void VotePutDWORD(unsigned char *pachBuffer, DWORD uValue)
 {

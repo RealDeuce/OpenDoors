@@ -54,6 +54,8 @@ typedef struct
    char szError[160];
 } tVoteFile;
 
+void VoteCreatorName(char *pszDest, const char *pszName,
+   BOOL bSourceUTF8, BOOL bDestUTF8);
 BOOL VoteUserRecordEncode(unsigned char *pachRecord,
    const tUserRecord *pUser);
 tVoteIOResult VoteUserRecordDecode(tUserRecord *pUser,

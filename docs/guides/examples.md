@@ -16,8 +16,14 @@ directory for examples that write files.
 
 Vote uses the C example's file format. It stores users in 236-byte
 `vote.usr` records and questions in 664-byte little-endian `vote.qst`
-records. It preserves exact caller-name bytes. Use a common terminal
-encoding across nodes because the question records carry no charset.
+records. The lookup key in `vote.usr` preserves the caller's exact name
+bytes. Use a common terminal encoding across nodes because `vote.qst`
+carries no charset. New questions store the creator in the same encoding
+as the title and answers, up to 35 bytes ending on a character boundary.
+Characters outside CP437 become `?` in a CP437 file or on the V6 screen.
+Results interpret the creator in the question file's encoding. If UTF-8
+decoding fails, Vote reads the entire name as CP437. Old UTF-8 names in
+CP437 files can still display incorrectly because every byte is valid CP437.
 
 Give simultaneous callers distinct remote nodes. All local sessions
 share one reservation identity. The bindings use `VOTE.SYN` for the

@@ -153,7 +153,7 @@ class poll {
 
         question q{};
         q.title.set(title);
-        q.creator.set(caller_);
+        q.creator.set(creator_bytes(door_.user().name, charset_));
         q.open.set(1);
         door_.print_markup("\n\r`bright green`Enter Possible Answers (blank line when done)\n\r"
                            "`dark green`   [------------------------------]\n\r");
@@ -192,7 +192,7 @@ class poll {
         door_.print_markup("`bright red`");
         door_.print(text(q.title.get()) + "\n\r");
         door_.print_markup("`dark red`Question created by ");
-        door_.print(text(q.creator.get()) + " on " + display::date(q.created.get()) + "\n\r");
+        door_.print(creator_text(q.creator.get(), charset_) + " on " + display::date(q.created.get()) + "\n\r");
         door_.print_markup("`bright green`Response                        Votes  Percent  Graph\n\r`dark green`");
         rule();
         for (unsigned i = 0; i < q.count.get(); ++i) {

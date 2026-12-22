@@ -1,6 +1,6 @@
 //! Byte layout shared with examples/ex_votio.c. Preserve unused bytes
 //! in existing records, including padding after the first terminator.
-use opendoors::{Error, Result};
+use opendoors::{Encoding, Error, Result};
 
 #[derive(Clone, Copy)]
 pub struct Table {
@@ -88,16 +88,32 @@ pub fn find_user(data: &mut Vec<u8>, name: &[u8]) -> Result<usize> {
     Ok(offset)
 }
 
+pub fn creator_bytes(name: &str, encoding: Encoding) -> Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    for ch in name.chars() {
+        let encoded = match encoding.encode(ch.encode_utf8(&mut [0; 4])) {
+            Ok(data) => data,
+            Err(Error::Encoding) => vec![b'?'],
+            Err(error) => return Err(error),
+        };
+        if bytes.len() + encoded.len() > 35 {
+            break;
+        }
+        bytes.extend(encoded);
+    }
+    Ok(bytes)
+}
+
 pub fn new_question(
     title: &[u8],
     answers: &[Vec<u8>],
-    caller: &[u8],
+    creator: &[u8],
     created: u32,
     open: bool,
 ) -> Result<[u8; 664]> {
     let mut row = [0; 664];
     store(&mut row[..72], title)?;
-    store(&mut row[624..660], caller)?;
+    store(&mut row[624..660], creator)?;
     put(&mut row, 660, created);
     if answers.is_empty() {
         return Err(bad());
