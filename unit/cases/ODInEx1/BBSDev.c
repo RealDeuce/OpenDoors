@@ -681,6 +681,7 @@ static void rejects_socket_modes(void)
    set_core("socket", "0", "");
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
    UT_ASSERT(parse());
+   UT_ASSERT(bBBSDevOpenHandleSet && od_control.od_open_handle == 0);
 #else
    UT_ASSERT(!parse());
 #endif
@@ -690,6 +691,19 @@ static void rejects_socket_modes(void)
 #else
    UT_ASSERT(!parse());
 #endif
+   set_core("socket", "2147483648", "");
+#ifdef ODPLAT_WIN32
+   UT_ASSERT(parse());
+   UT_ASSERT(od_control.od_open_handle == (DWORD_PTR)2147483648UL);
+   set_core("socket", sizeof(DWORD_PTR) == 8 ?
+      "18446744073709551615" : "4294967295", "");
+   UT_ASSERT(parse());
+   UT_ASSERT(od_control.od_open_handle == (DWORD_PTR)-1);
+#else
+   UT_ASSERT(!parse());
+#endif
+   set_core("socket", "123junk", "");
+   UT_ASSERT(!parse());
    set_core("socket", "18446744073709551616", "");
    UT_ASSERT(!parse());
 }

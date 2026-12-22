@@ -251,9 +251,15 @@ an unsigned decimal value through the full width of [`DWORD_PTR`](../types.md#dw
 descriptor in the same fashion and also enables `od_use_socket`. Invalid or
 out-of-range values leave both fields unchanged and set
 [`od_control.od_error`](runtime.md#od_error) to
-[`ERR_PARAMETER`](../constants/errors.md#err_parameter). `DOOR.SYS` and
-`DOOR32.SYS` can supply a handle or descriptor in their supported extended
-forms.
+[`ERR_PARAMETER`](../constants/errors.md#err_parameter).
+
+The `COM0:HANDLE` and `COM0:SOCKET` extensions to `DOOR.SYS` and line 2 of
+a remote `DOOR32.SYS` use the same unsigned decimal conversion. An empty,
+incomplete, nonnumeric or overflowing handle field causes a drop-file read
+failure. Zero means no handle. A local `DOOR32.SYS` (type 0) still requires
+line 2, but ignores its contents and clears the handle. A placeholder such
+as `-1` is safe there. The [BBSDEV.DRP](#od_info_type) format has its own
+rules and can explicitly supply descriptor zero on Unix.
 
 This is an initialization input and later a report of the adopted value. DOS
 does not adopt communications objects through this field; its serial and

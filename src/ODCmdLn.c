@@ -61,6 +61,7 @@
 #include "ODPlat.h"
 #include "ODCore.h"
 #include "ODInEx.h"
+#include "ODUtil.h"
 #include "ODSync.h"
 
 
@@ -115,9 +116,6 @@ static void ODGetNextArgName(INT *pnCurrentArg, INT nArgCount,
 static tCommandLineParameter ODGetCommandLineParameter(char *pszArgument);
 static void ODParseCommandLineArguments(INT nArgCount,
    char *papszArguments[]);
-#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
-static BOOL ODParseOpenHandle(const char *pszValue, DWORD_PTR *pdwValue);
-#endif
 #ifdef ODPLAT_WIN32
 static void ODCommandLineInterfaceMismatch(const char *pszFunction,
    tODWindowsSubsystem Expected, tODWindowsSubsystem Actual);
@@ -944,54 +942,6 @@ static void ODParseCommandLineArguments(INT nArgCount,
    }
 
 }
-
-
-#if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
-/* ----------------------------------------------------------------------------
- * ODParseOpenHandle()                                 *** PRIVATE FUNCTION ***
- *
- * Converts the unsigned decimal representation of a native communications
- * object without narrowing it through INT. This interface is meaningful only
- * on platforms which can adopt such an object.
- *
- * Parameters: pszValue  - Pointer to the decimal representation.
- *
- *             pdwValue - Receives the converted value on success.
- *
- *     Return: TRUE on success or FALSE if the complete string is not a valid
- *             DWORD_PTR value.
- */
-static BOOL ODParseOpenHandle(const char *pszValue, DWORD_PTR *pdwValue)
-{
-   DWORD_PTR dwResult = 0;
-   DWORD_PTR dwMaximum = (DWORD_PTR)-1;
-   unsigned int nDigit;
-
-   ASSERT(pszValue != NULL);
-   ASSERT(pdwValue != NULL);
-
-   if(*pszValue == '+')
-      ++pszValue;
-
-   if(*pszValue == '\0')
-      return(FALSE);
-
-   do
-   {
-      if(*pszValue < '0' || *pszValue > '9')
-         return(FALSE);
-
-      nDigit = (unsigned int)(*pszValue - '0');
-      if(dwResult > (dwMaximum - nDigit) / 10)
-         return(FALSE);
-
-      dwResult = dwResult * 10 + nDigit;
-   } while(*++pszValue != '\0');
-
-   *pdwValue = dwResult;
-   return(TRUE);
-}
-#endif
 
 
 /* ----------------------------------------------------------------------------

@@ -1958,26 +1958,23 @@ read_dorinfox:
 
           if(szIFTemp[0]=='C' && szIFTemp[1]=='O' && szIFTemp[2]=='M' && szIFTemp[4]==':')
           {                            /* GAP style DOOR.SYS */
-             od_control.od_info_type=DOORSYS_GAP;
-
-             od_control.port=szIFTemp[3]-'1';
-
-             /* Check for COM0:STDIO */
-             if(!strncmp(szIFTemp,"COM0:STDIO",10))
-                od_control.od_com_method=COM_STDIO;
-
-             /* Check for COM0:SOCKET### */
-             if(!strncmp(szIFTemp,"COM0:SOCKET",11)) {
-                od_control.od_com_method=COM_SOCKET;
-		od_control.od_use_socket = TRUE;
-                od_control.od_open_handle=atoi(szIFTemp+11);
+             BOOL bSocket = !strncmp(szIFTemp, "COM0:SOCKET", 11);
+             if(bSocket || !strncmp(szIFTemp, "COM0:HANDLE", 11))
+             {
+                BOOL bComplete;
+                ODStringNormalizeLine(szIFTemp, &bComplete);
+                if(!bComplete || !ODParseOpenHandle(szIFTemp + 11,
+                   &od_control.od_open_handle))
+                   goto DropFileFail;
+                od_control.od_com_method = bSocket ? COM_SOCKET : COM_WIN32;
+                if(bSocket)
+                   od_control.od_use_socket = TRUE;
              }
+             else if(!strncmp(szIFTemp, "COM0:STDIO", 10))
+                od_control.od_com_method = COM_STDIO;
 
-             /* Check for COM0:HANDLE### */
-             if(!strncmp(szIFTemp,"COM0:HANDLE",11)) {
-                od_control.od_com_method=COM_WIN32;
-                od_control.od_open_handle=atoi(szIFTemp+11);
-             }
+             od_control.od_info_type = DOORSYS_GAP;
+             od_control.port = szIFTemp[3] - '1';
 
              /* Read line 2. */
              if(fgets((char *)apszDropFileInfo[0], 80, pfDropFile) == NULL)
@@ -2494,6 +2491,9 @@ finished:
        }
        else if(nFound == FOUND_DOOR32_SYS)
        {
+          int nCommType;
+          BOOL bComplete;
+
           /* We have found a DOOR32.SYS file. */
 
           /* Attempt to open the file. */
@@ -2505,22 +2505,28 @@ finished:
           /* Record the drop file type being used. */
           od_control.od_info_type = DOOR32SYS;
 
-          /* Read line 1: Comm type. */
+          /* Lines 1 and 2: comm type and handle. Local launchers may
+           * supply a placeholder, which must never select a descriptor. */
           if(fgets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
-          switch(atoi(szIFTemp)) {
-				case 0: /* local */
-					od_control.od_force_local = TRUE;	/* Is this the right way? */
-					break;
-				case 1: /* serial */
-					break;
-				case 2: /* telnet */
-					od_control.od_use_socket = TRUE;
-					bTelnetSocket = TRUE;
-					break;
-			 }
-			 /* Read line 2: Comm or Socket handle. */
+          nCommType = atoi(szIFTemp);
           if(fgets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
-          od_control.od_open_handle	= atoi(szIFTemp);
+          ODStringNormalizeLine(szIFTemp, &bComplete);
+          if(!bComplete) goto DropFileFail;
+          if(nCommType == 0)
+          {
+             od_control.od_force_local = TRUE;
+             od_control.od_open_handle = 0;
+          }
+          else
+          {
+             if(!ODParseOpenHandle(szIFTemp, &od_control.od_open_handle))
+                goto DropFileFail;
+             if(nCommType == 2)
+             {
+                od_control.od_use_socket = TRUE;
+                bTelnetSocket = TRUE;
+             }
+          }
 
 			 /* Read line 3: Baud rate */
           if(fgets((char *)apszDropFileInfo[0],80,pfDropFile)==NULL) goto DropFileFail;

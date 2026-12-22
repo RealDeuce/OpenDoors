@@ -728,12 +728,6 @@
       }]
     },
     {
-      "source": "src/ODCmdLn.c",
-      "function": "ODParseOpenHandle",
-      "case": "unit/cases/ODCmdLn/ODParseOpenHandle.c",
-      "platforms": ["unix", "windows"]
-    },
-    {
       "source": "src/ODEmu.c",
       "function": "ODEmulateGetTextInfo",
       "case": "unit/cases/ODEmu/ODEmulateGetTextInfo.c",
@@ -1125,6 +1119,12 @@
       "source": "src/ODUtil.c",
       "function": "ODStringCopy",
       "case": "unit/cases/ODUtil/ODStringCopy.c",
+      "platforms": ["unix", "windows", "dos16", "dos32"]
+    },
+    {
+      "source": "src/ODUtil.c",
+      "function": "ODParseOpenHandle",
+      "case": "unit/cases/ODUtil/ODParseOpenHandle.c",
       "platforms": ["unix", "windows", "dos16", "dos32"]
     },
     {

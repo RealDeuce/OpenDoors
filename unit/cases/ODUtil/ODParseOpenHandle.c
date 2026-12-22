@@ -15,6 +15,8 @@ static void accepts_zero_plus_and_platform_maximum(void)
    UT_ASSERT_EQ_UINT(0, value);
    UT_ASSERT_EQ_INT(TRUE, utt_ODParseOpenHandle("+42", &value));
    UT_ASSERT_EQ_UINT(42, value);
+   UT_ASSERT(utt_ODParseOpenHandle("2147483648", &value));
+   UT_ASSERT(value == (DWORD_PTR)2147483648UL);
    UT_ASSERT_EQ_INT(TRUE, utt_ODParseOpenHandle(&maximum[index], &value));
    UT_ASSERT(value == (DWORD_PTR)-1);
 }
