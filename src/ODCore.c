@@ -460,6 +460,7 @@ ODAPIDEF void ODCALL od_clear_keybuffer(void)
 
    /* Empty any events in the common input event queue. */
    ODInQueueEmpty(hODInputQueue);
+   ODGetInputReset();
 
    /* If we are not operating in local mode ... */
    if(od_control.baud != 0)

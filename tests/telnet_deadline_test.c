@@ -8,6 +8,7 @@
  * during decoding, with a real socket still readable at the deadline. */
 static int sockets[2];
 static unsigned milliseconds, received, expire_at;
+static unsigned advance_ms = 10;
 static unsigned polls, inject_at;
 static BYTE wire[4096];
 static size_t length;
@@ -27,7 +28,7 @@ ssize_t recv(int fd, void *buffer, size_t size, int flags)
    if(fd == sockets[0] && n > 0 && !(flags & MSG_PEEK))
    {
       ++received;
-      if(received == expire_at) milliseconds += 10;
+      if(received == expire_at) milliseconds += advance_ms;
    }
    return(n);
 }
@@ -69,6 +70,46 @@ static int CheckExpiry(BOOL absolute, unsigned poll, size_t size)
    return(0);
 }
 
+static int CheckClear(void)
+{
+   tODInputEvent event;
+   /* One usable ring entry leaves B in the socket. */
+   OD_TEST_CHECK(write(sockets[1], "AB", 2) == 2);
+   od_clear_keybuffer();
+   OD_TEST_CHECK(write(sockets[1], "C", 1) == 1);
+   OD_TEST_CHECK(od_get_input(&event, 0, GETIN_RAW) && event.chKeyPress == 'C');
+
+   /* The translator stores the NUL separately while returning Escape. */
+   OD_TEST_CHECK(write(sockets[1], "\033\0", 2) == 2);
+   OD_TEST_CHECK(od_get_input(&event, 0, GETIN_NORMAL) && event.chKeyPress == 27);
+   od_clear_keybuffer();
+   OD_TEST_CHECK(!od_get_input(&event, 0, GETIN_RAW));
+
+   /* Drain past multiple decoder yields and leave a split command intact. */
+   memset(wire, 'x', sizeof(wire));
+   wire[0] = 255;
+   wire[1] = 250;
+   memcpy(wire + sizeof(wire) - 5, "\377\360D\377\373", 5);
+   OD_TEST_CHECK(write(sockets[1], wire, sizeof(wire)) == sizeof(wire));
+   od_clear_keybuffer();
+   OD_TEST_CHECK(write(sockets[1], "\001E", 2) == 2);
+   OD_TEST_CHECK(od_get_input(&event, 0, GETIN_RAW) && event.chKeyPress == 'E');
+   OD_TEST_CHECK(!od_get_input(&event, 0, GETIN_RAW));
+
+   /* Stop on elapsed time with the socket still readable. The same clear
+    * with a stationary clock must then consume the entire remainder. */
+   memset(wire, 'x', sizeof(wire));
+   received = 0;
+   expire_at = 128;
+   advance_ms = 250;
+   OD_TEST_CHECK(write(sockets[1], wire, sizeof(wire)) == sizeof(wire));
+   od_clear_keybuffer();
+   OD_TEST_CHECK(received == expire_at);
+   od_clear_keybuffer();
+   OD_TEST_CHECK(received == sizeof(wire));
+   return(0);
+}
+
 int main(void)
 {
    tODInputEvent event;
@@ -80,6 +121,7 @@ int main(void)
       sockets[0]);
    OD_TEST_CHECK(fclose(drop) == 0);
    strcpy(od_control.info_path, "door32.sys");
+   od_control.od_in_buf_size = 2;
    od_control.od_disable = DIS_NAME_PROMPT | DIS_CARRIERDETECT |
       DIS_TIMEOUT | DIS_BPS_SETTING | DIS_LOCAL_INPUT;
    od_control.od_silent_mode = od_control.od_nocopyright = od_control.od_noexit = TRUE;
@@ -94,6 +136,7 @@ int main(void)
    OD_TEST_CHECK(!od_get_input(&event, 0, GETIN_RAW));
    OD_TEST_CHECK(write(sockets[1], "\001A", 2) == 2);
    OD_TEST_CHECK(od_get_input(&event, 0, GETIN_RAW) && event.chKeyPress == 'A');
+   OD_TEST_CHECK(CheckClear() == 0);
    od_exit(0, FALSE);
    close(sockets[1]);
    remove("door32.sys");

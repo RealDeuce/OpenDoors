@@ -57,6 +57,7 @@ tODResult ODInQueueCommitReservedEvent(tODInQueueHandle hInQueue,
 tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
    tODInputEvent *pEvent, tODMilliSec Timeout);
 void ODInQueueEmpty(tODInQueueHandle hInQueue);
+void ODGetInputReset(void);
 time_t ODInQueueGetLastActivity(tODInQueueHandle hInQueue);
 void ODInQueueResetLastActivity(tODInQueueHandle hInQueue);
 char ODInQueueExchangeLastControlKey(tODInQueueHandle hInQueue,

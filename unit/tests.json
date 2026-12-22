@@ -1215,6 +1215,12 @@
     },
     {
       "source": "src/ODGetIn.c",
+      "function": "ODGetInputReset",
+      "case": "unit/cases/ODGetIn/ODGetInputReset.c",
+      "platforms": ["unix", "windows", "dos16", "dos32"]
+    },
+    {
+      "source": "src/ODGetIn.c",
       "function": "ODGetInputWait",
       "case": "unit/cases/ODGetIn/ODGetInputWait.c",
       "platforms": ["unix", "windows", "dos16", "dos32"]

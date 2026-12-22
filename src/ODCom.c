@@ -2794,10 +2794,12 @@ tODResult ODComClearOutbound(tPortHandle hPort)
 }
 
 
+extern tODMilliSec ODMaxMSToWait;
+
 /* ----------------------------------------------------------------------------
  * ODComClearInbound()
  *
- * Removes the current contents of the serial port inbound buffer.
+ * Purges the port or drains buffered input until empty or timed out.
  *
  * Parameters: hPort - Handle to a serial port object.
  *
@@ -2848,18 +2850,48 @@ tODResult ODComClearInbound(tPortHandle hPort)
 
 #ifdef INCLUDE_DOOR32_COM
       case kComMethodDoor32:
-         return(kODRCUnsupported);
 #endif /* INCLUDE_DOOR32_COM */
-
-#ifdef INCLUDE_SOCKET_COM
-      case kComMethodSocket:
-			return(kODRCUnsupported);
-#endif /* INCLUDE_SOCKET_COM */
-
 #ifdef INCLUDE_STDIO_COM
       case kComMethodStdIO:
-			return(kODRCUnsupported);
 #endif
+#ifdef INCLUDE_SOCKET_COM
+      case kComMethodSocket:
+      {
+         tODTimer Timer;
+         tODMilliSec SavedWait = ODMaxMSToWait;
+         tODResult Result;
+         char ch;
+
+         /* Use the normal decoder so a partial Telnet command survives
+          * the clear. Never wait for the next key or protocol fragment. */
+         ODMaxMSToWait = 0;
+         ODTimerStart(&Timer, 250);
+         for(;;)
+         {
+            if(ODTimerElapsed(&Timer))
+            {
+               Result = kODRCTimeout;
+               break;
+            }
+            Result = ODComGetByte(hPort, &ch, FALSE);
+            if(Result == kODRCSuccess) continue;
+            if(Result == kODRCNothingWaiting)
+            {
+               /* A socket poll can yield after a run of protocol bytes. */
+               if(pPortInfo->Method == kComMethodSocket)
+               {
+                  int nWaiting = 0;
+                  ODComInbound(hPort, &nWaiting);
+                  if(nWaiting > 0) continue;
+               }
+               Result = kODRCSuccess;
+            }
+            break;
+         }
+         ODMaxMSToWait = SavedWait;
+         return(Result);
+      }
+#endif /* INCLUDE_SOCKET_COM */
       default:
          /* If we get here, then the current serial I/O method is not */
          /* handled by this function.                                 */
@@ -3023,7 +3055,6 @@ tODResult ODComInbound(tPortHandle hPort, int *pnInboundWaiting)
  *
  *     Return: kODRCSuccess on success, or an error code on failure.
  */
-extern tODMilliSec ODMaxMSToWait;
 tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait)
 {
    tPortInfo *pPortInfo = ODHANDLE2PTR(hPort, tPortInfo);

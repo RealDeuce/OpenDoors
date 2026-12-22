@@ -327,7 +327,7 @@ ODAPIDEF void ODCALL od_kernel(void)
    tODInputEvent InputEvent;
    tODResult InputResult;
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
-   unsigned nSocketBytes = 0;
+   unsigned nRemoteBytes = 0;
 #endif
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32) || defined(ODPLAT_WIN32)
    WORD wKey;
@@ -404,8 +404,9 @@ ODAPIDEF void ODCALL od_kernel(void)
          ODMaxMSToWait = 0;
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
          /* A disabled keyboard discards input without filling the queue.
-          * Even a continuous socket stream must yield to the timers. */
-         if(od_control.od_com_method == COM_SOCKET && ++nSocketBytes == 64)
+          * Yield even on non-socket streams so a clear can start its drain. */
+         if((od_control.od_com_method == COM_SOCKET
+            || !od_control.od_user_keyboard_on) && ++nRemoteBytes == 64)
             break;
 #endif
       }

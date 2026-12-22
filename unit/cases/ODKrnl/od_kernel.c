@@ -603,6 +603,17 @@ static void yields_to_timers_during_continuous_socket_input(void)
    utt_od_kernel();
    UT_ASSERT(ut_remote_index > 0 && ut_remote_index < ut_remote_count);
    UT_ASSERT_EQ_UINT(1, ut_time_update_calls);
+
+   /* Clearing input first calls the kernel. A disabled keyboard must
+    * yield even on a stream without socket framing. */
+   ut_remote_index = 0;
+#ifdef ODPLAT_WIN32
+   od_control.od_com_method = COM_DOOR32;
+#else
+   od_control.od_com_method = COM_STDIO;
+#endif
+   utt_od_kernel();
+   UT_ASSERT(ut_remote_index > 0 && ut_remote_index < ut_remote_count);
 }
 #endif
 

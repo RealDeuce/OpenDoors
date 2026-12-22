@@ -199,6 +199,14 @@ static BOOL ODGetInputCore(tODInputEvent *pInputEvent,
    tODMilliSec TimeToWait, WORD wFlags,
    const tODInputDeadline *pDeadline);
 
+/* Drop lookahead that has already left the common input queue. */
+void ODGetInputReset(void)
+{
+   szCurrentSequence[0] = '\0';
+   bDoorwaySequence = FALSE;
+   ePendingDoorwayPrefix = kNoDoorwayPrefix;
+}
+
 static tODResult ODGetInputWait(tODInputEvent *pEvent,
    tODMilliSec TimeToWait)
 {
