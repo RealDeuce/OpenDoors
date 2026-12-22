@@ -10,7 +10,12 @@ char od_get_key(BOOL bWait);
 
 ## Description
 
-[`od_get_key()`](od_get_key.md) returns remote keystrokes and enabled local
+[`od_get_key()`](od_get_key.md) returns CP437 characters when
+[`UTF-8 input`](od_set_input_utf8.md) is enabled. It skips malformed and
+unmappable characters. For binary data use [`od_get_input()`](od_get_input.md)
+with [`GETIN_RAW`](../constants/input.md#getin_raw).
+
+It returns remote keystrokes and enabled local
 keyboard input in arrival order. Local keys consumed as OpenDoors sysop
 commands do not enter this queue; other local input can therefore operate the
 door in the same manner as remote input.

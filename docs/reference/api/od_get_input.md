@@ -24,11 +24,13 @@ typedef struct {
     tODInputEventType EventType;
     BOOL bFromRemote;
     char chKeyPress;
+    DWORD dwCodePoint;
 } tODInputEvent;
 ```
 
-[`EVENT_CHARACTER`](../constants/input.md#event_character) means that
-[`chKeyPress`](../types.md#chkeypress) contains one ordinary input byte.
+For [`EVENT_CHARACTER`](../constants/input.md#event_character), read
+[`chKeyPress`](../types.md#chkeypress) for byte input or
+[`dwCodePoint`](../types.md#dwcodepoint) for Unicode input.
 [`EVENT_EXTENDED_KEY`](../constants/input.md#event_extended_key) means that it
 contains one of the [`OD_KEY_*`](../constants/input.md#extended-key-codes)
 values. [`bFromRemote`](../types.md#bfromremote) is
@@ -80,6 +82,8 @@ must bound both the initial wait and any extended-sequence translation wait.
 | --- | --- |
 | [`GETIN_NORMAL`](../constants/input.md#getin_normal) | Translate recognized terminal sequences and control-key alternatives. |
 | [`GETIN_RAW`](../constants/input.md#getin_raw) | Return remote bytes individually as character events, including NUL (`0x00`). |
+| [`GETIN_UNICODE`](../constants/input.md#getin_unicode) | Return one Unicode scalar value in `dwCodePoint`, including characters outside CP437. |
+| [`GETIN_UTF8`](../constants/input.md#getin_utf8) | Preserve remote UTF-8 bytes while recognizing key sequences. |
 | [`GETIN_RAWCTRL`](../constants/input.md#getin_rawctrl) | Translate terminal sequences but return the control-key alternatives as ordinary character events. |
 
 [`GETIN_RAW`](../constants/input.md#getin_raw) takes precedence over
@@ -87,7 +91,16 @@ must bound both the initial wait and any extended-sequence translation wait.
 Local extended keys still arrive as
 [`EVENT_EXTENDED_KEY`](../constants/input.md#event_extended_key). On a Telnet
 socket, Telnet protocol processing takes place before the bytes reach the input
-queue. OpenDoors does not convert incoming UTF-8 to CP437. See
+queue.
+
+With [`UTF-8 input`](od_set_input_utf8.md) enabled, translated byte reads
+skip malformed sequences and characters outside CP437. The original wait
+budget applies across skipped characters and incomplete sequences. An
+immediate poll may stop after 64 bytes of skipped or incomplete input.
+With [`GETIN_UNICODE`](../constants/input.md#getin_unicode), malformed
+UTF-8 yields U+FFFD and unmappable characters retain their Unicode values.
+An incomplete sequence survives a timeout. A subsequent raw read can
+retrieve its bytes. See
 [Character translation](../../guides/terminal-screen.md#character-translation)
 for an example of reading remote bytes.
 

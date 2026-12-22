@@ -12,8 +12,8 @@ door.clear_input() -> None
 
 Clears native type-ahead, any partial UTF-8 character, replayed input and the pending
 CR LF pairing state. This affects both local and remote keys. Use it only when losing
-already received data is acceptable. For a lossless transition to a protocol, finish
-reading pending characters before switching to raw input.
+already received data is acceptable. Raw reads can recover a saved UTF-8
+prefix without clearing the queue.
 
 ## Return value
 

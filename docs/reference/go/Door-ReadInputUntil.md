@@ -13,7 +13,7 @@ func (d *Door) ReadInputUntil(mode InputMode, end time.Duration) (Input, bool, e
 Pass an absolute duration from [Door.Elapsed](Door-Elapsed.md) plus the time budget. The range is zero through 4,294,967,295 seconds plus 999 ms. Fractions round up to the next millisecond.
 
 Use the [ReadInput modes](Door-ReadInput.md) to choose escape translation,
-control shortcuts or raw remote input. `Input.Source` identifies the keyboard
+control shortcuts, CP437 or raw remote input. `Input.Source` identifies the keyboard
 or caller. `Input.Extended` marks a scan code in `Input.Byte`. Translation
 stops waiting at `end`. A past deadline leaves the queue untouched.
 For a nonblocking initial check, use `ReadInput(mode, 0)`.
@@ -24,7 +24,7 @@ The `Input`, true and nil when available. A byte of zero is valid. Expiry gives 
 
 ## Errors
 
-An invalid mode or deadline gives `ErrInvalidParameter`. Finish any partial decoded character and consume any replayed key first. Switching with either pending returns `ErrUnsupported`. [ClearInput](Door-ClearInput.md) also discards queued input.
+An invalid mode or deadline gives `ErrInvalidParameter`. A replayed key blocks wire byte reads with `ErrUnsupported` until a decoded read consumes it. [ClearInput](Door-ClearInput.md) also discards queued input.
 
 ## Example
 

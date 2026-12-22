@@ -3,6 +3,10 @@
 #ifndef OD_CP437_H
 #define OD_CP437_H
 
+/* Positive byte count on success, zero for an incomplete prefix, or
+ * negative length of the malformed subpart. Supply at least one byte. */
+int ODDecodeUTF8(const BYTE *s, unsigned length, DWORD *value);
+
 #define OD_CP437_HIGH \
    0x00C7, 0x00FC, 0x00E9, 0x00E2, 0x00E4, 0x00E0, 0x00E5, 0x00E7, \
    0x00EA, 0x00EB, 0x00E8, 0x00EF, 0x00EE, 0x00EC, 0x00C4, 0x00C5, \

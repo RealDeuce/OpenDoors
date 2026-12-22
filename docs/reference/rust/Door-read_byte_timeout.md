@@ -12,10 +12,8 @@ pub fn read_byte_timeout(&mut self, timeout: Duration) -> Result<Option<u8>>
 
 This is the single-byte form of `read_raw`. The byte has passed through transport
 framing but has not been decoded into a character. A zero duration polls once. Finite
-waits round up to whole milliseconds. The maximum is 4,294,967,294 ms. Complete any
-partial character and consume any replayed key first. Otherwise the call reports
-`Error::Unsupported`. Clearing input explicitly discards both and all queued
-type-ahead.
+waits round up to whole milliseconds. The maximum is 4,294,967,294 ms. A saved UTF-8
+prefix is returned first. A pending operator key or replay yields `Error::Unsupported`.
 
 ## Return value
 

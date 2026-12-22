@@ -206,6 +206,7 @@ typedef struct {
     tODInputEventType EventType;
     BOOL bFromRemote;
     char chKeyPress;
+    DWORD dwCodePoint;
 } tODInputEvent;
 ```
 
@@ -238,6 +239,17 @@ comparing with key definitions above 127, such as [`OD_KEY_F11`](constants/input
 
 The structure contains one event only. Its contents are replaced by the next
 successful call.
+
+#### `dwCodePoint`
+
+Normal character events contain the Unicode value of the CP437 byte
+in `chKeyPress`. [`GETIN_UNICODE`](constants/input.md#getin_unicode)
+also delivers characters outside CP437 and sets `chKeyPress` to zero
+for those characters. [`GETIN_RAW`](constants/input.md#getin_raw) and
+[`GETIN_UTF8`](constants/input.md#getin_utf8) set `dwCodePoint` to zero
+for character events.
+For an extended key both fields contain the key code, with the byte
+promoted as unsigned. See [`od_get_input()`](api/od_get_input.md).
 
 ## Multiline editor types
 

@@ -16,7 +16,11 @@ multiple bytes under one time limit.
 
 `input_mode::translated` recognizes terminal sequences and control-key alternatives.
 `raw_controls` translates sequences but leaves control bytes intact. `raw` delivers
-remote bytes individually, including NUL.
+remote bytes individually, including NUL. These modes return saved bytes first.
+Use `cp437` for CP437 input with translated controls or `cp437_raw_controls`
+to preserve controls. Both skip malformed UTF-8 and unmappable characters,
+including leftover continuation bytes after a raw read. An immediate poll
+can stop after 64 samples. Use [`read_event`](door-read_event.md) for Unicode.
 
 ## Return value
 
@@ -27,10 +31,8 @@ An optional `byte_event` containing `unsigned char byte`, `bool extended` and
 ## Errors
 
 A negative deadline or one whose seconds exceed the native [`DWORD`](../types.md#dword) range reports
-`errc::invalid_argument`. Carrier loss can report `errc::disconnected`. Finish a
-partial decoded key or deliberately discard it with
-[`clear_input`](door-clear_input.md) first. Pending decoded input reports
-`errc::unsupported`.
+`errc::invalid_argument`. Carrier loss can report `errc::disconnected`. A replayed key can
+block a wire byte read with `errc::unsupported`. Consume the event or clear input.
 
 ## Example
 

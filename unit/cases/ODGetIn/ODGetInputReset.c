@@ -5,7 +5,9 @@ static void drops_buffered_sequence_and_doorway_prefix(void)
    szCurrentSequence[2] = 0;
    bDoorwaySequence = TRUE;
    ePendingDoorwayPrefix = kRemoteDoorwayPrefix;
+   nUTF8 = 2;
    utt_ODGetInputReset();
+   UT_ASSERT_EQ_UINT(0, nUTF8);
    UT_ASSERT_EQ_INT(0, szCurrentSequence[0]);
    UT_ASSERT(!bDoorwaySequence);
    UT_ASSERT_EQ_INT(kNoDoorwayPrefix, ePendingDoorwayPrefix);

@@ -26,7 +26,7 @@ struct popup_options {
 enum class popup_navigation { cancel, left, right };
 using popup_result = std::variant<std::size_t, popup_navigation>;
 
-enum class input_mode { translated, raw, raw_controls };
+enum class input_mode { translated, raw, raw_controls, cp437, cp437_raw_controls };
 struct byte_event {
     unsigned char byte;
     bool extended;

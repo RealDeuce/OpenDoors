@@ -183,7 +183,25 @@ int main(int argc, char** argv)
             CHECK(d.read_key() == key(next));
         }
         CHECK(!d.read_event_for(30ms));
-        d.clear_input();
+        auto lead = d.read_byte_event(0ms, input_mode::raw);
+        CHECK(lead && lead->byte == 0xc3);
+        d.print("modes");
+        auto mapped = d.read_byte_event(1s, input_mode::cp437);
+        CHECK(mapped && mapped->byte == 0x82 && mapped->source == origin::remote);
+        auto ctrl = d.read_byte_event_until(d.elapsed() + 1s, input_mode::cp437_raw_controls);
+        CHECK(ctrl && !ctrl->extended && ctrl->byte == 5);
+        auto up = d.read_byte_event(1s, input_mode::cp437);
+        CHECK(up && up->extended && up->byte == OD_KEY_UP);
+        CHECK(d.read_byte_event(1s).value().byte == 0xc3);
+        CHECK(d.read_byte_event(1s).value().byte == 0xa9);
+        CHECK(d.read_key() == key(U'�'));
+        d.print("partial");
+        await_queue(d);
+        CHECK(!d.read_byte_event(30ms, input_mode::cp437));
+        CHECK(!d.read_byte_event_until(0ms, input_mode::raw));
+        CHECK(d.read_byte_event(0ms, input_mode::raw).value().byte == 0xf0);
+        d.print("sync");
+        CHECK(d.read_byte_event(1s, input_mode::cp437).value().byte == 'Z');
         d.print("line");
         CHECK(d.read_line(3) == "Aé");
     }

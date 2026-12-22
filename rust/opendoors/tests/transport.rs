@@ -158,11 +158,8 @@ fn child() -> Result<()> {
             peer.write_all(b"\xc3")?;
             assert!(d.read_event_timeout(Duration::from_millis(50))?.is_none());
             peer.write_all(b"\xa9\0")?;
-            assert!(matches!(
-                d.read_byte_timeout(LIMIT),
-                Err(Error::Unsupported(_))
-            ));
-            assert_eq!(d.read_key()?, Key::Char('é'));
+            assert_eq!(d.read_byte_timeout(LIMIT)?, Some(0xc3));
+            assert_eq!(d.read_byte_timeout(LIMIT)?, Some(0xa9));
             assert_eq!(d.read_byte_timeout(LIMIT)?, Some(0));
             // A failed decode leaves the non-continuation byte for replay.
             // Raw mode must never skip it to consume a later byte.

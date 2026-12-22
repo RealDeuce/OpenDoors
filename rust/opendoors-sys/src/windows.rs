@@ -143,6 +143,8 @@ pub const POPUP_RIGHT: i32 = -3;
 pub const GETIN_NORMAL: u32 = 0;
 pub const GETIN_RAW: u32 = 1;
 pub const GETIN_RAWCTRL: u32 = 2;
+pub const GETIN_UTF8: u32 = 4;
+pub const GETIN_UNICODE: u32 = 8;
 pub const BOX_UPPERLEFT: u32 = 0;
 pub const BOX_TOP: u32 = 1;
 pub const BOX_UPPERRIGHT: u32 = 2;
@@ -349,6 +351,7 @@ pub struct tODInputEvent {
     pub EventType: tODInputEventType,
     pub bFromRemote: BOOL,
     pub chKeyPress: ::std::os::raw::c_char,
+    pub dwCodePoint: DWORD,
 }
 unsafe extern "system" {
     pub fn ODConfigInit();
@@ -789,6 +792,30 @@ unsafe extern "system" {
         wMilliseconds: WORD,
         wFlags: WORD,
     ) -> BOOL;
+}
+unsafe extern "system" {
+    pub fn od_set_input_utf8(enabled: BOOL);
+}
+unsafe extern "system" {
+    pub fn od_unicode_to_cp437(codepoint: DWORD) -> ::std::os::raw::c_int;
+}
+unsafe extern "system" {
+    pub fn od_cp437_to_unicode(character: BYTE) -> DWORD;
+}
+unsafe extern "system" {
+    pub fn od_utf8_to_cp437(
+        dest: *mut ::std::os::raw::c_char,
+        dest_size: usize,
+        src: *const ::std::os::raw::c_char,
+        replacement: ::std::os::raw::c_uchar,
+    ) -> usize;
+}
+unsafe extern "system" {
+    pub fn od_cp437_to_utf8(
+        dest: *mut ::std::os::raw::c_char,
+        dest_size: usize,
+        src: *const ::std::os::raw::c_char,
+    ) -> usize;
 }
 unsafe extern "system" {
     pub fn od_key_pending() -> BOOL;

@@ -57,6 +57,16 @@ tODResult ODInQueueCommitReservedEvent(tODInQueueHandle hInQueue,
 tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
    tODInputEvent *pEvent, tODMilliSec Timeout);
 void ODInQueueEmpty(tODInQueueHandle hInQueue);
+typedef struct
+{
+   DWORD dwSeconds;
+   WORD wMilliseconds;
+} tODInputDeadline;
+
+BOOL ODReadInput(tODInputEvent *event,
+   tODMilliSec timeout, WORD flags, const tODInputDeadline *deadline,
+   BOOL literal);
+BOOL ODGetInputBuffered(void);
 void ODGetInputReset(void);
 time_t ODInQueueGetLastActivity(tODInQueueHandle hInQueue);
 void ODInQueueResetLastActivity(tODInQueueHandle hInQueue);

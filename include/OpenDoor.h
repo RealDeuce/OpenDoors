@@ -74,6 +74,8 @@
 #ifndef _INC_OPENDOOR
 #define _INC_OPENDOOR
 
+#include <stddef.h>
+
 #if (__STDC_VERSION__ >= 199901L) || (__cplusplus >= 201103L)
 #include <stdint.h>
 #endif
@@ -482,6 +484,7 @@ typedef struct
    tODInputEventType EventType;
    BOOL bFromRemote;
    char chKeyPress;
+   DWORD dwCodePoint;
 } tODInputEvent;
 
 #ifdef ODPLAT_DOS32
@@ -629,6 +632,8 @@ typedef struct
 #define GETIN_NORMAL          0x0000
 #define GETIN_RAW             0x0001
 #define GETIN_RAWCTRL         0x0002
+#define GETIN_UTF8            0x0004  /* Keep encoded bytes, translate keys. */
+#define GETIN_UNICODE         0x0008  /* Keep characters outside CP437. */
 
 /* od_control.od_box_chars array indicies. */
 #define BOX_UPPERLEFT         0
@@ -1227,6 +1232,13 @@ ODAPIDEF BOOL ODCALL   od_get_input(tODInputEvent *pInputEvent,
                           tODMilliSec TimeToWait, WORD wFlags);
 ODAPIDEF BOOL ODCALL   od_get_input_until(tODInputEvent *pInputEvent,
                           DWORD dwSeconds, WORD wMilliseconds, WORD wFlags);
+ODAPIDEF void ODCALL   od_set_input_utf8(BOOL enabled);
+ODAPIDEF int ODCALL    od_unicode_to_cp437(DWORD codepoint);
+ODAPIDEF DWORD ODCALL  od_cp437_to_unicode(BYTE character);
+ODAPIDEF size_t ODCALL od_utf8_to_cp437(char *dest, size_t dest_size,
+                          const char *src, unsigned char replacement);
+ODAPIDEF size_t ODCALL od_cp437_to_utf8(char *dest, size_t dest_size,
+                          const char *src);
 ODAPIDEF BOOL ODCALL   od_key_pending(void);
 ODAPIDEF char ODCALL   od_get_key(BOOL bWait);
 ODAPIDEF BOOL ODCALL   od_gettext(INT nLeft, INT nTop, INT nRight,

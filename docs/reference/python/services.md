@@ -13,7 +13,7 @@ and [resource handles](resources.md).
 | [`write_raw(data, timeout=None)`](Door-write_raw.md) | Number of source `bytes` accepted or a `SendError`. |
 | [`suppress_unsolicited_output()`](Door-suppress_unsolicited_output.md) | Context manager that defers warnings and chat. |
 
-Complete or clear pending text before reading raw bytes. Use `None` to
+Raw reads return any saved UTF-8 prefix first. Use `None` to
 wait indefinitely, a zero `timedelta` for one attempt or a positive
 `timedelta` for a bounded wait. Reads wait for the first byte then drain
 available input. Expiry before progress raises `TimeoutError`.

@@ -98,14 +98,22 @@ inline std::string decode(std::string_view bytes, encoding format, encoding_erro
     return result;
 }
 
+inline std::optional<unsigned char> cp437_byte(char32_t scalar) noexcept
+{
+    if (scalar < 128)
+        return static_cast<unsigned char>(scalar);
+    auto index = high_cp437.find(scalar);
+    if (index == high_cp437.npos)
+        return {};
+    return static_cast<unsigned char>(128 + index);
+}
+
 inline std::string encode(std::string_view text, encoding_errors policy)
 {
     std::string result;
     while (auto scalar = next_utf8(text, policy)) {
-        if (*scalar < 128) {
-            result.push_back(static_cast<char>(*scalar));
-        } else if (auto index = high_cp437.find(*scalar); index != high_cp437.npos) {
-            result.push_back(static_cast<char>(128 + index));
+        if (auto byte = cp437_byte(*scalar)) {
+            result.push_back(static_cast<char>(*byte));
         } else if (policy == encoding_errors::replace) {
             result.push_back('?');
         } else {

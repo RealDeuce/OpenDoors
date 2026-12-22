@@ -30,7 +30,7 @@ void *utm_memcpy(void *output, const void *input, size_t size)
    unsigned char *destination = output;
    const unsigned char *source = input;
    size_t index;
-   UT_ASSERT_EQ_UINT(sizeof(tODInputEvent), size);
+   UT_ASSERT_EQ_UINT(sizeof(tQueuedEvent), size);
    for(index = 0; index < size; ++index) destination[index] = source[index];
    ++ut_copy_calls;
    return output;
@@ -150,13 +150,18 @@ static void removes_event_after_semaphore_wait(void)
 {
    tODInputEvent output;
    tODInQueueHandle handle = ut_queue_handle(4, 0, 3);
-   ut_events[3].EventType = EVENT_CHARACTER;
+   ut_events[3].EventType = EVENT_EXTENDED_KEY;
+   ut_events[3].bFromRemote = TRUE;
    ut_events[3].chKeyPress = 'q';
+   output.dwCodePoint = 0xffffffffUL;
    reset_threaded_wait();
    ut_semaphore_result = kODRCSuccess;
    UT_ASSERT_EQ_INT(kODRCSuccess,
       utt_ODInQueueGetNextEvent(handle, &output, OD_NO_TIMEOUT));
    UT_ASSERT_EQ_INT('q', output.chKeyPress);
+   UT_ASSERT_EQ_INT(EVENT_EXTENDED_KEY, output.EventType);
+   UT_ASSERT(output.bFromRemote);
+   UT_ASSERT(output.dwCodePoint == 0);
    UT_ASSERT_EQ_INT(0, ut_queue.nOutIndex);
    UT_ASSERT_EQ_INT(1, ut_copy_calls);
    UT_ASSERT_EQ_INT(1, ut_locks);
@@ -477,11 +482,17 @@ static void removes_immediately_waiting_event_and_wraps(void)
 {
    tODInputEvent output;
    tODInQueueHandle handle = ut_queue_handle(4, 0, 3);
+   ut_events[3].EventType = EVENT_EXTENDED_KEY;
+   ut_events[3].bFromRemote = TRUE;
    ut_events[3].chKeyPress = 'q';
+   output.dwCodePoint = 0xffffffffUL;
    reset_wait_mocks();
    UT_ASSERT_EQ_INT(kODRCSuccess,
       utt_ODInQueueGetNextEvent(handle, &output, 0));
    UT_ASSERT_EQ_INT('q', output.chKeyPress);
+   UT_ASSERT_EQ_INT(EVENT_EXTENDED_KEY, output.EventType);
+   UT_ASSERT(output.bFromRemote);
+   UT_ASSERT(output.dwCodePoint == 0);
    UT_ASSERT_EQ_INT(0, ut_queue.nOutIndex);
    UT_ASSERT_EQ_INT(0, ut_kernel_calls);
 }

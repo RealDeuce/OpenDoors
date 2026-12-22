@@ -12,22 +12,26 @@ import (
 type InputMode uint8
 
 const (
-	PreserveControls  InputMode = iota // Translate escape sequences only.
-	TranslateControls                  // Also translate control-key shortcuts.
-	RawInput                           // Preserve remote bytes, including terminal sequences.
+	PreserveControls      InputMode = iota // Translate escape sequences only.
+	TranslateControls                      // Also translate control-key shortcuts.
+	RawInput                               // Preserve remote bytes, including terminal sequences.
+	CP437Input                             // Translate controls and skip characters outside CP437.
+	CP437PreserveControls                  // As CP437Input, preserving control bytes.
 )
 
-// Input is a single byte or scan code, before Unicode decoding.
+// Input is a wire byte, a CP437 byte or an extended scan code.
 type Input struct {
 	Source   InputSource
 	Byte     byte
 	Extended bool
 }
 
-// ReadInput reads one native input sample. Use ReadEvent for decoded text.
+// ReadInput reads one byte or extended key. CP437 modes skip malformed
+// and unmapped characters. Other modes return wire bytes, including saved
+// UTF-8 prefixes. Use ReadEvent for decoded text.
 func (d *Door) ReadInput(mode InputMode, timeout time.Duration) (Input, bool, error) {
 	ms, err := waitMillis(timeout)
-	if err != nil || mode > RawInput {
+	if err != nil || mode > CP437PreserveControls {
 		return Input{}, false, ErrInvalidParameter
 	}
 	return d.input(mode, func() (native.Wait, int) { return native.Deadline(ms) })
@@ -36,7 +40,7 @@ func (d *Door) ReadInput(mode InputMode, timeout time.Duration) (Input, bool, er
 // ReadInputUntil reads a single sample before an absolute session deadline.
 func (d *Door) ReadInputUntil(mode InputMode, end time.Duration) (Input, bool, error) {
 	w, err := absolute(end)
-	if err != nil || mode > RawInput {
+	if err != nil || mode > CP437PreserveControls {
 		return Input{}, false, ErrInvalidParameter
 	}
 	return d.input(mode, func() (native.Wait, int) { return w, 0 })
@@ -48,23 +52,68 @@ func (d *Door) input(mode InputMode, deadline func() (native.Wait, int)) (Input,
 		return Input{}, false, err
 	}
 	defer s.mu.Unlock()
-	if s.pendingCharacter() {
-		return Input{}, false, ErrUnsupported
-	}
 	wait, code := deadline()
 	if err = s.result("session time", code); err != nil {
 		return Input{}, false, err
 	}
-	sample, ok, code := native.InputMode(wait, int(mode))
-	if err = s.result("input", code); err != nil || !ok {
-		return Input{}, false, err
+	mapped := mode == CP437Input || mode == CP437PreserveControls
+	if !mapped && s.decoder.replay != nil {
+		return Input{}, false, ErrUnsupported
 	}
-	clear(s.decoder.afterCR[:])
-	in := Input{Byte: sample.Byte, Extended: sample.Extended}
-	if sample.Remote && !native.Local() {
-		in.Source = RemoteInput
+	if s.pendingCharacter() {
+		expired, code := wait.Expired()
+		if err := s.result("session time", code); err != nil || expired {
+			return Input{}, false, err
+		}
 	}
-	return in, true, nil
+	_, _, _, _, utf := native.Terminal()
+	local := native.Local()
+	if mode == CP437Input {
+		mode = TranslateControls
+	} else if mode == CP437PreserveControls {
+		mode = PreserveControls
+	}
+	for polls := 0; ; polls++ {
+		if mapped && wait == (native.Wait{}) && polls == 64 {
+			return Input{}, false, nil
+		}
+		var sample native.Sample
+		switch {
+		case s.decoder.replay != nil:
+			sample = *s.decoder.replay
+			s.decoder.replay = nil
+		case len(s.decoder.prefix) > 0 && !mapped:
+			sample = s.decoder.takeByte()
+		case s.decoder.orphaned():
+			s.decoder.takeByte()
+			continue
+		default:
+			next, ok, code := native.InputMode(wait, int(mode))
+			if err = s.result("input", code); err != nil || !ok {
+				return Input{}, false, err
+			}
+			sample = next
+		}
+		in := Input{Byte: sample.Byte, Extended: sample.Extended}
+		if sample.Remote && !local {
+			in.Source = RemoteInput
+		}
+		s.decoder.afterCR[in.Source] = false
+		if mapped && utf && sample.Remote {
+			ev, ready, _ := s.decoder.accept(sample, true, local, Replace)
+			if !ready {
+				continue
+			}
+			if ev.Key.Code == KeyRune {
+				b, ok := cp437Byte(ev.Key.Rune)
+				if !ok {
+					continue
+				}
+				in.Byte = b
+			}
+		}
+		return in, true, nil
+	}
 }
 
 // prompt serializes native input consumers with the Go decoder.

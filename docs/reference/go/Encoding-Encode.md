@@ -38,6 +38,7 @@ return nil
 
 ## See also
 
+[`EncodeCP437`](EncodeCP437.md),
 [`Encoding.Decode`](Encoding-Decode.md),
 [`Door.WriteEncoded`](Door-WriteEncoded.md),
 [Go errors](index.md#errors)

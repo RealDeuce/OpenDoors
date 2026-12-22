@@ -62,6 +62,15 @@ func Deadline(ms uint32) (Wait, int) {
 	return Wait{seconds: C.DWORD(end / 1000), fraction: C.WORD(end % 1000), timed: true}, 0
 }
 
+// Expired checks the same absolute limit before consuming buffered bytes.
+func (w Wait) Expired() (bool, int) {
+	if !w.timed {
+		return false, 0
+	}
+	ms, code := Elapsed()
+	return ms >= uint64(w.seconds)*1000+uint64(w.fraction), code
+}
+
 func Local() bool { return C.odgo_is_local() != 0 }
 
 func Input(wait Wait, raw bool) (Sample, bool, int) {

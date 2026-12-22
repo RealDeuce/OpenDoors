@@ -540,6 +540,18 @@ impl Encoding {
             Self::Utf8 => Ok(text.as_bytes().to_vec()),
         }
     }
+    /// Replace unmappable CP437 characters with the supplied byte, or skip
+    /// them with None. UTF-8 always retains the original text.
+    pub fn encode_with(self, text: &str, replacement: Option<u8>) -> Vec<u8> {
+        match self {
+            Self::Cp437 => text
+                .chars()
+                .filter_map(|ch| crate::backend::cp437_byte(ch).or(replacement))
+                .collect(),
+            Self::Utf8 => text.as_bytes().to_vec(),
+        }
+    }
+
     /// Decode a complete data record, preserving embedded control characters.
     pub fn decode(self, bytes: &[u8]) -> Result<String> {
         match self {

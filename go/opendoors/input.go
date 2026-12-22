@@ -85,6 +85,17 @@ type decoder struct {
 	afterCR [RemoteInput + 1]bool
 }
 
+func (dec *decoder) takeByte() native.Sample {
+	b := dec.prefix[0]
+	dec.prefix = dec.prefix[1:]
+	return native.Sample{Byte: b, Remote: true}
+}
+
+// A byte read may have taken the lead byte from a buffered character.
+func (dec *decoder) orphaned() bool {
+	return len(dec.prefix) > 0 && dec.prefix[0] < 0xc2
+}
+
 func (dec *decoder) accept(sample native.Sample, utf, local bool, policy EncodingErrors) (Event, bool, error) {
 	var ev Event
 	if sample.Remote && !local {
@@ -165,6 +176,23 @@ func (s *session) read(ms uint32) (Event, bool, error) {
 func (s *session) readUntil(wait native.Wait) (Event, bool, error) {
 	_, _, _, _, utf := native.Terminal()
 	local := native.Local()
+	if s.pendingCharacter() {
+		expired, code := wait.Expired()
+		if err := s.result("session time", code); err != nil || expired {
+			return Event{}, false, err
+		}
+	}
+	if s.decoder.orphaned() {
+		s.decoder.takeByte()
+		if s.policy == Strict {
+			return Event{}, false, ErrEncoding
+		}
+		ev := Event{Key: Key{Rune: utf8.RuneError}}
+		if !local {
+			ev.Source = RemoteInput
+		}
+		return ev, true, nil
+	}
 	for {
 		var sample native.Sample
 		if s.decoder.replay != nil {

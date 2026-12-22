@@ -45,6 +45,10 @@ extern "C" void ODCALL od_init()
     if (scenario == "disconnect")
         control.od_before_exit();
 }
+extern "C" void ODCALL od_set_input_utf8(BOOL enabled)
+{
+    CHECK(starts == 1 && !enabled);
+}
 extern "C" void ODCALL od_kernel() {}
 extern "C" void ODCALL od_exit(INT status, BOOL hangup)
 {

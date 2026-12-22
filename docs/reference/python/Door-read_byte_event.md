@@ -1,6 +1,6 @@
 # `Door.read_byte_event` (Python)
 
-Read an undecoded byte or extended key with source information.
+Read a wire or CP437 byte or an extended key with source information.
 
 ## Synopsis
 
@@ -19,7 +19,12 @@ NORMAL translates escape sequences and control shortcuts. RAW_CONTROL keeps cont
 bytes. RAW preserves each remote byte, including Escape and NUL. Local extended keys
 can still arrive. CR and LF stay separate. A relative timeout bounds the first wait.
 Translation can add 250 ms between bytes. Use `until=door.elapsed + duration` to
-bound the entire sequence.
+bound the entire sequence. These modes deliver any saved UTF-8 prefix first.
+
+Use `InputMode.CP437` to translate controls or `InputMode.CP437_RAW_CONTROL`
+to keep control bytes. Both modes skip malformed and unmappable characters
+and share one timeout across all bytes. A poll can stop after 64 samples.
+Use [`read_event()`](Door-read_event.md) for Unicode characters.
 
 ## Return value
 
@@ -28,8 +33,8 @@ This leaves `last_key_source` unchanged.
 
 ## Errors
 
-Choose either a timeout or a deadline. Finish incomplete decoded text first or call
-`clear_input()` to discard it. A pending decoder byte raises `Unsupported`.
+Choose either a timeout or a deadline. A replayed event can block wire byte
+reads with `Unsupported` until a decoded read consumes it or input is cleared.
 
 ## Example
 

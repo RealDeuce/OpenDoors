@@ -111,6 +111,9 @@ def input_case(directory, program, case):
             for byte in (0xf0, 0x9f, 0x94):
                 exchange(b"one", bytes([byte]))
             exchange(b"rest", b"\x91\xc3X\xffA\xc3")
+            exchange(b"modes", b"\xa9\xff" + "🔑é\x05\x05é�".encode())
+            exchange(b"partial", b"\xf0\x9f\x94")
+            exchange(b"sync", b"\x91Z")
             exchange(b"line", "AéZ\r".encode())
 
 
@@ -128,7 +131,7 @@ def transport(directory, program, case):
             check(data)
             peer.sendall(b"\xc3")
             check(b"resume")
-            peer.sendall(b"\xa9\0\xc3X!")
+            peer.sendall(b"\xc3\xa9\0\xc3X!")
         else:
             check(b"\xff\xfd\x05")
             check(b"\r\xff\xff" if case in ("tx", "both") else b"\r\0\xff\xff")

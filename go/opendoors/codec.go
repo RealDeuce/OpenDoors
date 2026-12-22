@@ -36,13 +36,19 @@ var codePage = func() map[rune]byte {
 	return m
 }()
 
+func cp437Byte(r rune) (byte, bool) {
+	if r >= 0 && r < utf8.RuneSelf {
+		return byte(r), true
+	}
+	b, ok := codePage[r]
+	return b, ok
+}
+
 func encode437(text string, policy EncodingErrors) (string, error) {
 	var out strings.Builder
 	out.Grow(len(text))
 	for _, r := range text {
-		if r < utf8.RuneSelf {
-			out.WriteByte(byte(r))
-		} else if b, ok := codePage[r]; ok {
+		if b, ok := cp437Byte(r); ok {
 			out.WriteByte(b)
 		} else if policy == Replace {
 			out.WriteByte('?')
@@ -80,6 +86,29 @@ func decodeField(raw string, unicode bool, policy EncodingErrors) (string, error
 		return strings.ToValidUTF8(raw, "\uFFFD"), nil
 	}
 	return "", ErrEncoding
+}
+
+// EncodeCP437 converts text to a counted CP437 record. Each unmapped
+// character or malformed UTF-8 subpart becomes replacement. Zero omits
+// those characters. Embedded NULs in the input are preserved.
+func EncodeCP437(text string, replacement byte) []byte {
+	out := make([]byte, 0, len(text))
+	for len(text) != 0 {
+		r, n := utf8.DecodeRuneInString(text)
+		if r == utf8.RuneError && n == 1 {
+			// Consume the longest valid prefix of an interrupted sequence.
+			for n < len(text) && !utf8.FullRuneInString(text[:n+1]) {
+				n++
+			}
+		}
+		text = text[n:]
+		if b, ok := cp437Byte(r); ok {
+			out = append(out, b)
+		} else if replacement != 0 {
+			out = append(out, replacement)
+		}
+	}
+	return out
 }
 
 // Encode strictly converts Go text for a record in this explicit encoding.

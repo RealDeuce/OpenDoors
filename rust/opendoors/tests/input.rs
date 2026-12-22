@@ -97,11 +97,42 @@ fn child() -> Result<()> {
             assert!(d.elapsed()? >= end);
             assert!(d.poll_key_byte().is_err());
             assert!(d.autodetect().is_err());
-            assert!(d.read_byte_event(InputMode::Raw, InputWait::Poll).is_err());
-            peer.write_all(b"\xa9\nZ")?;
+            let lead = d.read_byte_event(InputMode::Raw, InputWait::Poll)?.unwrap();
+            assert_eq!(lead.key, ByteKey::Byte(0xc3));
+            peer.write_all(b"\xa9\xff")?;
+            peer.write_all("🔑é\x05\x05é�é\nZ".as_bytes())?;
+            for (mode, want) in [
+                (InputMode::Cp437, ByteKey::Byte(0x82)),
+                (InputMode::Cp437RawControl, ByteKey::Byte(5)),
+                (InputMode::Cp437, ByteKey::Extended(Key::Up)),
+                (InputMode::Normal, ByteKey::Byte(0xc3)),
+                (InputMode::RawControl, ByteKey::Byte(0xa9)),
+            ] {
+                let e = d.read_byte_event(mode, InputWait::Until(until))?.unwrap();
+                assert_eq!(e.source, InputSource::Remote);
+                assert_eq!(e.key, want);
+            }
+            assert_eq!(d.read_key()?, Key::Char('�'));
             assert_eq!(d.read_event_until(until)?.unwrap().key, Key::Char('é'));
             await_queue(&mut d)?;
             assert_eq!(d.poll_key_byte()?, Some(b'Z'));
+            peer.write_all(b"\xf0\x9f\x94")?;
+            let mode = InputMode::Cp437;
+            let short = InputWait::Timeout(Duration::from_millis(40));
+            assert!(d.read_byte_event(mode, short)?.is_none());
+            assert!(d
+                .read_byte_event(InputMode::Raw, InputWait::Until(Duration::ZERO))?
+                .is_none());
+            assert_eq!(d.read_byte_timeout(Duration::ZERO)?, Some(0xf0));
+            peer.write_all(b"\x91Z")?;
+            assert_eq!(
+                d.read_byte_event(mode, InputWait::Forever)?.unwrap().key,
+                ByteKey::Byte(b'Z')
+            );
+            peer.write_all(b"\xf0\x9f")?;
+            assert!(d.read_byte_event(mode, short)?.is_none());
+            peer.write_all(b"\x94\x91")?;
+            assert_eq!(d.read_key()?, Key::Char('🔑'));
         }
         "keys" => {
             peer.write_all(b"Z\x82\x1b[A\x1b[24~\x05\x00\x4b")?;

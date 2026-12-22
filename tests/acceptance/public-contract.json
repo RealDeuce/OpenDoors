@@ -2603,6 +2603,32 @@
     },
     {
       "kind": "constant",
+      "name": "GETIN_UNICODE",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "GETIN_UTF8",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
       "name": "INCLUDE_CONFIG_FILE",
       "platforms": [
         "windows",
@@ -8147,6 +8173,34 @@
     },
     {
       "kind": "function",
+      "name": "od_cp437_to_unicode",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "surface.compile"
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "od_cp437_to_utf8",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "surface.compile"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_disp",
       "platforms": [
         "windows",
@@ -8996,6 +9050,20 @@
     },
     {
       "kind": "function",
+      "name": "od_set_input_utf8",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "input.interactive"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_set_personality",
       "platforms": [
         "windows",
@@ -9116,6 +9184,34 @@
       "evidence": [
         "symbols.exports",
         "command-line.behavior"
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "od_unicode_to_cp437",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "surface.compile"
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "od_utf8_to_cp437",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "surface.compile"
       ]
     },
     {

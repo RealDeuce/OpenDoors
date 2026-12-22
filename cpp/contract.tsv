@@ -29,7 +29,7 @@ constant	display	IBM color palette	D_BLACK D_BLUE D_BROWN D_CYAN D_GREEN D_GREY 
 constant	display	IBM color palette	L_CYAN L_GREEN L_MAGENTA L_RED L_WHITE L_YELLOW
 constant	display	Screen coordinates, color and snapshots	SCROLL_NORMAL
 constant	input	Cooperative deadlines and inactivity	OD_NO_TIMEOUT
-constant	input	Event translation and type-ahead	EVENT_CHARACTER EVENT_EXTENDED_KEY GETIN_RAWCTRL
+constant	input	Event translation and type-ahead	EVENT_CHARACTER EVENT_EXTENDED_KEY GETIN_RAWCTRL GETIN_UNICODE GETIN_UTF8
 constant	input	Extended key codes	OD_KEY_DELETE OD_KEY_DOWN OD_KEY_END OD_KEY_F1 OD_KEY_F10 OD_KEY_F11 OD_KEY_F12 OD_KEY_F2 OD_KEY_F3 OD_KEY_F4
 constant	input	Extended key codes	OD_KEY_F5 OD_KEY_F6 OD_KEY_F7 OD_KEY_F8 OD_KEY_F9 OD_KEY_HOME OD_KEY_INSERT OD_KEY_LEFT OD_KEY_PGDN OD_KEY_PGUP
 constant	input	Extended key codes	OD_KEY_RIGHT OD_KEY_SHIFTTAB OD_KEY_UP
@@ -86,7 +86,8 @@ function	display	Literal, encoded, emulated and file display	od_disp od_disp_emu
 function	display	Screen coordinates, color and snapshots	od_clr_line od_clr_scr od_draw_box od_get_cursor od_gettext od_restore_screen_ex od_save_screen_ex od_save_screen_size od_scroll od_set_attrib
 function	display	Screen coordinates, color and snapshots	od_set_color od_set_cursor
 function	input	Cooperative deadlines and inactivity	od_get_time od_reset_inactivity od_sleep
-function	input	Event translation and type-ahead	od_clear_keybuffer od_get_input od_get_input_until od_key_pending
+function	codec	CP437 conversion via to_utf8, from_utf8 and encode_cp437	od_cp437_to_unicode od_cp437_to_utf8 od_unicode_to_cp437 od_utf8_to_cp437
+function	input	Event translation and type-ahead	od_clear_keybuffer od_get_input od_get_input_until od_key_pending od_set_input_utf8
 function	lifecycle	Session ownership, startup, shutdown and diagnostics	od_control_get od_exit od_init od_kernel
 function	native_failure	Connection and carrier transitions	od_carrier
 function	native_failure	Local bitmap frames and events	od_local_bitmap_close od_local_bitmap_open od_local_bitmap_present od_local_bitmap_set_pointer_visible od_local_bitmap_wait

@@ -655,9 +655,12 @@ This selects the number of ring entries allocated for OpenDoors' combined
 local and remote inbound queue. The ring reserves one entry to distinguish
 the full and empty states, so the usable capacity is one less than this value.
 A zero value selects 256 ring entries and a usable capacity of 255 events.
-The internal event size varies by target and is not part of this setting's
-contract. Assign the field before initialization; OpenDoors reads it while
-allocating the queue and does not update it to report the effective capacity.
+OpenDoors queues bytes and decodes characters when the door reads them.
+The 6.4 Unicode field adds no storage to the queue. On 16-bit DOS, the
+default ring uses 1 KiB with Turbo C and 768 bytes with the default
+Watcom enum layout. A custom ring must fit in a single allocation of
+less than 64 KiB. Assign the field before initialization. OpenDoors
+does not update it to report the effective capacity.
 
 This is distinct from the communications receive buffer selected by
 [`od_com_rx_buf`](connection.md#od_com_rx_buf). That lower-level buffer holds

@@ -32,6 +32,16 @@ struct Sample {
     byte: u8,
 }
 
+impl Sample {
+    fn source(self, local: bool) -> InputSource {
+        if self.remote && !local {
+            InputSource::Remote
+        } else {
+            InputSource::Local
+        }
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Decoder {
     utf8: Vec<u8>,
@@ -48,6 +58,17 @@ impl Decoder {
             Err(Error::Unsupported("pending decoded input"))
         }
     }
+    fn take_byte(&mut self) -> Option<Sample> {
+        if self.utf8.is_empty() {
+            return None;
+        }
+        Some(Sample {
+            remote: true,
+            extended: false,
+            byte: self.utf8.remove(0),
+        })
+    }
+
     fn accept(
         &mut self,
         s: Sample,
@@ -55,11 +76,7 @@ impl Decoder {
         local: bool,
         errors: EncodingErrors,
     ) -> Result<Option<InputEvent>> {
-        let source = if s.remote && !local {
-            InputSource::Remote
-        } else {
-            InputSource::Local
-        };
+        let source = s.source(local);
         if std::mem::take(&mut self.after_cr[source as usize]) && !s.extended && s.byte == b'\n' {
             return Ok(None);
         }
@@ -217,6 +234,7 @@ impl Session {
             EventType: sys::EVENT_CHARACTER,
             bFromRemote: 0,
             chKeyPress: 0,
+            dwCodePoint: 0,
         };
         // SAFETY: The exclusive writable event outlives each synchronous wait.
         // The global diagnostic slot remains allocated even after nested exit.
@@ -248,26 +266,47 @@ impl Session {
         mode: InputMode,
         wait: InputWait,
     ) -> Result<Option<ByteEvent>> {
-        self.decoder.require_idle()?;
+        let cp437 = matches!(mode, InputMode::Cp437 | InputMode::Cp437RawControl);
         let flags = match mode {
-            InputMode::Normal => sys::GETIN_NORMAL,
-            InputMode::RawControl => sys::GETIN_RAWCTRL,
+            InputMode::Normal | InputMode::Cp437 => sys::GETIN_NORMAL,
+            InputMode::RawControl | InputMode::Cp437RawControl => sys::GETIN_RAWCTRL,
             InputMode::Raw => sys::GETIN_RAW,
         };
         let wait = match wait {
             InputWait::Forever => Wait::Relative(sys::OD_NO_TIMEOUT),
             InputWait::Poll => Wait::Relative(0),
+            InputWait::Timeout(duration) if cp437 => self.wait(Some(duration))?,
             InputWait::Timeout(duration) => Wait::Relative(milliseconds(duration)?),
             InputWait::Until(end) => Wait::until(end)?,
         };
-        let Some(sample) = self.sample(wait, flags as u16)? else {
-            return Ok(None);
+        if cp437 {
+            return self.decoded(wait, Some(flags), |event| {
+                let key = match event.key {
+                    Key::Char(ch) => ByteKey::Byte(text::cp437_byte(ch)?),
+                    key => ByteKey::Extended(key),
+                };
+                Some(ByteEvent {
+                    source: event.source,
+                    key,
+                })
+            });
+        }
+        if self.decoder.replay.is_some() {
+            return Err(Error::Unsupported("pending decoded input"));
+        }
+        if let Wait::Until(s, ms) = wait {
+            if !self.decoder.utf8.is_empty() && self.clock()? >= (s, ms) {
+                return Ok(None);
+            }
+        }
+        let sample = match self.decoder.take_byte() {
+            Some(s) => s,
+            None => match self.sample(wait, flags as u16)? {
+                Some(s) => s,
+                None => return Ok(None),
+            },
         };
-        let source = if sample.remote && !self.local()? {
-            InputSource::Remote
-        } else {
-            InputSource::Local
-        };
+        let source = sample.source(self.local()?);
         self.decoder.after_cr[source as usize] = false;
         let key = if sample.extended {
             ByteKey::Extended(extended(sample.byte))
@@ -317,13 +356,19 @@ impl Session {
         if bytes.is_empty() {
             return Ok(0);
         }
-        self.decoder.require_idle()?;
+        if self.decoder.replay.is_some() {
+            return Err(Error::Unsupported("pending decoded input"));
+        }
         if self.local()? {
             return Err(Error::Unsupported("raw input requires a remote connection"));
         }
         let mut wait = self.wait(timeout)?;
         for (index, byte) in bytes.iter_mut().enumerate() {
-            let result = match self.sample(wait, sys::GETIN_RAW as u16) {
+            let next = match self.decoder.take_byte() {
+                Some(s) => Ok(Some(s)),
+                None => self.sample(wait, sys::GETIN_RAW as u16),
+            };
+            let result = match next {
                 Ok(Some(s)) if s.remote && !s.extended => {
                     self.decoder.after_cr[InputSource::Remote as usize] = false;
                     *byte = s.byte;
@@ -344,30 +389,78 @@ impl Session {
 
     pub(crate) fn read(&mut self, timeout: Option<Duration>) -> Result<Option<InputEvent>> {
         let wait = self.wait(timeout)?;
-        self.decoded(wait)
+        self.decoded(wait, None, Some)
     }
 
     pub(crate) fn read_until(&mut self, deadline: Duration) -> Result<Option<InputEvent>> {
-        self.decoded(Wait::until(deadline)?)
+        self.decoded(Wait::until(deadline)?, None, Some)
     }
 
-    fn decoded(&mut self, wait: Wait) -> Result<Option<InputEvent>> {
+    // All skipped characters and continuation bytes share a single deadline.
+    // Only text reads fold CRLF and apply the session's decoding policy.
+    fn decoded<T>(
+        &mut self,
+        wait: Wait,
+        cp437_flags: Option<u32>,
+        convert: impl Fn(InputEvent) -> Option<T>,
+    ) -> Result<Option<T>> {
+        let cp437 = cp437_flags.is_some();
+        let flags = cp437_flags.unwrap_or(sys::GETIN_RAWCTRL);
         if let Wait::Until(s, ms) = wait {
-            if self.decoder.replay.is_some() && self.clock()? >= (s, ms) {
+            if (self.decoder.replay.is_some() || !self.decoder.utf8.is_empty())
+                && self.clock()? >= (s, ms)
+            {
                 return Ok(None);
             }
         }
         let utf8 = self.terminal()?.encoding == Encoding::Utf8;
         let local = self.local()?;
+        let errors = if cp437 {
+            EncodingErrors::Replace
+        } else {
+            self.errors
+        };
+        let mut polls = 0;
         loop {
+            if cp437 && matches!(wait, Wait::Relative(0)) {
+                if polls == 64 {
+                    return Ok(None);
+                }
+                polls += 1;
+            }
+            // A wire read may have taken the lead byte from a saved prefix.
+            if self.decoder.utf8.first().is_some_and(|b| *b < 0xc2) {
+                self.decoder.utf8.remove(0);
+                if cp437 {
+                    continue;
+                }
+                if errors == EncodingErrors::Strict {
+                    return Err(Error::Encoding);
+                }
+                return Ok(convert(InputEvent {
+                    source: if local {
+                        InputSource::Local
+                    } else {
+                        InputSource::Remote
+                    },
+                    key: Key::Char('�'),
+                }));
+            }
             let sample = match self.decoder.replay.take() {
                 Some(s) => s,
-                None => match self.sample(wait, sys::GETIN_RAWCTRL as u16)? {
+                None => match self.sample(wait, flags as u16)? {
                     Some(s) => s,
                     None => return Ok(None),
                 },
             };
-            if let Some(event) = self.decoder.accept(sample, utf8, local, self.errors)? {
+            if cp437 {
+                self.decoder.after_cr[sample.source(local) as usize] = false;
+            }
+            if let Some(event) = self
+                .decoder
+                .accept(sample, utf8, local, errors)?
+                .and_then(&convert)
+            {
                 return Ok(Some(event));
             }
         }

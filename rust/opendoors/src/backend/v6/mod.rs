@@ -31,7 +31,7 @@ use opendoors_sys as sys;
 pub(crate) use screen::{with_window, LocalSnapshot, Snapshot};
 use std::ptr::NonNull;
 use std::sync::atomic::{AtomicBool, Ordering};
-pub(crate) use text::{character, encode};
+pub(crate) use text::{character, cp437_byte, encode};
 
 const VERSION: u32 = sys::OD_VERSION;
 pub(crate) const HEADER_VERSION: (u8, u8, u8) = (
@@ -191,6 +191,8 @@ impl Session {
             if (*ptr).od_error == sys::ERR_GENERALFAILURE as sys::INT16 {
                 return Err(Error::Initialization);
             }
+            // Keep wire bytes intact for the binding's strict or lossy decoder.
+            sys::od_set_input_utf8(0);
             if let Some(style) = config.style {
                 (*ptr).od_box_chars = popup::glyphs(style.border);
             }

@@ -17,10 +17,9 @@ requests a single attempt. Finite waits round up to whole milliseconds. The maxi
 4,294,967,294 ms.
 
 Telnet commands are consumed and IAC escaping is undone. NVT can translate CR
-sequences. A local operator key is held for a decoded read. Complete any partial
-character and consume any replayed key first. Otherwise the call reports
-`errc::unsupported`. Clearing input explicitly discards both and all queued
-type-ahead.
+sequences. A local operator key is held for a decoded read. A raw read returns any saved
+UTF-8 prefix first. A replayed event or operator key blocks the stream with
+`errc::unsupported` until a decoded read consumes it or the input is cleared.
 
 ## Return value
 

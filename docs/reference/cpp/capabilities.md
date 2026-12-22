@@ -179,8 +179,8 @@ if (auto index = std::get_if<std::size_t>(&result); index && *index == 0) {
   cannot distinguish NUL from an empty queue. [`menu_bytes(path, choices, false)`](door-menu_bytes.md) stops waiting at end of file and returns an optional character.
 * [`read_byte_event(timeout, mode)`](door-read_byte_event.md) returns an optional `byte_event` with
   `byte`, `extended` and `source`. Modes are `input_mode::translated`,
-  `raw_controls` and `raw`. Finish or clear partial decoded input before
-  switching to byte input, menus, editors or chat.
+  `raw_controls` and `raw` for wire bytes, or `cp437` and `cp437_raw_controls`
+  for CP437. Finish or clear partial decoded input before menus, editors or chat.
 
 ## Deadlines and services
 

@@ -180,6 +180,8 @@ int odgo_initialize(void)
     od_init();
     if (ended)
         return OD_GO_ENDED;
+    /* Leave the wire bytes for the Go input decoder. */
+    od_set_input_utf8(FALSE);
     return control->od_error == ERR_GENERALFAILURE ? ERR_GENERALFAILURE : 0;
 }
 

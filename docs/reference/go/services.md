@@ -18,8 +18,8 @@ for late logging and [RunProgram](Door-RunProgram.md) for child processes.
 | [`WithUnsolicitedOutputDisabled(work func() error) error`](Door-WithUnsolicitedOutputDisabled.md) | Defer unsolicited output while `work` runs. |
 | [`TelnetBinary() (TelnetStatus, bool, error)`](Door-TelnetBinary.md) | `Mode` and `Reported`. The boolean is false with nil error off Telnet. |
 
-`ReadRaw` and `WriteRaw` operate on remote bytes. Finish or discard
-partially decoded text before switching to raw input. Zero makes a single
+`ReadRaw` and `WriteRaw` operate on remote bytes. Raw reads return
+any saved UTF-8 prefix first. Zero makes a single
 attempt, a positive duration bounds the wait, and `WaitForever` removes
 the deadline. Reads wait for the first byte then drain available input.
 Check the count even on `ErrTimeout`. Resume a write with exactly

@@ -868,6 +868,23 @@ class Sessions(unittest.TestCase):
                 stream, _ = listener.accept()
             with Door(silent=True, socket=stream) as d:
                 assert d.communications.uses_socket
+                d.encoding = Encoding.UTF8
+                peer.sendall(b"\xc3")
+                assert d.read_event(td(milliseconds=50)) is None
+                assert d.read_byte_event(InputMode.RAW, td()).key == 0xc3
+                peer.sendall(b"\xa9\xff" + "🔑é\x05\x05é�".encode())
+                end = d.elapsed + td(seconds=1)
+                assert d.read_byte_event(InputMode.CP437, until=end).key == 0x82
+                assert d.read_byte_event(InputMode.CP437_RAW_CONTROL, until=end).key == 5
+                assert d.read_byte_event(InputMode.CP437, until=end).key.kind == KeyKind.UP
+                assert d.read_byte_event(until=end).key == 0xc3
+                assert d.read_byte_event(until=end).key == 0xa9
+                assert d.read_key().char == "�"
+                peer.sendall(b"\xf0\x9f")
+                assert d.read_byte_event(InputMode.CP437, td(milliseconds=50)) is None
+                assert d.read_byte_event(InputMode.RAW, until=td()) is None
+                peer.sendall(b"\x94\x91")
+                assert d.read_key(td(seconds=1)).char == "🔑"
                 assert d.read_event_until(td()) is None
                 assert d.read_byte_event(timeout=td()) is None
                 assert d.poll_key_byte() is None
@@ -914,6 +931,11 @@ class Sessions(unittest.TestCase):
             assert Encoding.CP437.encode() == b"cp437"
             assert Encoding.CP437.encode_text("é") == bytes([130])
             assert Encoding.UTF8.decode_bytes(b"abc") == "abc"
+            assert Encoding.CP437.encode_text("é🔑\\0!", replacement=b"*") == b"\\x82*\\0!"
+            assert Encoding.CP437.encode_text("é🔑\\0!", replacement=b"") == b"\\x82\\0!"
+            try: Encoding.CP437.encode_text("x", replacement=b"??")
+            except ValueError: pass
+            else: assert False
         """)
 
     def test_startup_callbacks(self):

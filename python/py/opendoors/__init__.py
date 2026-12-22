@@ -64,9 +64,14 @@ class Encoding(StrEnum):
     CP437 = "cp437"
     UTF8 = "utf-8"
 
-    def encode_text(self, text: str) -> bytes:
-        """Encode strictly using the OpenDoors character table."""
-        return _native.encode(self, text)
+    def encode_text(self, text: str, *, replacement: bytes | None = None) -> bytes:
+        """Encode strictly, or replace unmapped characters with one byte or b""."""
+        if replacement is not None:
+            if not isinstance(replacement, bytes):
+                raise TypeError("replacement must be bytes")
+            if len(replacement) > 1:
+                raise ValueError("replacement must contain at most one byte")
+        return _native.encode(self, text, replacement)
 
     def decode_bytes(self, data: bytes) -> str:
         """Decode strictly using the OpenDoors character table."""
@@ -398,6 +403,8 @@ class InputMode(StrEnum):
     NORMAL = "Normal"
     RAW_CONTROL = "RawControl"
     RAW = "Raw"
+    CP437 = "Cp437"
+    CP437_RAW_CONTROL = "Cp437RawControl"
 
 
 class LogMessage(Enum):
@@ -1653,7 +1660,7 @@ class Door:
     def read_byte_event(self, mode: InputMode = InputMode.NORMAL,
                         timeout: timedelta | None = None, *,
                         until: timedelta | None = None) -> ByteEvent | None:
-        """Read an undecoded byte or extended key with source information."""
+        """Read a wire or CP437 byte or an extended key with source information."""
         _wait(timeout, until)
         event = self._active.byte_event(mode, timeout, until)
         if event is not None:
@@ -1884,7 +1891,7 @@ class Door:
         self._active.reset_inactivity()
 
     def key_pending(self) -> bool:
-        """Return whether input is pending, including an incomplete character."""
+        """Check for a queued byte or replayed event without consuming it."""
         return self._active.key_pending()
 
     def clear_input(self) -> None:

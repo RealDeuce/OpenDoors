@@ -8,13 +8,15 @@ inline std::size_t door::read_raw(std::span<std::byte> data, std::optional<durat
     native_.check_active();
     if (data.empty())
         return 0;
-    if (!input_.idle() || detail::local(native_))
+    if (input_.replay || detail::local(native_))
         throw error(errc::unsupported, "raw read requires an idle remote stream");
     auto limit = detail::deadline(native_, timeout);
     std::size_t count = 0;
     try {
         for (auto& byte : data) {
-            auto s = detail::read_sample(native_, limit, GETIN_RAW);
+            auto s = input_.take_byte();
+            if (!s)
+                s = detail::read_sample(native_, limit, GETIN_RAW);
             if (!s) {
                 if (count)
                     break;
@@ -24,7 +26,8 @@ inline std::size_t door::read_raw(std::span<std::byte> data, std::optional<durat
                 input_.replay = s;
                 throw error(errc::unsupported, "pending operator key");
             }
-            input_.after_cr.reset();
+            if (input_.after_cr == origin::remote)
+                input_.after_cr.reset();
             byte = std::byte{s->byte};
             ++count;
             limit = {}; // After the first byte, only drain available input.

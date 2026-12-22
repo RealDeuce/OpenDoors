@@ -538,13 +538,15 @@ A decoded key with its source.
 
 ## InputMode
 
-Native key translation for a single byte event.
+Character encoding and key translation for a single byte event.
 
 | Member | Meaning |
 | --- | --- |
 | `NORMAL = 'Normal'` | Translate terminal sequences and control shortcuts such as Ctrl-E. |
 | `RAW_CONTROL = 'RawControl'` | Translate terminal sequences but preserve control bytes. |
 | `RAW = 'Raw'` | Preserve individual remote bytes, including NUL and Escape. |
+| `CP437 = 'Cp437'` | Translate keys and return CP437 bytes, skipping malformed and unmappable characters. |
+| `CP437_RAW_CONTROL = 'Cp437RawControl'` | As CP437, preserving control bytes. |
 
 ## InputSource
 

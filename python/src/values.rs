@@ -362,7 +362,7 @@ choice!(ColorWord:
 choice!(EditAction: Accepted, Cancelled, Previous, Next);
 choice!(TextFormat: Paragraphs, Lines, NoWordWrap, Ftsc);
 choice!(MenuAction: Resume, Exit);
-choice!(InputMode: Normal, RawControl, Raw);
+choice!(InputMode: Normal, RawControl, Raw, Cp437, Cp437RawControl);
 choice!(ScrollMode: Clear, Overwrite);
 choice!(LogMessage:
     CarrierLost, Hangup, TimeExpired, Inactivity, ReturnToBbs, ExitCode, BeforeShell,

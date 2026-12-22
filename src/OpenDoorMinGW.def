@@ -94,3 +94,8 @@ EXPORTS
    od_enable_unsolicited_output=od_enable_unsolicited_output@4 @89
    od_set_telnet_binary_fallback=od_set_telnet_binary_fallback@8 @90
    od_get_telnet_binary=od_get_telnet_binary@12 @91
+   od_unicode_to_cp437=od_unicode_to_cp437@4 @92
+   od_cp437_to_unicode=od_cp437_to_unicode@4 @93
+   od_utf8_to_cp437=od_utf8_to_cp437@16 @94
+   od_cp437_to_utf8=od_cp437_to_utf8@12 @95
+   od_set_input_utf8=od_set_input_utf8@4 @96

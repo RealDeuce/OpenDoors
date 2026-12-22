@@ -58,14 +58,44 @@ inline std::chrono::milliseconds door::elapsed() const
 
 inline std::optional<byte_event> door::byte_input(detail::wait limit, input_mode mode)
 {
-    require_idle();
+    native_.check_active();
+    bool mapped = mode == input_mode::cp437 || mode == input_mode::cp437_raw_controls;
+    if (!mapped && input_.replay)
+        throw error(errc::unsupported, "pending decoded event");
+    if (input_.expired(native_, limit))
+        return {};
     auto flags = mode == input_mode::raw ? GETIN_RAW :
-                 mode == input_mode::raw_controls ? GETIN_RAWCTRL : GETIN_NORMAL;
-    auto s = detail::read_sample(native_, limit, flags);
-    if (!s) return {};
-    input_.after_cr.reset();
-    return byte_event{s->byte, s->extended,
-        s->remote && !detail::local(native_) ? origin::remote : origin::local};
+        (mode == input_mode::raw_controls || mode == input_mode::cp437_raw_controls)
+            ? GETIN_RAWCTRL : GETIN_NORMAL;
+    bool utf8 = mapped && detail::terminal(native_).charset == encoding::utf8;
+    bool local = detail::local(native_);
+    for (unsigned polls = 0; ; ++polls) {
+        if (!limit.absolute && !limit.relative && polls == 64)
+            return {};
+        if (mapped && input_.orphaned()) {
+            input_.take_byte();
+            continue;
+        }
+        auto s = mapped ? std::exchange(input_.replay, {}) : input_.take_byte();
+        if (!s)
+            s = detail::read_sample(native_, limit, flags);
+        if (!s)
+            return {};
+        auto source = s->remote && !local ? origin::remote : origin::local;
+        if (input_.after_cr == source)
+            input_.after_cr.reset();
+        if (!utf8 || !s->remote)
+            return byte_event{s->byte, s->extended, source};
+        auto decoded = input_.accept(*s, true, local, encoding_errors::replace);
+        if (!decoded)
+            continue;
+        if (auto scalar = std::get_if<char32_t>(&decoded->value)) {
+            if (auto byte = detail::cp437_byte(*scalar))
+                return byte_event{*byte, false, source};
+        } else {
+            return byte_event{s->byte, true, source};
+        }
+    }
 }
 
 inline std::optional<byte_event> door::read_byte_event(std::optional<duration> timeout, input_mode mode)

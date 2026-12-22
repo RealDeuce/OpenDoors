@@ -12,6 +12,14 @@
 #define UT_CUSTOM_MOCK_ODBBSDevCopyText
 #define UT_CUSTOM_MOCK_ODBBSDevLanguageTagValid
 #define UT_CUSTOM_MOCK_od_set_user_8bit
+#define UT_CUSTOM_MOCK_od_set_input_utf8
+
+static BOOL ut_input_utf8;
+
+void ODCALL utm_od_set_input_utf8(BOOL enabled)
+{
+   ut_input_utf8 = enabled;
+}
 
 #define UT_FILE_CAPACITY 8192
 #ifdef ODPLAT_NIX
@@ -545,11 +553,14 @@ static void validates_tokens_and_numbers(void)
    reject_field(11, "UTF 8");
    reject_field(11, "{");
    reject_field(11, "Aa0-_");
+   ut_input_utf8 = FALSE;
    accept_field(11, "UTF-8");
+   UT_ASSERT(ut_input_utf8);
    UT_ASSERT(od_control.od_cp437_to_utf8_out);
    accept_field(11, "uTf-8");
    UT_ASSERT(od_control.od_cp437_to_utf8_out);
    accept_field(11, "IBM437");
+   UT_ASSERT(!ut_input_utf8);
    accept_field(11, "ibm437");
    reject_field(11, "XTF-8");
    reject_field(11, "UTF_8");

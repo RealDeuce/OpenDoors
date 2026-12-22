@@ -104,7 +104,7 @@ on the session thread. [Present](Bitmap-present.md) a complete indexed frame,
 | [`read_key()`](Door-read_key.md), [`read_event()`](Door-read_event.md) | Block for `Result<Key>` or `Result<InputEvent>`. |
 | [`read_event_timeout(timeout: Duration)`](Door-read_event_timeout.md), [`poll_event()`](Door-poll_event.md) | `Result<Option<InputEvent>>` after a bounded wait or one poll. |
 | [`read_event_until(deadline: Duration)`](Door-read_event_until.md) | `Result<Option<InputEvent>>` by an absolute [session deadline](Door-elapsed.md). |
-| [`read_byte_event(mode: InputMode, wait: InputWait)`](Door-read_byte_event.md) | `Result<Option<ByteEvent>>` with source and `ByteKey`. Select normal translation, preserved controls or raw bytes. |
+| [`read_byte_event(mode: InputMode, wait: InputWait)`](Door-read_byte_event.md) | `Result<Option<ByteEvent>>` with source and `ByteKey`. Select CP437 or wire bytes with optional control translation, or raw bytes. |
 | [`read_key_byte()`](Door-read_key_byte.md), [`poll_key_byte()`](Door-poll_key_byte.md) | `Result<u8>` or `Result<Option<u8>>` from the shared queue, skipping LF. |
 | [`answer_byte(choices: &[u8])`](Door-answer_byte.md), [`last_key_source()`](Door-last_key_source.md) | `Result<u8>` for a legacy prompt or `Result<InputSource>` for the legacy source flag. |
 | [`key_pending()`](Door-key_pending.md), [`clear_input()`](Door-clear_input.md) | `Result<bool>` indicating pending input, or `Result<()>` after discarding it. |
@@ -122,7 +122,7 @@ Match `Key::Char(char)`, navigation variants such as `Key::Up`,
 source. V6 translates terminal sequences and remote NUL-prefixed scan
 codes while preserving ordinary control keys. Local keyboard bytes use
 CP437. Remote UTF-8 prefixes survive timeouts and local keyboard events.
-Raw reads, native menus and paging reject a partial character. `clear_input` drops type-ahead and the
+Raw reads recover partial UTF-8 bytes. Native menus and paging reject a partial character. `clear_input` drops type-ahead and the
 Rust decoder state.
 
 `read_event_timeout` returns `Ok(None)` when the wait expires or the queue

@@ -12,6 +12,11 @@ Traditional OpenDoors version 6.40.
 
 ### Compatibility
 
+- Rebuild with the enlarged `tODInputEvent` structure. Use `GETIN_UNICODE`
+  to read Unicode code points. In UTF-8 BBSDEV.DRP sessions, ordinary
+  reads now return CP437 and skip unmappable characters. `GETIN_RAW`
+  still returns bytes. `GETIN_UTF8` preserves bytes and key translation.
+
 - Bumped the shared library ABI to 6.4. MinGW now uses byte packing for
   `tODControl` on both Windows architectures. Rebuild doors against the
   matching SDK. See [Upgrading from 6.3](docs/guides/versioning.md#upgrading-from-63-to-64).
@@ -19,6 +24,14 @@ Traditional OpenDoors version 6.40.
   Existing 6.3 applications can keep using their original DLL.
 
 ### Door development
+
+- Added standalone UTF-8 and CP437 string and code point conversions.
+  Pass a replacement byte or zero to `od_utf8_to_cp437()` to replace or
+  strip characters without a mapping.
+
+- C++20, Go, Python and Rust now offer CP437 byte events alongside
+  Unicode events and wire bytes. Raw reads can recover partial UTF-8 input
+  after a timeout. Standalone encoders support replacement and omission.
 
 - Added a native C and C++ source archive for downstream packages and a
   SHA-256 manifest covering the release archives.

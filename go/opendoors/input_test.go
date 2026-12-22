@@ -178,7 +178,45 @@ func TestInput(t *testing.T) {
 						if _, ok, err := d.ReadEventTimeout(20 * time.Millisecond); ok || err != nil {
 							t.Fatal(ok, err)
 						}
-						must(t, d.ClearInput())
+						if b, ok, err := d.ReadInput(od.RawInput, 0); !ok || b.Byte != 0xc3 || err != nil {
+							t.Fatal(b, ok, err)
+						}
+						send(t, peer, "\xa9\xff🔑é\x05\x05é�")
+						for _, tc := range []struct {
+							mode     od.InputMode
+							value    byte
+							extended bool
+						}{
+							{od.CP437Input, 0x82, false},
+							{od.CP437PreserveControls, 5, false},
+							{od.CP437Input, 0x48, true},
+							{od.PreserveControls, 0xc3, false},
+							{od.TranslateControls, 0xa9, false},
+						} {
+							b, ok, err := d.ReadInput(tc.mode, time.Second)
+							if err != nil || !ok || b.Byte != tc.value || b.Extended != tc.extended || b.Source != od.RemoteInput {
+								t.Fatal(tc, b, ok, err)
+							}
+						}
+						if k, err := d.ReadKey(); k.Rune != '�' || err != nil {
+							t.Fatal(k, err)
+						}
+						send(t, peer, "\xf0\x9f\x94")
+						if _, ok, err := d.ReadInput(od.CP437Input, 30*time.Millisecond); ok || err != nil {
+							t.Fatal(ok, err)
+						}
+						if _, ok, err := d.ReadInputUntil(od.RawInput, 0); ok || err != nil {
+							t.Fatal(ok, err)
+						}
+						if in, ok, err := d.ReadInput(od.RawInput, 0); !ok || in.Byte != 0xf0 || err != nil {
+							t.Fatal(in, ok, err)
+						}
+						send(t, peer, "\x91Z")
+						end, err := d.Elapsed()
+						must(t, err)
+						if in, ok, err := d.ReadInputUntil(od.CP437Input, end+time.Second); !ok || in.Byte != 'Z' || err != nil {
+							t.Fatal(in, ok, err)
+						}
 						send(t, peer, "AéZ\r")
 						if line, err := d.ReadLine(3); line != "Aé" || err != nil {
 							t.Fatal(line, err)

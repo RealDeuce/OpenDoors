@@ -148,6 +148,7 @@ class Surface(unittest.TestCase):
             "DoorBuilder.init": "Door.__enter__", "DoorBuilder.run": "Door.__exit__",
             "DoorBuilder.split_command_line": "split_command_line",
             "Encoding.encode": "Encoding.encode_text", "Encoding.decode": "Encoding.decode_bytes",
+            "Encoding.encode_with": "Encoding.encode_text",
             "Reservation.wait_timeout": "Reservation.wait", "Reservation.end": "Door.request_reservation",
             "Bitmap.close": "Door.bitmap", "UserId.as_bytes": "User.id",
             "BitmapMode.new": "Door.bitmap", "BitmapMode.aspect": "Door.bitmap",

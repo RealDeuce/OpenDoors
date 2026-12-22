@@ -438,8 +438,9 @@ also enables it automatically when the active locale name contains `UTF-8`.
 
 [`od_send()`](../api/od_send.md) accepts already encoded bytes and bypasses
 this setting. Conversion for display output does not change
-the characters stored in screen snapshots or application buffers, and it does
-not convert incoming UTF-8 into CP437. The setting must be established before
+the characters stored in screen snapshots or application buffers, and it leaves
+input encoding to [`od_set_input_utf8()`](../api/od_set_input_utf8.md).
+The output setting must be established before
 output begins; changing it in the middle of a session can produce a stream
 containing both encodings.
 

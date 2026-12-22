@@ -19,6 +19,15 @@ EQUIVALENT = {
 }
 
 
+# C++ provides counted conversions directly in its text header.
+TEXT_EQUIVALENT = {
+    "od_cp437_to_unicode": "to_utf8",
+    "od_cp437_to_utf8": "to_utf8",
+    "od_unicode_to_cp437": "from_utf8",
+    "od_utf8_to_cp437": "encode_cp437",
+}
+
+
 def check():
     contract = json.loads((ROOT / "tests/acceptance/public-contract.json").read_text())
     native = {(row["kind"], row["name"]): row for row in contract["coverage"]}
@@ -66,7 +75,14 @@ def check():
                         raise SystemExit(f"review Windows support for {key}")
                 elif not {"unix", "windows"} <= set(row["platforms"]):
                     raise SystemExit(f"review platform-specific use of {key}")
-                if kind in dependencies:
+                if kind == "function" and name in TEXT_EQUIVALENT:
+                    method = TEXT_EQUIVALENT[name]
+                    header = (ROOT / "include/opendoors/text.hpp").read_text()
+                    test = (cpp / f"tests/{owner}.cpp").read_text()
+                    if (f"inline std::string {method}(" not in header
+                            or f"opendoors::{method}(" not in test):
+                        raise SystemExit(f"missing C++ conversion or test for {name}")
+                elif kind in dependencies:
                     dependencies[kind].add(EQUIVALENT.get(name, name))
     if mapped != native.keys():
         raise SystemExit(f"unreviewed public entries {native.keys() - mapped}")

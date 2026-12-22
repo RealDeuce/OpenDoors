@@ -1356,6 +1356,7 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
       od_control.od_node = (WORD)dwNode;
    }
    od_control.od_cp437_to_utf8_out = stricmp(apszLine[11], "UTF-8") == 0;
+   od_set_input_utf8(od_control.od_cp437_to_utf8_out);
    od_set_user_8bit(TRUE);
 #ifdef ODPLAT_NIX
    od_control.baud = 1L;

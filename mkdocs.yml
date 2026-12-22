@@ -109,6 +109,11 @@ nav:
               - od_get_key: reference/api/od_get_key.md
               - od_get_input: reference/api/od_get_input.md
               - od_get_input_until: reference/api/od_get_input_until.md
+              - od_set_input_utf8: reference/api/od_set_input_utf8.md
+              - od_unicode_to_cp437: reference/api/od_unicode_to_cp437.md
+              - od_cp437_to_unicode: reference/api/od_cp437_to_unicode.md
+              - od_utf8_to_cp437: reference/api/od_utf8_to_cp437.md
+              - od_cp437_to_utf8: reference/api/od_cp437_to_utf8.md
               - od_input_str: reference/api/od_input_str.md
               - od_edit_str: reference/api/od_edit_str.md
               - od_clear_keybuffer: reference/api/od_clear_keybuffer.md
@@ -266,6 +271,7 @@ nav:
                   - door::print: reference/cpp/door-print.md
                   - door::println: reference/cpp/door-println.md
                   - from_utf8: reference/cpp/from_utf8.md
+                  - encode_cp437: reference/cpp/encode_cp437.md
                   - to_utf8: reference/cpp/to_utf8.md
               - Display streams and files:
                   - door::write_encoded: reference/cpp/door-write_encoded.md
@@ -431,6 +437,7 @@ nav:
                   - TextWriter.Write: reference/go/TextWriter-Write.md
                   - TextWriter.Flush: reference/go/TextWriter-Flush.md
                   - Encoding.Encode: reference/go/Encoding-Encode.md
+                  - EncodeCP437: reference/go/EncodeCP437.md
                   - Encoding.Decode: reference/go/Encoding-Decode.md
               - Display streams and files:
                   - Door.WriteEncoded: reference/go/Door-WriteEncoded.md
@@ -846,6 +853,7 @@ nav:
                   - Door::parse_color: reference/rust/Door-parse_color.md
                   - Door::repeat: reference/rust/Door-repeat.md
                   - Encoding::encode: reference/rust/Encoding-encode.md
+                  - Encoding::encode_with: reference/rust/Encoding-encode_with.md
                   - Encoding::decode: reference/rust/Encoding-decode.md
               - Display streams and files:
                   - Door::write_encoded: reference/rust/Door-write_encoded.md

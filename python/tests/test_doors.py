@@ -396,24 +396,19 @@ with Door(errors="replace") as d:
     def test_utf8(self):
         (self.root/"utf.py").write_text(r'''
 from datetime import timedelta as td
-from opendoors import Door, Unsupported
+from opendoors import Door
 
 with Door(errors="replace") as door:
     door.println("é☃")
     assert door.read_key(td(milliseconds=200)) is None
-    try:
-        door.read_raw(1, td())
-    except Unsupported:
-        pass
-    else:
-        assert False
+    assert door.read_raw(1, td()) == b"\xc3"
     door.print("next")
     assert door.read_key(td(seconds=2)).char == "é"
     assert door.read_key(td(seconds=2)).char == "�"
     door.print("done")
 ''', encoding="utf-8")
         self.launch(str(self.root/"utf"), [("é?".encode(), b"\xc3"),
-                                          (b"next", b"\xa9\xff"), (b"done", b"")],
+                                          (b"next", b"\xc3\xa9\xff"), (b"done", b"")],
                     encoding="UTF-8")
 
     def test_expiry(self):

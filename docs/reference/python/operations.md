@@ -22,7 +22,7 @@ All entries below belong to `Door`. Assign new settings to writable properties. 
 | [`from_args()`](Door-from_args.md) | Parse launcher options without invoking the native exiting parser. |
 | [`hangup()`](Door-hangup.md) | End the caller's connection and close this door. |
 | [`inactivity`](Door-inactivity.md) | Timeout and advance warning as whole-second durations. Zero disables each. |
-| [`key_pending()`](Door-key_pending.md) | Return whether input is pending, including an incomplete character. |
+| [`key_pending()`](Door-key_pending.md) | Check for a queued byte or replayed event without consuming it. |
 | [`log()`](Door-log.md) | Append a line to the configured log file and flush it. |
 | [`menu()`](Door-menu.md) | Display a menu and read a choice. Return None if the file cannot open. |
 | [`page_sysop()`](Door-page_sysop.md) | Prompt the caller for a reason and request an operator page. |
@@ -122,7 +122,7 @@ All entries below belong to `Door`. Assign new settings to writable properties. 
 | [`elapsed`](Door-elapsed.md) | Session wall time with millisecond resolution. |
 | [`read_event_until()`](Door-read_event_until.md) | Read through an absolute session deadline. Expired deadlines consume nothing. |
 | [`read_byte()`](Door-read_byte.md) | Read one remote data byte, returning None on timeout. |
-| [`read_byte_event()`](Door-read_byte_event.md) | Read an undecoded byte or extended key with source information. |
+| [`read_byte_event()`](Door-read_byte_event.md) | Read a wire or CP437 byte or an extended key with source information. |
 | [`read_key_byte()`](Door-read_key_byte.md) | Wait for a legacy keyboard byte, skipping LF. |
 | [`poll_key_byte()`](Door-poll_key_byte.md) | Return an available non-LF byte. NUL and an empty queue both give None. |
 | [`last_key_source`](Door-last_key_source.md) | Source of the most recent legacy byte queue read. |

@@ -90,10 +90,10 @@ func testRaw(t *testing.T, d *od.Door, peer net.Conn) {
 	if _, ok, err := d.ReadEventTimeout(15 * time.Millisecond); ok || err != nil {
 		t.Fatal(ok, err)
 	}
-	if _, err = d.ReadRaw(buf, 0); !errors.Is(err, od.ErrUnsupported) {
-		t.Fatal(err)
+	if n, err := d.ReadRaw(buf, 0); n != 1 || buf[0] != 0xc3 || err != nil {
+		t.Fatal(n, buf, err)
 	}
-	send(t, peer, "XY")
+	send(t, peer, "\xc3XY")
 	if _, err := d.ReadEvent(); !errors.Is(err, od.ErrEncoding) {
 		t.Fatal(err)
 	}

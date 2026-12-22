@@ -3,6 +3,15 @@ package opendoors
 import "testing"
 
 func TestRecordEncoding(t *testing.T) {
+	if got := EncodeCP437("é🔑\x00!", '*'); string(got) != "\x82*\x00!" {
+		t.Fatalf("replace: %x", got)
+	}
+	if got := EncodeCP437("é🔑\x00!", 0); string(got) != "\x82\x00!" {
+		t.Fatalf("omit: %x", got)
+	}
+	if got := EncodeCP437("\xe2\x80X", '#'); string(got) != "#X" {
+		t.Fatalf("malformed: %x", got)
+	}
 	for enc, want := range map[Encoding]string{UTF8: "é", CP437: "\x82"} {
 		b, err := enc.Encode("é")
 		if err != nil || string(b) != want {

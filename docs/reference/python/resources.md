@@ -134,10 +134,13 @@ def panel_handler(event, value, panel):
 
 ## Encoding
 
-`encoding.encode_text(text: str) -> bytes` and
+`encoding.encode_text(text: str, *, replacement: bytes | None = None) -> bytes` and
 `encoding.decode_bytes(data: bytes) -> str` use strict OpenDoors CP437 or
 UTF-8 conversion independently of a session’s replacement policy.
 Invalid UTF-8 or an unrepresentable character raises `UnicodeError`.
+For CP437, use `replacement=b"*"` to substitute a single byte or
+`replacement=b""` to omit unmappable characters. Embedded NUL bytes
+are preserved. The default `None` keeps strict conversion.
 For normal Python codecs, the enum also works as the encoding argument.
 
 ```python
@@ -146,6 +149,8 @@ from opendoors import Encoding
 raw = Encoding.CP437.encode_text("Café")
 assert Encoding.CP437.decode_bytes(raw) == "Café"
 assert raw == "Café".encode(Encoding.CP437)
+assert Encoding.CP437.encode_text("A🔑B", replacement=b"*") == b"A*B"
+assert Encoding.CP437.encode_text("A🔑B", replacement=b"") == b"AB"
 ```
 
 ## Secret

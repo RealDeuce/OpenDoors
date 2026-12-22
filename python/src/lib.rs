@@ -1024,8 +1024,17 @@ impl Session {
 }
 
 #[pyfunction]
-fn encode(enc: &Value<'_>, text: &str) -> PyResult<Vec<u8>> {
-    Encoding::read(enc)?.encode(text).map_err(translate)
+#[pyo3(signature = (enc, text, replacement=None))]
+fn encode(enc: &Value<'_>, text: &str, replacement: Option<&[u8]>) -> PyResult<Vec<u8>> {
+    let enc = Encoding::read(enc)?;
+    match replacement {
+        None => enc.encode(text).map_err(translate),
+        Some([]) => Ok(enc.encode_with(text, None)),
+        Some([byte]) => Ok(enc.encode_with(text, Some(*byte))),
+        Some(_) => Err(pyo3::exceptions::PyValueError::new_err(
+            "expected at most one byte",
+        )),
+    }
 }
 #[pyfunction]
 fn decode(enc: &Value<'_>, data: &[u8]) -> PyResult<String> {

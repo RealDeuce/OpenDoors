@@ -29,6 +29,11 @@ into the queue and performs normal connection, time-limit, inactivity, and
 status processing. Consequently, input which arrived just before the call may
 be visible in its result even if it had not previously been queued.
 
+The check includes pending terminal sequence bytes. A partial UTF-8
+character held by the decoder alone does not signal a complete key.
+A raw read can still retrieve its bytes. Queued bytes may be incomplete
+or map to no CP437 character.
+
 The result is only a snapshot. Another part of the program may consume the
 input after [`od_key_pending()`](od_key_pending.md) returns, and new input may arrive immediately
 after a false result. Code must not use the function as a guarantee that a

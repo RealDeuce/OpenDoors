@@ -47,9 +47,9 @@ impl Door {
     /// first byte returns [Error::Timeout]. After partial progress the count
     /// takes precedence and the caller should read again.
     ///
-    /// Incomplete decoded input and local operator keys must be consumed
-    /// with [Self::read_event] or explicitly discarded with [Self::clear_input].
-    /// They yield [Error::Unsupported] when no bytes have been read.
+    /// Bytes retained from an incomplete UTF-8 character are returned first.
+    /// A replayed event or pending operator key yields [Error::Unsupported]
+    /// before any bytes have been read. Consume it with [Self::read_event].
     pub fn read_raw(&mut self, bytes: &mut [u8], timeout: Option<Duration>) -> Result<usize> {
         self.session.read_raw(bytes, timeout)
     }

@@ -3479,6 +3479,141 @@ tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait)
 
 static const WORD cp437_unicode_table[128] = { OD_CP437_HIGH };
 
+ODAPIDEF DWORD ODCALL od_cp437_to_unicode(BYTE character)
+{
+   if(character < 128) return character;
+   return cp437_unicode_table[character - 128];
+}
+
+ODAPIDEF int ODCALL od_unicode_to_cp437(DWORD codepoint)
+{
+   int i;
+
+   if(codepoint < 128) return (int)codepoint;
+   for(i = 0; i < 128; ++i)
+      if(cp437_unicode_table[i] == codepoint) return i + 128;
+   return -1;
+}
+
+/* Constrain the second byte to exclude overlong encodings, surrogate
+ * code points and values above U+10FFFF. Leave a bad next byte unread. */
+int ODDecodeUTF8(const BYTE *s, unsigned length, DWORD *value)
+{
+   unsigned width, i;
+   BYTE low = 0x80, high = 0xbf;
+   DWORD ch = s[0];
+
+   if(ch < 128)
+   {
+      *value = ch;
+      return 1;
+   }
+   if(ch < 0xc2 || ch > 0xf4) return -1;
+   if(ch < 0xe0)
+   {
+      width = 2;
+      ch &= 31;
+   }
+   else if(ch < 0xf0)
+   {
+      if(ch == 0xe0) low = 0xa0;
+      if(ch == 0xed) high = 0x9f;
+      width = 3;
+      ch &= 15;
+   }
+   else
+   {
+      if(ch == 0xf0) low = 0x90;
+      if(ch == 0xf4) high = 0x8f;
+      width = 4;
+      ch &= 7;
+   }
+   for(i = 1; i < width; ++i)
+   {
+      if(i == length) return 0;
+      if(s[i] < low || s[i] > high) return -(int)i;
+      ch = (ch << 6) | (s[i] & 63);
+      low = 0x80;
+      high = 0xbf;
+   }
+   *value = ch;
+   return (int)width;
+}
+
+ODAPIDEF size_t ODCALL od_utf8_to_cp437(char *dest, size_t dest_size,
+   const char *src, unsigned char replacement)
+{
+   size_t total = 0;
+   while(*src)
+   {
+      DWORD ch;
+      int n, byte;
+      unsigned available = 1;
+      while(available < 4 && src[available]) ++available;
+      n = ODDecodeUTF8((const BYTE *)src, available, &ch);
+      if(n == 0) n = -(int)available;
+      if(n < 0)
+      {
+         byte = -1;
+         n = -n;
+      }
+      else
+         byte = od_unicode_to_cp437(ch);
+      src += n;
+      if(byte < 0)
+      {
+         if(!replacement) continue;
+         byte = replacement;
+      }
+      if(total + 1 < dest_size) dest[total] = (char)byte;
+      ++total;
+   }
+   if(dest_size) dest[total < dest_size ? total : dest_size - 1] = 0;
+   return total;
+}
+
+/* Also used for counted display buffers, which may contain NULs. */
+static unsigned ODEncodeCP437(BYTE character, BYTE *out)
+{
+   WORD ch;
+   if(character < 128)
+   {
+      out[0] = character;
+      return 1;
+   }
+   ch = cp437_unicode_table[character - 128];
+   if(ch < 0x800U)
+   {
+      out[0] = (ch >> 6) | 0xc0;
+      out[1] = (ch & 63) | 0x80;
+      return 2;
+   }
+   out[0] = (ch >> 12) | 0xe0;
+   out[1] = ((ch >> 6) & 63) | 0x80;
+   out[2] = (ch & 63) | 0x80;
+   return 3;
+}
+
+ODAPIDEF size_t ODCALL od_cp437_to_utf8(char *dest, size_t dest_size,
+   const char *src)
+{
+   size_t total = 0, written = 0;
+   while(*src)
+   {
+      BYTE bytes[3];
+      unsigned i, count = ODEncodeCP437((BYTE)*src++, bytes);
+      if(!ODSizeAdd(total, count, &total))
+      {
+         total = (size_t)-1;
+         break;
+      }
+      if(total < dest_size)
+         for(i = 0; i < count; ++i) dest[written++] = (char)bytes[i];
+   }
+   if(dest_size) dest[written] = 0;
+   return total;
+}
+
 BOOL ODComCP437ToUnicodeLen(const BYTE *buf, int sz, size_t *length)
 {
    size_t pos;
@@ -3511,7 +3646,6 @@ BYTE *ODComCP437ToUnicode(BYTE *buf, int *sz)
    BYTE *ret;
    size_t outpos = 0;
    size_t pos;
-   WORD ch;
 
    if(buf == NULL || sz == NULL || *sz < 0
       || !ODComCP437ToUnicodeLen(buf, *sz, &need) || need > INT_MAX) {
@@ -3524,22 +3658,8 @@ BYTE *ODComCP437ToUnicode(BYTE *buf, int *sz)
       od_control.od_error = ERR_MEMORY;
       return NULL;
    }
-   for(pos = 0; pos < (size_t)*sz; pos++) {
-      ch = buf[pos];
-      if (ch >= 128)
-         ch = cp437_unicode_table[ch - 128];
-      if (ch < 128U)
-         ret[outpos++] = buf[pos];
-      else if (ch < 0x0800U) {
-         ret[outpos++] = ((ch >> 6) & 0x1f) | 0xc0;
-         ret[outpos++] = (ch & 0x3f) | 0x80;
-      }
-      else {
-         ret[outpos++] = ((ch >> 12) & 0x0f) | 0xe0;
-         ret[outpos++] = ((ch >> 6) & 0x3f) | 0x80;
-         ret[outpos++] = (ch & 0x3f) | 0x80;
-      }
-   }
+   for(pos = 0; pos < (size_t)*sz; ++pos)
+      outpos += ODEncodeCP437(buf[pos], ret + outpos);
    *sz = (int)need;
    return ret;
 }

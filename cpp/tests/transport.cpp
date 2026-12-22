@@ -82,7 +82,7 @@ void raw(door& d)
     CHECK(n == 10);
     CHECK(d.write_raw(std::span(bytes).first(n)) == n);
     CHECK(!d.read_event_for(100ms));
-    expect(errc::unsupported, [&] { d.read_raw(bytes, 1ms); });
+    CHECK(next(d) == std::byte{0xc3});
     d.print("resume");
     CHECK(d.read_key() == key(U'é'));
     CHECK(next(d) == std::byte{0});

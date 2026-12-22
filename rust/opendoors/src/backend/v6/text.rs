@@ -16,12 +16,16 @@ pub(crate) fn encode(text: &str, errors: EncodingErrors) -> Result<Vec<u8>> {
     text.chars().map(|ch| encode_char(ch, errors)).collect()
 }
 
-pub(super) fn encode_char(ch: char, errors: EncodingErrors) -> Result<u8> {
+pub(crate) fn cp437_byte(ch: char) -> Option<u8> {
     if ch.is_ascii() {
-        return Ok(ch as u8);
+        return Some(ch as u8);
     }
-    if let Some(index) = HIGH.iter().position(|c| *c == ch) {
-        return Ok(128 + index as u8);
+    HIGH.iter().position(|c| *c == ch).map(|i| 128 + i as u8)
+}
+
+pub(super) fn encode_char(ch: char, errors: EncodingErrors) -> Result<u8> {
+    if let Some(byte) = cp437_byte(ch) {
+        return Ok(byte);
     }
     match errors {
         EncodingErrors::Strict => Err(Error::Encoding),

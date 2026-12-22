@@ -185,3 +185,13 @@ EXPORTS
    od_set_telnet_binary_fallback=_od_set_telnet_binary_fallback@8 @179
    _od_get_telnet_binary@12=_od_get_telnet_binary@12 @180
    od_get_telnet_binary=_od_get_telnet_binary@12 @181
+   _od_unicode_to_cp437@4=_od_unicode_to_cp437@4 @182
+   od_unicode_to_cp437=_od_unicode_to_cp437@4 @183
+   _od_cp437_to_unicode@4=_od_cp437_to_unicode@4 @184
+   od_cp437_to_unicode=_od_cp437_to_unicode@4 @185
+   _od_utf8_to_cp437@16=_od_utf8_to_cp437@16 @186
+   od_utf8_to_cp437=_od_utf8_to_cp437@16 @187
+   _od_cp437_to_utf8@12=_od_cp437_to_utf8@12 @188
+   od_cp437_to_utf8=_od_cp437_to_utf8@12 @189
+   _od_set_input_utf8@4=_od_set_input_utf8@4 @190
+   od_set_input_utf8=_od_set_input_utf8@4 @191

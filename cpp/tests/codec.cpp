@@ -19,6 +19,9 @@ int main()
     CHECK(opendoors::from_utf8("Café", encoding::cp437) == "Caf\x82");
     CHECK(opendoors::from_utf8("Café", encoding::utf8) == "Café");
     CHECK(opendoors::from_utf8("☃", encoding::cp437, replace) == "?");
+    CHECK(opendoors::encode_cp437("é🔑\0!"sv, '*') == "\x82*\0!"sv);
+    CHECK(opendoors::encode_cp437("é🔑\0!"sv, std::nullopt) == "\x82\0!"sv);
+    CHECK(opendoors::encode_cp437("\xe2\x80X", '#') == "#X");
     CHECK(opendoors::to_utf8("Caf\x82", encoding::cp437) == "Café");
     CHECK(opendoors::to_utf8("a\0b"sv, encoding::utf8) == "a\0b"sv);
     expect(errc::encoding, [] { opendoors::from_utf8("\xff", encoding::utf8); });

@@ -22,9 +22,8 @@ on every exit.
 Both timeouts are `std::optional<duration>`. Omit the timeout to wait indefinitely or
 pass zero to poll. Empty buffers transfer zero bytes. Reads block for
 the first byte and then drain available bytes, so a frame can take
-several calls. Timeout before progress raises `errc::timeout`. Finish
-decoding or deliberately clear pending input before switching to raw
-reads. Reset inactivity after meaningful protocol progress.
+several calls. Timeout before progress raises `errc::timeout`. Raw reads
+return any saved UTF-8 prefix first. Reset inactivity after meaningful protocol progress.
 
 On a failed write, catch `opendoors::send_error`. Its [`accepted()`](send_error-accepted.md) counts
 original bytes even when the wire representation expands. Keep the

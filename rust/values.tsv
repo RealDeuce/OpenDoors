@@ -22,7 +22,7 @@ constant	EDIT_MENU_DO_NOTHING EDIT_MENU_EXIT_EDITOR EFLAG_NORMAL FORMAT_FTSC_MES
 constant	ERRORLEVEL_CRITICAL ERRORLEVEL_DROPTOBBS ERRORLEVEL_ENABLE ERRORLEVEL_HANGUP ERRORLEVEL_INACTIVITY ERRORLEVEL_NOCARRIER ERRORLEVEL_NORMAL ERRORLEVEL_TIMEOUT	od_errorlevel	ExitLevels and ExitPolicy.
 constant	ERR_FILEOPEN ERR_FILEREAD ERR_GENERALFAILURE ERR_LIMIT ERR_MEMORY ERR_NOGRAPHICS ERR_NOMATCH ERR_NONE ERR_NOREMOTE ERR_NOTHINGWAITING ERR_PARAMETER ERR_UNSUPPORTED	od_error	Error variants and original signed diagnostic, zero as None.
 constant	ES_DELETED ES_DISABLED ES_ENABLED	event_status	EventStatus variants.
-constant	EVENT_CHARACTER EVENT_EXTENDED_KEY GETIN_NORMAL GETIN_RAW GETIN_RAWCTRL OD_KEY_DELETE OD_KEY_DOWN OD_KEY_END OD_KEY_F1 OD_KEY_F10 OD_KEY_F11 OD_KEY_F12 OD_KEY_F2 OD_KEY_F3 OD_KEY_F4 OD_KEY_F5 OD_KEY_F6 OD_KEY_F7 OD_KEY_F8 OD_KEY_F9 OD_KEY_HOME OD_KEY_INSERT OD_KEY_LEFT OD_KEY_PGDN OD_KEY_PGUP OD_KEY_RIGHT OD_KEY_SHIFTTAB OD_KEY_UP	od_get_input	InputMode and ByteKey, decoded Key including function keys 1 through 12.
+constant	EVENT_CHARACTER EVENT_EXTENDED_KEY GETIN_NORMAL GETIN_RAW GETIN_RAWCTRL GETIN_UNICODE GETIN_UTF8 OD_KEY_DELETE OD_KEY_DOWN OD_KEY_END OD_KEY_F1 OD_KEY_F10 OD_KEY_F11 OD_KEY_F12 OD_KEY_F2 OD_KEY_F3 OD_KEY_F4 OD_KEY_F5 OD_KEY_F6 OD_KEY_F7 OD_KEY_F8 OD_KEY_F9 OD_KEY_HOME OD_KEY_INSERT OD_KEY_LEFT OD_KEY_PGDN OD_KEY_PGUP OD_KEY_RIGHT OD_KEY_SHIFTTAB OD_KEY_UP	od_get_input	InputMode and ByteKey, decoded Key including function keys 1 through 12.
 constant	MENU_ALLOW_CANCEL MENU_DESTROY MENU_KEEP MENU_NORMAL MENU_PULLDOWN POPUP_ERROR POPUP_ESCAPE POPUP_LEFT POPUP_RIGHT	od_popup_menu	PopupMenu flags, Popup lifetime, PopupResult and Result.
 constant	OD_BITMAP_MOUSE_LEFT OD_BITMAP_MOUSE_MIDDLE OD_BITMAP_MOUSE_RIGHT OD_BITMAP_MOUSE_X1 OD_BITMAP_MOUSE_X2	od_local_bitmap_wait	MouseButtons bit set including side buttons.
 constant	OD_NO_TIMEOUT	od_get_input od_send od_reserve_wait od_local_bitmap_wait	Blocking waits, InputWait::Forever or no relative timeout.
@@ -49,7 +49,7 @@ enum-value	OD_BITMAP_CHARACTER OD_BITMAP_EXTENDED_KEY OD_BITMAP_MOUSE_MOVE OD_BI
 enum-value	OD_BITMAP_ERROR OD_BITMAP_OK OD_BITMAP_TIMEOUT OD_BITMAP_UNAVAILABLE	od_local_bitmap_wait	Result, None on timeout and Unsupported on unavailable displays.
 enum-value	OD_RESERVE_ERROR OD_RESERVE_ACQUIRED OD_RESERVE_PENDING	od_reserve_wait	Result and ReservationStatus.
 enum-value	OD_SEND_ERROR OD_SEND_OK OD_SEND_TIMEOUT	od_send	Result and SendError with timeout and byte progress.
-struct-field	tODInputEvent.EventType tODInputEvent.bFromRemote tODInputEvent.chKeyPress	od_get_input	Typed source and key payload.
+struct-field	tODInputEvent.EventType tODInputEvent.bFromRemote tODInputEvent.chKeyPress tODInputEvent.dwCodePoint	od_get_input	Typed source and key payload.
 struct-field	tODBitmapMode.width tODBitmapMode.height tODBitmapMode.aspect_width tODBitmapMode.aspect_height tODBitmapMode.pixel_format tODBitmapMode.palette_size	od_local_bitmap_open	BitmapMode dimensions, aspect ratio and indexed palette size.
 struct-field	tODBitmapColor.red tODBitmapColor.green tODBitmapColor.blue	od_local_bitmap_present	RGB triples.
 struct-field	tODBitmapFrame.pixels tODBitmapFrame.length tODBitmapFrame.stride tODBitmapFrame.palette	od_local_bitmap_present	Slice length, explicit stride and borrowed palette.

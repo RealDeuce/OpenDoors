@@ -33,7 +33,9 @@ ABI_ASSERT(edit_options_format_offset,
    offsetof(tODEditOptions, TextFormat) == 16);
 ABI_ASSERT(edit_options_callback_offset,
    offsetof(tODEditOptions, pfMenuCallback) == 20);
-ABI_ASSERT(input_event_size, sizeof(tODInputEvent) == 8);
+ABI_ASSERT(input_event_size, sizeof(tODInputEvent) == 12);
+ABI_ASSERT(input_event_codepoint_offset,
+   offsetof(tODInputEvent, dwCodePoint) == 8);
 ABI_ASSERT(input_event_remote_offset,
    offsetof(tODInputEvent, bFromRemote) == 4);
 ABI_ASSERT(input_event_key_offset,

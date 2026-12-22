@@ -49,10 +49,19 @@
 #include "ODSync.h"
 
 
+/* The queue holds the byte event prefix only. ODReadInput decodes the
+ * character on removal, so dwCodePoint needs no space in the DOS ring. */
+typedef struct
+{
+   tODInputEventType EventType;
+   BOOL bFromRemote;
+   char chKeyPress;
+} tQueuedEvent;
+
 /* Input queue handle structure. */
 typedef struct
 {
-   tODInputEvent *paEvents;
+   tQueuedEvent *paEvents;
    INT nQueueEntries;
    INT nInIndex;
    INT nOutIndex;
@@ -102,7 +111,7 @@ typedef struct
 tODResult ODInQueueAlloc(tODInQueueHandle *phInQueue, INT nInitialQueueSize)
 {
    tInputQueueInfo *pInputQueueInfo = NULL;
-   tODInputEvent *pInputQueue = NULL;
+   tQueuedEvent *pInputQueue = NULL;
    tODResult Result = kODRCNoMemory;
    size_t nQueueBytes;
 
@@ -113,7 +122,7 @@ tODResult ODInQueueAlloc(tODInQueueHandle *phInQueue, INT nInitialQueueSize)
 
    if(nInitialQueueSize < 2)
       return(kODRCInvalidCall);
-   if(!ODSizeMultiply((size_t)nInitialQueueSize, sizeof(tODInputEvent),
+   if(!ODSizeMultiply((size_t)nInitialQueueSize, sizeof(tQueuedEvent),
       &nQueueBytes))
       return(kODRCNoMemory);
 
@@ -289,7 +298,7 @@ tODResult ODInQueueAddEvent(tODInQueueHandle hInQueue,
 
    /* Otherwise, add the new event to the input queue. */
    memcpy(&pInputQueueInfo->paEvents[pInputQueueInfo->nInIndex], pEvent,
-      sizeof(tODInputEvent));
+      sizeof(tQueuedEvent));
 
    OD_IN_QUEUE_RECORD_CONTROL_KEY(pEvent);
 
@@ -340,7 +349,7 @@ tODResult ODInQueueAddEvents(tODInQueueHandle hInQueue,
    for(nEvent = 0; nEvent < nEvents; ++nEvent)
    {
       memcpy(&pInputQueueInfo->paEvents[pInputQueueInfo->nInIndex],
-         &paEvents[nEvent], sizeof(tODInputEvent));
+         &paEvents[nEvent], sizeof(tQueuedEvent));
       OD_IN_QUEUE_RECORD_CONTROL_KEY(&paEvents[nEvent]);
       pInputQueueInfo->nInIndex = (pInputQueueInfo->nInIndex + 1)
          % pInputQueueInfo->nQueueEntries;
@@ -419,7 +428,7 @@ tODResult ODInQueueCommitReservedEvent(tODInQueueHandle hInQueue,
    --pInputQueueInfo->nReservedEntries;
    pInputQueueInfo->nLastActivityTime = time(NULL);
    memcpy(&pInputQueueInfo->paEvents[pInputQueueInfo->nInIndex], pEvent,
-      sizeof(tODInputEvent));
+      sizeof(tQueuedEvent));
    OD_IN_QUEUE_RECORD_CONTROL_KEY(pEvent);
    pInputQueueInfo->nInIndex = (pInputQueueInfo->nInIndex + 1)
       % pInputQueueInfo->nQueueEntries;
@@ -603,7 +612,8 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
 #endif
    /* Copy next input event from the queue into the caller's structure. */
    memcpy(pEvent, &pInputQueueInfo->paEvents[pInputQueueInfo->nOutIndex],
-      sizeof(tODInputEvent));
+      sizeof(tQueuedEvent));
+   pEvent->dwCodePoint = 0;
 
    /* Move out pointer to the next queue item, wrapping back to the start */
    /* of the queue if needed.                                             */

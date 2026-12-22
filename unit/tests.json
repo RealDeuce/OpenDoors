@@ -1041,6 +1041,42 @@
     },
     {
       "source": "src/ODCom.c",
+      "function": "od_cp437_to_unicode",
+      "case": "unit/cases/ODCom/od_cp437_to_unicode.c",
+      "platforms": ["unix", "windows", "dos16", "dos32"]
+    },
+    {
+      "source": "src/ODCom.c",
+      "function": "od_unicode_to_cp437",
+      "case": "unit/cases/ODCom/od_unicode_to_cp437.c",
+      "platforms": ["unix", "windows", "dos16", "dos32"]
+    },
+    {
+      "source": "src/ODCom.c",
+      "function": "ODDecodeUTF8",
+      "case": "unit/cases/ODCom/ODDecodeUTF8.c",
+      "platforms": ["unix", "windows", "dos16", "dos32"]
+    },
+    {
+      "source": "src/ODCom.c",
+      "function": "od_utf8_to_cp437",
+      "case": "unit/cases/ODCom/od_utf8_to_cp437.c",
+      "platforms": ["unix", "windows", "dos16", "dos32"]
+    },
+    {
+      "source": "src/ODCom.c",
+      "function": "ODEncodeCP437",
+      "case": "unit/cases/ODCom/ODEncodeCP437.c",
+      "platforms": ["unix", "windows", "dos16", "dos32"]
+    },
+    {
+      "source": "src/ODCom.c",
+      "function": "od_cp437_to_utf8",
+      "case": "unit/cases/ODCom/od_cp437_to_utf8.c",
+      "platforms": ["unix", "windows", "dos16", "dos32"]
+    },
+    {
+      "source": "src/ODCom.c",
       "function": "ODComCP437ToUnicodeLen",
       "case": "unit/cases/ODCom/ODComCP437ToUnicodeLen.c",
       "platforms": ["unix", "windows", "dos16", "dos32"]
@@ -1235,6 +1271,24 @@
       "source": "src/ODGetIn.c",
       "function": "ODGetInputWaitUntil",
       "case": "unit/cases/ODGetIn/ODGetInputWaitUntil.c",
+      "platforms": ["unix", "windows", "dos16", "dos32"]
+    },
+    {
+      "source": "src/ODGetIn.c",
+      "function": "od_set_input_utf8",
+      "case": "unit/cases/ODGetIn/od_set_input_utf8.c",
+      "platforms": ["unix", "windows", "dos16", "dos32"]
+    },
+    {
+      "source": "src/ODGetIn.c",
+      "function": "ODGetInputBuffered",
+      "case": "unit/cases/ODGetIn/ODGetInputBuffered.c",
+      "platforms": ["unix", "windows", "dos16", "dos32"]
+    },
+    {
+      "source": "src/ODGetIn.c",
+      "function": "ODReadInput",
+      "case": "unit/cases/ODGetIn/ODReadInput.c",
       "platforms": ["unix", "windows", "dos16", "dos32"]
     },
     {

@@ -82,9 +82,40 @@ function that bypasses this conversion when it is enabled. Use it for
 already encoded text or binary data. It reports how many input bytes the
 transport accepted and leaves the screen model unchanged.
 
-### Receiving bytes
+### Receiving text and bytes
 
-OpenDoors does not convert incoming UTF-8 to CP437. To read remote bytes
+BBSDEV.DRP selects the input encoding automatically. For other UTF-8
+connections, call [`od_set_input_utf8(TRUE)`](../reference/api/od_set_input_utf8.md).
+The output option above is independent. Local keyboards retain their
+platform's CP437 mapping.
+
+| Read on a UTF-8 connection | Result for é | Result for 😀 |
+| --- | --- | --- |
+| [`od_get_key()`](../reference/api/od_get_key.md) or normal byte event | `82` | skipped |
+| [`GETIN_UNICODE`](../reference/constants/input.md#getin_unicode) events | U+00E9 | U+1F600 |
+| [`GETIN_UTF8`](../reference/constants/input.md#getin_utf8) byte events | `C3 A9` | `F0 9F 98 80` |
+| [`GETIN_RAW`](../reference/constants/input.md#getin_raw) byte events | `C3 A9` | `F0 9F 98 80` |
+
+Use the same event functions for Unicode and legacy input.
+
+```c
+tODInputEvent event;
+if(od_get_input(&event, OD_NO_TIMEOUT, GETIN_UNICODE))
+{
+    if(event.EventType == EVENT_EXTENDED_KEY)
+        handle_key((unsigned char)event.chKeyPress);
+    else
+        handle_character(event.dwCodePoint);
+}
+```
+
+If a read times out partway through a character, the next decoded read can
+complete it. A raw byte read can retrieve the pending bytes instead.
+If a raw read consumes a leading byte, the next CP437 read skips orphaned
+continuation bytes. To discard pending input entirely, use
+[`od_clear_keybuffer()`](../reference/api/od_clear_keybuffer.md).
+
+To read remote bytes
 without interpreting escape sequences or control keys, pass
 [`GETIN_RAW`](../reference/constants/input.md#getin_raw) to
 [`od_get_input()`](../reference/api/od_get_input.md) or
@@ -105,6 +136,29 @@ Check the function's return value to distinguish a received NUL from a
 timeout. The queue also carries local keys, so check the event source before
 passing a byte to a protocol parser. Avoid [`od_get_key()`](../reference/api/od_get_key.md)
 for byte streams because it discards line feeds.
+
+### Reading input from the language bindings
+
+Use the regular event method for Unicode. The character is a C++ `char32_t`,
+a Python one-character `str`, a Go `rune` or a Rust `char`. Each binding
+also offers byte events with the input source and extended keys intact.
+
+| Binding | Unicode event | CP437 with control shortcuts | CP437 with literal controls | Wire bytes without key translation |
+| --- | --- | --- | --- | --- |
+| [C++20](../reference/cpp/door-read_byte_event.md) | `d.read_event()` | `input_mode::cp437` | `input_mode::cp437_raw_controls` | `input_mode::raw` |
+| [Python](../reference/python/Door-read_byte_event.md) | `d.read_event()` | `InputMode.CP437` | `InputMode.CP437_RAW_CONTROL` | `InputMode.RAW` |
+| [Go](../reference/go/Door-ReadInput.md) | `d.ReadEvent()` | `od.CP437Input` | `od.CP437PreserveControls` | `od.RawInput` |
+| [Rust](../reference/rust/Door-read_byte_event.md) | `d.read_event()` | `InputMode::Cp437` | `InputMode::Cp437RawControl` | `InputMode::Raw` |
+
+Pass the mode to `read_byte_event` or Go's `ReadInput`. Both CP437 modes
+translate terminal key sequences and skip malformed or unmappable characters.
+A raw read after a timeout returns any buffered UTF-8 prefix first. A key
+already translated and held for the next event must be consumed through the
+event API before switching to a raw stream.
+
+For standalone CP437 conversion with a replacement byte or omission, see
+[C++20](../reference/cpp/encode_cp437.md), [Python](../reference/python/resources.md#encoding),
+[Go](../reference/go/EncodeCP437.md) and [Rust](../reference/rust/Encoding-encode_with.md).
 
 ### Telnet connections
 

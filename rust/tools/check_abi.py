@@ -29,7 +29,7 @@ def c_type(rust):
         return c_type(rust[5:]) + " *"
     if rust.startswith("*const "):
         return c_type(rust[7:]) + " const *"
-    return {"c_int": "int", "c_char": "char", "c_uchar": "unsigned char",
+    return {"usize": "size_t", "c_int": "int", "c_char": "char", "c_uchar": "unsigned char",
             "c_void": "void", "OD_PERSONALITY_PROC": "OD_PERSONALITY_PROC *"}.get(rust, rust)
 
 

@@ -10,6 +10,8 @@ od_clr_line
 od_clr_scr
 od_color_config
 od_control_get
+od_cp437_to_unicode
+od_cp437_to_utf8
 od_disp
 od_disp_emu
 od_disp_str
@@ -71,6 +73,7 @@ od_set_attrib
 od_set_color
 od_set_cursor
 od_set_dtr
+od_set_input_utf8
 od_set_personality
 od_set_port
 od_set_statusline
@@ -80,6 +83,8 @@ od_sleep
 od_spawn
 od_spawnvpe
 od_split_cmd_line
+od_unicode_to_cp437
+od_utf8_to_cp437
 od_window_create
 od_window_remove
 pdef_od_onerow

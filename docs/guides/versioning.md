@@ -40,6 +40,13 @@ not change the ABI name.
 ## Upgrading from 6.3 to 6.4
 
 Recompile doors and plugins with the 6.4 headers and matching libraries.
+On every platform [`tODInputEvent`](../reference/types.md#todinputevent)
+has grown by a 32-bit field. Passing a 6.3 event buffer to the 6.4 input
+functions can overwrite adjacent memory. BBSDEV.DRP UTF-8 sessions now
+convert remote input to CP437 by default. Doors with their own UTF-8
+decoder can call [`od_set_input_utf8(FALSE)`](../reference/api/od_set_input_utf8.md)
+after initialization to keep receiving bytes.
+
 The Windows header now requests byte packing for MinGW as well as MSVC.
 A MinGW binary compiled against 6.3 reads several control fields at the
 wrong offsets with the new layout. The size of

@@ -45,7 +45,10 @@ mapped	od_send_file_section od_list_files	Door::send_file_section Door::list_fil
 mapped	od_hotkey_menu	Door::menu Door::hotkey_menu	services.rs	Byte choices, missing file, display only or wait
 mapped	od_get_answer	Door::answer_byte	input.rs	Native option matching including high and control bytes
 mapped	od_get_key od_last_input	Door::read_key_byte Door::poll_key_byte Door::last_key_source	input.rs	Blocking and polling shared byte queue, LF filtering and last source
-mapped	od_get_input od_get_input_until	Door::read_event Door::read_event_timeout Door::read_event_until Door::read_byte_event	input.rs	Decoded keys and all three byte translation modes, relative initial wait and absolute deadline
+mapped	od_cp437_to_unicode od_cp437_to_utf8	Encoding::decode	codec.rs	CP437 bytes to Unicode text
+mapped	od_unicode_to_cp437 od_utf8_to_cp437	Encoding::encode Encoding::encode_with	codec.rs	Strict CP437 conversion, replacement or omission
+mapped	od_set_input_utf8	Door::read_event	input.rs	Preserve bytes for the Rust input decoder
+mapped	od_get_input od_get_input_until	Door::read_event Door::read_event_timeout Door::read_event_until Door::read_byte_event	input.rs	Decoded keys and wire and CP437 byte translation modes, relative initial wait and absolute deadline
 mapped	od_clear_keybuffer od_key_pending	Door::clear_input Door::key_pending	input.rs	Queue handling including decoder state
 mapped	od_input_str	Door::read_line_bytes	editors.rs	Legacy byte queue with unsigned range, destructive backspace, capacity and NUL preservation
 mapped	od_edit_str	Door::edit_field	editors.rs	Native format grammar and all flag combinations with typed outcomes

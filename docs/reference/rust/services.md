@@ -21,8 +21,8 @@ and call again for the remainder. `None` waits indefinitely for the first
 byte. `read_byte_timeout(duration)` distinguishes `Ok(None)` on timeout
 from `Ok(Some(0))` for NUL.
 
-Local sessions do not provide a remote stream. An incomplete decoded
-character, a pending replay or an operator key blocks raw reads with
+Local sessions do not provide a remote stream. Raw reads return a saved UTF-8 prefix first.
+A pending replay or an operator key blocks raw reads with
 `Error::Unsupported` once there are no bytes to return. Resume with
 `read_event` or explicitly discard queued input with `clear_input`.
 

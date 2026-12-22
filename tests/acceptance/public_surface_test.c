@@ -54,6 +54,35 @@ int main(void)
    FILE *marker;
 #endif
 
+   {
+      char encoded[4], decoded[8];
+      static const char sample[] = "A\xc3\xa9\xf0\x9f\x98\x80!";
+      OD_TEST_CHECK(sizeof(((tODInputEvent *)0)->dwCodePoint) == 4);
+      for(index = 0; index < 256; ++index)
+      {
+         char single[2];
+         single[0] = (char)index;
+         single[1] = 0;
+         OD_TEST_CHECK(od_unicode_to_cp437(od_cp437_to_unicode((BYTE)index))
+            == (int)index);
+         OD_TEST_CHECK(od_cp437_to_utf8(encoded, sizeof(encoded), single)
+            == od_cp437_to_utf8(NULL, 0, single));
+         OD_TEST_CHECK(od_utf8_to_cp437(decoded, sizeof(decoded), encoded, 0)
+            == (size_t)(index != 0));
+         OD_TEST_CHECK(strcmp(single, decoded) == 0);
+      }
+      OD_TEST_CHECK(od_utf8_to_cp437(NULL, 0, sample, '?') == 4);
+      OD_TEST_CHECK(od_utf8_to_cp437(decoded, sizeof(decoded), sample, '?') == 4);
+      OD_TEST_CHECK(strcmp(decoded, "A\x82?!") == 0);
+      OD_TEST_CHECK(od_utf8_to_cp437(decoded, sizeof(decoded), sample, 0) == 3);
+      OD_TEST_CHECK(strcmp(decoded, "A\x82!") == 0);
+      OD_TEST_CHECK(od_utf8_to_cp437(decoded, sizeof(decoded),
+         "\xe2\x80!\xf0\x90", '*') == 3);
+      OD_TEST_CHECK(strcmp(decoded, "*!*") == 0);
+      OD_TEST_CHECK(od_cp437_to_utf8(encoded, 3, "A\x82!") == 4);
+      OD_TEST_CHECK(strcmp(encoded, "A") == 0);
+   }
+
    OD_TEST_CHECK(sizeof(BYTE) == 1);
    OD_TEST_CHECK(sizeof(INT8) == 1);
    OD_TEST_CHECK(sizeof(WORD) == 2);

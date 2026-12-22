@@ -10,8 +10,10 @@ underlying integer representations overlap.
 ### `EVENT_CHARACTER`
 
 [`tODInputEvent.EventType`](../types.md#eventtype) has this value when
-[`od_get_input()`](../api/od_get_input.md) returns an ordinary input byte.
-`chKeyPress` contains that byte and `bFromRemote` identifies its source.
+[`od_get_input()`](../api/od_get_input.md) returns a character.
+`chKeyPress` contains the byte for byte input. With
+[`GETIN_UNICODE`](#getin_unicode), read `dwCodePoint` for the full character.
+`bFromRemote` identifies its source.
 
 “Character” does not imply printable ASCII. Control characters, Escape when it
 is not translated as part of a longer key sequence, and bytes with the high bit
@@ -66,6 +68,27 @@ keys. The original control byte is returned as `EVENT_CHARACTER`.
 
 This setting is useful when Ctrl-letter input is meaningful to the door while
 cursor and function keys should still be portable across terminals.
+
+### `GETIN_UTF8`
+
+On a UTF-8 connection, [`od_get_input()`](../api/od_get_input.md) and
+[`od_get_input_until()`](../api/od_get_input_until.md) return individual
+remote UTF-8 bytes while still recognizing terminal key sequences. Combine
+this flag with [`GETIN_RAWCTRL`](#getin_rawctrl) to preserve control bytes.
+CP437 connections and local keys retain their byte values. It has no
+additional effect on raw byte reads.
+
+### `GETIN_UNICODE`
+
+Return Unicode scalar values in [`dwCodePoint`](../types.md#dwcodepoint).
+This works for CP437 and UTF-8 input, including non-BMP characters on a
+UTF-8 connection. Malformed UTF-8 yields U+FFFD. Local keyboard events
+use the console's CP437 mapping. Extended keys retain their key codes.
+Combine with [`GETIN_RAWCTRL`](#getin_rawctrl) to preserve control keys.
+
+[`GETIN_RAW`](#getin_raw) has highest priority. [`GETIN_UTF8`](#getin_utf8)
+also selects byte input ahead of Unicode. In these byte modes, remote
+character events have zero in `dwCodePoint`.
 
 ## Extended key codes
 

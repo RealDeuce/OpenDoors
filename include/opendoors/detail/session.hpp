@@ -208,6 +208,8 @@ public:
         od_init();
         try {
             check_active();
+            // The binding decodes remote bytes with its own error policy.
+            od_set_input_utf8(false);
             constexpr auto callbacks = key_callbacks(std::make_index_sequence<16>{});
             for (const auto& [key, fn] : cfg.keys) {
                 if (c.od_num_keys >= callbacks.size())

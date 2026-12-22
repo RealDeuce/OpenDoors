@@ -22,8 +22,7 @@ The operation is independent of the active session and its error policy.
 
 ## Errors
 
-Unrepresentable CP437 output reports `Error::Encoding`. These standalone codecs always
-use strict conversion.
+Unrepresentable CP437 output reports `Error::Encoding`. Use [`encode_with`](Encoding-encode_with.md) to replace or skip those characters.
 
 ## Example
 
@@ -36,6 +35,7 @@ assert_eq!(data, b"Caf\x82");
 
 ## See also
 
+[`Encoding::encode_with`](Encoding-encode_with.md),
 [`Encoding::decode`](Encoding-decode.md),
 [`Door::write_encoded`](Door-write_encoded.md),
 [Rust errors](index.md#errors)

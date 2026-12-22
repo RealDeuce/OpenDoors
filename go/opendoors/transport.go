@@ -26,7 +26,7 @@ func waitMillis(timeout time.Duration) (uint32, error) {
 
 // ReadRaw reads remote bytes after transport framing but before key or
 // character decoding. Wait for the first byte, then drain immediately
-// available bytes. Consume or clear any pending partial character first.
+// available bytes. A retained UTF-8 prefix is returned first.
 // See [WaitForever] for timeout limits.
 func (d *Door) ReadRaw(p []byte, timeout time.Duration) (int, error) {
 	ms, err := waitMillis(timeout)
@@ -41,7 +41,7 @@ func (d *Door) ReadRaw(p []byte, timeout time.Duration) (int, error) {
 	if len(p) == 0 {
 		return 0, nil
 	}
-	if s.pendingCharacter() {
+	if s.decoder.replay != nil {
 		return 0, ErrUnsupported
 	}
 	if native.Local() {
@@ -52,6 +52,12 @@ func (d *Door) ReadRaw(p []byte, timeout time.Duration) (int, error) {
 		return 0, err
 	}
 	for i := range p {
+		if len(s.decoder.prefix) != 0 {
+			p[i] = s.decoder.takeByte().Byte
+			s.decoder.afterCR[RemoteInput] = false
+			wait = native.Wait{}
+			continue
+		}
 		sample, ok, err := s.sample(wait, true)
 		if err != nil {
 			return i, err

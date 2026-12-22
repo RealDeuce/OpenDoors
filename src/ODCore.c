@@ -496,7 +496,7 @@ ODAPIDEF BOOL ODCALL od_key_pending(void)
    /* Call the OpenDoors kernel. */
    CALL_KERNEL_IF_NEEDED();
 
-   if(!ODInQueueWaiting(hODInputQueue))
+   if(!ODGetInputBuffered() && !ODInQueueWaiting(hODInputQueue))
    {
          OD_API_EXIT();
          return(FALSE);
@@ -523,10 +523,6 @@ ODAPIDEF BOOL ODCALL od_key_pending(void)
 ODAPIDEF char ODCALL od_get_key(BOOL bWait)
 {
    tODInputEvent InputEvent;
-   tODResult Result;
-#ifdef OD_THREAD_SUPPORT
-   unsigned nSavedAPILevel;
-#endif
 
    /* Initialize OpenDoors if it hasn't already been done. */
    if(!bODInitialized) od_init();
@@ -537,60 +533,18 @@ ODAPIDEF char ODCALL od_get_key(BOOL bWait)
 
    OD_API_ENTRY();
 
-   /* Call the OpenDoors kernel. */
-   CALL_KERNEL_IF_NEEDED();
-
-	do {
-
-	   /* If we aren't supposed to wait for input, then check whether any   */
-	   /* input is waiting in the input queue, and if not return right away */
-	   /* without any data.                                                 */
-	   if(!bWait)
-	   {
-		  if(!ODInQueueWaiting(hODInputQueue))
-		  {
-			 OD_API_EXIT();
-			 return(0);
-		  }
-	   }
-
-		/* Obtain the next character from the input queue. If we get to this */
-		/* point and there is no data waiting in the input queue, then the   */
-		/* ODInQueueGetNextEvent() function will block until a character     */
-		/* is available in the input queue.                                  */
-		if(bWait)
-		{
-		   do
-		   {
-#ifdef OD_THREAD_SUPPORT
-		      nSavedAPILevel = ODSyncAPIRelease();
-#endif
-		      Result = ODInQueueGetNextEvent(hODInputQueue, &InputEvent, 50);
-#ifdef OD_THREAD_SUPPORT
-		      ODSyncAPIReacquire(nSavedAPILevel);
-#endif
-		      if(Result != kODRCSuccess && !ODSyncAPICheckpoint())
-		      {
-		         OD_API_EXIT();
-		         return(0);
-		      }
-		   } while(Result != kODRCSuccess);
-		}
-		else if(ODInQueueGetNextEvent(hODInputQueue, &InputEvent, 0)
-		   != kODRCSuccess)
-		{
-		   OD_API_EXIT();
-		   return(0);
-		}
-
-		/* Only keyboard input events are currently supported by od_get_key(). */
-		ASSERT(InputEvent.EventType == EVENT_CHARACTER);
-
-		/* Update OpenDoors control structure member that records whether the */
-		/* last input came from the local or remote user.                     */
-		od_control.od_last_input = InputEvent.bFromRemote ? 0 : 1;
-
-	} while(InputEvent.chKeyPress == '\n');	/* Ignore line-feed char */
+   do
+   {
+      /* Preserve literal control bytes and DOS scan codes while sharing
+       * character decoding and pending bytes with the event APIs. */
+      if(!ODReadInput(&InputEvent, bWait ? OD_NO_TIMEOUT : 0,
+            GETIN_RAW, NULL, TRUE))
+      {
+         OD_API_EXIT();
+         return 0;
+      }
+      od_control.od_last_input = InputEvent.bFromRemote ? 0 : 1;
+   } while(InputEvent.chKeyPress == '\n');
 
    /* Return the character that was pressed by the user. */
    OD_API_EXIT();

@@ -35,6 +35,7 @@ auto data = opendoors::from_utf8("Caf\xc3\xa9", opendoors::encoding::cp437);
 
 ## See also
 
+[`encode_cp437`](encode_cp437.md),
 [`to_utf8`](to_utf8.md),
 [`door::write_encoded`](door-write_encoded.md),
 [C++ exceptions](index.md#errors)

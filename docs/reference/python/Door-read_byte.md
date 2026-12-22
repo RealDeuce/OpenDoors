@@ -20,7 +20,7 @@ An integer from 0 through 255, including NUL, or `None` on timeout.
 
 ## Errors
 
-The raw input rules apply. Local keys and unfinished decoded input can raise
+The raw input rules apply. Local keys and replayed events can raise
 `Unsupported`. A lost connection can end the session.
 
 ## Example

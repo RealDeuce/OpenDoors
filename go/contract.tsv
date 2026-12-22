@@ -40,6 +40,7 @@ constant	adapter	go	Typed settings, options and operation results	TestCapabiliti
 constant	adapter	go	Typed settings, options and operation results	TestCapabilities	EDIT_FLAG_KEEP_BLANK EDIT_FLAG_LEAVE_BLANK EDIT_FLAG_NORMAL EDIT_FLAG_NO_REDRAW EDIT_FLAG_PASSWORD_MODE EDIT_FLAG_PERMALITERAL EDIT_FLAG_SHOW_SIZE EDIT_FLAG_STRICT_INPUT
 constant	adapter	go	Typed settings, options and operation results	TestCapabilities	EDIT_MENU_DO_NOTHING EDIT_MENU_EXIT_EDITOR EDIT_RETURN_ACCEPT EDIT_RETURN_CANCEL EDIT_RETURN_ERROR EDIT_RETURN_NEXT EDIT_RETURN_PREVIOUS EFLAG_NORMAL
 constant	adapter	go	Typed settings, options and operation results	TestCapabilities	ES_DELETED ES_DISABLED ES_ENABLED EXITINFO
+constant	raw	go	Decoded and byte input	TestInput	GETIN_UNICODE GETIN_UTF8
 constant	raw	go	Typed settings, options and operation results	TestCapabilities	FALSE
 constant	adapter	go	Typed settings, options and operation results	TestCapabilities	FORMAT_FTSC_MESSAGE FORMAT_LINE_BREAKS FORMAT_NO_WORDWRAP
 constant	adapter	go	Typed settings, options and operation results	TestCapabilities	FORMAT_PARAGRAPH_BREAKS
@@ -135,6 +136,7 @@ control-field	adapter	bridge	DisplayColors	TestCapabilities	od_list_comment_col 
 control-field	adapter	bridge	DisplayColors	TestCapabilities	od_local_win_col od_menu_border_col od_menu_highkey_col od_menu_highlight_col od_menu_key_col od_menu_text_col od_menu_title_col
 function	adapter	bridge	Display output	TestOutput	od_disp od_disp_emu od_send_file
 function	adapter	bridge	Event and input	TestInput	od_clear_keybuffer od_key_pending
+function	adapter	bridge	Leave input decoding to Go	TestInput	od_set_input_utf8
 function	adapter	bridge	ReadInput, ReadInputUntil and decoded events	TestCapabilities	od_get_input od_get_input_until
 function	adapter	bridge	Elapsed and absolute deadlines	TestCapabilities	od_get_time
 function	adapter	bridge	Menu and HotkeyMenu	TestCapabilities	od_hotkey_menu
@@ -169,6 +171,7 @@ function	adapter	bridge	WithWindow	TestCapabilities	od_window_create od_window_r
 function	adapter	bridge	DetectTerminal and LocalDisplayIsTTY	TestCapabilities	od_autodetect od_local_display_is_tty
 function	adapter	bridge	Chat and Hooks	TestSetup	od_chat
 function	adapter	bridge	PrintMarkup and ParseAttribute	TestCapabilities	od_color_config od_printf
+function	raw	go	Encoding.Encode, Encoding.Decode and EncodeCP437	TestRecordEncoding	od_cp437_to_unicode od_cp437_to_utf8 od_unicode_to_cp437 od_utf8_to_cp437
 function	raw	go	WriteEmulated accepts one-byte fragments	TestOutput	od_emulate
 function	adapter	bridge	SendFileSection and ListFiles	TestCapabilities	od_list_files od_send_file_section
 function	adapter	bridge	Popup and ClosePopup	TestCapabilities	od_popup_menu

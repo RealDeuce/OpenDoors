@@ -67,7 +67,7 @@ pub struct InputEvent {
     pub key: Key,
 }
 
-/// Native key translation for a single byte event.
+/// Character encoding and key translation for a single byte event.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub enum InputMode {
     /// Translate terminal sequences and control shortcuts such as Ctrl-E.
@@ -76,6 +76,10 @@ pub enum InputMode {
     RawControl,
     /// Preserve individual remote bytes, including NUL and Escape.
     Raw,
+    /// Translate keys and return only characters representable in CP437.
+    Cp437,
+    /// Like Cp437, but preserve control bytes such as Ctrl-E.
+    Cp437RawControl,
 }
 
 /// Choose how long to wait for [Door::read_byte_event].
@@ -91,7 +95,7 @@ pub enum InputWait {
     Until(Duration),
 }
 
-/// A byte prior to text decoding, or a translated extended key.
+/// A wire or CP437 byte, or a translated extended key.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub enum ByteKey {
     /// One input byte, including zero in raw mode.
@@ -100,7 +104,7 @@ pub enum ByteKey {
     Extended(Key),
 }
 
-/// A single byte or extended key before character decoding.
+/// A wire byte, CP437 byte or translated extended key.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub struct ByteEvent {
     /// Where the byte or key was entered.
@@ -122,9 +126,9 @@ impl Door {
         self.session.read_until(deadline)
     }
 
-    /// Read a byte or extended key from either source, without decoding
-    /// text or folding CRLF. Returns None on timeout. A partial decoded
-    /// character must be completed or cleared before switching to bytes.
+    /// Read one byte or extended key without folding CRLF. The CP437 modes
+    /// skip malformed and unmapped input. Other modes return wire bytes,
+    /// including a UTF-8 prefix retained across a timeout.
     pub fn read_byte_event(
         &mut self,
         mode: InputMode,

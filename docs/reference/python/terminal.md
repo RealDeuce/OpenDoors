@@ -56,8 +56,8 @@ A zero duration polls once. Positive durations round up to milliseconds
 through 4294967294. V6 may wait up to 250 ms between escape
 bytes on a zero poll. Use a positive remaining budget for each game frame.
 
-A partial character can make `key_pending()` true. Complete it before
-raw reads, native menus or paging. `clear_input()` discards pending bytes.
+Raw reads return a partial UTF-8 character as bytes. Finish the character
+before native menus or paging. `clear_input()` discards pending bytes.
 CR, LF and CRLF each end one line. A CR returns immediately. The next
 decoded read skips a paired LF from the same source. Raw reads still
 receive every byte.

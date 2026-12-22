@@ -193,6 +193,8 @@ constant	FORMAT_PARAGRAPH_BREAKS	windows,unix,dos16,dos32	adapter	MultilineOptio
 constant	GETIN_NORMAL	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
 constant	GETIN_RAW	windows,unix,dos16,dos32	adapter	Raw input	check_abi.py,transport.rs
 constant	GETIN_RAWCTRL	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
+constant	GETIN_UNICODE	windows,unix,dos16,dos32	raw	Decoded input via Door::read_event	check_abi.py,input.rs
+constant	GETIN_UTF8	windows,unix,dos16,dos32	raw	Byte input via Door::read_byte_event	check_abi.py,input.rs
 constant	INCLUDE_CONFIG_FILE	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
 constant	INCLUDE_LOGFILE	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
 constant	INCLUDE_MPS	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
@@ -582,6 +584,8 @@ function	od_clr_line	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output
 function	od_clr_scr	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
 function	od_color_config	windows,unix,dos16,dos32	adapter	Color markup and attributes	check_abi.py,display.rs
 function	od_control_get	windows,unix,dos16,dos32	adapter	Session	check_abi.py,lifecycle.rs
+function	od_cp437_to_unicode	windows,unix,dos16,dos32	raw	Equivalent operation via Encoding::decode	check_abi.py,codec.rs
+function	od_cp437_to_utf8	windows,unix,dos16,dos32	raw	Equivalent operation via Encoding::decode	check_abi.py,codec.rs
 function	od_disp	windows,unix,dos16,dos32	adapter	Text and encoded output	check_abi.py,local.rs,output.rs
 function	od_disp_emu	windows,unix,dos16,dos32	adapter	Text and encoded output	check_abi.py,output.rs
 function	od_disp_str	windows,unix,dos16,dos32	raw	Equivalent operation via Door::write_encoded	check_abi.py,output.rs
@@ -643,6 +647,7 @@ function	od_set_attrib	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,outp
 function	od_set_color	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
 function	od_set_cursor	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
 function	od_set_dtr	windows,unix,dos16,dos32	adapter	Line settings and DTR	check_abi.py,connection.rs
+function	od_set_input_utf8	windows,unix,dos16,dos32	adapter	Leave decoding to the Rust input adapter	check_abi.py,input.rs
 function	od_set_personality	windows,unix,dos16,dos32	adapter	Windows console registration and named selection	check_abi.py,console.rs
 function	od_set_port	windows,unix,dos16,dos32	adapter	Line settings and DTR	check_abi.py,connection.rs
 function	od_set_statusline	windows,unix,dos16,dos32	adapter	Status selection, hidden state and complete redraw	check_abi.py,console.rs
@@ -652,6 +657,8 @@ function	od_sleep	windows,unix,dos16,dos32	adapter	Cooperative processing	check_
 function	od_spawn	windows,unix,dos16,dos32	adapter	Program launch and child time accounting	check_abi.py,process.rs
 function	od_spawnvpe	windows,unix,dos16,dos32	adapter	Program launch and child time accounting	check_abi.py,process.rs
 function	od_split_cmd_line	windows,unix,dos16,dos32	adapter	Native command tail splitting with owned results	check_abi.py,process.rs
+function	od_unicode_to_cp437	windows,unix,dos16,dos32	raw	Equivalent operation via Encoding::encode	check_abi.py,codec.rs
+function	od_utf8_to_cp437	windows,unix,dos16,dos32	raw	Equivalent operation via Encoding::encode_with	check_abi.py,codec.rs
 function	od_window_create	windows,unix,dos16,dos32	adapter	Door::with_window	check_abi.py,screen.rs
 function	od_window_remove	windows,unix,dos16,dos32	adapter	Door::with_window	check_abi.py,screen.rs
 function	pdef_od_onerow	windows,unix,dos16,dos32	adapter	C callback bridges and typed built-ins	check_abi.py,console.rs

@@ -92,6 +92,32 @@ public:
 
     bool idle() const noexcept { return !length_ && !replay; }
 
+    // A byte read can consume just the lead of a retained UTF-8 prefix.
+    bool orphaned() const noexcept
+    {
+        return length_ && static_cast<unsigned char>(prefix_[0]) < 0xc2;
+    }
+
+    std::optional<sample> take_byte()
+    {
+        if (!length_)
+            return {};
+        auto byte = static_cast<unsigned char>(prefix_[0]);
+        std::shift_left(prefix_.begin(), prefix_.begin() + length_, 1);
+        --length_;
+        return sample{true, false, byte};
+    }
+
+    bool expired(const session& native, wait limit) const
+    {
+        if (!limit.absolute || idle())
+            return false;
+        DWORD seconds{};
+        WORD fraction{};
+        native.checked("session time", [&] { od_get_time(&seconds, &fraction); });
+        return std::pair{seconds, fraction} >= std::pair{limit.seconds, limit.fraction};
+    }
+
     std::optional<event> accept(sample s, bool utf8, bool local_mode, encoding_errors policy)
     {
         auto source = s.remote && !local_mode ? origin::remote : origin::local;
@@ -138,6 +164,14 @@ public:
     {
         bool utf8 = terminal(native).charset == encoding::utf8;
         bool local_mode = local(native);
+        if (expired(native, limit))
+            return {};
+        if (orphaned()) {
+            take_byte();
+            if (native.policy == encoding_errors::strict)
+                throw error(errc::encoding, "orphaned UTF-8 continuation");
+            return event{U'�', local_mode ? origin::local : origin::remote};
+        }
         for (;;) {
             auto s = std::exchange(replay, {});
             if (!s)

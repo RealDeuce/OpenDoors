@@ -25,7 +25,7 @@ events.
 
 [`od_clear_keybuffer()`](od_clear_keybuffer.md) first gives the OpenDoors kernel an opportunity to move
 newly received input into the common queue. It then empties that queue and
-discards any unfinished key sequences held by the input translator.
+discards any unfinished key sequences and partial UTF-8 characters.
 
 OpenDoors purges serial input directly. For sockets, stdio and Door32, it
 reads without blocking until the input runs out, a read fails or the 250 ms

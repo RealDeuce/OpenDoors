@@ -57,7 +57,7 @@ CP437 frame glyphs. A zero bottom or right inherits the top or left the next tim
 
 ## ByteEvent
 
-A single byte or extended key before character decoding.
+A wire byte, CP437 byte or translated extended key.
 
 Related types · [`ByteKey`](#bytekey) · [`InputSource`](#inputsource)
 
@@ -68,7 +68,7 @@ Related types · [`ByteKey`](#bytekey) · [`InputSource`](#inputsource)
 
 ## ByteKey
 
-A byte prior to text decoding, or a translated extended key.
+A wire or CP437 byte, or a translated extended key.
 
 Related types · [`Key`](#key)
 
@@ -419,7 +419,7 @@ Contents and final usable byte capacity of a multiline edit.
 
 Encoding used on the remote connection. V6 screen cells use CP437. Allow for additional encodings when matching the connection type. Include a wildcard arm when matching.
 
-Methods · [`decode`](Encoding-decode.md) · [`encode`](Encoding-encode.md)
+Methods · [`decode`](Encoding-decode.md) · [`encode`](Encoding-encode.md) · [`encode_with`](Encoding-encode_with.md)
 
 | Member | Meaning |
 | --- | --- |
@@ -653,13 +653,15 @@ Related types · [`InputSource`](#inputsource) · [`Key`](#key)
 
 ## InputMode
 
-Native key translation for a single byte event.
+Character encoding and key translation for a single byte event.
 
 | Member | Meaning |
 | --- | --- |
 | `Normal` | Translate terminal sequences and control shortcuts such as Ctrl-E. |
 | `RawControl` | Translate terminal sequences but preserve control bytes. |
 | `Raw` | Preserve individual remote bytes, including NUL and Escape. |
+| `Cp437` | Translate keys and return only characters representable in CP437. |
+| `Cp437RawControl` | Like Cp437, but preserve control bytes such as Ctrl-E. |
 
 ## InputSource
 

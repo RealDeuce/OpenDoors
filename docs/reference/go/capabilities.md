@@ -218,7 +218,8 @@ the same results as [ReadEventTimeout](Door-ReadEventTimeout.md). Use
 `ReadInput(mode, timeout)` or `ReadInputUntil(mode, end)` for a single
 `Input` with Source, Byte and Extended fields, an availability boolean and an
 error. Choose `PreserveControls`, `TranslateControls` or `RawInput` for
-escape-only translation, control shortcuts or remote bytes.
+escape-only translation, control shortcuts or remote bytes. `CP437Input` and
+`CP437PreserveControls` filter the input to CP437.
 
 ```go
 ticket, err := d.RequestReservation("scores")
