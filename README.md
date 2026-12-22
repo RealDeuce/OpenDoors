@@ -6,8 +6,8 @@
 [![Documentation](https://github.com/RealDeuce/OpenDoors/actions/workflows/docs.yml/badge.svg?branch=master)](https://github.com/RealDeuce/OpenDoors/actions/workflows/docs.yml)
 [![Extended acceptance](https://github.com/RealDeuce/OpenDoors/actions/workflows/acceptance.yml/badge.svg?branch=master)](https://github.com/RealDeuce/OpenDoors/actions/workflows/acceptance.yml)
 
-OpenDoors 6.40 is a C/C++ toolkit for writing online software such as BBS
-doors. It transparently interfaces with most BBS systems, displays output on
+OpenDoors 6.40 is a C toolkit for writing BBS doors with bindings for
+C++20, Go, Python and Rust. It interfaces with most BBS systems, displays output on
 both local and remote screens, creates ANSI/AVATAR/RIP control sequences, and
 provides a sysop interface. The 6.2x changes by Rob Swindell added TCP socket
 (Telnet) and Door32.sys support.
@@ -16,7 +16,17 @@ provides a sysop interface. The 6.2x changes by Rob Swindell added TCP socket
 
 The current API and integration documentation is published as the
 [OpenDoors Reference](https://realdeuce.github.io/OpenDoors/). Its Markdown
-source is maintained under `docs/`. To preview it locally:
+source is maintained under `docs/`.
+
+| Language | Guide | API reference |
+| --- | --- | --- |
+| C | [Getting started](docs/getting-started.md) | [C API](docs/reference/api/index.md) |
+| C++20 | [Writing a door](docs/guides/cpp.md) | [C++20 API](docs/reference/cpp/index.md) |
+| Go | [Writing a door](docs/guides/go.md) | [Go API](docs/reference/go/index.md) |
+| Python | [Writing a door](docs/guides/python.md) | [Python API](docs/reference/python/index.md) |
+| Rust | [Writing a door](docs/guides/rust.md) | [Rust API](docs/reference/rust/index.md) |
+
+To preview the documentation locally, run the following commands.
 
 ```sh
 python -m pip install -r docs/requirements.txt
@@ -47,7 +57,7 @@ See [Writing a C++ door](docs/guides/cpp.md) and the
 
 The optional [Rust workspace](rust/README.md) builds OpenDoors from source
 by default and can also link an installed 6.4 SDK.
-Its [Hello, Vote and Ski examples](rust/opendoors/examples/) accompany the
+Its [Hello, Vote, Ski and Binary examples](rust/opendoors/examples/) accompany the
 existing C programs. Native and DOS builds remain independent of Cargo.
 
 The optional [Python package](python/README.md) includes a PyO3 extension

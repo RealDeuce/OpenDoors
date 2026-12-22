@@ -18,7 +18,8 @@ Run each script in its own process. Fatal native startup errors can exit
 without Python cleanup. Try `python hello.py --local` in a terminal.
 
 Read the [guide](https://realdeuce.github.io/OpenDoors/guides/python/)
-for launcher options, examples, input, timeouts and ownership.
+for launcher options and examples. See the [Python API reference](https://realdeuce.github.io/OpenDoors/reference/python/)
+for the session, input, timeouts and errors.
 
 ## Building from the source distribution
 

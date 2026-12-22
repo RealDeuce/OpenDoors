@@ -7,6 +7,8 @@ platform and GIL-enabled CPython 3.11 or later. See the
 [verification record](https://github.com/RealDeuce/OpenDoors/blob/master/python/VERIFICATION.md)
 for the combinations actually tested.
 
+For method signatures and return values, see the [Python API reference](../reference/python/index.md).
+
 ## Run Hello
 
 Use a virtual environment. Point `WHEEL_DIR` at a directory containing
@@ -80,86 +82,26 @@ bytes. Use ASCII paths on Windows.
 
 ## Ownership and errors
 
-Configure freely before entering a context. Native initialization consumes
-the only attempt in the process, even if setup fails. Some fatal V6 setup
-paths exit immediately and bypass Python cleanup. Keep long-lived hosts
-in another process.
-
-The [C API](windows.md#threads-and-serialized-api-access) permits
-serialized thread handoff. The Rust owner stays on its original thread.
-Keep all Python door operations there. Workers can use copied data and
-send results back through a queue. Never use an inherited session after
-fork, mix raw native calls with the package or open another session in a
-subinterpreter. Free-threaded builds are outside the supported targets.
-
-Context exit returns to the BBS, including on an exception. Call
-`close()` to return early or `hangup()` to disconnect. Shutdown consumes
-the owner. A body error and a cleanup error together produce an exception
-group in that order. Avoid relying on garbage collection for shutdown.
-
-Catch `DoorError` for toolkit failures. `OwnershipError` covers reentry,
-wrong-thread access and closed sessions. `InitializationError` indicates
-a returning startup failure. `SessionEnded` can occur during a kernel
-call or input wait. Only more specific errors such as `Disconnected` or
-`TimeExpired` identify a cause. `Unsupported` reports missing capabilities.
-`NativeError.operation` names the failed operation and `NativeError.code`
-gives the numeric OpenDoors error. Both remain in `args` in that order.
-Validation, encoding, timeouts and file errors use Python's corresponding
-built-in exceptions.
+Keep every door call on the thread that entered the context. Leave the
+`with` block to return to the BBS, or call `door.hangup()` to disconnect.
+A native startup failure can exit the process. See [ownership and
+errors](../reference/python/index.md#ownership-and-errors) for shutdown
+and exception handling.
 
 ## Moving from C
 
-| C concept | Python |
-| --- | --- |
-| Global caller and BBS fields | Read frozen snapshots from `door.user`, `door.system` and `door.terminal`. Use `user.id` as an optional opaque byte key. `user.name_bytes` supports legacy exact matching. |
-| Time limits | `door.time_remaining` returns a whole-minute balance or `TimeRemaining.AT_MAXIMUM` for a saturated V6 counter. Assign a whole-minute duration. A legacy record may include a startup deduction on write-back. |
-| Inactivity | Assign `Inactivity(timeout, warning)` to `door.inactivity`. Use whole seconds through 32767. Warning cannot exceed timeout. Zero disables the corresponding timer. |
-| Text | `door.print(text)` and `door.println(text)` display literal strings. Format with f-strings. The latter appends CR LF. Control characters retain terminal effects. |
-| Display files | `door.send_file(path)` selects an appropriate extension if omitted. `write_encoded` sends counted CP437 bytes to both displays or the remote caller. `write_emulated` interprets a trusted stream on both displays or locally and rejects NUL. |
-| Screen | `cursor`, `set_cursor` and `cell` use zero-based row and column. `Rect(left, top, right, bottom)` has inclusive edges. Use `set_color`, `set_attribute`, `clear_screen`, `clear_line`, `draw_box`, `scroll`, `save_screen` and `restore_screen`. V6 boxes fit within 80 by 25. Saved screens require the same session and dimensions. |
-| Kernel | Call `poll()` regularly during computation. Pass a finite, nonnegative `timedelta` to `door.sleep(duration)` to service the caller during delays. Read `connection` while active. |
-| Hooks | Opt in with `notifications=True`. Drain ordered values with `drain_notifications()`. Display intercepted time messages yourself. A full queue reports dropped events. Drain after automatic shutdown before context exit. |
-
-BBSDEV caller names use UTF-8 even on CP437 terminals. The display still
-uses CP437 cells. An explicit BBSDEV encoding overrides the default.
-Strict output rejects unavailable characters before writing. With
-`errors="replace"` outgoing substitutions use question marks and malformed
-UTF-8 input uses U+FFFD. Let the library perform wire conversion once.
+Use the [caller and clock properties](../reference/python/index.md#caller-and-clock)
+instead of reading native globals. Python [screen coordinates](../reference/python/terminal.md#screen)
+start at zero. Call `door.poll()` during long computations and drain
+[notifications](../reference/python/services.md#notifications) if you
+enable them.
 
 ## Read input and exchange bytes
 
-`read_key()` returns a key with a `kind`, a character for ordinary keys
-and a number for function or unknown extended keys. `read_event()` also
-preserves local or remote origin. Both calls wait indefinitely when the
-timeout is omitted or `None`. Only a finite timeout can return `None`.
-A zero duration polls once. Positive durations round up to milliseconds
-through 4294967294. V6 may wait up to 250 ms between escape
-bytes on a zero poll. Use a positive remaining budget for each game frame.
-
-A partial character can make `key_pending()` true. Complete it before
-raw reads, native menus or paging. `clear_input()` discards pending bytes.
-`read_line(max_bytes)` edits and echoes up to 1–65534 encoded bytes.
-CR, LF and CRLF each end one line. A CR returns immediately. The next
-decoded read skips a paired LF from the same source. Raw reads still
-receive every byte.
-`answer(choices)` waits for a printable ASCII choice without echo.
-`menu(path, choices)` returns `None` if the file cannot open.
-`page_sysop()` starts the native page prompt. Native prompts, emulated
-display pauses and reservation acquisition can delay Python signal
-handling. Ordinary event waits, sleep and raw transfers return to Python
-between bounded waits.
-
-Use `with door.suppress_unsolicited_output():` around an entire protocol
-exchange. Enter and exit each scope on the owner thread in nesting order.
-An exit attempted from another thread or inside a reservation raises
-`OwnershipError` and leaves the scope available for normal owner cleanup.
-`read_raw(size, timeout)` waits for a first byte, drains up to
-64 KiB and raises `TimeoutError` on expiry. `write_raw(data, timeout)`
-returns the source byte count. On `SendError` inspect `accepted` and
-`__cause__`. After timeout retry precisely `unsent` before other writes.
-Keep CR LF together. Check `door.telnet_binary` for effective directions
-and STATUS provenance after reads. IAC escaping remains active.
-Use `reset_inactivity()` after meaningful completed protocol activity.
+Use [`read_event`](../reference/python/terminal.md#keyboard) for a key and
+its source. For a protocol client, switch to [raw I/O](../reference/python/services.md#raw-transfers)
+after completing or discarding partial text. Keep the entire exchange
+inside `with door.suppress_unsolicited_output():`.
 
 ## Try the examples
 
@@ -168,14 +110,7 @@ are standalone consumers. Run them in a disposable working directory.
 Trivia needs the standard `sqlite3` module. It records scores for known
 IDs in `trivia.sqlite` and offers guest play otherwise.
 
-Vote shares the [Rust and C records](rust.md#example-data) and Ski uses the
-Rust scores. Give simultaneous callers distinct remote nodes. All local
-sessions have the same reservation identity. Use the same `registry`
-across nodes. Pass a short synchronous callable to
-`with_reservation(name, work, timeout)`. Finish the work and close files
-inside the callable. A generator or coroutine would run after the ticket
-was released. Keep door calls outside the reservation. V6 allows
-one ticket, so a crash between Vote's two file replacements can require
-manual repair. Inspect leftover `.new` files before restarting.
-Set `log_file` to use `door.log(message)`. Binary requires a dedicated
-ODBIN1 client and bidirectional BINARY on Telnet.
+Vote and Ski share [data files](examples.md) with the other bindings.
+Give simultaneous callers distinct remote nodes and use the same
+[reservation registry](../reference/python/services.md#shared-files).
+Binary requires a dedicated [ODBIN1 client](examples.md#binary).

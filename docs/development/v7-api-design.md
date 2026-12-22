@@ -710,7 +710,9 @@ A door can bind sysop keys while keeping the built-in status line, or supply
 a custom renderer without taking over any keys.
 
 The proposed `od_on_sysop_key(int32_t key, func)` binding matches a decoded
-local `OD_INPUT_KEY` event by its `OD_KEY_*` code. OpenDoors calls the handler
+local `OD_INPUT_KEY` event by its
+[`OD_KEY_*`](../reference/constants/input.md#extended-key-codes) code.
+OpenDoors calls the handler
 synchronously with the key code and consumes the event before it reaches the
 door's input queue. Unbound keys follow normal input processing. Remote input
 never triggers a sysop handler, even when the caller presses the same key.
@@ -874,7 +876,8 @@ of which path is active.
 - Avatar terminal emulation
 - FILES.BBS listing ([`od_list_files`](../reference/api/od_list_files.md))
 - The V6 multiple personality system, including named registration and
-  selection, `PEROP_*` dispatch, and the PCBoard, Remote Access and Wildcat
+  selection, [`PEROP_*`](../reference/constants/components.md#personality-procedure-operations)
+  dispatch, and the PCBoard, Remote Access and Wildcat
   presets. The standard [status line](#status-line) and
   [sysop hotkeys](#sysop-hotkeys) are independent facilities in V7.
 - Registration key system

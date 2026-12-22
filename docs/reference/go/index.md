@@ -1,0 +1,94 @@
+# Go API reference
+
+[Go guide](../../guides/go.md) · [Display and input](terminal.md) · [Binary I/O and services](services.md)
+
+Import `"github.com/RealDeuce/OpenDoors/go/opendoors"`. Configure one
+`Config` value and work with the `*Door` supplied to your callback.
+
+## Config
+
+The zero value uses native launcher discovery. The fields below are
+exported. A `time.Duration` of zero has the meaning shown for each setting.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `Program`, `Version` | `string` | Up to 39 CP437 bytes each. A version requires a program name. |
+| `Local`, `Silent` | `bool` | Ignore launcher records, or suppress the name prompt and request silent presentation. |
+| `DropFile` | `string` | File or directory, up to 59 bytes. `BBSDEV_DRP` takes precedence outside local mode. |
+| `Node` | `uint16` | Default node, zero for launcher selection. |
+| `MaxTime` | `time.Duration` | Whole minutes through 24 hours. Zero removes the cap. |
+| `Inactivity` | `*Inactivity` | Initial idle policy. `nil` keeps native defaults. |
+| `Encoding` | `Encoding` | `DefaultEncoding`, `CP437` or `UTF8`. Explicit BBSDEV encoding wins. |
+| `EncodingErrors` | `EncodingErrors` | `Strict` (default) or `Replace`. |
+| `TelnetBinary` | `TelnetBinary` | `BinaryDefault`, `BinaryNone`, `BinaryReceive`, `BinaryTransmit` or `BinaryBoth`. |
+| `LogFile`, `Registry` | `string` | Activity log (79 bytes maximum) and shared registry paths. |
+| `Notifications` | `bool` | Queue [notifications](services.md#notifications) and take over warning display. |
+
+Avoid embedded NULs. Windows paths must be ASCII.
+
+## Session ownership
+
+| Call | Contract |
+| --- | --- |
+| `cfg.RegisterFlags(fs *flag.FlagSet)` | Register [launcher options](../../guides/go.md#session-and-configuration) on `fs`. Parse them before `Run`. |
+| `cfg.Validate() error` | Check settings without opening a drop file or claiming the process. |
+| `cfg.Run(fn func(*Door) error) error` | Start one session, run `fn` on a pinned OS thread and clean up on return or panic. |
+| `d.Hangup() error` | Disconnect early. Return from the callback for normal shutdown. |
+| `d.Poll() error`, `d.Sleep(duration time.Duration) error` | Service the kernel during computation or a delay. |
+| `d.ResetInactivity() error` | Restart the idle timer after meaningful activity. |
+
+`Config.Run` validates before claiming the process. You can correct a
+validation error and try again. Once `Run` claims the process, even a
+failed setup consumes the only attempt. Setup errors before the callback
+starts match `ErrInitialization`.
+
+The callback owns every door call and runs on a pinned OS thread.
+Use other goroutines for ordinary Go work and pass their results to
+the owner. Overlapping calls can return `ErrBusy`. The guard cannot
+enforce goroutine identity.
+
+Native shutdown ends all door copies. A fatal V6 startup path can
+terminate the process. Return errors to `Run` instead of calling `os.Exit`
+or `log.Fatal` inside the callback.
+
+## Errors
+
+Application and cleanup errors can be joined. Caller loss may surface
+as `ErrDisconnected` or as `ErrSessionEnded` if V6 exits.
+
+Use `errors.Is` for categories, including those inside joined errors.
+Use `errors.As` to obtain a `*OpError` with `Op`, `NativeCode` and `Err`.
+`Error()` formats the diagnostic and `Unwrap()` returns `Err`.
+
+| Condition | Sentinel |
+| --- | --- |
+| Invalid configuration or arguments | `ErrInvalidParameter`, `ErrEncoding` |
+| Ownership or setup | `ErrAlreadyInitialized`, `ErrInitialization`, `ErrBusy` |
+| Missing capability | `ErrNoANSI`, `ErrNoRemote`, `ErrUnsupported` |
+| Raw I/O or reservation timeout | `ErrTimeout` (also `os.ErrDeadlineExceeded`) |
+| Caller loss or shutdown | `ErrDisconnected`, `ErrSessionEnded` |
+| Other native failure | `ErrNative` |
+
+## Caller and clock
+
+| `*Door` method | Result |
+| --- | --- |
+| `User() (User, error)` | `Name`, `Alias`, `Location`, `Security` and comparable `ID` of type `UserID`. |
+| `System() (System, error)` | `Name`, `Sysop` and `Node`. |
+| `Terminal() (Terminal, error)` | `Columns`, `Rows`, `ANSI`, `RIP` and `Encoding`. |
+| `Connection() (Connection, error)` | Carrier check returning `Local`, `Connected` or `Disconnected`. |
+| `TimeRemaining() (TimeRemaining, error)` | Check `AtMaximum` before interpreting `Duration`. |
+| `SetTimeRemaining(t time.Duration) error` | Set the live balance in whole minutes below 32767. |
+| `Inactivity() (Inactivity, error)`, `SetInactivity(i Inactivity) error` | Read or set `Warning` and `Timeout` durations. |
+
+`UserID.Bytes()` and `User.NameBytes()` return copies as `[]byte`.
+`User`, `System` and `Terminal` are owned snapshots. Check `user.ID.Valid()`
+before comparing opaque IDs. `NameBytes` preserves the original field
+for legacy lookups. BBSDEV names use UTF-8 independently of the terminal.
+Query `TimeRemaining` for the live balance. `AtMaximum` can mean unlimited
+time or a saturated counter. Changes use whole minutes and must leave
+space for the initial deduction. V6 can add that deduction back when
+rewriting [legacy files](../../guides/door-information-formats.md) such as DOOR.SYS.
+BBSDEV.DRP and DOOR32.SYS stay unchanged. A nil inactivity policy keeps
+the default. An empty `&opendoors.Inactivity{}` disables idle checks.
+Use whole seconds through 32767 and keep the warning within the timeout.

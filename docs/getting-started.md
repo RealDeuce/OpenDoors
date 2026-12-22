@@ -1,6 +1,8 @@
-# Getting started
+# Getting started in C {#getting-started}
 
-Every OpenDoors program includes [`OpenDoor.h`](reference/api/index.md),
+For C++20, Go, Python or Rust, [choose the guide for your language](index.md#choose-a-language).
+
+A C door includes [`OpenDoor.h`](reference/api/index.md),
 supplies a small amount of program information through
 [`od_control`](reference/control/index.md), and then calls the API functions it
 needs. OpenDoors initializes itself when most API functions are first called,

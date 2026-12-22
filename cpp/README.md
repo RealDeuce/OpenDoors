@@ -4,6 +4,9 @@ Use the hosted SDK from the same revision and include `<opendoors.hpp>`.
 The binding is header-only. Link the existing native library once. Start
 with the [application guide](../docs/guides/cpp.md) for a two-file project.
 
+The [C++20 API reference](../docs/reference/cpp/index.md) covers session ownership,
+display, input, binary transfers and shared files.
+
 To build all four doors from the repository root with an installed SDK,
 run the following commands. Choose a writable working directory for the
 example data.

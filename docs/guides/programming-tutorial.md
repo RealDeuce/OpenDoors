@@ -1,6 +1,8 @@
 # OpenDoors programming tutorial
 
-An OpenDoors program is an ordinary C or C++ application linked with the
+This tutorial uses the C API. For the C++20 binding, see [Writing a C++ door](cpp.md).
+
+A C door is an ordinary application linked with the
 OpenDoors library. The library reads the BBS door-information file, establishes
 the caller connection, maintains local and remote screen state, handles session
 timing and carrier detection, and provides the input, output, menu, chat, and

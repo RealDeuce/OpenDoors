@@ -35,7 +35,7 @@ macOS dynamic-library equivalent). On Windows, the shared build produces
 
 The install step installs the selected libraries, [`OpenDoor.h`](../reference/api/index.md),
 the DOS-only [`ODStat.h`](../reference/personality/index.md), the license, and
-CMake package files. Desktop SDKs also include the C++20 interface
+CMake package files. Desktop SDKs also include the [C++20 interface](../reference/cpp/index.md)
 `opendoors.hpp` and its supporting headers. When upgrading from 6.3,
 [rebuild against the new ABI](versioning.md#upgrading-from-63-to-64).
 A downstream CMake project can request either installed library variant.

@@ -134,8 +134,8 @@ Document which facilities remain C-only in a mapping against
 behavior. No additional binary, generator, package manager or language
 runtime is required by the consumer.
 
-Use the [Rust guide](../guides/rust.md) to check wire behavior and file
-formats. Express ownership in C++ with local objects and scoped guards.
+Check [Rust transport behavior](../reference/rust/services.md) and the
+[shared file formats](../guides/examples.md). Express ownership in C++ with local objects and scoped guards.
 For instance, a named reservation can protect a short update with
 ordinary block scope.
 
@@ -316,7 +316,7 @@ exception and a nonthrowing fallback during unwinding.
 Configure inherited Telnet BINARY directions and expose effective mode
 and whether a peer STATUS report supplied it. Test IAC escaping, NVT CR
 handling and changes during reads. A raw operation still uses Telnet
-framing. See the [binary protocol](../guides/rust.md#binary-transfers).
+framing. See the [binary protocol](../guides/examples.md#binary).
 
 **Services.** Queue opted-in notifications in bounded, nonthrowing
 callbacks and drain them on the owner thread. Report overflow and explain
@@ -334,7 +334,7 @@ and reacquiring the same C-compatible reservation names.
 ### 7. Exercise four standalone doors
 
 Build each example as a consumer of the installed SDK. Reuse the
-[example data contracts](../guides/rust.md#example-data). Use deterministic
+[example data contracts](../guides/examples.md). Use deterministic
 inputs for application logic and scripted sessions for end-to-end checks.
 
 | Example | Evidence |

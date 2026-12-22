@@ -6,6 +6,9 @@ This unpublished module is under development. See the
 The Go toolchain, cgo and a native C compiler are required. Start with Go
 1.26 on FreeBSD. The module has no external Go dependencies.
 
+The [Go API reference](../docs/reference/go/index.md) covers session ownership,
+display, input, binary transfers and shared files.
+
 ## Try a local door
 
 In a new application directory, create a file named `main.go`.
@@ -79,8 +82,8 @@ After replacing an installed SDK, force a fresh build with
 
 ## Use the examples
 
-The [Go guide](../docs/guides/go.md) covers flag precedence, session
-ownership, conversion, errors, cooperative input, Telnet and data files.
+The [Go guide](../docs/guides/go.md) covers flag precedence and session
+ownership. See [Example doors](../docs/guides/examples.md) for file formats.
 From the root try `go run ./go/examples/hello --local --silent`. Run
 [Vote](examples/vote/) and [Ski](examples/ski/) from disposable working
 directories. They share data with other language examples. [Binary](examples/binary/)

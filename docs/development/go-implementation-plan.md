@@ -79,7 +79,7 @@ Start with the Go standard library. Keep all cgo and unsafe operations
 private. Use a concrete `*Door` and a statically selected backend. Keep
 native types, global state and version switches out of application code.
 Review the [Rust implementation plan](rust-implementation-plan.md) and
-[Rust guide](../guides/rust.md) for shared behavior and fixtures. Go
+[Rust API reference](../reference/rust/index.md) for shared behavior and fixtures. Go
 applications must work independently of Cargo and the Rust workspace.
 
 Preserve the C API, ABI, examples, DOS toolchains and release packaging.
@@ -332,7 +332,7 @@ For Vote preserve 236-byte users, 664-byte questions, little-endian fields,
 exact name bytes, `VOTE.SYN`, `VoteUsers` and `VoteQuestions`. Test
 truncation, failed writes and recovery limits. For Ski keep C's
 ABI-dependent scores separate. Prefer the documented [Rust score
-format](../guides/rust.md#example-data) if sharing scores and locks is
+format](../guides/examples.md#ski) if sharing scores and locks is
 verified. Use deterministic inputs for game logic. Keep every original
 C and Rust target and fixture intact.
 

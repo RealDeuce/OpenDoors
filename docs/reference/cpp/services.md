@@ -1,0 +1,75 @@
+# C++20 binary I/O and services
+
+[C++20 guide](../../guides/cpp.md) · [Session and errors](index.md) · [Display and input](terminal.md)
+
+## Raw transfers
+
+| `door` method | Result |
+| --- | --- |
+| `read_raw(std::span<std::byte> data, timeout = {})` | `std::size_t` bytes read from the remote stream. |
+| `write_raw(std::span<const std::byte> data, timeout = {})` | `std::size_t` source bytes accepted, or `send_error` on failure. |
+| `suppress_unsolicited_output()` | An `output_guard` that defers unsolicited output. |
+| `telnet_status()` | `std::optional<telnet_info>` with `telnet_binary mode` and `bool reported`. |
+
+Keep a named `auto quiet = door.suppress_unsolicited_output();` guard
+across the whole exchange, including retries. Suppression nests. Call
+`quiet.restore()` to observe deferred warnings or shutdown. In a catch
+block use `quiet.restore(std::current_exception());` followed by
+`throw;` to preserve both failures. The destructor attempts restoration
+on every exit.
+
+Both timeouts are `std::optional<duration>`. Omit the timeout to wait indefinitely or
+pass zero to poll. Empty buffers transfer zero bytes. Reads block for
+the first byte and then drain available bytes, so a frame can take
+several calls. Timeout before progress raises `errc::timeout`. Finish
+decoding or deliberately clear pending input before switching to raw
+reads. Reset inactivity after meaningful protocol progress.
+
+On a failed write, catch `opendoors::send_error`. Its `accepted()` counts
+original bytes even when the wire representation expands. Keep the
+original storage alive and retry only `pending.subspan(e.accepted())`
+before sending any new data. Bound retries by an overall deadline.
+
+Raw transfers still use Telnet framing, including doubled IAC and NVT
+CR handling. `telnet_status()` is empty off Telnet. Its `mode` gives the
+effective directions and `reported` indicates a peer STATUS report.
+The launcher fallback describes inherited state and does not negotiate
+it. Check again after reads.
+See the [Binary example protocol](../../guides/examples.md#binary).
+
+## Shared files
+
+`reserve(name, timeout = {})` returns a `reservation` guard. Pass a
+`std::string_view` and an optional `duration`. Omit the wait for an
+indefinite request or use zero for one attempt.
+
+Set `.registry("VOTE.SYN")` before opening. Use a short scope for
+`auto lock = door.reserve("VoteUsers", 2s);`. All nodes must use the same
+registry and names. A name takes 1 to 31 printable ASCII bytes. V6 allows
+one outstanding request. Close files before `lock.release()`, and keep
+prompts outside the scope. A timed-out request is cancelled. Release
+also runs on scope exit.
+
+Use `release(std::current_exception())` inside a catch block to preserve
+both failures if release also fails. Rethrow the original exception on
+successful release.
+
+## Log and operator
+
+- `log(message)` writes one line to the configured log. Pass UTF-8 text without control characters.
+- `page_sysop()` starts the native page prompt.
+- `menu(path, choices)` takes two string views and returns `std::optional<char>`.
+  Use printable ASCII choices. A missing menu returns an empty optional.
+
+## Notifications
+
+Opt in with `.notifications()` to intercept time messages and receive
+chat, observed disconnect and shutdown events. Your door must display
+intercepted warnings. Drain regularly with `drain_notifications()` on
+the owner thread, including after shutdown. The queue holds 32 entries
+with up to 160 message bytes each. Overflow reports the dropped count.
+
+`drain_notifications()` returns `std::vector<notification>` in order.
+The `notification_kind` in `kind` is `chat_started`, `chat_ended`,
+`time_message` (see `text`), `disconnected`, `session_ending` or
+`overflow` (see `dropped`).

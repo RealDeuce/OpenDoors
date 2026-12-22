@@ -64,7 +64,7 @@ maturin to build it against the **safe** `opendoors` Rust crate from this
 checkout. Reuse its V6 backend, session claim, codecs, input decoder,
 transport accounting and notification queue. A future Rust backend can
 then carry Python forward to [V7](v7-api-design.md). See the
-[Rust guide](../guides/rust.md) for the session contracts shared by both
+[Rust API reference](../reference/rust/index.md) for the session contracts shared by both
 bindings.
 
 | Location | Responsibility |
@@ -351,7 +351,7 @@ Keep all examples on the public Python interface.
 Preserve Vote's 236-byte users, 664-byte questions, little-endian fields,
 padding, original name bytes, `VOTE.SYN`, `VoteUsers` and `VoteQuestions`.
 Explain the crash window between the two file updates. Share Ski data
-only after verifying the [Rust score format and locks](../guides/rust.md#example-data).
+only after verifying the [Rust score format and locks](../guides/examples.md#ski).
 Leave C's ABI-dependent scores separate. Run with disposable data files.
 Include Go interoperability as its examples become available.
 

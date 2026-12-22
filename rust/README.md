@@ -7,6 +7,9 @@ backend. Start with [Writing a Rust door](../docs/guides/rust.md), or see
 the [implementation plan](../docs/development/rust-implementation-plan.md)
 and [verification record](VERIFICATION.md) for the current scope.
 
+The [Rust API reference](../docs/reference/rust/index.md) covers session ownership,
+display, input, binary transfers and shared files.
+
 ## Add OpenDoors to an application
 
 Use Rust 1.100 or later and a native C toolchain. The tested minimum

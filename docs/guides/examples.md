@@ -1,0 +1,62 @@
+# Example doors
+
+Run Hello first to check your build and keyboard input. The four hosted
+bindings also provide Vote, Ski and Binary. Use a disposable working
+directory for examples that write files.
+
+| Language | Build and run | Example sources |
+| --- | --- | --- |
+| C | [Programming tutorial](programming-tutorial.md) | [Native examples](https://github.com/RealDeuce/OpenDoors/tree/master/examples) |
+| C++20 | [Build Hello](cpp.md#build-hello) | [C++ examples](https://github.com/RealDeuce/OpenDoors/tree/master/cpp/examples) |
+| Go | [Greet a caller](go.md#greet-a-caller) | [Go examples](https://github.com/RealDeuce/OpenDoors/tree/master/go/examples) |
+| Python | [Run Hello](python.md#run-hello) | [Python scripts](https://github.com/RealDeuce/OpenDoors/tree/master/python/examples), including [Trivia](python.md#try-the-examples) |
+| Rust | [Add the dependency](rust.md#add-the-dependency) | [Rust examples](https://github.com/RealDeuce/OpenDoors/tree/master/rust/opendoors/examples) |
+
+## Vote
+
+Vote uses the C example's file format. It stores users in 236-byte
+`vote.usr` records and questions in 664-byte little-endian `vote.qst`
+records. It preserves exact caller-name bytes. Use a common terminal
+encoding across nodes because the question records carry no charset.
+
+Give simultaneous callers distinct remote nodes. All local sessions
+share one reservation identity. The bindings use `VOTE.SYN` for the
+registry, `VoteUsers` and `VoteQuestions` for reservations, and `vote.log`
+for the activity log. Keep prompts outside reservations. Flush and close
+files before releasing a ticket.
+
+V6 allows one outstanding ticket. The door rechecks the vote flag under
+lock and replaces the files separately. A failed question update attempts
+to undo the caller flag. A crash or failed rollback can leave the records
+inconsistent. Stop all nodes, inspect leftover `.new` files and reconcile
+or restore both files from a consistent backup before restarting. Successful
+writes and closes cannot guarantee durability after a power loss.
+
+## Ski
+
+Ski uses timed input to keep the game moving while the caller steers.
+Recalculate the time left to the same frame boundary after each key.
+
+The bindings share `ski-rust.syn`, the `SkiScores` reservation and
+`ski-rust.tsv`. The UTF-8 score file starts with `SKI1` and LF, followed by
+at most 15 lines. Each line contains a decimal score, a tab, a player
+name and LF. Keep the C game's ABI-dependent `skigame.dat` separate.
+
+## Binary
+
+Launch Binary through the BBS with a dedicated protocol client. Use a
+plain socket or a Telnet connection with BINARY already negotiated in
+both directions. The launcher fallback describes inherited state.
+A later STATUS report cannot repair bytes already translated.
+
+1. Wait for the door to send the six ASCII bytes `ODBIN1`.
+2. Send a two-byte big-endian length followed by up to 4096 payload bytes.
+3. Read back the length and payload. The door echoes one frame within
+   a ten-second budget.
+
+Keep unsolicited output suppressed across the exchange and its retries.
+Check the Telnet mode after reads and before writes. For partial transfers,
+see the [C++20](../reference/cpp/services.md#raw-transfers),
+[Go](../reference/go/services.md#raw-transfers),
+[Python](../reference/python/services.md#raw-transfers) or
+[Rust](../reference/rust/services.md#raw-transfers) raw I/O reference.
