@@ -159,6 +159,10 @@ func (s *session) read(ms uint32) (Event, bool, error) {
 	if err := s.result("session time", code); err != nil {
 		return Event{}, false, err
 	}
+	return s.readUntil(wait)
+}
+
+func (s *session) readUntil(wait native.Wait) (Event, bool, error) {
 	_, _, _, _, utf := native.Terminal()
 	local := native.Local()
 	for {

@@ -102,9 +102,13 @@ func DrawBox(left, top, right, bottom int) int {
 	return int(C.odgo_boolean(C.int(ok)))
 }
 
-func Scroll(left, top, right, bottom, distance int) int {
+func Scroll(left, top, right, bottom, distance int, noClear bool) int {
+	flags := C.WORD(C.SCROLL_NORMAL)
+	if noClear {
+		flags = C.SCROLL_NO_CLEAR
+	}
 	C.odgo_begin()
-	ok := C.od_scroll(C.INT(left+1), C.INT(top+1), C.INT(right+1), C.INT(bottom+1), C.INT(distance), C.SCROLL_NORMAL)
+	ok := C.od_scroll(C.INT(left+1), C.INT(top+1), C.INT(right+1), C.INT(bottom+1), C.INT(distance), flags)
 	return int(C.odgo_boolean(C.int(ok)))
 }
 
@@ -113,7 +117,7 @@ type Snapshot struct {
 	data       []byte
 }
 
-func screenSize() (int, int) {
+func ScreenSize() (int, int) {
 	C.odgo_begin()
 	n := C.od_save_screen_size()
 	return int(n), int(C.odgo_boolean(flag(n != 0)))
@@ -121,7 +125,7 @@ func screenSize() (int, int) {
 
 func SaveScreen() (Snapshot, int) {
 	cols, rows, _, _, _ := Terminal()
-	n, code := screenSize()
+	n, code := ScreenSize()
 	if code != 0 {
 		return Snapshot{}, code
 	}
@@ -139,7 +143,7 @@ func RestoreScreen(saved Snapshot) int {
 	if saved.cols != cols || saved.rows != rows {
 		return Invalid
 	}
-	n, code := screenSize()
+	n, code := ScreenSize()
 	if code != 0 {
 		return code
 	}

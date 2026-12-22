@@ -2,6 +2,8 @@
 
 [Go guide](../../guides/go.md) · [Session and errors](index.md) · [Display and input](terminal.md)
 
+See also [Session settings, editors and operator display](capabilities.md).
+
 ## Raw transfers
 
 | `*Door` method | Result |

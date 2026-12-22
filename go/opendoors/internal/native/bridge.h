@@ -40,6 +40,8 @@ int odgo_result(void);
 int odgo_boolean(int ok);
 int odgo_is_local(void);
 int odgo_start(const odgo_config *cfg);
+int odgo_initialize(void);
+void odgo_log_path(const char *path);
 int odgo_log_open(void);
 int odgo_get_user(odgo_user *user);
 void odgo_get_system(odgo_system *system);
@@ -51,6 +53,14 @@ int odgo_set_minutes(int minutes);
 int odgo_connection(int *local, int *carrier);
 int odgo_flush(void);
 int odgo_poll(void);
-int odgo_close(int hangup);
+int odgo_close(int level, int hangup);
 
+enum {
+    HOOK_EXIT, HOOK_CHAT, HOOK_CHAT_END, HOOK_TIME, HOOK_SHELL, HOOK_SHELL_END,
+    HOOK_KERNEL, HOOK_KEY, HOOK_HELP, HOOK_CONFIG, HOOK_MISSING, HOOK_LINE,
+    HOOK_FLAG, HOOK_ARGUMENT, HOOK_USAGE, HOOK_HOT, HOOK_PERSONALITY
+};
+void odgo_hooks(unsigned mask, int config, int multiple, int personality, int log_enabled);
+int odgo_hotkey(int key);
+int odgo_personality(int slot, char *name, int first, int last);
 #endif

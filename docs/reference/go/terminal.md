@@ -4,6 +4,8 @@
 
 Methods on `*Door` return an `error` unless another result is shown.
 
+See also [Session settings, editors and operator display](capabilities.md).
+
 ## Text and files
 
 | Call | Behavior |

@@ -35,6 +35,8 @@ type session struct {
 	returned, logging bool
 	policy            EncodingErrors
 	decoder           decoder
+	ticket            *Door
+	popups            [11]bool
 }
 
 var claimed atomic.Bool
@@ -44,7 +46,13 @@ var claimed atomic.Bool
 // claim and before fn starts match [ErrInitialization] and their cause.
 // It returns to the BBS on success, error or panic, unless the caller has
 // already hung up. Some fatal V6 startup failures can terminate the process.
-func (cfg Config) Run(fn func(*Door) error) (err error) {
+func (cfg Config) Run(fn func(*Door) error) error {
+	return cfg.RunWith(Setup{}, fn)
+}
+
+// RunWith starts a session like [Config.Run] with additional launcher settings
+// and hooks. Both cfg and options are validated before claiming the process.
+func (cfg Config) RunWith(options Setup, fn func(*Door) error) (err error) {
 	if fn == nil {
 		return ErrInvalidParameter
 	}
@@ -52,21 +60,32 @@ func (cfg Config) Run(fn func(*Door) error) (err error) {
 	if err != nil {
 		return err
 	}
+	if err := options.Validate(); err != nil {
+		return err
+	}
 	if !claimed.CompareAndSwap(false, true) {
 		return ErrAlreadyInitialized
 	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	if code := native.Start(setup); code != 0 {
+	defer native.ReleaseSettings()
+	defer native.CheckHooks()
+	if code := native.Prepare(setup); code != 0 {
+		return initializationError(failure("prepare", code))
+	}
+	if err := options.apply(cfg.EncodingErrors); err != nil {
+		return initializationError(err)
+	}
+	if code := native.Start(); code != 0 {
 		return initializationError(failure("initialize", code))
 	}
-	s := &session{policy: cfg.EncodingErrors, logging: cfg.LogFile != ""}
+	s := &session{policy: cfg.EncodingErrors, logging: cfg.LogFile != "" || options.EnableLog}
 	defer func() {
 		s.mu.Lock()
 		defer s.mu.Unlock()
 		s.returned = true
 		if !s.ended {
-			if cleanup := s.close(false); cleanup != nil {
+			if cleanup := s.close(0, false); cleanup != nil {
 				err = errors.Join(err, cleanup)
 			}
 		}
@@ -77,7 +96,7 @@ func (cfg Config) Run(fn func(*Door) error) (err error) {
 			return initializationError(err)
 		}
 	}
-	if cfg.LogFile != "" {
+	if s.logging {
 		if err := s.result("open log", native.OpenLog()); err != nil {
 			return initializationError(err)
 		}
@@ -102,19 +121,28 @@ func (d *Door) enter() (*session, error) {
 	return s, nil
 }
 
-func (s *session) close(hangup bool) error {
+func (s *session) close(level int32, hangup bool) error {
+	for i := len(s.popups) - 1; i >= 0; i-- {
+		if s.closePopup(i) == native.Ended {
+			s.ended = true
+			return ErrSessionEnded
+		}
+	}
 	s.ended = true
-	return failure("shutdown", native.Close(hangup))
+	return failure("shutdown", native.Close(level, hangup))
 }
 
 // Hangup requests disconnection and immediately ends the session.
-func (d *Door) Hangup() error {
+func (d *Door) Hangup() error { return d.Finish(0, true) }
+
+// Finish ends the session with a native error level. Run still returns to Go.
+func (d *Door) Finish(level int32, hangup bool) error {
 	s, err := d.enter()
 	if err != nil {
 		return err
 	}
 	defer s.mu.Unlock()
-	return s.close(true)
+	return s.close(level, hangup)
 }
 
 // Poll services the cooperative kernel during computation between I/O calls.

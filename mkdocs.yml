@@ -288,6 +288,7 @@ nav:
       - API reference:
           - Go session and errors:
               - Overview: reference/go/index.md
+              - Settings, editors and operator display: reference/go/capabilities.md
               - Launching a door:
                   - Config.RegisterFlags: reference/go/Config-RegisterFlags.md
                   - Config.Validate: reference/go/Config-Validate.md

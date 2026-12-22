@@ -5,10 +5,13 @@ Open the session, call the application and return to the BBS.
 ## Synopsis
 
 ```go
-func (cfg Config) Run(fn func(*Door) error) (err error)
+func (cfg Config) Run(fn func(*Door) error) error
 ```
 
 ## Description
+
+For native launcher options, advanced settings and callbacks, use
+[Config.RunWith](capabilities.md#startup-and-live-settings).
 
 Use one session per process. Validation precedes the native initialization claim.
 After that claim, even failed startup uses the only attempt. Some fatal V6 startup

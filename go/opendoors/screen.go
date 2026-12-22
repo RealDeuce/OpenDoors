@@ -128,7 +128,7 @@ func (d *Door) Scroll(r Rect, distance int) error {
 	if !r.valid() || distance < -32768 || distance > 32767 {
 		return ErrInvalidParameter
 	}
-	return d.command("scroll", func() int { return native.Scroll(r.Left, r.Top, r.Right, r.Bottom, distance) })
+	return d.command("scroll", func() int { return native.Scroll(r.Left, r.Top, r.Right, r.Bottom, distance, false) })
 }
 
 // SaveScreen saves the active window and cursor state.

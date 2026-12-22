@@ -97,6 +97,9 @@ func (d *Door) WithReservation(name string, timeout time.Duration, work func() e
 		return err
 	}
 	defer s.mu.Unlock()
+	if s.ticket != nil {
+		return ErrBusy
+	}
 	wait, code := native.Deadline(ms)
 	if err := s.result("session time", code); err != nil {
 		return err
@@ -162,7 +165,7 @@ func (d *Door) Menu(path, choices string) (rune, bool, error) {
 	if s.pendingCharacter() {
 		return 0, false, ErrUnsupported
 	}
-	key, code := native.Menu(path, choices)
+	key, code := native.Menu(path, choices, true)
 	if err := s.result("menu", code); err != nil {
 		return 0, false, err
 	}

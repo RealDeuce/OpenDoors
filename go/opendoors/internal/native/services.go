@@ -63,13 +63,16 @@ func Log(message string) int {
 	return int(C.odgo_boolean(C.int(C.od_log_write(arg))))
 }
 
-func Menu(path, choices string) (byte, int) {
+func Menu(path, choices string, wait bool) (byte, int) {
 	file, keys := C.CString(path), C.CString(choices)
 	defer C.free(unsafe.Pointer(file))
 	defer C.free(unsafe.Pointer(keys))
 	C.odgo_begin()
-	key := C.od_hotkey_menu(file, keys, 1)
+	key := C.od_hotkey_menu(file, keys, C.BOOL(flag(wait)))
 	code := C.odgo_boolean(flag(key != 0))
+	if !wait && key == 0 {
+		code = C.odgo_result()
+	}
 	if code == C.ERR_FILEOPEN {
 		return 0, 0
 	}

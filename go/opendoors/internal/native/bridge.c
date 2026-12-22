@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <OpenDoor.h>
 #include "bridge.h"
@@ -36,8 +37,8 @@ _Static_assert(sizeof(void *) != 8 || (sizeof(tODControl) == 6144
 static tODControl *control;
 static int ended;
 
-/* Only synchronous application-flow callbacks feed this queue. Never call Go,
- * run a nested native operation or keep a pointer into a caller's buffer. */
+/* Only synchronous application-flow callbacks feed this queue. Hooks run
+ * separately and never retain a pointer into a caller's buffer. */
 static odgo_batch pending;
 static int notifications;
 static int lost;
@@ -59,9 +60,27 @@ static void record_notice(int kind, const char *message)
     entry->message[i] = 0;
 }
 
-static void chat_start(void) { record_notice(OD_GO_CHAT_START, NULL); }
-static void chat_end(void) { record_notice(OD_GO_CHAT_END, NULL); }
-static void time_message(char *message) { record_notice(OD_GO_TIME, message); }
+extern int odgo_hook(int kind, int value, char *first, char *second);
+static unsigned hooks;
+#define HAS_HOOK(kind) (hooks & (1u << (kind)))
+#define CALL(kind) odgo_hook(kind, 0, NULL, NULL)
+
+static void chat_start(void)
+{
+    record_notice(OD_GO_CHAT_START, NULL);
+    if (HAS_HOOK(HOOK_CHAT) && !CALL(HOOK_CHAT))
+        control->od_chat_active = FALSE;
+}
+static void chat_end(void)
+{
+    record_notice(OD_GO_CHAT_END, NULL);
+    if (HAS_HOOK(HOOK_CHAT_END)) CALL(HOOK_CHAT_END);
+}
+static void time_message(char *message)
+{
+    record_notice(OD_GO_TIME, message);
+    if (HAS_HOOK(HOOK_TIME)) odgo_hook(HOOK_TIME, 0, message, NULL);
+}
 
 void odgo_drain(odgo_batch *out)
 {
@@ -73,6 +92,7 @@ static void before_exit(void)
 {
     record_notice(OD_GO_EXIT, NULL);
     ended = 1;
+    if (HAS_HOOK(HOOK_EXIT)) CALL(HOOK_EXIT);
 }
 
 /* Clear stale diagnostics immediately before a checked operation. */
@@ -151,6 +171,11 @@ int odgo_start(const odgo_config *cfg)
         control->od_silent_mode = TRUE;
         control->od_disable |= DIS_NAME_PROMPT;
     }
+    return 0;
+}
+
+int odgo_initialize(void)
+{
     control->od_error = 0;
     od_init();
     if (ended)
@@ -176,12 +201,12 @@ int odgo_flush(void)
     return 0;
 }
 
-int odgo_close(int hangup)
+int odgo_close(int level, int hangup)
 {
     if (ended)
         return 0;
     control->od_error = 0;
-    od_exit(0, hangup);
+    od_exit(level, hangup);
     if (odgo_flush() != 0 && !control->od_error)
         return ERR_GENERALFAILURE;
     return control->od_error;
@@ -274,4 +299,112 @@ int odgo_connection(int *local, int *carrier)
         lost = 1;
     }
     return *carrier ? 0 : control->od_error;
+}
+
+extern int odgo_menu(void);
+
+static tODEditMenuResult editor_menu(void *unused)
+{
+    (void)unused;
+    return (tODEditMenuResult)odgo_menu();
+}
+
+static void *grow_text(void *original, UINT size)
+{
+    return realloc(original, size);
+}
+
+void odgo_options(tODEditOptions *opts, int menu, int grow)
+{
+    if (menu) opts->pfMenuCallback = editor_menu;
+    if (grow) opts->pfBufferRealloc = grow_text;
+}
+
+void odgo_log_path(const char *path)
+{
+    memcpy(control->od_logfile_name, path, strlen(path)+1);
+}
+
+static void before_shell(void) { CALL(HOOK_SHELL); }
+static void after_shell(void) { CALL(HOOK_SHELL_END); }
+static void kernel_tick(void) { CALL(HOOK_KERNEL); }
+static void local_key(INT16 key) { odgo_hook(HOOK_KEY, key, NULL, NULL); }
+static void help_command(void) { CALL(HOOK_HELP); }
+static void config_command(void) { CALL(HOOK_CONFIG); }
+static void missing_file(void) { if (CALL(HOOK_MISSING)) control->od_force_local = TRUE; }
+static void config_line(char *k, char *v) { odgo_hook(HOOK_LINE, 0, k, v); }
+static BOOL flag_argument(const char *k) { return odgo_hook(HOOK_FLAG, 0, (char *)k, NULL); }
+static void argument(char *k, char *v) { odgo_hook(HOOK_ARGUMENT, 0, k, v); }
+static void usage(void) { CALL(HOOK_USAGE); }
+static void hot_key(void) { odgo_hook(HOOK_HOT, control->od_last_hot, NULL, NULL); }
+
+int odgo_hotkey(int key)
+{
+    int i = control->od_num_keys;
+    if (i >= 16) return ERR_LIMIT;
+    control->od_hot_key[i] = (INT16)key;
+    control->od_hot_function[i] = hot_key;
+    ++control->od_num_keys;
+    return 0;
+}
+
+/* Personality callbacks have no context argument. The five builtins leave
+ * seven slots, each with its own stable C entry point. */
+#define PERSONALITY(i) static void personality_##i(BYTE op) { \
+    odgo_hook(HOOK_PERSONALITY, (i)*256 + op, NULL, NULL); }
+PERSONALITY(0)
+PERSONALITY(1)
+PERSONALITY(2)
+PERSONALITY(3)
+PERSONALITY(4)
+PERSONALITY(5)
+PERSONALITY(6)
+PERSONALITY(7) /* The default callback is independent of named slots. */
+
+int odgo_personality(int slot, char *name, int first, int last)
+{
+    static void (*const callbacks[])(BYTE) = {
+        personality_0, personality_1, personality_2, personality_3,
+        personality_4, personality_5, personality_6
+    };
+    odgo_begin();
+    return odgo_boolean(od_add_personality(name, first, last,
+        (OD_PERSONALITY_PROC *)callbacks[slot]));
+}
+
+void odgo_hooks(unsigned mask, int config, int multiple, int personality, int log_enabled)
+{
+    hooks = mask;
+    if (config) control->od_config_file = INCLUDE_CONFIG_FILE;
+    if (multiple) control->od_mps = INCLUDE_MPS;
+    if (log_enabled) control->od_logfile = INCLUDE_LOGFILE;
+    switch (personality) {
+    case 1: control->od_default_personality = (void (*)(BYTE))pdef_opendoors; break;
+    case 2: control->od_default_personality = (void (*)(BYTE))pdef_od_onerow; break;
+    case 3: control->od_default_personality = (void (*)(BYTE))pdef_pcboard; break;
+    case 4: control->od_default_personality = (void (*)(BYTE))pdef_ra; break;
+    case 5: control->od_default_personality = (void (*)(BYTE))pdef_wildcat; break;
+    case 6: control->od_default_personality = personality_7; break;
+    }
+    if (HAS_HOOK(HOOK_CHAT)) control->od_cbefore_chat = chat_start;
+    if (HAS_HOOK(HOOK_CHAT_END)) control->od_cafter_chat = chat_end;
+    if (HAS_HOOK(HOOK_TIME)) control->od_time_msg_func = time_message;
+    if (HAS_HOOK(HOOK_SHELL)) control->od_cbefore_shell = before_shell;
+    if (HAS_HOOK(HOOK_SHELL_END)) control->od_cafter_shell = after_shell;
+    if (HAS_HOOK(HOOK_KERNEL)) control->od_ker_exec = kernel_tick;
+    if (HAS_HOOK(HOOK_KEY)) control->od_local_input = local_key;
+    if (HAS_HOOK(HOOK_HELP)) control->od_help_callback = help_command;
+    if (HAS_HOOK(HOOK_CONFIG)) control->od_config_callback = config_command;
+    if (HAS_HOOK(HOOK_MISSING)) control->od_no_file_func = missing_file;
+    if (HAS_HOOK(HOOK_LINE)) control->od_config_function = config_line;
+    if (HAS_HOOK(HOOK_FLAG)) control->od_cmd_line_flag_handler = flag_argument;
+    if (HAS_HOOK(HOOK_ARGUMENT)) control->od_cmd_line_handler = argument;
+    if (HAS_HOOK(HOOK_USAGE)) control->od_cmd_line_help_func = usage;
+}
+
+/* Keep the saved address for releasing owned prompt strings after od_exit.
+ * od_control_get() itself no longer accepts calls then. */
+tODControl *odgo_control(void)
+{
+    return control;
 }

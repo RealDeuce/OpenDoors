@@ -65,10 +65,15 @@ func Deadline(ms uint32) (Wait, int) {
 func Local() bool { return C.odgo_is_local() != 0 }
 
 func Input(wait Wait, raw bool) (Sample, bool, int) {
-	flags := C.WORD(C.GETIN_RAWCTRL)
+	mode := 0
 	if raw {
-		flags = C.GETIN_RAW
+		mode = 2
 	}
+	return InputMode(wait, mode)
+}
+
+func InputMode(wait Wait, mode int) (Sample, bool, int) {
+	flags := [...]C.WORD{C.GETIN_RAWCTRL, C.GETIN_NORMAL, C.GETIN_RAW}[mode]
 	if code := Flush(); code != 0 {
 		return Sample{}, false, code
 	}

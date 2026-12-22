@@ -30,6 +30,44 @@ runs use the Python clients in the Rust source tree. No Cargo step is
 required to build an application. The checks use a local replacement,
 a file proxy or file-only Git transport. They have no publish step.
 
+## Extended Go API
+
+The [capability reference](../docs/reference/go/capabilities.md) describes
+the options and lifetimes. The public Go `Config` retains its original layout.
+The extended entry point is `Config.RunWith`. No public C header or native
+library change is required.
+
+| First failing check | Failure before implementation |
+| --- | --- |
+| `go test -count=1 ./go/opendoors -run '^TestCapabilities$'` | Missing setup, settings, rectangle and window APIs. Further scenarios required the input, editor, session, child and bitmap APIs. |
+| `go test ./go/opendoors -run 'TestPersonality\|TestEditorMenu'` | Missing Console, GUI command line and editor menu callback. |
+| `go test ./go/opendoors -run 'TestSettings\|TestOperatorHooks'` | Missing hook context and box and exit indices. The record validation test then caught acceptance of an unknown paging policy. |
+| `go test -count=1 ./go/opendoors -run '^TestSetup$'` | Missing RunWith and Setup.Validate. The default personality case subsequently required DefaultDraw. |
+| `OD_GO_BITMAP_TEST=1 OPENDOORS_LOCAL_DISPLAY=x11 go test -tags opendoors_system ./go/opendoors -run '^TestBitmapWindow$'` | A pixel outside the palette returned ErrNative. The binding now reports ErrInvalidParameter and ignores row padding. |
+
+The targeted tests passed after implementation. The positive bitmap test
+requires an SDK built with `OPENDOORS_BUILD_LOCAL_DISPLAY=ON` and a working
+display. It passed under Xvfb, including reopening the window, presenting
+a subimage, pointer control, timeout and invalid frames. The regular
+suites also exercise unavailable displays and callback expiry.
+
+FreeBSD amd64 passed package tests with Go 1.26.12 and 1.27.5, bundled and
+shared. Go 1.26.12 passed vet and `GOEXPERIMENT=cgocheck2` in both modes.
+The nine build checks passed, including SDK rejection, archive, vendor,
+external consumer, native exit and Windows linkage. All 14 scripted
+example scenarios passed in each mode with the local C and Rust peers.
+The file-only version rehearsal passed. The contract check accounts for
+702 entries plus the hotkey callback array. It checks bridge references
+and the correspondence between typed settings and C field descriptors.
+The count includes C build declarations and platform-specific entries.
+
+MinGW built the Windows x86 and x64 test binaries in both modes. The
+extended tests passed under Wine on both architectures, including
+startup with a custom default personality and cell readback in the
+bundled console callback. Native Windows, Windows GUI interaction, macOS
+and Linux were outside the local run. Both strict MkDocs builds passed,
+as did the native inventory and strict ownership checks (579/579).
+
 ## 6.4.0 release checklist rehearsal
 
 - `python3 go/tools/test_build.py Build.test_sdk_rejections Build.test_shared -v`

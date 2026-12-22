@@ -11,6 +11,12 @@ record. See [Writing a Go door](../guides/go.md) to get started.
 `go/VERIFICATION.md` lists red and green results, toolchains and platform
 gaps. `go/RELEASING.md` records the offline version rehearsal.
 
+**Expanded scope.** The [extended API](../reference/go/capabilities.md)
+adds capabilities excluded from the initial eight milestones, including
+operator personalities, typed control records, editors, child processes
+and local bitmap display. The initial scope below is historical.
+`go/contract.tsv` and its checker track the current implementation.
+
 **Stopping point.** Deliver a locally verified, unpublished implementation
 and a release checklist. Leave the native 6.4.0 release until the planned
 bindings are ready. Version changes, pushes, tags, publication, public proxy

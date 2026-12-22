@@ -26,7 +26,7 @@ type Config struct {
 	SetEncoding, UTF8, SetBinary, Receive, Transmit bool
 }
 
-func Start(cfg Config) int {
+func Prepare(cfg Config) int {
 	c := C.odgo_config{
 		notifications: flag(cfg.Notifications),
 		program:       C.CString(cfg.Program), version: C.CString(cfg.Version),
@@ -36,7 +36,7 @@ func Start(cfg Config) int {
 		utf8: flag(cfg.UTF8), set_binary: flag(cfg.SetBinary), receive: flag(cfg.Receive),
 		transmit: flag(cfg.Transmit),
 	}
-	// All five strings are copied into native storage before Start returns.
+	// All five strings are copied into native storage before Prepare returns.
 	defer C.free(unsafe.Pointer(c.program))
 	defer C.free(unsafe.Pointer(c.version))
 	defer C.free(unsafe.Pointer(c.path))
@@ -49,4 +49,6 @@ func OpenLog() int { return int(C.odgo_log_open()) }
 
 func Poll() int { return int(C.odgo_poll()) }
 
-func Close(hangup bool) int { return int(C.odgo_close(flag(hangup))) }
+func Close(level int32, hangup bool) int { return int(C.odgo_close(C.int(level), flag(hangup))) }
+
+func Start() int { return int(C.odgo_initialize()) }

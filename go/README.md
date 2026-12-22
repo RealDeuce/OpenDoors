@@ -7,7 +7,10 @@ The Go toolchain, cgo and a native C compiler are required. Start with Go
 1.26 on FreeBSD. The module has no external Go dependencies.
 
 The [Go API reference](../docs/reference/go/index.md) covers session ownership,
-display, input, binary transfers and shared files.
+display, input, binary transfers and shared files. The
+[extended API](../docs/reference/go/capabilities.md) covers live settings,
+operator hooks, cell rectangles, windows, menus, editors, bitmap display,
+native launcher options and child programs.
 
 ## Try a local door
 

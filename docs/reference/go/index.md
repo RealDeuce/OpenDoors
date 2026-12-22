@@ -8,6 +8,10 @@ The examples omit imports and run inside a function returning `error`.
 In session examples, `d` is the argument to the [`Config.Run`](Config-Run.md)
 callback.
 
+See [Session settings, editors and operator display](capabilities.md) for
+the native launcher, live records, windows, menus, bitmap graphics,
+absolute deadlines, reservations, operator callbacks and child programs.
+
 ## Config
 
 The zero value uses native launcher discovery. The fields below are
@@ -36,6 +40,7 @@ Avoid embedded NULs. Windows paths must be ASCII.
 | [`cfg.RegisterFlags(fs *flag.FlagSet)`](Config-RegisterFlags.md) | Register [launcher options](../../guides/go.md#session-and-configuration) on `fs`. Parse them before `Run`. |
 | [`cfg.Validate() error`](Config-Validate.md) | Check settings without opening a drop file or claiming the process. |
 | [`cfg.Run(fn func(*Door) error) error`](Config-Run.md) | Start one session, run `fn` on a pinned OS thread and clean up on return or panic. |
+| [`cfg.RunWith(options Setup, fn func(*Door) error) error`](capabilities.md#startup-and-live-settings) | Start a session with native launcher settings and callbacks. |
 | [`d.Hangup() error`](Door-Hangup.md) | Disconnect early. Return from the callback for normal shutdown. |
 | [`d.Poll() error`](Door-Poll.md), [`d.Sleep(duration time.Duration) error`](Door-Sleep.md) | Service the kernel during computation or a delay. |
 | [`d.ResetInactivity() error`](Door-ResetInactivity.md) | Restart the idle timer after meaningful activity. |
