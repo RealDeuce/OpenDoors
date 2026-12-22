@@ -28,6 +28,7 @@
         "ODKrnlHangupPending": ["unix"],
         "ODKrnlRestoreHangup": ["unix"],
         "ODKrnlRequestShutdown": ["windows"],
+        "ODKrnlAdjustedTime": ["windows"],
         "ODKrnlQueueUIChange": ["windows"],
         "ODKrnlRefreshUIState": ["windows"],
         "ODKrnlGetUIState": ["windows"]

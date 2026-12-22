@@ -262,6 +262,18 @@ static void deducts_elapsed_minutes_and_covers_warning_policy(void)
 
 static void preserves_unlimited_time_until_the_door_sets_a_limit(void)
 {
+   static const INT balances[] = {1439, 1440, 2000, 1995, 32762, 32766};
+   unsigned i;
+   for(i = 0; i < DIM(balances); ++i)
+   {
+      reset_time_update();
+      bBBSDevSession = TRUE;
+      od_control.user_timelimit = balances[i];
+      nNextTimeDeductTime = 100;
+      UT_ASSERT(!utt_ODKrnlTimeUpdate(FALSE));
+      UT_ASSERT_EQ_INT(balances[i] - 1, od_control.user_timelimit);
+   }
+
    reset_time_update();
    bBBSDevSession = TRUE;
    od_control.user_timelimit = 32767;

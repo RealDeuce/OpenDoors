@@ -1139,6 +1139,22 @@ static BOOL ODKrnlDeliverTimeMessage(char *pszMessage,
 }
 
 #ifdef ODPLAT_WIN32
+/* The operator ceiling limits increases only. A larger balance, including
+ * unlimited BBSDEV time, becomes smaller only on an explicit decrease. */
+static INT ODKrnlAdjustedTime(INT nBalance, INT nMinutes)
+{
+   if(nMinutes > 0)
+   {
+      if(nBalance >= OD_MAX_USER_TIME_MINUTES)
+         return(nBalance);
+      nMinutes = MIN(nMinutes, OD_MAX_USER_TIME_MINUTES - nBalance);
+   }
+   else if(nBalance <= OD_MIN_USER_TIME_MINUTES)
+      return(OD_MIN_USER_TIME_MINUTES);
+
+   return(MAX(OD_MIN_USER_TIME_MINUTES, nBalance + nMinutes));
+}
+
 static BOOL ODKrnlQueueUIChange(tODUIChangeType Type, INT nValue,
    BYTE btReason)
 {
@@ -1184,8 +1200,7 @@ static BOOL ODKrnlQueueUIChange(tODUIChangeType Type, INT nValue,
          UIState.bInactivityDisabled = pChange->bValue;
          break;
       case kODUIChangeTime:
-         UIState.nTimeLimit = MAX(OD_MIN_USER_TIME_MINUTES,
-            MIN(OD_MAX_USER_TIME_MINUTES, UIState.nTimeLimit + nValue));
+         UIState.nTimeLimit = ODKrnlAdjustedTime(UIState.nTimeLimit, nValue);
          break;
       default:
          break;
@@ -1430,9 +1445,8 @@ void ODKrnlDispatchPending(BOOL bAllowApplicationCallbacks)
                od_control.od_disable_inactivity = pChange->bValue;
                break;
             case kODUIChangeTime:
-               od_control.user_timelimit = MAX(OD_MIN_USER_TIME_MINUTES,
-                  MIN(OD_MAX_USER_TIME_MINUTES,
-                  od_control.user_timelimit + pChange->nValue));
+               od_control.user_timelimit = (INT16)ODKrnlAdjustedTime(
+                  od_control.user_timelimit, pChange->nValue);
                break;
             case kODUIChangeLockout:
                od_control.user_security = 0;

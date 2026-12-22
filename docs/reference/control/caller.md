@@ -772,6 +772,11 @@ counts down normally, including when the door sets
 itself. A distant finite deadline can also display 32,767 minutes, so this
 value alone does not prove that the session is unlimited.
 
+The Windows GUI's Add Time commands stop at 1,440 minutes and leave a
+larger balance unchanged. Subtract Time removes the requested minutes
+down to zero. Subtracting one minute from an unlimited session sets a
+finite balance of 32,766 minutes, which then counts down normally.
+
 When rewriting a primitive `EXITINFO.BBS` record, OpenDoors compensates for
 the elapsed time in the door so that only a sysop or application adjustment is
 applied to the time limit stored by the BBS. If the system clock was

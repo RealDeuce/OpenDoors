@@ -5,6 +5,7 @@
 #define UT_CUSTOM_MOCK_ODKrnlChatMode
 #define UT_CUSTOM_MOCK_ODKrnlEndChatMode
 #define UT_CUSTOM_MOCK_ODKrnlRefreshUIState
+#define UT_CUSTOM_MOCK_ODKrnlAdjustedTime
 #define UT_CUSTOM_MOCK_od_exit
 #define UT_CUSTOM_MOCK_free
 
@@ -22,6 +23,19 @@ static unsigned ut_exit_calls;
 static INT ut_exit_error;
 static BOOL ut_exit_term;
 static tODUIChange ut_changes[8];
+
+static INT utm_ODKrnlAdjustedTime(INT balance, INT minutes)
+{
+   ut_mock_called(1);
+   UT_ASSERT_EQ_INT(od_control.user_timelimit, balance);
+   if(balance == 10 && minutes == -20) return 0;
+   if(balance == 10 && minutes == 2000) return 1440;
+   if(balance == 10 && minutes == 2) return 12;
+   if(balance == 2000 && minutes == -5) return 1995;
+   UT_ASSERT_EQ_INT(OD_TIMELIMIT_MAX, balance);
+   UT_ASSERT(minutes == 5 || minutes == -1);
+   return minutes == 5 ? OD_TIMELIMIT_MAX : 32766;
+}
 
 void utm_ODMutexLock(tODMutex *mutex) { UT_ASSERT_EQ_PTR(&KernelStateLock, mutex); }
 void utm_ODMutexUnlock(tODMutex *mutex) { UT_ASSERT_EQ_PTR(&KernelStateLock, mutex); }
@@ -120,6 +134,26 @@ static void applies_fifo_changes_in_order(void)
    append_change(3, (tODUIChangeType)99, FALSE, 0, 0);
    utt_ODKrnlDispatchPending(TRUE);
    UT_ASSERT_EQ_UINT(1, ut_chat_end_calls);
+}
+
+static void adjusts_large_live_balances(void)
+{
+   reset_pending();
+   od_control.user_timelimit = OD_TIMELIMIT_MAX;
+   append_change(0, kODUIChangeTime, FALSE, 5, 0);
+   utt_ODKrnlDispatchPending(TRUE);
+   UT_ASSERT_EQ_INT(OD_TIMELIMIT_MAX, od_control.user_timelimit);
+
+   append_change(0, kODUIChangeTime, FALSE, -1, 0);
+   utt_ODKrnlDispatchPending(TRUE);
+   UT_ASSERT_EQ_INT(32766, od_control.user_timelimit);
+
+   reset_pending();
+   od_control.user_timelimit = 2000;
+   append_change(0, kODUIChangeTime, FALSE, -5, 0);
+   utt_ODKrnlDispatchPending(TRUE);
+   UT_ASSERT_EQ_INT(1995, od_control.user_timelimit);
+   UT_ASSERT_EQ_UINT(3, ut_mock_count(1));
 }
 
 static void applies_lockout_and_shutdown(void)
@@ -231,6 +265,7 @@ static const UTTestCase ut_cases[] = {
    {"deferred GUI chat", defers_gui_chat_but_processes_other_commands},
    {"initialization", rejects_uninitialized_dispatch},
    {"FIFO", applies_fifo_changes_in_order},
+   {"large time balance", adjusts_large_live_balances},
    {"shutdown", applies_lockout_and_shutdown},
    {"direct exit", applies_a_direct_exit_and_discards_later_changes}
 };

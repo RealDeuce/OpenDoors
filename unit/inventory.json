@@ -3624,10 +3624,20 @@
           "test": null
         },
         {
-          "name": "ODKrnlQueueUIChange",
+          "name": "ODKrnlAdjustedTime",
           "signature_line": 1139,
-          "body_line": 1144,
-          "end_line": 1206,
+          "body_line": 1145,
+          "end_line": 1156,
+          "platforms": [
+            "windows"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODKrnlQueueUIChange",
+          "signature_line": 1156,
+          "body_line": 1160,
+          "end_line": 1221,
           "platforms": [
             "windows"
           ],
@@ -3635,9 +3645,9 @@
         },
         {
           "name": "ODKrnlRequestShutdown",
-          "signature_line": 1206,
-          "body_line": 1209,
-          "end_line": 1212,
+          "signature_line": 1221,
+          "body_line": 1224,
+          "end_line": 1227,
           "platforms": [
             "windows"
           ],
@@ -3645,9 +3655,9 @@
         },
         {
           "name": "ODKrnlRefreshUIState",
-          "signature_line": 1212,
-          "body_line": 1217,
-          "end_line": 1261,
+          "signature_line": 1227,
+          "body_line": 1232,
+          "end_line": 1276,
           "platforms": [
             "windows"
           ],
@@ -3655,9 +3665,9 @@
         },
         {
           "name": "ODKrnlGetUIState",
-          "signature_line": 1261,
-          "body_line": 1264,
-          "end_line": 1273,
+          "signature_line": 1276,
+          "body_line": 1279,
+          "end_line": 1288,
           "platforms": [
             "windows"
           ],
@@ -3665,9 +3675,9 @@
         },
         {
           "name": "ODKrnlForceOpenDoorsShutdown",
-          "signature_line": 1273,
-          "body_line": 1291,
-          "end_line": 1319,
+          "signature_line": 1288,
+          "body_line": 1306,
+          "end_line": 1334,
           "platforms": [
             "unix",
             "windows",
@@ -3678,9 +3688,9 @@
         },
         {
           "name": "ODKrnlRequestChatToggle",
-          "signature_line": 1319,
-          "body_line": 1322,
-          "end_line": 1328,
+          "signature_line": 1334,
+          "body_line": 1337,
+          "end_line": 1343,
           "platforms": [
             "unix",
             "windows",
@@ -3691,9 +3701,9 @@
         },
         {
           "name": "ODKrnlRequestKeyboardToggle",
-          "signature_line": 1328,
-          "body_line": 1331,
-          "end_line": 1337,
+          "signature_line": 1343,
+          "body_line": 1346,
+          "end_line": 1352,
           "platforms": [
             "unix",
             "windows",
@@ -3704,9 +3714,9 @@
         },
         {
           "name": "ODKrnlRequestSysopNextToggle",
-          "signature_line": 1337,
-          "body_line": 1340,
-          "end_line": 1346,
+          "signature_line": 1352,
+          "body_line": 1355,
+          "end_line": 1361,
           "platforms": [
             "unix",
             "windows",
@@ -3717,9 +3727,9 @@
         },
         {
           "name": "ODKrnlRequestInactivityToggle",
-          "signature_line": 1346,
-          "body_line": 1349,
-          "end_line": 1355,
+          "signature_line": 1361,
+          "body_line": 1364,
+          "end_line": 1370,
           "platforms": [
             "unix",
             "windows",
@@ -3730,9 +3740,9 @@
         },
         {
           "name": "ODKrnlRequestTimeAdjustment",
-          "signature_line": 1355,
-          "body_line": 1358,
-          "end_line": 1364,
+          "signature_line": 1370,
+          "body_line": 1373,
+          "end_line": 1379,
           "platforms": [
             "unix",
             "windows",
@@ -3743,9 +3753,9 @@
         },
         {
           "name": "ODKrnlRequestLockout",
-          "signature_line": 1364,
-          "body_line": 1367,
-          "end_line": 1375,
+          "signature_line": 1379,
+          "body_line": 1382,
+          "end_line": 1390,
           "platforms": [
             "unix",
             "windows",
@@ -3756,9 +3766,9 @@
         },
         {
           "name": "ODKrnlRequestExit",
-          "signature_line": 1375,
-          "body_line": 1378,
-          "end_line": 1385,
+          "signature_line": 1390,
+          "body_line": 1393,
+          "end_line": 1400,
           "platforms": [
             "unix",
             "windows",
@@ -3769,9 +3779,9 @@
         },
         {
           "name": "ODKrnlDispatchPending",
-          "signature_line": 1385,
-          "body_line": 1388,
-          "end_line": 1497,
+          "signature_line": 1400,
+          "body_line": 1403,
+          "end_line": 1511,
           "platforms": [
             "unix",
             "windows",
@@ -3782,9 +3792,9 @@
         },
         {
           "name": "ODKrnlEndChatMode",
-          "signature_line": 1506,
-          "body_line": 1518,
-          "end_line": 1520,
+          "signature_line": 1520,
+          "body_line": 1532,
+          "end_line": 1534,
           "platforms": [
             "unix",
             "windows",
@@ -3795,9 +3805,9 @@
         },
         {
           "name": "od_chat",
-          "signature_line": 1520,
-          "body_line": 1535,
-          "end_line": 1551,
+          "signature_line": 1534,
+          "body_line": 1549,
+          "end_line": 1565,
           "platforms": [
             "unix",
             "windows",
@@ -3808,9 +3818,9 @@
         },
         {
           "name": "ODKrnlChatMode",
-          "signature_line": 1551,
-          "body_line": 1564,
-          "end_line": 1783,
+          "signature_line": 1565,
+          "body_line": 1578,
+          "end_line": 1797,
           "platforms": [
             "unix",
             "windows",
@@ -3821,9 +3831,9 @@
         },
         {
           "name": "ODKrnlChatCleanup",
-          "signature_line": 1783,
-          "body_line": 1797,
-          "end_line": 1827,
+          "signature_line": 1797,
+          "body_line": 1811,
+          "end_line": 1841,
           "platforms": [
             "unix",
             "windows",

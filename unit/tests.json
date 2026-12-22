@@ -517,6 +517,7 @@
     {"source":"src/ODKrnl.c","function":"ODKrnlRequestLockout","case":"unit/cases/ODKrnl/ODKrnlRequestLockout.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODKrnl.c","function":"ODKrnlRequestExit","case":"unit/cases/ODKrnl/ODKrnlRequestExit.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODKrnl.c","function":"ODKrnlRequestShutdown","case":"unit/cases/ODKrnl/ODKrnlRequestShutdown.c","platforms":["windows"]},
+    {"source":"src/ODKrnl.c","function":"ODKrnlAdjustedTime","case":"unit/cases/ODKrnl/ODKrnlAdjustedTime.c","platforms":["windows"]},
     {"source":"src/ODKrnl.c","function":"ODKrnlQueueUIChange","case":"unit/cases/ODKrnl/ODKrnlQueueUIChange.c","platforms":["windows"]},
     {"source":"src/ODKrnl.c","function":"ODKrnlRefreshUIState","case":"unit/cases/ODKrnl/ODKrnlRefreshUIState.c","platforms":["windows"]},
     {"source":"src/ODKrnl.c","function":"ODKrnlGetUIState","case":"unit/cases/ODKrnl/ODKrnlGetUIState.c","platforms":["windows"]},
