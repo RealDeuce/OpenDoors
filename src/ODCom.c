@@ -80,6 +80,7 @@
 #ifdef ODPLAT_NIX
 #include <sys/ioctl.h>
 #include <fcntl.h>
+#include <signal.h>
 #include <termios.h>
 #include <errno.h>
 #include <unistd.h>
@@ -4311,22 +4312,52 @@ tODResult ODComSendSome(tPortHandle hPort, const BYTE *pBuffer, INT nSize,
       {
          int fd = port->bUsingClientsHandle ? port->socket : STDOUT_FILENO;
          int flags = fcntl(fd, F_GETFL);
-         int count, error;
+         sigset_t pipeSignal, previous, pending;
+         tODResult result = kODRCGeneralFailure;
+
          if(flags < 0) return(kODRCGeneralFailure);
          if(!(flags & O_NONBLOCK) && fcntl(fd, F_SETFL, flags | O_NONBLOCK) < 0)
             return(kODRCGeneralFailure);
-         /* Preserve ordering with previous stdio display calls. */
-         if(!port->bUsingClientsHandle && fflush(stdout) != 0)
-            count = 0;
-         else
-            count = (int)write(fd, pBuffer, nSize);
-         error = errno;
-         if(count > 0) *pnSent = count;
+
+         /* Both fflush and write can generate SIGPIPE. Protect this attempt
+          * without changing the process-wide disposition or taking a signal
+          * that was already pending for the host. */
+         if(sigemptyset(&pipeSignal) == 0 && sigaddset(&pipeSignal, SIGPIPE) == 0
+            && sigprocmask(SIG_BLOCK, &pipeSignal, &previous) == 0)
+         {
+            if(sigpending(&pending) == 0)
+            {
+               int wasPending = sigismember(&pending, SIGPIPE);
+               int count = 0;
+               if(port->bUsingClientsHandle || fflush(stdout) == 0)
+                  count = (int)write(fd, pBuffer, nSize);
+               if(count > 0)
+               {
+                  *pnSent = count;
+                  result = kODRCSuccess;
+               }
+               else if(count < 0 && (errno == EINTR || errno == EAGAIN))
+                  result = kODRCSuccess;
+               else if(errno == EPIPE && !wasPending)
+               {
+#ifdef __APPLE__
+                  /* An ignored SIGPIPE need not have been queued. */
+                  int signo;
+                  if(sigpending(&pending) == 0 && sigismember(&pending, SIGPIPE) == 1)
+                     sigwait(&pipeSignal, &signo);
+#else
+                  struct timespec immediate = {0, 0};
+                  while(sigtimedwait(&pipeSignal, NULL, &immediate) == -1
+                     && errno == EINTR) { }
+#endif
+               }
+            }
+            if(sigprocmask(SIG_SETMASK, &previous, NULL) != 0)
+               result = kODRCGeneralFailure;
+         }
          if(!(flags & O_NONBLOCK) && fcntl(fd, F_SETFL, flags) < 0)
             return(kODRCGeneralFailure);
-         if(count < 0 && (error == EINTR || error == EAGAIN))
-            return(kODRCSuccess);
-         return(count > 0 ? kODRCSuccess : kODRCGeneralFailure);
+         return(result);
       }
 #endif
 #ifdef INCLUDE_WIN32_COM

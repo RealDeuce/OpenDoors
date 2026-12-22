@@ -217,6 +217,21 @@ foreach(format IN ITEMS dorinfo chain sfdoors doorway gap wildcat callinfo
 endforeach()
 
 if(UNIX)
+    opendoors_acceptance_test(broken_pipe broken_pipe_test.c write default)
+    foreach(operation write flush)
+        foreach(policy default handler blocked pending ignored)
+            if(operation STREQUAL "write" AND policy STREQUAL "default")
+                set(pipe_test acceptance.broken_pipe)
+            else()
+                set(pipe_test acceptance.broken_pipe_${operation}_${policy})
+                add_test(NAME ${pipe_test}
+                    COMMAND opendoors_acceptance_broken_pipe ${operation} ${policy})
+            endif()
+            set_tests_properties(${pipe_test} PROPERTIES
+                RESOURCE_LOCK opendoors-dropfiles TIMEOUT 5
+                ENVIRONMENT "BBSDEV_DRP=${CMAKE_CURRENT_BINARY_DIR}/output.drp;OPENDOORS_LOCAL_DISPLAY=off")
+        endforeach()
+    endforeach()
     opendoors_acceptance_test(hangup_mask hangup_mask_test.c host)
     foreach(mode blocked observed unobserved repeated)
         add_test(NAME acceptance.hangup_mask_${mode}

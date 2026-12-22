@@ -25,9 +25,86 @@ static void socket_output(void)
 }
 #endif
 #ifdef ODPLAT_NIX
+#include <signal.h>
 static int error_code, flags, fd, set_calls, fail_set, write_result, flush_error;
 #define UT_ERRNO_STORAGE error_code
 #include "../unix_errno_mock.h"
+#define UT_CUSTOM_MOCK_sigemptyset
+#define UT_CUSTOM_MOCK_sigaddset
+#define UT_CUSTOM_MOCK_sigprocmask
+#define UT_CUSTOM_MOCK_sigpending
+#define UT_CUSTOM_MOCK_sigismember
+static int fail_signal, masked, pending;
+static unsigned writes, waits;
+static const sigset_t *pipe_set, *original;
+int utm_sigemptyset(sigset_t *set)
+{
+   pipe_set = set;
+   return fail_signal == 1 ? -1 : 0;
+}
+int utm_sigaddset(sigset_t *set, int signo)
+{
+   UT_ASSERT_EQ_PTR(pipe_set, set);
+   UT_ASSERT_EQ_INT(SIGPIPE, signo);
+   return fail_signal == 2 ? -1 : 0;
+}
+int utm_sigprocmask(int op, const sigset_t *set, sigset_t *old)
+{
+   if(op == SIG_BLOCK)
+   {
+      UT_ASSERT(!masked);
+      UT_ASSERT_EQ_PTR(pipe_set, set);
+      UT_ASSERT_NOT_NULL(old);
+      original = old;
+      if(fail_signal == 3) return -1;
+      masked = 1;
+      return 0;
+   }
+   UT_ASSERT_EQ_INT(SIG_SETMASK, op);
+   UT_ASSERT_EQ_PTR(original, set);
+   UT_ASSERT_NULL(old);
+   UT_ASSERT(masked);
+   masked = 0;
+   return fail_signal == 5 ? -1 : 0;
+}
+int utm_sigpending(sigset_t *set)
+{
+   UT_ASSERT(masked);
+   UT_ASSERT_NOT_NULL(set);
+   return fail_signal == 4 || (fail_signal == 7 && pending) ? -1 : 0;
+}
+int utm_sigismember(const sigset_t *set, int signo)
+{
+   UT_ASSERT_NOT_NULL(set);
+   UT_ASSERT_EQ_INT(SIGPIPE, signo);
+   return pending;
+}
+#ifdef __APPLE__
+#define UT_CUSTOM_MOCK_sigwait
+int utm_sigwait(const sigset_t *set, int *signo)
+{
+   UT_ASSERT_EQ_PTR(pipe_set, set);
+   UT_ASSERT(masked);
+   ++waits;
+   *signo = SIGPIPE;
+   return 0;
+}
+#else
+#define UT_CUSTOM_MOCK_sigtimedwait
+int utm_sigtimedwait(const sigset_t *set, siginfo_t *info,
+   const struct timespec *timeout)
+{
+   UT_ASSERT_EQ_PTR(pipe_set, set);
+   UT_ASSERT(masked);
+   UT_ASSERT_NULL(info);
+   UT_ASSERT_EQ_INT(0, timeout->tv_sec);
+   UT_ASSERT_EQ_INT(0, timeout->tv_nsec);
+   ++waits;
+   if(fail_signal == 6) { error_code = EAGAIN; return -1; }
+   if(waits == 1) { error_code = EINTR; return -1; }
+   return SIGPIPE;
+}
+#endif
 #define UT_CUSTOM_MOCK_fcntl
 #define UT_CUSTOM_MOCK_write
 #define UT_CUSTOM_MOCK_fflush
@@ -44,10 +121,19 @@ int utm_fcntl(int descriptor, int cmd, ...)
 }
 ssize_t utm_write(int descriptor, const void *buf, size_t size)
 {
+   UT_ASSERT(masked);
+   ++writes;
+   if(error_code == EPIPE && fail_signal != 6) pending = 1;
    UT_ASSERT_EQ_INT(fd, descriptor); UT_ASSERT_EQ_PTR(ut_data, buf);
    UT_ASSERT_EQ_INT(3, size); return write_result;
 }
-int utm_fflush(FILE *stream) { UT_ASSERT_EQ_PTR(stdout, stream); return flush_error; }
+int utm_fflush(FILE *stream)
+{
+   UT_ASSERT(masked);
+   UT_ASSERT_EQ_PTR(stdout, stream);
+   if(flush_error && error_code == EPIPE) pending = 1;
+   return flush_error;
+}
 static void descriptor_output(void)
 {
    port.bIsOpen = TRUE; port.Method = kComMethodStdIO;
@@ -69,6 +155,50 @@ static void descriptor_output(void)
    flags = 0; fail_set = 5; UT_ASSERT_EQ_INT(kODRCGeneralFailure, TRY_SEND());
    set_calls = 0; fail_set = 2; write_result = 1;
    UT_ASSERT_EQ_INT(kODRCGeneralFailure, TRY_SEND()); UT_ASSERT_EQ_INT(1, n);
+   UT_ASSERT(!masked);
+}
+
+static void handles_broken_pipes(void)
+{
+   int step;
+   port.bIsOpen = TRUE; port.Method = kComMethodStdIO;
+   port.bUsingClientsHandle = FALSE;
+   fd = STDOUT_FILENO; flags = set_calls = fail_set = 0;
+   flush_error = -1; write_result = -1; error_code = EPIPE;
+   writes = waits = 0; pending = 0;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, TRY_SEND());
+   UT_ASSERT_EQ_UINT(0, writes);
+   UT_ASSERT(waits > 0 && !masked);
+   flush_error = 0; error_code = EPIPE; waits = 0; pending = 1;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, TRY_SEND());
+   UT_ASSERT_EQ_UINT(0, waits);
+   UT_ASSERT(!masked);
+   pending = 0;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, TRY_SEND());
+   UT_ASSERT(waits > 0 && !masked);
+   /* An ignored SIGPIPE may leave no signal to consume. */
+   fail_signal = 6; error_code = EPIPE; pending = 0; waits = 0;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, TRY_SEND());
+   UT_ASSERT(!masked);
+#ifdef __APPLE__
+   UT_ASSERT_EQ_UINT(0, waits);
+   fail_signal = 7;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, TRY_SEND());
+   UT_ASSERT_EQ_UINT(0, waits);
+#else
+   UT_ASSERT_EQ_UINT(1, waits);
+#endif
+   error_code = 0; write_result = 2;
+   for(step = 1; step <= 5; ++step)
+   {
+      writes = 0; fail_signal = step; set_calls = 0;
+      UT_ASSERT_EQ_INT(kODRCGeneralFailure, TRY_SEND());
+      UT_ASSERT_EQ_UINT(step == 5 ? 1 : 0, writes);
+      UT_ASSERT_EQ_INT(step == 5 ? 2 : 0, n);
+      UT_ASSERT(!masked);
+      UT_ASSERT_EQ_INT(2, set_calls);
+   }
+   fail_signal = 0;
 }
 #endif
 #ifdef INCLUDE_WIN32_COM
@@ -192,6 +322,7 @@ static const UTTestCase ut_cases[] = {
 #endif
 #ifdef INCLUDE_STDIO_COM
    {"descriptor", descriptor_output},
+   {"SIGPIPE", handles_broken_pipes},
 #endif
 #ifdef INCLUDE_WIN32_COM
    {"serial", serial_output},

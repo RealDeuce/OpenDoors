@@ -66,6 +66,16 @@ blocking mode. Windows serial writes temporarily use a one-millisecond
 driver timeout. Unix descriptor writes temporarily enable nonblocking
 mode where needed.
 
+For Unix standard I/O, a broken pipe during the stdout flush or counted
+write returns `OD_SEND_ERROR` with the number of bytes accepted from this
+block. OpenDoors suppresses the new `SIGPIPE` and preserves any signal
+already pending. It leaves the host's signal disposition and mask intact.
+
+The C library may retain earlier buffered stdout data after a failed flush.
+OpenDoors does not discard that data. The host should redirect or otherwise
+recover stdout before flushing it again, including during process exit.
+Such later flushes use the host's normal signal policy.
+
 | Error | Cause |
 | --- | --- |
 | [`ERR_PARAMETER`](../constants/errors.md#err_parameter) | Missing count pointer, negative size, or missing nonempty buffer. |
