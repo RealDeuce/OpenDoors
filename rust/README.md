@@ -226,7 +226,7 @@ The report joins the following sources by native name and kind.
   fields to safe public methods, downstream tests and their intended behavior.
 * [Access](access.tsv) distinguishes startup inputs, reads, live writes,
   callback registration, managed resources, diagnostic clearing and chat
-  cancellation. The physical credit slot is shadowed by a C macro.
+  cancellation. Both credit fields have independent read and write access.
 * [Values](values.tsv) maps types, constants, additional enum values and
   nested members to their owning operations. Compatibility spellings resolve
   through the header, including the two-step `caller_credit` alias.
@@ -250,5 +250,5 @@ raw or safe adapter layer. The test column names the current ABI
 probe or native acceptance owner. Update the table when the C contract
 changes. The array of hot-key function pointers is checked separately
 because the native inventory omits it. A C compatibility macro aliases
-`user_credit` to `user_net_credit`. Rust exposes both physical fields and
-the ABI checker verifies the alias before inspecting their offsets.
+`user_credit` to `user_net_credit`. Rust exposes `User.net_credit` and the separate
+`User.account_credit`. The ABI checker verifies both C aliases and field offsets.

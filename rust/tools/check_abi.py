@@ -15,7 +15,7 @@ SYS = ROOT / "rust/opendoors-sys"
 CONTRACT = ROOT / "tests/acceptance/public-contract.json"
 # These are preprocessor directives, platform selectors and C pointer casts.
 C_MACROS = set("""
-ODAPIDEF ODCALL ODFAR ODPLAT_NIX ODPLAT_WIN32 ODVCALL OD_API_VAR_DECL
+ODAPIDEF ODCALL ODCALLBACK ODFAR ODPLAT_NIX ODPLAT_WIN32 ODVCALL OD_API_VAR_DECL
 OD_API_VAR_DEFN OD_DLL OD_EXPORT OD_GLOBAL_CONV OD_IMPORT OD_NAMING_CONVENTION
 OD_WIN32_STATIC INCLUDE_CONFIG_FILE INCLUDE_LOGFILE INCLUDE_MPS NO_CONFIG_FILE
 NO_LOGFILE NO_MPS PER_OD_ONEROW PER_OPENDOORS PER_PCBOARD PER_RA PER_WILDCAT
@@ -61,10 +61,11 @@ def probe_sources(platform, *, static=False):
         c.extend(["#define OD_WINDOWS_CONSOLE", '#include "ODStat.h"'])
         source += (SYS / "src/windows_console.rs").read_text()
         expected |= names("personality-function")
-    # The C compatibility macro masks a separate physical field of the same name.
+    # Both historical spellings still name the NetMail field.
     c.extend(['_Static_assert(offsetof(tODControl, user_credit) == '
               'offsetof(tODControl, user_net_credit), "user_credit alias");',
-              '#undef user_credit'])
+              '_Static_assert(offsetof(tODControl, caller_credit) == '
+              'offsetof(tODControl, user_net_credit), "caller_credit alias");'])
     rust = ["use opendoors_sys::*;", "use std::mem::{align_of,offset_of,size_of};",
             "fn main() {"]
     functions = dict(signatures(source))

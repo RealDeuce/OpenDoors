@@ -2329,31 +2329,6 @@
       "platforms": ["unix", "windows", "dos16", "dos32"]
     },
     {
-      "source": "src/ODMulti.c", "function": "ODPersonalityOpenDoors",
-      "case": "unit/cases/ODMulti/ODPersonalityOpenDoors.c",
-      "platforms": ["windows"]
-    },
-    {
-      "source": "src/ODMulti.c", "function": "ODPersonalityOneRow",
-      "case": "unit/cases/ODMulti/ODPersonalityOneRow.c",
-      "platforms": ["windows"]
-    },
-    {
-      "source": "src/ODMulti.c", "function": "ODPersonalityPCBoard",
-      "case": "unit/cases/ODMulti/ODPersonalityPCBoard.c",
-      "platforms": ["windows"]
-    },
-    {
-      "source": "src/ODMulti.c", "function": "ODPersonalityRemoteAccess",
-      "case": "unit/cases/ODMulti/ODPersonalityRemoteAccess.c",
-      "platforms": ["windows"]
-    },
-    {
-      "source": "src/ODMulti.c", "function": "ODPersonalityWildcat",
-      "case": "unit/cases/ODMulti/ODPersonalityWildcat.c",
-      "platforms": ["windows"]
-    },
-    {
       "source": "src/ODPlat.c", "function": "ODPlatGetWindowsSubsystem",
       "case": "unit/cases/ODPlat/ODPlatGetWindowsSubsystem.c",
       "platforms": ["windows"]

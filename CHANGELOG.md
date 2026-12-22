@@ -16,6 +16,14 @@ Traditional OpenDoors version 6.40.
   to read Unicode code points. In UTF-8 BBSDEV.DRP sessions, ordinary
   reads now return CP437 and skip unmappable characters. `GETIN_RAW`
   still returns bytes. `GETIN_UTF8` preserves bytes and key translation.
+  Test `btFlags & OD_INPUT_MALFORMED` to distinguish malformed input from a
+  literal U+FFFD.
+- Recompile callbacks with `ODCALLBACK`. Built-in component and personality
+  functions use the C calling convention on 32-bit Windows. Unix and Windows
+  headers handle caller packing and reject incompatible enum sizes.
+- `user_screenwidth` is now a word and `od_current_statusline` is a byte.
+  `user_account_credit` exposes the separate legacy EXITINFO session credit.
+  `user_credit` and `caller_credit` still select `user_net_credit`.
 
 - Bumped the shared library ABI to 6.4. MinGW now uses byte packing for
   `tODControl` on both Windows architectures. Rebuild doors against the

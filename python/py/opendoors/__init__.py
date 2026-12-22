@@ -613,6 +613,7 @@ class User:
     attribute: int = 0
     flags: bytes = bytes(4)
     net_credit: int = 0
+    account_credit: int = 0
     pending: int = 0
     messages: int = 0
     last_read: int = 0

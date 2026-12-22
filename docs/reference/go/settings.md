@@ -21,6 +21,7 @@ private and avoid logging entire records.
 * `Options.InactiveWarning` and `Inactivity` must be nonnegative when edited. The warning must not exceed the timeout. Use zero for both to disable idle checks.
 * Fixed strings reserve one byte for termination. **Max bytes** is the encoded limit per string, including for each member of a string array. “Variable” denotes pointer-backed text. Individual template and native display limits still apply. No string accepts a NUL.
 * Legacy text uses CP437. For BBSDEV, `Caller.Name`, `Alias`, `Location`, `System.Name` and `SysopName` use UTF-8. File paths use native bytes on Unix and ASCII on Windows. A borrowed handle in a snapshot does not extend its lifetime.
+* `Caller.AccountCredit` holds the separate 32-bit session credit from pre-RA2 `EXITINFO.BBS`.
 * `Caller.NetCredit` holds the NetMail credit. C also calls this field [`user_credit`](../control/caller.md#user_credit).
 * With `EXITINFO.BBS`, compare `Caller.LoginSecurity` with `int32(Caller.Security)` to detect changes during the call. Other formats do not supply the login level.
 
@@ -94,6 +95,7 @@ See [door information formats](../../guides/door-information-formats.md).
 | `LastDate` | `string` | 8 | Date of the previous call in the host’s format. | [`user_lastdate`](../control/caller.md#user_lastdate) |
 | `Attribute` | `byte` | — | First EXITINFO attribute mask, including the screen-clearing preference. | [`user_attribute`](../control/caller.md#user_attribute) |
 | `Flags` | `[4]byte` | — | Four bytes of BBS-defined access flags. | [`user_flags`](../control/caller.md#user_flags) |
+| `AccountCredit` | `uint32` | — | Separate session credit in pre-RA2 EXITINFO records. | [`user_account_credit`](../control/caller.md#user_account_credit) |
 | `NetCredit` | `uint32` | — | Remaining NetMail credit. | [`user_net_credit`](../control/caller.md#user_net_credit) |
 | `Pending` | `uint32` | — | Value of NetMail written by this caller and pending processing. | [`user_pending`](../control/caller.md#user_pending) |
 | `Messages` | `uint16` | — | Total messages written by the caller. | [`user_messages`](../control/caller.md#user_messages) |
@@ -133,7 +135,7 @@ See [door information formats](../../guides/door-information-formats.md).
 | `CombinedRecord` | `[200]byte` | — | Bitmap of combined message areas, starting with the low bit of byte zero. | [`user_combinedrecord`](../control/caller.md#user_combinedrecord) |
 | `Birthday` | `string` | 8 | Birth date used by supported status displays. | [`user_birthday`](../control/caller.md#user_birthday) |
 | `SubscriptionExpiryDate` | `string` | 8 | Subscription expiration date in the host’s date format. | [`user_subdate`](../control/caller.md#user_subdate) |
-| `ScreenWidth` | `byte` | — | Reported terminal columns. Use Door.Terminal for the active width. | [`user_screenwidth`](../control/caller.md#user_screenwidth) |
+| `ScreenWidth` | `uint16` | — | Reported terminal columns. Use Door.Terminal for the active width. | [`user_screenwidth`](../control/caller.md#user_screenwidth) |
 | `Language` | `byte` | — | RemoteAccess language table index. | [`user_language`](../control/caller.md#user_language) |
 | `DateFormat` | `byte` | — | RemoteAccess date display selector. | [`user_date_format`](../control/caller.md#user_date_format) |
 | `ForwardTo` | `string` | 35 | RemoteAccess message forwarding destination. | [`user_forward_to`](../control/caller.md#user_forward_to) |

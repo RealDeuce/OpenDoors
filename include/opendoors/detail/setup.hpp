@@ -81,7 +81,7 @@ inline door_builder& door_builder::configuration(std::string_view path)
     detail::check_path(path);
     options_.startup.emplace_back([file = std::string(path)](tODControl& c) {
         detail::store_field<std::remove_const_t<decltype(fields::configuration_path)>>(c, file);
-        c.od_config_file = reinterpret_cast<OD_COMPONENT*>(ODConfigInit);
+        c.od_config_file = ODConfigInit;
     });
     return *this;
 }
@@ -89,7 +89,7 @@ inline door_builder& door_builder::configuration(std::string_view path)
 inline door_builder& door_builder::enable_logging()
 {
     options_.component_log = true;
-    options_.startup.emplace_back([](tODControl& c) { c.od_logfile = reinterpret_cast<OD_COMPONENT*>(ODLogEnable); });
+    options_.startup.emplace_back([](tODControl& c) { c.od_logfile = ODLogEnable; });
     return *this;
 }
 
@@ -123,7 +123,7 @@ inline door_builder& door_builder::enable_personalities(personality initial)
 {
 #if defined(ODPLAT_WIN32) && defined(OD_WINDOWS_CONSOLE)
     options_.startup.emplace_back([initial](tODControl& c) {
-        c.od_mps = reinterpret_cast<OD_COMPONENT*>(ODMPSEnable);
+        c.od_mps = ODMPSEnable;
         auto proc = pdef_opendoors;
         switch (initial) {
         case personality::standard: break;
@@ -132,7 +132,7 @@ inline door_builder& door_builder::enable_personalities(personality initial)
         case personality::remote_access: proc = pdef_ra; break;
         case personality::wildcat: proc = pdef_wildcat; break;
         }
-        c.od_default_personality = reinterpret_cast<OD_PERSONALITY_PROC*>(proc);
+        c.od_default_personality = proc;
     });
     return *this;
 #else

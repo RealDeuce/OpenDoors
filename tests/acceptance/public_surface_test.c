@@ -57,6 +57,11 @@ int main(void)
    {
       char encoded[4], decoded[8];
       static const char sample[] = "A\xc3\xa9\xf0\x9f\x98\x80!";
+      OD_TEST_CHECK(sizeof(od_control.od_current_statusline) == 1);
+      OD_TEST_CHECK(sizeof(od_control.user_screenwidth) == 2);
+      OD_TEST_CHECK(offsetof(tODControl, user_credit) == offsetof(tODControl, user_net_credit));
+      OD_TEST_CHECK(offsetof(tODControl, caller_credit) == offsetof(tODControl, user_net_credit));
+      OD_TEST_CHECK(offsetof(tODControl, user_account_credit) != offsetof(tODControl, user_net_credit));
       OD_TEST_CHECK(sizeof(((tODInputEvent *)0)->dwCodePoint) == 4);
       for(index = 0; index < 256; ++index)
       {
@@ -106,21 +111,20 @@ int main(void)
    OD_TEST_CHECK(OD_RESERVE_ERROR == -1);
    OD_TEST_CHECK(OD_RESERVE_PENDING == 0);
    OD_TEST_CHECK(OD_RESERVE_ACQUIRED == 1);
-   /* Freeze the 6.4 layout independently of the current Rust and C
-    * declarations. Keep these baselines across patch releases. */
+   /* Compare the current 6.4 development layout with the SDK probes. */
    OD_TEST_CHECK((OD_VERSION & 0xff0) == 0x640);
 #ifdef ODPLAT_WIN32
-   OD_TEST_CHECK(sizeof(tODControl) == (sizeof(void *) == 8 ? 6194 : 5798));
+   OD_TEST_CHECK(sizeof(tODControl) == (sizeof(void *) == 8 ? 6192 : 5796));
    OD_TEST_CHECK(offsetof(tODControl, user_name) == (sizeof(void *) == 8 ? 295 : 291));
    OD_TEST_CHECK(offsetof(tODControl, user_timelimit) == (sizeof(void *) == 8 ? 509 : 505));
-   OD_TEST_CHECK(offsetof(tODControl, od_error) == (sizeof(void *) == 8 ? 1991 : 1987));
-   OD_TEST_CHECK(offsetof(tODControl, od_hot_function) == (sizeof(void *) == 8 ? 5660 : 5520));
+   OD_TEST_CHECK(offsetof(tODControl, od_error) == (sizeof(void *) == 8 ? 1989 : 1985));
+   OD_TEST_CHECK(offsetof(tODControl, od_hot_function) == (sizeof(void *) == 8 ? 5658 : 5518));
 #endif
 #if defined(ODPLAT_NIX) && defined(__LP64__)
    OD_TEST_CHECK(sizeof(tODControl) == 6144);
    OD_TEST_CHECK(offsetof(tODControl, user_name) == 292);
    OD_TEST_CHECK(offsetof(tODControl, user_timelimit) == 512);
-   OD_TEST_CHECK(offsetof(tODControl, od_error) == 1986);
+   OD_TEST_CHECK(offsetof(tODControl, od_error) == 1990);
    OD_TEST_CHECK(offsetof(tODControl, od_hot_function) == 5616);
 #endif
    OD_TEST_CHECK(DORINFO1 == 0 && DOOR32SYS == 13 && BBSDEVDRP == 14 &&

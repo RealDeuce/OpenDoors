@@ -405,6 +405,7 @@ static void run_extended(BYTE type, BOOL term)
    od_control.user_todayk = 75;
    od_control.user_time_used = 76;
    od_control.user_screen_length = 32;
+   od_control.user_screenwidth = 300;
    od_control.user_last_pwdchange = 6;
    od_control.user_msg_area = 1234;
    od_control.user_file_area = 2345;
@@ -432,6 +433,7 @@ static void run_extended(BYTE type, BOOL term)
       UT_ASSERT(ut_ra2_record.todayk == 75);
       UT_ASSERT(ut_ra2_record.elapsed == 76);
       UT_ASSERT(ut_ra2_record.screenlen == 32);
+      UT_ASSERT_EQ_UINT(255, ut_ra2_record.screenwidth);
       UT_ASSERT(ut_ra2_record.lastpwdchange == 6);
       UT_ASSERT(ut_ra2_record.msgarea == 1234);
       UT_ASSERT(ut_ra2_record.filearea == 2345);
@@ -445,7 +447,10 @@ static void run_extended(BYTE type, BOOL term)
       UT_ASSERT_EQ_UINT(1, ut_ra2_endian_calls);
    }
    else if(type == RA1EXITINFO)
+   {
+      UT_ASSERT_EQ_UINT(255, ut_extended_record.screenwidth);
       UT_ASSERT_EQ_UINT(1, ut_extended_endian_calls);
+   }
 }
 
 static void covers_binary_drop_file_formats(void)

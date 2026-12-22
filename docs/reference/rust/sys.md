@@ -23,6 +23,10 @@ codes and platform restrictions.
 | [`BOOL`](../types.md) | Compare against zero. The alias is `c_char` on Unix and `c_int` on Windows. |
 | [`DIRSEP`](../constants/general.md), [`DIRSEP_STR`](../constants/general.md) | Native separator byte and a reference to its two-byte NUL-terminated form. |
 
+Built-in components and personalities use the C callback convention on all
+Rust targets. Their function pointers can be assigned directly to the
+matching control fields, including on 32-bit Windows.
+
 ## Windows console personalities
 
 Bundled Windows builds and installed Windows SDKs selected with

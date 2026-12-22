@@ -1306,6 +1306,7 @@ Related types · [`Secret`](#secret) · [`UserId`](#userid)
 | `attribute: u8` | First EXITINFO attribute mask, including the screen-clearing preference. |
 | `flags: [u8; 4]` | Four bytes of BBS-defined access flags. |
 | `net_credit: u32` | Remaining NetMail credit. |
+| `account_credit: u32` | Separate 32-bit session credit in pre-RA2 EXITINFO records. |
 | `pending: u32` | Value of NetMail written by this caller and pending processing. |
 | `messages: u16` | Total messages written by the caller. |
 | `last_read: u32` | Highest message number read. |
@@ -1343,7 +1344,7 @@ Related types · [`Secret`](#secret) · [`UserId`](#userid)
 | `combined_record: [u8; 200]` | Bitmap of combined message areas, starting with the low bit of byte zero. |
 | `birthday: String` | Birth date used by supported status displays. |
 | `subscription_expiry_date: String` | Subscription expiration date in the host’s date format. |
-| `screen_width: u8` | Reported terminal columns. |
+| `screen_width: u16` | Reported terminal columns. |
 | `language: u8` | RemoteAccess language table index. |
 | `date_format: u8` | RemoteAccess date display selector. |
 | `forward_to: String` | RemoteAccess message forwarding destination. |

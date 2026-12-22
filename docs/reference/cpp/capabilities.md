@@ -33,7 +33,7 @@ Use `continue_prompt`, `sysop_next_prompt`, `configuration_path` and
 `command_help` for the corresponding prompt and configuration fields.
 [`user_loginsec`](../control/caller.md#user_loginsec) holds the caller’s [security level at login](fields.md#example)
 from EXITINFO.BBS. [`user_security`](../control/caller.md#user_security) holds the current level.
-`account_credit` selects the signed account balance and [`user_net_credit`](../control/caller.md#user_net_credit)
+`account_credit` selects the 32-bit session credit and [`user_net_credit`](../control/caller.md#user_net_credit)
 selects network credit.
 
 | Field kind | C++ representation |

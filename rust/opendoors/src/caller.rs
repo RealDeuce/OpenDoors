@@ -129,6 +129,8 @@ pub struct User {
     pub flags: [u8; 4],
     /// Remaining NetMail credit.
     pub net_credit: u32,
+    /// Separate 32-bit session credit in pre-RA2 EXITINFO records.
+    pub account_credit: u32,
     /// Value of NetMail written by this caller and pending processing.
     pub pending: u32,
     /// Total messages written by the caller.
@@ -204,7 +206,7 @@ pub struct User {
     /// Subscription expiration date in the host’s date format.
     pub subscription_expiry_date: String,
     /// Reported terminal columns.
-    pub screen_width: u8,
+    pub screen_width: u16,
     /// RemoteAccess language table index.
     pub language: u8,
     /// RemoteAccess date display selector.

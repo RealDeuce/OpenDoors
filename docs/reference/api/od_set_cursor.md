@@ -26,12 +26,11 @@ locally.
 
 In AVATAR mode the coordinates are carried in single-byte fields and neither
 may exceed 255, even when the active window is taller. ANSI output writes the
-coordinates in decimal and can address rows above 255 when the active window
-contains them. The public
-[`od_control.user_screenwidth`](../control/caller.md#user_screenwidth) field
-is a [`BYTE`](../types.md#byte), while
+coordinates in decimal and can address rows and columns above 255
+within the active window. Both
+[`od_control.user_screenwidth`](../control/caller.md#user_screenwidth) and
 [`od_control.user_screen_length`](../control/caller.md#user_screen_length)
-is a [`WORD`](../types.md#word).
+use [`WORD`](../types.md#word).
 
 If neither ANSI nor AVATAR operation is available,
 [`ERR_NOGRAPHICS`](../constants/errors.md#err_nographics) is placed in

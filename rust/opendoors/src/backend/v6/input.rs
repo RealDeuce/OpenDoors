@@ -234,6 +234,7 @@ impl Session {
             EventType: sys::EVENT_CHARACTER,
             bFromRemote: 0,
             chKeyPress: 0,
+            btFlags: 0,
             dwCodePoint: 0,
         };
         // SAFETY: The exclusive writable event outlives each synchronous wait.

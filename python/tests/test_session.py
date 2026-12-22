@@ -606,7 +606,9 @@ class Sessions(unittest.TestCase):
                 old = d.user
                 assert len(old.menu_stack) == 50 and len(old.flags) == 4
                 d.user = replace(old, name="René", login_security=-12,
-                                    login_password=Secret(b"hidden"), net_credit=2**32-1)
+                                    login_password=Secret(b"hidden"), net_credit=2**32-1,
+                                    account_credit=4_000_000_000, screen_width=400)
+                assert (d.user.net_credit, d.user.account_credit, d.user.screen_width) == (2**32-1, 4_000_000_000, 400)
                 assert d.user.name == "René" and d.user.login_security == -12
                 assert d.user.login_password.expose() == b"hidden"
                 assert "hidden" not in repr(d.user)

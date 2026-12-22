@@ -25,7 +25,7 @@ constant	adapter	bridge	OpError and private status handling	TestDiagnostic	ERR_N
 constant	adapter	bridge	ReadRaw	TestTransport	GETIN_RAW
 constant	native	go	Typed settings, options and operation results	TestCapabilities	INCLUDE_CONFIG_FILE INCLUDE_LOGFILE NO_CONFIG_FILE NO_LOGFILE
 constant	native	go	Console and PersonalityOperation	TestPersonality	INCLUDE_MPS NO_MPS PER_OD_ONEROW PER_OPENDOORS PER_PCBOARD PER_RA PER_WILDCAT
-constant	native	native	C only, C build selector, attribute or pointer cast	native	ODAPIDEF ODCALL ODFAR ODPLAT_NIX ODPLAT_WIN32 ODVCALL OD_API_VAR_DECL OD_API_VAR_DEFN
+constant	native	native	C only, C build selector, attribute or pointer cast	native	ODAPIDEF ODCALL ODCALLBACK ODFAR ODPLAT_NIX ODPLAT_WIN32 ODVCALL OD_API_VAR_DECL OD_API_VAR_DEFN
 constant	native	native	C only, C build selector, attribute or pointer cast	native	OD_DLL OD_EXPORT OD_GLOBAL_CONV OD_IMPORT OD_NAMING_CONVENTION OD_WIN32_STATIC
 constant	native	native	C only, DOS personality or compiler interface	native	ODPLAT_DOS ODPLAT_DOS32
 constant	adapter	go	Typed settings, options and operation results	TestCapabilities	BOX_BOTTOM BOX_LEFT BOX_LOWERLEFT BOX_LOWERRIGHT BOX_RIGHT BOX_TOP BOX_UPPERLEFT BOX_UPPERRIGHT
@@ -40,7 +40,7 @@ constant	adapter	go	Typed settings, options and operation results	TestCapabiliti
 constant	adapter	go	Typed settings, options and operation results	TestCapabilities	EDIT_FLAG_KEEP_BLANK EDIT_FLAG_LEAVE_BLANK EDIT_FLAG_NORMAL EDIT_FLAG_NO_REDRAW EDIT_FLAG_PASSWORD_MODE EDIT_FLAG_PERMALITERAL EDIT_FLAG_SHOW_SIZE EDIT_FLAG_STRICT_INPUT
 constant	adapter	go	Typed settings, options and operation results	TestCapabilities	EDIT_MENU_DO_NOTHING EDIT_MENU_EXIT_EDITOR EDIT_RETURN_ACCEPT EDIT_RETURN_CANCEL EDIT_RETURN_ERROR EDIT_RETURN_NEXT EDIT_RETURN_PREVIOUS EFLAG_NORMAL
 constant	adapter	go	Typed settings, options and operation results	TestCapabilities	ES_DELETED ES_DISABLED ES_ENABLED EXITINFO
-constant	raw	go	Decoded and byte input	TestInput	GETIN_UNICODE GETIN_UTF8
+constant	raw	go	Decoded and byte input	TestInput	GETIN_UNICODE GETIN_UTF8 OD_INPUT_MALFORMED
 constant	raw	go	Typed settings, options and operation results	TestCapabilities	FALSE
 constant	adapter	go	Typed settings, options and operation results	TestCapabilities	FORMAT_FTSC_MESSAGE FORMAT_LINE_BREAKS FORMAT_NO_WORDWRAP
 constant	adapter	go	Typed settings, options and operation results	TestCapabilities	FORMAT_PARAGRAPH_BREAKS
@@ -81,7 +81,7 @@ control-field	adapter	bridge	EventSettings	TestCapabilities	event_days event_err
 control-field	adapter	bridge	SystemSettings	TestSettings	system_calls system_last_caller system_last_handle timelog_busyperday timelog_busyperhour timelog_start_date sysop_next
 control-field	adapter	bridge	CallerSettings	TestSettings	user_address user_attrib2 user_attrib3 user_attribute user_birthday user_callsign user_combinedrecord
 control-field	adapter	bridge	CallerSettings	TestSettings	user_avatar
-control-field	raw	go	CallerSettings.NetCredit (C alias for user_net_credit)	TestSettings	user_credit
+control-field	adapter	bridge	CallerSettings.AccountCredit	TestSettings	user_account_credit
 control-field	adapter	bridge	CallerSettings	TestSettings	user_comment user_dataphone user_date_format user_deducted_time user_downk user_downlimit user_downloads
 control-field	adapter	bridge	CallerSettings	TestSettings	user_echomailentered user_emsi_capabilities user_emsi_crtdef user_emsi_protocols user_emsi_requests user_emsi_session user_emsi_software user_error_free
 control-field	adapter	bridge	CallerSettings	TestSettings	user_expert user_file_area user_file_group user_firstcall user_flags user_forward_to user_group user_hold_attr1

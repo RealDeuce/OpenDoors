@@ -153,6 +153,7 @@ static void removes_event_after_semaphore_wait(void)
    ut_events[3].EventType = EVENT_EXTENDED_KEY;
    ut_events[3].bFromRemote = TRUE;
    ut_events[3].chKeyPress = 'q';
+   output.btFlags = 0xff;
    output.dwCodePoint = 0xffffffffUL;
    reset_threaded_wait();
    ut_semaphore_result = kODRCSuccess;
@@ -162,6 +163,7 @@ static void removes_event_after_semaphore_wait(void)
    UT_ASSERT_EQ_INT(EVENT_EXTENDED_KEY, output.EventType);
    UT_ASSERT(output.bFromRemote);
    UT_ASSERT(output.dwCodePoint == 0);
+   UT_ASSERT_EQ_UINT(0, output.btFlags);
    UT_ASSERT_EQ_INT(0, ut_queue.nOutIndex);
    UT_ASSERT_EQ_INT(1, ut_copy_calls);
    UT_ASSERT_EQ_INT(1, ut_locks);
@@ -485,6 +487,7 @@ static void removes_immediately_waiting_event_and_wraps(void)
    ut_events[3].EventType = EVENT_EXTENDED_KEY;
    ut_events[3].bFromRemote = TRUE;
    ut_events[3].chKeyPress = 'q';
+   output.btFlags = 0xff;
    output.dwCodePoint = 0xffffffffUL;
    reset_wait_mocks();
    UT_ASSERT_EQ_INT(kODRCSuccess,
@@ -493,6 +496,7 @@ static void removes_immediately_waiting_event_and_wraps(void)
    UT_ASSERT_EQ_INT(EVENT_EXTENDED_KEY, output.EventType);
    UT_ASSERT(output.bFromRemote);
    UT_ASSERT(output.dwCodePoint == 0);
+   UT_ASSERT_EQ_UINT(0, output.btFlags);
    UT_ASSERT_EQ_INT(0, ut_queue.nOutIndex);
    UT_ASSERT_EQ_INT(0, ut_kernel_calls);
 }

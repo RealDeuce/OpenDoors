@@ -132,7 +132,7 @@ pointers. Supply the corresponding `hooks` member as a C++ callable.
 
 ## Caller and system information
 
-`account_credit` reads the physical signed [account balance](../control/caller.md#user_credit).
+`account_credit` reads the unsigned [session credit](../control/caller.md#user_account_credit).
 The C compatibility macro [`user_credit`](../control/caller.md#user_credit) expands to [`user_net_credit`](../control/caller.md#user_net_credit), which
 holds network credit. These two tags select the two members independently.
 
@@ -182,7 +182,7 @@ holds network credit. These two tags select the two members independently.
 | [`user_logindate`](../control/caller.md#user_logindate) | `std::string` | 8 | both | [`user_logindate`](../control/caller.md#user_logindate) |
 | [`user_timelimit`](../control/caller.md#user_timelimit) | [`INT16`](../types.md#int16) |  | startup | [`user_timelimit`](../control/caller.md#user_timelimit) |
 | [`user_loginsec`](../control/caller.md#user_loginsec) | [`INT32`](../types.md#int32) |  | both | [`user_loginsec`](../control/caller.md#user_loginsec) |
-| `account_credit` | [`INT32`](../types.md#int32) |  | both | [`user_credit`](../control/caller.md#user_credit) |
+| `account_credit` | [`DWORD`](../types.md#dword) |  | both | [`user_account_credit`](../control/caller.md#user_account_credit) |
 | [`user_num`](../control/caller.md#user_num) | [`WORD`](../types.md#word) |  | both | [`user_num`](../control/caller.md#user_num) |
 | [`user_readthru`](../control/caller.md#user_readthru) | [`INT16`](../types.md#int16) |  | both | [`user_readthru`](../control/caller.md#user_readthru) |
 | [`user_numpages`](../control/caller.md#user_numpages) | [`INT16`](../types.md#int16) |  | both | [`user_numpages`](../control/caller.md#user_numpages) |
@@ -200,7 +200,7 @@ holds network credit. These two tags select the two members independently.
 | [`user_combinedrecord`](../control/caller.md#user_combinedrecord) | `std::array<BYTE, 200>` |  | both | [`user_combinedrecord`](../control/caller.md#user_combinedrecord) |
 | [`user_birthday`](../control/caller.md#user_birthday) | `std::string` | 8 | both | [`user_birthday`](../control/caller.md#user_birthday) |
 | [`user_subdate`](../control/caller.md#user_subdate) | `std::string` | 8 | both | [`user_subdate`](../control/caller.md#user_subdate) |
-| [`user_screenwidth`](../control/caller.md#user_screenwidth) | [`BYTE`](../types.md#byte) |  | startup | [`user_screenwidth`](../control/caller.md#user_screenwidth) |
+| [`user_screenwidth`](../control/caller.md#user_screenwidth) | [`WORD`](../types.md#word) |  | startup | [`user_screenwidth`](../control/caller.md#user_screenwidth) |
 | [`user_language`](../control/caller.md#user_language) | [`BYTE`](../types.md#byte) |  | both | [`user_language`](../control/caller.md#user_language) |
 | [`user_date_format`](../control/caller.md#user_date_format) | [`BYTE`](../types.md#byte) |  | both | [`user_date_format`](../control/caller.md#user_date_format) |
 | [`user_forward_to`](../control/caller.md#user_forward_to) | `std::string` | 35 | both | [`user_forward_to`](../control/caller.md#user_forward_to) |
@@ -254,7 +254,7 @@ holds network credit. These two tags select the two members independently.
 | `always_clear` | [`BOOL`](../types.md#bool) |  | live | [`od_always_clear`](../control/customization.md#od_always_clear) |
 | `force_local` | [`BOOL`](../types.md#bool) |  | startup | [`od_force_local`](../control/customization.md#od_force_local) |
 | `chat_active` | [`BOOL`](../types.md#bool) |  | read only | [`od_chat_active`](../control/runtime.md#od_chat_active) |
-| `current_statusline` | [`BOOL`](../types.md#bool) |  | read only | [`od_current_statusline`](../control/runtime.md#od_current_statusline) |
+| `current_statusline` | [`BYTE`](../types.md#byte) |  | read only | [`od_current_statusline`](../control/runtime.md#od_current_statusline) |
 | `error` | [`INT16`](../types.md#int16) |  | read only | [`od_error`](../control/runtime.md#od_error) |
 | `last_input` | [`BYTE`](../types.md#byte) |  | read only | [`od_last_input`](../control/runtime.md#od_last_input) |
 | `logfile_disable` | [`BOOL`](../types.md#bool) |  | both | [`od_logfile_disable`](../control/customization.md#od_logfile_disable) |

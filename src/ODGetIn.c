@@ -544,6 +544,7 @@ BOOL ODReadInput(tODInputEvent *event,
    BOOL bytes = !literal && (flags & (GETIN_RAW | GETIN_UTF8));
    BOOL unicode = (flags & GETIN_UNICODE) != 0;
    DWORD value;
+   BYTE eventFlags = 0;
    int decoded, byte;
    unsigned i, polls = 0;
 
@@ -573,6 +574,7 @@ BOOL ODReadInput(tODInputEvent *event,
          {
             input.chKeyPress = 0;
             value = 0xfffdUL;
+            eventFlags = OD_INPUT_MALFORMED;
             break;
          }
       }
@@ -612,6 +614,7 @@ BOOL ODReadInput(tODInputEvent *event,
                   }
                }
                value = 0xfffdUL;
+               if(unicode) eventFlags = OD_INPUT_MALFORMED;
             }
             nUTF8 = 0;
             byte = od_unicode_to_cp437(value);
@@ -631,6 +634,7 @@ BOOL ODReadInput(tODInputEvent *event,
       }
       if(!timeout && ++polls == 64) return FALSE;
    }
+   input.btFlags = eventFlags;
    input.dwCodePoint = value;
    *event = input;
    return TRUE;

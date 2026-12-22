@@ -222,10 +222,7 @@ inline constexpr detail::setting<&tODControl::user_logintime> user_logintime{};
 inline constexpr detail::setting<&tODControl::user_logindate> user_logindate{};
 inline constexpr detail::setting<&tODControl::user_timelimit, detail::access::startup> user_timelimit{};
 inline constexpr detail::setting<&tODControl::user_loginsec> user_loginsec{};
-#pragma push_macro("user_credit")
-#undef user_credit
-inline constexpr detail::setting<&tODControl::user_credit> account_credit{};
-#pragma pop_macro("user_credit")
+inline constexpr detail::setting<&tODControl::user_account_credit> account_credit{};
 inline constexpr detail::setting<&tODControl::user_num> user_num{};
 inline constexpr detail::setting<&tODControl::user_readthru> user_readthru{};
 inline constexpr detail::setting<&tODControl::user_numpages> user_numpages{};

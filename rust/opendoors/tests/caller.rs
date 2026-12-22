@@ -143,7 +143,8 @@ fn child() -> Result<()> {
                 u.protocol = 0xe0;
                 u.expert = true;
                 u.rip_version = 33;
-                u.screen_width = 79;
+                u.screen_width = 400;
+                u.account_credit = 4_000_000_000;
             })?;
             let updated = door.user()?;
             assert_eq!(updated.name_bytes(), b"M\x82lanie");
@@ -163,7 +164,8 @@ fn child() -> Result<()> {
             assert_eq!(updated.protocol, 0xe0);
             assert!(updated.expert);
             assert_eq!(door.terminal()?.rip_version, 33);
-            assert_eq!(door.terminal()?.columns, 79);
+            assert_eq!(door.terminal()?.columns, 400);
+            assert_eq!(updated.account_credit, 4_000_000_000);
             assert!(door
                 .edit_user(|u| {
                     u.security = 177;

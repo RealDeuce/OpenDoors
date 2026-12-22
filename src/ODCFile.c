@@ -85,7 +85,7 @@ static BOOL ODCfgIsTrue(char *pszConfigText);
  *
  *     Return: void
  */
-ODAPIDEF void ODCALL ODConfigInit(void)
+ODAPIDEF void ODCALLBACK ODConfigInit(void)
 {
 #ifdef ODPLAT_DOS32
    void (ODCALL *custom_line_function)(char *keyword, char *options)

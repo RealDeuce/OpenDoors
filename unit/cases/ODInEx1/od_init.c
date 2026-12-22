@@ -1229,8 +1229,10 @@ static void reads_chain_and_each_required_line_failure(void)
    exercise_required_line_failures(prepare_chain, 30);
 
    prepare_chain();
+   ut_set_line(8, "65535\n");
    utt_od_init();
    UT_ASSERT_EQ_INT(CHAINTXT, od_control.od_info_type);
+   UT_ASSERT_EQ_UINT(65535U, od_control.user_screenwidth);
    UT_ASSERT(utm_strcmp("Handle", od_control.user_handle) == 0);
    UT_ASSERT_EQ_INT(60, od_control.user_timelimit);
    UT_ASSERT_EQ_INT(38400, od_control.baud);

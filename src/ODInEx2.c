@@ -472,7 +472,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
                ODStringCToPascal(pRA2ExitInfoRecord->firstcall,8,od_control.user_firstcall);
                ODStringCToPascal(pRA2ExitInfoRecord->birthday,8,od_control.user_birthday);
                ODStringCToPascal(pRA2ExitInfoRecord->subdate,8,od_control.user_subdate);
-               pRA2ExitInfoRecord->screenwidth=od_control.user_screenwidth;
+               pRA2ExitInfoRecord->screenwidth = (BYTE)(MIN(255, od_control.user_screenwidth));
                pRA2ExitInfoRecord->language=od_control.user_language;
                pRA2ExitInfoRecord->dateformat=od_control.user_date_format;
                ODStringCToPascal(pRA2ExitInfoRecord->forwardto,35,od_control.user_forward_to);
@@ -553,7 +553,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
                memcpy(pExtendedExitInfo->combinedrecord,od_control.user_combinedrecord,25);
                ODStringCToPascal(pExtendedExitInfo->birthday,8,od_control.user_birthday);
                ODStringCToPascal(pExtendedExitInfo->subdate,8,od_control.user_subdate);
-               pExtendedExitInfo->screenwidth=od_control.user_screenwidth;
+               pExtendedExitInfo->screenwidth = (BYTE)(MIN(255, od_control.user_screenwidth));
                pExtendedExitInfo->msgarea = (BYTE)od_control.user_msg_area;
                pExtendedExitInfo->filearea = (BYTE)od_control.user_file_area;
                pExtendedExitInfo->language=od_control.user_language;
@@ -667,7 +667,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
          {
             ODTextDropFileWrite(&TextDropFile,"NG\n");
          }
-         ODTextDropFileWrite(&TextDropFile,"%d\n",od_control.user_screen_length);
+         ODTextDropFileWrite(&TextDropFile,"%u\n",(unsigned)od_control.user_screen_length);
          ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[8]);
          ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[9]);
          ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[10]);
@@ -835,8 +835,8 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
          ODTextDropFileWrite(&TextDropFile,"%c\n",od_control.user_sex);
          ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[1]);
          ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_lastdate);
-         ODTextDropFileWrite(&TextDropFile,"%d\n",od_control.user_screenwidth);
-         ODTextDropFileWrite(&TextDropFile,"%d\n",od_control.user_screen_length);
+         ODTextDropFileWrite(&TextDropFile,"%u\n",(unsigned)od_control.user_screenwidth);
+         ODTextDropFileWrite(&TextDropFile,"%u\n",(unsigned)od_control.user_screen_length);
          ODTextDropFileWrite(&TextDropFile,"%d\n",od_control.user_security);
          ODTextDropFileWrite(&TextDropFile,"%d\n",bIsSysop);
          ODTextDropFileWrite(&TextDropFile,"%d\n",bIsCoSysop);
@@ -1567,7 +1567,13 @@ BOOL ODReadExitInfoPrimitive(FILE *pfDropFile, INT nCount)
    /* been read from the DORINFOx.DEF file, and is not consistently written */
    /* to the EXITINFO.BBS file by various BBS packages.                     */
 
-   memcpy(&od_control.user_loginsec,&pExitInfoRecord->loginsec,16);
+   /* The later credit in the session record is distinct from UserInfo.Credit. */
+   od_control.user_loginsec = (INT32)pExitInfoRecord->loginsec;
+   od_control.user_account_credit = pExitInfoRecord->net_credit;
+   od_control.user_num = pExitInfoRecord->userrecord;
+   od_control.user_readthru = (INT16)pExitInfoRecord->readthru;
+   od_control.user_numpages = (INT16)pExitInfoRecord->numberpages;
+   od_control.user_downlimit = (INT16)pExitInfoRecord->downloadlimint;
    od_control.user_ansi=od_control.user_attribute&8;
    od_control.user_avatar=od_control.user_attrib2&2;
 
@@ -1643,7 +1649,12 @@ INT ODWriteExitInfoPrimitive(FILE *pfDropFile, INT nCount)
       pExitInfoRecord->timelimit -= nTimeSubtractedBySysop;
    }
 
-   memcpy(&pExitInfoRecord->loginsec,&od_control.user_loginsec,16);
+   pExitInfoRecord->loginsec = (DWORD)od_control.user_loginsec;
+   pExitInfoRecord->net_credit = od_control.user_account_credit;
+   pExitInfoRecord->userrecord = od_control.user_num;
+   pExitInfoRecord->readthru = (WORD)od_control.user_readthru;
+   pExitInfoRecord->numberpages = (WORD)od_control.user_numpages;
+   pExitInfoRecord->downloadlimint = (WORD)od_control.user_downlimit;
 
    ODExitInfoPrimitiveEndian(pExitInfoRecord, FALSE);
    nToReturn=(fwrite(pExitInfoRecord,1,nCount,pfDropFile) == (size_t)nCount);

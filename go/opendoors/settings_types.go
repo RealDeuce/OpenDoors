@@ -64,6 +64,7 @@ type CallerSettings struct {
 	Attribute              byte       `od:"user_attribute"`           // First EXITINFO attribute mask, including the screen-clearing preference.
 	Flags                  [4]byte    `od:"user_flags"`               // Four bytes of BBS-defined access flags.
 	NetCredit              uint32     `od:"user_net_credit"`          // Remaining NetMail credit.
+	AccountCredit          uint32     `od:"user_account_credit"`      // Separate session credit in pre-RA2 EXITINFO records.
 	Pending                uint32     `od:"user_pending"`             // Value of NetMail written by this caller and pending processing.
 	Messages               uint16     `od:"user_messages"`            // Total messages written by the caller.
 	LastRead               uint32     `od:"user_lastread"`            // Highest message number read.
@@ -102,7 +103,7 @@ type CallerSettings struct {
 	CombinedRecord         [200]byte  `od:"user_combinedrecord"`      // Bitmap of combined message areas, starting with the low bit of byte zero.
 	Birthday               string     `od:"user_birthday"`            // Birth date used by supported status displays.
 	SubscriptionExpiryDate string     `od:"user_subdate"`             // Subscription expiration date in the host’s date format.
-	ScreenWidth            byte       `od:"user_screenwidth"`         // Reported terminal columns. Use Door.Terminal for the active width.
+	ScreenWidth            uint16     `od:"user_screenwidth"`         // Reported terminal columns. Use Door.Terminal for the active width.
 	Language               byte       `od:"user_language"`            // RemoteAccess language table index.
 	DateFormat             byte       `od:"user_date_format"`         // RemoteAccess date display selector.
 	ForwardTo              string     `od:"user_forward_to"`          // RemoteAccess message forwarding destination.

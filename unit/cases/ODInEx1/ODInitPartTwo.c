@@ -531,7 +531,7 @@ void ODCALL utm_ODScrnSetAttribute(BYTE attribute)
    UT_ASSERT_EQ_INT(7, attribute);
 }
 
-void ODCALL utm_pdef_opendoors(BYTE operation)
+void ODCALLBACK utm_pdef_opendoors(BYTE operation)
 {
    UT_ASSERT_EQ_INT(20, operation);
    ++ut_personality_calls;

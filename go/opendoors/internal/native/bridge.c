@@ -14,13 +14,13 @@
 _Static_assert(sizeof(DWORD_PTR) == sizeof(void *), "handle width");
 _Static_assert(sizeof(((tODControl *)0)->info_path) == 60, "info_path layout");
 #ifdef ODPLAT_WIN32
-_Static_assert(sizeof(tODControl) == (sizeof(void *) == 8 ? 6194 : 5798)
-    && offsetof(tODControl, od_error) == (sizeof(void *) == 8 ? 1991 : 1987)
-    && offsetof(tODControl, od_before_exit) == (sizeof(void *) == 8 ? 5509 : 5409),
+_Static_assert(sizeof(tODControl) == (sizeof(void *) == 8 ? 6192 : 5796)
+    && offsetof(tODControl, od_error) == (sizeof(void *) == 8 ? 1989 : 1985)
+    && offsetof(tODControl, od_before_exit) == (sizeof(void *) == 8 ? 5507 : 5407),
     "Windows control layout");
 #else
 _Static_assert(sizeof(void *) != 8 || (sizeof(tODControl) == 6144
-    && offsetof(tODControl, od_error) == 1986
+    && offsetof(tODControl, od_error) == 1990
     && offsetof(tODControl, od_before_exit) == 5464), "Unix control layout");
 #endif
 
@@ -381,11 +381,11 @@ void odgo_hooks(unsigned mask, int config, int multiple, int personality, int lo
     if (multiple) control->od_mps = INCLUDE_MPS;
     if (log_enabled) control->od_logfile = INCLUDE_LOGFILE;
     switch (personality) {
-    case 1: control->od_default_personality = (void (*)(BYTE))pdef_opendoors; break;
-    case 2: control->od_default_personality = (void (*)(BYTE))pdef_od_onerow; break;
-    case 3: control->od_default_personality = (void (*)(BYTE))pdef_pcboard; break;
-    case 4: control->od_default_personality = (void (*)(BYTE))pdef_ra; break;
-    case 5: control->od_default_personality = (void (*)(BYTE))pdef_wildcat; break;
+    case 1: control->od_default_personality = pdef_opendoors; break;
+    case 2: control->od_default_personality = pdef_od_onerow; break;
+    case 3: control->od_default_personality = pdef_pcboard; break;
+    case 4: control->od_default_personality = pdef_ra; break;
+    case 5: control->od_default_personality = pdef_wildcat; break;
     case 6: control->od_default_personality = personality_7; break;
     }
     if (HAS_HOOK(HOOK_CHAT)) control->od_cbefore_chat = chat_start;

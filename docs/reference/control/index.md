@@ -39,8 +39,8 @@ format normally retain their initialization value.
 
 The header requests byte alignment for supported Turbo C versions, Microsoft C
 for DOS, all Windows targets, and the Open Watcom DOS16 and DOS32 targets.
-Other compilers use the layout produced by their normal ABI because
-[`OpenDoor.h`](../api/index.md) does not apply a universal packed attribute.
+On Unix, [`OpenDoor.h`](../api/index.md) restores natural member alignment
+up to eight bytes while declaring the record, then restores the caller’s packing.
 Do not calculate offsets from this documentation or copy offsets from a
 different compiler, platform, or architecture; bind the current header or use
 a deliberately maintained foreign-function definition for the exact build.

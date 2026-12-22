@@ -473,7 +473,7 @@ static void validates_text_and_dimensions(void)
    reject_field(5, "/");
    reject_field(6, "/");
    accept_field(5, "65535");
-   UT_ASSERT_EQ_INT(255, od_control.user_screenwidth);
+   UT_ASSERT_EQ_UINT(65535U, od_control.user_screenwidth);
    accept_field(6, "65535");
    for(index = 0; index < DIM(bad_flags); ++index)
    {

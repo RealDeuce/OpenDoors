@@ -2941,6 +2941,19 @@
     },
     {
       "kind": "constant",
+      "name": "ODCALLBACK",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
       "name": "ODFAR",
       "platforms": [
         "windows",
@@ -3135,6 +3148,19 @@
     {
       "kind": "constant",
       "name": "OD_IMPORT",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_INPUT_MALFORMED",
       "platforms": [
         "windows",
         "unix",
@@ -6745,6 +6771,21 @@
     },
     {
       "kind": "control-field",
+      "name": "user_account_credit",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.abi",
+        "control.storage",
+        "dropfiles.all"
+      ]
+    },
+    {
+      "kind": "control-field",
       "name": "user_address",
       "platforms": [
         "windows",
@@ -6881,21 +6922,6 @@
     {
       "kind": "control-field",
       "name": "user_comment",
-      "platforms": [
-        "windows",
-        "unix",
-        "dos16",
-        "dos32"
-      ],
-      "evidence": [
-        "surface.abi",
-        "control.storage",
-        "dropfiles.all"
-      ]
-    },
-    {
-      "kind": "control-field",
-      "name": "user_credit",
       "platforms": [
         "windows",
         "unix",

@@ -382,7 +382,7 @@ selection!(PopupResult: Cancelled, Left, Right);
 choice!(ReservationStatus: Acquired, Pending);
 editable!(User:
     name, location, password, data_phone, home_phone, last_time, last_date, attribute, flags,
-    net_credit, pending, messages, last_read, security, calls, uploads, downloads, upload_kb,
+    net_credit, account_credit, pending, messages, last_read, security, calls, uploads, downloads, upload_kb,
     download_kb, today_kb, minutes_used, screen_length, calls_since_password_change, attrib2,
     group, netmail_entered, echomail_entered, login_time, login_date, login_security, number,
     read_through, pages, download_limit_kb, created_at, login_password, wants_chat, ansi,

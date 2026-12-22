@@ -79,7 +79,7 @@ def inventory():
     access = {}
     for row in table("access.tsv"):
         modes = set(row["access"].split())
-        require(modes and modes <= set("startup managed callback read write clear cancel physical".split()), row)
+        require(modes and modes <= set("startup managed callback read write clear cancel".split()), row)
         for n in row["fields"].split():
             require(n not in access, f"duplicate field {n}")
             access[n] = row
@@ -96,7 +96,7 @@ def inventory():
         for n in row["native"].split():
             kind = kinds[n]
             status = row["status"]
-            require(status == ("internal" if n == "user_credit" else "mapped"), f"unresolved {n}")
+            require(status == "mapped", f"unresolved {n}")
             methods, test = row["methods"], row["test"]
             field = access.get(n)
             if field and field["additional_methods"] != "-":

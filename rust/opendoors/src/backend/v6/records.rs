@@ -229,6 +229,7 @@ record!(User, user, apply_user, ptr, { id: identity(), name_bytes: bytes(&(*ptr)
     attribute: value => (*ptr).user_attribute,
     flags: value => (*ptr).user_flags,
     net_credit: value => (*ptr).user_net_credit,
+    account_credit: value => (*ptr).user_account_credit,
     pending: value => (*ptr).user_pending,
     messages: value => (*ptr).user_messages,
     last_read: value => (*ptr).user_lastread,

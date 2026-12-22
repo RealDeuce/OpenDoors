@@ -1108,6 +1108,7 @@ Text limits count encoded bytes.
 | `last_date: str = ''` | Date of the previous call in the host’s format. |
 | `attribute: int = 0` | First EXITINFO attribute mask, including the screen-clearing preference. Range 0 to 255. |
 | `flags: bytes = bytes(4)` | Four bytes of BBS-defined access flags. Exactly 4 bytes. |
+| `account_credit: int = 0` | Separate session credit in pre-RA2 EXITINFO records. Range 0 to 4,294,967,295. |
 | `net_credit: int = 0` | Remaining NetMail credit. Range 0 to 4,294,967,295. |
 | `pending: int = 0` | Value of NetMail written by this caller and pending processing. Range 0 to 4,294,967,295. |
 | `messages: int = 0` | Total messages written by the caller. Range 0 to 65,535. |
@@ -1144,7 +1145,7 @@ Text limits count encoded bytes.
 | `combined_record: bytes = bytes(200)` | Bitmap of combined message areas, starting with the low bit of byte zero. Exactly 200 bytes. |
 | `birthday: str = ''` | Birth date used by supported status displays. |
 | `subscription_expiry_date: str = ''` | Subscription expiration date in the host’s date format. |
-| `screen_width: int = 0` | Reported terminal columns. Range 0 to 255. |
+| `screen_width: int = 0` | Reported terminal columns. Range 0 to 65,535. |
 | `language: int = 0` | RemoteAccess language table index. Range 0 to 255. |
 | `date_format: int = 0` | RemoteAccess date display selector. Range 0 to 255. |
 | `forward_to: str = ''` | RemoteAccess message forwarding destination. |

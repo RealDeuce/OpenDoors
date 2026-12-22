@@ -126,6 +126,10 @@ int main(int argc, char** argv)
         } else {
             CHECK(scenario == "bbsdev" || scenario == "deadline");
             CHECK(d.get(fields::user_name) == "Renée");
+            d.set(fields::user_net_credit, 11u);
+            d.set(fields::account_credit, 4000000000u);
+            CHECK(d.get(fields::user_net_credit) == 11u);
+            CHECK(d.get(fields::account_credit) == 4000000000u);
             d.set(fields::before_chat, "Café");
             CHECK(d.get(fields::before_chat) == "Café");
             CHECK(std::string_view(od_control_get()->od_before_chat) == "Caf\x82");

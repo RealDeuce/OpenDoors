@@ -99,7 +99,7 @@ impl Session {
         // SAFETY: The active owner copies each field without taking references.
         self.call(|ptr| unsafe {
             Terminal {
-                columns: (*ptr).user_screenwidth.into(),
+                columns: (*ptr).user_screenwidth,
                 rows: (*ptr).user_screen_length,
                 ansi: (*ptr).user_ansi != 0,
                 avatar: (*ptr).user_avatar != 0,

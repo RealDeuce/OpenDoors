@@ -38,9 +38,10 @@ ABI_ASSERT(input_event_codepoint_offset,
    offsetof(tODInputEvent, dwCodePoint) == 8);
 ABI_ASSERT(input_event_remote_offset,
    offsetof(tODInputEvent, bFromRemote) == 4);
+ABI_ASSERT(input_event_flags_offset, offsetof(tODInputEvent, btFlags) == 6);
 ABI_ASSERT(input_event_key_offset,
    offsetof(tODInputEvent, chKeyPress) == 5);
-ABI_ASSERT(control_size, sizeof(tODControl) == 5703);
+ABI_ASSERT(control_size, sizeof(tODControl) == 5704);
 ABI_ASSERT(control_baud_offset, offsetof(tODControl, baud) == 60);
 ABI_ASSERT(control_connect_offset,
    offsetof(tODControl, od_connect_speed) == 64);

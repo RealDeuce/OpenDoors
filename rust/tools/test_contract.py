@@ -33,7 +33,7 @@ class Contract(unittest.TestCase):
         code = "\n".join(path.read_text(encoding="utf-8") for path in backend.glob("*.rs"))
         with TABLE.open() as stream:
             rows = list(csv.DictReader(stream, delimiter="\t"))
-        for kind, pattern in (("function", r"sys::(od_\w+|pdef_\w+|ODMPSEnable|ODConfigInit|ODLogEnable)\("),
+        for kind, pattern in (("function", r"sys::(od_\w+(?=\()|pdef_\w+|ODMPSEnable|ODConfigInit|ODLogEnable)\b"),
                               ("control-field", r"\(\*\w+\)\.(\w+)")):
             declared = {item["name"] for item in rows
                         if item["kind"] == kind and item["layer"] == "adapter"}
@@ -63,11 +63,7 @@ class Contract(unittest.TestCase):
                     self.assertFalse(covered.intersection(names))
                     covered.update(names)
                     self.assertTrue(row["behavior"])
-                    self.assertIn(row["status"], {"mapped", "internal"})
-                    if row["status"] == "internal":
-                        self.assertEqual(names, ["user_credit"])
-                        self.assertEqual((row["methods"], row["test"]), ("-", "-"))
-                        continue
+                    self.assertEqual(row["status"], "mapped")
                     test = (crate / "tests" / row["test"]).read_text(encoding="utf-8")
                     self.assertTrue(row["methods"].split())
                     for method in row["methods"].split():
@@ -146,6 +142,14 @@ class Contract(unittest.TestCase):
         self.assertIn("ChatControl::end", rows["control-field", "od_chat_active"]["methods"])
         self.assertIn("Door::edit_multiline_with", rows["struct-field", "tODEditOptions.pfBufferRealloc"]["methods"])
 
+    def test_callback_types(self):
+        for platform in ("unix", "windows"):
+            source = (SYS / "src" / f"{platform}.rs").read_text()
+            for name, parameter in (("OD_COMPONENT", ""), ("OD_PERSONALITY_PROC", "arg1: BYTE")):
+                with self.subTest(platform=platform, name=name):
+                    declaration = f'pub type {name} = ::std::option::Option<unsafe extern "C" fn({parameter})>;'
+                    self.assertIn(declaration, source.splitlines(), f"{platform} lacks {name}")
+
     def test_targets(self):
         for platform in ("unix", "windows"):
             with self.subTest(platform=platform):
@@ -154,7 +158,7 @@ class Contract(unittest.TestCase):
                 self.assertIn("pub static mut od_control: tODControl;", source)
                 self.assertIn("pub od_before_exit:", source)
                 self.assertIn("offset_of!(tODControl, od_hot_function)", rust)
-                self.assertIn("offset_of!(tODControl, user_credit)", rust)
+                self.assertIn("offset_of!(tODControl, user_account_credit)", rust)
                 self.assertIn("offset_of!(tODBitmapEvent, data.mouse)", rust)
                 self.assertRegex(source, r'extern "C" \{\s+pub fn od_printf\(')
                 abi = "system" if platform == "windows" else "C"

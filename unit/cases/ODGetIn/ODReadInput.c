@@ -89,6 +89,7 @@ static void modes(void)
    ut_add(0xc3, TRUE);
    UT_ASSERT(READ(&ut_event,0,GETIN_RAW));
    UT_ASSERT_EQ_UINT(0xc3,(BYTE)ut_event.chKeyPress);
+   UT_ASSERT_EQ_UINT(0,ut_event.btFlags);
    ut_add(0x82, FALSE);
    UT_ASSERT(READ(&ut_event,0,GETIN_UNICODE));
    UT_ASSERT(ut_event.dwCodePoint == 0xe9 && !ut_event.bFromRemote);
@@ -109,6 +110,7 @@ static void encoded_bytes_with_key_translation(void)
    ut_add(0xa9, TRUE);
    UT_ASSERT(READ(&ut_event,0,GETIN_UTF8 | GETIN_RAWCTRL));
    UT_ASSERT_EQ_UINT(0xc3,(BYTE)ut_event.chKeyPress);
+   UT_ASSERT_EQ_UINT(0,ut_event.btFlags);
    UT_ASSERT_EQ_UINT(1,ut_pos);
    UT_ASSERT_EQ_UINT(GETIN_UTF8 | GETIN_RAWCTRL, ut_seen_flags);
 }
@@ -128,6 +130,7 @@ static void fragments(void)
    UT_ASSERT(!READ(&ut_event,0,0));
    UT_ASSERT(READ(&ut_event,0,GETIN_RAW));
    UT_ASSERT_EQ_UINT(0xc3,(BYTE)ut_event.chKeyPress);
+   UT_ASSERT_EQ_UINT(0,ut_event.btFlags);
    ut_add(0xa9,TRUE); ut_add(0xc4,TRUE); ut_add(0xa9,TRUE); ut_add('A',TRUE);
    UT_ASSERT(READ(&ut_event,0,0));
    UT_ASSERT_EQ_INT('A',ut_event.chKeyPress);
@@ -144,6 +147,7 @@ static void malformed(void)
    ut_add(0xc3,TRUE); ut_add('A',TRUE);
    UT_ASSERT(READ(&ut_event,0,GETIN_UNICODE));
    UT_ASSERT(ut_event.dwCodePoint == 0xfffdUL);
+   UT_ASSERT_EQ_UINT(OD_INPUT_MALFORMED, ut_event.btFlags);
    UT_ASSERT_EQ_INT('A',szCurrentSequence[0]);
    UT_ASSERT_EQ_INT('B',szCurrentSequence[1]);
    ut_add(0xc3,TRUE); ut_add(0,TRUE);
@@ -152,6 +156,7 @@ static void malformed(void)
    ut_add(0xa9,TRUE);
    UT_ASSERT(READ(&ut_event,0,GETIN_UNICODE));
    UT_ASSERT(ut_event.dwCodePoint == 0xfffdUL);
+   UT_ASSERT_EQ_UINT(OD_INPUT_MALFORMED, ut_event.btFlags);
 }
 static void limits(void)
 {
@@ -177,6 +182,7 @@ static void limits(void)
    abUTF8[0] = 0xa9;
    UT_ASSERT(READ(&ut_event,0,GETIN_UNICODE));
    UT_ASSERT(ut_event.dwCodePoint == 0xfffdUL);
+   UT_ASSERT_EQ_UINT(OD_INPUT_MALFORMED, ut_event.btFlags);
    nUTF8 = 1;
    abUTF8[0] = 0xa9;
    ut_end = 65;

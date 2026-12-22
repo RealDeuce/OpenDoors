@@ -218,6 +218,7 @@ constant	NO_DOOR_FILE	windows,unix,dos16,dos32	adapter	DropFileFormat identifies
 constant	NO_LOGFILE	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
 constant	NO_MPS	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
 constant	ODAPIDEF	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	ODCALLBACK	windows,unix,dos16,dos32	native	Callback convention	surface.constants
 constant	ODCALL	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
 constant	ODFAR	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
 constant	ODPLAT_DOS	dos16	native	DOS personality or compiler interface	surface.constants
@@ -236,6 +237,7 @@ constant	OD_DLL	windows	native	C build selector, attribute or pointer cast	surfa
 constant	OD_EXPORT	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
 constant	OD_GLOBAL_CONV	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
 constant	OD_IMPORT	windows,unix,dos16,dos32	native	C build selector, attribute or pointer cast	surface.constants
+constant	OD_INPUT_MALFORMED	windows,unix,dos16,dos32	raw	Native decoder replacement flag	check_abi.py,input.rs
 constant	OD_KEY_DELETE	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
 constant	OD_KEY_DOWN	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
 constant	OD_KEY_END	windows,unix,dos16,dos32	adapter	Input translation	check_abi.py,input.rs
@@ -382,7 +384,7 @@ control-field	od_cp437_to_utf8_out	windows,unix,dos16,dos32	adapter	Text and enc
 control-field	od_cur_attrib	windows,unix,dos16,dos32	adapter	Color markup and attributes	check_abi.py,display.rs
 control-field	od_current_statusline	windows,unix,dos16,dos32	adapter	Status selection, hidden state and complete redraw	check_abi.py,console.rs
 control-field	od_day	windows,unix,dos16,dos32	adapter	Session-owned CP437 prompts, calendar and bounded named log and display templates	check_abi.py,prompts.rs
-control-field	od_default_personality	windows,unix,dos16,dos32	adapter	C callback bridges and typed built-ins	check_abi.py,console.rs
+control-field	od_default_personality	windows,unix,dos16,dos32	adapter	Typed built-in personality callbacks	check_abi.py,console.rs
 control-field	od_default_rip_win	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs
 control-field	od_disable	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs
 control-field	od_disable_dtr	windows,unix,dos16,dos32	adapter	Bounded exit modem command before and during a session	check_abi.py,communications.rs
@@ -498,7 +500,7 @@ control-field	user_birthday	windows,unix,dos16,dos32	adapter	User snapshot and v
 control-field	user_callsign	windows,unix,dos16,dos32	adapter	User snapshot and validated edits	check_abi.py,caller.rs
 control-field	user_combinedrecord	windows,unix,dos16,dos32	adapter	User snapshot and validated edits	check_abi.py,caller.rs
 control-field	user_comment	windows,unix,dos16,dos32	adapter	User snapshot and validated edits	check_abi.py,caller.rs
-control-field	user_credit	windows,unix,dos16,dos32	raw	Unused physical slot shadowed by the C alias to user_net_credit	check_abi.py
+control-field	user_account_credit	windows,unix,dos16,dos32	adapter	User snapshot and validated edits	check_abi.py,caller.rs
 control-field	user_dataphone	windows,unix,dos16,dos32	adapter	User snapshot and validated edits	check_abi.py,caller.rs
 control-field	user_date_format	windows,unix,dos16,dos32	adapter	User snapshot and validated edits	check_abi.py,caller.rs
 control-field	user_deducted_time	windows,unix,dos16,dos32	adapter	User snapshot and validated edits	check_abi.py,caller.rs
@@ -661,11 +663,11 @@ function	od_unicode_to_cp437	windows,unix,dos16,dos32	raw	Equivalent operation v
 function	od_utf8_to_cp437	windows,unix,dos16,dos32	raw	Equivalent operation via Encoding::encode_with	check_abi.py,codec.rs
 function	od_window_create	windows,unix,dos16,dos32	adapter	Door::with_window	check_abi.py,screen.rs
 function	od_window_remove	windows,unix,dos16,dos32	adapter	Door::with_window	check_abi.py,screen.rs
-function	pdef_od_onerow	windows,unix,dos16,dos32	adapter	C callback bridges and typed built-ins	check_abi.py,console.rs
-function	pdef_opendoors	windows,unix,dos16,dos32	adapter	C callback bridges and typed built-ins	check_abi.py,console.rs
-function	pdef_pcboard	windows,unix,dos16,dos32	adapter	C callback bridges and typed built-ins	check_abi.py,console.rs
-function	pdef_ra	windows,unix,dos16,dos32	adapter	C callback bridges and typed built-ins	check_abi.py,console.rs
-function	pdef_wildcat	windows,unix,dos16,dos32	adapter	C callback bridges and typed built-ins	check_abi.py,console.rs
+function	pdef_od_onerow	windows,unix,dos16,dos32	adapter	Typed built-in personality callbacks	check_abi.py,console.rs
+function	pdef_opendoors	windows,unix,dos16,dos32	adapter	Typed built-in personality callbacks	check_abi.py,console.rs
+function	pdef_pcboard	windows,unix,dos16,dos32	adapter	Typed built-in personality callbacks	check_abi.py,console.rs
+function	pdef_ra	windows,unix,dos16,dos32	adapter	Typed built-in personality callbacks	check_abi.py,console.rs
+function	pdef_wildcat	windows,unix,dos16,dos32	adapter	Typed built-in personality callbacks	check_abi.py,console.rs
 global	od_control	windows,unix,dos16,dos32	adapter	Session	check_abi.py,local.rs,lifecycle.rs
 personality-function	ODScrnDisplayBuffer	windows,dos16,dos32	adapter	Counted local bytes including NUL and Rust formatting on static Windows	check_abi.py,console.rs
 personality-function	ODScrnDisplayChar	windows,dos16,dos32	adapter	Counted local bytes including NUL and Rust formatting on static Windows	check_abi.py,console.rs

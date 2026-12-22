@@ -16,7 +16,9 @@ def generate(arch=None, *, console=False):
         triple = f"{arch}-w64-mingw32"
         sysroot = subprocess.check_output(
             [f"{triple}-gcc", "-print-sysroot"], text=True).strip()
-        flags += [f"--target={arch}-w64-windows-gnu", "-isystem",
+        # Clang's default here is cdecl. An explicit __cdecl makes bindgen
+        # inline function typedefs and drop OD_COMPONENT and OD_PERSONALITY_PROC.
+        flags += [f"--target={arch}-w64-windows-gnu", "-U__cdecl", "-D__cdecl=", "-isystem",
                   str(Path(sysroot).resolve() / triple / "include")]
     if console:
         flags += ["-DOD_WINDOWS_CONSOLE", "-DOD_WIN32_STATIC"]
@@ -27,7 +29,7 @@ def generate(arch=None, *, console=False):
         header = "OpenDoor.h"
         options = ["--allowlist-file", r".*OpenDoor\.h",
                    "--allowlist-var", "TRUE|FALSE|P_NOWAIT|P_WAIT",
-                   "--blocklist-item", "DIRSEP|DIRSEP_STR"]
+                   "--blocklist-item", "DIRSEP|DIRSEP_STR|od_check_.*"]
     output = subprocess.check_output([
         "bindgen", str(ROOT / "include" / header), *options,
         "--no-doc-comments", "--no-layout-tests", "--no-prepend-enum-name",
@@ -46,7 +48,7 @@ def generate(arch=None, *, console=False):
         if arch == "i686":
             output = output.replace('extern "stdcall"', 'extern "system"')
         else:
-            output = re.sub(r'extern "C"(?= \{\n    pub fn (?!(?:od_printf|ODScrnPrintf)\())',
+            output = re.sub(r'extern "C"(?= \{\n    pub fn (?!(?:od_printf|ODScrnPrintf|ODConfigInit|ODLogEnable|ODMPSEnable|pdef_\w+)\())',
                             'extern "system"', output)
         # MSVC uses signed int for these enums. MinGW selects unsigned int.
         output = re.sub(r"pub type (tOD\w+) = ::std::os::raw::c_uint;",

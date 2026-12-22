@@ -1319,7 +1319,7 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
       apszLine[14]);
    ODBBSDevCopyText(od_control.sysop_name, sizeof(od_control.sysop_name),
       apszLine[15]);
-   od_control.user_screenwidth = (BYTE)(dwWidth > 255 ? 255 : dwWidth);
+   od_control.user_screenwidth = (WORD)dwWidth;
    od_control.user_screen_length = (WORD)dwHeight;
    od_control.user_ansi = apszLine[7][0] == 'Y';
    od_control.user_rip = apszLine[8][0] == 'Y';
@@ -1872,7 +1872,7 @@ read_dorinfox:
           safe_strcpy(od_control.user_lastdate,szIFTemp,8);
 
           if(fgets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          od_control.user_screenwidth=atoi(szIFTemp);
+          od_control.user_screenwidth=(WORD)atol(szIFTemp);
 
           if(fgets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
           od_control.user_screen_length=atoi(szIFTemp);

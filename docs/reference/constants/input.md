@@ -90,6 +90,12 @@ Combine with [`GETIN_RAWCTRL`](#getin_rawctrl) to preserve control keys.
 also selects byte input ahead of Unicode. In these byte modes, remote
 character events have zero in `dwCodePoint`.
 
+### `OD_INPUT_MALFORMED`
+
+Bit 0 of [`btFlags`](../types.md#btflags) indicates that the decoder supplied
+U+FFFD for malformed UTF-8. A caller who actually sent U+FFFD leaves the bit
+clear. Test this bit with a mask so future flags can be added independently.
+
 ## Extended key codes
 
 The values follow the established IBM PC BIOS scan-code representation used by

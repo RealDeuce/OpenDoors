@@ -35,6 +35,7 @@ pub const OD_KEY_PGDN: u32 = 81;
 pub const OD_KEY_F11: u32 = 133;
 pub const OD_KEY_F12: u32 = 134;
 pub const OD_KEY_SHIFTTAB: u32 = 15;
+pub const OD_INPUT_MALFORMED: u32 = 1;
 pub const MAYBE: u32 = 2;
 pub const P_WAIT: u32 = 0;
 pub const P_NOWAIT: u32 = 1;
@@ -327,6 +328,7 @@ pub struct tODInputEvent {
     pub EventType: tODInputEventType,
     pub bFromRemote: BOOL,
     pub chKeyPress: ::std::os::raw::c_char,
+    pub btFlags: BYTE,
     pub dwCodePoint: DWORD,
 }
 unsafe extern "C" {
@@ -418,7 +420,7 @@ pub struct tODControl {
     pub user_logindate: [::std::os::raw::c_char; 9usize],
     pub user_timelimit: INT16,
     pub user_loginsec: INT32,
-    pub user_credit: INT32,
+    pub user_account_credit: DWORD,
     pub user_num: WORD,
     pub user_readthru: INT16,
     pub user_numpages: INT16,
@@ -436,7 +438,7 @@ pub struct tODControl {
     pub user_combinedrecord: [BYTE; 200usize],
     pub user_birthday: [::std::os::raw::c_char; 9usize],
     pub user_subdate: [::std::os::raw::c_char; 9usize],
-    pub user_screenwidth: BYTE,
+    pub user_screenwidth: WORD,
     pub user_language: BYTE,
     pub user_date_format: BYTE,
     pub user_forward_to: [::std::os::raw::c_char; 36usize],
@@ -480,7 +482,7 @@ pub struct tODControl {
     pub od_always_clear: BOOL,
     pub od_force_local: BOOL,
     pub od_chat_active: BOOL,
-    pub od_current_statusline: BOOL,
+    pub od_current_statusline: BYTE,
     pub od_error: INT16,
     pub od_last_input: BYTE,
     pub od_logfile_disable: BOOL,

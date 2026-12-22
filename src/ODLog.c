@@ -107,7 +107,7 @@ static BOOL ODVCALL ODLogFormatWorkString(const char *pszFormat, ...)
  *
  *     Return: void
  */
-ODAPIDEF void ODCALL ODLogEnable(void)
+ODAPIDEF void ODCALLBACK ODLogEnable(void)
 {
    if(!ODSyncPublicCallAllowed()) return;
    /* At this time, this function simply maps to a call to od_log_open(). */

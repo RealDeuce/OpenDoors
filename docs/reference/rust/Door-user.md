@@ -49,6 +49,7 @@ value or zero checksum cannot establish whether the host supplied the field.
 | `last_date` | `String` | Date of the previous call in the host’s format. Up to 8 bytes. | [`user_lastdate`](../control/caller.md#user_lastdate) |
 | `attribute` | `u8` | First EXITINFO attribute mask, including the screen-clearing preference. | [`user_attribute`](../control/caller.md#user_attribute) |
 | `flags` | `[u8; 4]` | Four bytes of BBS-defined access flags. | [`user_flags`](../control/caller.md#user_flags) |
+| `account_credit` | `u32` | Separate session credit in pre-RA2 EXITINFO records. | [`user_account_credit`](../control/caller.md#user_account_credit) |
 | `net_credit` | `u32` | Remaining NetMail credit. | [`user_net_credit`](../control/caller.md#user_net_credit) |
 | `pending` | `u32` | Value of NetMail written by this caller and pending processing. | [`user_pending`](../control/caller.md#user_pending) |
 | `messages` | `u16` | Total messages written by the caller. | [`user_messages`](../control/caller.md#user_messages) |
@@ -87,7 +88,7 @@ value or zero checksum cannot establish whether the host supplied the field.
 | `combined_record` | `[u8; 200]` | Bitmap of combined message areas, starting with the low bit of byte zero. | [`user_combinedrecord`](../control/caller.md#user_combinedrecord) |
 | `birthday` | `String` | Birth date used by supported status displays. Up to 8 bytes. | [`user_birthday`](../control/caller.md#user_birthday) |
 | `subscription_expiry_date` | `String` | Subscription expiration date in the host’s date format. Up to 8 bytes. | [`user_subdate`](../control/caller.md#user_subdate) |
-| `screen_width` | `u8` | Reported terminal columns. | [`user_screenwidth`](../control/caller.md#user_screenwidth) |
+| `screen_width` | `u16` | Reported terminal columns. | [`user_screenwidth`](../control/caller.md#user_screenwidth) |
 | `language` | `u8` | RemoteAccess language table index. | [`user_language`](../control/caller.md#user_language) |
 | `date_format` | `u8` | RemoteAccess date display selector. | [`user_date_format`](../control/caller.md#user_date_format) |
 | `forward_to` | `String` | RemoteAccess message forwarding destination. Up to 35 bytes. | [`user_forward_to`](../control/caller.md#user_forward_to) |

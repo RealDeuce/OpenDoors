@@ -24,6 +24,7 @@ typedef struct {
     tODInputEventType EventType;
     BOOL bFromRemote;
     char chKeyPress;
+    BYTE btFlags;
     DWORD dwCodePoint;
 } tODInputEvent;
 ```
@@ -98,7 +99,9 @@ skip malformed sequences and characters outside CP437. The original wait
 budget applies across skipped characters and incomplete sequences. An
 immediate poll may stop after 64 bytes of skipped or incomplete input.
 With [`GETIN_UNICODE`](../constants/input.md#getin_unicode), malformed
-UTF-8 yields U+FFFD and unmappable characters retain their Unicode values.
+UTF-8 yields U+FFFD with [`OD_INPUT_MALFORMED`](../constants/input.md#od_input_malformed)
+set in `btFlags`. A valid U+FFFD has the bit clear. Unmappable characters
+retain their Unicode values.
 An incomplete sequence survives a timeout. A subsequent raw read can
 retrieve its bytes. See
 [Character translation](../../guides/terminal-screen.md#character-translation)

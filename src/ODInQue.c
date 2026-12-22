@@ -617,6 +617,7 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
    /* Copy next input event from the queue into the caller's structure. */
    memcpy(pEvent, &pInputQueueInfo->paEvents[pInputQueueInfo->nOutIndex],
       sizeof(tQueuedEvent));
+   pEvent->btFlags = 0;
    pEvent->dwCodePoint = 0;
 
    /* Move out pointer to the next queue item, wrapping back to the start */

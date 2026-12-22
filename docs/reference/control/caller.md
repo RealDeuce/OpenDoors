@@ -344,23 +344,24 @@ char od_control.user_comment[81];
 
 This variable is a string which contains the sysop's comment about the user that is currently online. This comment may be displayed on the OpenDoors status line, if this variable is available. This variable is available under systems that produce an RA 1.00 and later style extended EXITINFO.BBS or Wildcat style DOOR.SYS file.
 
-### `user_credit`
+### `user_account_credit`
 
 ```c
-INT32 user_credit; /* physical member in tODControl */
+DWORD od_control.user_account_credit;
 ```
 
-`tODControl` physically contains this member, but after the structure
-declaration [`OpenDoor.h`](../api/index.md) defines the source-compatibility macro
-`user_credit` as `user_net_credit`. Consequently, ordinary source such as
-`od_control.user_credit` is preprocessed into
-`od_control.user_net_credit` and does not access this physical [`INT32`](../types.md#int32) member.
+This is the separate 32-bit session credit in classic, QuickBBS and
+RemoteAccess 1.x `EXITINFO.BBS` records. OpenDoors reads and writes all
+32 bits at file offset 441. The host defines the units and decides whether
+to apply changes on return. RemoteAccess 2.x has only the
+[NetMail credit](#user_net_credit) field.
 
-The current drop-file readers and writers do not populate or consume the
-physical member. It remains part of the structure layout for binary
-compatibility and should not be addressed by undefining the compatibility
-macro. Use [`user_net_credit`](#user_net_credit) for the NetMail credit value
-handled by OpenDoors.
+### `user_credit`
+
+Both `od_control.user_credit` and `od_control.caller_credit` remain
+source aliases for [`user_net_credit`](#user_net_credit). Use
+[`user_account_credit`](#user_account_credit) for the separate session value.
+Before 6.40 the macro hid a physical member with the same name.
 
 ### `user_dataphone`
 
@@ -593,10 +594,12 @@ caller name. On Unix, OpenDoors replaces that value with the GECOS name from
 the current user's account record when one is available. If the account record
 or its GECOS string is unavailable, the existing caller name is retained.
 
-For `BBSDEV.DRP`, the format supplies an alias rather than a real-name field;
-OpenDoors stores that alias here as well as in `user_handle`. Use
-[`od_get_user_id()`](../api/od_get_user_id.md) when the door needs a stable
-caller identity rather than display text.
+For `BBSDEV.DRP`, OpenDoors stores the display alias here and in
+[`user_handle`](#user_handle). Each field holds up to 35 bytes. The
+[`system_name`](#system_name) and [`sysop_name`](#sysop_name) fields each
+hold up to 39 bytes. The reader truncates valid UTF-8 at a code point
+boundary. Distinct aliases can share the same prefix, so use
+[`od_get_user_id()`](../api/od_get_user_id.md) for the full caller identifier.
 
 In most cases, a door should not change this value because a user's name does
 not normally change and some BBS formats write the modified value back when
@@ -612,7 +615,7 @@ DWORD od_control.user_net_credit;
 Contains the caller's remaining NetMail credit from supported
 `EXITINFO.BBS` records. OpenDoors reads the field during initialization and
 writes its current value back when updating those records. The public
-compatibility name `user_credit` expands to this member, as do the applicable
+compatibility name [`user_credit`](#user_credit) expands to this member, as do the applicable
 older caller-credit aliases.
 
 The value is a [`DWORD`](../types.md#dword) in `tODControl`. Individual legacy records can store a
@@ -712,10 +715,14 @@ This variable is used by the OpenDoors function, [`od_list_files()`](../api/od_l
 ### `user_screenwidth`
 
 ```c
-BYTE od_control.user_screenwidth;
+WORD od_control.user_screenwidth;
 ```
 
-This variable contains a value representing the width of the user's screen, and will most often be equal to 80. This variable is only available under systems that produce a CHAIN.TXT or RA 1.00 and later style extended EXITINFO.BBS door information file.
+This is the reported terminal width in columns. `BBSDEV.DRP` and
+`CHAIN.TXT` can supply widths through 65,535. The Windows and Unix
+standalone text screens still use at most 255 columns. RemoteAccess
+extended `EXITINFO.BBS` records have a one-byte width, so OpenDoors
+writes 255 for larger values. See [terminal screens](../../guides/terminal-screen.md).
 
 When no width is supplied, [`od_init()`](../api/od_init.md) defaults this field
 to 80. A nonzero value assigned before initialization is preserved unless the

@@ -144,14 +144,17 @@ non-Windows consumer builds it expands to no annotation.
 
 ### `ODCALL`
 
-`ODCALL` is the calling convention for non-variadic public functions. It is
+`ODCALL` is the calling convention for ordinary fixed-argument API calls. It is
 `WINAPI` on Windows. On DOS32 it selects `__watcall` by default and `__cdecl`
 for a library built with Open Watcom's `-3s` convention. Other targets use the
 compiler default represented by an empty macro.
 
-An application callback whose field declaration includes the OpenDoors
-callback convention must match it exactly. A mismatch may compile and still
-corrupt arguments or the stack when invoked.
+### `ODCALLBACK`
+
+Use `ODCALLBACK` on door callbacks. Built-in component initializers and
+personality functions use this convention too. It selects `__cdecl` on
+Windows and [`ODCALL`](#odcall) elsewhere. Keep the far pointer required
+by segmented DOS when supplying a component or personality.
 
 ### `ODVCALL`
 

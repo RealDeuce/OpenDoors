@@ -206,6 +206,7 @@ typedef struct {
     tODInputEventType EventType;
     BOOL bFromRemote;
     char chKeyPress;
+    BYTE btFlags;
     DWORD dwCodePoint;
 } tODInputEvent;
 ```
@@ -239,6 +240,12 @@ comparing with key definitions above 127, such as [`OD_KEY_F11`](constants/input
 
 The structure contains one event only. Its contents are replaced by the next
 successful call.
+
+#### `btFlags`
+
+[`OD_INPUT_MALFORMED`](constants/input.md#od_input_malformed) marks a
+decoder-generated replacement character. Other events have zero flags.
+The remaining bits are reserved.
 
 #### `dwCodePoint`
 
@@ -376,11 +383,11 @@ pointer. On DOS32 it preserves the selected Open Watcom calling convention.
 personality:
 
 ```c
-void personality(BYTE operation);
+void ODCALLBACK personality(BYTE operation);
 ```
 
-The actual declaration includes the far or DOS32 calling convention required
-by the platform. `operation` is one of the
+Use [`ODCALLBACK`](constants/general.md#odcallback) and preserve the far
+pointer on segmented DOS. `operation` is one of the
 [`PEROP_*`](constants/components.md#personality-procedure-operations) values.
 Personality modules should include [`ODStat.h`](personality/index.md) as their
 SDK header and use this type rather than spelling a compiler-specific function

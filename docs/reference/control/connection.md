@@ -26,7 +26,7 @@ searched.
 The value may name a directory or a particular file. A directory is searched
 for the supported formats in OpenDoors' normal preference order. A filename
 restricts selection to the named file; special handling also recognizes a
-node-specific `DORINFO?.DEF` name. The array has room for 59 characters plus
+node-specific `DORINFO?.DEF` name. The array has room for 59 bytes plus
 the terminating null byte.
 
 The application may assign this field before initialization. The
@@ -36,6 +36,9 @@ configuration component's `BBSDir` setting can also assign it. Values supplied
 by either interface are truncated to fit the array. OpenDoors reads the field
 during discovery but does not replace it with the path ultimately selected. It
 may therefore remain empty even when a file was found elsewhere.
+
+For `BBSDEV.DRP`, the launcher supplies an absolute path in `BBSDEV_DRP`.
+OpenDoors opens that path directly, so the 59-byte limit does not apply.
 
 ### `od_info_type`
 

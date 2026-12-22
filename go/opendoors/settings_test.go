@@ -39,6 +39,8 @@ func TestSettings(t *testing.T) {
 					s.Caller.SubscriptionExpiryDate = "12-31-26"
 					s.Caller.Address[2] = "café"
 					s.Caller.NetCredit = 4_000_000_000
+					s.Caller.AccountCredit = 3_000_000_000
+					s.Caller.ScreenWidth = 400
 					s.Caller.Alias = "東京"
 					s.Caller.MenuStack[49] = "end"
 					s.Caller.CombinedRecord[199] = 0xfe
@@ -57,6 +59,9 @@ func TestSettings(t *testing.T) {
 				}
 				if got.Caller.UserXIRecord != 123456 || got.Caller.SubscriptionExpiryDate != "12-31-26" {
 					t.Fatalf("USERSXI.BBS record = %d, subscription expiry = %q", got.Caller.UserXIRecord, got.Caller.SubscriptionExpiryDate)
+				}
+				if got.Caller.AccountCredit != 3_000_000_000 || got.Caller.ScreenWidth != 400 {
+					t.Fatalf("account credit %d, width %d", got.Caller.AccountCredit, got.Caller.ScreenWidth)
 				}
 				if got.Caller.NetCredit != 4_000_000_000 {
 					t.Fatalf("NetMail credit = %d", got.Caller.NetCredit)

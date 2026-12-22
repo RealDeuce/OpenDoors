@@ -22,39 +22,13 @@ fn name(s: &str) -> Result<CString> {
     CString::new(s).map_err(|_| Error::InvalidParameter("personality name"))
 }
 
-// The public entry points use ODCALL. The callback slots always use the
-// C convention, even on Win32 x86. Do not transmute function pointers.
-unsafe extern "C" fn mps() {
-    // SAFETY: Native startup delegates the component to us synchronously.
-    unsafe { sys::ODMPSEnable() }
-}
-unsafe extern "C" fn opendoors(op: u8) {
-    // SAFETY: Forward the operation unchanged to the built-in procedure.
-    unsafe { sys::pdef_opendoors(op) }
-}
-unsafe extern "C" fn od_onerow(op: u8) {
-    // SAFETY: Forward the operation unchanged to the built-in procedure.
-    unsafe { sys::pdef_od_onerow(op) }
-}
-unsafe extern "C" fn ra(op: u8) {
-    // SAFETY: Forward the operation unchanged to the built-in procedure.
-    unsafe { sys::pdef_ra(op) }
-}
-unsafe extern "C" fn wildcat(op: u8) {
-    // SAFETY: Forward the operation unchanged to the built-in procedure.
-    unsafe { sys::pdef_wildcat(op) }
-}
-unsafe extern "C" fn pcboard(op: u8) {
-    // SAFETY: Forward the operation unchanged to the built-in procedure.
-    unsafe { sys::pdef_pcboard(op) }
-}
 type Proc = unsafe extern "C" fn(u8);
 const BUILTINS: [(&str, Proc); 5] = [
-    ("STANDARD", opendoors),
-    ("OD_ONEROW", od_onerow),
-    ("REMOTEACCESS", ra),
-    ("WILDCAT", wildcat),
-    ("PCBOARD", pcboard),
+    ("STANDARD", sys::pdef_opendoors),
+    ("OD_ONEROW", sys::pdef_od_onerow),
+    ("REMOTEACCESS", sys::pdef_ra),
+    ("WILDCAT", sys::pdef_wildcat),
+    ("PCBOARD", sys::pdef_pcboard),
 ];
 const CUSTOM: [Proc; 7] = [
     custom::<0>,
@@ -137,7 +111,7 @@ pub(super) unsafe fn install(
         }
         (*ptr).od_default_personality = default;
         if enabled {
-            (*ptr).od_mps = Some(mps)
+            (*ptr).od_mps = Some(sys::ODMPSEnable)
         }
     }
     REGISTERED.set(defs);
@@ -187,9 +161,9 @@ impl Session {
         })
     }
     pub(crate) fn status_line(&mut self) -> Result<StatusLine> {
-        // SAFETY: The BOOL slot holds an index, including eight for hidden.
+        // SAFETY: The status byte holds an index, including eight for hidden.
         let index = self.call(|ptr| unsafe { (*ptr).od_current_statusline })?;
-        policy::status(index as i16)
+        policy::status(i16::from(index))
     }
     pub(crate) fn status_redraw_pending(&mut self) -> Result<bool> {
         // SAFETY: Copy one flag from the live session.

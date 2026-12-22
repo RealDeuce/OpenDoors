@@ -12,11 +12,6 @@ thread_local! {
     static HANDLER:RefCell<Option<Handler>>=const{RefCell::new(None)};
 }
 
-unsafe extern "C" fn configure() {
-    // SAFETY: V6 calls the component once while initializing. This trampoline
-    // handles the difference between cdecl callbacks and Win32 stdcall exports.
-    unsafe { sys::ODConfigInit() }
-}
 unsafe extern "C" fn line(keyword: *mut c_char, options: *mut c_char) {
     hooks::protect(|| {
         if let Some(handler) = HANDLER.with_borrow(Clone::clone) {
@@ -90,7 +85,7 @@ impl Setup {
             (*ptr).od_cfg_text = self.keywords;
             (*ptr).od_cfg_lines = self.lines;
             if config.file.is_some() {
-                (*ptr).od_config_file = Some(configure);
+                (*ptr).od_config_file = Some(sys::ODConfigInit);
                 if let Some(name) = &self.filename {
                     (*ptr).od_config_filename = name.as_ptr();
                 }
