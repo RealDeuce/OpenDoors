@@ -3,26 +3,28 @@
 [C++20 guide](../../guides/cpp.md) · [Display and input](terminal.md) · [Binary I/O and services](services.md)
 
 Include `<opendoors.hpp>`. Public binding names are in `opendoors`.
-The examples below use `std::chrono_literals` for time values.
+The examples use `std::chrono_literals` for time values. In session
+examples, `door` is the `opendoors::door&` passed to
+[`door_builder::run`](door_builder-run.md).
 
 ## Door builder
 
-`door::builder()` returns a `door_builder`. Each setting returns
+[`door::builder()`](door-builder.md) returns a `door_builder`. Each setting returns
 `door_builder&` for chaining. String arguments are copied. Later settings
 win, including the choice between local mode and a drop file.
 
 | Setting | Effect |
 | --- | --- |
-| `program(name, version)` | Nonempty name and a version, each up to 39 CP437 bytes. |
-| `local()`, `drop_file(path)` | Ignore launcher records or select a file or directory (59 bytes). Outside local mode `BBSDEV_DRP` takes precedence. |
-| `silent(enabled = true)` | Suppress the name prompt and request silent presentation. |
-| `node(int)`, `max_time(std::chrono::minutes)` | Default node 1–65535 and cap 1–1440 minutes. Zero minutes removes the cap. |
-| `inactivity(inactivity_policy)` | Set the initial timeout and warning. |
-| `text_encoding(encoding)`, `errors(encoding_errors)` | Choose `cp437` or `utf8` and `strict` (default) or `replace`. BBSDEV can override the charset. |
-| `telnet_binary_fallback(telnet_binary)` | Set the inherited mode to `none`, `receive`, `transmit` or `both`. |
-| `log_file(path)`, `registry(path)` | Activity log (79 bytes) and shared reservation registry. |
-| `notifications(enabled = true)` | Queue [notifications](services.md#notifications) and take responsibility for time warnings. |
-| `parse_args(argc, argv)` | Parse [launcher options](../../guides/cpp.md#launch-and-lifetime) starting at `argv[1]`. Help throws `errc::help_requested`. |
+| [`program(name, version)`](door_builder-program.md) | Nonempty name and a version, each up to 39 CP437 bytes. |
+| [`local()`](door_builder-local.md), [`drop_file(path)`](door_builder-drop_file.md) | Ignore launcher records or select a file or directory (59 bytes). Outside local mode `BBSDEV_DRP` takes precedence. |
+| [`silent(enabled = true)`](door_builder-silent.md) | Suppress the name prompt and request silent presentation. |
+| [`node(int)`](door_builder-node.md), [`max_time(std::chrono::minutes)`](door_builder-max_time.md) | Default node 1–65535 and cap 1–1440 minutes. Zero minutes removes the cap. |
+| [`inactivity(inactivity_policy)`](door_builder-inactivity.md) | Set the initial timeout and warning. |
+| [`text_encoding(encoding)`](door_builder-text_encoding.md), [`errors(encoding_errors)`](door_builder-errors.md) | Choose `cp437` or `utf8` and `strict` (default) or `replace`. BBSDEV can override the charset. |
+| [`telnet_binary_fallback(telnet_binary)`](door_builder-telnet_binary_fallback.md) | Set the inherited mode to `none`, `receive`, `transmit` or `both`. |
+| [`log_file(path)`](door_builder-log_file.md), [`registry(path)`](door_builder-registry.md) | Activity log (79 bytes) and shared reservation registry. |
+| [`notifications(enabled = true)`](door_builder-notifications.md) | Queue [notifications](services.md#notifications) and take responsibility for time warnings. |
+| [`parse_args(argc, argv)`](door_builder-parse_args.md) | Parse [launcher options](../../guides/cpp.md#launch-and-lifetime) starting at `argv[1]`. Help throws `errc::help_requested`. |
 
 Names, versions and paths accept `std::string_view`. Avoid embedded NULs.
 Use native path bytes on Unix and ASCII on Windows.
@@ -31,10 +33,10 @@ Use native path bytes on Unix and ASCII on Windows.
 
 | Call | Contract |
 | --- | --- |
-| `builder.open()` | Return a noncopyable, nonmovable `door`. Pass it by reference on the opening thread. |
-| `builder.run(work)` | Invoke `work(door&)`, check shutdown and return the result by value, or return `void` for a void callable. |
-| `door.finish()`, `door.hangup()` | Return to the BBS or request disconnection. Both return `void`. |
-| `door.poll()`, `door.sleep(duration)` | Service the kernel during computation or a delay. Both return `void`. |
+| [`builder.open()`](door_builder-open.md) | Return a noncopyable, nonmovable `door`. Pass it by reference on the opening thread. |
+| [`builder.run(work)`](door_builder-run.md) | Invoke `work(door&)`, check shutdown and return the result by value, or return `void` for a void callable. |
+| [`door.finish()`](door-finish.md), [`door.hangup()`](door-hangup.md) | Return to the BBS or request disconnection. Both return `void`. |
+| [`door.poll()`](door-poll.md), [`door.sleep(duration)`](door-sleep.md) | Service the kernel during computation or a delay. Both return `void`. |
 
 Keep all guards within the lifetime of the door. Avoid concurrent or
 reentrant calls and let the binding own native hooks and shutdown.
@@ -49,13 +51,13 @@ Call `finish()` to return to the BBS and report shutdown errors, including
 failed drop-file writes. Use `hangup()` only to request disconnection.
 Repeated cleanup is harmless. Scope exit also attempts cleanup and cannot
 throw. If both `work` and cleanup fail in `builder.run(work)`, the
-`application()` and `cleanup()` accessors on `opendoors::cleanup_error`
+[`application()`](cleanup_error-application.md) and [`cleanup()`](cleanup_error-cleanup.md) accessors on `opendoors::cleanup_error`
 return exception pointers for `std::rethrow_exception`.
 
 ## Errors
 
-Catch `opendoors::error` (derived from `std::runtime_error`). Its `code()`
-is an `errc`, `operation()` is a borrowed string view and `native_code()`
+Catch `opendoors::error` (derived from `std::runtime_error`). Its [`code()`](error-code.md)
+is an `errc`, [`operation()`](error-operation.md) is a borrowed string view and [`native_code()`](error-native_code.md)
 is an optional integer.
 
 | Category | `errc` values |
@@ -71,13 +73,13 @@ retain progress on a failed write.
 
 | `door` method | Result |
 | --- | --- |
-| `user()` | `user_info` with `name`, `alias`, `location`, `security`, `name_bytes` and optional `id`. |
-| `system()` | `system_info` with `name`, `sysop` and `node`. |
-| `terminal()` | `terminal_info` with `columns`, `rows`, `ansi`, `rip` and `charset`. |
-| `connection()` | `connection::local`, `connected` or `disconnected`. |
-| `time_remaining()`, `set_time_remaining(minutes)` | Read a `time_balance` or set whole `std::chrono::minutes`. |
-| `inactivity()`, `set_inactivity(policy)` | Read or replace an `inactivity_policy{timeout, warning}`. |
-| `reset_inactivity()` | Restart the inactivity timer after meaningful activity. |
+| [`user()`](door-user.md) | `user_info` with `name`, `alias`, `location`, `security`, `name_bytes` and optional `id`. |
+| [`system()`](door-system.md) | `system_info` with `name`, `sysop` and `node`. |
+| [`terminal()`](door-terminal.md) | `terminal_info` with `columns`, `rows`, `ansi`, `rip` and `charset`. |
+| [`connection()`](door-connection.md) | `connection::local`, `connected` or `disconnected`. |
+| [`time_remaining()`](door-time_remaining.md), [`set_time_remaining(minutes)`](door-set_time_remaining.md) | Read a `time_balance` or set whole `std::chrono::minutes`. |
+| [`inactivity()`](door-inactivity.md), [`set_inactivity(policy)`](door-set_inactivity.md) | Read or replace an `inactivity_policy{timeout, warning}`. |
+| [`reset_inactivity()`](door-reset_inactivity.md) | Restart the inactivity timer after meaningful activity. |
 
 `user()`, `system()` and `terminal()` return owned snapshots. Caller
 `name` is UTF-8. Keep `name_bytes` for byte-exact legacy lookups and

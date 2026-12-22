@@ -6,11 +6,11 @@
 
 | `*Door` method | Result |
 | --- | --- |
-| `ReadRaw(p []byte, timeout time.Duration) (int, error)` | Bytes read before key or character translation. |
-| `WriteRaw(p []byte, timeout time.Duration) (int, error)` | Source bytes accepted before framing. |
-| `RawStream() *RawStream` | An `io.Reader` and `io.Writer` with independent absolute deadlines. |
-| `WithUnsolicitedOutputDisabled(work func() error) error` | Defer unsolicited output while `work` runs. |
-| `TelnetBinary() (TelnetStatus, bool, error)` | `Mode` and `Reported`. The boolean is false with nil error off Telnet. |
+| [`ReadRaw(p []byte, timeout time.Duration) (int, error)`](Door-ReadRaw.md) | Bytes read before key or character translation. |
+| [`WriteRaw(p []byte, timeout time.Duration) (int, error)`](Door-WriteRaw.md) | Source bytes accepted before framing. |
+| [`RawStream() *RawStream`](Door-RawStream.md) | An `io.Reader` and `io.Writer` with independent absolute deadlines. |
+| [`WithUnsolicitedOutputDisabled(work func() error) error`](Door-WithUnsolicitedOutputDisabled.md) | Defer unsolicited output while `work` runs. |
+| [`TelnetBinary() (TelnetStatus, bool, error)`](Door-TelnetBinary.md) | `Mode` and `Reported`. The boolean is false with nil error off Telnet. |
 
 `ReadRaw` and `WriteRaw` operate on remote bytes. Finish or discard
 partially decoded text before switching to raw input. Zero makes a single
@@ -19,9 +19,9 @@ the deadline. Reads wait for the first byte then drain available input.
 Check the count even on `ErrTimeout`. Resume a write with exactly
 `p[n:]` because the count refers to original bytes before framing.
 
-`RawStream.Read(p []byte)` and `Write(p []byte)` return `(int, error)`.
-`SetDeadline(t time.Time)`, `SetReadDeadline(t time.Time)` and
-`SetWriteDeadline(t time.Time)` each return an error.
+[`RawStream.Read(p []byte)`](RawStream-Read.md) and [`Write(p []byte)`](RawStream-Write.md) return `(int, error)`.
+[`SetDeadline(t time.Time)`](RawStream-SetDeadline.md), [`SetReadDeadline(t time.Time)`](RawStream-SetReadDeadline.md) and
+[`SetWriteDeadline(t time.Time)`](RawStream-SetWriteDeadline.md) each return an error.
 Use `RawStream` with absolute deadlines and `io.ReadFull` for fixed records.
 Deadlines beyond the finite wait limit return `ErrInvalidParameter` and
 leave the previous deadlines in effect. A zero `time.Time` clears a deadline.
@@ -38,7 +38,7 @@ See the [Binary protocol](../../guides/examples.md#binary).
 
 ## Notifications
 
-`DrainNotifications() ([]Notification, error)` works until the callback
+[`DrainNotifications() ([]Notification, error)`](Door-DrainNotifications.md) works until the callback
 returns, including after native shutdown. Each `Kind` is a `NotificationKind`
 of `ChatStarted`, `ChatEnded`, `TimeMessage` (see `Message`), `CarrierLost`,
 `SessionEnding` or `Overflow` (see `Dropped`).
@@ -52,7 +52,7 @@ An exit event does not identify every shutdown cause.
 
 ## Shared files
 
-`WithReservation(name string, timeout time.Duration, work func() error) error`
+[`WithReservation(name string, timeout time.Duration, work func() error) error`](Door-WithReservation.md)
 takes a name of 1–31 printable ASCII bytes. Use zero for one attempt or
 `WaitForever` to wait indefinitely. An expired wait returns `ErrTimeout`.
 
@@ -64,8 +64,8 @@ may take longer. Local sessions share a single identity.
 
 ## Log and operator
 
-- `Log(message string) error` appends and flushes one line to `Config.LogFile`. Omit control characters.
-- `Menu(path, choices string) (rune, bool, error)` displays a hotkey menu and waits for a printable ASCII choice. A missing file returns false and a nil error.
-- `PageSysop() error` prompts for a reason and requests an operator page.
+- [`Log(message string) error`](Door-Log.md) appends and flushes one line to `Config.LogFile`. Omit control characters.
+- [`Menu(path, choices string) (rune, bool, error)`](Door-Menu.md) displays a hotkey menu and waits for a printable ASCII choice. A missing file returns false and a nil error.
+- [`PageSysop() error`](Door-PageSysop.md) prompts for a reason and requests an operator page.
 
 Complete partial input or call `ClearInput()` before a native menu or page.

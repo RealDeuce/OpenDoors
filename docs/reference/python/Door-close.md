@@ -1,0 +1,41 @@
+# `Door.close` (Python)
+
+End the session and return the connected caller to the BBS.
+
+## Synopsis
+
+```python
+door.close() -> None
+```
+
+## Description
+
+Use checked shutdown to observe errors writing back eligible legacy caller records.
+DOOR32.SYS and BBSDEV.DRP remain unchanged. Native shutdown is permanent even when it
+reports an error. Context exit calls this automatically. An early close is allowed and
+another close is harmless. Do not close inside a reservation.
+
+## Return value
+
+Returns `None` on success.
+
+## Errors
+
+A busy session or wrong thread raises `OwnershipError`. A native shutdown diagnostic
+becomes `NativeError`.
+
+## Example
+
+Inside a `with` block, finish before performing unrelated work.
+
+```python
+door.println("Goodbye")
+door.close()
+```
+
+## See also
+
+[`Door.hangup`](Door-hangup.md),
+[`Door`](Door.md),
+[`od_exit`](../api/od_exit.md),
+[Python exceptions](index.md#ownership-and-errors)

@@ -17,8 +17,8 @@ Door.from_args(argv=None, *, name="Door", version="", errors="strict",
 ```
 
 Both forms return a single-use context manager. Enter it with
-`with Door.from_args() as door:` or `with Door(...) as door:` to open the
-session. `Door.from_args` parses
+[`with Door.from_args() as door:`](Door-from_args.md) or
+[`with Door(...) as door:`](Door.md) to open the session. `Door.from_args` parses
 [launcher options](../../guides/python.md#configure-the-launcher) from a
 sequence of strings excluding the executable, or `sys.argv[1:]` by default.
 Help raises `SystemExit(0)` and invalid usage raises `SystemExit(2)`.
@@ -49,7 +49,7 @@ fork, mix raw native calls with the package or open another session in a
 subinterpreter. Free-threaded builds are outside the supported targets.
 
 Context exit returns to the BBS, including on an exception. Call
-`close()` to return early or `hangup()` to disconnect. Shutdown consumes
+[`close()`](Door-close.md) to return early or [`hangup()`](Door-hangup.md) to disconnect. Shutdown consumes
 the owner. A body error and a cleanup error together produce an exception
 group in that order. Avoid relying on garbage collection for shutdown.
 
@@ -69,18 +69,18 @@ preserves write progress and chains the cause.
 
 ## Caller and clock
 
-Read these properties on an active `Door`. The caller, system and terminal
+Read these properties on an active [`Door`](Door.md). The caller, system and terminal
 values are frozen snapshots.
 
 | Property | Value |
 | --- | --- |
-| `user` | `User(name, alias, location, security, name_bytes, id)`. Preserve `name_bytes` for exact legacy lookup. `id` is opaque bytes or `None`. |
-| `system` | `SystemInfo(name, sysop, node)`. |
-| `terminal` | `Terminal(columns, rows, ansi, rip, encoding)`. |
-| `connection` | `Connection.LOCAL`, `CONNECTED` or `DISCONNECTED`. |
-| `time_remaining` | Whole-minute `timedelta` or `TimeRemaining.AT_MAXIMUM` for a saturated counter. Assign a whole-minute duration, leaving room for any legacy startup deduction. |
-| `inactivity` | Read or assign `Inactivity(timeout, warning=timedelta())`. Use whole seconds through 32767 with warning at most timeout. Zero disables the corresponding timer. |
+| [`user`](Door-user.md) | `User(name, alias, location, security, name_bytes, id)`. Preserve `name_bytes` for exact legacy lookup. `id` is opaque bytes or `None`. |
+| [`system`](Door-system.md) | `SystemInfo(name, sysop, node)`. |
+| [`terminal`](Door-terminal.md) | `Terminal(columns, rows, ansi, rip, encoding)`. |
+| [`connection`](Door-connection.md) | `Connection.LOCAL`, `CONNECTED` or `DISCONNECTED`. |
+| [`time_remaining`](Door-time_remaining.md) | Whole-minute `timedelta` or `TimeRemaining.AT_MAXIMUM` for a saturated counter. Assign a whole-minute duration, leaving room for any legacy startup deduction. |
+| [`inactivity`](Door-inactivity.md) | Read or assign `Inactivity(timeout, warning=timedelta())`. Use whole seconds through 32767 with warning at most timeout. Zero disables the corresponding timer. |
 
-Call `poll()` during computation, `sleep(duration)` for a finite,
-nonnegative cooperative delay and `reset_inactivity()` after meaningful
+Call [`poll()`](Door-poll.md) during computation, [`sleep(duration)`](Door-sleep.md) for a finite,
+nonnegative cooperative delay and [`reset_inactivity()`](Door-reset_inactivity.md) after meaningful
 activity. All three return `None`.

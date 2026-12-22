@@ -1,0 +1,42 @@
+# `door::hangup` (C++20)
+
+End the session and request disconnection.
+
+## Synopsis
+
+```cpp
+void hangup();
+```
+
+## Description
+
+Choose this only when the launcher should disconnect the caller. For a normal menu
+exit, call `finish()`. The request is passed to the native shutdown path. Actual
+disconnection depends on the transport. Repeated cleanup on the owner thread has no
+effect.
+
+## Return value
+
+Returns `void` on success.
+
+## Errors
+
+A native shutdown error reports `errc::native`. The wrong thread raises
+`errc::wrong_thread`.
+
+## Example
+
+```cpp
+door.print("Disconnect? [YN] ");
+if (door.answer("YN") == 'Y') {
+    door.hangup();
+    return;
+}
+```
+
+## See also
+
+[`door::finish`](door-finish.md),
+[`door::connection`](door-connection.md),
+[`od_exit`](../api/od_exit.md),
+[C++ exceptions](index.md#errors)

@@ -6,14 +6,14 @@
 
 | `door` method | Result |
 | --- | --- |
-| `read_raw(std::span<std::byte> data, timeout = {})` | `std::size_t` bytes read from the remote stream. |
-| `write_raw(std::span<const std::byte> data, timeout = {})` | `std::size_t` source bytes accepted, or `send_error` on failure. |
-| `suppress_unsolicited_output()` | An `output_guard` that defers unsolicited output. |
-| `telnet_status()` | `std::optional<telnet_info>` with `telnet_binary mode` and `bool reported`. |
+| [`read_raw(std::span<std::byte> data, timeout = {})`](door-read_raw.md) | `std::size_t` bytes read from the remote stream. |
+| [`write_raw(std::span<const std::byte> data, timeout = {})`](door-write_raw.md) | `std::size_t` source bytes accepted, or `send_error` on failure. |
+| [`suppress_unsolicited_output()`](door-suppress_unsolicited_output.md) | An `output_guard` that defers unsolicited output. |
+| [`telnet_status()`](door-telnet_status.md) | `std::optional<telnet_info>` with `telnet_binary mode` and `bool reported`. |
 
 Keep a named `auto quiet = door.suppress_unsolicited_output();` guard
 across the whole exchange, including retries. Suppression nests. Call
-`quiet.restore()` to observe deferred warnings or shutdown. In a catch
+[`quiet.restore()`](output_guard-restore.md) to observe deferred warnings or shutdown. In a catch
 block use `quiet.restore(std::current_exception());` followed by
 `throw;` to preserve both failures. The destructor attempts restoration
 on every exit.
@@ -25,7 +25,7 @@ several calls. Timeout before progress raises `errc::timeout`. Finish
 decoding or deliberately clear pending input before switching to raw
 reads. Reset inactivity after meaningful protocol progress.
 
-On a failed write, catch `opendoors::send_error`. Its `accepted()` counts
+On a failed write, catch `opendoors::send_error`. Its [`accepted()`](send_error-accepted.md) counts
 original bytes even when the wire representation expands. Keep the
 original storage alive and retry only `pending.subspan(e.accepted())`
 before sending any new data. Bound retries by an overall deadline.
@@ -39,14 +39,14 @@ See the [Binary example protocol](../../guides/examples.md#binary).
 
 ## Shared files
 
-`reserve(name, timeout = {})` returns a `reservation` guard. Pass a
+[`reserve(name, timeout = {})`](door-reserve.md) returns a `reservation` guard. Pass a
 `std::string_view` and an optional `duration`. Omit the wait for an
 indefinite request or use zero for one attempt.
 
 Set `.registry("VOTE.SYN")` before opening. Use a short scope for
 `auto lock = door.reserve("VoteUsers", 2s);`. All nodes must use the same
 registry and names. A name takes 1 to 31 printable ASCII bytes. V6 allows
-one outstanding request. Close files before `lock.release()`, and keep
+one outstanding request. Close files before [`lock.release()`](reservation-release.md), and keep
 prompts outside the scope. A timed-out request is cancelled. Release
 also runs on scope exit.
 
@@ -56,16 +56,16 @@ successful release.
 
 ## Log and operator
 
-- `log(message)` writes one line to the configured log. Pass UTF-8 text without control characters.
-- `page_sysop()` starts the native page prompt.
-- `menu(path, choices)` takes two string views and returns `std::optional<char>`.
+- [`log(message)`](door-log.md) writes one line to the configured log. Pass UTF-8 text without control characters.
+- [`page_sysop()`](door-page_sysop.md) starts the native page prompt.
+- [`menu(path, choices)`](door-menu.md) takes two string views and returns `std::optional<char>`.
   Use printable ASCII choices. A missing menu returns an empty optional.
 
 ## Notifications
 
 Opt in with `.notifications()` to intercept time messages and receive
 chat, observed disconnect and shutdown events. Your door must display
-intercepted warnings. Drain regularly with `drain_notifications()` on
+intercepted warnings. Drain regularly with [`drain_notifications()`](door-drain_notifications.md) on
 the owner thread, including after shutdown. The queue holds 32 entries
 with up to 160 message bytes each. Overflow reports the dropped count.
 

@@ -38,3 +38,31 @@ through a C callback.
 The [installed library instructions](../../guides/rust.md#installed-libraries)
 also apply to `opendoors-sys`. Match the SDK to the target architecture
 and runtime.
+
+## Reading a control field
+
+[`od_control_get`](../api/od_control_get.md) returns a borrowed pointer to
+the library's global control structure. It does not initialize a session.
+Read [`od_node`](../control/connection.md#od_node) after initialization to
+get the node selected from the environment and caller record. The helper
+copies the number without forming a reference to a potentially unaligned
+field.
+
+```rust
+/// # Safety
+/// Call on the session thread with exclusive access to OpenDoors.
+unsafe fn current_node() -> Option<u16> {
+    // SAFETY: The caller owns access to the loaded library.
+    let control = unsafe { opendoors_sys::od_control_get() };
+    if control.is_null() {
+        return None;
+    }
+    // SAFETY: The field belongs to the live control structure.
+    Some(unsafe { (&raw const (*control).od_node).read_unaligned() })
+}
+```
+
+After shutdown the accessor returns a null pointer and sets
+[`ERR_GENERALFAILURE`](../constants/errors.md#err_generalfailure).
+Do not free the pointer or use it to start a second session. For the
+equivalent safe call, see [`Door::system`](Door-system.md).

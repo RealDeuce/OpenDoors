@@ -6,9 +6,9 @@
 
 | `Door` method | Result |
 | --- | --- |
-| `read_raw(bytes: &mut [u8], timeout: Option<Duration>)` | `Result<usize>` counting remote bytes. |
-| `read_byte_timeout(timeout: Duration)` | `Result<Option<u8>>` for one byte. |
-| `write_raw(bytes: &[u8], to: Destination, timeout: Option<Duration>)` | `std::result::Result<(), SendError<'_>>`. Use `Destination::Remote`. |
+| [`read_raw(bytes: &mut [u8], timeout: Option<Duration>)`](Door-read_raw.md) | `Result<usize>` counting remote bytes. |
+| [`read_byte_timeout(timeout: Duration)`](Door-read_byte_timeout.md) | `Result<Option<u8>>` for one byte. |
+| [`write_raw(bytes: &[u8], to: Destination, timeout: Option<Duration>)`](Door-write_raw.md) | `std::result::Result<(), SendError<'_>>`. Use `Destination::Remote`. |
 
 Use `door.read_raw(&mut buf, timeout)` for remote bytes before character
 and key translation. It waits for the first byte, then takes as many
@@ -31,7 +31,7 @@ single attempt. Success means the transport accepted the data.
 
 ## Output suppression
 
-`with_unsolicited_output_disabled(work)` takes a
+[`with_unsolicited_output_disabled(work)`](Door-with_unsolicited_output_disabled.md) takes a
 `FnOnce(&mut Door) -> Result<T>` and returns `Result<T>`.
 
 Wrap the whole exchange, including retries, in
@@ -42,15 +42,15 @@ operator requests and can end the session. If the exchange and restoration
 both fail, `Error::Cleanup` contains both errors. Explicit writes, callbacks,
 carrier checks, time limits and inactivity checks still apply.
 
-For a scope spanning calls, `suppress_unsolicited_output(self)` returns
+For a scope spanning calls, [`suppress_unsolicited_output(self)`](Door-suppress_unsolicited_output.md) returns
 `std::result::Result<SuppressedDoor, (Door, Error)>`. Borrow the active
-owner with `SuppressedDoor::door(&mut self) -> &mut Door`. Consuming
-`restore(self)` returns `(Door, Result<()>)` even on restoration failure.
+owner with [`SuppressedDoor::door(&mut self) -> &mut Door`](SuppressedDoor-door.md). Consuming
+[`restore(self)`](SuppressedDoor-restore.md) returns `(Door, Result<()>)` even on restoration failure.
 Dropping the guard attempts restoration and then closes the door.
 
 ## Telnet
 
-`telnet_binary()` returns `Result<Option<TelnetStatus>>`.
+[`telnet_binary()`](Door-telnet_binary.md) returns `Result<Option<TelnetStatus>>`.
 For [Telnet connections](../../guides/terminal-screen.md#telnet-connections), configure
 `DoorBuilder::telnet_binary_fallback(TelnetBinary::Both)` only if the BBS
 already negotiated both directions. The other choices are `None`, `Receive`
@@ -66,7 +66,7 @@ when control returns to the BBS.
 
 ## Notifications
 
-`drain_notifications()` returns `Vec<Notification>` directly. Match
+[`drain_notifications()`](Door-drain_notifications.md) returns `Vec<Notification>` directly. Match
 `ChatStarted`, `ChatEnded`, `TimeMessage(String)`, `Disconnected`,
 `SessionEnding` and `Overflow(usize)` with a fallback for future variants.
 
@@ -85,9 +85,9 @@ facts before consuming the owner.
 
 ## Log and operator
 
-- `log(message: &str) -> Result<()>` appends and flushes a line to `log_file`. Omit control characters.
-- `menu(path: impl AsRef<Path>, choices: &str) -> Result<Option<char>>` waits for a printable ASCII choice or returns `Ok(None)` if the file cannot open.
-- `page_sysop() -> Result<()>` prompts for a reason. Enter cancels.
+- [`log(message: &str) -> Result<()>`](Door-log.md) appends and flushes a line to `log_file`. Omit control characters.
+- [`menu(path: impl AsRef<Path>, choices: &str) -> Result<Option<char>>`](Door-menu.md) waits for a printable ASCII choice or returns `Ok(None)` if the file cannot open.
+- [`page_sysop() -> Result<()>`](Door-page_sysop.md) prompts for a reason. Enter cancels.
 
 If the native log cannot start and supplies no OpenDoors error code,
 `init()` returns `Error::Io` with the requested path. On Unix the error also
@@ -95,7 +95,7 @@ includes the system diagnostic.
 
 ## Shared files
 
-`with_reservation(name: &str, timeout: Duration, work: impl FnOnce() -> Result<T>)`
+[`with_reservation(name: &str, timeout: Duration, work: impl FnOnce() -> Result<T>)`](Door-with_reservation.md)
 returns `Result<T>`. Use 1–31 printable ASCII bytes for the name.
 `Duration::ZERO` tries once. Timeout and unwinding cancel the request.
 

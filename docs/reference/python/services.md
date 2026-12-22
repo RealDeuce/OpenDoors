@@ -6,9 +6,9 @@
 
 | `Door` method | Result |
 | --- | --- |
-| `read_raw(size, timeout=None)` | Remote `bytes` before key or character translation, up to `size` and at most 64 KiB per call. |
-| `write_raw(data, timeout=None)` | Number of source `bytes` accepted or a `SendError`. |
-| `suppress_unsolicited_output()` | Context manager that defers warnings and chat. |
+| [`read_raw(size, timeout=None)`](Door-read_raw.md) | Remote `bytes` before key or character translation, up to `size` and at most 64 KiB per call. |
+| [`write_raw(data, timeout=None)`](Door-write_raw.md) | Number of source `bytes` accepted or a `SendError`. |
+| [`suppress_unsolicited_output()`](Door-suppress_unsolicited_output.md) | Context manager that defers warnings and chat. |
 
 Complete or clear pending text before reading raw bytes. Use `None` to
 wait indefinitely, a zero `timedelta` for one attempt or a positive
@@ -26,7 +26,7 @@ after meaningful completed protocol activity.
 
 ## Telnet
 
-The `telnet_binary` property is `None` off Telnet or a
+The [`telnet_binary`](Door-telnet_binary.md) property is `None` off Telnet or a
 `TelnetStatus(mode, reported)`. `TelnetBinary` values are `NONE`, `RECEIVE`,
 `TRANSMIT` and `BOTH`. The launcher fallback describes inherited state and
 does no negotiation. Check after reads for a peer STATUS report changing
@@ -35,7 +35,7 @@ the effective mode. IAC escaping remains active. See the
 
 ## Notifications
 
-With `notifications=True`, call `drain_notifications()` after native
+With `notifications=True`, call [`drain_notifications()`](Door-drain_notifications.md) after native
 operations and before leaving the context, including after automatic
 shutdown. It returns a list of `Notification(kind, message, dropped)`
 in order. The oldest 32 events are retained.
@@ -47,7 +47,7 @@ the `dropped` count.
 
 ## Shared files
 
-`with_reservation(name, work, timeout=timedelta())` calls `work()` and
+[`with_reservation(name, work, timeout=timedelta())`](Door-with_reservation.md) calls `work()` and
 returns its result. Use 1–31 printable ASCII bytes for the name and one
 `registry` path across nodes. Zero timeout attempts acquisition once.
 All local sessions share one reservation identity.
@@ -59,6 +59,6 @@ exception group contains the application error first.
 
 ## Log and operator
 
-- `log(message)` appends and flushes one line to `log_file`. Omit control characters.
-- `menu(path, choices)` displays a hotkey menu and returns a single character or `None` if the file cannot open. Use printable ASCII choices.
-- `page_sysop()` prompts for a reason and requests an operator page.
+- [`log(message)`](Door-log.md) appends and flushes one line to `log_file`. Omit control characters.
+- [`menu(path, choices)`](Door-menu.md) displays a hotkey menu and returns a single character or `None` if the file cannot open. Use printable ASCII choices.
+- [`page_sysop()`](Door-page_sysop.md) prompts for a reason and requests an operator page.

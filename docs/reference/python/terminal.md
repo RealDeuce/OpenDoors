@@ -9,10 +9,10 @@ These methods belong to `Door`. Commands without a listed result return
 
 | Call | Effect |
 | --- | --- |
-| `print(text)`, `println(text="")` | Display a literal `str`. Format with f-strings. `println` appends CR LF. Control characters keep their terminal effects. |
-| `write_encoded(data, to=Destination.BOTH)` | Display counted CP437 `bytes`, including NUL. Also accepts `Destination.REMOTE`. |
-| `write_emulated(data, to=Destination.BOTH)` | Interpret a trusted stream of `bytes` without NUL. Also accepts `Destination.LOCAL`. |
-| `send_file(path)` | Display a file. Omit the extension for native format selection. |
+| [`print(text)`](Door-print.md), [`println(text="")`](Door-println.md) | Display a literal `str`. Format with f-strings. `println` appends CR LF. Control characters keep their terminal effects. |
+| [`write_encoded(data, to=Destination.BOTH)`](Door-write_encoded.md) | Display counted CP437 `bytes`, including NUL. Also accepts `Destination.REMOTE`. |
+| [`write_emulated(data, to=Destination.BOTH)`](Door-write_emulated.md) | Interpret a trusted stream of `bytes` without NUL. Also accepts `Destination.LOCAL`. |
+| [`send_file(path)`](Door-send_file.md) | Display a file. Omit the extension for native format selection. |
 
 BBSDEV caller names use UTF-8 even on CP437 terminals. The display still
 uses CP437 cells. An explicit BBSDEV encoding overrides the default.
@@ -27,22 +27,22 @@ Check `door.terminal.ansi` before drawing. Rows and columns start at zero.
 
 | Member | Effect or result |
 | --- | --- |
-| `cursor`, `set_cursor(row, column)` | Read the `(row, column)` tuple property or move the cursor. |
-| `cell(row, column)` | Return `Cell(character, attribute)` without moving the cursor. |
-| `set_color(foreground, background)`, `set_attribute(attribute)` | Supply two `Color` values (`BLACK` through `WHITE`) or one attribute byte (0–255). |
-| `clear_screen()`, `clear_line()` | Clear and home, or erase to the end of the line. |
-| `draw_box(rect)`, `scroll(rect, distance)` | Boxes fit within 80 by 25. Positive distance scrolls up, negative down. |
-| `save_screen()`, `restore_screen(screen)` | Capture a `SavedScreen` or restore it on the same session at unchanged dimensions. |
+| [`cursor`](Door-cursor.md), [`set_cursor(row, column)`](Door-set_cursor.md) | Read the `(row, column)` tuple property or move the cursor. |
+| [`cell(row, column)`](Door-cell.md) | Return `Cell(character, attribute)` without moving the cursor. |
+| [`set_color(foreground, background)`](Door-set_color.md), [`set_attribute(attribute)`](Door-set_attribute.md) | Supply two `Color` values (`BLACK` through `WHITE`) or one attribute byte (0–255). |
+| [`clear_screen()`](Door-clear_screen.md), [`clear_line()`](Door-clear_line.md) | Clear and home, or erase to the end of the line. |
+| [`draw_box(rect)`](Door-draw_box.md), [`scroll(rect, distance)`](Door-scroll.md) | Boxes fit within 80 by 25. Positive distance scrolls up, negative down. |
+| [`save_screen()`](Door-save_screen.md), [`restore_screen(screen)`](Door-restore_screen.md) | Capture a `SavedScreen` or restore it on the same session at unchanged dimensions. |
 
 ## Keyboard
 
 | Call | Result |
 | --- | --- |
-| `read_key(timeout=None)` | `Key(kind, char, number)` or `None` on timeout. |
-| `read_event(timeout=None)` | `InputEvent(source, key)` with `InputSource.LOCAL` or `InputSource.REMOTE`, or `None` on timeout. |
-| `key_pending()`, `clear_input()` | Boolean hint, or discard queued and partially decoded input. |
-| `read_line(max_bytes)` | Edited, echoed `str` with a limit of 1–65534 bytes in the connection encoding. |
-| `answer(choices)` | Match printable ASCII without echo, ignoring case. Return one character as spelled in `choices`. |
+| [`read_key(timeout=None)`](Door-read_key.md) | `Key(kind, char, number)` or `None` on timeout. |
+| [`read_event(timeout=None)`](Door-read_event.md) | `InputEvent(source, key)` with `InputSource.LOCAL` or `InputSource.REMOTE`, or `None` on timeout. |
+| [`key_pending()`](Door-key_pending.md), [`clear_input()`](Door-clear_input.md) | Boolean hint, or discard queued and partially decoded input. |
+| [`read_line(max_bytes)`](Door-read_line.md) | Edited, echoed `str` with a limit of 1–65534 bytes in the connection encoding. |
+| [`answer(choices)`](Door-answer.md) | Match printable ASCII without echo, ignoring case. Return one character as spelled in `choices`. |
 
 `KeyKind.CHAR` supplies `char`. `KeyKind.FUNCTION` and `KeyKind.EXTENDED`
 supply `number`. Navigation keys have their own kinds such as `KeyKind.UP`.

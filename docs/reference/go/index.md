@@ -4,6 +4,9 @@
 
 Import `"github.com/RealDeuce/OpenDoors/go/opendoors"`. Configure one
 `Config` value and work with the `*Door` supplied to your callback.
+The examples omit imports and run inside a function returning `error`.
+In session examples, `d` is the argument to the [`Config.Run`](Config-Run.md)
+callback.
 
 ## Config
 
@@ -30,12 +33,12 @@ Avoid embedded NULs. Windows paths must be ASCII.
 
 | Call | Contract |
 | --- | --- |
-| `cfg.RegisterFlags(fs *flag.FlagSet)` | Register [launcher options](../../guides/go.md#session-and-configuration) on `fs`. Parse them before `Run`. |
-| `cfg.Validate() error` | Check settings without opening a drop file or claiming the process. |
-| `cfg.Run(fn func(*Door) error) error` | Start one session, run `fn` on a pinned OS thread and clean up on return or panic. |
-| `d.Hangup() error` | Disconnect early. Return from the callback for normal shutdown. |
-| `d.Poll() error`, `d.Sleep(duration time.Duration) error` | Service the kernel during computation or a delay. |
-| `d.ResetInactivity() error` | Restart the idle timer after meaningful activity. |
+| [`cfg.RegisterFlags(fs *flag.FlagSet)`](Config-RegisterFlags.md) | Register [launcher options](../../guides/go.md#session-and-configuration) on `fs`. Parse them before `Run`. |
+| [`cfg.Validate() error`](Config-Validate.md) | Check settings without opening a drop file or claiming the process. |
+| [`cfg.Run(fn func(*Door) error) error`](Config-Run.md) | Start one session, run `fn` on a pinned OS thread and clean up on return or panic. |
+| [`d.Hangup() error`](Door-Hangup.md) | Disconnect early. Return from the callback for normal shutdown. |
+| [`d.Poll() error`](Door-Poll.md), [`d.Sleep(duration time.Duration) error`](Door-Sleep.md) | Service the kernel during computation or a delay. |
+| [`d.ResetInactivity() error`](Door-ResetInactivity.md) | Restart the idle timer after meaningful activity. |
 
 `Config.Run` validates before claiming the process. You can correct a
 validation error and try again. Once `Run` claims the process, even a
@@ -58,7 +61,7 @@ as `ErrDisconnected` or as `ErrSessionEnded` if V6 exits.
 
 Use `errors.Is` for categories, including those inside joined errors.
 Use `errors.As` to obtain a `*OpError` with `Op`, `NativeCode` and `Err`.
-`Error()` formats the diagnostic and `Unwrap()` returns `Err`.
+[`Error()`](OpError-Error.md) formats the diagnostic and [`Unwrap()`](OpError-Unwrap.md) returns `Err`.
 
 | Condition | Sentinel |
 | --- | --- |
@@ -73,16 +76,16 @@ Use `errors.As` to obtain a `*OpError` with `Op`, `NativeCode` and `Err`.
 
 | `*Door` method | Result |
 | --- | --- |
-| `User() (User, error)` | `Name`, `Alias`, `Location`, `Security` and comparable `ID` of type `UserID`. |
-| `System() (System, error)` | `Name`, `Sysop` and `Node`. |
-| `Terminal() (Terminal, error)` | `Columns`, `Rows`, `ANSI`, `RIP` and `Encoding`. |
-| `Connection() (Connection, error)` | Carrier check returning `Local`, `Connected` or `Disconnected`. |
-| `TimeRemaining() (TimeRemaining, error)` | Check `AtMaximum` before interpreting `Duration`. |
-| `SetTimeRemaining(t time.Duration) error` | Set the live balance in whole minutes below 32767. |
-| `Inactivity() (Inactivity, error)`, `SetInactivity(i Inactivity) error` | Read or set `Warning` and `Timeout` durations. |
+| [`User() (User, error)`](Door-User.md) | `Name`, `Alias`, `Location`, `Security` and comparable `ID` of type `UserID`. |
+| [`System() (System, error)`](Door-System.md) | `Name`, `Sysop` and `Node`. |
+| [`Terminal() (Terminal, error)`](Door-Terminal.md) | `Columns`, `Rows`, `ANSI`, `RIP` and `Encoding`. |
+| [`Connection() (Connection, error)`](Door-Connection.md) | Carrier check returning `Local`, `Connected` or `Disconnected`. |
+| [`TimeRemaining() (TimeRemaining, error)`](Door-TimeRemaining.md) | Check `AtMaximum` before interpreting `Duration`. |
+| [`SetTimeRemaining(t time.Duration) error`](Door-SetTimeRemaining.md) | Set the live balance in whole minutes below 32767. |
+| [`Inactivity() (Inactivity, error)`](Door-Inactivity.md), [`SetInactivity(i Inactivity) error`](Door-SetInactivity.md) | Read or set `Warning` and `Timeout` durations. |
 
-`UserID.Bytes()` and `User.NameBytes()` return copies as `[]byte`.
-`User`, `System` and `Terminal` are owned snapshots. Check `user.ID.Valid()`
+[`UserID.Bytes()`](UserID-Bytes.md) and [`User.NameBytes()`](User-NameBytes.md) return copies as `[]byte`.
+`User`, `System` and `Terminal` are owned snapshots. Check [`user.ID.Valid()`](UserID-Valid.md)
 before comparing opaque IDs. `NameBytes` preserves the original field
 for legacy lookups. BBSDEV names use UTF-8 independently of the terminal.
 Query `TimeRemaining` for the live balance. `AtMaximum` can mean unlimited
