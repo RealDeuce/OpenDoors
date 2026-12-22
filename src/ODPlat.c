@@ -877,15 +877,9 @@ void ODTimerWaitForElapse(tODTimer *pTimer)
    }
 
 #elif defined(ODPLAT_DOS32)
-   for(;;)
+   /* Use the same rollover accounting as all other timer users. */
+   while(!ODTimerElapsed(pTimer))
    {
-      tODMilliSec Now = OD32BIOSClock();
-      tODMilliSec Elapsed = Now >= pTimer->Start
-         ? Now - pTimer->Start
-         : OD_DOS32_TICKS_PER_DAY - pTimer->Start + Now;
-
-      if(Elapsed >= pTimer->Duration)
-         break;
    }
 #else /* !ODPLAT_DOS && !ODPLAT_DOS32 */
    /* Under other platforms, timer resolution is high enough that we can */
@@ -941,9 +935,18 @@ tODMilliSec ODTimerLeft(tODTimer *pTimer)
          ? Now - pTimer->Start
          : OD_DOS32_TICKS_PER_DAY - pTimer->Start + Now;
 
+      /* The BIOS counter repeats daily. Deduct each observed interval
+       * before the next rollover and keep expired timers at zero. */
+      pTimer->Start = Now;
       if(Elapsed >= pTimer->Duration)
-         return(0);
-      return((pTimer->Duration - Elapsed) * 55UL);
+         pTimer->Duration = 0;
+      else
+         pTimer->Duration -= Elapsed;
+
+      /* Rounding up the last partial tick can exceed the finite range. */
+      if(pTimer->Duration > (OD_NO_TIMEOUT - 1UL) / 55UL)
+         return(OD_NO_TIMEOUT - 1UL);
+      return(pTimer->Duration * 55UL);
    }
 #else /* !ODPLAT_DOS && !ODPLAT_DOS32 */
    {

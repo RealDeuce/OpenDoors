@@ -4206,7 +4206,7 @@
           "name": "ODTimerWaitForElapse",
           "signature_line": 848,
           "body_line": 862,
-          "end_line": 897,
+          "end_line": 891,
           "platforms": [
             "unix",
             "windows",
@@ -4217,9 +4217,9 @@
         },
         {
           "name": "ODTimerLeft",
-          "signature_line": 897,
-          "body_line": 912,
-          "end_line": 973,
+          "signature_line": 891,
+          "body_line": 906,
+          "end_line": 976,
           "platforms": [
             "unix",
             "windows",
@@ -4230,9 +4230,9 @@
         },
         {
           "name": "od_sleep",
-          "signature_line": 973,
-          "body_line": 991,
-          "end_line": 1070,
+          "signature_line": 976,
+          "body_line": 994,
+          "end_line": 1073,
           "platforms": [
             "unix",
             "windows",
@@ -4243,9 +4243,9 @@
         },
         {
           "name": "ODDirOpen",
-          "signature_line": 1128,
-          "body_line": 1164,
-          "end_line": 1245,
+          "signature_line": 1131,
+          "body_line": 1167,
+          "end_line": 1248,
           "platforms": [
             "unix",
             "windows",
@@ -4256,9 +4256,9 @@
         },
         {
           "name": "ODDirAttributesMatch",
-          "signature_line": 1245,
-          "body_line": 1260,
-          "end_line": 1268,
+          "signature_line": 1248,
+          "body_line": 1263,
+          "end_line": 1271,
           "platforms": [
             "unix",
             "windows",
@@ -4269,9 +4269,9 @@
         },
         {
           "name": "ODDirRead",
-          "signature_line": 1268,
-          "body_line": 1293,
-          "end_line": 1443,
+          "signature_line": 1271,
+          "body_line": 1296,
+          "end_line": 1446,
           "platforms": [
             "unix",
             "windows",
@@ -4282,9 +4282,9 @@
         },
         {
           "name": "ODDirClose",
-          "signature_line": 1443,
-          "body_line": 1457,
-          "end_line": 1473,
+          "signature_line": 1446,
+          "body_line": 1460,
+          "end_line": 1476,
           "platforms": [
             "unix",
             "windows",
@@ -4295,9 +4295,9 @@
         },
         {
           "name": "DOSToCTime",
-          "signature_line": 1473,
-          "body_line": 1489,
-          "end_line": 1516,
+          "signature_line": 1476,
+          "body_line": 1492,
+          "end_line": 1519,
           "platforms": [
             "windows",
             "dos16",
@@ -4307,9 +4307,9 @@
         },
         {
           "name": "ODDirDOSFindFirst",
-          "signature_line": 1516,
-          "body_line": 1541,
-          "end_line": 1587,
+          "signature_line": 1519,
+          "body_line": 1544,
+          "end_line": 1590,
           "platforms": [
             "dos16",
             "dos32"
@@ -4318,9 +4318,9 @@
         },
         {
           "name": "ODDirDOSFindNext",
-          "signature_line": 1587,
-          "body_line": 1603,
-          "end_line": 1640,
+          "signature_line": 1590,
+          "body_line": 1606,
+          "end_line": 1643,
           "platforms": [
             "dos16",
             "dos32"
@@ -4329,9 +4329,9 @@
         },
         {
           "name": "ODDirWinMatchesAttributes",
-          "signature_line": 1640,
-          "body_line": 1659,
-          "end_line": 1689,
+          "signature_line": 1643,
+          "body_line": 1662,
+          "end_line": 1692,
           "platforms": [
             "windows"
           ],
@@ -4339,9 +4339,9 @@
         },
         {
           "name": "ODDirChangeCurrent",
-          "signature_line": 1689,
-          "body_line": 1703,
-          "end_line": 1729,
+          "signature_line": 1692,
+          "body_line": 1706,
+          "end_line": 1732,
           "platforms": [
             "unix",
             "windows",
@@ -4352,9 +4352,9 @@
         },
         {
           "name": "ODDirGetCurrent",
-          "signature_line": 1729,
-          "body_line": 1746,
-          "end_line": 1781,
+          "signature_line": 1732,
+          "body_line": 1749,
+          "end_line": 1784,
           "platforms": [
             "unix",
             "windows",
@@ -4365,9 +4365,9 @@
         },
         {
           "name": "ODFileDelete",
-          "signature_line": 1781,
-          "body_line": 1798,
-          "end_line": 1839,
+          "signature_line": 1784,
+          "body_line": 1801,
+          "end_line": 1842,
           "platforms": [
             "unix",
             "windows",
@@ -4378,9 +4378,9 @@
         },
         {
           "name": "ODFileAccessMode",
-          "signature_line": 1839,
-          "body_line": 1858,
-          "end_line": 1937,
+          "signature_line": 1842,
+          "body_line": 1861,
+          "end_line": 1940,
           "platforms": [
             "unix",
             "windows",
