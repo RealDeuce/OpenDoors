@@ -46,7 +46,8 @@ class Versions(unittest.TestCase):
         self.refs.append(f"{self.git('rev-parse', 'HEAD')} refs/tags/{version}\n")
         # Synthetic advertisement in the fixture only. Never operate on the
         # checkout's Git database or use a release command.
-        (self.repo / ".git/packed-refs").write_text("".join(self.refs))
+        # Git treats a CR before the LF as part of the advertised tag name.
+        (self.repo / ".git/packed-refs").write_bytes("".join(self.refs).encode("ascii"))
 
     def resolve(self, query, expected):
         result = subprocess.run(["go", "list", "-m", "-f", "{{.Version}}", MODULE + "@" + query],
