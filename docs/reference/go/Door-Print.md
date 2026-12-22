@@ -39,6 +39,8 @@ return d.Print("Continue? [YN] ")
 
 ## See also
 
+[`Door.PrintMarkup`](Door-PrintMarkup.md),
+[`Door.Repeat`](Door-Repeat.md),
 [`Door.Println`](Door-Println.md),
 [`Door.WriteEncoded`](Door-WriteEncoded.md),
 [`Door.SetColor`](Door-SetColor.md),

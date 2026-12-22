@@ -343,24 +343,33 @@ func (d *Door) EditField(f Field) (string, EditAction, error) {
 type TextFormat uint8
 
 const (
-	ParagraphBreaks TextFormat = iota
-	LineBreaks
-	FTSCMessage
-	NoWordWrap
+	ParagraphBreaks TextFormat = iota // Wrap for display and save only paragraph breaks.
+	LineBreaks                        // Store line breaks as new text wraps.
+	FTSCMessage                       // Use CR for paragraphs and hide FTSC control lines.
+	NoWordWrap                        // Keep explicit breaks and disable word wrap.
 )
 
-// TextEditor edits CP437 text. Capacity excludes the terminator. Zero starts
-// with room for at least 4 KiB. A nil Area uses the default 80 by 23 window.
-// OnMenu returns true to finish on Escape or Ctrl-Z, false to resume.
+// TextEditor configures [Door.EditText]. Its zero value edits paragraphs
+// in an 80-column, 23-row area with a fixed buffer.
 type TextEditor struct {
-	Capacity int
-	Grow     bool
-	Area     *Rect
-	Format   TextFormat
-	OnMenu   func(*EditorMenu) (bool, error)
+	Capacity int        // Initial CP437 bytes excluding the terminator. Zero uses max(4096, encoded length).
+	Grow     bool       // Allow allocation beyond Capacity.
+	Area     *Rect      // Inclusive bounds, at least two rows and columns. Nil uses the default area.
+	Format   TextFormat // Defaults to ParagraphBreaks.
+
+	// OnMenu handles Escape and Ctrl-Z. Return true to finish, false to
+	// resume or an error to stop. A nil callback finishes on either key.
+	// Use [EditorMenu.Popup] during the callback. Do not reenter the Door.
+	OnMenu func(*EditorMenu) (bool, error)
 }
 
-// EditText returns the final text, including edits made before a menu exit.
+// EditText edits a multiline message on an ANSI or AVATAR terminal.
+// Pass an empty initial string for a new message. The initial text must
+// be representable in CP437, even in a UTF-8 session.
+//
+// A successful return includes all edits, including those made before
+// Escape or Ctrl-Z. To offer a discard command, record that choice in
+// OnMenu and keep the original string when EditText returns.
 func (d *Door) EditText(initial string, o TextEditor) (string, error) {
 	if o.Format > NoWordWrap || o.Capacity < 0 || strings.IndexByte(initial, 0) >= 0 {
 		return "", ErrInvalidParameter

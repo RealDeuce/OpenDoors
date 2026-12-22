@@ -42,6 +42,8 @@ library change is required.
 | `go test -count=1 ./go/opendoors -run '^TestCapabilities$'` | Missing setup, settings, rectangle and window APIs. Further scenarios required the input, editor, session, child and bitmap APIs. |
 | `go test ./go/opendoors -run 'TestPersonality\|TestEditorMenu'` | Missing Console, GUI command line and editor menu callback. |
 | `go test ./go/opendoors -run 'TestSettings\|TestOperatorHooks'` | Missing hook context and box and exit indices. The record validation test then caught acceptance of an unknown paging policy. |
+| `go test -count=1 ./go/opendoors -run '^TestSettings$/^records$'` | The login security level was misnamed as a time value. The test could not compile until the field became `LoginSecurity`. It verifies a login level different from the current level. A second run failed to compile until the auxiliary `USERSXI.BBS` record number and subscription expiration date were named `UserXIRecord` and `SubscriptionExpiryDate`. |
+| `go test -count=1 ./go/opendoors/internal/native -run '^TestUniqueControlOffsets$'` | The C macro `user_credit` and `user_net_credit` produced identical offsets. Only `CallerSettings.NetCredit` now writes this value. The records test also checks unsigned values above 2³¹. |
 | `go test -count=1 ./go/opendoors -run '^TestSetup$'` | Missing RunWith and Setup.Validate. The default personality case subsequently required DefaultDraw. |
 | `OD_GO_BITMAP_TEST=1 OPENDOORS_LOCAL_DISPLAY=x11 go test -tags opendoors_system ./go/opendoors -run '^TestBitmapWindow$'` | A pixel outside the palette returned ErrNative. The binding now reports ErrInvalidParameter and ignores row padding. |
 

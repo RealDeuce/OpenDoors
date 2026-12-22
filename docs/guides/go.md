@@ -121,6 +121,28 @@ build with the same options as Hello. Run `go run ./go/examples/ski --local --si
 from the repository root to try [timed keyboard events](../reference/go/terminal.md#keyboard).
 Ski writes scores in the working directory.
 
+## Edit a multiline message
+
+Inside the session callback, pass a draft to
+[Door.EditText](../reference/go/Door-EditText.md). Use an empty string
+to start a new message. The editor requires ANSI or AVATAR and uses CP437
+even in a UTF-8 session.
+
+```go
+func compose(d *opendoors.Door, draft string) (string, error) {
+    text, err := d.EditText(draft, opendoors.TextEditor{Capacity: 8192})
+    if err != nil {
+        return draft, err
+    }
+    return text, nil
+}
+```
+
+This limits the message to 8192 encoded bytes. Escape and Ctrl-Z both
+finish editing and keep the changes. Save the returned string in your
+application. To let the caller discard edits or resume typing, see the
+[Save, Continue and Discard menu](../reference/go/Door-EditText.md#example).
+
 ## Binary exchange
 
 Use the Binary example with an [ODBIN1 client](examples.md#binary).

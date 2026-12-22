@@ -13,7 +13,7 @@ func (d *Door) Menu(path, choices string) (rune, bool, error)
 Supply a nonempty display path and a nonempty sequence of printable ASCII choices.
 Omit the extension to select a compatible variant. A valid key can interrupt display
 before the end of the file. Otherwise the call waits for a choice. Matching ignores
-case and returns the spelling in the choices. Use [HotkeyMenu](capabilities.md#menus-files-and-editors) for Enter,
+case and returns the spelling in the choices. Use [HotkeyMenu](Door-HotkeyMenu.md) for Enter,
 other controls or display without waiting. Use native path bytes on Unix and
 ASCII paths on Windows. Embedded NULs are invalid.
 

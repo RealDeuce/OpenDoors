@@ -47,6 +47,8 @@ return nil
 
 ## See also
 
+[`Door.Choose`](Door-Choose.md),
+[`Door.HotkeyMenu`](Door-HotkeyMenu.md),
 [`Door.ReadKey`](Door-ReadKey.md),
 [`Door.ReadLine`](Door-ReadLine.md),
 [`Door.Menu`](Door-Menu.md),

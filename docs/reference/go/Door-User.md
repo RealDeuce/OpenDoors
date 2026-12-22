@@ -47,6 +47,7 @@ return d.Println("Ranked play")
 
 ## See also
 
+[`Door.Settings`](Door-Settings.md),
 [`Door.System`](Door-System.md),
 [`Door.Terminal`](Door-Terminal.md),
 [`UserID.Valid`](UserID-Valid.md),

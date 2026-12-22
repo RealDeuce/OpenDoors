@@ -4,13 +4,23 @@
 
 Import `"github.com/RealDeuce/OpenDoors/go/opendoors"`. Configure one
 `Config` value and work with the `*Door` supplied to your callback.
-The examples omit imports and run inside a function returning `error`.
+New examples import the package as `od`. The examples omit imports and run inside a function returning `error`.
 In session examples, `d` is the argument to the [`Config.Run`](Config-Run.md)
 callback.
 
 See [Session settings, editors and operator display](capabilities.md) for
 the native launcher, live records, windows, menus, bitmap graphics,
 absolute deadlines, reservations, operator callbacks and child programs.
+
+| Task | Start here |
+| --- | --- |
+| Configure the launcher or read a custom keyword | [RunWith](Config-RunWith.md) and [callbacks](callbacks.md#launcher-hooks) |
+| Inspect or customize a record | [Settings](Door-Settings.md), [UpdateSettings](Door-UpdateSettings.md) and the [field reference](settings.md) |
+| Edit a message or form | [EditText](Door-EditText.md), [EditField](Door-EditField.md) and [Popup](Door-Popup.md) |
+| Work with a screen region | [WithWindow](Door-WithWindow.md) and [ReadCells](Door-ReadCells.md) |
+| Draw in the operator window | [WithBitmap](Door-WithBitmap.md) and [console personalities](callbacks.md#console-personalities) |
+| Share a deadline across calls | [Elapsed](Door-Elapsed.md), [ReadEventUntil](Door-ReadEventUntil.md) and [Reservation.WaitUntil](Reservation-WaitUntil.md) |
+| Execute a child | [RunProgram](Door-RunProgram.md), [StartProgram](Door-StartProgram.md) and [RunCommand](Door-RunCommand.md) |
 
 ## Config
 
@@ -40,7 +50,7 @@ Avoid embedded NULs. Windows paths must be ASCII.
 | [`cfg.RegisterFlags(fs *flag.FlagSet)`](Config-RegisterFlags.md) | Register [launcher options](../../guides/go.md#session-and-configuration) on `fs`. Parse them before `Run`. |
 | [`cfg.Validate() error`](Config-Validate.md) | Check settings without opening a drop file or claiming the process. |
 | [`cfg.Run(fn func(*Door) error) error`](Config-Run.md) | Start one session, run `fn` on a pinned OS thread and clean up on return or panic. |
-| [`cfg.RunWith(options Setup, fn func(*Door) error) error`](capabilities.md#startup-and-live-settings) | Start a session with native launcher settings and callbacks. |
+| [`cfg.RunWith(options Setup, fn func(*Door) error) error`](Config-RunWith.md) | Start a session with native launcher settings and callbacks. |
 | [`d.Hangup() error`](Door-Hangup.md) | Disconnect early. Return from the callback for normal shutdown. |
 | [`d.Poll() error`](Door-Poll.md), [`d.Sleep(duration time.Duration) error`](Door-Sleep.md) | Service the kernel during computation or a delay. |
 | [`d.ResetInactivity() error`](Door-ResetInactivity.md) | Restart the idle timer after meaningful activity. |
@@ -73,9 +83,13 @@ Use `errors.As` to obtain a `*OpError` with `Op`, `NativeCode` and `Err`.
 | Invalid configuration or arguments | `ErrInvalidParameter`, `ErrEncoding` |
 | Ownership or setup | `ErrAlreadyInitialized`, `ErrInitialization`, `ErrBusy` |
 | Missing capability | `ErrNoANSI`, `ErrNoRemote`, `ErrUnsupported` |
-| Raw I/O or reservation timeout | `ErrTimeout` (also `os.ErrDeadlineExceeded`) |
+| Raw I/O or `WithReservation` timeout | `ErrTimeout` (also `os.ErrDeadlineExceeded`) |
 | Caller loss or shutdown | `ErrDisconnected`, `ErrSessionEnded` |
 | Other native failure | `ErrNative` |
+
+[Reservation.Wait](Reservation-Wait.md) and [Reservation.WaitUntil](Reservation-WaitUntil.md)
+report expiry as `false, nil` and leave the request queued. For input methods
+that return a boolean, check the error before using that boolean.
 
 ## Caller and clock
 

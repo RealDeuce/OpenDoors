@@ -29,10 +29,12 @@ type OpError struct {
 	Err        error
 }
 
+// Error includes the operation, underlying error and native diagnostic.
 func (e *OpError) Error() string {
 	return fmt.Sprintf("%s: %v (native code %d)", e.Op, e.Err, e.NativeCode)
 }
 
+// Unwrap exposes the underlying error for [errors.Is] and [errors.As].
 func (e *OpError) Unwrap() error { return e.Err }
 
 func initializationError(err error) error {

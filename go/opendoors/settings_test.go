@@ -33,8 +33,12 @@ func TestSettings(t *testing.T) {
 					}
 				}
 				must(t, d.UpdateSettings(func(s *od.Settings) error {
+					s.Caller.LoginSecurity = 42
+					s.Caller.Security = 77
+					s.Caller.UserXIRecord = 123456
+					s.Caller.SubscriptionExpiryDate = "12-31-26"
 					s.Caller.Address[2] = "café"
-					s.Caller.Credit = -77
+					s.Caller.NetCredit = 4_000_000_000
 					s.Caller.Alias = "東京"
 					s.Caller.MenuStack[49] = "end"
 					s.Caller.CombinedRecord[199] = 0xfe
@@ -48,7 +52,16 @@ func TestSettings(t *testing.T) {
 				}))
 				got, err := d.Settings()
 				must(t, err)
-				if got.Caller.Address[2] != "café" || got.Caller.Alias != "東京" || got.Caller.Credit != -77 || got.Caller.MenuStack[49] != "end" || got.Caller.CombinedRecord[199] != 0xfe || got.System.BusyPerDay[6] != -1 || got.Prompts.Month[11] != "Déc" || got.Options.BoxChars[1] != '*' || got.Options.ExitLevels[5] != 9 || got.Options.Disabled&od.DisableTimeout == 0 {
+				if got.Caller.LoginSecurity != 42 || got.Caller.Security != 77 {
+					t.Fatalf("login security = %d, current security = %d", got.Caller.LoginSecurity, got.Caller.Security)
+				}
+				if got.Caller.UserXIRecord != 123456 || got.Caller.SubscriptionExpiryDate != "12-31-26" {
+					t.Fatalf("USERSXI.BBS record = %d, subscription expiry = %q", got.Caller.UserXIRecord, got.Caller.SubscriptionExpiryDate)
+				}
+				if got.Caller.NetCredit != 4_000_000_000 {
+					t.Fatalf("NetMail credit = %d", got.Caller.NetCredit)
+				}
+				if got.Caller.Address[2] != "café" || got.Caller.Alias != "東京" || got.Caller.MenuStack[49] != "end" || got.Caller.CombinedRecord[199] != 0xfe || got.System.BusyPerDay[6] != -1 || got.Prompts.Month[11] != "Déc" || got.Options.BoxChars[1] != '*' || got.Options.ExitLevels[5] != 9 || got.Options.Disabled&od.DisableTimeout == 0 {
 					t.Fatal("field round trip")
 				}
 				marker := errors.New("cancel")

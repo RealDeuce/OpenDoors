@@ -10,7 +10,10 @@ The [Go API reference](../docs/reference/go/index.md) covers session ownership,
 display, input, binary transfers and shared files. The
 [extended API](../docs/reference/go/capabilities.md) covers live settings,
 operator hooks, cell rectangles, windows, menus, editors, bitmap display,
-native launcher options and child programs.
+native launcher options and child programs. See the
+[multiline editor example](../docs/reference/go/Door-EditText.md#example),
+[settings fields](../docs/reference/go/settings.md) and
+[callback guide](../docs/reference/go/callbacks.md) for details.
 
 ## Try a local door
 

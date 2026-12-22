@@ -38,6 +38,7 @@ return d.DrawBox(panel)
 
 ## See also
 
+[`Door.WithWindow`](Door-WithWindow.md),
 [`Door.Scroll`](Door-Scroll.md),
 [`Door.SaveScreen`](Door-SaveScreen.md),
 [`Door.SetColor`](Door-SetColor.md),

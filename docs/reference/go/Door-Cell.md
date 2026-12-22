@@ -40,6 +40,8 @@ return d.SetAttribute(first.Attribute)
 
 ## See also
 
+[`Door.ReadCells`](Door-ReadCells.md),
+[`Door.WriteCells`](Door-WriteCells.md),
 [`Door.Cursor`](Door-Cursor.md),
 [`Door.SetAttribute`](Door-SetAttribute.md),
 [`Door.SaveScreen`](Door-SaveScreen.md),

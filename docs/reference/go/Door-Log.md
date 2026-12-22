@@ -10,7 +10,8 @@ func (d *Door) Log(message string) error
 
 ## Description
 
-Set `Config.LogFile` before startup. Supply plain text without line endings or
+Set `Config.LogFile` before startup or call [Door.OpenLog](Door-OpenLog.md)
+during the session. Supply plain text without line endings or
 controls. The binding applies the CP437 conversion policy. The library adds the local
 time and a line ending. Keeping the message within 67 characters keeps the entry under
 80 columns. An explicit flush completes before the call returns.

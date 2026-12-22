@@ -289,12 +289,17 @@ nav:
           - Go session and errors:
               - Overview: reference/go/index.md
               - Settings, editors and operator display: reference/go/capabilities.md
+              - Settings fields: reference/go/settings.md
               - Launching a door:
                   - Config.RegisterFlags: reference/go/Config-RegisterFlags.md
                   - Config.Validate: reference/go/Config-Validate.md
                   - Config.Run: reference/go/Config-Run.md
+                  - Config.RunWith: reference/go/Config-RunWith.md
+                  - Setup.Validate: reference/go/Setup-Validate.md
+                  - SplitCommandLine: reference/go/SplitCommandLine.md
               - Lifetime and polling:
                   - Door.Hangup: reference/go/Door-Hangup.md
+                  - Door.Finish: reference/go/Door-Finish.md
                   - Door.Poll: reference/go/Door-Poll.md
                   - Door.Sleep: reference/go/Door-Sleep.md
               - Caller and terminal:
@@ -303,11 +308,19 @@ nav:
                   - UserID.Bytes: reference/go/UserID-Bytes.md
                   - User.NameBytes: reference/go/User-NameBytes.md
                   - Door.System: reference/go/Door-System.md
+                  - Door.Settings: reference/go/Door-Settings.md
+                  - Door.UpdateSettings: reference/go/Door-UpdateSettings.md
                   - Door.Terminal: reference/go/Door-Terminal.md
                   - Door.Connection: reference/go/Door-Connection.md
+                  - Door.LocalDisplayIsTTY: reference/go/Door-LocalDisplayIsTTY.md
+                  - Door.DetectTerminal: reference/go/Door-DetectTerminal.md
+                  - Door.EightBit: reference/go/Door-EightBit.md
+                  - Door.SetEightBit: reference/go/Door-SetEightBit.md
+                  - Door.SetDTR: reference/go/Door-SetDTR.md
               - Time limits:
                   - Door.TimeRemaining: reference/go/Door-TimeRemaining.md
                   - Door.SetTimeRemaining: reference/go/Door-SetTimeRemaining.md
+                  - Door.Elapsed: reference/go/Door-Elapsed.md
                   - Door.Inactivity: reference/go/Door-Inactivity.md
                   - Door.SetInactivity: reference/go/Door-SetInactivity.md
                   - Door.ResetInactivity: reference/go/Door-ResetInactivity.md
@@ -320,6 +333,9 @@ nav:
                   - Door.Print: reference/go/Door-Print.md
                   - Door.Println: reference/go/Door-Println.md
                   - Door.Printf: reference/go/Door-Printf.md
+                  - Door.PrintMarkup: reference/go/Door-PrintMarkup.md
+                  - Door.ParseAttribute: reference/go/Door-ParseAttribute.md
+                  - Door.Repeat: reference/go/Door-Repeat.md
                   - Door.TextWriter: reference/go/Door-TextWriter.md
                   - TextWriter.Write: reference/go/TextWriter-Write.md
                   - TextWriter.Flush: reference/go/TextWriter-Flush.md
@@ -329,6 +345,8 @@ nav:
                   - Door.WriteEncoded: reference/go/Door-WriteEncoded.md
                   - Door.WriteEmulated: reference/go/Door-WriteEmulated.md
                   - Door.SendFile: reference/go/Door-SendFile.md
+                  - Door.SendFileSection: reference/go/Door-SendFileSection.md
+                  - Door.ListFiles: reference/go/Door-ListFiles.md
               - Color and cursor:
                   - Door.SetColor: reference/go/Door-SetColor.md
                   - Door.SetAttribute: reference/go/Door-SetAttribute.md
@@ -339,19 +357,46 @@ nav:
                   - Door.Cell: reference/go/Door-Cell.md
               - Regions and snapshots:
                   - Door.DrawBox: reference/go/Door-DrawBox.md
+                  - Door.WithWindow: reference/go/Door-WithWindow.md
+                  - Door.ReadCells: reference/go/Door-ReadCells.md
+                  - Door.WriteCells: reference/go/Door-WriteCells.md
                   - Door.Scroll: reference/go/Door-Scroll.md
+                  - Door.ScrollWithoutClear: reference/go/Door-ScrollWithoutClear.md
+                  - Door.ScreenSnapshotSize: reference/go/Door-ScreenSnapshotSize.md
                   - Door.SaveScreen: reference/go/Door-SaveScreen.md
                   - Door.RestoreScreen: reference/go/Door-RestoreScreen.md
+                  - Door.SaveLocalScreen: reference/go/Door-SaveLocalScreen.md
+                  - Door.RestoreLocalScreen: reference/go/Door-RestoreLocalScreen.md
               - Keyboard input:
                   - Door.ReadKey: reference/go/Door-ReadKey.md
                   - Door.ReadEvent: reference/go/Door-ReadEvent.md
                   - Door.ReadEventTimeout: reference/go/Door-ReadEventTimeout.md
+                  - Door.ReadEventUntil: reference/go/Door-ReadEventUntil.md
+                  - Door.ReadInput: reference/go/Door-ReadInput.md
+                  - Door.ReadInputUntil: reference/go/Door-ReadInputUntil.md
+                  - Door.ReadKeyByte: reference/go/Door-ReadKeyByte.md
+                  - Door.PollByte: reference/go/Door-PollByte.md
                   - Door.PollEvent: reference/go/Door-PollEvent.md
                   - Door.KeyPending: reference/go/Door-KeyPending.md
                   - Door.ClearInput: reference/go/Door-ClearInput.md
               - Line editing and choices:
                   - Door.ReadLine: reference/go/Door-ReadLine.md
                   - Door.Answer: reference/go/Door-Answer.md
+                  - Door.Choose: reference/go/Door-Choose.md
+                  - Door.ReadLineRange: reference/go/Door-ReadLineRange.md
+                  - Door.EditField: reference/go/Door-EditField.md
+                  - Door.EditText: reference/go/Door-EditText.md
+                  - EditorMenu.Popup: reference/go/EditorMenu-Popup.md
+              - Hotkeys and popups:
+                  - Door.HotkeyMenu: reference/go/Door-HotkeyMenu.md
+                  - Door.ShowMenu: reference/go/Door-ShowMenu.md
+                  - Door.Popup: reference/go/Door-Popup.md
+                  - Door.ClosePopup: reference/go/Door-ClosePopup.md
+              - Bitmap graphics:
+                  - Door.WithBitmap: reference/go/Door-WithBitmap.md
+                  - Bitmap.Present: reference/go/Bitmap-Present.md
+                  - Bitmap.SetPointerVisible: reference/go/Bitmap-SetPointerVisible.md
+                  - Bitmap.Wait: reference/go/Bitmap-Wait.md
           - Go binary I/O and services:
               - Overview: reference/go/services.md
               - Raw I/O:
@@ -366,13 +411,46 @@ nav:
               - Protocol scopes and Telnet:
                   - Door.TelnetBinary: reference/go/Door-TelnetBinary.md
                   - Door.WithUnsolicitedOutputDisabled: reference/go/Door-WithUnsolicitedOutputDisabled.md
+                  - Door.SetUnsolicitedOutput: reference/go/Door-SetUnsolicitedOutput.md
               - Notifications and operator:
                   - Door.DrainNotifications: reference/go/Door-DrainNotifications.md
                   - Door.Menu: reference/go/Door-Menu.md
                   - Door.PageSysop: reference/go/Door-PageSysop.md
+                  - Door.Chat: reference/go/Door-Chat.md
+                  - Door.SetStatusLine: reference/go/Door-SetStatusLine.md
+                  - Door.SetPersonality: reference/go/Door-SetPersonality.md
               - Logging and reservations:
                   - Door.Log: reference/go/Door-Log.md
+                  - Door.OpenLog: reference/go/Door-OpenLog.md
                   - Door.WithReservation: reference/go/Door-WithReservation.md
+                  - Door.RequestReservation: reference/go/Door-RequestReservation.md
+                  - Reservation.Wait: reference/go/Reservation-Wait.md
+                  - Reservation.WaitUntil: reference/go/Reservation-WaitUntil.md
+                  - Reservation.Close: reference/go/Reservation-Close.md
+              - Child programs:
+                  - Door.RunProgram: reference/go/Door-RunProgram.md
+                  - Door.StartProgram: reference/go/Door-StartProgram.md
+                  - Door.RunCommand: reference/go/Door-RunCommand.md
+          - Go operator callbacks:
+              - Hooks and personalities: reference/go/callbacks.md
+              - Session records:
+                  - HookContext.Settings: reference/go/HookContext-Settings.md
+                  - HookContext.UpdateSettings: reference/go/HookContext-UpdateSettings.md
+                  - Console.Settings: reference/go/Console-Settings.md
+                  - Console.UpdateSettings: reference/go/Console-UpdateSettings.md
+              - Local console:
+                  - Console.Bounds: reference/go/Console-Bounds.md
+                  - Console.SetCursor: reference/go/Console-SetCursor.md
+                  - Console.SetAttribute: reference/go/Console-SetAttribute.md
+                  - Console.Printf: reference/go/Console-Printf.md
+                  - Console.ReadCells: reference/go/Console-ReadCells.md
+                  - Console.WriteCells: reference/go/Console-WriteCells.md
+                  - Console.Age: reference/go/Console-Age.md
+                  - Console.StatusText: reference/go/Console-StatusText.md
+                  - Console.SetStatusText: reference/go/Console-SetStatusText.md
+                  - Console.AddKey: reference/go/Console-AddKey.md
+                  - Console.RemoveKey: reference/go/Console-RemoveKey.md
+                  - Console.RequestUpdate: reference/go/Console-RequestUpdate.md
   - Python:
       - Writing a Python door: guides/python.md
       - API reference:

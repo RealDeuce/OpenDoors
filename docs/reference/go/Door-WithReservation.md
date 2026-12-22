@@ -52,6 +52,8 @@ return d.Printf("Read %d bytes\n", len(scores))
 
 ## See also
 
+[`Door.RequestReservation`](Door-RequestReservation.md),
+[`Reservation.Wait`](Reservation-Wait.md),
 [`Config.Validate`](Config-Validate.md),
 [`Door.Log`](Door-Log.md),
 [`od_reserve_configure`](../api/od_reserve_configure.md),

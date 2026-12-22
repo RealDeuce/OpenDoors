@@ -43,6 +43,7 @@ return nil
 
 ## See also
 
+[`Door.Finish`](Door-Finish.md),
 [`Config.Run`](Config-Run.md),
 [`Door.Connection`](Door-Connection.md),
 [`od_exit`](../api/od_exit.md),

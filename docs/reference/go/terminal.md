@@ -6,6 +6,10 @@ Methods on `*Door` return an `error` unless another result is shown.
 
 See also [Session settings, editors and operator display](capabilities.md).
 
+For interactive editing start with [EditText](Door-EditText.md) for messages,
+[EditField](Door-EditField.md) for forms or [ReadLineRange](Door-ReadLineRange.md)
+for a byte range. See [Popup](Door-Popup.md) for selection menus.
+
 ## Text and files
 
 | Call | Behavior |

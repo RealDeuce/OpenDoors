@@ -11,7 +11,7 @@ func (cfg Config) Run(fn func(*Door) error) error
 ## Description
 
 For native launcher options, advanced settings and callbacks, use
-[Config.RunWith](capabilities.md#startup-and-live-settings).
+[Config.RunWith](Config-RunWith.md).
 
 Use one session per process. Validation precedes the native initialization claim.
 After that claim, even failed startup uses the only attempt. Some fatal V6 startup

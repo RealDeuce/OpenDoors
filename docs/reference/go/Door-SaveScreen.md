@@ -47,6 +47,8 @@ return d.RestoreScreen(saved)
 
 ## See also
 
+[`Door.SaveLocalScreen`](Door-SaveLocalScreen.md),
+[`Door.ScreenSnapshotSize`](Door-ScreenSnapshotSize.md),
 [`Door.RestoreScreen`](Door-RestoreScreen.md),
 [`Door.Terminal`](Door-Terminal.md),
 [`od_save_screen_size`](../api/od_save_screen_size.md),

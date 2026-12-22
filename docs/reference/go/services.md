@@ -4,6 +4,10 @@
 
 See also [Session settings, editors and operator display](capabilities.md).
 
+For a queued request that survives a timeout, use
+[RequestReservation](Door-RequestReservation.md). See [OpenLog](Door-OpenLog.md)
+for late logging and [RunProgram](Door-RunProgram.md) for child processes.
+
 ## Raw transfers
 
 | `*Door` method | Result |

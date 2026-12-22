@@ -798,7 +798,19 @@ This variable is automatically turned on (ie., set to TRUE), when the user begin
 DWORD od_control.user_xi_record;
 ```
 
-This variable contains the number of the user's record in the USERXI.BBS file, if any. This variable is only available under system that produce a Remote Access 1.00 and later style extended door information file.
+RemoteAccess 1.00 and later can give a caller an auxiliary record in
+`USERSXI.BBS`. The `XIrecord` field in `EXITINFO.BBS` carries that record's
+number. Use [`user_num`](#user_num) for the caller's main user database record.
+
+OpenDoors copies the number from the drop file and writes it back when it
+updates the file. The older layout stores 16 bits, so only the low 16 bits
+survive a write. The RemoteAccess 2.x layout stores all 32 bits. OpenDoors
+does not open `USERSXI.BBS`. Leave the number unchanged unless your door
+manages the associated record.
+
+The [RemoteAccess developer notes](https://proboardbbs.com/wiki/doku.php?id=remote_access_y2k_structures)
+describe `XIrecord` in the user record and define the auxiliary record as
+`USERSXIrecord`.
 
 ## Traffic-log fields
 

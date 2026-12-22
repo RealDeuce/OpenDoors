@@ -9,6 +9,12 @@ also apply to callbacks and temporary handles.
 
 ## Startup and live settings
 
+[`Config.RunWith`](Config-RunWith.md) ·
+[`Setup.Validate`](Setup-Validate.md) ·
+[`SplitCommandLine`](SplitCommandLine.md) ·
+[`Door.Settings`](Door-Settings.md) ·
+[`Door.UpdateSettings`](Door-UpdateSettings.md)
+
 Use `Config.RunWith` to pass optional launcher settings and callbacks.
 It validates both `Config` and `Setup` before claiming the session. You
 can also call `setup.Validate()` separately to check the options.
@@ -67,11 +73,12 @@ return d.UpdateSettings(func(s *od.Settings) error {
 | `Caller`, `System`, `Event` | [Caller and BBS records](../control/caller.md), including byte arrays, counters, dates, event schedule, terminal flags and EMSI data. Only fields supported by the active drop-file writer persist at exit. |
 | `Connection` | [Port, transport, buffers, node, launcher format and encoding](../control/connection.md). Configure before initialization. The handle is borrowed. |
 | `State` | Read-only [runtime state](../control/runtime.md), including attribute, last input, error, chat and time deduction. Run owns returning shutdown. |
-| `Options` | [Policy, configuration keywords, log templates, time limits and display](../control/customization.md). Use `DisableFlags`, `PagePolicy`, `Box*` and `Exit*` indices. ForceLocal is a startup setting. Time balances are minutes, inactivity is in seconds and key latency is milliseconds. |
+| `Options` | [Policy, configuration keywords, log templates, time limits and display](../control/customization.md). Use `DisableFlags`, `PagePolicy`, `Box*` and `Exit*` indices. ForceLocal is a startup setting. Time balances are minutes, inactivity is in seconds and the legacy key latency field is ignored. |
 | `Keys`, `Prompts`, `Colors` | Local key bindings, operator messages, month and day names, menu, listing and chat attributes. Use Setup.HotKeys to bind Go actions. |
 | `Windows` | Borrowed application icon handle and show command. Set these before startup on Windows. |
 
-The Go fields carry an `od` tag naming the corresponding member of
+See the [field-by-field settings reference](settings.md) for units, encoded
+limits, array indices and update restrictions. The Go fields carry an `od` tag naming the corresponding member of
 [the C record](../control/index.md). Use `go doc opendoors.CallerSettings`
 and the other group types to inspect the mapping. The binding converts
 legacy text from CP437 and BBSDEV identity fields from UTF-8. Paths use
@@ -80,6 +87,17 @@ for a terminator. Use trusted format templates for time, status and log
 messages. Keep their original conversion types and argument order.
 
 ## Drawing and windows
+
+[`Door.ReadCells`](Door-ReadCells.md) ·
+[`Door.WriteCells`](Door-WriteCells.md) ·
+[`Door.ScrollWithoutClear`](Door-ScrollWithoutClear.md) ·
+[`Door.ScreenSnapshotSize`](Door-ScreenSnapshotSize.md) ·
+[`Door.SaveLocalScreen`](Door-SaveLocalScreen.md) ·
+[`Door.RestoreLocalScreen`](Door-RestoreLocalScreen.md) ·
+[`Door.WithWindow`](Door-WithWindow.md) ·
+[`Door.ParseAttribute`](Door-ParseAttribute.md) ·
+[`Door.PrintMarkup`](Door-PrintMarkup.md) ·
+[`Door.Repeat`](Door-Repeat.md)
 
 | Door method | Behavior |
 | --- | --- |
@@ -114,6 +132,20 @@ return d.WithWindow(area, style, func() error {
 
 ## Menus, files and editors
 
+[`Door.EditText`](Door-EditText.md) ·
+[`EditorMenu.Popup`](EditorMenu-Popup.md) ·
+[`Door.EditField`](Door-EditField.md) ·
+[`Door.ReadLineRange`](Door-ReadLineRange.md) ·
+[`Door.Choose`](Door-Choose.md) ·
+[`Door.ReadKeyByte`](Door-ReadKeyByte.md) ·
+[`Door.PollByte`](Door-PollByte.md) ·
+[`Door.Popup`](Door-Popup.md) ·
+[`Door.ClosePopup`](Door-ClosePopup.md) ·
+[`Door.HotkeyMenu`](Door-HotkeyMenu.md) ·
+[`Door.ShowMenu`](Door-ShowMenu.md) ·
+[`Door.SendFileSection`](Door-SendFileSection.md) ·
+[`Door.ListFiles`](Door-ListFiles.md)
+
 Complete or clear any partial decoded input before switching to a native
 prompt. These editors and hotkeys use CP437 bytes. Use [ReadLine](Door-ReadLine.md)
 for decoded Unicode line input.
@@ -145,6 +177,7 @@ for decoded Unicode line input.
   starts with room for at least 4096 bytes. Grow permits reallocation.
 
 Escape or Ctrl-Z finishes multiline editing by default. For a custom menu,
+see the [Save, Continue and Discard example](Door-EditText.md#example) and
 use the temporary `EditorMenu` while the editor is suspended. Return true to
 finish, false to resume or an error to stop and propagate it.
 
@@ -156,9 +189,28 @@ text, err := d.EditText("", od.TextEditor{
         return i == 0, err
     },
 })
+if err != nil {
+    return err
+}
+return d.Printf("Message length in UTF-8 bytes %d", len(text))
 ```
 
 ## Clock, transport and shared files
+
+[`Door.Elapsed`](Door-Elapsed.md) ·
+[`Door.ReadEventUntil`](Door-ReadEventUntil.md) ·
+[`Door.ReadInput`](Door-ReadInput.md) ·
+[`Door.ReadInputUntil`](Door-ReadInputUntil.md) ·
+[`Door.RequestReservation`](Door-RequestReservation.md) ·
+[`Reservation.Wait`](Reservation-Wait.md) ·
+[`Reservation.WaitUntil`](Reservation-WaitUntil.md) ·
+[`Reservation.Close`](Reservation-Close.md) ·
+[`Door.EightBit`](Door-EightBit.md) ·
+[`Door.SetEightBit`](Door-SetEightBit.md) ·
+[`Door.DetectTerminal`](Door-DetectTerminal.md) ·
+[`Door.SetDTR`](Door-SetDTR.md) ·
+[`Door.SetUnsolicitedOutput`](Door-SetUnsolicitedOutput.md) ·
+[`Door.Finish`](Door-Finish.md)
 
 `Elapsed() (time.Duration, error)` reads the native session clock. Use one
 absolute deadline across multiple operations. `ReadEventUntil(end)` returns
@@ -208,11 +260,21 @@ including zero to poll and `WaitForever`. A timeout leaves the ticket queued.
 
 ## Operator services and child processes
 
+[`Door.LocalDisplayIsTTY`](Door-LocalDisplayIsTTY.md) ·
+[`Door.Chat`](Door-Chat.md) ·
+[`Door.OpenLog`](Door-OpenLog.md) ·
+[`Door.SetPersonality`](Door-SetPersonality.md) ·
+[`Door.SetStatusLine`](Door-SetStatusLine.md) ·
+[`Door.RunProgram`](Door-RunProgram.md) ·
+[`Door.StartProgram`](Door-StartProgram.md) ·
+[`Door.RunCommand`](Door-RunCommand.md)
+
 `LocalDisplayIsTTY()` checks the operator presentation. `Chat()` starts
 sysop chat. The local operator can end it with Escape. `OpenLog(path)`
 starts logging later in a session. An empty path uses the configured name.
 
-Use `Setup.Hooks` for synchronous callbacks and `Setup.HotKeys` for up
+See [operator callbacks and personalities](callbacks.md) for signatures,
+execution rules and console examples. Use `Setup.Hooks` for synchronous callbacks and `Setup.HotKeys` for up
 to 16 operator actions. `HookContext.Settings` and `UpdateSettings` work
 inside the callback. A retained context expires on return. Door methods
 cannot reenter an active native operation. Windows Help and Configure
@@ -247,6 +309,11 @@ only an error. `RunCommand(line)` accepts platform command text, invoking a
 shell on Unix. Never concatenate caller input into a shell command.
 
 ## Bitmap display
+
+[`Door.WithBitmap`](Door-WithBitmap.md) ·
+[`Bitmap.Present`](Bitmap-Present.md) ·
+[`Bitmap.Wait`](Bitmap-Wait.md) ·
+[`Bitmap.SetPointerVisible`](Bitmap-SetPointerVisible.md)
 
 Use `WithBitmap(mode, work)` with a window-capable [SDK](../../guides/building.md)
 and the `opendoors_system` build tag. The default bundled console build,

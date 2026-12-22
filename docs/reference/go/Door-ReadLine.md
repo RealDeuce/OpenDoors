@@ -51,6 +51,9 @@ return nil
 
 ## See also
 
+[`Door.ReadLineRange`](Door-ReadLineRange.md),
+[`Door.EditText`](Door-EditText.md),
+[`Door.EditField`](Door-EditField.md),
 [`Door.Answer`](Door-Answer.md),
 [`Door.ReadEvent`](Door-ReadEvent.md),
 [`Door.Terminal`](Door-Terminal.md),
