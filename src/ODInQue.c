@@ -473,10 +473,10 @@ tODMilliSec ODMaxMSToWait = 0;
  *
  *             Timeout  - Maximum time, in milliseconds, to wait for next input
  *                        event. A value of OD_NO_TIMEOUT causes this function
- *                        to only return when an input event is obtained.
+ *                        to wait until input arrives or shutdown begins.
  *
- *     Return: kODRCSuccess on succes, or kODRCTimeout if the maximum wait time
- *             is exceeded.
+ *     Return: kODRCSuccess on success, kODRCTimeout if the maximum wait time
+ *             is exceeded, or kODRCGeneralFailure if shutdown has begun.
  */
 tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
    tODInputEvent *pEvent, tODMilliSec Timeout)
@@ -487,6 +487,11 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
       && (od_control.od_com_method == COM_SOCKET
          || od_control.od_com_method == COM_DOOR32);
 #endif
+
+   /* The kernel can finish shutdown and free the queue during a wait.
+    * Check before the first access and after each kernel call. */
+   if(eODLifecycleState >= kODLifecycleExitPending)
+      return(kODRCGeneralFailure);
 
    ASSERT(pInputQueueInfo != NULL);
    ASSERT(pEvent != NULL);
@@ -512,13 +517,13 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
          }
          /* Poll both sources before allowing a wait on the port. */
          CALL_KERNEL_IF_NEEDED();
+         if(eODLifecycleState >= kODLifecycleExitPending)
+            return(kODRCGeneralFailure);
          if(ODSemaphoreDown(pInputQueueInfo->hItemCountSemaphore, 0)
             == kODRCSuccess)
          {
             break;
          }
-         if(eODLifecycleState >= kODLifecycleExitPending)
-            return(kODRCGeneralFailure);
          if(Timeout == 0)
             return(kODRCTimeout);
          if(Timeout != OD_NO_TIMEOUT && ODTimerElapsed(&Timer))
@@ -529,6 +534,8 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
          ODMaxMSToWait = Timeout == OD_NO_TIMEOUT ? 250 : ODTimerLeft(&Timer);
          CALL_KERNEL_IF_NEEDED();
          ODMaxMSToWait = 0;
+         if(eODLifecycleState >= kODLifecycleExitPending)
+            return(kODRCGeneralFailure);
       }
    }
    else
@@ -564,10 +571,12 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
 
       /* As long as we don't have new input, we loop, yielding to other */
       /* processes, and then giving od_kernel() a chance to run.        */
-      while(pInputQueueInfo->nInIndex == pInputQueueInfo->nOutIndex)
+      for(;;)
       {
          if(eODLifecycleState >= kODLifecycleExitPending)
             return(kODRCGeneralFailure);
+         if(pInputQueueInfo->nInIndex != pInputQueueInfo->nOutIndex)
+            break;
 
          /* If a timeout has been specified, then ensure that the maximum */
          /* wait time has not elapsed.                                    */
@@ -633,7 +642,8 @@ void ODInQueueEmpty(tODInQueueHandle hInQueue)
    /* Remove all items from the queue. */
    while(ODInQueueWaiting(hInQueue))
    {
-      ODInQueueGetNextEvent(hInQueue, &InputEvent, 0);
+      if(ODInQueueGetNextEvent(hInQueue, &InputEvent, 0) != kODRCSuccess)
+         return;
    }
 }
 

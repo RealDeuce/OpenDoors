@@ -3238,7 +3238,7 @@
           "name": "ODInQueueGetNextEvent",
           "signature_line": 459,
           "body_line": 483,
-          "end_line": 615,
+          "end_line": 624,
           "platforms": [
             "unix",
             "windows",
@@ -3249,9 +3249,9 @@
         },
         {
           "name": "ODInQueueEmpty",
-          "signature_line": 615,
-          "body_line": 628,
-          "end_line": 638,
+          "signature_line": 624,
+          "body_line": 637,
+          "end_line": 648,
           "platforms": [
             "unix",
             "windows",
@@ -3262,9 +3262,9 @@
         },
         {
           "name": "ODInQueueGetLastActivity",
-          "signature_line": 638,
-          "body_line": 654,
-          "end_line": 669,
+          "signature_line": 648,
+          "body_line": 664,
+          "end_line": 679,
           "platforms": [
             "unix",
             "windows",
@@ -3275,9 +3275,9 @@
         },
         {
           "name": "ODInQueueResetLastActivity",
-          "signature_line": 669,
-          "body_line": 682,
-          "end_line": 695,
+          "signature_line": 679,
+          "body_line": 692,
+          "end_line": 705,
           "platforms": [
             "unix",
             "windows",

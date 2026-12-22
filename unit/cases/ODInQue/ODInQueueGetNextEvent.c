@@ -21,6 +21,7 @@
 
 static tODMilliSec ut_kernel_wait;
 static unsigned ut_copy_calls;
+static unsigned ut_exit_on_kernel;
 
 void *utm_memcpy(void *output, const void *input, size_t size)
 {
@@ -85,6 +86,8 @@ void ODCALL utm_od_kernel(void)
 {
    ut_kernel_wait = ODMaxMSToWait;
    ++ut_kernel_calls;
+   if(ut_kernel_calls == ut_exit_on_kernel)
+      eODLifecycleState = kODLifecycleTerminal;
 }
 void ODCALL utm_od_sleep(tODMilliSec milliseconds)
 {
@@ -100,6 +103,7 @@ static void reset_threaded_wait(void)
    ut_semaphore_result = kODRCTimeout;
    ut_semaphore_calls = ut_semaphore_success_call = 0;
    ut_kernel_calls = ut_sleep_calls = 0;
+   ut_exit_on_kernel = 0;
    ut_timer_start_calls = ut_timer_elapsed_calls = ut_timer_left_calls = 0;
    ut_timer_elapsed = FALSE; ut_timer_left = 25;
    ut_copy_calls = ut_locks = ut_unlocks = 0;
@@ -187,6 +191,27 @@ static void console_wait_continues_during_initialization(void)
    UT_ASSERT_EQ_UINT(1, ut_sleep_calls);
 }
 
+static void shutdown_stops_semaphore_polling(void)
+{
+   tODInputEvent output;
+   tODInQueueHandle handle = ut_queue_handle(4, 0, 0);
+   unsigned call;
+
+   for(call = 1; call <= 2; ++call)
+   {
+      reset_threaded_wait();
+      ut_subsystem = kODWindowsSubsystemConsole;
+      ut_exit_on_kernel = call;
+      UT_ASSERT_EQ_INT(kODRCGeneralFailure,
+         utt_ODInQueueGetNextEvent(handle, &output, OD_NO_TIMEOUT));
+      UT_ASSERT_EQ_UINT(call, ut_semaphore_calls);
+      UT_ASSERT_EQ_UINT(call, ut_kernel_calls);
+      UT_ASSERT_EQ_UINT(0, ODMaxMSToWait);
+      UT_ASSERT_EQ_UINT(0, ut_locks);
+      UT_ASSERT_EQ_UINT(0, ut_copy_calls);
+   }
+}
+
 static void console_wait_handles_timeout_and_lifecycle_paths(void)
 {
    tODInputEvent output;
@@ -197,6 +222,8 @@ static void console_wait_handles_timeout_and_lifecycle_paths(void)
    eODLifecycleState = kODLifecycleExitPending;
    UT_ASSERT_EQ_INT(kODRCGeneralFailure,
       utt_ODInQueueGetNextEvent(handle, &output, OD_NO_TIMEOUT));
+   UT_ASSERT_EQ_UINT(0, ut_semaphore_calls);
+   UT_ASSERT_EQ_UINT(0, ut_kernel_calls);
 
    handle = ut_queue_handle(4, 0, 0);
    reset_threaded_wait();
@@ -282,6 +309,7 @@ static const UTTestCase ut_cases[] = {
    {"threaded dequeue", removes_event_after_semaphore_wait},
    {"console cooperative wait", console_wait_polls_the_cooperative_kernel},
    {"console initialization wait", console_wait_continues_during_initialization},
+   {"shutdown during polling", shutdown_stops_semaphore_polling},
    {"console timeout paths", console_wait_handles_timeout_and_lifecycle_paths},
    {"console finite wait", console_finite_wait_uses_the_remaining_period}
 };
@@ -330,6 +358,8 @@ void ODCALL utm_od_kernel(void)
    ++ut_kernel_calls;
    if(ut_kernel_calls == ut_enqueue_on_kernel)
       ut_queue.nInIndex = 1;
+   if(ut_kernel_calls == ut_exit_on_kernel)
+      eODLifecycleState = kODLifecycleTerminal;
 }
 
 static void reset_wait_mocks(void)
@@ -346,6 +376,7 @@ static void reset_wait_mocks(void)
    ut_sleep_calls = 0;
    ut_kernel_calls = 0;
    ut_enqueue_on_kernel = 0;
+   ut_exit_on_kernel = 0;
    ut_copy_calls = 0;
 }
 
@@ -357,7 +388,28 @@ static void an_inactive_session_aborts_the_wait(void)
    eODLifecycleState = kODLifecycleExitPending;
    UT_ASSERT_EQ_INT(kODRCGeneralFailure,
       utt_ODInQueueGetNextEvent(handle, &output, OD_NO_TIMEOUT));
+   UT_ASSERT_EQ_UINT(0, ut_kernel_calls);
    UT_ASSERT_EQ_UINT(0, ut_sleep_calls);
+}
+
+static void shutdown_prevents_dequeue_after_kernel(void)
+{
+   tODInputEvent output;
+   tODInQueueHandle handle;
+   unsigned call;
+
+   for(call = 1; call <= 2; ++call)
+   {
+      handle = ut_queue_handle(4, 0, 0);
+      reset_wait_mocks();
+      ut_exit_on_kernel = ut_enqueue_on_kernel = call;
+      UT_ASSERT_EQ_INT(kODRCGeneralFailure,
+         utt_ODInQueueGetNextEvent(handle, &output, OD_NO_TIMEOUT));
+      UT_ASSERT_EQ_UINT(call, ut_kernel_calls);
+      UT_ASSERT_EQ_UINT(0, ODMaxMSToWait);
+      UT_ASSERT_EQ_UINT(0, ut_copy_calls);
+      UT_ASSERT_EQ_INT(0, ut_queue.nOutIndex);
+   }
 }
 
 static void initializing_session_continues_waiting(void)
@@ -473,6 +525,7 @@ static const UTTestCase ut_cases[] = {
    {"finite wait", finite_wait_uses_only_the_remaining_period},
    {"unlimited wait", unlimited_wait_uses_kernel_period},
    {"initializing session", initializing_session_continues_waiting},
+   {"shutdown during polling", shutdown_prevents_dequeue_after_kernel},
    {"inactive session", an_inactive_session_aborts_the_wait}
 };
 #endif
