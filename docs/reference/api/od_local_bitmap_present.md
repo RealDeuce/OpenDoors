@@ -19,6 +19,12 @@ OpenDoors consumes pixels and palette together before returning and
 retains the rendered frame for repainting. The door can reuse or free
 its source data as soon as the call returns.
 
+After a successful presentation, OpenDoors runs the
+[session kernel](od_kernel.md) if its 250 ms timer is due. This keeps
+carrier and time checks running even in a loop that only draws frames.
+Kernel callbacks can end the session, in which case presentation returns
+`OD_BITMAP_ERROR`. Return from callbacks before using the bitmap API.
+
 The result is `OD_BITMAP_OK` or `OD_BITMAP_ERROR`. Invalid frame
 geometry or an out-of-range palette index leaves the previous frame
 intact. Call on the door thread with a handle returned by

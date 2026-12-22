@@ -11,10 +11,21 @@
       ],
       "functions": [
         {
+          "name": "ODBitmapServiceKernel",
+          "signature_line": 23,
+          "body_line": 28,
+          "end_line": 36,
+          "platforms": [
+            "unix",
+            "windows"
+          ],
+          "test": null
+        },
+        {
           "name": "ODBitmapOpenMode",
-          "signature_line": 22,
-          "body_line": 25,
-          "end_line": 61,
+          "signature_line": 36,
+          "body_line": 39,
+          "end_line": 75,
           "platforms": [
             "unix",
             "windows"
@@ -23,9 +34,9 @@
         },
         {
           "name": "ODBitmapCopyFrame",
-          "signature_line": 61,
-          "body_line": 65,
-          "end_line": 100,
+          "signature_line": 75,
+          "body_line": 79,
+          "end_line": 114,
           "platforms": [
             "unix",
             "windows"
@@ -34,9 +45,9 @@
         },
         {
           "name": "ODBitmapTranslateEvent",
-          "signature_line": 100,
-          "body_line": 104,
-          "end_line": 130,
+          "signature_line": 114,
+          "body_line": 118,
+          "end_line": 144,
           "platforms": [
             "unix",
             "windows"
@@ -45,9 +56,9 @@
         },
         {
           "name": "ODBitmapShutdown",
-          "signature_line": 130,
-          "body_line": 133,
-          "end_line": 135,
+          "signature_line": 144,
+          "body_line": 147,
+          "end_line": 149,
           "platforms": [
             "unix",
             "windows"
@@ -56,9 +67,9 @@
         },
         {
           "name": "od_local_bitmap_open",
-          "signature_line": 135,
-          "body_line": 139,
-          "end_line": 170,
+          "signature_line": 149,
+          "body_line": 153,
+          "end_line": 184,
           "platforms": [
             "unix",
             "windows",
@@ -69,9 +80,9 @@
         },
         {
           "name": "od_local_bitmap_present",
-          "signature_line": 170,
-          "body_line": 173,
-          "end_line": 187,
+          "signature_line": 184,
+          "body_line": 187,
+          "end_line": 202,
           "platforms": [
             "unix",
             "windows",
@@ -82,9 +93,9 @@
         },
         {
           "name": "od_local_bitmap_wait",
-          "signature_line": 187,
-          "body_line": 191,
-          "end_line": 249,
+          "signature_line": 202,
+          "body_line": 206,
+          "end_line": 264,
           "platforms": [
             "unix",
             "windows",
@@ -95,9 +106,9 @@
         },
         {
           "name": "od_local_bitmap_set_pointer_visible",
-          "signature_line": 249,
-          "body_line": 252,
-          "end_line": 268,
+          "signature_line": 264,
+          "body_line": 267,
+          "end_line": 283,
           "platforms": [
             "unix",
             "windows",
@@ -108,9 +119,9 @@
         },
         {
           "name": "od_local_bitmap_close",
-          "signature_line": 268,
-          "body_line": 271,
-          "end_line": 282,
+          "signature_line": 283,
+          "body_line": 286,
+          "end_line": 297,
           "platforms": [
             "unix",
             "windows",

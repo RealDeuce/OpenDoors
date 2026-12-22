@@ -12,6 +12,11 @@ int od_local_bitmap_wait(tODBitmap *bitmap, tODBitmapEvent *event,
 Zero polls the window queue. [`OD_NO_TIMEOUT`](../constants/general.md#od_no_timeout)
 waits indefinitely. Other values specify a maximum wait in milliseconds.
 
+Even an immediate poll runs the [session kernel](od_kernel.md) when its
+250 ms timer is due. An idle wait also services the kernel after each
+wait slice of up to 50 ms. The timeout limits waiting for input. Kernel
+callbacks can delay return or end the session, which gives `OD_BITMAP_ERROR`.
+
 The function returns `OD_BITMAP_OK` when it fills the
 [`tODBitmapEvent`](../types.md#todbitmapevent), `OD_BITMAP_TIMEOUT` on
 an empty poll or expired wait, or `OD_BITMAP_ERROR` on failure. It uses

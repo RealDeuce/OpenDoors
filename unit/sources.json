@@ -2,7 +2,7 @@
   "version": 1,
   "sources": [
     {"path": "src/ODBitmap.c", "platforms": ["unix", "windows", "dos16", "dos32"],
-      "function_platforms": {"ODBitmapOpenMode": ["unix", "windows"], "ODBitmapCopyFrame": ["unix", "windows"], "ODBitmapTranslateEvent": ["unix", "windows"], "ODBitmapShutdown": ["unix", "windows"]}},
+      "function_platforms": {"ODBitmapServiceKernel": ["unix", "windows"], "ODBitmapOpenMode": ["unix", "windows"], "ODBitmapCopyFrame": ["unix", "windows"], "ODBitmapTranslateEvent": ["unix", "windows"], "ODBitmapShutdown": ["unix", "windows"]}},
     {"path": "src/ODAuto.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
     {"path": "src/ODBlock.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
     {"path": "src/ODCFile.c", "platforms": ["unix", "windows", "dos16", "dos32"]},

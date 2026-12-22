@@ -150,6 +150,13 @@ static BOOL wait_for_type(tODBitmap *bitmap, tODBitmapEvent *event,
 }
 #endif
 
+static unsigned kernel_calls;
+
+static void count_kernel_calls(void)
+{
+   ++kernel_calls;
+}
+
 int main(int argc, char **argv)
 {
    static BYTE pixels[644 * 200];
@@ -233,6 +240,29 @@ int main(int argc, char **argv)
    OD_TEST_CHECK(od_local_bitmap_set_pointer_visible(bitmap, TRUE) == OD_BITMAP_OK);
    memset(pixels, 1, sizeof(pixels));
    OD_TEST_CHECK(od_local_bitmap_present(bitmap, &frame) == OD_BITMAP_OK);
+   if(remote)
+   {
+      unsigned i;
+      od_control.od_ker_exec = count_kernel_calls;
+      for(i = 0; i < 2; ++i)
+      {
+#ifdef ODPLAT_WIN32
+         Sleep(300);
+#else
+         sleep(1);
+#endif
+         kernel_calls = 0;
+         if(i == 0)
+         {
+            result = od_local_bitmap_wait(bitmap, &event, 0);
+            OD_TEST_CHECK(result == OD_BITMAP_OK || result == OD_BITMAP_TIMEOUT);
+            OD_TEST_CHECK(kernel_calls == 1);
+         }
+         OD_TEST_CHECK(od_local_bitmap_present(bitmap, &frame) == OD_BITMAP_OK);
+         OD_TEST_CHECK(kernel_calls >= 1);
+      }
+      od_control.od_ker_exec = NULL;
+   }
    pixels[643] = 255;
    OD_TEST_CHECK(od_local_bitmap_present(bitmap, &frame) == OD_BITMAP_OK);
    memset(pixels, 15, sizeof(pixels));
