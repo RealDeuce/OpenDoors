@@ -117,5 +117,17 @@ if(BUILD_TESTING)
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/vote.py"
                     "$<TARGET_FILE:vote>" interop "${OPENDOORS_C_VOTE}")
         set_tests_properties(vote.interop PROPERTIES TIMEOUT 35)
+        foreach(scenario IN ITEMS same_question different_questions)
+            foreach(first IN ITEMS native binding)
+                set(first_vote "${OPENDOORS_C_VOTE}")
+                if(first STREQUAL "binding")
+                    set(first_vote "$<TARGET_FILE:vote>")
+                endif()
+                add_test(NAME vote.${scenario}.${first}
+                    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/vote.py"
+                        "${first_vote}" ${scenario} "${OPENDOORS_C_VOTE}")
+                set_tests_properties(vote.${scenario}.${first} PROPERTIES TIMEOUT 35)
+            endforeach()
+        endforeach()
     endif()
 endif()

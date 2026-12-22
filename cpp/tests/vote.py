@@ -117,6 +117,57 @@ def errors(root, program):
     totals(root, 0, 1)
 
 
+def concurrent_vote(root, first, second, *, same):
+    # Both doors must have read the same user record before either commits.
+    for title in (b"First?", b"Second?"):
+        row = bytearray(664)
+        row[:len(title)] = title
+        row[72:75] = b"Yes"
+        struct.pack_into("<I", row, 552, 1)
+        with (root / "vote.qst").open("ab") as f:
+            f.write(row)
+    with launch(root, [first], node=1, ansi=False) as a:
+        until(a, MENU)
+        a.sendall(b"V1")
+        until(a, b"Enter answer number")
+        with launch(root, [second], node=2, ansi=False) as b:
+            until(b, MENU)
+            b.sendall(b"V1" if same else b"V2")
+            until(b, b"Enter answer number")
+            a.sendall(b"1\r")
+            assert b"TOTAL: 1" in until(a, b"Press [ENTER]")
+            b.sendall(b"1\r")
+            result = until(b, b"Press [ENTER]")
+            data = (root / "vote.qst").read_bytes()
+            flags = (root / "vote.usr").read_bytes()
+            expected = (1, 0 if same else 1)
+            for offset in (556, 616):
+                counts = tuple(struct.unpack_from("<I", data, i * 664 + offset)[0]
+                               for i in range(2))
+                assert counts == expected, (counts, expected)
+            assert len(flags) == 236 and tuple(flags[36:38]) == expected, flags
+            assert (b"Already voted" if same else b"TOTAL: 1") in result, result
+            b.sendall(b"\rE" if same else b"\r\rE")
+        if same:
+            a.sendall(b"\rQE")
+        else:
+            a.sendall(b"\r")
+            screen = bytearray()
+            while b"voted on all" not in screen:
+                part = a.recv(1024)
+                assert part and b"Choose a question" not in screen + part, screen + part
+                screen.extend(part)
+            a.sendall(b"\rE")
+
+
+def same_question(root, first, second):
+    concurrent_vote(root, first, second, same=True)
+
+
+def different_questions(root, first, second):
+    concurrent_vote(root, first, second, same=False)
+
+
 def interop(root, program, native):
     add(root, program)
     play(root, native, [(MENU, b"V1"), (b"Enter answer number", b"1\r"),
@@ -145,5 +196,7 @@ def interop(root, program, native):
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as work:
         test = {"append": append, "contention": contention, "errors": errors,
-                "interop": interop, "last_answer": last_answer}[sys.argv[2]]
+                "interop": interop, "last_answer": last_answer,
+                "same_question": same_question,
+                "different_questions": different_questions}[sys.argv[2]]
         test(Path(work).resolve(), sys.argv[1], *sys.argv[3:])

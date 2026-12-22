@@ -13,6 +13,17 @@ target_include_directories(opendoors_vote_io_test PRIVATE
 set_target_properties(opendoors_vote_io_test PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 add_test(NAME vote_io COMMAND opendoors_vote_io_test)
+add_executable(opendoors_vote_cast_test vote_cast_test.c)
+if(WIN32)
+    # The fixture provides its own reservation functions.
+    target_compile_definitions(opendoors_vote_cast_test PRIVATE OD_WIN32_STATIC)
+endif()
+target_include_directories(opendoors_vote_cast_test PRIVATE
+    "${PROJECT_SOURCE_DIR}/examples" "${PROJECT_SOURCE_DIR}/include")
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/vote_cast")
+add_test(NAME vote_cast COMMAND opendoors_vote_cast_test)
+set_tests_properties(vote_cast PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/vote_cast")
 
 if((UNIX OR MINGW) AND NOT IS_ABSOLUTE "${CMAKE_INSTALL_LIBDIR}")
     find_program(OPENDOORS_PKG_CONFIG_EXECUTABLE pkg-config)

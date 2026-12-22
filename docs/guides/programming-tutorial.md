@@ -753,10 +753,17 @@ unlocked snapshot and lock only for the append: another node could add the
 same caller between those operations. Likewise, a question total must be read
 again under the same lock which protects the increment.
 
-Vote writes these fixed-size structures one record at a time. For such a call,
-`fwrite()` reports success only by returning one; a return of zero is a short
-or failed write and must take the error path before the caller is told that the
-update succeeded.
+The question menu refreshes the caller's flags under `VoteUsers`. Another
+session may still vote while the prompt is open. `VoteCast` reads the
+record again under that reservation, rejects a duplicate and writes the
+claim before releasing the ticket. It then reserves `VoteQuestions`,
+checks that the displayed choice is still valid and updates the counts.
+
+The C example checks each in-place write and close before displaying results.
+If the question update stops before the write, Vote reacquires `VoteUsers`
+and clears only the claimed flag in a freshly read record. A failed write
+or close can leave the count uncertain. See the
+[Vote recovery instructions](examples.md#vote) before retrying.
 
 The reservation wait services OpenDoors checkpoints while it is blocked, so
 callbacks may run during the wait. The application must not pretend it owns a

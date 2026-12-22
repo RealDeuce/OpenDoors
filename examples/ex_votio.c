@@ -352,6 +352,7 @@ BOOL VoteFileClose(tVoteFile *pFile)
    {
       if(fclose(pFile->pfFile) != 0)
       {
+         strcpy(pFile->szError, "Unable to close Vote data file");
          bSuccess = FALSE;
       }
       pFile->pfFile = NULL;
@@ -373,4 +374,121 @@ BOOL VoteFileClose(tVoteFile *pFile)
 const char *VoteFileError(const tVoteFile *pFile)
 {
    return(pFile->szError);
+}
+
+/* A prompt can outlive another session's vote. Read again under VoteUsers,
+ * including when undoing our claim, to preserve every unrelated flag. */
+static tVoteCastResult VoteSetFlag(int nUser, tUserRecord *pUser,
+   int nQuestion, BOOL bClaim)
+{
+   tVoteFile File;
+   tUserRecord Current;
+   tVoteCastResult Result = kVoteCastFailed;
+
+   if(!VoteFileOpen(&File, USER_FILENAME, USER_RESERVATION_NAME, "r+b",
+      FILE_ACCESS_MAX_WAIT))
+      return(kVoteCastFailed);
+
+   if(VoteUserRecordSeek(File.pfFile, nUser)
+      && VoteUserRecordRead(File.pfFile, &Current) == kVoteIOSuccess
+      && strcmp(Current.szUserName, pUser->szUserName) == 0)
+   {
+      if(bClaim && Current.bVotedOnQuestion[nQuestion])
+         Result = kVoteCastDuplicate;
+      else if(VoteUserRecordSeek(File.pfFile, nUser))
+      {
+         Current.bVotedOnQuestion[nQuestion] = bClaim ? 1 : 0;
+         Result = VoteUserRecordWrite(File.pfFile, &Current)
+            ? kVoteCastSuccess : kVoteCastUncertain;
+      }
+   }
+   if(!VoteFileClose(&File))
+      return(kVoteCastUncertain);
+   if(Result == kVoteCastSuccess || Result == kVoteCastDuplicate)
+      *pUser = Current;
+   return(Result);
+}
+
+/* Revalidate the selection while holding VoteQuestions. Other callers can
+ * append answers and change counts while the prompt is on screen. */
+static tVoteCastResult VoteCountAnswer(tQuestionRecord *pCurrent,
+   const tQuestionRecord *pDisplayed, int nAnswer, const char *pszNewAnswer)
+{
+   if(strcmp(pCurrent->szQuestion, pDisplayed->szQuestion) != 0
+      || strcmp(pCurrent->szCreatorName, pDisplayed->szCreatorName) != 0
+      || pCurrent->uCreationTime != pDisplayed->uCreationTime
+      || pCurrent->uTotalVotes == 0xffffffffUL)
+      return(kVoteCastFailed);
+
+   if(nAnswer == NEW_ANSWER)
+   {
+      if(pCurrent->nTotalAnswers >= MAX_ANSWERS)
+         return(kVoteCastFull);
+      if(!pCurrent->bCanAddAnswers || pszNewAnswer == NULL
+         || *pszNewAnswer == '\0'
+         || strlen(pszNewAnswer) >= sizeof(pCurrent->aszAnswer[0]))
+         return(kVoteCastFailed);
+      nAnswer = (int)pCurrent->nTotalAnswers++;
+      strcpy(pCurrent->aszAnswer[nAnswer], pszNewAnswer);
+      pCurrent->auVotesForAnswer[nAnswer] = 0;
+   }
+   else if(nAnswer < 0 || nAnswer >= pCurrent->nTotalAnswers
+      || nAnswer >= pDisplayed->nTotalAnswers
+      || strcmp(pCurrent->aszAnswer[nAnswer], pDisplayed->aszAnswer[nAnswer]) != 0
+      || pCurrent->auVotesForAnswer[nAnswer] == 0xffffffffUL)
+      return(kVoteCastFailed);
+
+   ++pCurrent->auVotesForAnswer[nAnswer];
+   ++pCurrent->uTotalVotes;
+   return(kVoteCastSuccess);
+}
+
+tVoteCastResult VoteCast(int nUser, tUserRecord *pUser, int nQuestion,
+   tQuestionRecord *pQuestion, int nAnswer, const char *pszNewAnswer)
+{
+   tVoteFile File;
+   tQuestionRecord Current;
+   tVoteCastResult Result;
+   BOOL bWriteAttempted = FALSE;
+
+   if(nQuestion < 0 || nQuestion >= MAX_QUESTIONS)
+      return(kVoteCastFailed);
+   Result = VoteSetFlag(nUser, pUser, nQuestion, TRUE);
+   if(Result != kVoteCastSuccess)
+      return(Result);
+
+   /* V6 allows one reservation at a time. Release VoteQuestions before
+    * reacquiring VoteUsers to compensate a known pre-write failure. */
+   Result = kVoteCastFailed;
+   if(VoteFileOpen(&File, QUESTION_FILENAME, QUESTION_RESERVATION_NAME,
+      "r+b", FILE_ACCESS_MAX_WAIT))
+   {
+      if(VoteQuestionRecordSeek(File.pfFile, nQuestion)
+         && VoteQuestionRecordRead(File.pfFile, &Current) == kVoteIOSuccess)
+      {
+         Result = VoteCountAnswer(&Current, pQuestion, nAnswer, pszNewAnswer);
+         if(Result == kVoteCastSuccess)
+         {
+            if(!VoteQuestionRecordSeek(File.pfFile, nQuestion))
+               Result = kVoteCastFailed;
+            else
+            {
+               bWriteAttempted = TRUE;
+               if(!VoteQuestionRecordWrite(File.pfFile, &Current))
+                  Result = kVoteCastUncertain;
+            }
+         }
+      }
+      if(!VoteFileClose(&File))
+         Result = bWriteAttempted ? kVoteCastUncertain : kVoteCastFailed;
+   }
+
+   /* A failed in-place write or close can leave changed counters on disk.
+    * In that case keep the claim and report the need for reconciliation. */
+   if(!bWriteAttempted
+      && VoteSetFlag(nUser, pUser, nQuestion, FALSE) != kVoteCastSuccess)
+      return(kVoteCastUncertain);
+   if(Result == kVoteCastSuccess)
+      *pQuestion = Current;
+   return(Result);
 }

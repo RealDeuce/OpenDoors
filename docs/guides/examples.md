@@ -25,12 +25,21 @@ registry, `VoteUsers` and `VoteQuestions` for reservations, and `vote.log`
 for the activity log. Keep prompts outside reservations. Flush and close
 files before releasing a ticket.
 
-V6 allows one outstanding ticket. The door rechecks the vote flag under
-lock and replaces the files separately. A failed question update attempts
-to undo the caller flag. A crash or failed rollback can leave the records
-inconsistent. Stop all nodes, inspect leftover `.new` files and reconcile
-or restore both files from a consistent backup before restarting. Successful
-writes and closes cannot guarantee durability after a power loss.
+V6 allows one outstanding ticket. After prompting, Vote rechecks and sets
+the caller's flag under `VoteUsers`, then releases that ticket and updates
+the count under `VoteQuestions`. If the question update is known to have
+failed before changing the file, Vote attempts to undo just that flag.
+
+The C example writes individual records in place. If a question write or
+close fails, some or all of the count may already be on disk. The door
+keeps the claim and reports an uncertain update to avoid counting a retry
+twice. The bindings use separate replacement files.
+
+A crash, uncertain write or failed rollback can leave the records
+inconsistent. Stop all nodes, inspect both files and any leftover `.new`
+files, then reconcile the records or restore both files from a consistent
+backup before restarting. Successful writes and closes cannot guarantee
+durability after a power loss.
 
 ## Ski
 
