@@ -25,8 +25,8 @@ Save this script as `hello.py`.
 from opendoors import Door
 
 with Door.from_args(name="Hello", version="1.0", errors="replace") as door:
-    door.println(f"Hello, {door.user.name}!")
-    door.println("Press any key to return to the BBS.")
+    door.print("Hello world! This is a very simple OpenDoors program.\n\r")
+    door.print("Press any key to return to the BBS!\n\r")
     door.read_key()
 ```
 
@@ -106,13 +106,54 @@ inside `with door.suppress_unsolicited_output():`.
 ## Try the examples
 
 The [scripts](https://github.com/RealDeuce/OpenDoors/tree/master/python/examples)
-are standalone consumers. Run them in a disposable working directory.
+run directly with the installed package. From the repository root, use a
+fresh working directory for the files each example creates.
+
+```sh
+mkdir -p build/python-demo
+cd build/python-demo
+python -I ../../python/examples/hello.py --local
+python -I ../../python/examples/ski.py --local
+python -I ../../python/examples/vote.py --local
+```
+
+### Grand Slalom
+
+Press **Enter** to start, **Q** to steer left and **W** to steer right.
+Stay between the banks. The course moves every 100 ms and narrows with
+a beep every 100 frames. ANSI and AVATAR terminals show the block graphics.
+ANSI also shows the skier's trail. Plain terminals use slashes and an
+`o` for the skier.
+
+Press **H** at the menu to see the top 15 scores and their local dates.
+**E** returns to the BBS with exit status **10**, as in the C game.
+The [shared Ski score file](examples.md#ski) uses the dated `SKI2`
+format. Keep older `SKI1` scores and the C game's `skigame.dat` in a
+separate directory. Python leaves incompatible files untouched.
+
+### Vote
+
+Press **A** to add a question. Enter up to 15 answers and finish with a
+blank line. Choose whether callers can add their own answers, then
+confirm the save. Press **V** to vote or **R** to review results.
+Select a question with a single key from **1** through **9** or **A**
+through **H**. Use **N** and **P** to change pages and **Q** to leave the
+list. Type an answer number and press **Enter** to vote.
+
+By default, callers can review only questions they have answered.
+Put `ViewUnanswered Yes` in `door.cfg` to show all results. To supply
+a custom main menu, use OpenDoors [menu files](../reference/python/Door-menu.md)
+with the base name `VOTE`. At the main menu, **P** pages the operator,
+**E** returns to the BBS and **H** asks for confirmation before hanging up.
+
+Vote uses the [C example's records](examples.md#vote). Give simultaneous
+callers distinct remote nodes and use the same
+[reservation registry](../reference/python/services.md#shared-files).
+
+### Other examples
+
 Trivia needs the standard `sqlite3` module. It records scores for known
 IDs in `trivia.sqlite` and offers guest play otherwise.
-
-Vote and Ski share [data files](examples.md) with the other bindings.
-Give simultaneous callers distinct remote nodes and use the same
-[reservation registry](../reference/python/services.md#shared-files).
 Binary requires a dedicated [ODBIN1 client](examples.md#binary).
 
 ## Work with snapshots and context managers

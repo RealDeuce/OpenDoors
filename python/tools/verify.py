@@ -98,11 +98,12 @@ def verify(work, dist):
         "vote", cwd=ROOT/"rust")
     env["PYTHON_DOOR_RUST_VOTE"] = str(ROOT/"rust/target/debug/examples"/
                                         ("vote.exe" if os.name == "nt" else "vote"))
-    # The Windows C example uses the GUI subsystem.
+    # The Windows C examples use the GUI subsystem.
     if os.name != "nt":
         run("cmake", "-S", ROOT, "-B", work/"c", "-DBUILD_TESTING=OFF",
             "-DOPENDOORS_BUILD_SHARED=OFF")
-        run("cmake", "--build", work/"c", "--target", "ex_vote", "--parallel", "4")
+        run("cmake", "--build", work/"c", "--target", "ex_hello", "ex_ski", "ex_vote",
+            "--parallel", "4")
         env["PYTHON_DOOR_C_VOTE"] = str(work/"c/bin/ex_vote")
 
     source = work/"source"

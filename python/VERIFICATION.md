@@ -1,5 +1,49 @@
 # Python verification record
 
+## Hello, Grand Slalom and Vote
+
+Tested the scripts on FreeBSD 15.2-RELEASE amd64 with CPython 3.12.16
+and the wheel from `b7451a2`. Run from the repository root with `$PY`
+pointing to the interpreter in the wheel's environment. For the native
+comparisons, build `ex_hello`, `ex_ski` and `ex_vote` together and set
+`PYTHON_DOOR_C_VOTE` to the absolute path of `ex_vote`. Set
+`PYTHON_DOOR_RUST_VOTE` to the Rust Vote executable.
+
+### Initial failures
+
+```sh
+"$PY" -I -B -m unittest discover -s python/tests -k Doors.test_collision -k Doors.test_ski -k Doors.test_hello -k Doors.test_vote_menu -v
+"$PY" -I -B -m unittest discover -s python/tests -k Doors.test_ski_course -k Doors.test_ski_ranking -k Doors.test_local_ski -k Doors.test_vote_open -k Doors.test_vote_pages -k Doors.test_vote_errors
+"$PY" -I -B -m unittest discover -s python/tests -k Doors.test_ski_linefeed -k Doors.test_vote_write_errors -k Doors.test_vote_user_error -k Doors.test_vote_errors -k Doors.test_c_ -k Doors.test_rust_vote -v
+"$PY" -I -B -m unittest discover -s python/tests -k Doors.test_ski_scores -k Doors.test_ski_ranking
+"$PY" -I -B -m unittest discover -s python/tests -k Doors.test_vote_last_slot
+```
+
+1. Hello printed a personalized greeting. Ski started immediately and
+   Vote lacked the C menu and return prompt.
+2. Ski lacked the course model and dated ranking checks and exited with
+   status 0. Vote lacked the C prompts for open questions, pagination and
+   file errors.
+3. Vote missed the DOS record diagnostic and the user and question write
+   errors. The initial Ski test incorrectly expected LF to start a race.
+   A native run and `od_get_key` confirmed that V6 discards LF. The
+   corrected test checks that LF followed by E exits directly.
+4. Ski rejected dated `SKI2` records. The new tests also check that saving
+   leaves incompatible files intact.
+5. A second voter could take the last free answer slot while the first
+   was typing. The first caller lost the session without the warning.
+   The test now checks the saved answer, rollback and successful retry.
+
+### Reruns
+
+The focused checks passed after the changes. The socket tests compare
+the C and Python output byte for byte through Hello's prompt, Ski's
+first frame and a Vote ballot and results screen in plain and ANSI
+modes. Separate checks cover UTF-8 and AVATAR rendering, local exit
+status, concurrent voters and C and Rust Vote data exchange. A local
+UTF-8 pseudoterminal run showed the colored course and trail. A separate
+two-player run checked Python and Rust reading each other's dated scores.
+
 ## Python binding coverage review
 
 Tested on FreeBSD 15.2-RELEASE amd64 with CPython 3.12.16, starting
