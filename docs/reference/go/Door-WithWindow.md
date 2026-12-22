@@ -18,13 +18,14 @@ columns. `Settings.Options.BoxChars` controls the border glyphs.
 
 The callback can use the door. Cursor coordinates still refer to the
 original active window. Move the cursor into the interior explicitly.
-Nest calls to restore overlapping rectangles in reverse order. Returning
-or panicking runs cleanup. If the session already ended, cleanup can only
+Overlapping windows restore in reverse order of opening. If an earlier
+callback returns or panics first, restoration waits until the later windows
+close. The call performing restoration reports any cleanup errors. If the session already ended, cleanup can only
 release storage.
 
 ## Return value
 
-The callback error and any restoration error are joined. A failed open skips the callback.
+The callback error and any restoration errors reported by this call are joined. A failed open skips the callback.
 
 ## Errors
 

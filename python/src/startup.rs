@@ -27,6 +27,17 @@ pub fn configure(
         logging_enabled: bool, deferred_log_file: PathBuf, display_style: od::DisplayStyle,
         native_help: String, win_main_args: Vec<u8>, multiple_personalities: bool,
     );
+    if let Some(v) = opts.get_item("host_managed_sighup")? {
+        let enabled = bool::read(&v)?;
+        #[cfg(unix)]
+        {
+            b = b.host_managed_sighup(enabled);
+        }
+        #[cfg(not(unix))]
+        if enabled {
+            return Err(crate::Unsupported::new_err("SIGHUP requires Unix"));
+        }
+    }
     if let Some(v) = opts.get_item("default_personality")? {
         b = b.default_personality(v.extract::<&str>()?.into());
     }

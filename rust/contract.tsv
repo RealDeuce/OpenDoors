@@ -122,6 +122,7 @@ constant	DIS_INFOFILE	windows,unix,dos16,dos32	adapter	Exit, session and feature
 constant	DIS_LOCAL_INPUT	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs
 constant	DIS_LOCAL_OVERRIDE	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs
 constant	DIS_NAME_PROMPT	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs
+constant	DIS_SIGHUP	windows,unix,dos16,dos32	adapter	Host signal management	check_abi.py,input.rs
 constant	DIS_SYSOP_KEYS	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs
 constant	DIS_TIMEOUT	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs
 constant	DOOR32SYS	windows,unix,dos16,dos32	adapter	DropFileFormat identifies each supported native layout.	check_abi.py,caller.rs
@@ -622,6 +623,7 @@ function	od_local_display_is_tty	windows,unix,dos16,dos32	adapter	Terminal capab
 function	od_log_open	windows,unix,dos16,dos32	adapter	Vote services	check_abi.py,services.rs
 function	od_log_write	windows,unix,dos16,dos32	adapter	Vote services	check_abi.py,services.rs
 function	od_multiline_edit	windows,unix,dos16,dos32	adapter	Typed field and multiline editors	check_abi.py,editors.rs
+function	od_notify_hangup	unix	adapter	Host hangup notification	check_abi.py,input.rs
 function	od_page	windows,unix,dos16,dos32	adapter	Vote services	check_abi.py,services.rs
 function	od_parse_cmd_line	windows,unix,dos16,dos32	adapter	Full native console and Windows GUI parser with owned arguments and endpoint checks	check_abi.py,native_args.rs
 function	od_parse_cmd_line_cons	windows	adapter	Full native console and Windows GUI parser with owned arguments and endpoint checks	check_abi.py,native_args.rs

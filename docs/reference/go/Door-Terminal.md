@@ -23,8 +23,7 @@ A `Terminal` and nil error. `Columns` and `Rows` are integers, `ANSI` is boolean
 
 ## Errors
 
-This reads the session state without probing the peer. Use the callback goroutine. An
-overlapping call can return `ErrBusy`. An operation that triggers native shutdown
+This reads the session state without probing the peer. An operation that triggers native shutdown
 reports `ErrSessionEnded`.
 
 ## Example

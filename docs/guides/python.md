@@ -82,11 +82,16 @@ bytes. Use ASCII paths on Windows.
 
 ## Ownership and errors
 
-Keep every door call on the thread that entered the context. Leave the
+Keep the door instance on the thread that entered the context. Leave the
 `with` block to return to the BBS, or call `door.hangup()` to disconnect.
 A native startup failure can exit the process. See [ownership and
 errors](../reference/python/index.md#ownership-and-errors) for shutdown
 and exception handling.
+
+On Unix, pass `host_managed_sighup=True` when the application handles
+`SIGHUP`. A listener thread can call the static
+[`Door.notify_hangup()`](../reference/python/Door-notify_hangup.md)
+without accessing the door instance.
 
 ## Moving from C
 

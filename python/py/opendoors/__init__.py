@@ -1014,6 +1014,7 @@ class ConsolePersonality:
 
 
 class _Startup(TypedDict, total=False):
+    host_managed_sighup: bool
     copyright: str
     legacy: LegacySettings
     window: WindowOptions
@@ -1789,6 +1790,11 @@ class Door:
     def println(self, text: str = "") -> None:
         """Display literal text followed by CR LF."""
         self.print(text + "\r\n")
+
+    @staticmethod
+    def notify_hangup() -> None:
+        """Report a Unix stdio disconnect from any Python thread."""
+        _native.Session.notify_hangup()
 
     @property
     def connection(self) -> Connection:

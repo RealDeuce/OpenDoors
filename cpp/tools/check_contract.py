@@ -73,6 +73,9 @@ def check():
                         "ODPLAT_WIN32", "OD_WIN32_STATIC"}:
                     if "windows" not in row["platforms"]:
                         raise SystemExit(f"review Windows support for {key}")
+                elif name == "od_notify_hangup":
+                    if row["platforms"] != ["unix"]:
+                        raise SystemExit(f"review Unix support for {key}")
                 elif not {"unix", "windows"} <= set(row["platforms"]):
                     raise SystemExit(f"review platform-specific use of {key}")
                 if kind == "function" and name in TEXT_EQUIVALENT:

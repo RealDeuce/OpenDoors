@@ -10,6 +10,9 @@ func SplitCommandLine(text string) ([]string, error)
 
 ## Description
 
+This uses the same lock as door operations, including startup and
+shutdown. Call it outside native hooks and settings edits to avoid `ErrBusy`.
+
 Pass the text following the executable name. Windows honors quoted
 whitespace, empty quoted arguments and its backslash rules. Unix splits at
 whitespace and treats quotes literally. No command is executed. If you

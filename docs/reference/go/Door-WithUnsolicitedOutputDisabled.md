@@ -15,8 +15,11 @@ including retries. Warnings, chat and shell requests are deferred. Explicit writ
 callbacks, carrier detection, idle checks and session limits remain active. Restoring
 output can dispatch pending work and end the session.
 
-The callback can perform door I/O and nest another scope. Deferred restoration runs on
-return or panic and is skipped if the session already ended.
+The callback can perform door I/O and nest another scope. Overlapping scopes
+restore in reverse order of entry. If an earlier callback finishes first,
+the later scope performs both restorations and reports any cleanup errors.
+This also applies on panic. Shutdown skips restoration. Coordinate explicit
+writes across goroutines to avoid interleaving protocol bytes.
 
 ## Return value
 

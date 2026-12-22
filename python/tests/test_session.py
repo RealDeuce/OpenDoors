@@ -80,10 +80,12 @@ class Sessions(unittest.TestCase):
 
     def test_thread(self):
         self.child("""
-            import copy, importlib, pickle, threading, opendoors
-            with opendoors.Door(local=True, silent=True) as d:
+            import copy, importlib, os, pickle, threading, opendoors
+            with opendoors.Door(local=True, silent=True, host_managed_sighup=os.name == 'posix') as d:
                 failures = []
                 def work():
+                    if os.name == 'posix':
+                        opendoors.Door.notify_hangup()
                     for func in (d.poll, d.close, d.hangup, opendoors.Door(local=True).__enter__):
                         try:
                             func()

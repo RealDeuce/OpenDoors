@@ -22,7 +22,7 @@ A `time.Duration` since initialization, valid only for this session.
 
 ## Errors
 
-An overlapping operation gives `ErrBusy`. An expired door gives `ErrSessionEnded`.
+An expired door gives `ErrSessionEnded`.
 
 ## Example
 

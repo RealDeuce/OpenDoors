@@ -40,6 +40,12 @@ pub(crate) const HEADER_VERSION: (u8, u8, u8) = (
     (VERSION & 15) as u8,
 );
 
+#[cfg(unix)]
+pub(crate) fn notify_hangup() {
+    // SAFETY: This operation only sets a lock-free flag, independent of session state.
+    unsafe { sys::od_notify_hangup() }
+}
+
 // V6 can initiate shutdown from inside any cooperative call. The hook is
 // process-lifetime, cannot unwind and never reaches back into a Rust borrow.
 static EXITING: AtomicBool = AtomicBool::new(false);

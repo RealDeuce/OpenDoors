@@ -549,6 +549,7 @@ clear bits retain normal behavior:
 | [`DIS_LOCAL_INPUT`](../constants/session.md#dis_local_input) | Do not place ordinary local-keyboard input into the caller input queue. Local sysop command keys remain active. The kernel reads this bit while processing local input. |
 | [`DIS_SYSOP_KEYS`](../constants/session.md#dis_sysop_keys) | Disable both local sysop command keys and ordinary local-keyboard input. The kernel reads it during the session. |
 | [`DIS_DTR_DISABLE`](../constants/session.md#dis_dtr_disable) | Do not send the configured DTR-response-disabling modem command when closing a Win32 serial port which OpenDoors opened itself. It has no effect on a borrowed handle or a non-Windows connection. |
+| [`DIS_SIGHUP`](../constants/session.md#dis_sighup) | Leave Unix hangup signals to the host. Set before initialization. |
 | [`DIS_NAME_PROMPT`](../constants/session.md#dis_name_prompt) | Suppress the local name prompt when forced local mode has no caller name. OpenDoors reads it during initialization. |
 
 The configuration keyword `NoDTRDisable` sets

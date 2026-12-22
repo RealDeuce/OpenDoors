@@ -26,6 +26,7 @@ All entries below belong to `Door`. Assign new settings to writable properties. 
 | [`log()`](Door-log.md) | Append a line to the configured log file and flush it. |
 | [`menu()`](Door-menu.md) | Display a menu and read a choice. Return None if the file cannot open. |
 | [`page_sysop()`](Door-page_sysop.md) | Prompt the caller for a reason and request an operator page. |
+| [`Door.notify_hangup()`](Door-notify_hangup.md) | Forward a Unix standard I/O hangup from any thread. |
 | [`poll()`](Door-poll.md) | Service the cooperative kernel during computation. |
 | [`print()`](Door-print.md) | Display literal text on both screens. |
 | [`println()`](Door-println.md) | Display literal text followed by CR LF. |

@@ -301,6 +301,14 @@ Do not prompt for the caller's name when OpenDoors automatically enters local
 mode without user information. The application must tolerate or supply the
 remaining default name.
 
+### `DIS_SIGHUP`
+
+Set this bit before initialization on Unix when the application manages
+`SIGHUP`. OpenDoors leaves the signal mask and pending hangups alone for the
+entire session. Changing the bit later has no effect. Report a disconnect
+with [`od_notify_hangup()`](../api/od_notify_hangup.md). Standard I/O still
+detects end of stream independently. This bit has no effect on other platforms.
+
 ## BBS event status
 
 [`od_control.event_status`](../control/caller.md#event_status) uses these

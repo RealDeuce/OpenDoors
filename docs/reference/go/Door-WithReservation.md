@@ -15,8 +15,11 @@ printable ASCII bytes for the case-sensitive name. Distinct resources may procee
 independently. V6 allows one outstanding request per session. Local sessions share one
 identity. See [multi-node operation](../../guides/multinode.md#named-reservations).
 
-Supply a non-nil callback. It runs synchronously while the ticket is held. Door calls
-from inside it return `ErrBusy`. Deferred release runs even on panic. `WaitForever`
+Supply a non-nil callback. It runs synchronously while the ticket is held. The session lock
+is free during the work, so the callback and other goroutines can call the
+door. Another reservation request returns `ErrBusy`. Native shutdown releases
+the ticket even if work is still running. Avoid calls that may end the session
+until protected writes are complete. Deferred release runs even on panic. `WaitForever`
 removes the deadline. Zero requests a single attempt. Finite waits round up to whole
 milliseconds. The maximum is 4,294,967,294 ms. The timeout bounds ticket waiting. It
 cannot interrupt a blocking filesystem call and does not bound work after acquisition.

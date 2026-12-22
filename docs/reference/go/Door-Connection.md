@@ -41,6 +41,7 @@ return nil
 
 ## See also
 
+[`NotifyHangup`](NotifyHangup.md),
 [`Door.Poll`](Door-Poll.md),
 [`Door.DrainNotifications`](Door-DrainNotifications.md),
 [`Door.ReadRaw`](Door-ReadRaw.md),

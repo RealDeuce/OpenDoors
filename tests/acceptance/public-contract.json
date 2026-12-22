@@ -65,6 +65,10 @@
       "tier": "push",
       "description": "DOS personality SDK and static Windows console helpers"
     },
+    "unix.hangup": {
+      "tier": "push",
+      "description": "Host-managed stdio carrier loss"
+    },
     "windows.control": {
       "tier": "push",
       "description": "Windows-only public control fields"
@@ -1668,6 +1672,19 @@
     {
       "kind": "constant",
       "name": "DIS_NAME_PROMPT",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "DIS_SIGHUP",
       "platforms": [
         "windows",
         "unix",
@@ -8697,6 +8714,17 @@
       "evidence": [
         "symbols.exports",
         "input.interactive"
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "od_notify_hangup",
+      "platforms": [
+        "unix"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "unix.hangup"
       ]
     },
     {

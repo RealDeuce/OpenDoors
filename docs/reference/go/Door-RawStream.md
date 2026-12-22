@@ -11,8 +11,8 @@ func (d *Door) RawStream() *RawStream
 ## Description
 
 The returned adapter shares the session and transport. Each new adapter has
-independent read and write deadlines, initially unset. Calls still belong on the
-callback goroutine. Use one adapter with `io.ReadFull` when a protocol requires an
+independent read and write deadlines, initially unset. Share the pointer between
+goroutines. Reads and writes take turns with every other session operation. Use one adapter with `io.ReadFull` when a protocol requires an
 exact record. Suppress unsolicited output around the entire exchange.
 
 ## Return value

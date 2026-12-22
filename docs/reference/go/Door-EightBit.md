@@ -20,7 +20,7 @@ True for an eight-bit path and false for a seven-bit path. Check the error befor
 
 ## Errors
 
-An active call can give `ErrBusy`. An expired door gives `ErrSessionEnded`.
+An expired door gives `ErrSessionEnded`.
 
 ## Example
 

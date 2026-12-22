@@ -1,6 +1,7 @@
 // Package opendoors runs one synchronous BBS door session per process.
 //
-// Start with [Config.Run]. Only its callback goroutine may use the [Door].
+// Start with [Config.Run]. Goroutines can share the [Door] until the
+// callback returns. Native callbacks cannot reenter the door.
 // Save caller information with [Door.User], [Door.System] and [Door.Terminal].
 // Their snapshots outlive the session. Return from the callback to release
 // the session and report errors to the launcher.
@@ -16,29 +17,35 @@ package opendoors
 
 import (
 	"errors"
-	"runtime"
 	"sync"
 	"sync/atomic"
 
 	"github.com/RealDeuce/OpenDoors/go/opendoors/internal/native"
 )
 
-// Door is valid only on the goroutine executing the Run callback.
+// Door serializes operations across goroutines, including blocking waits.
+// Join workers before returning from Run. A queued call cannot interrupt
+// another operation or wake a blocked reader.
 // Copies refer to the same session and expire together.
 type Door struct {
 	state *session
 }
 
 type session struct {
-	mu                sync.Mutex
-	ended             bool
-	returned, logging bool
-	policy            EncodingErrors
-	decoder           decoder
-	ticket            *Door
-	popups            [11]bool
+	mu                   sync.Mutex
+	ended                bool
+	returned, editing    atomic.Bool
+	logging              bool
+	windows, suppression []*scope
+	policy               EncodingErrors
+	decoder              decoder
+	ticket               *Door
+	popups               [11]bool
 }
 
+// The command line splitter uses native state even outside Run. It shares
+// the lock with startup, the one session, and shutdown.
+var process session
 var claimed atomic.Bool
 
 // Run claims the only native initialization attempt in this process.
@@ -52,6 +59,7 @@ func (cfg Config) Run(fn func(*Door) error) error {
 
 // RunWith starts a session like [Config.Run] with additional launcher settings
 // and hooks. Both cfg and options are validated before claiming the process.
+// On Unix the binding forwards SIGHUP unless BeforeInit sets DisableSIGHUP.
 func (cfg Config) RunWith(options Setup, fn func(*Door) error) (err error) {
 	if fn == nil {
 		return ErrInvalidParameter
@@ -66,8 +74,9 @@ func (cfg Config) RunWith(options Setup, fn func(*Door) error) (err error) {
 	if !claimed.CompareAndSwap(false, true) {
 		return ErrAlreadyInitialized
 	}
-	runtime.LockOSThread()
-	defer runtime.UnlockOSThread()
+	s := &process
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	defer native.ReleaseSettings()
 	defer native.CheckHooks()
 	if code := native.Prepare(setup); code != 0 {
@@ -76,14 +85,19 @@ func (cfg Config) RunWith(options Setup, fn func(*Door) error) (err error) {
 	if err := options.apply(cfg.EncodingErrors); err != nil {
 		return initializationError(err)
 	}
+	stopHangup := watchHangup()
+	defer stopHangup()
 	if code := native.Start(); code != 0 {
 		return initializationError(failure("initialize", code))
 	}
-	s := &session{policy: cfg.EncodingErrors, logging: cfg.LogFile != "" || options.EnableLog}
+	s.policy = cfg.EncodingErrors
+	s.logging = cfg.LogFile != "" || options.EnableLog
+	s.mu.Unlock()
 	defer func() {
+		// Reject queued work as soon as the application returns. Wait for
+		// the active operation before closing and releasing native state.
+		s.returned.Store(true)
 		s.mu.Lock()
-		defer s.mu.Unlock()
-		s.returned = true
 		if !s.ended {
 			if cleanup := s.close(0, false); cleanup != nil {
 				err = errors.Join(err, cleanup)
@@ -97,28 +111,72 @@ func (cfg Config) RunWith(options Setup, fn func(*Door) error) (err error) {
 		}
 	}
 	if s.logging {
-		if err := s.result("open log", native.OpenLog()); err != nil {
+		if err := d.OpenLog(""); err != nil {
 			return initializationError(err)
 		}
 	}
 	return fn(d)
 }
 
-// enter protects against concurrent re-entry as well as expired handles.
+// Native callbacks cannot wait for the operation that invoked them. An
+// application settings edit also runs under the lock and cannot reenter.
+func (s *session) lock() error {
+	if native.InCallback() || s.editing.Load() {
+		return ErrBusy
+	}
+	s.mu.Lock()
+	return nil
+}
+
+// enter serializes ordinary operations and rejects expired handles.
 // The successful caller must release the lock after the entire operation.
 func (d *Door) enter() (*session, error) {
 	if d == nil || d.state == nil {
 		return nil, ErrSessionEnded
 	}
 	s := d.state
-	if !s.mu.TryLock() {
-		return nil, ErrBusy
+	if s.returned.Load() {
+		return nil, ErrSessionEnded
 	}
-	if s.ended {
+	if err := s.lock(); err != nil {
+		return nil, err
+	}
+	if s.ended || s.returned.Load() {
 		s.mu.Unlock()
 		return nil, ErrSessionEnded
 	}
 	return s, nil
+}
+
+// A later window or suppression scope can still be active when an
+// earlier callback returns. Restore completed scopes in reverse open order.
+type scope struct {
+	done    bool
+	restore func() error
+}
+
+// Called with mu held. Run application work unlocked and return with mu held.
+func (s *session) withScope(stack *[]*scope, work, restore func() error) (err error) {
+	current := &scope{restore: restore}
+	*stack = append(*stack, current)
+	s.mu.Unlock()
+	defer func() {
+		s.mu.Lock()
+		current.done = true
+		for len(*stack) > 0 {
+			i := len(*stack) - 1
+			top := (*stack)[i]
+			if !top.done {
+				break
+			}
+			(*stack)[i] = nil
+			*stack = (*stack)[:i]
+			if cleanup := top.restore(); cleanup != nil {
+				err = errors.Join(err, cleanup)
+			}
+		}
+	}()
+	return work()
 }
 
 func (s *session) close(level int32, hangup bool) error {

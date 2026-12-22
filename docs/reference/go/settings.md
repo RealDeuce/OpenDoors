@@ -269,6 +269,7 @@ Use `&^=` to clear one without changing other bits.
 | `DisableLocalInput` | Exclude ordinary local keystrokes while retaining operator commands. |
 | `DisableSysopKeys` | Suppress both operator commands and ordinary local input. |
 | `DisableDTR` | Omit the configured modem command for disabling DTR response. |
+| `DisableSIGHUP` | Go sets this before native startup. Set it yourself in `BeforeInit` to opt out of the Go listener and forward disconnects with [`NotifyHangup`](NotifyHangup.md). |
 | `DisableNamePrompt` | Skip the local caller name prompt at startup. |
 
 ### Exit codes and log messages

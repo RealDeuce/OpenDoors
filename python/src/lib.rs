@@ -258,6 +258,17 @@ impl Session {
             .collect())
     }
 
+    #[staticmethod]
+    fn notify_hangup() -> PyResult<()> {
+        #[cfg(unix)]
+        {
+            Door::notify_hangup();
+            Ok(())
+        }
+        #[cfg(not(unix))]
+        Err(Unsupported::new_err("SIGHUP requires Unix"))
+    }
+
     fn poll(&self, py: Python<'_>) -> PyResult<()> {
         self.call(py, Door::poll)
     }

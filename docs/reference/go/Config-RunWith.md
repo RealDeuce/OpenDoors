@@ -12,16 +12,16 @@ func (cfg Config) RunWith(options Setup, fn func(*Door) error) (err error)
 
 `cfg.RunWith(od.Setup{}, fn)` behaves like [Config.Run](Config-Run.md).
 Use a keyed `od.Setup` value for additional services. Pass a non-nil `fn`.
-Only its goroutine can use the supplied door. Each native callback has its
+Goroutines may share the door during `fn`. Each native callback has its
 own [access rules](callbacks.md).
 
 ### Startup order
 
-1. Validate `cfg` and `options`. Claim the one initialization attempt and pin the owner thread.
+1. Validate `cfg` and `options`. Claim the one initialization attempt.
 2. Apply `Config` defaults, the native configuration filename, explicit port and eight-bit preference.
-3. Call `BeforeInit` on a detached [Settings](settings.md) value. Its changes are validated before use.
+3. Call `BeforeInit` on a detached [Settings](settings.md) value. Its changes are validated before use. Set [`DisableSIGHUP`](settings.md#disableflags) here if the application already manages Unix hangup signals.
 4. Register hooks, hotkeys and personalities. Apply the selected native argument parser if requested.
-5. Initialize OpenDoors, including configured file and launcher processing. Initialization replaces many prompts and display defaults.
+5. On Unix, arrange [hangup delivery](NotifyHangup.md). Initialize OpenDoors, including configured file and launcher processing. Initialization replaces many prompts and display defaults.
 6. Apply `Config.Inactivity` if supplied, check configured logging and invoke `fn`. Use [Door.UpdateSettings](Door-UpdateSettings.md) here for live overrides.
 
 ### Setup fields

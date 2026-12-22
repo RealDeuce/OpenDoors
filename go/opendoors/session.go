@@ -104,6 +104,10 @@ func SplitCommandLine(text string) ([]string, error) {
 	if strings.IndexByte(text, 0) >= 0 {
 		return nil, ErrInvalidParameter
 	}
+	if err := process.lock(); err != nil {
+		return nil, err
+	}
+	defer process.mu.Unlock()
 	args, ok := native.Split(text)
 	if !ok {
 		return nil, ErrNative
@@ -247,7 +251,14 @@ func (r *Reservation) Close() error {
 
 // SetUnsolicitedOutput returns the previous setting. Re-enabling can dispatch
 // deferred warnings or close the session.
-func (d *Door) SetUnsolicitedOutput(enabled bool) (bool, error) { return d.unsolicited(enabled, false) }
+func (d *Door) SetUnsolicitedOutput(enabled bool) (bool, error) {
+	s, err := d.enter()
+	if err != nil {
+		return false, err
+	}
+	defer s.mu.Unlock()
+	return s.unsolicited(enabled)
+}
 
 // OpenLog starts logging during a session. An empty path uses the configured name.
 func (d *Door) OpenLog(path string) error {

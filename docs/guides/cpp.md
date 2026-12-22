@@ -109,6 +109,10 @@ visible. Leave the lifecycle, hooks and control structure to the binding.
 Independent plugins or another binding cannot coordinate initialization
 through the C++ inline state.
 
+On Unix, include `feature::sighup` in the builder's disabled features
+when handling `SIGHUP` yourself. A signal handler or listener thread can call
+[`door::notify_hangup()`](../reference/cpp/door-notify_hangup.md) without a door reference.
+
 Call `finish()` to return to the BBS and report shutdown errors. Use
 `hangup()` only to request disconnection. For checked cleanup when your
 application throws, pass a callable to [`door_builder::run`](../reference/cpp/index.md#opening-and-closing).

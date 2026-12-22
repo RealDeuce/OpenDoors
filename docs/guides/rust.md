@@ -91,6 +91,11 @@ only initialization attempt. The claim remains consumed on native failure,
 shutdown, unwinding or a forgotten owner. Do not operate the same native
 instance through another wrapper, plugin or raw API in parallel.
 
+On Unix, use [`host_managed_sighup(true)`](../reference/rust/DoorBuilder-host_managed_sighup.md)
+when the host manages `SIGHUP`. A listener thread can call
+[`Door::notify_hangup()`](../reference/rust/Door-notify_hangup.md) without
+borrowing the session.
+
 `run` returns to the BBS on success and on application error. A simultaneous
 cleanup error is preserved in `Error::Cleanup`. Use `init` and a consuming
 `finish` or `hangup` to choose explicitly. Drop attempts cleanup without

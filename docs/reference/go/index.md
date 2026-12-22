@@ -49,7 +49,7 @@ Avoid embedded NULs. Windows paths must be ASCII.
 | --- | --- |
 | [`cfg.RegisterFlags(fs *flag.FlagSet)`](Config-RegisterFlags.md) | Register [launcher options](../../guides/go.md#session-and-configuration) on `fs`. Parse them before `Run`. |
 | [`cfg.Validate() error`](Config-Validate.md) | Check settings without opening a drop file or claiming the process. |
-| [`cfg.Run(fn func(*Door) error) error`](Config-Run.md) | Start one session, run `fn` on a pinned OS thread and clean up on return or panic. |
+| [`cfg.Run(fn func(*Door) error) error`](Config-Run.md) | Start one session, run `fn` and clean up on return or panic. |
 | [`cfg.RunWith(options Setup, fn func(*Door) error) error`](Config-RunWith.md) | Start a session with native launcher settings and callbacks. |
 | [`d.Hangup() error`](Door-Hangup.md) | Disconnect early. Return from the callback for normal shutdown. |
 | [`d.Poll() error`](Door-Poll.md), [`d.Sleep(duration time.Duration) error`](Door-Sleep.md) | Service the kernel during computation or a delay. |
@@ -60,10 +60,29 @@ validation error and try again. Once `Run` claims the process, even a
 failed setup consumes the only attempt. Setup errors before the callback
 starts match `ErrInitialization`.
 
-The callback owns every door call and runs on a pinned OS thread.
-Use other goroutines for ordinary Go work and pass their results to
-the owner. Overlapping calls can return `ErrBusy`. The guard cannot
-enforce goroutine identity.
+During `Run` or `RunWith`, goroutines can share the door and its copies.
+A session mutex serializes calls, including [command-line splitting](SplitCommandLine.md)
+and [notification drains](Door-DrainNotifications.md). The binding does
+not pin the application to an OS thread. A blocking call holds the lock
+throughout the wait. Another door call cannot interrupt it. Use bounded
+waits when other goroutines also need the door.
+
+Join workers before returning from the callback. Cleanup waits for the
+active operation. Queued door calls check for shutdown after acquiring
+the lock and return `ErrSessionEnded` if the session has ended. A sequence
+of calls, such as moving the cursor and printing, can interleave with other
+goroutines. Coordinate those sequences in the application.
+
+[Native callbacks](callbacks.md) run inside the operation that triggered
+them. Calling the door from one returns `ErrBusy`. The binding also returns
+`ErrBusy` for calls made while an application [settings edit](Door-UpdateSettings.md)
+is in progress. Never wait inside a callback for another goroutine that
+needs the session lock.
+
+On Unix the binding forwards `SIGHUP` automatically. Set
+[`DisableSIGHUP`](settings.md#disableflags) in `Setup.BeforeInit` to take
+over signal delivery. [`NotifyHangup`](NotifyHangup.md) can run from any
+goroutine without waiting for the session lock.
 
 Native shutdown ends all door copies. A fatal V6 startup path can
 terminate the process. Return errors to `Run` instead of calling `os.Exit`

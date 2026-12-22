@@ -219,10 +219,13 @@ func TestReservation(t *testing.T) {
 						}
 					}
 					must(t, d.WithReservation("VoteQuestions", 0, func() error {
-						if !errors.Is(d.Poll(), od.ErrBusy) {
-							t.Fatal("prompt while locked")
+						must(t, d.Poll())
+						if _, err := d.RequestReservation("Other"); !errors.Is(err, od.ErrBusy) {
+							t.Fatalf("second ticket during work: %v", err)
 						}
-						return nil
+						done := make(chan error, 1)
+						go func() { done <- d.Poll() }()
+						return <-done
 					}))
 					must(t, os.WriteFile(filepath.Join(shared, "release"), nil, 0600))
 					marker := errors.New("write failed")

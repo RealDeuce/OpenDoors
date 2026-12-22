@@ -12,6 +12,8 @@ import (
 	"unsafe"
 )
 
+func InCallback() bool { return C.odgo_in_callback() != 0 }
+
 type Hooks struct {
 	BeforeExit, AfterChat, BeforeShell, AfterShell, Kernel, Help, Configure, Usage func()
 	BeforeChat, MissingFile                                                        func() bool

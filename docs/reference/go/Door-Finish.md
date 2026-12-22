@@ -27,7 +27,7 @@ Nil on successful cleanup. Return this result from the callback to propagate it.
 
 ## Errors
 
-Overlapping use gives `ErrBusy` and repeated shutdown gives `ErrSessionEnded`. Failures writing a log or drop file can give `ErrNative`. A cleanup error does not reopen the session.
+This waits for the active operation. Repeated shutdown gives `ErrSessionEnded`. Failures writing a log or drop file can give `ErrNative`. A cleanup error does not reopen the session.
 
 ## Example
 

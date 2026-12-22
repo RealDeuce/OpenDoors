@@ -21,8 +21,7 @@ The row, column and a nil error. Check the error before using either coordinate.
 
 ## Errors
 
-An invalid position returned by the native model reports `ErrInvalidParameter`. Use
-the callback goroutine. An overlapping call can return `ErrBusy`.
+An invalid position returned by the native model reports `ErrInvalidParameter`.
 
 ## Example
 

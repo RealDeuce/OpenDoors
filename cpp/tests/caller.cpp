@@ -42,6 +42,9 @@ void configuration()
     for (int i = 0; i < 39; ++i)
         program += "é";
     auto d = door::builder().program(program, "v☃").errors(encoding_errors::replace)
+#ifdef ODPLAT_NIX
+        .set(fields::disable, feature::info_file | feature::name_prompt | feature::sighup)
+#endif
         .node(12).max_time(3min).inactivity({200s, 17s}).text_encoding(encoding::cp437)
         .telnet_binary_fallback(telnet_binary::both).parse_args(11, args).open();
     auto* c = od_control_get();
@@ -50,6 +53,10 @@ void configuration()
     CHECK(c->od_silent_mode && c->info_path[0] == 0);
     CHECK(d.system().node == 23);
     CHECK(d.terminal().columns == 80 && d.terminal().rows == 23);
+#ifdef ODPLAT_NIX
+    CHECK(c->od_disable & DIS_SIGHUP);
+    door::notify_hangup();
+#endif
     CHECK(d.connection() == connection::local);
     CHECK(d.time_remaining() == time_balance(4min));
     CHECK(d.inactivity() == (inactivity_policy{200s, 17s}));

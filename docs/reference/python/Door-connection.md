@@ -37,6 +37,7 @@ if door.connection is Connection.LOCAL:
 
 ## See also
 
+[`Door.notify_hangup`](Door-notify_hangup.md),
 [`Door.poll`](Door-poll.md),
 [`Door.drain_notifications`](Door-drain_notifications.md),
 [`Door.read_raw`](Door-read_raw.md),

@@ -53,6 +53,10 @@ pub(super) unsafe fn startup(ptr: *mut sys::tODControl, config: &DoorBuilder) {
         if let Some(n) = config.capacity {
             (*ptr).od_in_buf_size = n + 1;
         }
+        #[cfg(unix)]
+        if config.host_managed_sighup {
+            (*ptr).od_disable |= sys::DIS_SIGHUP as u16;
+        }
         for &(feature, on) in &config.features {
             (*ptr).od_disable = toggle((*ptr).od_disable, feature, on);
         }

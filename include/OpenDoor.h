@@ -763,6 +763,7 @@ typedef void(ODFAR OD_PERSONALITY_PROC)(BYTE);
 #define DIS_SYSOP_KEYS        0x0040
 #define DIS_DTR_DISABLE       0x0080
 #define DIS_NAME_PROMPT       0x0100
+#define DIS_SIGHUP            0x0200  /* Unix: host manages SIGHUP from startup */
 
 /* Event status settings. */
 #define ES_DELETED            0
@@ -1229,6 +1230,9 @@ ODAPIDEF BOOL ODCALL   od_add_personality(const char *pszName, BYTE btOutputTop,
                           OD_PERSONALITY_PROC *pfPerFunc);
 ODAPIDEF void ODCALL   od_autodetect(INT nFlags);
 ODAPIDEF BOOL ODCALL   od_carrier(void);
+#ifdef ODPLAT_NIX
+ODAPIDEF void ODCALL   od_notify_hangup(void);
+#endif
 ODAPIDEF void ODCALL   od_chat(void);
 ODAPIDEF void ODCALL   od_clear_keybuffer(void);
 ODAPIDEF void ODCALL   od_clr_line(void);

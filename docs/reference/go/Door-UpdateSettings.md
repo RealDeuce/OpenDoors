@@ -19,8 +19,8 @@ live record persists to a drop file only when that format writes the field.
 `Options.ForceLocal` cannot change. See the [field rules](settings.md)
 for encoded lengths, time ranges and format strings.
 
-Keep edits short. The session lock is held throughout, so another Door call
-inside `edit` gives `ErrBusy`. Configure startup-only fields through
+Keep edits short. The session lock is held throughout. A door call made
+during the edit, including from another goroutine, gives `ErrBusy`. Configure startup-only fields through
 `Setup.BeforeInit`.
 
 ## Return value

@@ -22,7 +22,7 @@ Nil when the flag was recorded. A subsequent `EightBit` reads the new value.
 
 ## Errors
 
-Overlapping calls give `ErrBusy`. After shutdown the setter gives `ErrSessionEnded`.
+After shutdown the setter gives `ErrSessionEnded`.
 
 ## Example
 

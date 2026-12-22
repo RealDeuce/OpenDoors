@@ -201,12 +201,9 @@ expand it into Hello as the API lands.
   Validate before claiming the process-wide initialization attempt.
   Once claimed, never reset it, including after native failure, return or
   panic. Copies of a door must share the same validity state.
-- Serialize native entry. The callback goroutine owns the door. Pin it
-  with `runtime.LockOSThread` for the V6 session, then unlock after cleanup.
-  This is a wrapper policy. The [native threading rules](threading.md)
-  require serialization. Pinning alone cannot prevent other goroutines
-  from calling methods. Guard overlapping use and reject expired handles.
-  Let background goroutines exchange ordinary Go data with the owner.
+- Serialize native entry across goroutines, including blocking waits.
+  Allow the runtime to schedule the session on different OS threads.
+  Handle Unix hangups in Go. Reject callback reentry and expired handles.
 - Defer returning cleanup on success, errors and panic. Preserve a panic
   during unwinding and join simultaneous application and cleanup failures
   with `errors.Join`. Support explicit `Hangup` and prevent double shutdown.
@@ -286,7 +283,7 @@ events and timeouts. Document V6 escape-sequence polling delays.
 Expose `Poll`, cooperative `Sleep` and inactivity reset. Use synchronous
 calls for progress. Ski should wait until its next frame, recalculate
 the remaining budget after input and advance frames even under continuous
-input. No background goroutine should enter OpenDoors.
+input. Keep kernel processing cooperative.
 
 **Exit check.** Run Hello end to end. Exercise local keys, remote scan
 codes, fragmented input, idle expiry, disconnection, clearing type-ahead
@@ -404,7 +401,7 @@ same consumers in all available combinations before changing defaults.
 
 | Go contract | V6 implementation | Check against the V7 draft |
 | --- | --- | --- |
-| One attempt, explicit startup and cleanup | Guard process state, pin owner and detect automatic exit | Configuration setters, initialization status and returning shutdown. Retain serialization. |
+| One attempt, explicit startup and cleanup | Serialize calls and detect automatic exit | Configuration setters, initialization status and returning shutdown. Retain serialization. |
 | Owned snapshots and live values | Copy packed fields and transient strings | Copy accessor results. Distinguish local updates from BBS persistence. |
 | Unicode and timed input | CP437 conversion, incremental UTF-8 and key decoding | UTF-8 text, Unicode events, source and timeout semantics |
 | Terminal operations | Convert to one-based native coordinates | Pass zero-based positions directly and review the pending color model. |

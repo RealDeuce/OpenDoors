@@ -79,6 +79,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <signal.h>
+#include <stdatomic.h>
 #include <fcntl.h>
 #include <errno.h>
 #endif
@@ -152,7 +153,10 @@ static BOOL ODKrnlDeliverTimeMessage(char *pszMessage,
 #ifdef ODPLAT_NIX
 static sigset_t HangupMask;
 static BOOL bRestoreHangup;
-static BOOL bCarrierHangup;
+static BOOL bHostHandlesHangup;
+/* A host handler may run before initialization or on another thread. */
+_Static_assert(ATOMIC_INT_LOCK_FREE == 2, "Hangup notification must be lock-free");
+static atomic_int bCarrierHangup;
 #endif
 #ifdef ODPLAT_WIN32
 static tODMutex KernelStateLock;
@@ -235,12 +239,16 @@ tODResult ODKrnlInitialize(void)
 #ifdef ODPLAT_NIX
    sigset_t previous;
 
-   /* Only undo a block introduced by this session. */
-   if(sigemptyset(&HangupMask) == -1 || sigaddset(&HangupMask, SIGHUP) == -1
-      || sigprocmask(SIG_BLOCK, &HangupMask, &previous) == -1)
-      return kODRCGeneralFailure;
-   bRestoreHangup = sigismember(&previous, SIGHUP) == 0;
-   bCarrierHangup = FALSE;
+   bHostHandlesHangup = (od_control.od_disable & DIS_SIGHUP) != 0;
+   bRestoreHangup = FALSE;
+   if(!bHostHandlesHangup)
+   {
+      /* Only undo a block introduced by this session. */
+      if(sigemptyset(&HangupMask) == -1 || sigaddset(&HangupMask, SIGHUP) == -1
+         || sigprocmask(SIG_BLOCK, &HangupMask, &previous) == -1)
+         return kODRCGeneralFailure;
+      bRestoreHangup = sigismember(&previous, SIGHUP) == 0;
+   }
 #endif
 
    /* Initialize time of next status update and next time deduction. */
@@ -279,6 +287,12 @@ tODResult ODKrnlInitialize(void)
 
 
 #ifdef ODPLAT_NIX
+/* Async-signal-safe. Leave all session work to the next carrier check. */
+ODAPIDEF void ODCALL od_notify_hangup(void)
+{
+   bCarrierHangup = TRUE;
+}
+
 /* Consume only the first SIGHUP used for stdio carrier detection. Keep
  * reporting carrier loss without taking a subsequent signal from the host. */
 BOOL ODKrnlHangupPending(void)
@@ -291,6 +305,7 @@ BOOL ODKrnlHangupPending(void)
 #endif
 
    if(bCarrierHangup) return TRUE;
+   if(bHostHandlesHangup) return FALSE;
    if(sigpending(&pending) == -1 || sigismember(&pending, SIGHUP) != 1)
       return FALSE;
    if(!bRestoreHangup) return TRUE;

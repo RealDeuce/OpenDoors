@@ -3,21 +3,23 @@
 Install an `od.Hooks` value through [Config.RunWith](Config-RunWith.md).
 This page uses `od` for `github.com/RealDeuce/OpenDoors/go/opendoors`.
 Each hook is optional. Leave a function nil to keep the ordinary behavior.
-For queued observations that you can read on the session goroutine,
+For queued observations that any goroutine can read,
 enable `Config.Notifications` and use [Door.DrainNotifications](Door-DrainNotifications.md).
 
 ## Lifetime and errors
 
 Native code calls the hook while it is processing an operation. Keep the
-hook short. Do not call a `Door` method from it. Use the supplied
+hook short. A `Door` call from the hook returns `ErrBusy`. Other goroutines
+can queue calls, so waiting for them inside the hook can deadlock. Use the supplied
 [HookContext.Settings](HookContext-Settings.md) or
 [HookContext.UpdateSettings](HookContext-UpdateSettings.md) to inspect or edit
-the suspended session. Only use these on the callback goroutine, during
+the suspended session. Hooks can run on different goroutines across
+calls. Only use the supplied objects on the callback goroutine, during
 that invocation. Copies of the context expire on return. Settings snapshots
 remain usable subject to the usual [privacy and handle rules](settings.md).
 
 Most hooks have no error result. Preserve any error in application-owned
-state and report it from the owner after control returns. A panic caught
+state and report it after control returns. A panic caught
 by the native callback bridge is re-raised after session cleanup. A panic
 is unsuitable for requesting an immediate stop. Native help and fatal
 launcher errors can exit the process directly.

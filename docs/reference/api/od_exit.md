@@ -26,6 +26,8 @@ calling thread. Run shutdown on the initializing thread to restore that
 thread's mask. Other signals are unaffected. A pending `SIGHUP` that standard I/O did not consume for
 [`carrier loss`](od_carrier.md) can then run the host's handler or terminate
 the process under the default disposition.
+With [`DIS_SIGHUP`](../constants/session.md#dis_sighup) set at startup,
+shutdown leaves the host's `SIGHUP` mask unchanged.
 
 Failure of the activity log's final entry, flush, or close does not prevent the
 remaining shutdown work and does not replace `nErrorLevel`. OpenDoors records

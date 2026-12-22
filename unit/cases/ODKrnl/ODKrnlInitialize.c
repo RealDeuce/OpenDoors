@@ -101,6 +101,7 @@ static void reset_initialization(void)
    ut_times[1] = 200;
    ut_time_calls = 0;
 #ifdef ODPLAT_NIX
+   od_control.od_disable = 0;
    ut_empty_calls = ut_add_calls = ut_mask_calls = 0;
    ut_failure = ut_preblocked = 0;
 #endif
@@ -135,13 +136,12 @@ static void initializes_cooperative_kernel_state(void)
    UT_ASSERT_EQ_UINT(1, ut_add_calls);
    UT_ASSERT_EQ_UINT(1, ut_mask_calls);
    UT_ASSERT(bRestoreHangup);
-   UT_ASSERT(!bCarrierHangup);
+   UT_ASSERT(!bHostHandlesHangup);
    reset_initialization();
    ut_preblocked = 1;
-   bCarrierHangup = TRUE;
    UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODKrnlInitialize());
    UT_ASSERT(!bRestoreHangup);
-   UT_ASSERT(!bCarrierHangup);
+   UT_ASSERT(!bHostHandlesHangup);
 #endif
 #ifdef ODPLAT_WIN32
    UT_ASSERT_EQ_UINT(1, ut_initialize_calls);
@@ -200,6 +200,19 @@ static void reports_state_lock_initialization_failure_and_reuses_the_lock(void)
 #endif
 
 #ifdef ODPLAT_NIX
+static void leaves_host_signal_mask_alone(void)
+{
+   reset_initialization();
+   od_control.od_disable |= DIS_SIGHUP;
+   ut_failure = 3;
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODKrnlInitialize());
+   UT_ASSERT_EQ_UINT(0, ut_empty_calls);
+   UT_ASSERT_EQ_UINT(0, ut_add_calls);
+   UT_ASSERT_EQ_UINT(0, ut_mask_calls);
+   UT_ASSERT(bHostHandlesHangup);
+   UT_ASSERT(!bRestoreHangup);
+}
+
 static void reports_signal_setup_failure(void)
 {
    int i;
@@ -215,6 +228,7 @@ static void reports_signal_setup_failure(void)
 
 static const UTTestCase ut_cases[] = {
 #ifdef ODPLAT_NIX
+   {"host signal mask", leaves_host_signal_mask_alone},
    {"signal setup", reports_signal_setup_failure},
 #endif
    {"state", initializes_cooperative_kernel_state},

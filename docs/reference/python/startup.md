@@ -105,6 +105,7 @@ with Door(native_args=sys.argv[1:], on_native_option=options.__setitem__) as doo
 | `graphics` | [Graphics](types.md#graphics) with ANSI, AVATAR and RIP defaults for sessions without a record. |
 | `session_policy` | [SessionPolicy](Door-session_policy.md) applied after startup, including paging, keyboard and display settings. |
 | `exit_policy` | [ExitPolicy](Door-exit_policy.md) with optional exit levels. Automatic process termination bypasses Python cleanup. |
+| `host_managed_sighup` | Set to `True` on Unix to receive `SIGHUP` yourself. Forward it with [`Door.notify_hangup`](Door-notify_hangup.md). Defaults to `False`. |
 | `features` | Mapping from [Feature](types.md#feature) to Boolean. Startup allows all switches. Only a [subset](Door-set_feature_enabled.md) can change later. |
 | `input_capacity` | Usable event count 1–65,534. Default 255. |
 | `logging_enabled` | Boolean permission to log. Enabling alone does not open a file. |

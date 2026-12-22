@@ -93,6 +93,9 @@ public:
     user_info user() const { return detail::user(native_); }
     system_info system() const { return detail::system(native_); }
     terminal_info terminal() const { return detail::terminal(native_); }
+#ifdef ODPLAT_NIX
+    static void notify_hangup() noexcept { od_notify_hangup(); }
+#endif
     opendoors::connection connection() const { return detail::carrier(native_); }
     time_balance time_remaining() const { return detail::remaining(native_); }
     void set_time_remaining(std::chrono::minutes value) { detail::remaining(native_, value); }

@@ -10,9 +10,10 @@ func (r *RawStream) SetWriteDeadline(t time.Time) error
 
 ## Description
 
-Supply a `time.Time` for subsequent calls. A zero time removes the limit. An elapsed
-deadline is accepted and makes the next affected operation return `ErrTimeout`
-immediately. A deadline applies across multiple calls, so partial progress cannot
+Supply a `time.Time` for subsequent calls. A zero time removes the limit.
+The adapter checks the deadline when it obtains the session lock. If it
+has expired, the operation returns `ErrTimeout` before starting I/O.
+Changes do not interrupt an active call or wake a queued goroutine. A deadline applies across multiple calls, so partial progress cannot
 extend it. The other direction keeps its previous deadline.
 
 ## Return value

@@ -26,7 +26,7 @@ An `od.Settings` value containing the current records. Unsupplied fields can be 
 
 ## Errors
 
-Malformed UTF-8 may give `ErrEncoding` under the strict policy. Overlap gives `ErrBusy` and a closed session gives `ErrSessionEnded`.
+Malformed UTF-8 may give `ErrEncoding` under the strict policy. A closed session gives `ErrSessionEnded`.
 
 ## Example
 

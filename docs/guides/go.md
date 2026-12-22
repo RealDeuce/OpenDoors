@@ -94,11 +94,35 @@ step or resource generator in the consuming project.
 
 ## Session and configuration
 
-The callback owns all door calls and runs on a pinned OS thread. Return
-errors to `Run` so cleanup can finish before `log.Fatal` exits the process.
-A fatal native startup error can still terminate the process. See
+Goroutines can share the `*Door` during `Run`. Calls run one at a time.
+A blocking read continues servicing native timers but holds up other door
+calls, including `Hangup`. Use a bounded read if another goroutine needs
+to update the screen or stop the session. Unrelated Go work can proceed.
+
+For example, run a lookup while waiting for a key. Here `lookup` returns
+a string and does its work without calling the door.
+
+```go
+result := make(chan string, 1)
+go func() { result <- lookup() }()
+_, err := d.ReadKey()
+text := <-result
+if err != nil {
+    return err
+}
+return d.Println(text)
+```
+
+Join workers before returning from the callback. Return errors to `Run` so
+cleanup can finish before `log.Fatal` exits the process. A fatal native
+startup error can still terminate the process. See
 [session ownership](../reference/go/index.md#session-ownership) and
 [errors](../reference/go/index.md#errors) for details.
+
+On Unix, the binding receives `SIGHUP` through `os/signal` and reports
+carrier loss automatically. To handle the signal yourself, set
+`od.DisableSIGHUP` in `Setup.BeforeInit` and call
+[`od.NotifyHangup()`](../reference/go/NotifyHangup.md) from your listener.
 
 Register flags on your own `flag.FlagSet` or set the fields directly.
 

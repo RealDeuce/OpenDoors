@@ -232,6 +232,17 @@ if(UNIX)
                 ENVIRONMENT "BBSDEV_DRP=${CMAKE_CURRENT_BINARY_DIR}/output.drp;OPENDOORS_LOCAL_DISPLAY=off")
         endforeach()
     endforeach()
+    find_package(Threads REQUIRED)
+    opendoors_acceptance_test(hangup_notify hangup_notify_test.c manual)
+    target_link_libraries(opendoors_acceptance_hangup_notify PRIVATE Threads::Threads)
+    add_test(NAME acceptance.hangup_notify_auto
+        COMMAND opendoors_acceptance_hangup_notify automatic)
+    add_test(NAME acceptance.hangup_notify_early
+        COMMAND opendoors_acceptance_hangup_notify early)
+    set_tests_properties(acceptance.hangup_notify acceptance.hangup_notify_auto
+        acceptance.hangup_notify_early PROPERTIES
+        RESOURCE_LOCK opendoors-dropfiles TIMEOUT 5
+        ENVIRONMENT "BBSDEV_DRP=${CMAKE_CURRENT_BINARY_DIR}/notify.drp;OPENDOORS_LOCAL_DISPLAY=off")
     opendoors_acceptance_test(hangup_mask hangup_mask_test.c host)
     foreach(mode blocked observed unobserved repeated)
         add_test(NAME acceptance.hangup_mask_${mode}

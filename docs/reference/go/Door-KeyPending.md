@@ -21,8 +21,7 @@ A boolean and nil error. Ignore the boolean if the error is non-nil.
 
 ## Errors
 
-Use the callback goroutine. An overlapping call can return `ErrBusy`. An operation
-that triggers native shutdown reports `ErrSessionEnded`.
+An operation that triggers native shutdown reports `ErrSessionEnded`.
 
 ## Example
 

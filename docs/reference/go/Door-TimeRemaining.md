@@ -21,8 +21,7 @@ zero for a saturated counter.
 
 ## Errors
 
-Use the callback goroutine. An overlapping call can return `ErrBusy`. An operation
-that triggers native shutdown reports `ErrSessionEnded`.
+An operation that triggers native shutdown reports `ErrSessionEnded`.
 
 ## Example
 

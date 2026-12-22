@@ -10,7 +10,8 @@ func (r *RawStream) Write(p []byte) (int, error)
 
 ## Description
 
-The adapter calculates the time left at the start of each call. A zero deadline allows
+The adapter calculates the time left after it obtains the session lock.
+A zero deadline allows
 indefinite waiting. Use caller-encoded bytes. NUL is valid. There is no display
 conversion, emulation or local echo. Telnet always doubles IAC. Outside transmit
 BINARY, a lone CR becomes CR NUL. Keep CR LF in one block. A timeout may leave part of

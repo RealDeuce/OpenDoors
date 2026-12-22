@@ -131,6 +131,7 @@ nav:
               - od_free_split_cmd_line: reference/api/od_free_split_cmd_line.md
           - Connection and terminal:
               - od_carrier: reference/api/od_carrier.md
+              - od_notify_hangup: reference/api/od_notify_hangup.md
               - od_set_dtr: reference/api/od_set_dtr.md
               - od_set_port: reference/api/od_set_port.md
               - od_autodetect: reference/api/od_autodetect.md
@@ -248,6 +249,7 @@ nav:
                   - door::system: reference/cpp/door-system.md
                   - door::terminal: reference/cpp/door-terminal.md
                   - door::connection: reference/cpp/door-connection.md
+                  - door::notify_hangup: reference/cpp/door-notify_hangup.md
                   - door::local_display_is_tty: reference/cpp/door-local_display_is_tty.md
                   - door::eight_bit: reference/cpp/door-eight_bit.md
                   - door::set_eight_bit: reference/cpp/door-set_eight_bit.md
@@ -409,6 +411,7 @@ nav:
                   - Door.UpdateSettings: reference/go/Door-UpdateSettings.md
                   - Door.Terminal: reference/go/Door-Terminal.md
                   - Door.Connection: reference/go/Door-Connection.md
+                  - NotifyHangup: reference/go/NotifyHangup.md
                   - Door.LocalDisplayIsTTY: reference/go/Door-LocalDisplayIsTTY.md
                   - Door.DetectTerminal: reference/go/Door-DetectTerminal.md
                   - Door.EightBit: reference/go/Door-EightBit.md
@@ -567,6 +570,7 @@ nav:
                   - Door.system: reference/python/Door-system.md
                   - Door.terminal: reference/python/Door-terminal.md
                   - Door.connection: reference/python/Door-connection.md
+                  - Door.notify_hangup: reference/python/Door-notify_hangup.md
               - Time limits:
                   - Door.time_remaining: reference/python/Door-time_remaining.md
                   - Door.inactivity: reference/python/Door-inactivity.md
@@ -743,6 +747,7 @@ nav:
                   - DoorBuilder::node: reference/rust/DoorBuilder-node.md
                   - DoorBuilder::enable: reference/rust/DoorBuilder-enable.md
                   - DoorBuilder::disable: reference/rust/DoorBuilder-disable.md
+                  - DoorBuilder::host_managed_sighup: reference/rust/DoorBuilder-host_managed_sighup.md
                   - DoorBuilder::graphics: reference/rust/DoorBuilder-graphics.md
                   - DoorBuilder::input_capacity: reference/rust/DoorBuilder-input_capacity.md
                   - DoorBuilder::exit_policy: reference/rust/DoorBuilder-exit_policy.md
@@ -827,6 +832,7 @@ nav:
                   - Door::set_eight_bit: reference/rust/Door-set_eight_bit.md
                   - Door::local_display_is_tty: reference/rust/Door-local_display_is_tty.md
                   - Door::connection: reference/rust/Door-connection.md
+                  - Door::notify_hangup: reference/rust/Door-notify_hangup.md
                   - Door::line_settings: reference/rust/Door-line_settings.md
                   - Door::communications: reference/rust/Door-communications.md
                   - Door::set_disable_dtr_command: reference/rust/Door-set_disable_dtr_command.md

@@ -8,7 +8,7 @@ compatibility-alias	native	C source compatibility	od_rbbs_node od_registered_to 
 compatibility-alias	native	C source compatibility	ra_emsi_crtdef ra_emsi_protocols ra_emsi_requests ra_emsi_session ra_emsi_software ra_error_free ra_file_area ra_firstcall ra_forward_to ra_hold_attr1
 compatibility-alias	native	C source compatibility	ra_hold_attr2 ra_hold_len ra_language ra_menustack ra_menustackpointer ra_msg_area ra_screenwidth ra_subdate ra_sysop_next ra_userhandle
 compatibility-alias	native	C source compatibility	user_credit
-constant	caller	Builder settings and local defaults	DIS_INFOFILE DIS_NAME_PROMPT
+constant	caller	Builder settings and local defaults	DIS_INFOFILE DIS_NAME_PROMPT DIS_SIGHUP
 constant	caller	Caller and terminal snapshots	BBSDEVDRP
 constant	capabilities	Options, field values and results	BOX_BOTTOM BOX_LEFT BOX_LOWERLEFT BOX_LOWERRIGHT BOX_RIGHT BOX_TOP BOX_UPPERLEFT BOX_UPPERRIGHT CALLINFO CHAINTXT
 constant	capabilities	Options, field values and results	COM_DEFAULT_FLOW COM_DOOR32 COM_FOSSIL COM_INTERNAL COM_NO_FLOW COM_RTSCTS_FLOW COM_SOCKET COM_STDIO COM_WIN32 CUSTOM
@@ -89,6 +89,7 @@ function	input	Cooperative deadlines and inactivity	od_get_time od_reset_inactiv
 function	codec	CP437 conversion via to_utf8, from_utf8 and encode_cp437	od_cp437_to_unicode od_cp437_to_utf8 od_unicode_to_cp437 od_utf8_to_cp437
 function	input	Event translation and type-ahead	od_clear_keybuffer od_get_input od_get_input_until od_key_pending od_set_input_utf8
 function	lifecycle	Session ownership, startup, shutdown and diagnostics	od_control_get od_exit od_init od_kernel
+function	caller	Host hangup notification	od_notify_hangup
 function	native_failure	Connection and carrier transitions	od_carrier
 function	native_failure	Local bitmap frames and events	od_local_bitmap_close od_local_bitmap_open od_local_bitmap_present od_local_bitmap_set_pointer_visible od_local_bitmap_wait
 function	native_failure	Operator chat and personality callbacks	od_add_personality od_chat

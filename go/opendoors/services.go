@@ -36,11 +36,11 @@ func (d *Door) DrainNotifications() ([]Notification, error) {
 		return nil, ErrSessionEnded
 	}
 	s := d.state
-	if !s.mu.TryLock() {
-		return nil, ErrBusy
+	if err := s.lock(); err != nil {
+		return nil, err
 	}
 	defer s.mu.Unlock()
-	if s.returned {
+	if s.returned.Load() {
 		return nil, ErrSessionEnded
 	}
 	batch, dropped := native.Drain()
@@ -81,43 +81,31 @@ func printable(s string) bool {
 }
 
 // WithReservation holds one named ticket in Config.Registry while work runs.
-// Flush and close protected files inside work. Door calls are unavailable
-// while holding a ticket. Timeout bounds the wait, excluding filesystem delays.
+// Flush and close protected files inside work. Door calls may run during work,
+// but a second ticket returns ErrBusy. Session shutdown releases the ticket.
+// Timeout bounds the wait, excluding filesystem delays.
 // See [WaitForever] for timeout limits.
 func (d *Door) WithReservation(name string, timeout time.Duration, work func() error) (err error) {
-	if work == nil || len(name) > 31 || !printable(name) {
+	if work == nil {
 		return ErrInvalidParameter
 	}
-	ms, err := waitMillis(timeout)
+	if _, err := waitMillis(timeout); err != nil {
+		return err
+	}
+	ticket, err := d.RequestReservation(name)
 	if err != nil {
-		return err
-	}
-	s, err := d.enter()
-	if err != nil {
-		return err
-	}
-	defer s.mu.Unlock()
-	if s.ticket != nil {
-		return ErrBusy
-	}
-	wait, code := native.Deadline(ms)
-	if err := s.result("session time", code); err != nil {
-		return err
-	}
-	if err := s.result("request reservation", native.Request(name)); err != nil {
-		return err
-	}
-	acquired, code := native.Acquire(wait)
-	// A native wait failure detaches the registry. A timeout leaves a
-	// pending ticket that still requires cancellation.
-	if err := s.result("acquire reservation", code); err != nil {
 		return err
 	}
 	defer func() {
-		if cleanup := s.result("release reservation", native.Release()); cleanup != nil {
+		// Shutdown already releases any outstanding ticket.
+		if cleanup := ticket.Close(); cleanup != nil && !errors.Is(cleanup, ErrSessionEnded) {
 			err = errors.Join(err, cleanup)
 		}
 	}()
+	acquired, err := ticket.Wait(timeout)
+	if err != nil {
+		return err
+	}
 	if !acquired {
 		return ErrTimeout
 	}

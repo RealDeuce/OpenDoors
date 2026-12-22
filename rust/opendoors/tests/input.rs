@@ -24,6 +24,15 @@ fn child() -> Result<()> {
         return Ok(());
     };
     let builder = Door::builder().silent();
+    #[cfg(unix)]
+    if case == "stdio_hangup" {
+        let mut d = builder.local().host_managed_sighup(true).init()?;
+        assert_eq!(d.connection()?, Connection::Local);
+        std::thread::spawn(Door::notify_hangup).join().unwrap();
+        assert!(matches!(d.poll(), Err(Error::SessionEnded)));
+        println!("completed");
+        return Ok(());
+    }
     if case == "local" || case == "stdio" {
         let mut d = builder.local().init()?;
         assert_eq!(d.connection()?, Connection::Local);
@@ -54,6 +63,11 @@ fn child() -> Result<()> {
             EncodingErrors::Strict
         })
         .init()?;
+    #[cfg(unix)]
+    if case == "modes" {
+        // Socket carrier is independent of standard I/O hangup notifications.
+        Door::notify_hangup();
+    }
     assert_eq!(d.connection()?, Connection::Connected);
     match case.as_str() {
         "modes" => {
@@ -270,6 +284,13 @@ fn local_stdio() {
     let f = Fixture::new("stdio");
     let file = f.0.join("keys");
     std::fs::write(&file, b"q").unwrap();
+    success(
+        f.command("stdio_hangup")
+            .env_remove("OPENDOORS_LOCAL_DISPLAY")
+            .stdin(std::process::Stdio::from(
+                std::fs::File::open(&file).unwrap(),
+            )),
+    );
     let result = support::run(
         f.command("stdio")
             .env_remove("OPENDOORS_LOCAL_DISPLAY")

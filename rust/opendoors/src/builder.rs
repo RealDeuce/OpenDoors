@@ -22,6 +22,8 @@ pub struct DoorBuilder {
     pub(crate) personality: Option<crate::Personality>,
     pub(crate) personalities: Vec<crate::console::Definition>,
     pub(crate) hooks: crate::Hooks,
+    #[cfg(unix)]
+    pub(crate) host_managed_sighup: bool,
     pub(crate) features: Vec<(crate::Feature, bool)>,
     pub(crate) exit: crate::ExitPolicy,
     pub(crate) capacity: Option<u16>,
@@ -51,6 +53,14 @@ pub struct DoorBuilder {
 }
 
 impl DoorBuilder {
+    /// Leave SIGHUP delivery to the host. Set before initialization and report
+    /// stdio disconnects through [Door::notify_hangup].
+    #[cfg(unix)]
+    pub fn host_managed_sighup(mut self, enabled: bool) -> Self {
+        self.host_managed_sighup = enabled;
+        self
+    }
+
     /// Run locally without reading or rewriting a BBS drop file.
     /// On Unix, UTF-8 locales enable UTF-8 output unless [Self::encoding]
     /// explicitly selects the connection encoding.

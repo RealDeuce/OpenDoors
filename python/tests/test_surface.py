@@ -7,7 +7,7 @@ import opendoors
 # Each group names an installed-wheel test and the operations it exercises.
 OWNERS = {
     "Sessions.test_local": "from_args user println poll",
-    "Sessions.test_thread": "close hangup",
+    "Sessions.test_thread": "close hangup notify_hangup",
     "Sessions.test_data": "system terminal connection time_remaining inactivity",
     "Sessions.test_screen": "cell clear_line clear_screen cursor draw_box print scroll "
                             "set_attribute set_color set_cursor write_emulated write_encoded",

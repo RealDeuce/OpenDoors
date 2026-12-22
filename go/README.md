@@ -54,8 +54,9 @@ go run .
 ```
 
 Use a disposable working directory and trusted launcher records. Run a
-single session in a dedicated process. The callback goroutine owns all
-door operations. After it returns, all copies of the door expire. Use
+single session in a dedicated process. Goroutines can share the door.
+Operations run one at a time, so a blocking read delays other door calls.
+Join workers before the callback returns and all door copies expire. Use
 `errors.Is` to recognize `ErrSessionEnded` after native shutdown. Cleanup
 runs on return, error and panic. Some fatal V6 startup failures terminate
 the process, so call `log.Fatal` only after `Run` returns.

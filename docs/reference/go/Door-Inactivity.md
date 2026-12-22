@@ -22,8 +22,7 @@ An `Inactivity` with `Timeout` and `Warning` as durations and a nil error.
 
 ## Errors
 
-Use the callback goroutine. An overlapping call can return `ErrBusy`. An operation
-that triggers native shutdown reports `ErrSessionEnded`.
+An operation that triggers native shutdown reports `ErrSessionEnded`.
 
 ## Example
 

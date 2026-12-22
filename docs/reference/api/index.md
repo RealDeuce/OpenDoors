@@ -119,6 +119,7 @@ the [console personality SDK](../personality/index.md). For other languages,
 ### Connection and terminal
 
 [`od_carrier`](od_carrier.md),
+[`od_notify_hangup`](od_notify_hangup.md),
 [`od_set_dtr`](od_set_dtr.md),
 [`od_set_port`](od_set_port.md),
 [`od_autodetect`](od_autodetect.md),

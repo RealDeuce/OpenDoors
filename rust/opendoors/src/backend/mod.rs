@@ -1,4 +1,6 @@
 mod v6;
+#[cfg(unix)]
+pub(crate) use v6::notify_hangup;
 #[cfg(feature = "binding")]
 pub(crate) use v6::WindowHandle;
 pub(crate) use v6::{

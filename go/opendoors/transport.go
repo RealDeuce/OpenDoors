@@ -1,9 +1,9 @@
 package opendoors
 
 import (
-	"errors"
 	"math"
 	"os"
+	"sync"
 	"time"
 
 	"github.com/RealDeuce/OpenDoors/go/opendoors/internal/native"
@@ -38,6 +38,10 @@ func (d *Door) ReadRaw(p []byte, timeout time.Duration) (int, error) {
 		return 0, err
 	}
 	defer s.mu.Unlock()
+	return s.readRaw(p, ms)
+}
+
+func (s *session) readRaw(p []byte, ms uint32) (int, error) {
 	if len(p) == 0 {
 		return 0, nil
 	}
@@ -99,6 +103,10 @@ func (d *Door) WriteRaw(p []byte, timeout time.Duration) (int, error) {
 		return 0, err
 	}
 	defer s.mu.Unlock()
+	return s.writeRaw(p, ms)
+}
+
+func (s *session) writeRaw(p []byte, ms uint32) (int, error) {
 	if native.Local() {
 		return 0, ErrNoRemote
 	}
@@ -145,17 +153,7 @@ func (d *Door) TelnetBinary() (TelnetStatus, bool, error) {
 	return TelnetStatus{Mode: mode, Reported: reported}, true, nil
 }
 
-func (d *Door) unsolicited(enable, restoring bool) (bool, error) {
-	s, err := d.enter()
-	// There is nothing to restore after shutdown. An exit triggered
-	// by restoration itself still needs to reach the caller.
-	if restoring && err == ErrSessionEnded {
-		return false, nil
-	}
-	if err != nil {
-		return false, err
-	}
-	defer s.mu.Unlock()
+func (s *session) unsolicited(enable bool) (bool, error) {
 	prev, code := native.Unsolicited(enable)
 	return prev, s.result("unsolicited output", code)
 }
@@ -163,30 +161,39 @@ func (d *Door) unsolicited(enable, restoring bool) (bool, error) {
 // WithUnsolicitedOutputDisabled defers kernel output during an exchange.
 // Include retries inside work. Restoring the previous setting may dispatch
 // deferred warnings or terminate the session. Nested calls are supported.
-// If work ends the session, restoration is skipped.
+// Overlapping scopes restore in reverse order of entry. If work ends
+// the session, restoration is skipped.
 func (d *Door) WithUnsolicitedOutputDisabled(work func() error) (err error) {
 	if work == nil {
 		return ErrInvalidParameter
 	}
-	prev, err := d.unsolicited(false, false)
+	s, err := d.enter()
 	if err != nil {
 		return err
 	}
-	defer func() {
-		if _, restore := d.unsolicited(prev, true); restore != nil {
-			err = errors.Join(err, restore)
+	defer s.mu.Unlock()
+	prev, err := s.unsolicited(false)
+	if err != nil {
+		return err
+	}
+	return s.withScope(&s.suppression, work, func() error {
+		if s.ended {
+			return nil
 		}
-	}()
-	return work()
+		_, err := s.unsolicited(prev)
+		return err
+	})
 }
 
-// RawStream adapts the remote stream to io.Reader and io.Writer. Use it
-// only on the owning goroutine. Deadlines apply to subsequent calls.
+// RawStream adapts the remote stream to io.Reader and io.Writer. Share the
+// pointer between goroutines. Deadlines are checked when a call gets the
+// session lock. Changing a deadline does not interrupt active native I/O.
 // A zero time clears a deadline. Deadlines more than 4,294,967,294
 // milliseconds in the future return [ErrInvalidParameter] and leave
 // the previous deadlines unchanged.
 type RawStream struct {
 	door        *Door
+	mu          sync.Mutex
 	read, write time.Time
 }
 
@@ -195,10 +202,12 @@ func (d *Door) RawStream() *RawStream { return &RawStream{door: d} }
 
 // SetDeadline changes both deadlines. A zero time clears them.
 func (r *RawStream) SetDeadline(t time.Time) error {
-	if err := r.SetReadDeadline(t); err != nil {
-		return err
+	if time.Until(t) > maxWait {
+		return ErrInvalidParameter
 	}
-	r.write = t
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.read, r.write = t, t
 	return nil
 }
 
@@ -207,6 +216,8 @@ func (r *RawStream) SetReadDeadline(t time.Time) error {
 	if time.Until(t) > maxWait {
 		return ErrInvalidParameter
 	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	r.read = t
 	return nil
 }
@@ -216,35 +227,53 @@ func (r *RawStream) SetWriteDeadline(t time.Time) error {
 	if time.Until(t) > maxWait {
 		return ErrInvalidParameter
 	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	r.write = t
 	return nil
 }
 
-func remaining(end time.Time) (time.Duration, error) {
+func (r *RawStream) wait(deadline *time.Time) (uint32, error) {
+	r.mu.Lock()
+	end := *deadline
+	r.mu.Unlock()
 	if end.IsZero() {
-		return WaitForever, nil
+		return native.Forever, nil
 	}
 	left := time.Until(end)
 	if left <= 0 {
 		return 0, ErrTimeout
 	}
-	return left, nil
+	return milliseconds(left)
 }
 
 // Read waits for the first byte until the read deadline.
 func (r *RawStream) Read(p []byte) (int, error) {
-	wait, err := remaining(r.read)
+	s, err := r.door.enter()
 	if err != nil {
 		return 0, err
 	}
-	return r.door.ReadRaw(p, wait)
+	defer s.mu.Unlock()
+	wait, err := r.wait(&r.read)
+	if err != nil {
+		return 0, err
+	}
+	return s.readRaw(p, wait)
 }
 
 // Write sends until completion or the write deadline.
 func (r *RawStream) Write(p []byte) (int, error) {
-	wait, err := remaining(r.write)
+	if len(p) > math.MaxInt32 {
+		return 0, ErrInvalidParameter
+	}
+	s, err := r.door.enter()
 	if err != nil {
 		return 0, err
 	}
-	return r.door.WriteRaw(p, wait)
+	defer s.mu.Unlock()
+	wait, err := r.wait(&r.write)
+	if err != nil {
+		return 0, err
+	}
+	return s.writeRaw(p, wait)
 }

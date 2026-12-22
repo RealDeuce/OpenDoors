@@ -54,8 +54,9 @@ in another process.
 
 The [C API](../../guides/windows.md#threads-and-serialized-api-access) permits
 serialized thread handoff. The Rust owner stays on its original thread.
-Keep all Python door operations there. Workers can use copied data and
-send results back through a queue. Never use an inherited session after
+Keep instance operations there. Workers can use copied data and
+send results back through a queue. On Unix a worker can also call
+[`Door.notify_hangup()`](Door-notify_hangup.md) directly. Never use an inherited session after
 fork, mix raw native calls with the package or open another session in a
 subinterpreter. Free-threaded builds are outside the supported targets.
 

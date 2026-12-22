@@ -5,6 +5,7 @@ mapped	od_kernel	Door::poll	lifecycle.rs	Cooperative processing
 mapped	od_reset_inactivity	Door::reset_inactivity	input.rs	Restart inactivity interval
 mapped	od_sleep	Door::sleep	input.rs	Cooperative wait
 mapped	od_get_time	Door::elapsed	input.rs	Session wall time in milliseconds
+mapped	od_notify_hangup	Door::notify_hangup DoorBuilder::host_managed_sighup	input.rs	Unix host signal management and hangup notification
 mapped	od_carrier	Door::connection	input.rs	Local, connected and disconnected states
 mapped	od_parse_cmd_line od_parse_cmd_line_cons	DoorBuilder::native_args DoorBuilder::native_byte_args DoorBuilder::win_main_args	native_args.rs	Full native console and Windows GUI parser with owned arguments and endpoint checks
 mapped	od_split_cmd_line od_free_split_cmd_line	DoorBuilder::split_command_line Door::split_command_line	process.rs	Pre-start and live native byte tokenization with automatic native release

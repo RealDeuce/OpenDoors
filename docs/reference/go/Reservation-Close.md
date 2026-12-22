@@ -13,7 +13,7 @@ func (r *Reservation) Close() error
 Finish buffered writes and close protected files first. Closing retires the
 ticket for all copies. A second close in the live session leaves any newer
 request alone. Check the first close error because the ticket cannot be
-retried. Run cleanup on the owner goroutine.
+retried. Close before the session callback returns.
 
 ## Return value
 

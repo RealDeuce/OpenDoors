@@ -61,9 +61,23 @@ static void record_notice(int kind, const char *message)
 }
 
 extern int odgo_hook(int kind, int value, char *first, char *second);
+
+/* A cgo callback returns on the thread that entered Go. Mark just that
+ * native stack so unrelated goroutines still queue behind the active call. */
+static _Thread_local unsigned callback_depth;
+int odgo_in_callback(void) { return callback_depth != 0; }
+
+static int invoke_hook(int kind, int value, char *first, char *second)
+{
+    int result;
+    ++callback_depth;
+    result = odgo_hook(kind, value, first, second);
+    --callback_depth;
+    return result;
+}
 static unsigned hooks;
 #define HAS_HOOK(kind) (hooks & (1u << (kind)))
-#define CALL(kind) odgo_hook(kind, 0, NULL, NULL)
+#define CALL(kind) invoke_hook(kind, 0, NULL, NULL)
 
 static void chat_start(void)
 {
@@ -79,7 +93,7 @@ static void chat_end(void)
 static void time_message(char *message)
 {
     record_notice(OD_GO_TIME, message);
-    if (HAS_HOOK(HOOK_TIME)) odgo_hook(HOOK_TIME, 0, message, NULL);
+    if (HAS_HOOK(HOOK_TIME)) invoke_hook(HOOK_TIME, 0, message, NULL);
 }
 
 void odgo_drain(odgo_batch *out)
@@ -307,8 +321,12 @@ extern int odgo_menu(void);
 
 static tODEditMenuResult editor_menu(void *unused)
 {
+    tODEditMenuResult result;
     (void)unused;
-    return (tODEditMenuResult)odgo_menu();
+    ++callback_depth;
+    result = (tODEditMenuResult)odgo_menu();
+    --callback_depth;
+    return result;
 }
 
 static void *grow_text(void *original, UINT size)
@@ -330,15 +348,15 @@ void odgo_log_path(const char *path)
 static void before_shell(void) { CALL(HOOK_SHELL); }
 static void after_shell(void) { CALL(HOOK_SHELL_END); }
 static void kernel_tick(void) { CALL(HOOK_KERNEL); }
-static void local_key(INT16 key) { odgo_hook(HOOK_KEY, key, NULL, NULL); }
+static void local_key(INT16 key) { invoke_hook(HOOK_KEY, key, NULL, NULL); }
 static void help_command(void) { CALL(HOOK_HELP); }
 static void config_command(void) { CALL(HOOK_CONFIG); }
 static void missing_file(void) { if (CALL(HOOK_MISSING)) control->od_force_local = TRUE; }
-static void config_line(char *k, char *v) { odgo_hook(HOOK_LINE, 0, k, v); }
-static BOOL flag_argument(const char *k) { return odgo_hook(HOOK_FLAG, 0, (char *)k, NULL); }
-static void argument(char *k, char *v) { odgo_hook(HOOK_ARGUMENT, 0, k, v); }
+static void config_line(char *k, char *v) { invoke_hook(HOOK_LINE, 0, k, v); }
+static BOOL flag_argument(const char *k) { return invoke_hook(HOOK_FLAG, 0, (char *)k, NULL); }
+static void argument(char *k, char *v) { invoke_hook(HOOK_ARGUMENT, 0, k, v); }
 static void usage(void) { CALL(HOOK_USAGE); }
-static void hot_key(void) { odgo_hook(HOOK_HOT, control->od_last_hot, NULL, NULL); }
+static void hot_key(void) { invoke_hook(HOOK_HOT, control->od_last_hot, NULL, NULL); }
 
 int odgo_hotkey(int key)
 {
@@ -353,7 +371,7 @@ int odgo_hotkey(int key)
 /* Personality callbacks have no context argument. The five builtins leave
  * seven slots, each with its own stable C entry point. */
 #define PERSONALITY(i) static void personality_##i(BYTE op) { \
-    odgo_hook(HOOK_PERSONALITY, (i)*256 + op, NULL, NULL); }
+    invoke_hook(HOOK_PERSONALITY, (i)*256 + op, NULL, NULL); }
 PERSONALITY(0)
 PERSONALITY(1)
 PERSONALITY(2)

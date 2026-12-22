@@ -13,7 +13,8 @@ enum class feature : unsigned short {
     info_file = DIS_INFOFILE, carrier_detection = DIS_CARRIERDETECT,
     timeout = DIS_TIMEOUT, local_override = DIS_LOCAL_OVERRIDE,
     baud_setting = DIS_BPS_SETTING, local_input = DIS_LOCAL_INPUT,
-    sysop_keys = DIS_SYSOP_KEYS, dtr_disable = DIS_DTR_DISABLE, name_prompt = DIS_NAME_PROMPT
+    sysop_keys = DIS_SYSOP_KEYS, dtr_disable = DIS_DTR_DISABLE, name_prompt = DIS_NAME_PROMPT,
+    sighup = DIS_SIGHUP
 };
 
 struct disabled_features {

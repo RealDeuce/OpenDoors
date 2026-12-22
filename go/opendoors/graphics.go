@@ -1,7 +1,6 @@
 package opendoors
 
 import (
-	"errors"
 	"math"
 	"strings"
 	"unicode/utf8"
@@ -136,7 +135,8 @@ type WindowStyle struct {
 }
 
 // WithWindow draws a bordered window, restoring the underlying cells on return
-// or panic. Nested windows close in reverse order. Coordinates stay absolute.
+// or panic. Overlapping scopes close in reverse order of opening, even
+// when their callbacks finish out of order. Coordinates stay absolute.
 func (d *Door) WithWindow(r Rect, style WindowStyle, work func() error) (err error) {
 	if work == nil || !r.valid() || r.Right >= 80 || r.Bottom >= 25 || r.Right-r.Left < 2 || r.Bottom-r.Top < 2 {
 		return ErrInvalidParameter
@@ -145,28 +145,18 @@ func (d *Door) WithWindow(r Rect, style WindowStyle, work func() error) (err err
 	if err != nil {
 		return err
 	}
-	var window native.Window
-	err = func() error {
-		defer s.mu.Unlock()
-		title, e := s.encoded(style.Title)
-		if e != nil {
-			return e
-		}
-		var code int
-		window, code = native.OpenWindow(r.Left, r.Top, r.Right, r.Bottom, title, style.Border, style.Heading, style.Interior)
-		return s.result("open window", code)
-	}()
+	defer s.mu.Unlock()
+	title, err := s.encoded(style.Title)
 	if err != nil {
 		return err
 	}
-	defer func() {
-		s.mu.Lock()
-		defer s.mu.Unlock()
-		if e := s.result("close window", window.Close(s.ended)); e != nil {
-			err = errors.Join(err, e)
-		}
-	}()
-	return work()
+	window, code := native.OpenWindow(r.Left, r.Top, r.Right, r.Bottom, title, style.Border, style.Heading, style.Interior)
+	if err := s.result("open window", code); err != nil {
+		return err
+	}
+	return s.withScope(&s.windows, work, func() error {
+		return s.result("close window", window.Close(s.ended))
+	})
 }
 
 // ParseAttribute interprets a color description using the session's color names.

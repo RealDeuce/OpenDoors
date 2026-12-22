@@ -25,6 +25,7 @@
       "path": "src/ODKrnl.c",
       "platforms": ["unix", "windows", "dos16", "dos32"],
       "function_platforms": {
+        "od_notify_hangup": ["unix"],
         "ODKrnlHangupPending": ["unix"],
         "ODKrnlRestoreHangup": ["unix"],
         "ODKrnlRequestShutdown": ["windows"],

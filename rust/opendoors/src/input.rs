@@ -114,6 +114,13 @@ pub struct ByteEvent {
 }
 
 impl Door {
+    /// Report carrier loss to the next Unix stdio carrier check. A signal
+    /// listener can call this from another thread without borrowing the door.
+    #[cfg(unix)]
+    pub fn notify_hangup() {
+        crate::backend::notify_hangup();
+    }
+
     /// Millisecond-resolution session wall time since initialization.
     /// V6 clamps backward clock changes and follows forward jumps.
     pub fn elapsed(&mut self) -> Result<Duration> {

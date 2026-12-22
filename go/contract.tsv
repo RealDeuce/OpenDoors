@@ -62,6 +62,7 @@ constant	adapter	go	Console and PersonalityOperation	TestPersonality	PEROP_DISPL
 constant	adapter	go	Console and PersonalityOperation	TestPersonality	PEROP_UPDATE6 PEROP_UPDATE7 PEROP_UPDATE8 STATUS_ALTERNATE_1 STATUS_ALTERNATE_2 STATUS_ALTERNATE_3 STATUS_ALTERNATE_4 STATUS_ALTERNATE_5
 constant	adapter	go	Console and PersonalityOperation	TestPersonality	STATUS_ALTERNATE_6 STATUS_ALTERNATE_7 STATUS_NONE STATUS_NORMAL
 constant	adapter	native	Private ABI guard only	native	OD_VERSION
+constant	adapter	bridge	DisableSIGHUP	TestNotifyHangup	DIS_SIGHUP
 constant	adapter	bridge	Private launch configuration	TestCaller	BBSDEVDRP
 constant	adapter	bridge	Private launch configuration	TestCaller	DIS_INFOFILE DIS_NAME_PROMPT
 control-field	adapter	bridge	ConnectionSettings	TestSettings	od_com_method od_com_address od_com_fifo_trigger od_com_flow_control od_com_irq od_com_no_fifo od_com_rx_buf od_com_tx_buf
@@ -142,6 +143,7 @@ function	adapter	bridge	Elapsed and absolute deadlines	TestCapabilities	od_get_t
 function	adapter	bridge	Menu and HotkeyMenu	TestCapabilities	od_hotkey_menu
 function	adapter	bridge	OpenLog and startup logging	TestCapabilities	od_log_open
 function	adapter	bridge	Log, PageSysop and Menu	TestServices	od_log_write od_page
+function	adapter	bridge	NotifyHangup	TestNotifyHangup	od_notify_hangup
 function	adapter	bridge	Poll, Sleep and input processing	TestInput	od_carrier od_kernel od_reset_inactivity od_sleep
 function	adapter	bridge	Run and private lifecycle	TestLifecycle	od_control_get od_init
 function	adapter	bridge	Finish, Hangup and Run cleanup	TestCapabilities	od_exit

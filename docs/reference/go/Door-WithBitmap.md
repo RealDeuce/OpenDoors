@@ -20,8 +20,7 @@ a terminal. Supported backends include in-process X11, Wayland and Windows conso
 | `Aspect image.Point` | Desired display proportions. Leave both components zero to use `Size`, or supply two positive values. Each component must fit in 32 bits. |
 | `Colors int` | Palette size, 1–256. Each pixel stores a zero-based index. |
 
-One bitmap can be active at a time. Use the supplied handle on the owner
-goroutine. All copies expire together. Return from the callback to close
+One bitmap can be active at a time. Use the handle only during the callback. All copies expire together. Return from the callback to close
 the bitmap and restore the text surface, cursor and status line. Cleanup
 also runs on panic. A session exit closes the display itself.
 

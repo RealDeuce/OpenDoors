@@ -40,6 +40,7 @@ TESTS = {
     "components.lifecycle": {"tier": "push", "description": "Optional component setup and callbacks"},
     "personalities.builtin": {"tier": "push", "description": "Built-in personality lifecycle"},
     "personality.sdk": {"tier": "push", "description": "DOS personality SDK and static Windows console helpers"},
+    "unix.hangup": {"tier": "push", "description": "Host-managed stdio carrier loss"},
     "windows.control": {"tier": "push", "description": "Windows-only public control fields"},
     "terminal.bitmap": {"tier": "extended", "description": "Local indexed bitmap presentation, input, and text restoration"},
     "reservation.named": {"tier": "push", "description": "Named filesystem reservation lifecycle"},
@@ -64,6 +65,7 @@ def function_evidence(name: str) -> list[str]:
         "od_send": "terminal.socket",
         "od_set_telnet_binary_fallback": "lifecycle.defaults",
         "od_get_telnet_binary": "lifecycle.defaults",
+        "od_notify_hangup": "unix.hangup",
         "od_carrier": "terminal.socket",
         "od_chat": "input.interactive",
         "od_clear_keybuffer": "input.interactive",
@@ -139,6 +141,8 @@ def entry(kind: str, name: str) -> dict[str, object]:
     platforms = PERSONALITY if kind.startswith("personality-") else ALL
     if kind == "control-field" and name in {"od_app_icon", "od_cmd_show"}:
         platforms = ["windows"]
+    elif kind == "function" and name == "od_notify_hangup":
+        platforms = ["unix"]
     elif kind == "function" and name == "od_parse_cmd_line_cons":
         platforms = ["windows"]
     elif kind == "function" and name in {"od_get_telnet_binary", "od_set_telnet_binary_fallback"}:

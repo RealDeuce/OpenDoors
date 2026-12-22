@@ -106,7 +106,8 @@ func (d *Door) Settings() (Settings, error) {
 }
 
 // UpdateSettings edits a detached copy and commits only changed fields after
-// validation. Returning an error cancels the update. Do not call Door in edit.
+// validation. Returning an error cancels the update. Door calls during edit
+// return ErrBusy, including calls from other goroutines.
 func (d *Door) UpdateSettings(edit func(*Settings) error) error {
 	s, err := d.enter()
 	if err != nil {
@@ -114,6 +115,16 @@ func (d *Door) UpdateSettings(edit func(*Settings) error) error {
 	}
 	defer s.mu.Unlock()
 	return updateSettings(s.policy, false, edit)
+}
+
+// A native hook already has callback protection. During a plain Go edit
+// (including BeforeInit), reject entry until the application returns.
+func runSettingsEdit(edit func(*Settings) error, next *Settings) error {
+	if !native.InCallback() {
+		process.editing.Store(true)
+		defer process.editing.Store(false)
+	}
+	return edit(next)
 }
 
 func updateSettings(policy EncodingErrors, startup bool, edit func(*Settings) error) error {
@@ -125,7 +136,7 @@ func updateSettings(policy EncodingErrors, startup bool, edit func(*Settings) er
 		return err
 	}
 	next := before
-	if err = edit(&next); err != nil {
+	if err = runSettingsEdit(edit, &next); err != nil {
 		return err
 	}
 	if before.State != next.State || next.Keys.HotKeyCount > 16 || next.Caller.MenuDepth > 50 && next.Caller.MenuDepth != before.Caller.MenuDepth {

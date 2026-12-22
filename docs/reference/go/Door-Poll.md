@@ -13,8 +13,7 @@ func (d *Door) Poll() error
 Call periodically when calculations or other work keep the door away from normal input
 and output for about a second. The kernel processes carrier checks, elapsed time, idle
 warnings and pending operator commands. It may collect input without returning a key.
-For keyboard polling use the event reader. Use the callback goroutine. An overlapping
-call can return `ErrBusy`.
+For keyboard polling use the event reader.
 
 ## Return value
 

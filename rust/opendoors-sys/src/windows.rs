@@ -175,6 +175,7 @@ pub const DIS_LOCAL_INPUT: u32 = 32;
 pub const DIS_SYSOP_KEYS: u32 = 64;
 pub const DIS_DTR_DISABLE: u32 = 128;
 pub const DIS_NAME_PROMPT: u32 = 256;
+pub const DIS_SIGHUP: u32 = 512;
 pub const ES_DELETED: u32 = 0;
 pub const ES_ENABLED: u32 = 1;
 pub const ES_DISABLED: u32 = 2;

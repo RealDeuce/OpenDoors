@@ -13,7 +13,7 @@ func (d *Door) TextWriter() *TextWriter
 Create one writer per logical stream. Use it with `fmt.Fprint` or a template. The
 writer remembers a trailing CR and an incomplete UTF-8 suffix across writes. Flush
 before using another writer or a direct display method. Keep the adapter inside the
-session callback on the owning goroutine.
+session callback. Individual writes serialize. Keep each logical stream together.
 
 ## Return value
 

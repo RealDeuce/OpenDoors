@@ -4,6 +4,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/RealDeuce/OpenDoors/go/opendoors/internal/native"
 )
@@ -19,9 +20,24 @@ func TestEntryGuard(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer s.mu.Unlock()
-	if !errors.Is(d.Poll(), ErrBusy) || !errors.Is(d.Hangup(), ErrBusy) {
-		t.Fatal("overlapping call accepted")
+	// A queued operation must recheck the session after taking the lock.
+	started := make(chan struct{})
+	done := make(chan error, 1)
+	go func() {
+		close(started)
+		done <- d.Poll()
+	}()
+	<-started
+	select {
+	case err := <-done:
+		s.mu.Unlock()
+		t.Fatalf("call did not queue: %v", err)
+	case <-time.After(25 * time.Millisecond):
+	}
+	s.ended = true
+	s.mu.Unlock()
+	if err := <-done; !errors.Is(err, ErrSessionEnded) {
+		t.Fatalf("queued call after shutdown: %v", err)
 	}
 }
 

@@ -35,6 +35,7 @@ if (door.connection() == opendoors::connection::local)
 
 ## See also
 
+[`door::notify_hangup`](door-notify_hangup.md),
 [`door::poll`](door-poll.md),
 [`door::drain_notifications`](door-drain_notifications.md),
 [`door::read_raw`](door-read_raw.md),

@@ -25,7 +25,7 @@ The previous enabled flag and an error. False can indicate an already suppressed
 
 ## Errors
 
-An overlapping call gives `ErrBusy`. Restoration itself can give `ErrSessionEnded`. Avoid further sends after shutdown.
+Restoration itself can give `ErrSessionEnded`. Avoid further sends after shutdown.
 
 ## Example
 

@@ -38,6 +38,7 @@ void odgo_drain(odgo_batch *out);
 void odgo_begin(void);
 int odgo_result(void);
 int odgo_boolean(int ok);
+int odgo_in_callback(void);
 int odgo_is_local(void);
 int odgo_start(const odgo_config *cfg);
 int odgo_initialize(void);

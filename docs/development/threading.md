@@ -9,10 +9,18 @@ should use the public rules in
 The public API has one process-wide [`od_control`](../reference/control/index.md)
 object and one active door session. OpenDoors does not serialize application
 access or track an owning thread. An application using multiple threads must
-serialize every public function, public global, and returned public pointer.
-On Unix, [shutdown](../reference/api/od_exit.md) undoes a session's
-`SIGHUP` block on the calling thread. To restore the initializing thread's
-mask, arrange for shutdown to run there.
+serialize ordinary calls and access to public globals and returned pointers.
+Unix [`od_notify_hangup()`](../reference/api/od_notify_hangup.md) is the sole
+signal-safe exception. It sets a lock-free atomic flag without touching the
+session. The kernel reads the flag during standard I/O carrier checks.
+
+The default Unix implementation uses `sigprocmask` at initialization and,
+if it introduced the block, at shutdown on the calling thread. A signal
+delivered elsewhere will escape the pending-signal check. Threaded hosts
+should set [`DIS_SIGHUP`](../reference/constants/session.md#dis_sighup)
+before initialization and [manage delivery](../reference/api/od_notify_hangup.md#threaded-applications).
+This switch only affects `SIGHUP`. The temporary `SIGPIPE` mask around writes
+is independent.
 
 The implementation must retain the `tODControl` layout and established calling
 conventions, including support for legacy Win32 and 16-bit DOS targets.

@@ -22,8 +22,7 @@ A `System` with `Name`, `Sysop` and `Node` plus a nil error.
 ## Errors
 
 Malformed UTF-8 in a BBSDEV field reports `ErrEncoding` under strict conversion.
-Replacement mode substitutes U+FFFD. Use the callback goroutine. An overlapping call
-can return `ErrBusy`.
+Replacement mode substitutes U+FFFD.
 
 ## Example
 

@@ -15,9 +15,9 @@ For native launcher options, advanced settings and callbacks, use
 
 Use one session per process. Validation precedes the native initialization claim.
 After that claim, even failed startup uses the only attempt. Some fatal V6 startup
-errors exit the process directly. `fn` runs on a pinned OS thread. Only this callback
-goroutine may use the supplied door, including writers and streams. Door copies share
-state. Return errors to `Run`. A panic unwinds through cleanup, but `os.Exit` and
+errors exit the process directly. Goroutines may share the supplied door,
+writers and streams during `fn`. Calls serialize, including blocking waits.
+Join workers before returning. All door copies share state and expire together. Return errors to `Run`. A panic unwinds through cleanup, but `os.Exit` and
 `log.Fatal` skip deferred functions.
 
 ### Local encoding

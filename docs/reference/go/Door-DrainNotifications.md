@@ -12,8 +12,7 @@ func (d *Door) DrainNotifications() ([]Notification, error)
 
 Enable `Config.Notifications` before startup. The application then takes over display
 of time and inactivity warnings. The bridge records chat, time and exit events
-before invoking any corresponding [application hook](callbacks.md). Drain after
-calls on the owner goroutine. The oldest 32 events are kept in order. A
+before invoking any corresponding [application hook](callbacks.md). Any goroutine may drain the queue. The oldest 32 events are kept in order. A
 trailing overflow entry counts newer events dropped since the previous drain.
 A time message holds at most 160 CP437 bytes before conversion.
 
@@ -29,7 +28,7 @@ even after native shutdown. Reading removes these events and resets the overflow
 
 ## Errors
 
-Overlapping access returns `ErrBusy`. Once the callback returns, access returns
+The drain waits for active operations. Once the callback returns, access returns
 `ErrSessionEnded`. Overflow is data in the batch. Do not attempt to display messages
 on an ended session.
 

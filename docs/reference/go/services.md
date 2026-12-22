@@ -64,8 +64,8 @@ takes a name of 1–31 printable ASCII bytes. Use zero for one attempt or
 
 Use a common `Config.Registry` on every node. Keep `WithReservation`
 callbacks short. Prompt outside the callback and finish writing, flushing
-and closing files before release. Door calls during the reservation
-return `ErrBusy`. The timeout covers ticket waiting. Filesystem operations
+and closing files before release. Door calls can run during the work.
+Another ticket request returns `ErrBusy`. Session shutdown releases the ticket. The timeout covers ticket waiting. Filesystem operations
 may take longer. Local sessions share a single identity.
 
 ## Log and operator

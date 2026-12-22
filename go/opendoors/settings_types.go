@@ -305,6 +305,7 @@ const (
 	DisableSysopKeys
 	DisableDTR
 	DisableNamePrompt
+	DisableSIGHUP // Unix only. Set in BeforeInit to manage SIGHUP in the application.
 )
 
 // CommunicationMethod identifies the session transport.

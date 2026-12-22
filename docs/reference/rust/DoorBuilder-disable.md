@@ -26,5 +26,6 @@ let builder = opendoors::Door::builder().disable(opendoors::Feature::LocalInput)
 
 ## See also
 
+[`DoorBuilder::host_managed_sighup`](DoorBuilder-host_managed_sighup.md),
 [`Door::feature_enabled`](Door-feature_enabled.md),
 [`Door::set_feature_enabled`](Door-set_feature_enabled.md)
