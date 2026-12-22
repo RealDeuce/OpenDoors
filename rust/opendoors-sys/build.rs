@@ -142,9 +142,12 @@ fn main() {
         (true, true, false) => "ODoors-static",
         (true, true, true) => "ODoors-static-mt",
     };
-    assert_eq!(
-        libs.next().and_then(|s| s.strip_prefix("-l")),
-        Some(name),
+    // Older Unix SDKs used the same -l flag for both variants. Cargo
+    // selects the archive explicitly below for either metadata format.
+    let library_flag = libs.next().unwrap_or_default();
+    assert!(
+        library_flag.strip_prefix("-l") == Some(name)
+            || (!windows && static_link && library_flag == "${libdir}/libODoors.a"),
         "wrong SDK link mode"
     );
     let filename = if msvc {

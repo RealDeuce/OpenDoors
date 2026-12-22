@@ -80,6 +80,19 @@ class Discovery(unittest.TestCase):
             header.write_bytes(original.replace(name + b"(", b"old_api("))
             self.check_build("missing declaration " + name.decode())
 
+    @unittest.skipIf(os.name == "nt", "Unix archive metadata")
+    def test_static_archive_flags(self):
+        self.env["OPENDOORS_LINK"] = "static"
+        pc = self.prefix / "lib/pkgconfig/opendoors-static.pc"
+        text = pc.read_text()
+        archive = "${libdir}/libODoors.a"
+        pc.write_text(text.replace("-lODoors", archive))
+        self.check_build()
+        pc.write_text(text.replace(archive, "-lODoors"))
+        self.check_build()
+        pc.write_text(text.replace("-lODoors", archive).replace(archive, "${libdir}/libOther.a"))
+        self.check_build("wrong SDK link mode")
+
     def test_stale_archive(self):
         self.env["OPENDOORS_LINK"] = "static"
         if os.name != "nt":

@@ -30,12 +30,18 @@ set_tests_properties(vote_cast PROPERTIES
 if((UNIX OR MINGW) AND NOT IS_ABSOLUTE "${CMAKE_INSTALL_LIBDIR}")
     find_program(OPENDOORS_PKG_CONFIG_EXECUTABLE pkg-config)
     if(OPENDOORS_PKG_CONFIG_EXECUTABLE)
+        set(native_unix OFF)
+        if(UNIX AND NOT CMAKE_CROSSCOMPILING)
+            set(native_unix ON)
+        endif()
         add_test(NAME pkg_config_install
             COMMAND "${CMAKE_COMMAND}"
                 "-DOPENDOORS_BINARY_DIR=${CMAKE_BINARY_DIR}"
                 "-DOPENDOORS_C_COMPILER=${CMAKE_C_COMPILER}"
                 "-DOPENDOORS_INSTALL_LIBDIR=${CMAKE_INSTALL_LIBDIR}"
                 "-DOPENDOORS_PKG_CONFIG=${OPENDOORS_PKG_CONFIG_EXECUTABLE}"
+                "-DOPENDOORS_NATIVE_UNIX=${native_unix}"
+                "-DOPENDOORS_READELF=${CMAKE_READELF}"
                 "-DOPENDOORS_SHARED=${OPENDOORS_BUILD_SHARED}"
                 "-DOPENDOORS_SOURCE=${CMAKE_CURRENT_SOURCE_DIR}/link_smoke.c"
                 "-DOPENDOORS_STATIC=${OPENDOORS_BUILD_STATIC}"
