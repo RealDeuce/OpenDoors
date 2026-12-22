@@ -217,6 +217,16 @@ foreach(format IN ITEMS dorinfo chain sfdoors doorway gap wildcat callinfo
 endforeach()
 
 if(UNIX)
+    opendoors_acceptance_test(hangup_mask hangup_mask_test.c host)
+    foreach(mode blocked observed unobserved repeated)
+        add_test(NAME acceptance.hangup_mask_${mode}
+            COMMAND opendoors_acceptance_hangup_mask ${mode})
+        set_tests_properties(acceptance.hangup_mask_${mode} PROPERTIES
+            RESOURCE_LOCK opendoors-dropfiles TIMEOUT 5
+            ENVIRONMENT "BBSDEV_DRP=${CMAKE_CURRENT_BINARY_DIR}/hangup.drp;OPENDOORS_LOCAL_DISPLAY=off")
+    endforeach()
+    set_tests_properties(acceptance.hangup_mask PROPERTIES
+        ENVIRONMENT "OPENDOORS_LOCAL_DISPLAY=off")
     opendoors_acceptance_test(spawn_telnet spawn_transport_test.c telnet)
     set_tests_properties(acceptance.spawn_telnet PROPERTIES
         RESOURCE_LOCK opendoors-dropfiles ENVIRONMENT "OPENDOORS_LOCAL_DISPLAY=off")

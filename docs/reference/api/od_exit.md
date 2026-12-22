@@ -21,6 +21,12 @@ door-information files, closes the activity log, optionally disconnects the
 caller, shuts down the kernel and communications objects, restores the local
 display, and terminates the process with `nErrorLevel`.
 
+On Unix, shut down on the thread that initialized the session. The kernel
+unblocks `SIGHUP` only if OpenDoors blocked it, preserving changes to other
+signals. A pending `SIGHUP` that standard I/O did not consume for
+[`carrier loss`](od_carrier.md) can then run the host's handler or terminate
+the process under the default disposition.
+
 Failure of the activity log's final entry, flush, or close does not prevent the
 remaining shutdown work and does not replace `nErrorLevel`. OpenDoors records
 the logging diagnosis in

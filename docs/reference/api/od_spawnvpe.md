@@ -60,6 +60,10 @@ child's environment, searches for an executable named without a directory, and
 returns the child's exit status when called with
 [`P_WAIT`](../constants/general.md#p_wait).
 
+On Unix, before executing the program, the child removes the `SIGHUP` block
+introduced by OpenDoors. A block already in place when the session started
+is preserved. The parent's signal mask stays in effect during the launch.
+
 Before a waited-for launch, OpenDoors drains pending output. It keeps supplied
 sockets and serial handles open in the parent, including any Telnet negotiation
 in progress. It prevents the child from inheriting the supplied handle and

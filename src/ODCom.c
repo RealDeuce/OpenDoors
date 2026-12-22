@@ -80,7 +80,6 @@
 #ifdef ODPLAT_NIX
 #include <sys/ioctl.h>
 #include <fcntl.h>
-#include <signal.h>
 #include <termios.h>
 #include <errno.h>
 #include <unistd.h>
@@ -92,6 +91,7 @@
 #include <poll.h>
 #endif
 #include "ODCore.h"
+#include "ODKrnl.h"
 #include "ODStr.h"
 #include "ODGen.h"
 #include "ODPlat.h"
@@ -2327,9 +2327,6 @@ tODResult ODComClose(tPortHandle hPort)
  */
 tODResult ODComCarrier(tPortHandle hPort, BOOL *pbIsCarrier)
 {
-#ifdef ODPLAT_NIX
-   sigset_t	  sigs;
-#endif
    tPortInfo *pPortInfo = ODHANDLE2PTR(hPort, tPortInfo);
 
    VERIFY_CALL(pPortInfo != NULL);
@@ -2446,15 +2443,9 @@ tODResult ODComCarrier(tPortHandle hPort, BOOL *pbIsCarrier)
 #endif
 
 #ifdef INCLUDE_STDIO_COM
-	  case kComMethodStdIO:
-	    {
-			sigpending(&sigs);
-			if(pPortInfo->bStdioEOF || sigismember(&sigs,SIGHUP))
-				*pbIsCarrier = FALSE;
-			else
-				*pbIsCarrier = TRUE;
-			break;
-		}
+      case kComMethodStdIO:
+         *pbIsCarrier = !pPortInfo->bStdioEOF && !ODKrnlHangupPending();
+         break;
 #endif
 
       default:

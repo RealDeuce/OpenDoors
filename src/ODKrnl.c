@@ -149,6 +149,11 @@ static BOOL ODKrnlDeliverTimeMessage(char *pszMessage,
    BYTE btReasonForShutdown, BOOL bAllowApplicationCallbacks);
 
 /* Local working variables. */
+#ifdef ODPLAT_NIX
+static sigset_t HangupMask;
+static BOOL bRestoreHangup;
+static BOOL bCarrierHangup;
+#endif
 #ifdef ODPLAT_WIN32
 static tODMutex KernelStateLock;
 static BOOL bKernelStateLockInitialized;
@@ -228,14 +233,14 @@ void ODStatEndArrowUse(void)
 tODResult ODKrnlInitialize(void)
 {
 #ifdef ODPLAT_NIX
-   sigset_t		block;
-#endif
-   
-#ifdef ODPLAT_NIX
-   /* Carrier state is polled by the kernel; do not catch SIGHUP. */
-   sigemptyset(&block);
-   sigaddset(&block,SIGHUP);
-   sigprocmask(SIG_BLOCK,&block,NULL);
+   sigset_t previous;
+
+   /* Only undo a block introduced by this session. */
+   if(sigemptyset(&HangupMask) == -1 || sigaddset(&HangupMask, SIGHUP) == -1
+      || sigprocmask(SIG_BLOCK, &HangupMask, &previous) == -1)
+      return kODRCGeneralFailure;
+   bRestoreHangup = sigismember(&previous, SIGHUP) == 0;
+   bCarrierHangup = FALSE;
 #endif
 
    /* Initialize time of next status update and next time deduction. */
@@ -273,6 +278,44 @@ tODResult ODKrnlInitialize(void)
 }
 
 
+#ifdef ODPLAT_NIX
+/* Consume only the first SIGHUP used for stdio carrier detection. Keep
+ * reporting carrier loss without taking a subsequent signal from the host. */
+BOOL ODKrnlHangupPending(void)
+{
+   sigset_t pending;
+#ifdef __APPLE__
+   int signo;
+#else
+   struct timespec immediate = {0, 0};
+#endif
+
+   if(bCarrierHangup) return TRUE;
+   if(sigpending(&pending) == -1 || sigismember(&pending, SIGHUP) != 1)
+      return FALSE;
+   if(!bRestoreHangup) return TRUE;
+
+#ifdef __APPLE__
+   /* Darwin provides sigwait for the signal just found pending. */
+   if(sigwait(&HangupMask, &signo) != 0) return FALSE;
+#else
+   if(sigtimedwait(&HangupMask, NULL, &immediate) != SIGHUP) return FALSE;
+#endif
+   bCarrierHangup = TRUE;
+   return TRUE;
+}
+
+/* Also called in the forked child, where pending signals are not inherited. */
+int ODKrnlRestoreHangup(void)
+{
+   if(!bRestoreHangup) return 0;
+   if(sigprocmask(SIG_UNBLOCK, &HangupMask, NULL) == -1) return -1;
+   bRestoreHangup = FALSE;
+   return 0;
+}
+#endif
+
+
 /* ----------------------------------------------------------------------------
  * ODKrnlShutdown()
  *
@@ -284,6 +327,10 @@ tODResult ODKrnlInitialize(void)
  */
 void ODKrnlShutdown(void)
 {
+#ifdef ODPLAT_NIX
+   if(ODKrnlRestoreHangup() == -1)
+      od_control.od_error = ERR_GENERALFAILURE;
+#endif
 #ifdef ODPLAT_WIN32
    tODUIChange *pChange;
    tODUIChange *pNext;

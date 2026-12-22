@@ -25,6 +25,8 @@
       "path": "src/ODKrnl.c",
       "platforms": ["unix", "windows", "dos16", "dos32"],
       "function_platforms": {
+        "ODKrnlHangupPending": ["unix"],
+        "ODKrnlRestoreHangup": ["unix"],
         "ODKrnlRequestShutdown": ["windows"],
         "ODKrnlQueueUIChange": ["windows"],
         "ODKrnlRefreshUIState": ["windows"],

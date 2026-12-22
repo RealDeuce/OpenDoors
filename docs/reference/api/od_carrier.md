@@ -33,6 +33,12 @@ read from a terminal without a hangup can be temporary. Consequently, “carrier
 this interface means the current communications method's connection state,
 not necessarily a physical modem signal.
 
+On Unix, OpenDoors blocks `SIGHUP` on the session thread. If the host
+previously left it unblocked, the first hangup signal that standard I/O
+uses to report carrier loss is consumed. Later checks keep reporting the
+disconnect without consuming another signal. If the host already blocked
+`SIGHUP`, the signal remains pending for the host.
+
 Local mode has no remote connection. In that mode the function returns
 [`FALSE`](../constants/general.md#false) and places [`ERR_NOREMOTE`](../constants/errors.md#err_noremote) in
 [`od_control.od_error`](../control/runtime.md#od_error).

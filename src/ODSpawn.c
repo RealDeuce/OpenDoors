@@ -1686,6 +1686,8 @@ int _spawnvpe(int nModeFlag, const char *pszPath, const char *const papszArgs[],
          }
       }
 
+      if(ODKrnlRestoreHangup() == -1)
+         ODUnixReportSpawnError(anErrorPipe[1], errno);
       nChildError = ODUnixExecProgram(pszPath, papszArgs,
          papszExecEnvironment, pszSearchPath, pszPathBuffer);
       ODUnixReportSpawnError(anErrorPipe[1], nChildError);
