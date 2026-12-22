@@ -87,8 +87,9 @@ class decoder {
 
 public:
     std::optional<sample> replay;
-    // After a line ended on CR, suppress only its matching LF in text mode.
-    std::optional<origin> after_cr;
+    // Either keyboard can have a CR awaiting its matching LF. Two unsigned
+    // flags keep the storage and alignment of the former optional origin.
+    std::array<unsigned, 2> after_cr{};
 
     bool idle() const noexcept { return !length_ && !replay; }
 
@@ -179,11 +180,9 @@ public:
             if (!s)
                 return {};
             auto source = s->remote && !local_mode ? origin::remote : origin::local;
-            if (after_cr == source) {
-                after_cr.reset();
-                if (!s->extended && s->byte == '\n')
-                    continue;
-            }
+            if (std::exchange(after_cr[static_cast<unsigned>(source)], 0)
+                && !s->extended && s->byte == '\n')
+                continue;
             if (auto result = accept(*s, utf8, local_mode, native.policy))
                 return result;
         }

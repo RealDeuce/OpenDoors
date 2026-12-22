@@ -16,7 +16,8 @@ and Delete remove the last character and free its full byte width. The editor ke
 waiting for Enter even at capacity.
 
 CR, LF and CR LF each terminate one line. CR returns immediately. The next decoded
-read skips a paired LF from that source. A raw read still sees it. Echo uses CP437
+read from the same source skips a paired LF, even if the other user presses Enter
+in between. A raw read still sees the LF. Echo uses CP437
 cells even on UTF-8 sessions. Replacement mode can echo `?` while retaining the
 original character in the returned string.
 

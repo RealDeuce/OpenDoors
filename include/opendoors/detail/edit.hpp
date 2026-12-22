@@ -82,8 +82,7 @@ inline std::optional<byte_event> door::byte_input(detail::wait limit, input_mode
         if (!s)
             return {};
         auto source = s->remote && !local ? origin::remote : origin::local;
-        if (input_.after_cr == source)
-            input_.after_cr.reset();
+        input_.after_cr[static_cast<unsigned>(source)] = 0;
         if (!utf8 || !s->remote)
             return byte_event{s->byte, s->extended, source};
         auto decoded = input_.accept(*s, true, local, encoding_errors::replace);

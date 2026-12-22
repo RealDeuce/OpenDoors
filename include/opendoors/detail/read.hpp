@@ -51,7 +51,7 @@ inline std::string door::read_line(std::size_t capacity)
         auto ch = std::get_if<char32_t>(&k);
         if (ch && (*ch == U'\r' || *ch == U'\n')) {
             if (*ch == U'\r')
-                input_.after_cr = source;
+                input_.after_cr[static_cast<unsigned>(source)] = 1;
             println();
             return line;
         }

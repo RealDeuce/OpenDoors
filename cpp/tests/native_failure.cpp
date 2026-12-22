@@ -5,6 +5,55 @@ static tODControl control{};
 static std::string_view scenario;
 static int exits, starts;
 
+static std::span<const detail::sample> samples;
+extern "C" BOOL ODCALL od_get_input(tODInputEvent* input, tODMilliSec, WORD)
+{
+    CHECK(!samples.empty());
+    auto s = samples.front();
+    samples = samples.subspan(1);
+    input->bFromRemote = s.remote;
+    input->EventType = EVENT_CHARACTER;
+    input->chKeyPress = static_cast<char>(s.byte);
+    return true;
+}
+extern "C" BOOL ODCALL od_get_input_until(tODInputEvent*, DWORD, WORD, WORD)
+{
+    CHECK(false);
+    return false;
+}
+extern "C" void ODCALL od_get_time(DWORD*, WORD*) { CHECK(false); }
+extern "C" void ODCALL od_disp(const char*, INT, BOOL) {}
+
+static void interleaved_lines(door& d)
+{
+    constexpr detail::sample remote_cr{true, false, '\r'}, local_cr{false, false, '\r'};
+    constexpr detail::sample remote_lf{true, false, '\n'}, local_lf{false, false, '\n'};
+    constexpr detail::sample keys[]{
+        remote_cr, local_cr, remote_lf, local_lf, {true, false, 'X'}, remote_lf,
+        remote_cr, local_cr, local_lf, local_lf, remote_lf, {true, false, 'Y'},
+        local_cr, remote_cr, remote_lf, remote_lf, local_lf, {false, false, 'Z'}
+    };
+    samples = keys;
+    CHECK(d.read_line(8).empty());
+    CHECK(d.read_line(8).empty());
+    CHECK(d.read_line(8) == "X");
+
+    CHECK(d.read_line(8).empty());
+    CHECK(d.read_line(8).empty());
+    auto byte = d.read_byte_event(std::nullopt, input_mode::raw);
+    CHECK(byte && byte->source == origin::local && byte->byte == '\n');
+    CHECK(d.read_key() == key(U'\n'));
+    CHECK(d.read_key() == key(U'Y'));
+
+    CHECK(d.read_line(8).empty());
+    CHECK(d.read_line(8).empty());
+    std::byte raw{};
+    CHECK(d.read_raw(std::span(&raw, 1), std::nullopt) == 1 && raw == std::byte{10});
+    CHECK(d.read_key() == key(U'\n'));
+    CHECK(d.read_key() == key(U'Z'));
+    CHECK(samples.empty());
+}
+
 extern "C" tODControl* ODCALL od_control_get() { return &control; }
 extern "C" BOOL ODCALL od_set_telnet_binary_fallback(BOOL rx, BOOL tx)
 {
@@ -113,7 +162,7 @@ void graphics(door& d)
     CHECK(!image.wait(5ms));
     CHECK(std::get<char32_t>(*image.wait(5ms)) == U'\u00e9');
     CHECK(std::get<extended_key>(*image.wait(5ms)) == extended_key::left);
-    auto mouse = std::get<mouse_event>(*image.wait(5ms));
+    auto mouse = std::get<opendoors::mouse_event>(*image.wait(5ms));
     CHECK(mouse.x == 5 && mouse.wheel_y == -2 && mouse.pressed(mouse_button::x1));
     CHECK(std::holds_alternative<close_request>(*image.wait(5ms)));
 }
@@ -136,7 +185,11 @@ int main(int argc, char** argv)
     CHECK(argc == 2);
     scenario = argv[1];
     auto cfg = door::builder().silent().local();
-    if (scenario == "bitmap") {
+    if (scenario == "interleaved") {
+        auto d = door::builder().open();
+        control.baud = 9600;
+        interleaved_lines(d);
+    } else if (scenario == "bitmap") {
         auto d = cfg.open();
         graphics(d);
         CHECK(closed == 1);

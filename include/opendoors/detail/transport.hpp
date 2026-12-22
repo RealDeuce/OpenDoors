@@ -26,8 +26,7 @@ inline std::size_t door::read_raw(std::span<std::byte> data, std::optional<durat
                 input_.replay = s;
                 throw error(errc::unsupported, "pending operator key");
             }
-            if (input_.after_cr == origin::remote)
-                input_.after_cr.reset();
+            input_.after_cr[static_cast<unsigned>(origin::remote)] = 0;
             byte = std::byte{s->byte};
             ++count;
             limit = {}; // After the first byte, only drain available input.
