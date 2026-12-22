@@ -482,6 +482,8 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
    tODInputEvent *pEvent, tODMilliSec Timeout)
 {
    tInputQueueInfo *pInputQueueInfo = ODHANDLE2PTR(hInQueue, tInputQueueInfo);
+   BOOL bTimed = Timeout != 0 && Timeout != OD_NO_TIMEOUT;
+   tODTimer Timer;
 #ifdef ODPLAT_WIN32
    BOOL bWaitOnPort = od_control.baud != 0
       && (od_control.od_com_method == COM_SOCKET
@@ -496,16 +498,13 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
    ASSERT(pInputQueueInfo != NULL);
    ASSERT(pEvent != NULL);
 
+   if(bTimed) ODTimerStart(&Timer, Timeout);
+
 #ifdef OD_THREAD_SUPPORT
 
 #ifdef ODPLAT_WIN32
    if(bWaitOnPort || ODPlatGetWindowsSubsystem() == kODWindowsSubsystemConsole)
    {
-      tODTimer Timer;
-
-      if(Timeout != 0 && Timeout != OD_NO_TIMEOUT)
-         ODTimerStart(&Timer, Timeout);
-
       for(;;)
       {
          /* Console keys and remote bytes are collected by the kernel.
@@ -519,6 +518,8 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
          CALL_KERNEL_IF_NEEDED();
          if(eODLifecycleState >= kODLifecycleExitPending)
             return(kODRCGeneralFailure);
+         if(bTimed && ODTimerElapsed(&Timer))
+            return(kODRCTimeout);
          if(ODSemaphoreDown(pInputQueueInfo->hItemCountSemaphore, 0)
             == kODRCSuccess)
          {
@@ -526,16 +527,16 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
          }
          if(Timeout == 0)
             return(kODRCTimeout);
-         if(Timeout != OD_NO_TIMEOUT && ODTimerElapsed(&Timer))
-            return(kODRCTimeout);
-
          if(!bWaitOnPort)
             od_sleep(0);
          ODMaxMSToWait = Timeout == OD_NO_TIMEOUT ? 250 : ODTimerLeft(&Timer);
+         if(ODMaxMSToWait == 0) return(kODRCTimeout);
          CALL_KERNEL_IF_NEEDED();
          ODMaxMSToWait = 0;
          if(eODLifecycleState >= kODLifecycleExitPending)
             return(kODRCGeneralFailure);
+         if(bTimed && ODTimerElapsed(&Timer))
+            return(kODRCTimeout);
       }
    }
    else
@@ -549,6 +550,12 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
       {
          return(kODRCTimeout);
       }
+      if(bTimed && ODTimerElapsed(&Timer))
+      {
+         /* Return the token without removing the late event. */
+         ODSemaphoreUp(pInputQueueInfo->hItemCountSemaphore, 1);
+         return(kODRCTimeout);
+      }
    }
 
 #else /* !OD_THREAD_SUPPORT */
@@ -556,15 +563,6 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
    /* The cooperative kernel produces events on DOS and POSIX. */
    if(pInputQueueInfo->nInIndex == pInputQueueInfo->nOutIndex)
    {
-      tODTimer Timer;
-
-      /* If a timeout has been specified, then start timer to keep track */
-      /* of how long we have been waiting.                               */
-      if(Timeout != 0 && Timeout != OD_NO_TIMEOUT)
-      {
-         ODTimerStart(&Timer, Timeout);
-      }
-
       /* As soon as we see that there is nothing in the queue, we do an */
       /* od_kernel() call to check for new input.                       */
       CALL_KERNEL_IF_NEEDED();
@@ -575,16 +573,11 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
       {
          if(eODLifecycleState >= kODLifecycleExitPending)
             return(kODRCGeneralFailure);
+         /* Check the clock before consuming an event from this poll. */
+         if(bTimed && ODTimerElapsed(&Timer))
+            return(kODRCTimeout);
          if(pInputQueueInfo->nInIndex != pInputQueueInfo->nOutIndex)
             break;
-
-         /* If a timeout has been specified, then ensure that the maximum */
-         /* wait time has not elapsed.                                    */
-         if(Timeout != 0 && Timeout != OD_NO_TIMEOUT
-            && ODTimerElapsed(&Timer))
-         {
-            return(kODRCTimeout);
-         }
 
          if (Timeout == 0)
             return(kODRCTimeout);
@@ -597,6 +590,7 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
             od_sleep(0);
 
          ODMaxMSToWait = Timeout == OD_NO_TIMEOUT ? 250 : ODTimerLeft(&Timer);
+         if(ODMaxMSToWait == 0) return(kODRCTimeout);
          CALL_KERNEL_IF_NEEDED();
          ODMaxMSToWait = 0;
       }

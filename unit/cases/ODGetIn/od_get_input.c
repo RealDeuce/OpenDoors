@@ -6,6 +6,8 @@
 #define UT_CUSTOM_MOCK_ODShiftSeq
 #define UT_CUSTOM_MOCK_memcpy
 #define UT_CUSTOM_MOCK_od_kernel
+#define UT_CUSTOM_MOCK_ODTimerStart
+#define UT_CUSTOM_MOCK_ODTimerLeft
 
 #include "common.h"
 
@@ -33,6 +35,7 @@ static unsigned ut_shift_calls;
 static int ut_last_shift;
 static const tODInputDeadline *ut_expected_deadline;
 static tODMilliSec ut_seen_timeout;
+static tODMilliSec ut_remaining;
 
 static void reset_input_fixture(void)
 {
@@ -53,6 +56,21 @@ static void reset_input_fixture(void)
    ut_last_shift = -1;
    ut_expected_deadline = NULL;
    ut_seen_timeout = 0;
+   ut_remaining = 123;
+}
+
+void utm_ODTimerStart(tODTimer *timer, tODMilliSec duration)
+{
+   UT_ASSERT_NOT_NULL(timer);
+   UT_ASSERT(duration > 0 && duration != OD_NO_TIMEOUT);
+   UT_ASSERT_EQ_UINT(0, ut_kernel_calls);
+}
+
+tODMilliSec utm_ODTimerLeft(tODTimer *timer)
+{
+   UT_ASSERT_NOT_NULL(timer);
+   UT_ASSERT_EQ_UINT(1, ut_kernel_calls);
+   return(ut_remaining);
 }
 
 void ODCALL utm_od_kernel(void) { ++ut_kernel_calls; }
@@ -136,6 +154,12 @@ static void rejects_null_output(void)
 static void initial_wait_can_fail(void)
 {
    tODInputEvent output;
+   reset_input_fixture();
+   ut_remaining = 0;
+   queue_input(kODRCSuccess, 'K', TRUE);
+   UT_ASSERT(!utt_od_get_input(&output, 123, GETIN_RAW));
+   UT_ASSERT_EQ_UINT(0, ut_wait_index);
+
    reset_input_fixture();
    queue_input(kODRCTimeout, 0, TRUE);
    UT_ASSERT(!utt_od_get_input(&output, 123, 0));

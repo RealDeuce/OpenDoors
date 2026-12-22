@@ -146,14 +146,23 @@ static void checkpoint_can_abort_a_short_finite_wait(void)
    ut_input_count = 1;
    ut_checkpoint_results[0] = FALSE;
    ut_checkpoint_count = 1;
+   ut_elapsed_count = 1;
    UT_ASSERT_EQ_INT(kODRCGeneralFailure, utt_ODGetInputWait(&event, 40));
    UT_ASSERT_EQ_UINT(25, ut_seen_slices[0]);
-   UT_ASSERT_EQ_UINT(0, ut_elapsed_index);
+   UT_ASSERT_EQ_UINT(1, ut_elapsed_index);
 }
 
 static void finite_wait_can_expire_or_continue(void)
 {
    tODInputEvent event;
+   reset_fixture();
+   ut_timer_left_values[0] = 0;
+   ut_left_count = 1;
+   ut_input_results[0] = kODRCSuccess;
+   ut_input_count = 1;
+   UT_ASSERT_EQ_INT(kODRCTimeout, utt_ODGetInputWait(&event, 40));
+   UT_ASSERT_EQ_UINT(0, ut_input_index);
+
    reset_fixture();
    ut_timer_left_values[0] = 40;
    ut_left_count = 1;
@@ -164,6 +173,7 @@ static void finite_wait_can_expire_or_continue(void)
    ut_elapsed_results[0] = TRUE;
    ut_elapsed_count = 1;
    UT_ASSERT_EQ_INT(kODRCTimeout, utt_ODGetInputWait(&event, 40));
+   UT_ASSERT_EQ_UINT(0, ut_checkpoint_index);
 
    reset_fixture();
    ut_timer_left_values[0] = 40;

@@ -326,6 +326,9 @@ ODAPIDEF void ODCALL od_kernel(void)
    char ch;
    tODInputEvent InputEvent;
    tODResult InputResult;
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   unsigned nSocketBytes = 0;
+#endif
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32) || defined(ODPLAT_WIN32)
    WORD wKey;
    BYTE btShiftStatus;
@@ -398,6 +401,12 @@ ODAPIDEF void ODCALL od_kernel(void)
             ODInQueueCommitReservedEvent(hODInputQueue, &InputEvent);
          }
          ODMaxMSToWait = 0;
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+         /* A disabled keyboard discards input without filling the queue.
+          * Even a continuous socket stream must yield to the timers. */
+         if(od_control.od_com_method == COM_SOCKET && ++nSocketBytes == 64)
+            break;
+#endif
       }
 #ifdef OD_UNIX_LOCAL_DISPLAY
       ODUnixDisplayPoll();

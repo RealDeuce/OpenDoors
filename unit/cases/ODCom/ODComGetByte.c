@@ -147,12 +147,13 @@ DWORD WINAPI utm_WaitForSingleObject(HANDLE object, DWORD timeout)
 #else
 #define UT_CUSTOM_MOCK_poll
 #endif
-static long ut_wait_us[16];
+#define UT_WIRE_SIZE 1024
+static long ut_wait_us[UT_WIRE_SIZE];
 static unsigned ut_wait_calls;
 static int ut_ready_result;
 static short ut_ready_events;
-static int ut_recv_results[16];
-static BYTE ut_recv_bytes[16];
+static int ut_recv_results[UT_WIRE_SIZE];
+static BYTE ut_recv_bytes[UT_WIRE_SIZE];
 static unsigned ut_recv_calls;
 static int ut_socket_error;
 #ifdef ODPLAT_WIN32
@@ -162,7 +163,7 @@ int PASCAL utm_select(int count, fd_set FAR *read_set,
 {
    UT_ASSERT_EQ_INT(46, count); UT_ASSERT_NOT_NULL(read_set);
    UT_ASSERT_NULL(write_set); UT_ASSERT_NULL(error_set);
-   UT_ASSERT(ut_wait_calls < 16);
+   UT_ASSERT(ut_wait_calls < UT_WIRE_SIZE);
    UT_ASSERT(timeout == NULL || timeout->tv_sec == 0);
    ut_wait_us[ut_wait_calls++] = timeout == NULL ? -1 : timeout->tv_usec;
    return(ut_ready_result);
@@ -174,7 +175,7 @@ int PASCAL utm_recv(SOCKET socket_handle, char FAR *buffer,
 int utm_poll(struct pollfd *descriptors, nfds_t count, int timeout)
 {
    UT_ASSERT_NOT_NULL(descriptors); UT_ASSERT_EQ_UINT(1, count);
-   UT_ASSERT(ut_wait_calls < 16);
+   UT_ASSERT(ut_wait_calls < UT_WIRE_SIZE);
    ut_wait_us[ut_wait_calls++] = timeout == -1 ? -1 : timeout * 1000L;
    descriptors[0].revents = ut_ready_events;
    return(ut_ready_result);
@@ -184,7 +185,7 @@ ssize_t utm_recv(int socket_handle, void *buffer, size_t size, int flags)
 {
    int result;
    UT_ASSERT_EQ_INT(45, socket_handle); UT_ASSERT_EQ_UINT(1, size);
-   UT_ASSERT_EQ_INT(0, flags); UT_ASSERT(ut_recv_calls < 16);
+   UT_ASSERT_EQ_INT(0, flags); UT_ASSERT(ut_recv_calls < UT_WIRE_SIZE);
    result = ut_recv_results[ut_recv_calls++];
    if(result == 1) *(BYTE *)buffer = ut_recv_bytes[ut_recv_calls - 1];
    return(result);
@@ -243,7 +244,7 @@ static void reset_get(void)
    ut_port.socket = 45; ut_ready_result = 1; ut_ready_events = POLLIN;
    ut_recv_calls = 0; ut_socket_error = 0;
    errno = 0;
-   for(index = 0; index < 16; ++index) {
+   for(index = 0; index < UT_WIRE_SIZE; ++index) {
       ut_recv_results[index] = 1; ut_recv_bytes[index] = 0x5c;
    }
 #endif
@@ -428,6 +429,37 @@ static void waits_only_for_the_first_byte_of_a_burst(void)
    UT_ASSERT_EQ_INT(0, ut_wait_us[1]);
    UT_ASSERT_EQ_INT(0, ut_wait_us[2]);
    UT_ASSERT_EQ_INT(0, ut_wait_us[3]);
+}
+
+static void yields_during_a_continuously_readable_subnegotiation(void)
+{
+   char value = 0;
+   tODResult result;
+   unsigned calls = 0;
+   reset_get();
+   ut_port.Method = kComMethodSocket;
+   ut_port.bTelnetSocket = TRUE;
+   ut_recv_bytes[0] = 255;
+   ut_recv_bytes[1] = 250;
+   ut_recv_bytes[UT_WIRE_SIZE - 3] = 255;
+   ut_recv_bytes[UT_WIRE_SIZE - 2] = 240;
+   ut_recv_bytes[UT_WIRE_SIZE - 1] = 'K';
+   do
+   {
+      result = utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, FALSE);
+      ++calls;
+      if(result == kODRCNothingWaiting)
+         UT_ASSERT_EQ_INT(kTelnetInputSubnegotiation, ut_port.TelnetInputState);
+   } while(result == kODRCNothingWaiting && calls < UT_WIRE_SIZE);
+   UT_ASSERT(calls > 1);
+   UT_ASSERT_EQ_INT(kODRCSuccess, result);
+   UT_ASSERT_EQ_INT('K', value);
+   UT_ASSERT_EQ_UINT(UT_WIRE_SIZE, ut_recv_calls);
+
+   ut_wait_calls = ut_recv_calls = 0;
+   UT_ASSERT_EQ_INT(kODRCSuccess,
+      utt_ODComGetByte(ODPTR2HANDLE(&ut_port, tPortInfo), &value, TRUE));
+   UT_ASSERT_EQ_INT('K', value);
 }
 
 static void filters_telnet_negotiation_before_returning_data(void)
@@ -791,6 +823,7 @@ static const UTTestCase ut_cases[] = {
 #ifdef INCLUDE_SOCKET_COM
    {"socket readiness", waits_only_for_the_first_byte_of_a_burst},
    {"socket", reports_socket_readiness_receive_and_retry_outcomes},
+   {"Telnet work limit", yields_during_a_continuously_readable_subnegotiation},
    {"Telnet negotiation", filters_telnet_negotiation_before_returning_data},
    {"Telnet immediate CR", delivers_cr_before_the_peer_sends_more_data},
    {"Telnet STATUS", accepts_only_a_complete_negotiated_status},

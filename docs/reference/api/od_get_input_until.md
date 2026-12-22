@@ -21,7 +21,8 @@ The deadline bounds the complete operation. If the first byte might begin a
 multi-byte terminal sequence, the normal inter-byte wait is shortened as
 necessary rather than extending past the supplied deadline. When the deadline
 has already been reached, the function returns immediately without removing
-an event from the input queue.
+an event from the input queue. If the deadline passes while processing Telnet
+commands, the next read continues the negotiation or retrieves the queued key.
 
 An absolute deadline is useful when other work must share a fixed interval.
 Unlike repeatedly passing relative timeouts, recomputing the remaining time

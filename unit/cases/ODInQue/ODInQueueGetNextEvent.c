@@ -4,6 +4,7 @@
 #define UT_CUSTOM_MOCK_ODMutexLock
 #define UT_CUSTOM_MOCK_ODMutexUnlock
 #define UT_CUSTOM_MOCK_ODSemaphoreDown
+#define UT_CUSTOM_MOCK_ODSemaphoreUp
 #define UT_CUSTOM_MOCK_ODTimerElapsed
 #define UT_CUSTOM_MOCK_ODTimerLeft
 #define UT_CUSTOM_MOCK_ODTimerStart
@@ -22,6 +23,7 @@
 static tODMilliSec ut_kernel_wait;
 static unsigned ut_copy_calls;
 static unsigned ut_exit_on_kernel;
+static unsigned ut_expire_on_kernel;
 
 void *utm_memcpy(void *output, const void *input, size_t size)
 {
@@ -42,6 +44,7 @@ static tODWindowsSubsystem ut_subsystem;
 static BOOL ut_timer_elapsed;
 static unsigned ut_semaphore_calls;
 static unsigned ut_semaphore_success_call;
+static unsigned ut_restored;
 static unsigned ut_locks;
 static unsigned ut_unlocks;
 static unsigned ut_kernel_calls;
@@ -67,9 +70,16 @@ tODResult utm_ODSemaphoreDown(tODSemaphoreHandle semaphore,
    return ut_semaphore_result;
 }
 
+void utm_ODSemaphoreUp(tODSemaphoreHandle semaphore, INT count)
+{
+   UT_ASSERT(semaphore == ut_queue.hItemCountSemaphore);
+   UT_ASSERT_EQ_INT(1, count);
+   ++ut_restored;
+}
+
 void utm_ODTimerStart(tODTimer *timer, tODMilliSec timeout)
 {
-   UT_ASSERT(timer != NULL); UT_ASSERT_EQ_UINT(100, timeout);
+   UT_ASSERT(timer != NULL); UT_ASSERT(timeout == 100 || timeout == 123);
    ++ut_timer_start_calls;
 }
 BOOL utm_ODTimerElapsed(tODTimer *timer)
@@ -86,6 +96,7 @@ void ODCALL utm_od_kernel(void)
 {
    ut_kernel_wait = ODMaxMSToWait;
    ++ut_kernel_calls;
+   if(ut_kernel_calls == ut_expire_on_kernel) ut_timer_elapsed = TRUE;
    if(ut_kernel_calls == ut_exit_on_kernel)
       eODLifecycleState = kODLifecycleTerminal;
 }
@@ -102,6 +113,7 @@ static void reset_threaded_wait(void)
    ut_subsystem = kODWindowsSubsystemGUI;
    ut_semaphore_result = kODRCTimeout;
    ut_semaphore_calls = ut_semaphore_success_call = 0;
+   ut_restored = ut_expire_on_kernel = 0;
    ut_kernel_calls = ut_sleep_calls = 0;
    ut_exit_on_kernel = 0;
    ut_timer_start_calls = ut_timer_elapsed_calls = ut_timer_left_calls = 0;
@@ -250,8 +262,10 @@ static void console_finite_wait_uses_the_remaining_period(void)
    ut_subsystem = kODWindowsSubsystemConsole;
    ut_timer_left = 0;
    ut_semaphore_success_call = 3;
-   UT_ASSERT_EQ_INT(kODRCSuccess,
+   UT_ASSERT_EQ_INT(kODRCTimeout,
       utt_ODInQueueGetNextEvent(handle, &output, 100));
+   UT_ASSERT_EQ_UINT(1, ut_kernel_calls);
+   UT_ASSERT_EQ_UINT(0, ut_copy_calls);
    UT_ASSERT_EQ_UINT(1, ut_timer_left_calls);
    UT_ASSERT_EQ_UINT(0, ut_kernel_wait);
    UT_ASSERT_EQ_UINT(0, ODMaxMSToWait);
@@ -267,6 +281,35 @@ static void console_finite_wait_uses_the_remaining_period(void)
    UT_ASSERT_EQ_UINT(1, ut_timer_left_calls);
    UT_ASSERT_EQ_UINT(25, ut_kernel_wait);
    UT_ASSERT_EQ_UINT(0, ODMaxMSToWait);
+}
+
+static void leaves_late_input_queued(void)
+{
+   unsigned call;
+   tODInputEvent output;
+   tODInQueueHandle handle;
+   for(call = 1; call <= 2; ++call)
+   {
+      handle = ut_queue_handle(4, 1, 0);
+      reset_threaded_wait();
+      od_control.baud = 38400;
+      ut_expire_on_kernel = call;
+      ut_semaphore_success_call = call + 1;
+      UT_ASSERT_EQ_INT(kODRCTimeout, utt_ODInQueueGetNextEvent(handle, &output, 100));
+      UT_ASSERT_EQ_UINT(0, ut_copy_calls);
+      UT_ASSERT_EQ_UINT(0, ut_queue.nOutIndex);
+   }
+   handle = ut_queue_handle(4, 1, 0);
+   reset_threaded_wait();
+   ut_semaphore_result = kODRCSuccess;
+   ut_timer_elapsed = TRUE;
+   UT_ASSERT_EQ_INT(kODRCTimeout, utt_ODInQueueGetNextEvent(handle, &output, 100));
+   UT_ASSERT_EQ_UINT(1, ut_restored);
+   UT_ASSERT_EQ_UINT(0, ut_copy_calls);
+   ut_timer_elapsed = FALSE;
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODInQueueGetNextEvent(handle, &output, 100));
+   UT_ASSERT_EQ_UINT(1, ut_copy_calls);
+   UT_ASSERT_EQ_UINT(1, ut_restored);
 }
 
 static void remote_wait_uses_port_readiness(void)
@@ -305,6 +348,7 @@ static void remote_wait_uses_port_readiness(void)
 
 static const UTTestCase ut_cases[] = {
    {"remote readiness", remote_wait_uses_port_readiness},
+   {"late input", leaves_late_input_queued},
    {"semaphore timeout", reports_semaphore_timeout},
    {"threaded dequeue", removes_event_after_semaphore_wait},
    {"console cooperative wait", console_wait_polls_the_cooperative_kernel},
@@ -358,6 +402,7 @@ void ODCALL utm_od_kernel(void)
    ++ut_kernel_calls;
    if(ut_kernel_calls == ut_enqueue_on_kernel)
       ut_queue.nInIndex = 1;
+   if(ut_kernel_calls == ut_expire_on_kernel) ut_timer_elapsed = TRUE;
    if(ut_kernel_calls == ut_exit_on_kernel)
       eODLifecycleState = kODLifecycleTerminal;
 }
@@ -376,6 +421,7 @@ static void reset_wait_mocks(void)
    ut_sleep_calls = 0;
    ut_kernel_calls = 0;
    ut_enqueue_on_kernel = 0;
+   ut_expire_on_kernel = 0;
    ut_exit_on_kernel = 0;
    ut_copy_calls = 0;
 }
@@ -473,9 +519,10 @@ static void finite_wait_uses_only_the_remaining_period(void)
    ut_events[0].chKeyPress = 'a';
    ut_enqueue_on_kernel = 2;
    ut_timer_left = 0;
-   UT_ASSERT_EQ_INT(kODRCSuccess,
+   UT_ASSERT_EQ_INT(kODRCTimeout,
       utt_ODInQueueGetNextEvent(handle, &output, 100));
-   UT_ASSERT_EQ_INT('a', output.chKeyPress);
+   UT_ASSERT_EQ_UINT(1, ut_kernel_calls);
+   UT_ASSERT_EQ_UINT(0, ut_copy_calls);
    UT_ASSERT_EQ_UINT(0, ut_kernel_wait);
    UT_ASSERT_EQ_UINT(0, ODMaxMSToWait);
    UT_ASSERT_EQ_INT(1, ut_left_calls);
@@ -500,6 +547,26 @@ static void finite_wait_uses_only_the_remaining_period(void)
    UT_ASSERT_EQ_INT(1, ut_left_calls);
 }
 
+static void leaves_late_input_queued(void)
+{
+   unsigned call;
+   tODInputEvent output;
+   tODInQueueHandle handle;
+   for(call = 1; call <= 2; ++call)
+   {
+      handle = ut_queue_handle(4, 0, 0);
+      reset_wait_mocks();
+      ut_events[0].chKeyPress = 'K';
+      ut_expire_on_kernel = ut_enqueue_on_kernel = call;
+      UT_ASSERT_EQ_INT(kODRCTimeout, utt_ODInQueueGetNextEvent(handle, &output, 100));
+      UT_ASSERT_EQ_UINT(0, ut_copy_calls);
+      UT_ASSERT_EQ_INT(0, ut_queue.nOutIndex);
+      UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODInQueueGetNextEvent(handle, &output, 0));
+      UT_ASSERT_EQ_INT('K', output.chKeyPress);
+      UT_ASSERT_EQ_UINT(1, ut_copy_calls);
+   }
+}
+
 static void unlimited_wait_uses_kernel_period(void)
 {
    tODInputEvent output;
@@ -522,6 +589,7 @@ static const UTTestCase ut_cases[] = {
    {"immediate dequeue", removes_immediately_waiting_event_and_wraps},
    {"zero timeout", zero_timeout_checks_kernel_once},
    {"finite timeout", finite_timeout_can_expire},
+   {"late input", leaves_late_input_queued},
    {"finite wait", finite_wait_uses_only_the_remaining_period},
    {"unlimited wait", unlimited_wait_uses_kernel_period},
    {"initializing session", initializing_session_continues_waiting},

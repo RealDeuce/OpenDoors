@@ -221,6 +221,7 @@ static tODResult ODGetInputWait(tODInputEvent *pEvent,
       else
       {
          Slice = ODTimerLeft(&Timer);
+         if(Slice == 0) return(kODRCTimeout);
          if(Slice > 50) Slice = 50;
       }
 
@@ -233,10 +234,10 @@ static tODResult ODGetInputWait(tODInputEvent *pEvent,
 #endif
       if(Result == kODRCSuccess || TimeToWait == 0)
          return(Result);
-      if(!ODSyncAPICheckpoint())
-         return(kODRCGeneralFailure);
       if(TimeToWait != OD_NO_TIMEOUT && ODTimerElapsed(&Timer))
          return(kODRCTimeout);
+      if(!ODSyncAPICheckpoint())
+         return(kODRCGeneralFailure);
    }
 }
 
@@ -307,6 +308,8 @@ static tODResult ODGetInputWaitUntil(tODInputEvent *pEvent,
 #endif
       if(Result == kODRCSuccess)
          return(Result);
+      if(ODGetInputDeadlineSlice(pDeadline) == 0)
+         return(kODRCTimeout);
       if(!ODSyncAPICheckpoint())
          return(kODRCGeneralFailure);
    }
@@ -328,8 +331,18 @@ static BOOL ODGetInputCore(tODInputEvent *pInputEvent,
       return(FALSE);
    }
 
-   /* Call the OpenDoors kernel, if applicable */
-   CALL_KERNEL_IF_NEEDED();
+   /* The initial kernel poll can spend time decoding protocol traffic.
+    * Charge it to finite waits without converting expiry to a zero poll. */
+   if(TimeToWait != 0 && TimeToWait != OD_NO_TIMEOUT)
+   {
+      tODTimer Timer;
+      ODTimerStart(&Timer, TimeToWait);
+      CALL_KERNEL_IF_NEEDED();
+      TimeToWait = ODTimerLeft(&Timer);
+      if(TimeToWait == 0) return(FALSE);
+   }
+   else
+      CALL_KERNEL_IF_NEEDED();
 
    /* If you don't know better, it's a remote char */
    /* Local chars are always correctly received (no ANSI sequences) */

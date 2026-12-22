@@ -192,7 +192,7 @@ tODResult utm_ODComGetByte(tPortHandle handle, char *value, BOOL wait)
    UT_ASSERT(!wait);
    if(ut_remote_index == ut_remote_count)
       return(kODRCNothingWaiting);
-   *value = ut_remote_bytes[ut_remote_index++];
+   *value = ut_remote_bytes[ut_remote_index++ % sizeof(ut_remote_bytes)];
    return(kODRCSuccess);
 }
 
@@ -416,6 +416,7 @@ static void reset_kernel(void)
    ut_time_stops_session = FALSE;
    ODMaxMSToWait = 100;
    od_control.baud = 0;
+   od_control.od_com_method = 0;
    od_control.od_disable = 0;
    od_control.od_user_keyboard_on = TRUE;
 #if defined(OD_PERSONALITY_SUPPORT) || defined(OD_UNIX_LOCAL_DISPLAY)
@@ -587,6 +588,21 @@ static void applies_carrier_detection_policy_in_remote_mode(void)
    UT_ASSERT_EQ_UINT(1, ut_shutdown_calls);
    UT_ASSERT_EQ_UINT(ERRORLEVEL_NOCARRIER, ut_shutdown_reason);
 }
+
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+static void yields_to_timers_during_continuous_socket_input(void)
+{
+   reset_kernel();
+   od_control.baud = 38400L;
+   od_control.od_disable = DIS_CARRIERDETECT;
+   od_control.od_user_keyboard_on = FALSE;
+   od_control.od_com_method = COM_SOCKET;
+   ut_remote_count = 1024;
+   utt_od_kernel();
+   UT_ASSERT(ut_remote_index > 0 && ut_remote_index < ut_remote_count);
+   UT_ASSERT_EQ_UINT(1, ut_time_update_calls);
+}
+#endif
 
 static void drains_all_available_remote_input(void)
 {
@@ -1109,6 +1125,9 @@ static void stops_reading_unix_keys_when_a_callback_ends_the_session(void)
 #endif
 
 static const UTTestCase ut_cases[] = {
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   {"continuous socket input", yields_to_timers_during_continuous_socket_input},
+#endif
 #ifdef OD_UNIX_LOCAL_DISPLAY
    {"Unix local viewer", dispatches_unix_viewer_input_as_local_keys},
    {"Unix keyboard policy", honors_unix_keyboard_policy_and_reserved_arrows},

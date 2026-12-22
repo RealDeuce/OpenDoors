@@ -3187,6 +3187,7 @@ tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait)
       {
          int recv_ret;
          BYTE btReceived;
+         unsigned nWireBytes = 0;
 #ifdef ODPLAT_WIN32
          fd_set   socket_set;
          struct   timeval tv;
@@ -3198,6 +3199,11 @@ tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait)
 
          for(;;)
          {
+            /* A readable stream of Telnet commands may never yield a key.
+             * Leave the parser in place and give the kernel a turn. */
+            if(!bWait && nWireBytes++ == 64)
+               return(kODRCNothingWaiting);
+
             /* Never insert a command between the bytes of an escape. */
             if(pPortInfo->nTelnetPending && !pPortInfo->btTelnetSplit)
             {

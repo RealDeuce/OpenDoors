@@ -138,7 +138,7 @@ static void relative_and_lifecycle_limits_abort_waiting(void)
    UT_ASSERT_EQ_UINT(0, ut_result_index);
 
    reset_fixture();
-   ut_slices[0] = 40; ut_slice_count = 1;
+   ut_slices[0] = 40; ut_slices[1] = 25; ut_slice_count = 2;
    ut_results[0] = kODRCTimeout; ut_result_count = 1;
    ut_checkpoints[0] = FALSE; ut_checkpoint_count = 1;
    UT_ASSERT_EQ_INT(kODRCGeneralFailure,
@@ -150,10 +150,20 @@ static void relative_and_lifecycle_limits_abort_waiting(void)
    ut_checkpoints[0] = TRUE; ut_checkpoint_count = 1;
    UT_ASSERT_EQ_INT(kODRCTimeout,
       utt_ODGetInputWaitUntil(&event, &deadline, OD_NO_TIMEOUT));
+   UT_ASSERT_EQ_UINT(0, ut_checkpoint_index);
 #ifdef OD_THREAD_SUPPORT
    UT_ASSERT_EQ_UINT(1, ut_releases);
    UT_ASSERT_EQ_UINT(1, ut_reacquires);
 #endif
+
+   reset_fixture();
+   ut_slices[0] = 50; ut_slices[1] = 12; ut_slices[2] = 0; ut_slice_count = 3;
+   ut_results[0] = kODRCTimeout; ut_result_count = 1;
+   ut_checkpoints[0] = TRUE; ut_checkpoint_count = 1;
+   UT_ASSERT_EQ_INT(kODRCTimeout,
+      utt_ODGetInputWaitUntil(&event, &deadline, OD_NO_TIMEOUT));
+   UT_ASSERT_EQ_UINT(1, ut_checkpoint_index);
+   UT_ASSERT_EQ_UINT(1, ut_result_index);
 }
 
 static const UTTestCase ut_cases[] = {

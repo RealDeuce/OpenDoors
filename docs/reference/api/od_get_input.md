@@ -66,6 +66,10 @@ additional 250 milliseconds between sequence bytes before deciding whether to
 return a translated key or the leading character. On 16-bit DOS, timer
 resolution is approximately 55 milliseconds.
 
+If the finite initial wait expires while OpenDoors processes Telnet commands,
+the call returns `FALSE` and leaves the following key for the next read.
+A long negotiation can span several immediate polls.
+
 Use [`od_get_input_until()`](od_get_input_until.md) when one absolute deadline
 must bound both the initial wait and any extended-sequence translation wait.
 
