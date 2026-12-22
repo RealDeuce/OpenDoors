@@ -26,28 +26,49 @@ processes may not legitimately use the same identity, failure to acquire that
 record's lifetime lock is a fatal initialization error rather than a reason to
 append a duplicate record.
 
-Use a reservation name for each independently protected resource:
+Use a reservation name for each independently protected resource. This
+example skips the update if another node holds `Users` for 20 seconds.
 
 ```c
-if(od_reserve_request("Users")
-    && od_reserve_wait(20000) == OD_RESERVE_ACQUIRED)
 {
-    FILE *users = fopen("USERS.DAT", "r+b");
-    if(users != NULL)
+    tODReserveResult result;
+
+    if(!od_reserve_request("Users"))
+        return 1;
+    result = od_reserve_wait(20000);
+    if(result == OD_RESERVE_ERROR)
+        return 1;
+
+    if(result == OD_RESERVE_ACQUIRED)
     {
-        /* Read the current record, update it, flush it, then close it. */
-        fclose(users);
+        FILE *users = fopen("USERS.DAT", "r+b");
+        if(users != NULL)
+        {
+            /* Read the current record, update it, flush it, then close it. */
+            fclose(users);
+        }
     }
-    od_reserve_end();
+    /* Release the acquired ticket or cancel the pending request. */
+    if(!od_reserve_end())
+        return 1;
 }
 ```
+
+A session can have only one outstanding request. If the wait returns
+`OD_RESERVE_PENDING`, wait again to keep your place or call
+[`od_reserve_end()`](../reference/api/od_reserve_end.md) to cancel. Once
+cancellation succeeds, the same session can request another resource, such
+as `Scores`, even while another node still holds `Users`.
+
+A registry I/O or locking failure during the wait returns `OD_RESERVE_ERROR`
+and detaches the session from the registry. Skip the protected update and
+stop making reservation requests for that session. A failed release or
+cancellation also requires error handling before continuing.
 
 Requests with the same case-sensitive name are ordered using a bakery ticket.
 Different names do not block one another. Equal ticket values are expected and
 are ordered by the participants' stable record indices. A participant does not
-rewrite its ticket while that request remains queued. A timeout leaves the
-request queued, so call
-[`od_reserve_end()`](../reference/api/od_reserve_end.md) to cancel it.
+rewrite its ticket while that request remains queued.
 
 The registry format is fixed-size and little-endian. Its header is immutable
 after creation. Each live participant writes only its own record payload and
