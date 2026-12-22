@@ -787,15 +787,11 @@ jobs:
           merge-multiple: true
 
       - name: Verify collected assets
+        env:
+          ASSET_VERSION: ${{ needs.validate.outputs.asset_version }}
         run: |
-          find dist -maxdepth 1 -type f -print -exec file {} \;
-          count=$(find dist -maxdepth 1 -type f | wc -l)
-          test "$count" -eq 13
-          test -s "dist/OpenDoors-${{ needs.validate.outputs.asset_version }}-src.tar.gz"
-          test -s "dist/OpenDoors-${{ needs.validate.outputs.asset_version }}-windows-openwatcom-x86.zip"
+          python3 tools/release_assets.py --collect "$ASSET_VERSION"
           cd dist
-          sha256sum -- *.tar.gz *.zip > SHA256SUMS
-          test "$(wc -l < SHA256SUMS)" -eq 13
           sha256sum --check SHA256SUMS
 
       - name: Upload combined dry-run artifact
@@ -815,32 +811,4 @@ jobs:
         if: needs.validate.outputs.tagged == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          tag=$GITHUB_REF_NAME
-          title="OpenDoors ${tag#v}"
-          prerelease=false
-          if [[ "$tag" == *-rc* ]]; then
-            prerelease=true
-          fi
-
-          if gh release view "$tag" --json isDraft --jq .isDraft \
-              > /tmp/opendoors-release-draft.txt 2>/dev/null; then
-            if [[ $(cat /tmp/opendoors-release-draft.txt) != true ]]; then
-              echo "Refusing to replace assets on a published release."
-              exit 1
-            fi
-            gh release edit "$tag" \
-              --draft \
-              --prerelease="$prerelease" \
-              --title "$title" \
-              --notes-file release/RELEASE_NOTES.md
-            gh release upload "$tag" dist/* --clobber
-            gh release edit "$tag" --draft=false
-          else
-            options=(--verify-tag --title "$title" \
-              --notes-file release/RELEASE_NOTES.md)
-            if [[ "$prerelease" == true ]]; then
-              options+=(--prerelease)
-            fi
-            gh release create "$tag" dist/* "${options[@]}"
-          fi
+        run: python3 tools/release_assets.py --publish "$GITHUB_REF_NAME"
