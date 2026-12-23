@@ -50,10 +50,18 @@ def main():
     require(rf"^# OpenDoors {re.escape(version)}$", "release/RELEASE_NOTES.md",
             "release notes heading")
 
-    # Catch stale checked-in declarations without invoking Cargo or bindgen.
+    # Native source archives omit the binding trees and their toolchains.
+    if (ROOT / "go").is_dir():
+        require(rf"^module github\.com/RealDeuce/OpenDoors/v{major}$", "go.mod",
+                "Go module path")
+    if (ROOT / "python").is_dir():
+        require(rf'^version = "{re.escape(version)}"$', "python/Cargo.toml",
+                "Python package version")
     if (ROOT / "rust").is_dir():
         require(rf'^version = "{re.escape(version)}"$', "rust/opendoors-sys/Cargo.toml",
                 "raw crate version")
+        require(rf'^version = "{re.escape(version)}"$', "rust/opendoors/Cargo.toml",
+                "safe crate version")
         for platform in ("unix", "windows"):
             require(rf"^pub const OD_VERSION: u32 = {int(encoded, 16)};$",
                     f"rust/opendoors-sys/src/{platform}.rs", "generated OD_VERSION")

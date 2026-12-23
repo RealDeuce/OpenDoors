@@ -22,7 +22,7 @@ Unordered edges or positions outside the local window give `ErrInvalidParameter`
 
 ## Example
 
-Import `github.com/RealDeuce/OpenDoors/go/opendoors` as `od`.
+Import `github.com/RealDeuce/OpenDoors/v6/go/opendoors` as `od`.
 Use `c` inside a `PersonalityFunc`. This fragment belongs in a helper returning `error`.
 
 ```go

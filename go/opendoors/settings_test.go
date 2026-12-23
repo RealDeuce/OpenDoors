@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	od "github.com/RealDeuce/OpenDoors/go/opendoors"
+	od "github.com/RealDeuce/OpenDoors/v6/go/opendoors"
 )
 
 func TestSettings(t *testing.T) {

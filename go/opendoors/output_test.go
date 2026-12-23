@@ -10,7 +10,7 @@ import (
 	"text/template"
 	"time"
 
-	od "github.com/RealDeuce/OpenDoors/go/opendoors"
+	od "github.com/RealDeuce/OpenDoors/v6/go/opendoors"
 )
 
 // Supply a real connection in a disposable child process. Keep the door

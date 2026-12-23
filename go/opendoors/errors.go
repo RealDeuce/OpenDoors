@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/RealDeuce/OpenDoors/go/opendoors/internal/native"
+	"github.com/RealDeuce/OpenDoors/v6/go/opendoors/internal/native"
 )
 
 // Use errors.Is to recognize session and operation failures.

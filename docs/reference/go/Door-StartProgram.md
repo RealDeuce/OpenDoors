@@ -35,7 +35,7 @@ Empty executable names, embedded NULs and missing environment names or equals si
 
 ## Example
 
-Import `github.com/RealDeuce/OpenDoors/go/opendoors` as `od`.
+Import `github.com/RealDeuce/OpenDoors/v6/go/opendoors` as `od`.
 Assume an installed indexing tool on the Unix host. The directory name is one argument.
 
 ```go

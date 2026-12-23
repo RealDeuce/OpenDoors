@@ -35,7 +35,7 @@ A nil callback, prohibited change, out-of-range value or invalid template gives 
 
 ## Example
 
-Import `github.com/RealDeuce/OpenDoors/go/opendoors` as `od`.
+Import `github.com/RealDeuce/OpenDoors/v6/go/opendoors` as `od`.
 Use `ctx` inside a hook. This fragment belongs in a helper returning `error`.
 
 ```go

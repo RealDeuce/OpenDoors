@@ -25,7 +25,7 @@ Expired handles give `ErrSessionEnded`. Empty items, `Keep` or an invalid menu g
 
 ## Example
 
-Import `github.com/RealDeuce/OpenDoors/go/opendoors` as `od`.
+Import `github.com/RealDeuce/OpenDoors/v6/go/opendoors` as `od`.
 Use `d` inside the session callback. Choose Finish to return the text.
 
 ```go

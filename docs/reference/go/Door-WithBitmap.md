@@ -34,7 +34,7 @@ Invalid dimensions, palette size or a nil callback give `ErrInvalidParameter`. A
 
 ## Example
 
-Import `github.com/RealDeuce/OpenDoors/go/opendoors` as `od`.
+Import `github.com/RealDeuce/OpenDoors/v6/go/opendoors` as `od`.
 Inside the session callback use `image`, `image/color` and `time` from the standard library.
 
 ```go

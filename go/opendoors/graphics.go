@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/RealDeuce/OpenDoors/go/opendoors/internal/native"
+	"github.com/RealDeuce/OpenDoors/v6/go/opendoors/internal/native"
 )
 
 func (s *session) encoded(text string) (string, error) {

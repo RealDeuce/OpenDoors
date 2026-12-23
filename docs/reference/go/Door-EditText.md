@@ -75,7 +75,7 @@ A menu error is returned when native editing otherwise succeeds. Finish any part
 
 ## Example
 
-Import `github.com/RealDeuce/OpenDoors/go/opendoors` as `od`.
+Import `github.com/RealDeuce/OpenDoors/v6/go/opendoors` as `od`.
 Use `d` inside the session callback. Escape in the popup resumes editing. This example keeps the selected version in memory.
 
 ```go

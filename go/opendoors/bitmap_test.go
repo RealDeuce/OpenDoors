@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	od "github.com/RealDeuce/OpenDoors/go/opendoors"
+	od "github.com/RealDeuce/OpenDoors/v6/go/opendoors"
 )
 
 // Run in a separate process with a window-capable SDK on a private display.

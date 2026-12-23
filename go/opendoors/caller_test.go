@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	od "github.com/RealDeuce/OpenDoors/go/opendoors"
+	od "github.com/RealDeuce/OpenDoors/v6/go/opendoors"
 )
 
 // Each helper runs in a clean directory with a single native session.

@@ -9,11 +9,10 @@ import subprocess
 import tempfile
 import unittest
 
-from test_build import MODULE, ROOT
+from test_build import MODULE, REPOSITORY, ROOT, VERSION
 
 LEGACY = ("v6.3.0-rc1", "v6.3.0")
-GO = "v0.1.0"
-NATIVE = "v6.4.0"
+RC = VERSION + "-rc1"
 
 
 class Versions(unittest.TestCase):
@@ -30,7 +29,7 @@ class Versions(unittest.TestCase):
                         GOVCS="*:git", GIT_CONFIG_NOSYSTEM="1", GIT_ALLOW_PROTOCOL="file",
                         GIT_TERMINAL_PROMPT="0", GIT_CONFIG_GLOBAL=os.devnull,
                         GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0=f"url.{self.repo.as_uri()}.insteadOf",
-                        GIT_CONFIG_VALUE_0="https://" + MODULE)
+                        GIT_CONFIG_VALUE_0="https://" + REPOSITORY)
         self.refs = []
 
     def git(self, *args):
@@ -49,8 +48,8 @@ class Versions(unittest.TestCase):
         # Git treats a CR before the LF as part of the advertised tag name.
         (self.repo / ".git/packed-refs").write_bytes("".join(self.refs).encode("ascii"))
 
-    def resolve(self, query, expected):
-        result = subprocess.run(["go", "list", "-m", "-f", "{{.Version}}", MODULE + "@" + query],
+    def resolve(self, query, expected, module=MODULE):
+        result = subprocess.run(["go", "list", "-m", "-f", "{{.Version}}", module + "@" + query],
                                 cwd=self.work, env=self.env, capture_output=True,
                                 text=True, timeout=60)
         if expected is None:
@@ -64,34 +63,34 @@ class Versions(unittest.TestCase):
         self.git("init", "-q", "-b", "main")
         for tag in LEGACY:
             self.revision(tag)
-        self.resolve("latest", LEGACY[-1] + "+incompatible")
+        self.resolve("latest", LEGACY[-1] + "+incompatible", REPOSITORY)
         (self.repo / "go.mod").write_bytes((ROOT / "go.mod").read_bytes())
-        self.revision(GO)
-        self.revision(NATIVE)
+        self.revision(RC)
+        self.resolve(RC, RC)
+        self.revision(VERSION)
         self.env["GOMODCACHE"] = str(self.work / "direct")
-        self.resolve("latest", GO)
-        self.resolve(GO, GO)
+        self.resolve("latest", VERSION)
+        for tag in (RC, VERSION):
+            self.resolve(tag, tag)
+            self.resolve(tag, None, REPOSITORY)
         for tag in LEGACY:
-            self.resolve(tag, tag + "+incompatible")
-        self.resolve(NATIVE, None)
+            self.resolve(tag, tag + "+incompatible", REPOSITORY)
+            self.resolve(tag, None)
 
         proxy = self.work / "proxy"
         index = proxy / re.sub("[A-Z]", lambda m: "!" + m[0].lower(), MODULE) / "@v"
         index.mkdir(parents=True)
-        # Proxies list only valid canonical module versions. A native tag
-        # containing a go.mod with the wrong major cannot enter this list.
-        versions = [t + "+incompatible" for t in LEGACY] + [GO]
+        # The pre-module tags do not belong to the /v6 module.
+        versions = [RC, VERSION]
         (index / "list").write_text("\n".join(versions) + "\n")
         for v in versions:
             (index / (v + ".info")).write_text(json.dumps(
                 {"Version": v, "Time": "2026-01-01T00:00:00Z"}))
-            mod = (ROOT / "go.mod").read_text() if v == GO else "module " + MODULE + "\n"
-            (index / (v + ".mod")).write_text(mod)
+            (index / (v + ".mod")).write_bytes((ROOT / "go.mod").read_bytes())
         self.env.update(GOPROXY=proxy.as_uri(), GOMODCACHE=str(self.work / "proxycache"))
-        self.resolve("latest", GO)
+        self.resolve("latest", VERSION)
         for v in versions:
             self.resolve(v, v)
-        self.resolve(NATIVE, None)
 
     def test_release_routing(self):
         workflow = (ROOT / ".github/workflows/release.yml").read_text()
@@ -101,7 +100,7 @@ class Versions(unittest.TestCase):
         self.assertIn('python3 tools/check_version.py --tag "$GITHUB_REF_NAME"', workflow)
         self.assertIn("python3 unit/tools/check.py", workflow)
         self.assertIn("full: true", workflow)
-        for tag in (*LEGACY, NATIVE, NATIVE + "-rc1", GO, "v0.2.0-rc1", "v1.0.0"):
+        for tag in (*LEGACY, RC, VERSION, "v0.2.0-rc1", "v1.0.0"):
             native = any(fnmatch.fnmatchcase(tag, pattern) for pattern in native_tags)
             self.assertEqual(native, tag.startswith("v6."))
 

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	od "github.com/RealDeuce/OpenDoors/go/opendoors"
+	od "github.com/RealDeuce/OpenDoors/v6/go/opendoors"
 )
 
 func receive(t *testing.T, peer net.Conn, want []byte) {

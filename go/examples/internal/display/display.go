@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/RealDeuce/OpenDoors/go/opendoors"
+	"github.com/RealDeuce/OpenDoors/v6/go/opendoors"
 )
 
 // Markup is for trusted program text. On plain terminals the text is

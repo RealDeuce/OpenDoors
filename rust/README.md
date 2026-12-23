@@ -101,10 +101,10 @@ library tests. Use console applications on Windows. Select an MSVC SDK for
 MSVC and a matching MinGW runtime for GNU. Static MSVC with a static CRT
 selects the extra `opendoors-static-mt` variant.
 
-The Rust workspace and native SDK version independently. The raw crate
-tracks the header version. The safe crate starts at 0.1 while its contract
-is being exercised. The build script checks the SDK version, path and link
-mode. Installed mode also checks the header and uses the target
+Both Rust crates use the native release version, starting at 6.4.0.
+The safe crate depends on the matching raw crate ABI line (`~6.4.0`).
+The build script checks the SDK version, path and link mode.
+Installed mode also checks the header and uses the target
 Rust linker to resolve `od_send`, `od_reset_inactivity`,
 `od_enable_unsolicited_output`, `od_set_telnet_binary_fallback` and
 `od_get_telnet_binary` without executing a target program. Rebuild the SDK

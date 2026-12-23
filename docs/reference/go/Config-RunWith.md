@@ -54,7 +54,7 @@ Invalid arguments leave the attempt available. Reuse gives `ErrAlreadyInitialize
 
 ## Example
 
-Import `github.com/RealDeuce/OpenDoors/go/opendoors` as `od`.
+Import `github.com/RealDeuce/OpenDoors/v6/go/opendoors` as `od`.
 Use this in a function returning `error`.
 
 ```go

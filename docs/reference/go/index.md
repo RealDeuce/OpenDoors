@@ -2,7 +2,7 @@
 
 [Go guide](../../guides/go.md) · [Display and input](terminal.md) · [Binary I/O and services](services.md)
 
-Import `"github.com/RealDeuce/OpenDoors/go/opendoors"`. Configure one
+Import `"github.com/RealDeuce/OpenDoors/v6/go/opendoors"`. Configure one
 `Config` value and work with the `*Door` supplied to your callback.
 New examples import the package as `od`. The examples omit imports and run inside a function returning `error`.
 In session examples, `d` is the argument to the [`Config.Run`](Config-Run.md)

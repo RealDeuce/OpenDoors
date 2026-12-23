@@ -90,9 +90,13 @@ for account lookups.
 
 ## Tags and package versions
 
-Git tags, GitHub Releases, CMake package files, and release asset names use
-the dotted form, for example `v6.4.0`. OpenDoors' status line, sign-on text,
-and other historically visible strings continue to use `6.40`.
+OpenDoors displays `6.40` in its status line and sign-on text. CMake, the
+C++ SDK, both Rust crates and the Python distribution use `6.4.0`.
+
+The Git tag `v6.4.0` identifies both the GitHub release and the Go module
+`github.com/RealDeuce/OpenDoors/v6`. Go requires the major version suffix
+on the module path. Import the [Go package](go.md) as
+`github.com/RealDeuce/OpenDoors/v6/go/opendoors`.
 
 The root `VERSION` file is the canonical dotted version. CI checks the other
 representations against it before building a release.

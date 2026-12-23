@@ -38,14 +38,14 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "opendoors"
-version = "0.1.0"
+version = "6.4.0"
 dependencies = [
  "opendoors-sys",
 ]
 
 [[package]]
 name = "opendoors-python"
-version = "0.1.0"
+version = "6.4.0"
 dependencies = [
  "opendoors",
  "pyo3",

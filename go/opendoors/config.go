@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/RealDeuce/OpenDoors/go/opendoors/internal/native"
+	"github.com/RealDeuce/OpenDoors/v6/go/opendoors/internal/native"
 )
 
 // TelnetBinary selects the inherited BINARY directions from the door's perspective.

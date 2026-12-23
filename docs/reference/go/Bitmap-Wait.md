@@ -39,7 +39,7 @@ An invalid duration gives `ErrInvalidParameter`. Waiting after a close request c
 
 ## Example
 
-Import `github.com/RealDeuce/OpenDoors/go/opendoors` as `od`.
+Import `github.com/RealDeuce/OpenDoors/v6/go/opendoors` as `od`.
 Use `b` inside the callback passed to [Door.WithBitmap](Door-WithBitmap.md).
 
 ```go

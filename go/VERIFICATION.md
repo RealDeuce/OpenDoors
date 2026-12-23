@@ -71,7 +71,10 @@ bundled console callback. Native Windows, Windows GUI interaction, macOS
 and Linux were outside the local run. Both strict MkDocs builds passed,
 as did the native inventory and strict ownership checks (579/579).
 
-## 6.4.0 release checklist rehearsal
+## Earlier 6.4.0 rehearsal with independent tags
+
+The [shared tag checks](../release/VERIFICATION.md#binding-version-alignment-on-2026-12-23)
+supersede the version selection results in this section.
 
 - `python3 go/tools/test_build.py Build.test_sdk_rejections Build.test_shared -v`
   rejected the previous 6.3 SDK at the header version guard. The clean

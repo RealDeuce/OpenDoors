@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	od "github.com/RealDeuce/OpenDoors/go/opendoors"
+	od "github.com/RealDeuce/OpenDoors/v6/go/opendoors"
 )
 
 func TestGoroutines(t *testing.T) {

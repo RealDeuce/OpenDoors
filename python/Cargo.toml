@@ -2,7 +2,7 @@
 name = "opendoors-python"
 description = "Private Python extension for OpenDoors"
 repository = "https://github.com/RealDeuce/OpenDoors"
-version = "0.1.0"
+version = "6.4.0"
 edition = "2021"
 rust-version = "1.100"
 publish = false

@@ -7,17 +7,16 @@ Local preparation and version checks work offline. Review CI separately.
 
 | Item | First candidate |
 | --- | --- |
-| Native release and ABI | `v6.4.0` and `6.4` |
-| Independent Go tag | `v0.1.0` on the same commit |
-| Module declared in [go.mod](../go.mod) | `github.com/RealDeuce/OpenDoors` |
-| Package imported by doors | `github.com/RealDeuce/OpenDoors/go/opendoors` |
+| Shared native and Go tag | `v6.4.0` (first RC `v6.4.0-rc1`) |
+| Native ABI | `6.4` |
+| Module declared in [go.mod](../go.mod) | `github.com/RealDeuce/OpenDoors/v6` |
+| Package imported by doors | `github.com/RealDeuce/OpenDoors/v6/go/opendoors` |
 
-The root module includes the canonical C sources. Tag the repository root
-with the Go version. A `go/v0.1.0` tag would imply a nested module.
-The Go directive sets the minimum toolchain version. The Git tag supplies
-the module version. Under [Go's major version rules](https://go.dev/ref/mod#major-version-suffixes)
-a Go release named `v6.4.0` would require a different module path ending
-in `/v6`.
+The root module includes the canonical C sources.
+[Go's major version rules](https://go.dev/ref/mod#major-version-suffixes)
+require the `/v6` path suffix. Keep `go.mod` at the repository root.
+The `go` directive sets the minimum toolchain version. The native release
+tag supplies the module version.
 
 ## Prepare a candidate
 
@@ -27,8 +26,8 @@ in `/v6`.
   accepts 6.4.x headers and checks layout and transport symbols.
 - [ ] Review the [Go API](opendoors/), [guide](../docs/guides/go.md),
   [contract](contract.tsv), [examples](examples/) and release notes.
-  Check the proposed version in the [version fixture](tools/test_versions.py)
-  and [archive test](tools/test_build.py) when preparing a later release.
+  The [version fixture](tools/test_versions.py) and
+  [archive test](tools/test_build.py) read the root `VERSION` file.
 - [ ] Check the files in the reviewed commit. Include `go.mod`, `sources.go`,
   `src/`, `include/`, the private wrappers, both Windows resource objects
   and the license. Review the full repository for files that should stay
@@ -44,8 +43,8 @@ Stop on any failure. Record the full commit ID and keep it for publication.
 ```sh
 test -z "$(git status --porcelain)"
 sha=$(git rev-parse HEAD)
-module=github.com/RealDeuce/OpenDoors
-go_tag=v0.1.0
+module=github.com/RealDeuce/OpenDoors/v6
+go_tag="v$(cat VERSION)"
 printf '%s %s %s\n' "$module" "$go_tag" "$sha"
 git ls-tree -r --name-only "$sha"
 GOWORK=off GOTOOLCHAIN=local GOPROXY=off go mod tidy -diff
@@ -70,13 +69,18 @@ The second check uses a local file proxy and an empty module cache.
 
 | Query | Expected result |
 | --- | --- |
-| Latest before the module exists | Git selects `v6.3.0+incompatible`. |
-| Historical `v6.3.0-rc1` and `v6.3.0` | Both resolve with `+incompatible`. Neither contains the Go package. |
-| Exact `v0.1.0` and latest with both new versions | Git and the local proxy select `v0.1.0`. |
-| Native `v6.4.0` with root go.mod | Git rejects the mismatched major. The fixture proxy omits that version. |
+| Unsuffixed path before the module exists | Git selects `v6.3.0+incompatible` for latest. |
+| Historical `v6.3.0-rc1` and `v6.3.0` | Git resolves both with `+incompatible` on the unsuffixed path and rejects both on `/v6`. |
+| Exact `v6.4.0-rc1` and `v6.4.0` | Git and the local proxy resolve both on `/v6`. Git rejects both on the unsuffixed path. |
+| Latest on `/v6` after the final tag | Git and the local proxy select `v6.4.0`. |
 
-The [native workflow](../.github/workflows/release.yml) handles `v6.*`
-tags and branch rehearsals. Its manual validation guard excludes Go tags.
+For the first candidate, request
+`github.com/RealDeuce/OpenDoors/v6/go/opendoors@v6.4.0-rc1` explicitly.
+Before the final tag exists, a direct Git lookup for `@latest` can select
+the older stable `v6.3.0` tag, which lacks a module declaration.
+
+The [native workflow](../.github/workflows/release.yml) handles the shared
+`v6.*` tags and branch rehearsals.
 The [Go workflow](../.github/workflows/go.yml) has read-only permissions
 and runs checks only. Revisit the filters before changing major versions.
 
@@ -89,39 +93,23 @@ for outstanding platform evidence.
 
 ## Publish when authorized
 
-**Stop here unless the release owner has approved the Go version and SHA
-for public distribution.** Native release approval alone does not cover
-the Go tag. A public Git-backed module needs permission to push the tag
-on the repository. There is no separate Go registry login, upload token
-or package upload. See [Publishing a module](https://go.dev/doc/modules/publishing).
+**Obtain release owner approval for Go and native distribution on the
+same tag and SHA.** Follow the [native tagging steps](../RELEASING.md#4-publish-a-candidate-then-the-final-release)
+once per approved RC or final release. Pushing that tag makes the module
+version public immediately, even if a subsequent GitHub job fails. There
+is no additional Go tag, registry login or archive upload. See
+[Publishing a module](https://go.dev/doc/modules/publishing).
 
-After the native final release is verified, use the saved values above
-and check the remote, the reviewed commit and the proposed tag. Substitute
-the actual native tag for a later release.
-
-```sh
-git remote get-url origin
-test "$(git rev-parse HEAD)" = "$sha"
-test "$(git rev-parse 'v6.4.0^{commit}')" = "$sha"
-git tag --list "$go_tag"
-git ls-remote --tags origin "refs/tags/$go_tag"
-```
-
-Both tag lookups must succeed with empty output. Resolve any discrepancy
-before continuing. Pushing the Go tag makes the module public immediately.
-Push only the approved tag.
+Confirm the peeled remote tag points to the reviewed SHA. Use the actual
+shared tag in `tag` for this check.
 
 ```sh
-git tag -a "$go_tag" "$sha" -m "OpenDoors for Go $go_tag" &&
-  git push origin "refs/tags/$go_tag"
-git ls-remote --tags origin "refs/tags/$go_tag" "refs/tags/$go_tag^{}"
+git ls-remote --tags origin "refs/tags/$tag" "refs/tags/$tag^{}"
 ```
-
-Confirm the peeled tag marked `^{}` points to the reviewed SHA.
 
 ## Verify the published release
 
-Only after publication, use a fresh directory **outside the checkout**
+After the final tag is public, use a fresh directory **outside the checkout**
 and a normal public Go environment with checksum verification enabled.
 These commands can trigger public proxy discovery. Keep the saved
 `module` and `go_tag` values and copy the reviewed Hello source.
@@ -155,8 +143,8 @@ Press a key to exit each copy of Hello. Check the exact version, module sums and
 shared SDK and `-tags opendoors_system`. Save the results and remove
 the disposable directory. If discovery is delayed, verify the public tag
 and retry the lookup later. Leave published tags immutable. For a defect,
-document the affected version and release a corrected Go version on a
-new reviewed commit.
+document the affected version and prepare a new shared release from a
+reviewed commit.
 
 ## Redistribution
 

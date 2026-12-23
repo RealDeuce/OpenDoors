@@ -64,14 +64,16 @@ Traditional OpenDoors version 6.40.
   SHA-256 manifest covering the release archives.
 - Added the Rust workspace with a bundled static library, an installed SDK
   option and Hello, Vote, Ski and binary echo examples. The initial crate
-  versions are `opendoors-sys 6.4.0` and `opendoors 0.1.0`.
+  versions are `opendoors-sys 6.4.0` and `opendoors 6.4.0`.
 - Added Python bindings with a native extension, type information and
   examples including SQLite trivia. The [Python reference](docs/reference/python/index.md)
   covers startup options, editable caller and system profiles, callbacks,
   terminal I/O, operators, file reservations and child processes.
 - Added Go bindings with bundled and installed library modes and C++20
   headers for the desktop SDK.
-  Language package publication is independent of the native release.
+  The bindings use version `6.4.0`. Go shares the native release tag and
+  uses the import path `github.com/RealDeuce/OpenDoors/v6/go/opendoors`.
+  Rust and Python have separate registry uploads.
 - Added pkg-config metadata and Windows console targets. Reorganized
   headers, sources and example data while preserving the C examples.
   Vote supports portable shared files and Ski builds without xpdev.

@@ -29,8 +29,10 @@ The public C version macro is `OD_VERSION 0x640`.
   On Unix and Windows, inherited sockets stay nonblocking on return to the BBS.
 - The source tree includes Rust, Python and Go bindings. For C++20 use
   the desktop SDK's `opendoors.hpp`. Native C and DOS builds remain
-  independent of these language toolchains. Language package releases
-  have separate publication steps. See the source guides for build
+  independent of these language toolchains. The bindings use version
+  6.4.0. Go shares the native release tag and uses the import path
+  `github.com/RealDeuce/OpenDoors/v6/go/opendoors`. Rust and Python
+  have separate registry uploads. See the source guides for build
   instructions and supported targets.
 
 ## Native source

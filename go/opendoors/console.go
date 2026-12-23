@@ -6,7 +6,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/RealDeuce/OpenDoors/go/opendoors/internal/native"
+	"github.com/RealDeuce/OpenDoors/v6/go/opendoors/internal/native"
 )
 
 // Console provides local-only operations during Personality.Draw on bundled

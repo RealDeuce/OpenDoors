@@ -31,7 +31,7 @@ import (
     "flag"
     "log"
 
-    "github.com/RealDeuce/OpenDoors/go/opendoors"
+    "github.com/RealDeuce/OpenDoors/v6/go/opendoors"
 )
 
 func main() {
@@ -74,7 +74,7 @@ door own parsing, help, its own options and the process exit status.
 
 | Location | Responsibility |
 | --- | --- |
-| `go.mod`, `sources.go` at repository root | Module `github.com/RealDeuce/OpenDoors` and bundled source dependencies |
+| `go.mod`, `sources.go` at repository root | Module `github.com/RealDeuce/OpenDoors/v6` and bundled source dependencies |
 | `go/opendoors/` | Public package, Go value types, session ownership, codecs and portable tests |
 | `go/opendoors/internal/native/` | Private cgo interface, C bridge, build selection, callbacks, ABI checks and V6 details |
 | `go/examples/{hello,vote,ski,binary}/` | Standalone consumers of the public API |
@@ -369,23 +369,18 @@ native exit limitations, loader paths and cross-compilation requirements.
 
 #### Offline release rehearsal and 6.4.0
 
-Keep the proposed import path `github.com/RealDeuce/OpenDoors/go/opendoors`
-and test an independent initial Go version such as `v0.1.0`. The planned
+Use `github.com/RealDeuce/OpenDoors/v6/go/opendoors` to share the
 native [6.4.0 release](../guides/versioning.md#upgrading-from-63-to-64)
-introduces the 6.4 ABI after the MinGW control block layout changed.
-Go's [major version rules](https://go.dev/ref/mod#major-version-suffixes)
-would require a `/v6` module suffix to use `v6.4.0` as a normal Go module
-version. Use separate tags for the native and Go releases.
+tag. The root module uses the `/v6` suffix under
+[Go's major version rules](https://go.dev/ref/mod#major-version-suffixes).
 
 1. Use disposable fixtures and a local file proxy to exercise module
    archives, exact versions, `@latest` and vendoring from an unrelated
-   application. Include the pre-module `v6.3.0` and release candidate,
-   [legacy version handling](https://go.dev/ref/mod#incompatible-versions),
-   a proposed Go version and a simulated native `v6.4.0`. Check actual
-   resolution from both the repository fixture and the proxy.
-2. Check the native `v6.*` trigger and manual dispatch guard in
-   `.github/workflows/release.yml`. Keep Go tags outside the native
-   workflow. Preserve native version validation and strict coverage.
+   application. Check the pre-module `v6.3.0` tags on the unsuffixed
+   path and the shared `v6.4.0-rc1` and `v6.4.0` tags on `/v6`.
+2. Check the shared `v6.*` trigger and manual dispatch guard in
+   `.github/workflows/release.yml`. Preserve native version validation
+   and strict coverage.
 3. Record the chosen policy, remaining blockers and a future release
    checklist. Leave [public distribution](https://go.dev/doc/modules/publishing)
    and indexing to a separately authorized release. Do not publish a
@@ -427,11 +422,10 @@ a separate future project.
 | 8. Distribution | Offline Git and file proxy resolution, CI configuration, contract checks, guides and release checklist |
 
 FreeBSD amd64 passed the local rehearsal on Go 1.26.12 and additional
-package and archive checks on Go 1.27.5. The simulated Go release
-`v0.1.0` resolved as latest even with the native `v6.4.0` fixture.
-The native workflow excludes Go tags on push and manual dispatch.
+package and archive checks on Go 1.27.5. The shared tag
+fixture selects `v6.4.0` as latest on the `/v6` path.
 
 MinGW x86 and x64 cross-builds verified DLL imports and bundled resources.
 Windows execution, hosted Linux and macOS results and race detection
 remain outstanding. Keep the implementation unpublished. The native
-6.4.0 release, Go publication and implementation of V7 are separate tasks.
+6.4.0 tag also publishes the Go module. V7 is a separate task.

@@ -10,4 +10,4 @@ package native
 */
 import "C"
 
-import _ "github.com/RealDeuce/OpenDoors" // Track C sources and headers outside this directory.
+import _ "github.com/RealDeuce/OpenDoors/v6" // Track C sources and headers outside this directory.

@@ -16,7 +16,9 @@ from the selected ref, even when started manually.
 | `v6.4.0` | Public GitHub release with attested archives |
 
 The versions above are examples. Ordinary branch pushes run CI separately.
-The Release workflow does not publish language packages.
+Pushing either tag also publishes that Go module version immediately,
+even if the GitHub release workflow later fails. Rust and Python registry
+uploads are separate.
 
 ## 1. Prepare the release commit
 
@@ -44,16 +46,16 @@ The Release workflow does not publish language packages.
   [release notes](release/RELEASE_NOTES.md). GitHub uses that file as the
   release body. Describe compatibility, new SDK requirements, platform limits,
   and which bindings are available in source or on a registry.
-- [ ] Match `rust/opendoors-sys/Cargo.toml` to `VERSION`. Check the minimum
-  raw dependency in `rust/opendoors/Cargo.toml`, version the safe API
-  independently and refresh affected lockfiles. After header changes
+- [ ] Match both Rust crate versions in `rust/opendoors-sys/Cargo.toml`
+  and `rust/opendoors/Cargo.toml` to `VERSION`. Check the safe crate's
+  minimum raw dependency and refresh `rust/Cargo.lock`. After header changes
   regenerate with `python3 rust/tools/bindings.py` and review both platforms
   and the declaration inventory.
-- [ ] For Python, set the independent package version in
-  [python/Cargo.toml](python/Cargo.toml) and refresh [python/Cargo.lock](python/Cargo.lock)
-  for the selected Rust and native versions. The Python source distribution
+- [ ] Match [python/Cargo.toml](python/Cargo.toml) to `VERSION` and refresh
+  [python/Cargo.lock](python/Cargo.lock). The Python source distribution
   bundles both Rust crates.
-- [ ] For Go, confirm the independent tag and the [root module path](go.mod).
+- [ ] Confirm the [root Go module](go.mod) and imports use the major
+  version suffix `/v6`. The native tag supplies the Go version.
   Regenerate both MinGW resource objects after changes to the native
   resource script or artwork. Review the objects with the candidate sources.
 
@@ -68,6 +70,7 @@ platforms. Release checks require strict coverage with no proposed waivers.
 version=$(cat VERSION)
 export PYTHONDONTWRITEBYTECODE=1
 python3 tools/check_version.py
+python3 tools/test_version.py
 python3 tools/check_version.py --tag "v$version-rc1"
 python3 tools/check_version.py --tag "v$version"
 python3 tools/check_api_docs.py
@@ -111,8 +114,7 @@ and DOS builds remain independent of these toolchains.
 - **Go** — Follow [the Go checklist](go/RELEASING.md#prepare-a-candidate).
   Run `python3 go/tools/verify.py --rust --cross-windows` on a prepared
   maintainer host. Review [version selection and CI](go/RELEASING.md#check-version-selection-and-ci)
-  for the same SHA. The native workflow accepts `v6.*` tags. The root
-  module uses an independent Go tag such as `v0.1.0`.
+  for the same SHA before pushing any `v6.*` tag, including an RC.
 
 ## 3. Rehearse the exact commit on GitHub
 
@@ -192,8 +194,10 @@ DOS32 calling conventions against the DOS job logs.
 
 ## 4. Publish a candidate, then the final release
 
-**Stop here until the release owner approves public distribution.** Check
-for an existing tag, draft or published release. The workflow can replace
+**Obtain approval for both native and Go distribution for the exact tag
+and SHA before pushing.** Review [Go publication](go/RELEASING.md#publish-when-authorized)
+for each RC and the final tag. Check for an existing tag, draft or
+published release. The workflow can replace
 matching assets on a draft and publish it automatically. It refuses to
 replace a published release.
 
@@ -272,9 +276,8 @@ credentials outside the checkout, command arguments and logs.
   to upload the approved files. [Compare PyPI hashes and test fresh installs](python/RELEASING.md#verify-the-published-release)
   of the exact Python version on each wheel platform. Run Hello outside
   the checkout.
-- **Go** — The public Go tag publishes the module. Obtain separate approval
-  for the exact tag and SHA, follow [the Go publication steps](go/RELEASING.md#publish-when-authorized)
-  and [verify the published release](go/RELEASING.md#verify-the-published-release)
+- **Go** — The shared tag already published the module.
+  [Verify the published release](go/RELEASING.md#verify-the-published-release)
   from a fresh application outside the checkout.
 
 Record the SHA, tags, run URLs, hashes, tested platforms, package versions,

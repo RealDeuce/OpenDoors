@@ -1,6 +1,6 @@
 [package]
 name = "opendoors"
-version = "0.1.0"
+version = "6.4.0"
 description = "A safe Rust interface for writing OpenDoors BBS doors"
 edition.workspace = true
 license.workspace = true

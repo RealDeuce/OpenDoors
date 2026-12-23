@@ -406,7 +406,7 @@ separately. Track Linux arm64, Windows x86 and musl as follow-up targets.
    each public operation, backend capability and test owner against the
    Rust contract and `tests/acceptance/public-contract.json`.
 6. Prepare a release checklist covering project name and ownership,
-   independent Python versioning (initial candidate `0.1.0`), dependency
+   matching the native release version (initial candidate `6.4.0`), dependency
    versions, checksums, notices, corresponding sources and a tested
    rebuild/relink procedure. Review `rust/RELEASING.md` and the repository
    license against the actual wheel contents. Keep CI read-only and

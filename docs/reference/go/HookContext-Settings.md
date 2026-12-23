@@ -30,7 +30,7 @@ An absent or expired context gives `ErrSessionEnded`. Strict decoding can give `
 
 ## Example
 
-Import `github.com/RealDeuce/OpenDoors/go/opendoors` as `od`.
+Import `github.com/RealDeuce/OpenDoors/v6/go/opendoors` as `od`.
 Use `ctx` inside a hook. This fragment belongs in a helper returning `error`.
 
 ```go

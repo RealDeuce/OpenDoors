@@ -5,6 +5,37 @@ including the Go and C++ work in progress. Repeat the applicable checks
 on the final commit. The [release checklist](../RELEASING.md) covers
 the separate hosted rehearsal, public tags and package publication.
 
+## Binding version alignment on 2026-12-23
+
+FreeBSD amd64, local working tree. The binding packages now share the
+native `6.4.0` version. The independent tag rehearsal in the
+[Go record](../go/VERIFICATION.md) predates this change.
+
+| Command | Before alignment | After alignment |
+| --- | --- | --- |
+| `python3 tools/test_version.py` | The checker accepted stale safe Rust and Python manifests and the unsuffixed Go module. | All three mismatches and raw crate drift are rejected. |
+| `python3 go/tools/test_versions.py -v` | Go rejected the exact RC because the module path lacked `/v6`. | Go 1.26.12 and 1.27.5 resolve both shared tags and select the final version for latest. |
+| `python3 go/tools/test_build.py Build.test_candidate_packages` | Package discovery returned unsuffixed import paths. | Only the expected `/v6` module and package appear. |
+
+A disposable Git repository with the working tree and both 6.4 tags
+on the same commit passed a Go 1.26.12 consumer rehearsal. The application
+upgraded from the exact RC to the final tag, passed `go mod verify` and
+ran Hello from both the module cache and a vendored build. With only
+the historical tags and the RC present, direct `@latest` tried the old
+stable 6.3 tag and failed. Use the exact RC until the final tag exists.
+
+The native version checker accepted both `v6.4.0-rc1` and `v6.4.0`.
+`python3 rust/tools/test_package.py` and
+`python3 rust/tools/test_consumer.py Consumer.test_archives` passed with
+both 6.4.0 crates. The full Go verifier (`--rust --cross-windows`)
+passed nine build checks, including MinGW cross-links, and 24 example
+tests per linkage mode. Windows execution remains separate.
+
+The staged Python wheel and source archive both reported `opendoors`
+version `6.4.0`. The wheel and its rebuild from the archive each passed
+89 tests on FreeBSD. These tests use local inputs and do not establish
+registry availability.
+
 ## Failures observed before the changes
 
 | Check | Initial result | After the change |

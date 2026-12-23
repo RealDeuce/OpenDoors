@@ -112,7 +112,7 @@ the feature adds no runtime dependency. A worker starts only when you await
 
 ```toml
 [dependencies]
-opendoors = { version = "0.1", features = ["async"] }
+opendoors = { version = "6.4.0", features = ["async"] }
 ```
 
 ```rust

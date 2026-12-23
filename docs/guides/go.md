@@ -22,9 +22,14 @@ The local replacement makes the whole source tree available to cgo.
 
 ```sh
 go mod init example.org/greeting
-go mod edit -require github.com/RealDeuce/OpenDoors@v0.0.0
-go mod edit -replace github.com/RealDeuce/OpenDoors=/absolute/path/to/OpenDoors
+go mod edit -require github.com/RealDeuce/OpenDoors/v6@v6.4.0
+go mod edit -replace github.com/RealDeuce/OpenDoors/v6=/absolute/path/to/OpenDoors
 ```
+
+The module stays at the repository root. The `/v6` suffix identifies
+its major version. After publication, a new application can replace
+the two `go mod edit` commands with
+`go get github.com/RealDeuce/OpenDoors/v6/go/opendoors@v6.4.0`.
 
 To personalize the greeting, create `main.go` with this code.
 
@@ -35,7 +40,7 @@ import (
     "flag"
     "log"
 
-    "github.com/RealDeuce/OpenDoors/go/opendoors"
+    "github.com/RealDeuce/OpenDoors/v6/go/opendoors"
 )
 
 func main() {
@@ -72,7 +77,7 @@ Press any key to return to the BBS.
 ```
 
 Use disposable caller files when testing. Only accept trusted launcher
-paths and inherited handles. Run `go doc github.com/RealDeuce/OpenDoors/go/opendoors.Door`
+paths and inherited handles. Run `go doc github.com/RealDeuce/OpenDoors/v6/go/opendoors.Door`
 inside the application module for the method list.
 
 ## Choose a shared library

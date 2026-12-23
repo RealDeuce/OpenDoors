@@ -5,7 +5,7 @@ import (
 	"flag"
 	"log"
 
-	"github.com/RealDeuce/OpenDoors/go/opendoors"
+	"github.com/RealDeuce/OpenDoors/v6/go/opendoors"
 )
 
 func main() {

@@ -1,6 +1,6 @@
 # Go session settings, editors and operator display
 
-Import the package as `od "github.com/RealDeuce/OpenDoors/go/opendoors"`.
+Import the package as `od "github.com/RealDeuce/OpenDoors/v6/go/opendoors"`.
 The examples use the `*od.Door` supplied by [Config.Run](Config-Run.md).
 All screen positions, rectangle edges, item numbers and port numbers use
 zero-based indexing. Rectangle edges are inclusive. Check the error before

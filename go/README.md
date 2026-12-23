@@ -25,7 +25,7 @@ package main
 import (
     "log"
 
-    "github.com/RealDeuce/OpenDoors/go/opendoors"
+    "github.com/RealDeuce/OpenDoors/v6/go/opendoors"
 )
 
 func main() {
@@ -43,15 +43,19 @@ func main() {
 }
 ```
 
-Point the local replacement at the repository root. The version here is
-a placeholder for this local consumer.
+For a local build of the 6.4.0 candidate, point the replacement at the
+repository root. The `/v6` suffix belongs to the module path.
 
 ```sh
 go mod init example.org/greeting
-go mod edit -require github.com/RealDeuce/OpenDoors@v0.0.0
-go mod edit -replace github.com/RealDeuce/OpenDoors=/path/to/OpenDoors
+go mod edit -require github.com/RealDeuce/OpenDoors/v6@v6.4.0
+go mod edit -replace github.com/RealDeuce/OpenDoors/v6=/path/to/OpenDoors
 go run .
 ```
+
+After publication, a fresh application can use
+`go get github.com/RealDeuce/OpenDoors/v6/go/opendoors@v6.4.0`
+in place of both `go mod edit` commands.
 
 Use a disposable working directory and trusted launcher records. Run a
 single session in a dedicated process. Goroutines can share the door.

@@ -25,7 +25,7 @@ Bad bounds and distances outside the signed 32-bit range give `ErrInvalidParamet
 
 ## Example
 
-Import `github.com/RealDeuce/OpenDoors/go/opendoors` as `od`.
+Import `github.com/RealDeuce/OpenDoors/v6/go/opendoors` as `od`.
 Use `d` from [Config.Run](Config-Run.md). The enclosing function returns `error`.
 
 ```go

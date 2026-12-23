@@ -4,7 +4,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/RealDeuce/OpenDoors/go/opendoors/internal/native"
+	"github.com/RealDeuce/OpenDoors/v6/go/opendoors/internal/native"
 )
 
 // Setup selects optional native launcher services. Arguments omits argv[0].

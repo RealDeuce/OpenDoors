@@ -6,7 +6,7 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/RealDeuce/OpenDoors/go/opendoors/internal/native"
+	"github.com/RealDeuce/OpenDoors/v6/go/opendoors/internal/native"
 )
 
 // NotificationKind describes an observation made during native processing.

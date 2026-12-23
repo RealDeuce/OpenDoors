@@ -5,7 +5,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/RealDeuce/OpenDoors/go/opendoors/internal/native"
+	"github.com/RealDeuce/OpenDoors/v6/go/opendoors/internal/native"
 )
 
 // BitmapMode describes an indexed operator display. Leave Aspect zero to

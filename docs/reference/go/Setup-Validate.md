@@ -30,7 +30,7 @@ Invalid values give `ErrInvalidParameter`. A GUI command line outside Windows gi
 
 ## Example
 
-Import `github.com/RealDeuce/OpenDoors/go/opendoors` as `od`.
+Import `github.com/RealDeuce/OpenDoors/v6/go/opendoors` as `od`.
 Use this in a function returning `error`.
 
 ```go

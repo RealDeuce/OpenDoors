@@ -29,7 +29,7 @@ Invalid names give `ErrInvalidParameter`. Another live request gives `ErrBusy`. 
 
 ## Example
 
-Import `github.com/RealDeuce/OpenDoors/go/opendoors` as `od`.
+Import `github.com/RealDeuce/OpenDoors/v6/go/opendoors` as `od`.
 Use `d` from [Config.Run](Config-Run.md). The enclosing function returns `error`.
 
 ```go

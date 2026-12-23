@@ -1,6 +1,6 @@
 package opendoors
 
-import "github.com/RealDeuce/OpenDoors/go/opendoors/internal/native"
+import "github.com/RealDeuce/OpenDoors/v6/go/opendoors/internal/native"
 
 // Color is an IBM PC palette index. Bright backgrounds can blink.
 type Color uint8

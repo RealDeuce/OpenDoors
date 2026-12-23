@@ -26,7 +26,7 @@ Invalid durations give `ErrInvalidParameter`. A nil, zero or expired ticket in a
 
 ## Example
 
-Import `github.com/RealDeuce/OpenDoors/go/opendoors` as `od`.
+Import `github.com/RealDeuce/OpenDoors/v6/go/opendoors` as `od`.
 Here `r` is the ticket from [Door.RequestReservation](Door-RequestReservation.md) and `d` is its door.
 
 ```go

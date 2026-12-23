@@ -1,5 +1,6 @@
 """Build and execute a separate Go consumer without contacting a registry."""
 
+import json
 import os
 import re
 import shutil
@@ -11,14 +12,16 @@ import unittest
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-MODULE = "github.com/RealDeuce/OpenDoors"
+REPOSITORY = "github.com/RealDeuce/OpenDoors"
+MODULE = REPOSITORY + "/v6"
+VERSION = "v" + (ROOT / "VERSION").read_text().strip()
 PACKAGE = MODULE + "/go/opendoors"
 CONSUMER = '''package main
 
 import (
     "fmt"
     "log"
-    "github.com/RealDeuce/OpenDoors/go/opendoors"
+    "github.com/RealDeuce/OpenDoors/v6/go/opendoors"
 )
 
 func main() {
@@ -50,7 +53,7 @@ class Build(unittest.TestCase):
             self.env.pop(name, None)
         (self.app / "main.go").write_text(CONSUMER)
         self.go("mod", "init", "example.org/consumer")
-        self.go("mod", "edit", "-require", MODULE + "@v0.0.0",
+        self.go("mod", "edit", "-require", MODULE + "@" + VERSION,
                 "-replace", MODULE + "=" + str(ROOT))
 
     def command(self, *args, expect_error=False, **kw):
@@ -155,24 +158,23 @@ class Build(unittest.TestCase):
         key = re.sub("[A-Z]", lambda m: "!" + m[0].lower(), MODULE)
         index = proxy / key / "@v"
         index.mkdir(parents=True)
-        version = "v0.1.0"
-        (index / "list").write_text(version + "\n")
-        (index / (version + ".info")).write_text(
-            '{"Version":"v0.1.0","Time":"2026-01-01T00:00:00Z"}')
-        shutil.copyfile(ROOT / "go.mod", index / (version + ".mod"))
+        (index / "list").write_text(VERSION + "\n")
+        (index / (VERSION + ".info")).write_text(
+            json.dumps({"Version": VERSION, "Time": "2026-01-01T00:00:00Z"}))
+        shutil.copyfile(ROOT / "go.mod", index / (VERSION + ".mod"))
         paths = subprocess.check_output(
             ["git", "ls-files", "-z", "--cached"], cwd=ROOT).decode().split("\0")
         paths += subprocess.check_output(
             ["git", "ls-files", "-z", "--others", "--exclude-standard", "--",
              "go", "go.mod", "sources.go"], cwd=ROOT).decode().split("\0")
-        with zipfile.ZipFile(index / (version + ".zip"), "w", zipfile.ZIP_DEFLATED) as archive:
+        with zipfile.ZipFile(index / (VERSION + ".zip"), "w", zipfile.ZIP_DEFLATED) as archive:
             for name in paths:
                 path = ROOT / name
                 if path.is_file() and not path.is_symlink():
-                    archive.write(path, MODULE + "@" + version + "/" + name)
+                    archive.write(path, MODULE + "@" + VERSION + "/" + name)
         self.env.update(GOPROXY=proxy.as_uri(), GOMODCACHE=str(self.work / "modules"),
                         GOPRIVATE="", GONOPROXY="none")
-        self.go("mod", "edit", "-dropreplace", MODULE, "-require", MODULE + "@" + version)
+        self.go("mod", "edit", "-dropreplace", MODULE, "-require", MODULE + "@" + VERSION)
         self.go("mod", "download", MODULE)
         self.build_and_run("-mod=readonly")
         self.build_and_run("-mod=readonly", "-tags", "opendoors_system")

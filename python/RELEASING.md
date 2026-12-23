@@ -9,8 +9,8 @@ no registry credentials.
 
 ## Prepare a candidate
 
-- [ ] Set the Python distribution version in [Cargo.toml](Cargo.toml).
-  The first candidate is `0.1.0`. [pyproject.toml](pyproject.toml) takes
+- [ ] Match the Python distribution version in [Cargo.toml](Cargo.toml)
+  to [VERSION](../VERSION) (`6.4.0`). [pyproject.toml](pyproject.toml) takes
   the version from that manifest. The private extension crate stays
   `publish = false`. Check the distribution name `opendoors`, the
   `opendoors._native` module, Python minimum, PyO3 features and metadata.

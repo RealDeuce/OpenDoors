@@ -82,7 +82,7 @@ require CP437 (`ErrEncoding`). Use an ANSI or AVATAR terminal. Finish any partia
 
 ## Example
 
-Import `github.com/RealDeuce/OpenDoors/go/opendoors` as `od`.
+Import `github.com/RealDeuce/OpenDoors/v6/go/opendoors` as `od`.
 Use `d` from [Config.Run](Config-Run.md). The enclosing function returns `error`.
 
 ```go

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/RealDeuce/OpenDoors/go/examples/internal/display"
-	"github.com/RealDeuce/OpenDoors/go/opendoors"
+	"github.com/RealDeuce/OpenDoors/v6/go/examples/internal/display"
+	"github.com/RealDeuce/OpenDoors/v6/go/opendoors"
 )
 
 // Keep the file index even when filtering out questions or changing pages.

@@ -1,7 +1,7 @@
 # Go callbacks and operator displays
 
 Install an `od.Hooks` value through [Config.RunWith](Config-RunWith.md).
-This page uses `od` for `github.com/RealDeuce/OpenDoors/go/opendoors`.
+This page uses `od` for `github.com/RealDeuce/OpenDoors/v6/go/opendoors`.
 Each hook is optional. Leave a function nil to keep the ordinary behavior.
 For queued observations that any goroutine can read,
 enable `Config.Notifications` and use [Door.DrainNotifications](Door-DrainNotifications.md).

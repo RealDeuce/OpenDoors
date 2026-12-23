@@ -9,8 +9,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/RealDeuce/OpenDoors/go/examples/internal/storage"
-	"github.com/RealDeuce/OpenDoors/go/opendoors"
+	"github.com/RealDeuce/OpenDoors/v6/go/examples/internal/storage"
+	"github.com/RealDeuce/OpenDoors/v6/go/opendoors"
 )
 
 // Offsets match examples/ex_votio.c. Update only the intended fields,
