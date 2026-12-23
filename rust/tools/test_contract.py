@@ -112,6 +112,25 @@ class Contract(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Mode::Key.code"):
                 check_rustdoc(root, pages)
 
+    def test_rustdoc_target_specific_methods(self):
+        from manual import check_rustdoc
+        from tempfile import TemporaryDirectory
+        pages = {"types.md": "## Door\n## DoorBuilder\n", "Door-hangup.md": "",
+                 "Door-notify_hangup.md": "", "DoorBuilder-host_managed_sighup.md": ""}
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            door = root / "struct.Door.html"
+            door.write_text('<section id="method.hangup"></section>', encoding="utf-8")
+            (root / "struct.DoorBuilder.html").touch()
+            with patch.dict("os.environ", CARGO_BUILD_TARGET="x86_64-pc-windows-msvc"):
+                check_rustdoc(root, pages)
+                door.write_text("", encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "Door::hangup"):
+                    check_rustdoc(root, pages)
+            with patch.dict("os.environ", CARGO_BUILD_TARGET="x86_64-unknown-linux-gnu"):
+                with self.assertRaisesRegex(ValueError, "Door::notify_hangup"):
+                    check_rustdoc(root, pages)
+
     def test_manual_types(self):
         from manual import render
         pages = render()

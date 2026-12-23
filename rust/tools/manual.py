@@ -1,5 +1,6 @@
 """Publish the safe crate's documented types and link them from method synopses."""
 import argparse
+import os
 from pathlib import Path
 import re
 
@@ -149,6 +150,13 @@ def check_rustdoc(root, pages):
         manual.add(name)
         for key in re.findall(r"^\| `(?:\w+::)?([\w.]+)", section, re.M):
             manual.add(f"{name}::{key}")
+
+    # The reference spans both platforms. Cargo may target a different
+    # platform than the Python process that checks the generated HTML.
+    target = os.environ.get("CARGO_BUILD_TARGET")
+    windows = "windows" in target.split("-") if target else os.name == "nt"
+    if windows:
+        manual.difference_update({"Door::notify_hangup", "DoorBuilder::host_managed_sighup"})
 
     compiled = set()
     for page in root.glob("*.*.html"):
