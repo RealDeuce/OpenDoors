@@ -6,6 +6,33 @@ used an unreleased checkout still labeled 6.3.0. Those observations
 do not establish compatibility with the published 6.3 SDK.
 No package has been published.
 
+## 6.4.0 candidate on 2026-12-23
+
+The [hosted run on `257dd77`](https://github.com/RealDeuce/OpenDoors/actions/runs/51408804300)
+passed on Linux and Windows MinGW x64. Linux ran the race detector
+in both linkage modes. The macOS job was cancelled before execution.
+The optional Windows x86 and FreeBSD jobs were skipped.
+
+On `bdf152b`, macOS 27.3.1 arm64 with Go 1.26.12, Ninja 1.13.2 and
+Apple Clang 21 passed `go mod tidy -diff` and both commands below.
+
+```sh
+export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
+python3 -B go/tools/verify.py
+python3 -B go/tools/verify.py --rust
+```
+
+The archive and vendor test uses `git ls-files`, so use a checkout with
+an index. The disposable index matched the commit's tree. Both runs
+passed version selection, the eight applicable build tests, vet, package
+tests and `cgocheck2` with bundled and installed libraries. The Windows
+cross-build case was skipped on this Mac. The first run skipped three
+optional interoperability tests. With Rust 1.100.1 available as a test
+peer, all 24 example cases passed in each linkage mode, including mixed
+Vote sessions and shared and concurrent Ski scores. Go applications do
+not require Rust. See the [release record](../release/VERIFICATION.md)
+for the separate FreeBSD MinGW cross-link results.
+
 ## Reproduce the checks
 
 From the repository root put the selected Go toolchain on PATH. The
@@ -295,9 +322,10 @@ session voting while the first session is waiting for an answer.
 - `go test -count=1 -race -json ./go/opendoors -run '^TestEntryGuard$'`
   showed the FreeBSD sanitizer exiting before the first test and a false
   package pass. The verifier's race probe rejects that output and accepts
-  the normal test event stream. Linux race evidence is pending.
+  the normal test event stream. The later Linux run above passed the
+  probe and both race suites.
 - The [Go workflow](../.github/workflows/go.yml) defines Linux, macOS and
   Windows x64 jobs with preinstalled tools. Windows x86 and the full
   FreeBSD job require explicit dispatch on trusted builders with the
-  indicated labels. No hosted result is claimed. CI does not release
+  indicated labels. See the candidate results above. CI does not release
   artifacts or require Go for native, DOS or Rust workflows.

@@ -1,7 +1,8 @@
 # OpenDoors 6.4.0
 
-OpenDoors 6.40 adds a DOS32 SDK, new transport and multi-node APIs, and
-language bindings for door authors.
+OpenDoors 6.40 introduces bindings for C++20, Go, Python and Rust, a
+DOS32 SDK and support for `DOORDROP.INI` 1.0. The SDK and bindings use
+the package version `6.4.0`.
 
 ## Upgrading from 6.3
 
@@ -11,6 +12,15 @@ MinGW application with the new layout can read or write the wrong fields.
 Use `ODoors64.dll` for both x86 and x64, selecting the build that matches
 the application's architecture and runtime. The digits identify the ABI.
 Keep the 6.3 runtime for existing doors.
+
+The input event structure has grown on every platform. Rebuild static
+consumers too. A 6.3 `tODInputEvent` buffer is too small for the new
+input functions. For Unicode code points, use `GETIN_UNICODE`. UTF-8
+sessions using `BBSDEV.DRP` now return CP437 for ordinary reads.
+
+On Unix and Windows, inherited raw and Telnet sockets remain nonblocking
+when the door exits. A BBS that needs blocking I/O must restore it before
+resuming normal operation.
 
 Unix and macOS shared libraries now use ABI 6.4. Select the new SDK with
 `find_package(OpenDoors 6.4 CONFIG REQUIRED COMPONENTS Shared)` or the
@@ -22,18 +32,34 @@ The public C version macro is `OD_VERSION 0x640`.
 - Use the Windows console frontend or build the optional graphical local
   display from source. The display supports indexed bitmap output and
   pointer events. Enable it with `-DOPENDOORS_BUILD_LOCAL_DISPLAY=ON`.
-- Read `BBSDEV.DRP` caller records, coordinate nodes using filesystem
-  reservations and use the portable Vote and Ski examples.
+- Launch doors with `BBSDEV.DRP` or a read-only `DOORDROP.INI` file.
+  For the latter, pass the absolute filename with `-D` or set `DOORDROP_INI`.
+  Use `od_get_user_id()` to retrieve the exact `USER_KEY`.
+- Coordinate nodes using filesystem reservations and try the portable
+  Vote and Ski examples.
+- OpenDoors batches socket display output and flushes it before returning
+  to the door, calling application code or waiting for input. Display
+  writes time out after one second without progress. OpenDoors enables
+  `TCP_NODELAY` and restores the inherited value on normal close.
 - Use deadline-based input and resumable sends. Doors can inspect Telnet
   BINARY state and pause unsolicited output while transferring data.
-  On Unix and Windows, inherited sockets stay nonblocking on return to the BBS.
-- The source tree includes Rust, Python and Go bindings. For C++20 use
-  the desktop SDK's `opendoors.hpp`. Native C and DOS builds remain
-  independent of these language toolchains. The bindings use version
-  6.4.0. Go shares the native release tag and uses the import path
-  `github.com/RealDeuce/OpenDoors/v6/go/opendoors`. Rust and Python
-  have separate registry uploads. See the source guides for build
-  instructions and supported targets.
+- Fixed a Windows shutdown race that could crash a door on closing the
+  operator window during chat.
+
+## Language bindings
+
+- **C++20** — Use `opendoors.hpp` from the desktop SDK.
+- **Go** — Import `github.com/RealDeuce/OpenDoors/v6/go/opendoors`.
+  The module shares the native Git tag. Request the exact tag when
+  testing a release candidate.
+- **Python** — The `opendoors` extension bundles the native console code.
+  It requires GIL-enabled CPython 3.11 or later.
+- **Rust** — `opendoors` provides the safe API and `opendoors-sys` provides
+  the raw C bindings. Both support bundled builds and installed SDKs.
+
+The full repository contains the binding sources and build guides.
+The native release workflow does not upload to PyPI or crates.io.
+The C and DOS builds do not require the binding toolchains.
 
 ## Native source
 

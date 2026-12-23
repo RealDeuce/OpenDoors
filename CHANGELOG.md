@@ -6,18 +6,6 @@ traditional OpenDoors notation.
 
 ## Unreleased
 
-- Batch display output on raw and Telnet sockets until control returns to
-  the door, including when OpenDoors invokes a callback. Flush prompts
-  before waiting for input and stream files one line or partial line at a
-  time. Display writes time out after one second without progress. OpenDoors
-  disables Nagle's algorithm during TCP sessions and restores the inherited
-  setting on normal close. Unix now leaves inherited sockets nonblocking
-  on return to the BBS, matching Windows.
-
-- Read DOORDROP.INI 1.0 from an explicit path or `DOORDROP_INI`. Doors can
-  use the existing caller, terminal and session fields and obtain the exact
-  `USER_KEY` through `od_get_user_id()`.
-
 ## 6.4.0 - In preparation
 
 Traditional OpenDoors version 6.40.
@@ -87,6 +75,17 @@ Traditional OpenDoors version 6.40.
 
 ### Sessions and transport
 
+- Added read-only support for `DOORDROP.INI` 1.0. Pass the absolute filename
+  with `-D` or set `DOORDROP_INI`. Doors can use the existing caller, terminal
+  and session fields and retrieve the exact `USER_KEY` with `od_get_user_id()`.
+- Batched raw and Telnet socket display writes. OpenDoors flushes output
+  before returning to the door, invoking a callback or waiting for input.
+  File display sends one line or partial line at a time. Display writes
+  time out after one second without progress.
+- Enabled `TCP_NODELAY` for TCP sessions. OpenDoors restores its previous
+  value on normal close. Inherited raw and Telnet sockets now remain
+  nonblocking on both Unix and Windows. A BBS that needs blocking I/O
+  must restore it when it takes back the connection.
 - Added `BBSDEV.DRP` support, stable caller identifiers, eight-bit data
   accessors, session timing, deadline-based input and cooperative file
   reservations for multi-node doors.
@@ -102,11 +101,10 @@ Traditional OpenDoors version 6.40.
   interval before restoring inactivity checks after a long operation.
 - Added `od_send()` for resumable remote output with a per-call timeout and
   an input byte count. Existing display APIs and DLL ordinals are unchanged.
-- On Windows, OpenDoors now sets inherited sockets to nonblocking mode so
-  a full send buffer cannot stall `od_send()`. The socket remains nonblocking
-  when control returns to the BBS.
 - Fixed unlimited `BBSDEV.DRP` sessions appearing expired to doors. OpenDoors
   keeps `user_timelimit` at 32,767 minutes until a shorter limit is applied.
+- Fixed a Windows shutdown race that could dispatch keyboard accelerators
+  after the operator window had closed.
 
 ### DOS
 

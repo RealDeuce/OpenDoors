@@ -1,9 +1,63 @@
 # OpenDoors 6.4.0 pre-release checks
 
-Local checks on 2026-12-21 used the FreeBSD amd64 development tree,
-including the Go and C++ work in progress. Repeat the applicable checks
-on the final commit. The [release checklist](../RELEASING.md) covers
-the separate hosted rehearsal, public tags and package publication.
+## Candidate status on 2026-12-23
+
+The [tested revision](https://github.com/RealDeuce/OpenDoors/commit/bdf152b6cd90dcc04d047616871010ce0f572cfe)
+is `bdf152b6cd90dcc04d047616871010ce0f572cfe`. The release date stays
+open until the [branch rehearsal](../RELEASING.md#3-rehearse-the-exact-commit-on-github)
+passes. Repeat the applicable checks on the exact commit selected for tagging.
+
+| Hosted check | Result on this revision |
+| --- | --- |
+| [Build and smoke](https://github.com/RealDeuce/OpenDoors/actions/runs/51418946550) | 18 passed. GitHub cancelled macOS Debug and Release before assigning runners. |
+| [Extended acceptance](https://github.com/RealDeuce/OpenDoors/actions/runs/51418956685) | 24 passed. Only macOS arm64 Shared lacked a runner. The Windows display job passed 3/3 and MinGW32 passed 47/47 Shared and 49/49 Static. |
+| [Full strict units](https://github.com/RealDeuce/OpenDoors/actions/runs/51418960934) | Nine jobs passed, including native Windows x86 and x64. GitHub cancelled the unassigned macOS job. |
+| [Regression](https://github.com/RealDeuce/OpenDoors/actions/runs/51418946432), [C++20](https://github.com/RealDeuce/OpenDoors/actions/runs/51418946513) and [Rust](https://github.com/RealDeuce/OpenDoors/actions/runs/51418946388) | All three workflows succeeded. |
+
+All 22 Windows executions of `acceptance.windows_chat` passed across
+build and extended acceptance. The original crashes had no native dump,
+so their exact cause remains unconfirmed.
+
+### Local macOS arm64 checks
+
+macOS 27.3.1, Apple Clang 21.0.0, Command Line Tools SDK 27.3, CMake
+3.31.3 and CPython 3.13.1. These runs cover the four unassigned jobs
+locally. GitHub still reports the three affected workflows as failed.
+
+- `python3 -B unit/tools/run.py --platform unix --coverage` passed all
+  481 configurations for 465 functions. Both portable and LLVM coverage
+  reports were present for every configuration. Apple Clang rejected
+  the hosted Homebrew LLVM option `-Wno-unused-but-set-global`, so the
+  local command omitted that suppression. Warnings remained errors and
+  the strict coverage policy applied.
+- Debug and Release each passed 65/65 smoke tests. With a shared-only
+  arm64 SDK targeting macOS 11.0, the installed consumer passed 73/73
+  extended acceptance tests, including ten transport cases.
+- The first SDK rehearsal failed at `pkg_config_install` with
+  `ld: library 'System' not found`. CMake selected the Command Line
+  Tools compiler directly. A minimal C program reproduced the failure
+  with that compiler and linked through `/usr/bin/cc`. Setting
+  `export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"` before
+  configuring, building and testing fixed the direct invocation.
+  All 104 tests then passed. Both consumers passed against the extracted
+  local SDK archive. Both libraries contained arm64 code. The dynamic
+  library reported `minos 11.0` and `@rpath/libODoors.6.4.dylib`.
+  The deployment target check does not establish runtime behavior on 11.0.
+
+### Binding distribution
+
+The [Go record](../go/VERIFICATION.md) and
+[Python record](../python/VERIFICATION.md) distinguish hosted artifacts
+from the local arm64 checks. The [Python release checklist](../python/RELEASING.md#collect-the-reviewed-files)
+lists the distribution targets.
+
+The PyPI JSON and Simple indexes returned HTTP 404 for `opendoors`.
+The crates.io API and sparse index returned HTTP 404 for `opendoors`,
+`opendoors-sys` and `opendoors_sys`. There was no public project owner
+list or published 6.4.0 version to check for these names. These checks
+do not reserve a name. The release owner confirmed the account and token
+prerequisites for first uploads to both registries. No upload was attempted.
+Recheck the names before publication and confirm ownership after creation.
 
 ## Windows acceptance on 2026-12-23
 
@@ -148,7 +202,7 @@ accepted all four. The updated checker rejected each. To reproduce without
 the local test harness, make each substitution separately in a disposable
 checkout and run `python3 tools/check_version.py`.
 
-## Local results
+## Earlier local results on 2026-12-21
 
 - **Native** — A warnings-as-errors Release build passed all 66 CTest
   cases. Both installed variants passed the external package consumer,
@@ -185,7 +239,9 @@ checkout and run `python3 tools/check_version.py`.
 
 ## Outstanding evidence
 
-No hosted workflow or release rehearsal was run for these changes.
-Wine results cover the local MinGW builds. Native Windows, Linux and
-macOS results, the full cross-platform unit matrix, archive attestations
-and live registry installation remain unverified for this candidate.
+Run the full [release rehearsal](../RELEASING.md#3-rehearse-the-exact-commit-on-github)
+on the chosen branch and verify the 13 archives and checksum manifest.
+Obtain fresh Go and Python results on the reviewed revision, including
+the complete macOS Python interpreter matrix. Check the exact distributions
+and their hashes, review redistribution terms and obtain publication approval.
+Public tag, attestation, registry and fresh-install checks follow publication.

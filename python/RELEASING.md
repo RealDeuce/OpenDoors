@@ -64,6 +64,28 @@ environment. Keep this local wheel separate from the eventual upload set.
 
 ## Collect the reviewed files
 
+For 6.4.0, select one `opendoors-6.4.0.tar.gz` source distribution and
+four `opendoors-6.4.0-cp311-abi3-<platform>.whl` files. Use the Linux
+source archive if its payload matches the reviewed staged files and the
+other platforms' source archives. Compare extracted contents when hashes
+differ. The [rehearsal record](VERIFICATION.md#640-wheel-rehearsal)
+explains the observed Windows line endings.
+
+| Target | Required platform tag | Check on each candidate |
+| --- | --- | --- |
+| Linux x86-64, glibc 2.34 or newer | `manylinux_2_34_x86_64` | Review the manylinux audit, imported libraries and required symbol versions. |
+| Windows x64 | `win_amd64` | Verify the x64 console build, `python3.dll` and runtime imports. |
+| macOS Intel | `macosx_10_12_x86_64` | Check the Mach-O minimum OS and x86-64 slice. |
+| macOS Apple Silicon | `macosx_11_0_arm64` | Check the Mach-O minimum OS and arm64 slice. |
+
+These tags describe the Python extensions. The separate Intel C SDK
+targets 10.13. A wheel's minimum OS tag does not establish that every
+supported CPython runs on that OS. Use GIL-enabled CPython. Review a
+changed tag or ABI before accepting a replacement wheel. For Linux,
+keep the audit report with the candidate evidence and exclude unverified
+builds. FreeBSD remains a local build. There is no musllinux, Linux
+arm64 or 32-bit Windows wheel in this release plan.
+
 Find the **Python bindings** run for the reviewed commit. A native Release
 run has different artifacts. If path filters omitted Python, run the
 Python workflow on the candidate branch and check its SHA again.

@@ -1,5 +1,51 @@
 # Python verification record
 
+## 6.4.0 wheel rehearsal
+
+On 2026-12-23 the [Python workflow for `257dd77`](https://github.com/RealDeuce/OpenDoors/actions/runs/51408804111)
+had four successful wheel jobs. The native and Python binding inputs
+were unchanged through `bdf152b`. Each job built on CPython 3.12 and
+tested both the staged wheel and a rebuild from its source archive.
+The additional 3.11 and 3.13–3.15 jobs passed on Linux and Windows.
+The eight additional Mac jobs were cancelled. This run supplies
+rehearsal evidence only. Collect new artifacts from the reviewed commit.
+
+All downloaded files matched the SHA-256 digests in the job logs and
+passed `python3 -m twine check --strict`. The wheels have the
+`cp311-abi3` tag, require Python 3.11 or newer and contain the license
+and Trio notice. Their metadata names `opendoors` version `6.4.0`.
+
+| Platform | Binary checks | Rehearsal wheel SHA-256 |
+| --- | --- | --- |
+| [Linux x86-64](https://github.com/RealDeuce/OpenDoors/actions/runs/51408804111/job/158847172299) | Maturin emitted `manylinux_2_34_x86_64`. `readelf` showed a highest required glibc version of 2.34 and imports of libc, libgcc_s and the ELF loader. | `e291340626856949bf9ece41178f6ebbf1948ba8bb2b419eb3db2c61e5fcb6c8` |
+| [Windows x64](https://github.com/RealDeuce/OpenDoors/actions/runs/51408804111/job/158847172275) | PE32+ console extension with `python3.dll`, Windows and MSVC runtime imports. | `76dd93fd699dec4333a45b2e3b3d690024aff5d64430766df73740039256bcab` |
+| [macOS Intel](https://github.com/RealDeuce/OpenDoors/actions/runs/51408804111/job/158847171954) | x86-64, Mach-O minimum 10.12, SDK 15.5. | `058dc8249f225d9ae1521f9014042e229c7273c06b99175f9fe37859c6fa740c` |
+| [macOS Apple Silicon](https://github.com/RealDeuce/OpenDoors/actions/runs/51408804111/job/158847173831) | arm64, Mach-O minimum 11.0, SDK 26.5. | `9149fbfda8e76f772e905b9e97b6f3525e94ab3a6f64a0b0d84ca5cc0061ed87` |
+
+Neither Mac extension depends on an installed OpenDoors library.
+The Linux and both Mac source archives were byte-identical, SHA-256
+`dabcf1519345291f4df99fd2d4eb04626da79635fce35c36b117d0ecf6820a8d`.
+All four archives contained the same 217 files. Windows used CRLF
+in 209 files. Normalizing those line endings for comparison removed all
+content differences. Use one unchanged source distribution as described
+in the [collection checklist](RELEASING.md#collect-the-reviewed-files).
+
+### Local arm64 evidence
+
+On macOS 27.3.1 with Apple Clang 21 and SDK 27.3, the same hosted arm64
+wheel passed all 89 tests on each of CPython 3.11.18, 3.13.1, 3.14.11
+and 3.15.3. Each run used a fresh environment, GIL-enabled Python and
+the C and Rust Vote examples. Together with the hosted 3.12 run, this
+covers 3.11 through 3.15 on arm64. On Intel macOS only 3.12 ran.
+
+A separate `bdf152b` source rehearsal used CPython 3.13.1, Rust 1.100.1,
+maturin 1.17.0 and mypy 2.5.0. With `SDKROOT` set from `xcrun` and both
+lockfiles available offline, `python3 -B python/tools/verify.py --offline`
+passed. The primary wheel and the rebuild from the source archive each
+passed all 89 tests. The source archive matched the Linux digest above.
+The local wheel used the same platform tag as the hosted wheel but was
+built with a different toolchain. Keep it separate from the upload set.
+
 ## Hello, Grand Slalom and Vote
 
 Tested the scripts on FreeBSD 15.2-RELEASE amd64 with CPython 3.12.16
@@ -291,11 +337,11 @@ wheel, including checks that mypy rejects invalid encoding policies.
 
 ## Limits and release gates
 
-Only FreeBSD amd64 with CPython 3.12 ran locally. The read-only Python
+The original local checks used FreeBSD amd64 with CPython 3.12. The Python
 workflow targets Linux x86-64, both macOS architectures and Windows x64.
 It builds with 3.12 and exercises the same wheel on 3.11 and 3.13–3.15.
-CI has not run for this checkout. Verify the actual runner architectures
-and Linux runtime baseline before promising support. Windows omits the GUI
+See the [6.4.0 results](#640-wheel-rehearsal) for subsequent coverage.
+Recheck the release artifacts on the selected revision. Windows omits the GUI
 C Vote interoperability test and POSIX-specific signal and pipe checks.
 The ABI3 filename alone does not establish support on another interpreter.
 
