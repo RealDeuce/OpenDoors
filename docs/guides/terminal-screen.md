@@ -67,6 +67,42 @@ code which needs the complete remote screen should obtain the required size with
 [`od_save_screen_ex()`](../reference/api/od_save_screen_ex.md) and
 [`od_restore_screen_ex()`](../reference/api/od_restore_screen_ex.md).
 
+## Socket output
+
+On Unix and Windows, OpenDoors puts inherited raw and Telnet sockets
+in nonblocking mode during initialization. This also affects the BBS's
+copy of the socket. A BBS that needs blocking I/O must restore it when
+it takes over the connection again.
+
+On TCP connections, OpenDoors saves the inherited `TCP_NODELAY` setting,
+enables it for the session, and restores the original value on normal
+close.
+
+For compound drawing operations such as [`od_puttext()`](../reference/api/od_puttext.md)
+and [`od_draw_box()`](../reference/api/od_draw_box.md), the outermost
+call collects text, cursor movements and color changes in one buffer.
+It sends the accumulated bytes before returning to the door. OpenDoors
+allocates the buffer on the first write, starting at 1 KiB and doubling
+the capacity as needed. Each flush releases the buffer.
+
+OpenDoors also flushes before invoking an application callback. Each
+display call made by the callback finishes its own output before returning
+to the callback. The interrupted operation then resumes with an empty
+buffer. For example, a callback can print a message and immediately
+call [`od_send()`](../reference/api/od_send.md) with a zero timeout.
+
+Interactive routines send prompts before waiting for input. File display
+flushes after each line or partial line, so memory use stays independent
+of file size. Simulated modem output flushes before each pacing delay.
+
+Display writes are synchronous. A socket write times out after one
+second without progress. Each successful partial write restarts that
+interval. A timed drain also limits the total wait. A failed display
+flush discards the unsent remainder. Display functions do not return a
+resume offset.
+For a stream that needs an overall timeout and a byte count, use
+[`od_send()`](../reference/api/od_send.md).
+
 ## Character translation
 
 ### Sending bytes

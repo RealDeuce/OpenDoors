@@ -90,6 +90,7 @@ BOOL WINAPI utm_FreeLibrary(HMODULE module)
 
 #ifdef INCLUDE_SOCKET_COM
 #define UT_CUSTOM_MOCK_setsockopt
+static int ut_restored_no_delay;
 #ifdef ODPLAT_WIN32
 #define UT_CUSTOM_MOCK_closesocket
 int PASCAL utm_setsockopt(SOCKET socket_handle, int level,
@@ -105,6 +106,7 @@ int utm_setsockopt(int socket_handle, int level, int option,
    UT_ASSERT_EQ_INT(TCP_NODELAY, option);
    UT_ASSERT_NOT_NULL(value);
    UT_ASSERT(size == sizeof(int));
+   ut_restored_no_delay = *(const int *)value;
    return(0);
 }
 #ifdef ODPLAT_WIN32
@@ -173,7 +175,7 @@ static void reset_close(void)
 #endif
 #ifdef INCLUDE_SOCKET_COM
    ut_port.socket = 45;
-   ut_port.old_delay = 1;
+   ut_restored_no_delay = -1;
    ut_port.TelnetInputState = kTelnetInputSubnegotiation;
    ut_port.bTelnetAfterCR = TRUE;
    ut_port.btTelnetBinary = 0xa5;
@@ -250,12 +252,19 @@ static void shuts_down_door32(void)
 #ifdef INCLUDE_SOCKET_COM
 static void restores_and_closes_a_socket(void)
 {
-   reset_close(); ut_port.Method = kComMethodSocket;
-   utt_ODComClose(ODPTR2HANDLE(&ut_port, tPortInfo));
-   UT_ASSERT_EQ_INT(FALSE, ut_port.bIsOpen);
-   UT_ASSERT_EQ_INT(kTelnetInputData, ut_port.TelnetInputState);
-   UT_ASSERT_EQ_INT(FALSE, ut_port.bTelnetAfterCR);
-   UT_ASSERT_EQ_INT(0, ut_port.btTelnetBinary);
+   int initial;
+   for(initial = 0; initial <= 1; ++initial)
+   {
+      reset_close();
+      ut_port.Method = kComMethodSocket;
+      ut_port.old_delay = initial;
+      utt_ODComClose(ODPTR2HANDLE(&ut_port, tPortInfo));
+      UT_ASSERT_EQ_INT(initial, ut_restored_no_delay);
+      UT_ASSERT_EQ_INT(FALSE, ut_port.bIsOpen);
+      UT_ASSERT_EQ_INT(kTelnetInputData, ut_port.TelnetInputState);
+      UT_ASSERT_EQ_INT(FALSE, ut_port.bTelnetAfterCR);
+      UT_ASSERT_EQ_INT(0, ut_port.btTelnetBinary);
+   }
 
    /* DTR already released this socket. Neither setsockopt nor close
     * may be called with a stale or invalid socket. */

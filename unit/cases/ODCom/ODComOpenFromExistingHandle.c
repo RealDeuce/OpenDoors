@@ -55,10 +55,35 @@ int PASCAL utm_ioctlsocket(SOCKET socket_handle, long command, u_long FAR *value
 int PASCAL utm_getsockopt(SOCKET socket_handle, int level, int option,
    char FAR *value, int FAR *length)
 #else
+#define UT_CUSTOM_MOCK_fcntl
+static int ut_flags;
+static int ut_set_result;
+static unsigned ut_get_flags_calls, ut_set_flags_calls;
+int utm_fcntl(int fd, int command, ...)
+{
+   va_list ap;
+   UT_ASSERT_EQ_INT(ut_expected_socket, fd);
+   if(command == F_GETFL)
+   {
+      ++ut_get_flags_calls;
+      return ut_flags;
+   }
+   UT_ASSERT_EQ_INT(F_SETFL, command);
+   ++ut_set_flags_calls;
+   va_start(ap, command);
+   UT_ASSERT_EQ_INT(ut_flags | O_NONBLOCK, va_arg(ap, int));
+   va_end(ap);
+   return ut_set_result;
+}
+
 int utm_getsockopt(int socket_handle, int level, int option, void *value,
    socklen_t *length)
 #endif
 {
+#ifdef ODPLAT_NIX
+   UT_ASSERT_EQ_UINT(1, ut_get_flags_calls);
+   UT_ASSERT_EQ_UINT((ut_flags & O_NONBLOCK) ? 0 : 1, ut_set_flags_calls);
+#endif
    ++ut_get_option_calls;
    UT_ASSERT_EQ_INT(ut_expected_socket, socket_handle);
    UT_ASSERT_EQ_INT(IPPROTO_TCP, level);
@@ -84,7 +109,8 @@ int utm_setsockopt(int socket_handle, int level, int option,
    UT_ASSERT_EQ_INT(TCP_NODELAY, option);
    UT_ASSERT_NOT_NULL(value);
    UT_ASSERT_EQ_UINT(sizeof(int), length);
-   UT_ASSERT_EQ_INT(FALSE, *(const int *)value);
+   UT_ASSERT_EQ_UINT(1, ut_get_option_calls);
+   UT_ASSERT_EQ_INT(TRUE, *(const int *)value);
    return(0);
 }
 #endif
@@ -103,6 +129,10 @@ static void reset_existing_handle(void)
 #ifdef ODPLAT_WIN32
    ut_mode_calls = 0;
    ut_mode_result = 0;
+#else
+   ut_flags = O_RDWR | O_APPEND;
+   ut_set_result = 0;
+   ut_get_flags_calls = ut_set_flags_calls = 0;
 #endif
 #endif
 }
@@ -124,6 +154,7 @@ static void reads_inherited_telnet_modes_only_on_telnet_sockets(void)
       UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComOpenFromExistingHandle(
          ODPTR2HANDLE(&ut_port, tPortInfo), (DWORD_PTR)42));
       UT_ASSERT_EQ_UINT(i == 6 ? 0 : 1, ut_env_calls);
+      UT_ASSERT_EQ_UINT(1, ut_set_option_calls);
       UT_ASSERT_EQ_UINT(1, ut_probes);
       UT_ASSERT_EQ_INT(i == 6 || values[i] < 0 ? 0 : values[i], ut_port.btTelnetBinary);
    }
@@ -177,6 +208,36 @@ static void rejects_socket_if_nonblocking_setup_fails(void)
    UT_ASSERT(!ut_port.bIsOpen);
    UT_ASSERT_EQ_UINT(0, ut_set_option_calls);
 }
+#else
+static void checks_socket_flags_before_adoption(void)
+{
+   reset_existing_handle();
+   ut_port.Method = kComMethodSocket;
+   ut_flags = -1;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, utt_ODComOpenFromExistingHandle(
+      ODPTR2HANDLE(&ut_port, tPortInfo), (DWORD_PTR)42));
+   UT_ASSERT_EQ_UINT(0, ut_set_flags_calls);
+   UT_ASSERT_EQ_UINT(0, ut_get_option_calls);
+   UT_ASSERT(!ut_port.bIsOpen);
+
+   reset_existing_handle();
+   ut_port.Method = kComMethodSocket;
+   ut_port.bTelnetSocket = TRUE;
+   ut_set_result = -1;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, utt_ODComOpenFromExistingHandle(
+      ODPTR2HANDLE(&ut_port, tPortInfo), (DWORD_PTR)42));
+   UT_ASSERT_EQ_UINT(1, ut_set_flags_calls);
+   UT_ASSERT_EQ_UINT(0, ut_get_option_calls);
+   UT_ASSERT_EQ_UINT(0, ut_probes);
+   UT_ASSERT(!ut_port.bIsOpen);
+
+   reset_existing_handle();
+   ut_port.Method = kComMethodSocket;
+   ut_flags |= O_NONBLOCK;
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODComOpenFromExistingHandle(
+      ODPTR2HANDLE(&ut_port, tPortInfo), (DWORD_PTR)42));
+   UT_ASSERT_EQ_UINT(0, ut_set_flags_calls);
+}
 #endif
 #endif
 
@@ -209,6 +270,7 @@ static void adopts_a_posix_descriptor(void)
       ODPTR2HANDLE(&ut_port, tPortInfo), (DWORD_PTR)44));
    UT_ASSERT(!ut_port.bStdioEOF);
    UT_ASSERT_EQ_INT(44, ut_port.socket);
+   UT_ASSERT_EQ_UINT(0, ut_get_flags_calls);
    UT_ASSERT_EQ_INT(TRUE, ut_port.bUsingClientsHandle);
    UT_ASSERT_EQ_INT(TRUE, ut_port.bIsOpen);
 }
@@ -256,6 +318,8 @@ static const UTTestCase ut_cases[] = {
    {"socket", adopts_a_socket_and_disables_nagle},
 #ifdef ODPLAT_WIN32
    {"socket mode failure", rejects_socket_if_nonblocking_setup_fails},
+#else
+   {"socket flags", checks_socket_flags_before_adoption},
 #endif
 #endif
    {"native handle", handles_a_non_socket_native_handle},

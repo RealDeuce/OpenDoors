@@ -74,6 +74,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <limits.h>
 #include <string.h>
 #include <ctype.h>
 #include <time.h>
@@ -170,6 +171,62 @@ static char szClearScreen[2] = {12, 0};
 static BYTE abtPCToANSIColorTable[8] = {30, 34, 32, 36, 31, 35, 33, 37};
 
 
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+/* Socket display output belongs to the current serialized API call. */
+static BYTE *pDrawing;
+static INT nDrawingSize;
+static size_t nDrawingCapacity;
+
+static tODResult ODCoreAppendDrawing(const void *data, INT size)
+{
+   size_t needed;
+   if(nDrawingSize < 0) return kODRCGeneralFailure;
+   if(size < 0 || size > INT_MAX - nDrawingSize)
+   {
+      nDrawingSize = -1;
+      od_control.od_error = ERR_LIMIT;
+      return kODRCGeneralFailure;
+   }
+   if(!size) return kODRCSuccess;
+   needed = (size_t)nDrawingSize + size;
+   if(needed > nDrawingCapacity)
+   {
+      size_t capacity = nDrawingCapacity ? nDrawingCapacity : 1024;
+      BYTE *grown;
+      while(capacity < needed) capacity *= 2;
+      grown = realloc(pDrawing, capacity);
+      if(!grown)
+      {
+         nDrawingSize = -1;
+         od_control.od_error = ERR_MEMORY;
+         return kODRCNoMemory;
+      }
+      pDrawing = grown;
+      nDrawingCapacity = capacity;
+   }
+   memcpy(pDrawing + nDrawingSize, data, size);
+   nDrawingSize += size;
+   return kODRCSuccess;
+}
+
+void ODCoreFlushOutput(tODMilliSec maxWait)
+{
+   if(nDrawingSize > 0)
+   {
+#ifdef OD_THREAD_SUPPORT
+      unsigned saved = ODSyncAPIRelease();
+#endif
+      ODComSendBuffer(hSerialPort, pDrawing, nDrawingSize, maxWait);
+#ifdef OD_THREAD_SUPPORT
+      ODSyncAPIReacquire(saved);
+#endif
+   }
+   if(pDrawing) free(pDrawing);
+   pDrawing = NULL;
+   nDrawingCapacity = nDrawingSize = 0;
+}
+#endif
+
 /* LOCAL HELPER FUNCTIONS. */
 static void ODAddANSIParameter(char *szControlSequence, int nParameterValue);
 
@@ -186,7 +243,14 @@ tODResult ODCoreSendRemoteByte(BYTE btToSend)
 {
    tODResult Result;
 #ifdef OD_THREAD_SUPPORT
-   unsigned nSavedAPILevel = ODSyncAPIRelease();
+   unsigned nSavedAPILevel;
+#endif
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   if(od_control.od_com_method == COM_SOCKET)
+      return ODCoreSendRemoteBuffer(&btToSend, 1);
+#endif
+#ifdef OD_THREAD_SUPPORT
+   nSavedAPILevel = ODSyncAPIRelease();
 #endif
 
    Result = ODComSendByte(hSerialPort, btToSend);
@@ -201,10 +265,17 @@ tODResult ODCoreSendRemoteBuffer(const void *pBuffer, INT nSize)
 {
    tODResult Result;
 #ifdef OD_THREAD_SUPPORT
-   unsigned nSavedAPILevel = ODSyncAPIRelease();
+   unsigned nSavedAPILevel;
+#endif
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   if(nODOutputLevel && od_control.od_com_method == COM_SOCKET)
+      return ODCoreAppendDrawing(pBuffer, nSize);
+#endif
+#ifdef OD_THREAD_SUPPORT
+   nSavedAPILevel = ODSyncAPIRelease();
 #endif
 
-   Result = ODComSendBuffer(hSerialPort, (BYTE *)pBuffer, nSize);
+   Result = ODComSendBuffer(hSerialPort, (BYTE *)pBuffer, nSize, OD_NO_TIMEOUT);
 
 #ifdef OD_THREAD_SUPPORT
    ODSyncAPIReacquire(nSavedAPILevel);
@@ -236,6 +307,7 @@ void ODWaitDrain(tODMilliSec MaxWait)
    /* Otherwise, start a timer that is set to elapse after the maximum */
    /* wait period.                                                     */
    if(bTimed) ODTimerStart(&Timer, MaxWait);
+   ODCoreFlushOutput(MaxWait);
 
    /* Loop until either the outbound buffer is empty, or the */
    /* timer has elapsed.                                     */
@@ -868,6 +940,7 @@ ODAPIDEF void ODCALL od_page(void)
 
          /* Send beep to local and remote systems. */
          od_putch('\a');
+         ODCoreFlushOutput(OD_NO_TIMEOUT);
 
          /* Check whether system operator has answered after playing beep. */
          if (bChatted) goto cleanup;
@@ -1213,7 +1286,7 @@ ODAPIDEF void ODCALL od_set_statusline(INT nSetting)
       ODScrnEnableCaret(FALSE);
       ODScrnEnableScrolling(FALSE);
 
-      (*pfCurrentPersonality)((BYTE)nSetting);
+      OD_CALL_CLIENT((*pfCurrentPersonality)((BYTE)nSetting));
 
       ODScrnEnableCaret(TRUE);
       ODScrnEnableScrolling(TRUE);

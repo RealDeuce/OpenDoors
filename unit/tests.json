@@ -231,6 +231,8 @@
     {"source":"src/ODCom.c","function":"ODComTelnetStatus","case":"unit/cases/ODCom/ODComTelnetStatus.c","platforms":["unix","windows"],"configurations":[{"name":"socket","platforms":["unix"],"undefines":["_POSIX_C_SOURCE"],"defines":["_DARWIN_C_SOURCE=1"]},{"name":"winsock","platforms":["windows"]}]},
     {"source":"src/ODCom.c","function":"ODComFlushTelnet","case":"unit/cases/ODCom/ODComFlushTelnet.c","platforms":["unix","windows"],"configurations":[{"name":"socket","platforms":["unix"],"undefines":["_POSIX_C_SOURCE"],"defines":["_DARWIN_C_SOURCE=1"]},{"name":"winsock","platforms":["windows"]}]},
     {"source":"src/ODCom.c","function":"ODComSendSocket","case":"unit/cases/ODCom/ODComSendSocket.c","platforms":["unix","windows"],"configurations":[{"name":"socket","platforms":["unix"],"undefines":["_POSIX_C_SOURCE"],"defines":["_DARWIN_C_SOURCE=1"]},{"name":"winsock","platforms":["windows"]}]},
+    {"source":"src/ODCore.c","function":"ODCoreAppendDrawing","case":"unit/cases/ODCore/ODCoreAppendDrawing.c","platforms":["unix","windows"]},
+    {"source":"src/ODCore.c","function":"ODCoreFlushOutput","case":"unit/cases/ODCore/ODCoreFlushOutput.c","platforms":["unix","windows"]},
     {"source":"src/ODCore.c","function":"od_send","case":"unit/cases/ODCore/od_send.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODInEx2.c","function":"ODAPISleep","case":"unit/cases/ODInEx2/ODAPISleep.c","platforms":["windows"]},
     {"source":"src/ODInEx2.c","function":"ODDiagnosticMessage","case":"unit/cases/ODInEx2/ODDiagnosticMessage.c","platforms":["windows"],"configurations":[{"name":"diagnostics","defines":["OD_DIAGNOSTICS=1"]}]},

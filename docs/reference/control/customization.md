@@ -159,6 +159,9 @@ The callback executes synchronously while the kernel is marked active; a
 recursive [`od_kernel()`](../api/od_kernel.md) call returns without invoking it again. The pointer is
 initially `NULL` and is read only by OpenDoors.
 
+On a socket session, OpenDoors [flushes pending display output](../../guides/terminal-screen.md#socket-output)
+before entering this callback. The callback can run partway through a drawing.
+
 ### `od_local_input`
 
 ```c

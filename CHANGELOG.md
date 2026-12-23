@@ -6,6 +6,14 @@ traditional OpenDoors notation.
 
 ## Unreleased
 
+- Batch display output on raw and Telnet sockets until control returns to
+  the door, including when OpenDoors invokes a callback. Flush prompts
+  before waiting for input and stream files one line or partial line at a
+  time. Display writes time out after one second without progress. OpenDoors
+  disables Nagle's algorithm during TCP sessions and restores the inherited
+  setting on normal close. Unix now leaves inherited sockets nonblocking
+  on return to the BBS, matching Windows.
+
 - Read DOORDROP.INI 1.0 from an explicit path or `DOORDROP_INI`. Doors can
   use the existing caller, terminal and session fields and obtain the exact
   `USER_KEY` through `od_get_user_id()`.

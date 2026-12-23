@@ -1,3 +1,4 @@
+#include "../output_mock.h"
 #define UT_CUSTOM_MOCK_ODComCarrier
 #define UT_CUSTOM_MOCK_ODComClose
 #define UT_CUSTOM_MOCK_ODComFree
@@ -210,6 +211,7 @@ static void ODCALL ut_before_exit(void)
 static void ut_before_exit(void)
 #endif
 {
+   UT_FLUSHED();
    ++ut_before_exit_calls;
    utt_od_exit(99, TRUE);
 }
@@ -545,9 +547,14 @@ static void closes_only_allocated_ports(void)
    utt_od_exit(7, TRUE);
    UT_ASSERT_EQ_UINT(0, ut_dtr_calls);
 
-   /* An opened port still needs releasing when the saved baud is zero. */
+   /* A restored zero baud skips the DTR drain. Still flush before close. */
    reset_exit(); hSerialPort = &ut_carrier;
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   ut_output_flushes = 0;
+#endif
    utt_od_exit(7, TRUE);
+   UT_FLUSHES(1);
+   UT_BUDGET(10000);
    UT_ASSERT_EQ_UINT(1, ut_port_closes);
    UT_ASSERT_EQ_UINT(1, ut_port_frees);
    UT_ASSERT_EQ_UINT(0, ut_dtr_calls);

@@ -39,7 +39,8 @@ for example with `Hangup`, restoration is skipped. Telnet still escapes
 IAC and NVT can translate CR. Keep CR LF together. The fallback does
 no negotiation.
 Check `TelnetBinary` after reads for a STATUS report changing either
-direction. Windows can return the inherited socket in nonblocking mode.
+direction. On Unix and Windows, inherited sockets stay nonblocking when
+control returns to the BBS.
 See the [Binary protocol](../../guides/examples.md#binary).
 
 ## Notifications

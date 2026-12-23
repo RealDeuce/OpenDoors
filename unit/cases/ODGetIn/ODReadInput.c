@@ -1,3 +1,4 @@
+#include "../output_mock.h"
 #define UT_CUSTOM_MOCK_ODGetInputCore
 #define UT_CUSTOM_MOCK_ODDecodeUTF8
 #define UT_CUSTOM_MOCK_od_cp437_to_unicode
@@ -10,12 +11,14 @@ static tODInputEvent ut_data[8], ut_event;
 
 static unsigned ut_pos, ut_end;
 static tODMilliSec ut_remaining;
+static BOOL ut_expire_during_read;
 static WORD ut_seen_flags;
 static BOOL ut_seen_literal;
 
 BOOL utm_ODGetInputCore(tODInputEvent *e, tODMilliSec wait, WORD flags,
    const tODInputDeadline *deadline, BOOL literal)
 {
+   if(ut_expire_during_read) ut_remaining = 0;
    ut_seen_flags = flags;
    ut_seen_literal = literal;
    UT_ASSERT(wait <= 50 || wait == OD_NO_TIMEOUT);
@@ -65,6 +68,7 @@ static void ut_setup(void)
    bInputUTF8 = TRUE;
    nUTF8 = 0;
    ut_pos = ut_end = 0;
+   ut_expire_during_read = FALSE;
    ut_remaining = 30;
 }
 static void ut_add(BYTE ch, BOOL remote)
@@ -82,6 +86,7 @@ static void modes(void)
    ut_add(0xc3, TRUE); ut_add(0xa9, TRUE);
    UT_ASSERT(utt_ODReadInput(&ut_event,50,GETIN_RAW,NULL,TRUE));
    UT_ASSERT_EQ_UINT(0x82,(BYTE)ut_event.chKeyPress);
+   UT_BUDGET(50);
    UT_ASSERT(ut_seen_literal);
    ut_add(0xc3, TRUE); ut_add(0xa9, TRUE);
    UT_ASSERT(READ(&ut_event,OD_NO_TIMEOUT,GETIN_UNICODE));
@@ -165,6 +170,14 @@ static void limits(void)
    ut_remaining = 0;
    ut_add(0xc3,TRUE);
    UT_ASSERT(!READ(&ut_event,50,0));
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   UT_ASSERT_EQ_UINT(0, ut_pos);
+   ut_remaining = 30;
+   ut_expire_during_read = TRUE;
+   UT_ASSERT(!READ(&ut_event,50,0));
+   UT_ASSERT_EQ_UINT(1, ut_pos);
+   ut_expire_during_read = FALSE;
+#endif
    UT_ASSERT(!utt_ODReadInput(&ut_event,OD_NO_TIMEOUT,0,&d,FALSE));
    ut_remaining = 1;
    ut_add(0xa9,TRUE);

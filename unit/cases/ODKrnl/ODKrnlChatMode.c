@@ -1,3 +1,4 @@
+#include "../output_mock.h"
 #define UT_CUSTOM_MOCK_od_get_key
 #define UT_CUSTOM_MOCK_od_set_attrib
 #define UT_CUSTOM_MOCK_od_disp_str
@@ -65,6 +66,7 @@ static void add_key(BYTE key, BOOL local)
 char ODCALL utm_od_get_key(BOOL wait)
 {
    unsigned position = ut_key_index;
+   UT_FLUSHED();
    UT_ASSERT(position < ut_key_count);
    UT_ASSERT(!wait);
    ++ut_nonwaiting_calls;

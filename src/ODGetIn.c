@@ -554,6 +554,18 @@ BOOL ODReadInput(tODInputEvent *event,
       return FALSE;
    }
    if(timed) ODTimerStart(&timer, timeout);
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   /* Keep polling cheap. A blocking reader must first show its prompt. */
+   if(timeout != 0)
+   {
+      ODCoreFlushOutput(timeout);
+      if(timed)
+      {
+         wait = ODTimerLeft(&timer);
+         if(!wait) return FALSE;
+      }
+   }
+#endif
    for(;;)
    {
       if(deadline && !ODGetInputDeadlineSlice(deadline)) return FALSE;

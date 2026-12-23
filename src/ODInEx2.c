@@ -378,7 +378,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
       if(od_control.od_before_exit != NULL)
       {
          /* Then call it. */
-         (*od_control.od_before_exit)();
+         OD_CALL_CLIENT((*od_control.od_before_exit)());
       }
 
       nODPendingExitErrorLevel = nErrorLevel;
@@ -954,6 +954,11 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
 #ifdef OD_THREAD_SUPPORT
       ODSyncAPIReacquire(nSavedAPILevel);
 #endif
+   }
+   else
+   {
+      /* Even a restored zero baud can have an open socket. */
+      ODCoreFlushOutput(bTermCall ? 10000 : OD_NO_TIMEOUT);
    }
 
    /* In Win32 version, disable DTR before closing serial port, if */

@@ -1,3 +1,4 @@
+#include "../output_mock.h"
 #ifndef UT_TURBO_SHARD
 #define UT_TURBO_SHARD 0
 #endif
@@ -169,6 +170,10 @@ static void ODCALL ut_kernel_exec(void)
 #else
 static void ut_kernel_exec(void)
 {
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   UT_ASSERT_EQ_UINT(0, nODOutputLevel);
+   UT_ASSERT(ut_output_flushes > 0);
+#endif
    ++ut_exec_calls;
    if(ut_exec_ends_session)
       eODLifecycleState = kODLifecycleExitPending;
@@ -1224,12 +1229,27 @@ static void delays_eof_shutdown_until_input_is_drained(void)
 }
 #endif
 
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+static void flushes_before_callback(void)
+{
+   reset_kernel();
+   od_control.od_ker_exec = ut_kernel_exec;
+   nODOutputLevel = 3;
+   ut_output_flushes = 0;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(1, ut_exec_calls);
+   UT_ASSERT_EQ_UINT(3, nODOutputLevel);
+   UT_FLUSHES(1);
+   nODOutputLevel = 0;
+}
+#endif
 static const UTTestCase ut_cases[] = {
 #ifdef ODPLAT_NIX
    {"stream EOF", delays_eof_shutdown_until_input_is_drained},
    {"local stdin EOF", local_stdio_eof_keeps_the_display_active},
 #endif
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   {"drawing callback boundary", flushes_before_callback},
    {"continuous socket input", yields_to_timers_during_continuous_socket_input},
 #endif
 #ifdef OD_UNIX_LOCAL_DISPLAY

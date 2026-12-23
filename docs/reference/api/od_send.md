@@ -59,12 +59,10 @@ sequence. Application callbacks can still produce output.
 
 The timeout controls retries. Timer resolution (about 55 ms on DOS),
 scheduling, callbacks, and a synchronous driver call can delay return.
-On Windows, OpenDoors sets the [inherited socket](../../guides/windows.md#communication-handles-and-door32-sessions)
-to nonblocking mode during initialization and leaves it in that mode.
-On Unix, each socket send uses `MSG_DONTWAIT` and preserves the socket's
-blocking mode. Windows serial writes temporarily use a one-millisecond
-driver timeout. Unix descriptor writes temporarily enable nonblocking
-mode where needed.
+On Unix and Windows, OpenDoors puts [inherited sockets](../../guides/terminal-screen.md#socket-output)
+in nonblocking mode during initialization and leaves them in that mode
+on exit. Windows serial writes temporarily use a one-millisecond driver
+timeout. Unix stdio writes temporarily enable nonblocking mode where needed.
 
 For Unix standard I/O, a broken pipe during the stdout flush or counted
 write returns `OD_SEND_ERROR` with the number of bytes accepted from this

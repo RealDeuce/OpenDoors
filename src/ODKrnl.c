@@ -421,7 +421,7 @@ ODAPIDEF void ODCALL od_kernel(void)
    if(eODLifecycleState == kODLifecycleActive
       && od_control.od_ker_exec != NULL)
    {
-      (*od_control.od_ker_exec)();
+      OD_CALL_CLIENT((*od_control.od_ker_exec)());
       if(!bODInitialized || eODLifecycleState >= kODLifecycleExitPending)
          goto kernel_finished;
    }
@@ -625,7 +625,7 @@ shell_pressed:
             {
                /* Then call it. */
                bShellChatActive = TRUE;
-               (*od_control.od_cbefore_shell)();
+               OD_CALL_CLIENT((*od_control.od_cbefore_shell)());
                bShellChatActive = FALSE;
             }
 
@@ -648,7 +648,7 @@ shell_pressed:
             {
                /* Then call it. */
                bShellChatActive = TRUE;
-               (*od_control.od_cafter_shell)();
+               OD_CALL_CLIENT((*od_control.od_cafter_shell)());
                bShellChatActive = FALSE;
             }
 
@@ -819,7 +819,7 @@ statup:
          /* Enable writes to whole screen. */
          ODScrnSetBoundary(1, 1, 80, 25);
          ODScrnEnableCaret(FALSE);
-         (*pfCurrentPersonality)((BYTE)(10 + btCurrentStatusLine));
+         OD_CALL_CLIENT((*pfCurrentPersonality)((BYTE)(10 + btCurrentStatusLine)));
          ODRestoreTextInfo();
          ODScrnEnableCaret(TRUE);
       }
@@ -853,9 +853,9 @@ static void ODKrnlDispatchLocalInput(WORD wKey, BOOL bAllowHotkeys)
          {
             od_control.od_last_hot = wKey;
             if(pfCurrentPersonality != NULL)
-               (*pfCurrentPersonality)(PEROP_CUSTOMKEY);
+               OD_CALL_CLIENT((*pfCurrentPersonality)(PEROP_CUSTOMKEY));
             if(od_control.od_hot_function[nKeyIndex] != NULL)
-               (*od_control.od_hot_function[nKeyIndex])();
+               OD_CALL_CLIENT((*od_control.od_hot_function[nKeyIndex])());
             return;
          }
       }
@@ -863,7 +863,7 @@ static void ODKrnlDispatchLocalInput(WORD wKey, BOOL bAllowHotkeys)
 
    if(od_control.od_local_input != NULL)
    {
-      (*od_control.od_local_input)(wKey);
+      OD_CALL_CLIENT((*od_control.od_local_input)(wKey));
       if(!bODInitialized || eODLifecycleState >= kODLifecycleExitPending)
          return;
    }
@@ -1149,9 +1149,13 @@ static BOOL ODKrnlDeliverTimeMessage(char *pszMessage,
    if(!bDeferOutput)
    {
       if(od_control.od_time_msg_func == NULL)
+      {
+         /* A blocked input call can outlive the warning interval. */
          od_disp_str(pszMessage);
+         ODCoreFlushOutput(OD_NO_TIMEOUT);
+      }
       else
-         (*od_control.od_time_msg_func)(pszMessage);
+         OD_CALL_CLIENT((*od_control.od_time_msg_func)(pszMessage));
    }
 
    if(!bODInitialized)
@@ -1634,7 +1638,7 @@ static void ODKrnlChatMode(void)
    if(od_control.od_cbefore_chat!=NULL)
    {
       bShellChatActive = TRUE;
-      (*od_control.od_cbefore_chat)();
+      OD_CALL_CLIENT((*od_control.od_cbefore_chat)());
       bShellChatActive = FALSE;
 
       /* If chat has been deactivated, then return right away */
@@ -1662,6 +1666,7 @@ static void ODKrnlChatMode(void)
 
    while(od_control.od_chat_active && eODLifecycleState < kODLifecycleExitPending)
    {
+      ODCoreFlushOutput(OD_NO_TIMEOUT);
       /* Obtain the next key from the user. */
       chKeyPressed = od_get_key(FALSE);
       if(eODLifecycleState >= kODLifecycleExitPending) goto cleanup;
@@ -1847,7 +1852,7 @@ static void ODKrnlChatCleanup(void)
    if(od_control.od_cafter_chat != NULL)
    {
       bShellChatActive = TRUE;
-      (*od_control.od_cafter_chat)();
+      OD_CALL_CLIENT((*od_control.od_cafter_chat)());
       bShellChatActive = FALSE;
    }
 

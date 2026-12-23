@@ -137,7 +137,8 @@ tODResult ODComSendByte(tPortHandle hPort, BYTE btToSend);
 tODResult ODComGetByte(tPortHandle hPort, char *pbtNext, BOOL bWait);
 tODResult ODComSendSome(tPortHandle hPort, const BYTE *pBuffer, INT nSize,
    INT *pnSent);
-tODResult ODComSendBuffer(tPortHandle hPort, BYTE *pbtBuffer, int nSize);
+tODResult ODComSendBuffer(tPortHandle hPort, BYTE *pbtBuffer, int nSize,
+   tODMilliSec maxWait);
 tODResult ODComGetBuffer(tPortHandle hPort, BYTE *pbtBuffer, int nSize,
    int *pnBytesRead);
 #ifdef ODPLAT_DOS32

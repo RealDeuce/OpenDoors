@@ -1,3 +1,4 @@
+#include "../output_mock.h"
 #define UT_CUSTOM_MOCK_od_disp_str
 #define UT_CUSTOM_MOCK_ODKrnlForceOpenDoorsShutdown
 
@@ -22,6 +23,7 @@ static void ODCALL ut_message_callback(char *message)
 static void ut_message_callback(char *message)
 #endif
 {
+   UT_FLUSHED();
    ++ut_callback_calls;
    UT_ASSERT(strcmp("notice", message) == 0);
 }
@@ -39,6 +41,7 @@ static void displays_or_calls_back_immediately(void)
    od_control.od_time_msg_func = NULL;
    UT_ASSERT(!utt_ODKrnlDeliverTimeMessage("notice", 0, TRUE));
    UT_ASSERT_EQ_UINT(1, ut_display_calls);
+   UT_FLUSHED();
 
    reset_delivery();
    od_control.od_time_msg_func = ut_message_callback;

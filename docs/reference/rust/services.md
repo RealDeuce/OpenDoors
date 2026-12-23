@@ -64,8 +64,8 @@ does not initiate BINARY negotiation. `door.telnet_binary()?` returns
 and a `reported` flag that becomes true on a valid peer STATUS reply.
 Input processing may change the mode. Raw reads still consume Telnet
 commands and undo IAC escaping. NVT translation can change CR sequences
-before a report arrives. On Windows, an inherited socket stays nonblocking
-when control returns to the BBS.
+before a report arrives. On Unix and Windows, inherited sockets stay
+nonblocking when control returns to the BBS.
 
 ## Callbacks and operator keys
 

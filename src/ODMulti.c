@@ -176,11 +176,11 @@ ODAPIDEF BOOL ODCALL od_set_personality(const char *pszName)
 
             /* Initialize the new personality. */
             if(nCurrentPersonality != 255)
-               (*(OD_PERSONALITY_CALLBACK *)pfCurrentPersonality)(22);
+               OD_CALL_CLIENT((*(OD_PERSONALITY_CALLBACK *)pfCurrentPersonality)(22));
             od_control.od_page_statusline = -1;
             pNewPersonalityInfo = 
                &aPersonalityInfo[nCurrentPersonality=btNewPersonality];
-            (*pNewPersonalityInfo->pfPersonalityFunction)(20);
+            OD_CALL_CLIENT((*pNewPersonalityInfo->pfPersonalityFunction)(20));
             ODScrnSetBoundary(1, (BYTE)pNewPersonalityInfo->nStatusTopLine, 80,
                (BYTE)pNewPersonalityInfo->nStatusBottomLine);
             pfCurrentPersonality = pNewPersonalityInfo->pfPersonalityFunction;

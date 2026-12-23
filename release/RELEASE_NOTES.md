@@ -26,7 +26,7 @@ The public C version macro is `OD_VERSION 0x640`.
   reservations and use the portable Vote and Ski examples.
 - Use deadline-based input and resumable sends. Doors can inspect Telnet
   BINARY state and pause unsolicited output while transferring data.
-  On Windows an inherited socket stays nonblocking when the door returns.
+  On Unix and Windows, inherited sockets stay nonblocking on return to the BBS.
 - The source tree includes Rust, Python and Go bindings. For C++20 use
   the desktop SDK's `opendoors.hpp`. Native C and DOS builds remain
   independent of these language toolchains. Language package releases

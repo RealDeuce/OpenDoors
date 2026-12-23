@@ -1,3 +1,4 @@
+#include "../output_mock.h"
 #define UT_CUSTOM_MOCK_ODSyncAPIEntry
 #define UT_CUSTOM_MOCK_ODSyncAPIExit
 #define UT_CUSTOM_MOCK_od_init
@@ -101,6 +102,7 @@ void utm_ODScrnSetBoundary(BYTE left, BYTE top, BYTE right,
 void ODCALLBACK pdef_opendoors(BYTE operation)
 {
    ut_standard_operation = operation;
+   UT_FLUSHED();
    ++ut_standard_calls;
 }
 

@@ -1,3 +1,4 @@
+#include "../output_mock.h"
 #define UT_CUSTOM_MOCK_od_get_input
 #define UT_CUSTOM_MOCK_ODEditUpdateCursorPos
 #define UT_CUSTOM_MOCK_ODEditGotoPreviousLine
@@ -187,6 +188,7 @@ static tODEditMenuResult ut_menu_callback(void *unused)
 #endif
 {
    UT_ASSERT_NULL(unused);
+   UT_FLUSHED();
    ++ut_menu_calls;
    return(ut_menu_result);
 }

@@ -1,3 +1,4 @@
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -13,7 +14,7 @@ enum reply { silent, refused, reported };
 static int session(const char *env, const char *option, int rx, int tx,
    enum reply response)
 {
-   int fd[2], count;
+   int fd[2], count, inherited, flags;
    INT sent;
    char *args[] = {"door", "-TELNETBINARY", (char *)option};
    tPortHandle port;
@@ -34,9 +35,14 @@ static int session(const char *env, const char *option, int rx, int tx,
    CHECK(setenv("OPENDOORS_TELNET_BINARY", env, 1) == 0);
    if(option) od_parse_cmd_line(3, args);
    CHECK(socketpair(AF_UNIX, SOCK_STREAM, 0, fd) == 0);
+   inherited = dup(fd[0]);
+   CHECK(inherited >= 0);
+   flags = fcntl(inherited, F_GETFL);
+   CHECK(flags >= 0 && !(flags & O_NONBLOCK));
    CHECK(ODComAlloc(&port) == kODRCSuccess);
    CHECK(ODComSetPreferredMethod(port, kComMethodTelnetSocket) == kODRCSuccess);
    CHECK(ODComOpenFromExistingHandle(port, fd[0]) == kODRCSuccess);
+   CHECK(fcntl(inherited, F_GETFL) == (flags | O_NONBLOCK));
    CHECK(recv(fd[1], wire, 3, MSG_DONTWAIT) == 3);
    CHECK(wire[0] == 255 && wire[1] == 253 && wire[2] == 5);
    if(response == reported)
@@ -66,7 +72,7 @@ static int session(const char *env, const char *option, int rx, int tx,
       CHECK(recv(fd[1], wire, 3, MSG_DONTWAIT) == 3);
       CHECK(wire[0] == 255 && wire[1] == 254 && wire[2] == 5);
    }
-   CHECK(ODComSendBuffer(port, frame, sizeof(frame)) == kODRCSuccess);
+   CHECK(ODComSendBuffer(port, frame, sizeof(frame), OD_NO_TIMEOUT) == kODRCSuccess);
    CHECK(recv(fd[1], wire, sizeof(wire), MSG_DONTWAIT) == out_size);
    CHECK(memcmp(wire, output, out_size) == 0);
    CHECK(ODComSendSome(port, frame, sizeof(frame), &sent) == kODRCSuccess);
@@ -79,6 +85,8 @@ static int session(const char *env, const char *option, int rx, int tx,
    CHECK(count == 1 && wire[0] == 13);
    CHECK(ODComClose(port) == kODRCSuccess);
    CHECK(ODComFree(port) == kODRCSuccess);
+   CHECK(fcntl(inherited, F_GETFL) == (flags | O_NONBLOCK));
+   close(inherited);
    close(fd[1]);
    return 0;
 }

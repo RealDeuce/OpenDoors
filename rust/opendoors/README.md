@@ -56,7 +56,7 @@ For a remote byte protocol, see the `binary` example. It uses
 `with_unsolicited_output_disabled`, `read_raw` and resumable `write_raw`.
 Telnet framing still applies. Configure the inherited BINARY directions
 with `telnet_binary_fallback` and inspect them with `telnet_binary`. On
-Windows the BBS receives its socket back in nonblocking mode.
+Unix and Windows the BBS receives its socket back in nonblocking mode.
 
 Licensed under LGPL-2.0-or-later. The distributed LICENSE contains the
 repository's LGPL 2.1 text. OpenDoors is based on Brian Pirie's toolkit.
