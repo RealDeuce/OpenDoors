@@ -11,8 +11,31 @@ fn owned_scopes() {
 }
 
 #[test]
+fn abandoned_thread_local_session() {
+    let f = support::Fixture::new("abandoned");
+    support::success(&mut f.command("abandoned"));
+}
+
+#[test]
 fn child() -> Result<()> {
     if std::env::var_os("RUST_DOOR_SCENARIO").is_none() {
+        return Ok(());
+    }
+    if std::env::var("RUST_DOOR_SCENARIO").as_deref() == Ok("abandoned") {
+        // A binding can allocate its session slot before registering callbacks.
+        thread_local! {
+            static OWNER: std::cell::RefCell<Option<Session>> = const { std::cell::RefCell::new(None) };
+        }
+        OWNER.with(|owner| {
+            let door = Door::builder()
+                .local()
+                .silent()
+                .registry("registry")
+                .init()?;
+            owner.replace(Some(Session::new(door)));
+            Result::Ok(())
+        })?;
+        println!("completed");
         return Ok(());
     }
     let mut s = Session::new(

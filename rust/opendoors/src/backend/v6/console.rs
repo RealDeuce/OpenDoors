@@ -11,7 +11,7 @@ thread_local! {
 pub(super) struct Registration;
 impl Drop for Registration {
     fn drop(&mut self) {
-        drop(REGISTERED.take());
+        drop(REGISTERED.try_with(RefCell::take));
     }
 }
 
@@ -120,7 +120,10 @@ pub(super) unsafe fn install(
 
 unsafe extern "C" fn custom<const I: usize>(op: u8) {
     hooks::protect(|| {
-        let Some(handler) = REGISTERED.with_borrow(|list| list.get(I).map(|p| p.handler.clone()))
+        let Some(handler) = REGISTERED
+            .try_with(|list| list.borrow().get(I).map(|p| p.handler.clone()))
+            .ok()
+            .flatten()
         else {
             return Ok(());
         };

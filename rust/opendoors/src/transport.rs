@@ -126,6 +126,10 @@ impl Door {
     /// Temporarily defer unsolicited output across multiple calls.
     /// On failure the caller retains ownership of the door.
     /// Prefer [Self::with_unsolicited_output_disabled] for scoped Rust code.
+    #[allow(
+        clippy::result_large_err,
+        reason = "The public API returns the live Door by value on failure"
+    )]
     pub fn suppress_unsolicited_output(
         mut self,
     ) -> std::result::Result<SuppressedDoor, (Door, Error)> {

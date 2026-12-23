@@ -26,8 +26,9 @@ static FAILURE: Mutex<Option<Error>> = Mutex::new(None);
 pub(super) struct Registration;
 impl Drop for Registration {
     fn drop(&mut self) {
-        let hooks = HOOKS.take();
-        let keys = KEYS.take();
+        // A binding's thread-local session can outlive these slots at thread exit.
+        let hooks = HOOKS.try_with(RefCell::take);
+        let keys = KEYS.try_with(RefCell::take);
         let frame = std::mem::take(&mut *FRAME.lock().unwrap());
         drop((hooks, keys, frame));
     }
@@ -51,7 +52,7 @@ pub(super) fn protect<T>(run: impl FnOnce() -> Result<T>) -> Option<T> {
 
 fn dispatch<T>(work: impl FnOnce(&Hooks) -> Result<T>) -> Option<T> {
     protect(|| {
-        let hooks = HOOKS.with_borrow(Clone::clone);
+        let hooks = HOOKS.try_with(|slot| slot.borrow().clone()).ok().flatten();
         hooks.as_deref().map(work).transpose()
     })
     .flatten()
@@ -253,7 +254,10 @@ pub(super) fn word(key: OperatorKey) -> u16 {
 // swap entries on removal. Bind each callback to a stable Rust slot.
 unsafe extern "C" fn hot<const I: usize>() {
     protect(|| {
-        let entry = KEYS.with_borrow(|slots| slots[I].clone());
+        let entry = KEYS
+            .try_with(|slots| slots.borrow()[I].clone())
+            .ok()
+            .flatten();
         if let Some((_, f)) = entry {
             f()
         }

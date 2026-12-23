@@ -171,7 +171,7 @@ public:
             take_byte();
             if (native.policy == encoding_errors::strict)
                 throw error(errc::encoding, "orphaned UTF-8 continuation");
-            return event{U'�', local_mode ? origin::local : origin::remote};
+            return event{U'\ufffd', local_mode ? origin::local : origin::remote};
         }
         for (;;) {
             auto s = std::exchange(replay, {});

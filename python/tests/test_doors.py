@@ -146,7 +146,8 @@ with Door() as door:
     def test_ski_ranking(self):
         ski = runpy.run_path(str(EXAMPLES / "ski.py"))
         path = self.root / "ski-rust.tsv"
-        path.write_text("SKI2\n" + "".join(f"{n}\tOld\t100\n" for n in range(15, 0, -1)))
+        records = "".join(f"{n}\tOld\t100\n" for n in range(15, 0, -1))
+        path.write_bytes(("SKI2\n" + records).encode("utf-8"))
         self.assertFalse(ski["save"](0, "Below", path))
         self.assertTrue(ski["save"](15, "Tied", path))
         rows = ski["load"](path)
