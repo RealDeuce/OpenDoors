@@ -87,13 +87,8 @@ static BOOL ODCfgIsTrue(char *pszConfigText);
  */
 ODAPIDEF void ODCALLBACK ODConfigInit(void)
 {
-#ifdef ODPLAT_DOS32
-   void (ODCALL *custom_line_function)(char *keyword, char *options)
+   void (ODCALLBACK *custom_line_function)(char *keyword, char *options)
       = od_control.config_function;
-#else
-   void (*custom_line_function)(char *keyword, char *options)
-      = od_control.config_function;
-#endif
    char *pchConfigText;
    size_t nOptionLength;
    WORD wCurrent;

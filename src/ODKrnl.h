@@ -59,8 +59,8 @@ typedef struct
    BOOL bSysopNext;
    BOOL bUserKeyboardOn;
    BOOL bChatActive;
-   void (*pfHelpCallback)(void);
-   void (*pfConfigCallback)(void);
+   void (ODCALLBACK *pfHelpCallback)(void);
+   void (ODCALLBACK *pfConfigCallback)(void);
 } tODUIState;
 #endif
 

@@ -4,20 +4,20 @@ static int before_exit_calls;
 static int kernel_exit_calls;
 static int sleep_kernel_calls;
 
-static void BeforeExit(void)
+static void ODCALLBACK BeforeExit(void)
 {
    ++before_exit_calls;
    od_control.od_noexit = TRUE;
 }
 
-static void KernelExit(void)
+static void ODCALLBACK KernelExit(void)
 {
    ++kernel_exit_calls;
    od_control.od_ker_exec = NULL;
    od_exit(23, FALSE);
 }
 
-static void CountSleepKernel(void)
+static void ODCALLBACK CountSleepKernel(void)
 {
    ++sleep_kernel_calls;
 }

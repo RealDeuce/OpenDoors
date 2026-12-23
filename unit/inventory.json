@@ -310,7 +310,7 @@
           "name": "ODConfigInit",
           "signature_line": 72,
           "body_line": 89,
-          "end_line": 817,
+          "end_line": 812,
           "platforms": [
             "unix",
             "windows",
@@ -321,9 +321,9 @@
         },
         {
           "name": "ODCfgGetWordDecimal",
-          "signature_line": 817,
-          "body_line": 831,
-          "end_line": 842,
+          "signature_line": 812,
+          "body_line": 826,
+          "end_line": 837,
           "platforms": [
             "unix",
             "windows",
@@ -334,9 +334,9 @@
         },
         {
           "name": "ODCfgGetDWordDecimal",
-          "signature_line": 842,
-          "body_line": 856,
-          "end_line": 867,
+          "signature_line": 837,
+          "body_line": 851,
+          "end_line": 862,
           "platforms": [
             "unix",
             "windows",
@@ -347,9 +347,9 @@
         },
         {
           "name": "ODCfgGetWordHex",
-          "signature_line": 867,
-          "body_line": 885,
-          "end_line": 903,
+          "signature_line": 862,
+          "body_line": 880,
+          "end_line": 898,
           "platforms": [
             "unix",
             "windows",
@@ -360,9 +360,9 @@
         },
         {
           "name": "ODCfgGetNextTime",
-          "signature_line": 903,
-          "body_line": 919,
-          "end_line": 953,
+          "signature_line": 898,
+          "body_line": 914,
+          "end_line": 948,
           "platforms": [
             "unix",
             "windows",
@@ -373,9 +373,9 @@
         },
         {
           "name": "ODCfgIsTrue",
-          "signature_line": 953,
-          "body_line": 968,
-          "end_line": 989,
+          "signature_line": 948,
+          "body_line": 963,
+          "end_line": 984,
           "platforms": [
             "unix",
             "windows",

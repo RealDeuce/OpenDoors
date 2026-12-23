@@ -393,11 +393,7 @@ void utm_exit(int status)
    longjmp(ut_exit_target, 1);
 }
 
-#ifdef ODPLAT_DOS32
-static void ODCALL ut_custom_line(char *keyword, char *options)
-#else
-static void ut_custom_line(char *keyword, char *options)
-#endif
+static void ODCALLBACK ut_custom_line(char *keyword, char *options)
 {
    UT_ASSERT(keyword != NULL);
    UT_ASSERT(options != NULL);

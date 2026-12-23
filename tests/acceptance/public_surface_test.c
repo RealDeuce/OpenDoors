@@ -56,7 +56,7 @@ int main(void)
 
    {
       char encoded[4], decoded[8];
-      static const char sample[] = "A\xc3\xa9\xf0\x9f\x98\x80!";
+      const char *sample = "A\xc3\xa9\xf0\x9f\x98\x80!";
       OD_TEST_CHECK(sizeof(od_control.od_current_statusline) == 1);
       OD_TEST_CHECK(sizeof(od_control.user_screenwidth) == 2);
       OD_TEST_CHECK(offsetof(tODControl, user_credit) == offsetof(tODControl, user_net_credit));
