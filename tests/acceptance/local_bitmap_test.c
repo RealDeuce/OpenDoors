@@ -62,29 +62,50 @@ static BOOL wait_for_pixel(HWND window, int x, int y, COLORREF color)
    return(FALSE);
 }
 
-/* The GDI backend selects a cursor or NULL with SetCursor. Windows can
- * suppress drawing even a selected cursor on a runner without a mouse. */
-static BOOL wait_for_pointer(BOOL visible)
-{
-   CURSORINFO cursor;
-   unsigned attempt;
+/* Query the cursor selected by SetCursor on the window thread. The desktop
+ * cursor can be suppressed or unavailable on a headless Windows runner. */
+static volatile LONG pointer_selected;
 
-   cursor.cbSize = sizeof(cursor);
+static LRESULT CALLBACK read_window_pointer(int code, WPARAM wparam, LPARAM lparam)
+{
+   if(code == HC_ACTION)
+   {
+      const CWPSTRUCT *message = (const CWPSTRUCT *)lparam;
+      if(message->message == WM_NULL && message->wParam == (WPARAM)&pointer_selected)
+         InterlockedExchange(&pointer_selected, GetCursor() != NULL);
+   }
+   return(CallNextHookEx(NULL, code, wparam, lparam));
+}
+
+static BOOL wait_for_pointer(HWND window, BOOL visible)
+{
+   DWORD thread = GetWindowThreadProcessId(window, NULL);
+   HHOOK hook;
+   unsigned attempt;
+   LONG selected;
+
+   if(thread == 0)
+      return(FALSE);
+   hook = SetWindowsHookExW(WH_CALLWNDPROC, read_window_pointer, NULL, thread);
+   if(hook == NULL)
+   {
+      fprintf(stderr, "Cannot observe the window cursor (%lu)\n", GetLastError());
+      return(FALSE);
+   }
    for(attempt = 0; attempt < 100; ++attempt)
    {
-      if(!GetCursorInfo(&cursor))
-      {
-         fprintf(stderr, "GetCursorInfo failed (%lu)\n", GetLastError());
-         return(FALSE);
-      }
-      if((cursor.hCursor != NULL) == visible)
-         return(TRUE);
+      InterlockedExchange(&pointer_selected, -1);
+      SendMessageW(window, WM_NULL, (WPARAM)&pointer_selected, 0);
+      selected = pointer_selected;
+      if(selected == visible || selected == -1)
+         break;
       Sleep(10);
    }
-   fprintf(stderr, "Expected %s cursor, got %p (flags %lu at %ld,%ld)\n",
-      visible ? "a selected" : "a null", (void *)cursor.hCursor, cursor.flags,
-      cursor.ptScreenPos.x, cursor.ptScreenPos.y);
-   return(FALSE);
+   if(!UnhookWindowsHookEx(hook))
+      return(FALSE);
+   if(selected == -1)
+      fprintf(stderr, "The window thread did not report its cursor\n");
+   return(selected == visible);
 }
 
 static int check_window_pointer(HWND window, tODBitmap *bitmap, const RECT *client)
@@ -107,38 +128,38 @@ static int check_window_pointer(HWND window, tODBitmap *bitmap, const RECT *clie
    OD_TEST_CHECK(SetCursorPos(center.x, center.y));
    SendMessageW(window, WM_SETCURSOR, (WPARAM)window,
       MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
-   OD_TEST_CHECK(wait_for_pointer(TRUE));
+   OD_TEST_CHECK(wait_for_pointer(window, TRUE));
    OD_TEST_CHECK(od_local_bitmap_set_pointer_visible(bitmap, FALSE) == OD_BITMAP_OK);
-   OD_TEST_CHECK(wait_for_pointer(FALSE));
+   OD_TEST_CHECK(wait_for_pointer(window, FALSE));
 
    OD_TEST_CHECK(SetCursorPos(top.x, top.y));
    SendMessageW(window, WM_SETCURSOR, (WPARAM)window,
       MAKELPARAM(HTCAPTION, WM_NCMOUSEMOVE));
-   OD_TEST_CHECK(wait_for_pointer(TRUE));
+   OD_TEST_CHECK(wait_for_pointer(window, TRUE));
    OD_TEST_CHECK(od_local_bitmap_set_pointer_visible(bitmap, TRUE) == OD_BITMAP_OK);
    OD_TEST_CHECK(od_local_bitmap_set_pointer_visible(bitmap, FALSE) == OD_BITMAP_OK);
-   OD_TEST_CHECK(wait_for_pointer(TRUE));
+   OD_TEST_CHECK(wait_for_pointer(window, TRUE));
 
    OD_TEST_CHECK(SetCursorPos(center.x, center.y));
    SendMessageW(window, WM_SETCURSOR, (WPARAM)window,
       MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
-   OD_TEST_CHECK(wait_for_pointer(FALSE));
+   OD_TEST_CHECK(wait_for_pointer(window, FALSE));
 
    SendMessageW(window, WM_LBUTTONDOWN, MK_LBUTTON,
       MAKELPARAM(client->right / 2, client->bottom / 2));
    OD_TEST_CHECK(SetCursorPos(top.x, top.y));
    SendMessageW(window, WM_MOUSEMOVE, MK_LBUTTON,
       MAKELPARAM(client->right / 2, -1));
-   OD_TEST_CHECK(wait_for_pointer(TRUE));
+   OD_TEST_CHECK(wait_for_pointer(window, TRUE));
    OD_TEST_CHECK(SetCursorPos(center.x, center.y));
    SendMessageW(window, WM_MOUSEMOVE, MK_LBUTTON,
       MAKELPARAM(client->right / 2, client->bottom / 2));
-   OD_TEST_CHECK(wait_for_pointer(FALSE));
+   OD_TEST_CHECK(wait_for_pointer(window, FALSE));
    SendMessageW(window, WM_LBUTTONUP, 0,
       MAKELPARAM(client->right / 2, client->bottom / 2));
 
    OD_TEST_CHECK(od_local_bitmap_set_pointer_visible(bitmap, TRUE) == OD_BITMAP_OK);
-   OD_TEST_CHECK(wait_for_pointer(TRUE));
+   OD_TEST_CHECK(wait_for_pointer(window, TRUE));
    OD_TEST_CHECK(SetCursorPos(original.x, original.y));
    return(0);
 }
@@ -343,7 +364,7 @@ int main(int argc, char **argv)
       OD_TEST_CHECK(ClientToScreen(window, &center));
       OD_TEST_CHECK(SetCursorPos(center.x, center.y));
       OD_TEST_CHECK(od_local_bitmap_set_pointer_visible(bitmap, FALSE) == OD_BITMAP_OK);
-      OD_TEST_CHECK(wait_for_pointer(FALSE));
+      OD_TEST_CHECK(wait_for_pointer(window, FALSE));
    }
    OD_TEST_CHECK(PostMessageW(window, WM_CLOSE, 0, 0));
    OD_TEST_CHECK(wait_for_type(bitmap, &event, OD_BITMAP_CLOSE));
@@ -371,7 +392,7 @@ int main(int argc, char **argv)
    OD_TEST_CHECK(only_window() == window);
    if(!remote)
    {
-      OD_TEST_CHECK(wait_for_pointer(TRUE));
+      OD_TEST_CHECK(wait_for_pointer(window, TRUE));
       OD_TEST_CHECK(SetCursorPos(saved_pointer.x, saved_pointer.y));
    }
    OD_TEST_CHECK(SetWindowPos(window, NULL, 0, 0, original.right - original.left,

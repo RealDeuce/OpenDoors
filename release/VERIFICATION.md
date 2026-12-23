@@ -45,7 +45,24 @@ failed at `wait_for_pointer(FALSE)` even with flags zero. Returning
 failure at `text_pixel != CLR_INVALID`. The bounded retry passed with both
 conditions forced. Without fault injection, all three Windows display
 cases passed the JUnit report check and both bitmap cases passed ten
-consecutive runs each. Hosted Windows confirmation is still needed.
+consecutive runs each.
+
+On `c257706` hosted [MinGW32 smoke](https://github.com/RealDeuce/OpenDoors/actions/runs/51415565285/job/158870565122)
+ran 43 tests. The [shared](https://github.com/RealDeuce/OpenDoors/actions/runs/51415579214/job/158870727795)
+and [static](https://github.com/RealDeuce/OpenDoors/actions/runs/51415579214/job/158870727848)
+installed consumers passed 47/47 and 49/49 tests respectively.
+The [display job](https://github.com/RealDeuce/OpenDoors/actions/runs/51415579214/job/158870727440)
+passed the initial cursor check, then `GetCursorInfo` returned error 87
+after the first hide request. The log does not establish why.
+
+To exercise that failure path, use the Wine command above with a
+disposable test copy that returns `FALSE` with `ERROR_INVALID_PARAMETER`
+from the global query when the cursor handle is null. The first
+`wait_for_pointer(FALSE)` failed as in CI. Querying `GetCursor` on the
+window thread instead passed ten consecutive local runs and a run with
+the display count at -1. Deliberately leaving the cursor selected failed
+the hide check. Preventing the thread from responding also failed the
+test, so a missing observation cannot count as a hidden cursor.
 
 ## Windows chat shutdown on 2026-12-23
 
