@@ -1709,9 +1709,9 @@
       "functions": [
         {
           "name": "ODDropRemaining",
-          "signature_line": 46,
-          "body_line": 49,
-          "end_line": 53,
+          "signature_line": 48,
+          "body_line": 51,
+          "end_line": 55,
           "platforms": [
             "unix",
             "windows",
@@ -1722,9 +1722,9 @@
         },
         {
           "name": "ODDropRead",
-          "signature_line": 53,
-          "body_line": 56,
-          "end_line": 95,
+          "signature_line": 55,
+          "body_line": 58,
+          "end_line": 97,
           "platforms": [
             "unix",
             "windows",
@@ -1735,9 +1735,9 @@
         },
         {
           "name": "ODDropNumber",
-          "signature_line": 95,
-          "body_line": 99,
-          "end_line": 113,
+          "signature_line": 97,
+          "body_line": 101,
+          "end_line": 115,
           "platforms": [
             "unix",
             "windows",
@@ -1748,9 +1748,9 @@
         },
         {
           "name": "ODDropText",
-          "signature_line": 113,
-          "body_line": 116,
-          "end_line": 143,
+          "signature_line": 115,
+          "body_line": 118,
+          "end_line": 145,
           "platforms": [
             "unix",
             "windows",
@@ -1761,9 +1761,9 @@
         },
         {
           "name": "ODDropKey",
-          "signature_line": 143,
-          "body_line": 146,
-          "end_line": 153,
+          "signature_line": 145,
+          "body_line": 148,
+          "end_line": 155,
           "platforms": [
             "unix",
             "windows",
@@ -1774,9 +1774,9 @@
         },
         {
           "name": "ODDropConnection",
-          "signature_line": 153,
-          "body_line": 157,
-          "end_line": 211,
+          "signature_line": 155,
+          "body_line": 159,
+          "end_line": 213,
           "platforms": [
             "unix",
             "windows",
@@ -1787,9 +1787,9 @@
         },
         {
           "name": "ODDropValidate",
-          "signature_line": 217,
-          "body_line": 220,
-          "end_line": 245,
+          "signature_line": 219,
+          "body_line": 222,
+          "end_line": 247,
           "platforms": [
             "unix",
             "windows",
@@ -1800,9 +1800,9 @@
         },
         {
           "name": "ODDropApply",
-          "signature_line": 245,
-          "body_line": 249,
-          "end_line": 325,
+          "signature_line": 247,
+          "body_line": 251,
+          "end_line": 327,
           "platforms": [
             "unix",
             "windows",
@@ -1813,9 +1813,9 @@
         },
         {
           "name": "ODInitReadDoorDrop",
-          "signature_line": 325,
-          "body_line": 328,
-          "end_line": 353,
+          "signature_line": 327,
+          "body_line": 330,
+          "end_line": 355,
           "platforms": [
             "unix",
             "windows",

@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: LGPL-2.0-or-later
  * Read-only DOORDROP.INI 1.0 launcher records. */
+#define BUILDING_OPENDOORS
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
