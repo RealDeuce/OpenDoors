@@ -59,7 +59,8 @@ Also support explicit ownership with `let mut door = builder.init()?`, followed
 by `door.finish()?` to return to the BBS or `door.hangup()?` to end the call.
 The application chooses the process exit status. Use synchronous operations
 and cooperative polling, so a game loop can wait for input until its next
-frame without a background runtime.
+frame without a background runtime. The optional [async interface](../guides/rust.md#async-sessions)
+owns the same synchronous `Door` on a dedicated thread.
 
 ## Deliverables and boundaries
 

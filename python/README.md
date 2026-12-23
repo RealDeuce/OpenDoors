@@ -13,7 +13,11 @@ with Door.from_args(name="Hello", version="1.0", errors="replace") as door:
     door.read_key()
 ```
 
-Use one session per process, on the thread that enters the context.
+Use one session per process. Keep `Door` on the thread that enters the
+context. For asyncio, use `async with AsyncDoor(...) as door` and
+`await door.read_key()`. The same wheel supports both interfaces.
+See the [asyncio guide](https://realdeuce.github.io/OpenDoors/guides/python/#asyncio)
+for cancellation, signal handling and an example.
 Run each script in its own process. Fatal native startup errors can exit
 without Python cleanup. Try `python hello.py --local` in a terminal.
 

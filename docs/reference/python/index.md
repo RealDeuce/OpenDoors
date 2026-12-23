@@ -11,6 +11,12 @@ The module also exports `HEADER_VERSION`, a tuple of the build header’s
 major, minor and patch numbers, and [USAGE](types.md#usage), the portable
 command-line synopsis.
 
+## AsyncDoor
+
+[`AsyncDoor`](AsyncDoor.md) runs a session on a dedicated worker and accepts
+the same configuration as `Door`. Use one of these interfaces per process.
+See the [asyncio example](../../guides/python.md#asyncio).
+
 ## Door configuration
 
 ```text

@@ -303,3 +303,25 @@ Loopback drop files exercise real native sessions. Live BBS installations,
 remote registry publication, alternate SDK linkage, free-threaded Python,
 subinterpreters and V7 remain outside this evidence. See the
 [release checklist](RELEASING.md) before distribution.
+
+## Asyncio session checks
+
+These checks used the locally built wheel in an isolated environment on
+FreeBSD. Commands below use that environment's Python from the repository root.
+
+- `python -I -B -m unittest discover -s python/tests -p test_async.py -v`
+  initially failed because the package lacked `AsyncDoor`. Further cases
+  caught copying a live handle and skipping the exit callback for an
+  unclosed session. All passed after guarding ownership and adding cleanup.
+- `python -I -B -m unittest discover -s python/tests -p test_session.py -k line`
+  passed before and after sharing the synchronous line editor with the
+  coroutine implementation. Editing behavior was unchanged.
+- `python -I -B -m unittest discover -s python/tests -v` exposed an intermittent
+  interpreter abort in `PyGILState_Release` during finalization. Closing the
+  dispatcher now waits for worker cleanup with the GIL released. A separate
+  cancellation reproducer released the last handle on the worker itself
+  and triggered a self-join failure. The [Rust regression test](../rust/VERIFICATION.md#optional-async-sessions)
+  covers this path. The reproducer exited cleanly and all 88 tests passed
+  with the rebuilt wheel, including the C and Rust interoperability checks.
+
+Strict mypy checks passed for the package, examples and installed consumer.

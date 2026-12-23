@@ -1,6 +1,8 @@
 //! Owned scopes for a language binding whose context managers span
 //! multiple calls. Keep the stack and the single Door together, without
 //! storing self-references or extending a callback borrow.
+#[cfg(feature = "async")]
+pub use crate::async_door::Worker;
 use crate::{
     backend::{BitmapHandle, Wait, WindowHandle},
     BitmapEvent, BitmapMode, Door, Error, InputWait, PopupMenu, PopupResult, Rect,

@@ -93,6 +93,45 @@ On Unix, pass `host_managed_sighup=True` when the application handles
 [`Door.notify_hangup()`](../reference/python/Door-notify_hangup.md)
 without accessing the door instance.
 
+## Asyncio
+
+The same package provides [`AsyncDoor`](../reference/python/AsyncDoor.md).
+Use one interface per process. Only entering an async session starts a worker.
+On Unix, arrange for the host to handle `SIGHUP` before opening the door.
+The example uses the Unix event loop's signal handler to report a disconnect.
+
+```python
+import asyncio
+import os
+import signal
+from opendoors import AsyncDoor
+
+async def main():
+    loop = asyncio.get_running_loop()
+    if os.name == "posix":
+        loop.add_signal_handler(signal.SIGHUP, AsyncDoor.notify_hangup)
+    try:
+        async with AsyncDoor.from_args(name="Welcome") as door:
+            await door.println("Press a key within five seconds.")
+            try:
+                key = await asyncio.wait_for(door.read_key(), timeout=5)
+            except TimeoutError:
+                await door.println("Time is up.")
+            else:
+                await door.println(f"You pressed {key}.")
+    finally:
+        if os.name == "posix":
+            loop.remove_signal_handler(signal.SIGHUP)
+
+asyncio.run(main())
+```
+
+Read properties with awaitable methods, for example `await door.user()`.
+Operations are serialized through completion. A blocked read lets other
+asyncio tasks run. To use the same door for a different operation, finish
+or cancel the read first. The worker polls OpenDoors during unrelated
+awaits, so time limits and inactivity warnings still apply.
+
 ## Moving from C
 
 Use the [caller and clock properties](../reference/python/index.md#caller-and-clock)

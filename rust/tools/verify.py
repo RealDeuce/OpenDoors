@@ -88,7 +88,9 @@ def verify(work, options):
         run(sys.executable, "tools/test_examples.py", "--bin", examples,
             "--c-vote", binaries / ("ex_vote" + suffix),
             *(["--extended"] if options.extended else []))
-    run("cargo", "doc", *common, "--no-deps")
+    run("cargo", "test", *common, "--features", "opendoors/async", "--test", "async_door")
+    run("cargo", "clippy", *common, "--features", "opendoors/async", "--all-targets", "--", "-D", "warnings")
+    run("cargo", "doc", *common, "--features", "opendoors/async", "--no-deps")
     run(sys.executable, "tools/manual.py", "--check-rustdoc", target / "doc/opendoors")
 
 

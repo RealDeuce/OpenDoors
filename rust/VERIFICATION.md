@@ -891,3 +891,25 @@ leave it intact. The explicit shutdown tests still require a clear error field.
   execution, package publication or V7 runtime is claimed. The Windows
   ABI declarations and cross-compiled C tests still require a native Rust
   run on each target. See the runtime matrix in [the build guide](README.md).
+
+## Optional async sessions
+
+The following checks ran from `rust/` on FreeBSD with cached dependencies.
+
+- `cargo test --offline --locked -p opendoors --features async --test async_door`
+  first failed because the feature and then the public type were missing.
+  The idle callback regression also failed when the worker lost a callback
+  failure before the next operation. The suite passed after the worker
+  retained that error.
+- `cargo test --offline --locked -p opendoors --all-features --test binding worker_join`
+  initially failed because the dispatcher had no join operation.
+  `cargo test --offline --locked -p opendoors --all-features --test binding last_reference_can_be_released`
+  then reproduced the attempt to join the current thread when a cancelled
+  job released the last handle. Both passed after adding cleanup that
+  disconnects the queue and joins only from another thread.
+- `cargo test --offline --locked -p opendoors --test input` passed before and
+  after extracting the existing line editor for both interfaces. That
+  refactor preserved the synchronous editing rules.
+
+Default and all-feature tests, doctests, Clippy with warnings denied and
+the Rustdoc reference check passed. These results cover local execution only.

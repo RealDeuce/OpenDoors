@@ -103,6 +103,56 @@ reporting errors. V6 can exit the process on fatal startup errors and
 bypass Rust destructors. Run doors in separate processes. Use trusted
 launcher files and inherited handles intended for the door.
 
+## Async sessions
+
+Enable the optional `async` feature to use `AsyncDoor` with your executor.
+The default `Door` keeps its synchronous timers and input methods. Enabling
+the feature adds no runtime dependency. A worker starts only when you await
+[`AsyncDoor::open`](../reference/rust/AsyncDoor-open.md).
+
+```toml
+[dependencies]
+opendoors = { version = "0.1", features = ["async"] }
+```
+
+```rust
+use opendoors::{AsyncDoor, Door, Result};
+
+async fn greet() -> Result<()> {
+    let mut door = AsyncDoor::open(|| {
+        let builder = Door::builder().silent();
+        #[cfg(unix)]
+        let builder = builder.host_managed_sighup(true);
+        builder.init()
+    }).await?;
+    door.println("Your name?").await?;
+    let name = door.read_line(40).await?;
+    door.println(format!("Hello, {name}!")).await?;
+    door.finish().await
+}
+```
+
+On Unix, arrange [SIGHUP delivery](../reference/rust/Door-notify_hangup.md)
+before opening the session. The example assumes the host does this.
+Build inside the factory so even callbacks that capture `Rc` stay on the worker.
+The handle can move between executor threads. Its `&mut self` methods keep
+operations exclusive. The worker polls the cooperative kernel while idle.
+A failure during idle polling reaches the next ordinary operation or shutdown.
+
+You can race `read_key()` or `read_event()` against another future. Cancelling
+the read stops new waits. One native slice may finish and its event remains
+available to the next async read. An interrupted line leaves already echoed
+edits on screen and discards the partial line. Use `clear_input()` to flush
+buffered input. Ordinary waiting reads use 25 ms slices. A zero-time poll
+uses native escape translation, which can wait up to 250 ms between bytes.
+
+Use [`call`](../reference/rust/AsyncDoor-call.md) for other synchronous
+operations, including a complete reservation scope. Return owned values.
+A started closure runs to completion even when its future is cancelled.
+Keep it short so the worker can service the kernel. Use the async readers
+consistently to preserve input order after cancellation. Await shutdown to
+check errors. Dropping the handle requests cleanup in the background.
+
 ## Startup and caller data
 
 `parse_args` reads the process arguments. `args` accepts an iterator

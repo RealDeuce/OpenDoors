@@ -40,7 +40,7 @@ cd build/rust-release
 cargo package --workspace --locked --offline
 cargo package -p opendoors-sys --list --locked --offline
 cargo package -p opendoors --list --locked --offline
-cargo doc --workspace --no-deps --locked --offline
+cargo doc --workspace --features opendoors/async --no-deps --locked --offline
 ```
 
 Unset `OPENDOORS_PREFIX` and `OPENDOORS_LINK` before packaging or

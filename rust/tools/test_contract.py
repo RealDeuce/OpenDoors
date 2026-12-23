@@ -80,7 +80,7 @@ class Contract(unittest.TestCase):
                            for p in (ROOT / "rust/opendoors/src").glob("*.rs"))
         methods = {(owner, name) for owner, body in re.findall(
             r"^impl(?:<[^>]+>)? (\w+)(?:<[^>]+>)? \{(.*?)^\}", source, re.M | re.S)
-                   for name in re.findall(r"^    pub (?:const )?fn (\w+)", body, re.M)}
+                   for name in re.findall(r"^    pub (?:(?:const|async) )?fn (\w+)", body, re.M)}
         methods.update((name, "default_name") for name in re.findall(r"vocabulary!\((\w+)", source))
         nav = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
         for owner, name in sorted(methods):

@@ -13,5 +13,5 @@ name = "_native"
 crate-type = ["cdylib"]
 
 [dependencies]
-opendoors = { path = "../rust/opendoors", features = ["binding"] }
+opendoors = { path = "../rust/opendoors", features = ["binding", "async"] }
 pyo3 = { version = "0.30.1", features = ["abi3-py311"] }

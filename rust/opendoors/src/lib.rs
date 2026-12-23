@@ -27,10 +27,14 @@
 //! ```
 #![deny(unsafe_code, missing_docs)]
 
+#[cfg(feature = "async")]
+mod async_door;
 #[allow(unsafe_code)]
 mod backend;
 #[cfg(feature = "binding")]
 pub mod binding;
+#[cfg(feature = "async")]
+pub use async_door::AsyncDoor;
 mod bitmap;
 mod builder;
 mod caller;

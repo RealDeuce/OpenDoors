@@ -13,9 +13,12 @@ documentation = "https://docs.rs/opendoors"
 readme = "README.md"
 
 [package.metadata.docs.rs]
+features = ["async"]
 targets = ["x86_64-unknown-linux-gnu"]
 
 [features]
+# Executor-independent worker for async sessions.
+async = []
 # Owned context manager support for language bindings.
 binding = []
 default = ["bundled"]

@@ -220,41 +220,11 @@ impl Door {
     /// CR returns immediately. The next decoded read skips a paired LF from
     /// the same source. Raw reads still see every byte.
     pub fn read_line(&mut self, capacity: usize) -> Result<String> {
-        if !(1..=65534).contains(&capacity) {
-            return Err(Error::InvalidParameter("line capacity"));
-        }
-        let encoding = self.terminal()?.encoding;
-        let width = |c: char| {
-            if encoding == Encoding::Utf8 {
-                c.len_utf8()
-            } else {
-                1
-            }
-        };
-        let mut bytes = 0;
-        let mut line = String::with_capacity(capacity + 1);
+        let mut line = Line::new(self, capacity)?;
         loop {
             let event = self.read_event()?;
-            match event.key {
-                Key::Char(end @ ('\r' | '\n')) => {
-                    if end == '\r' {
-                        self.session.line_ended_at_cr(event.source);
-                    }
-                    self.println("")?;
-                    return Ok(line);
-                }
-                Key::Char('\x08' | '\x7f') | Key::Delete => {
-                    if let Some(last) = line.pop() {
-                        bytes -= width(last);
-                        self.print("\x08 \x08")?;
-                    }
-                }
-                Key::Char(c) if !c.is_control() && bytes + width(c) <= capacity => {
-                    self.print(c)?;
-                    bytes += width(c);
-                    line.push(c);
-                }
-                _ => {}
+            if line.accept(self, event)? {
+                return Ok(line.text);
             }
         }
     }
@@ -271,5 +241,61 @@ impl Door {
                 }
             }
         }
+    }
+}
+
+// The blocking and async readers differ only in how they wait for each event.
+pub(crate) struct Line {
+    pub(crate) text: String,
+    encoding: Encoding,
+    capacity: usize,
+    bytes: usize,
+}
+
+impl Line {
+    pub(crate) fn new(door: &mut Door, capacity: usize) -> Result<Self> {
+        if !(1..=65534).contains(&capacity) {
+            return Err(Error::InvalidParameter("line capacity"));
+        }
+        Ok(Self {
+            encoding: door.terminal()?.encoding,
+            capacity,
+            bytes: 0,
+            text: String::with_capacity(capacity + 1),
+        })
+    }
+
+    pub(crate) fn accept(&mut self, door: &mut Door, event: InputEvent) -> Result<bool> {
+        let line = &mut self.text;
+        let width = |c: char| {
+            if self.encoding == Encoding::Utf8 {
+                c.len_utf8()
+            } else {
+                1
+            }
+        };
+        match event.key {
+            Key::Char(end @ ('\r' | '\n')) => {
+                if end == '\r' {
+                    door.session.line_ended_at_cr(event.source);
+                }
+                door.println("")?;
+                return Ok(true);
+            }
+            Key::Char('\x08' | '\x7f') | Key::Delete => {
+                if let Some(last) = line.pop() {
+                    self.bytes -= width(last);
+                    door.print("\x08 \x08")?;
+                }
+            }
+            Key::Char(c) if !c.is_control() && self.bytes + width(c) <= self.capacity => {
+                door.print(c)?;
+                self.bytes += width(c);
+                line.push(c);
+            }
+            _ => {}
+        }
+
+        Ok(false)
     }
 }

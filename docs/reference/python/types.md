@@ -8,6 +8,11 @@ constructor order and defaults. Integer fields use the indicated native range, a
 fixed-length tuples require exactly the stated number of elements. Unknown codes in
 fields annotated with an enum or integer remain integers.
 
+## AsyncDoor
+
+Single-use [async session](AsyncDoor.md). Use `async with` and await operations
+on the event loop that entered the context. The worker owns a regular [`Door`](Door.md).
+
 ## Bitmap
 
 Context-bound graphics window. See [bitmap methods](resources.md#bitmap).

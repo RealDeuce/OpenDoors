@@ -1,6 +1,6 @@
 # opendoors
 
-A synchronous Rust 2021 interface for writing a BBS door. Use Rust 1.100+
+A Rust 2021 interface for writing a BBS door. Use Rust 1.100+
 and a native C compiler with the platform SDK. On Windows include
 the resource tools. Run `cargo add opendoors` in your application.
 The default `bundled` feature builds and statically links OpenDoors 6.4.
@@ -9,6 +9,10 @@ Setting `OPENDOORS_PREFIX` or `OPENDOORS_LINK` selects an installed SDK
 even when bundling is enabled. See the
 [workspace guide](https://github.com/RealDeuce/OpenDoors/tree/master/rust)
 for linking, platform support and redistribution notes.
+
+Enable `async` for `AsyncDoor` with any executor. Only an async session
+starts a worker. The ordinary `Door` interface remains synchronous.
+See the [async guide](https://realdeuce.github.io/OpenDoors/guides/rust/#async-sessions).
 
 The optional `binding` feature supplies `opendoors::binding::Session`
 for language bindings whose context managers span calls. It owns a door

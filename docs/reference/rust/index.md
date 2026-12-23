@@ -20,6 +20,12 @@ It does not probe the loaded library.
 
 For native integration see [`opendoors-sys`](sys.md).
 
+## AsyncDoor
+
+The optional `async` feature provides [`AsyncDoor`](types.md#asyncdoor).
+See [async sessions](../../guides/rust.md#async-sessions) for a complete example,
+cancellation behavior and the worker's interaction with timers.
+
 ## DoorBuilder
 
 [`Door::builder()`](Door-builder.md) returns a `DoorBuilder`. The following setters consume

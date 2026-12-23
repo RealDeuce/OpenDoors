@@ -38,3 +38,42 @@ fn child() -> Result<()> {
     println!("completed");
     Ok(())
 }
+
+#[cfg(feature = "async")]
+#[test]
+fn worker_join_waits_for_owner_drop() {
+    use opendoors::binding::Worker;
+    use std::sync::mpsc;
+    struct State(mpsc::Sender<&'static str>);
+    impl Drop for State {
+        fn drop(&mut self) {
+            self.0.send("dropped").unwrap();
+        }
+    }
+    let (tx, rx) = mpsc::channel();
+    let worker = Worker::start(move || State(tx), |_| {}).unwrap();
+    worker.post(|state| state.0.send("ran").unwrap()).unwrap();
+    worker.join().unwrap();
+    assert_eq!(rx.try_iter().collect::<Vec<_>>(), ["ran", "dropped"]);
+}
+
+#[cfg(feature = "async")]
+#[test]
+fn last_reference_can_be_released_by_a_worker_job() {
+    use opendoors::binding::Worker;
+    use std::sync::mpsc;
+    let (tx, rx) = mpsc::channel::<Worker<()>>();
+    let (done, result) = mpsc::channel();
+    let worker = Worker::start(|| (), |_| {}).unwrap();
+    worker
+        .post(move |_| {
+            let worker = rx.recv().unwrap();
+            done.send(worker.join()).unwrap();
+        })
+        .unwrap();
+    tx.send(worker).unwrap();
+    result
+        .recv_timeout(std::time::Duration::from_secs(2))
+        .unwrap()
+        .unwrap();
+}

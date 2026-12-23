@@ -143,6 +143,11 @@ ABI version. DOS remains outside the Rust target set. Windows GUI applications
 can pass a WinMain command tail and select frame options. The examples and
 automated Windows execution tests target the console subsystem.
 
+## Optional async sessions
+
+Enable `async` for `AsyncDoor`. The [async guide](../docs/guides/rust.md#async-sessions)
+covers worker ownership, cancellation, callbacks and signal delivery.
+
 ## Session ownership
 
 Use one Rust application as the sole owner of OpenDoors. Keep the door on

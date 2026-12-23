@@ -81,7 +81,7 @@ Use a path dependency on `../rust/opendoors` for checkout builds. Keep
 the C API, ABI, DOS builds, C examples and existing release targets intact.
 No public access to native pointers, packed fields, raw callbacks or
 `opendoors-sys`. Defer GUI entry points, personalities, direct port I/O,
-embedding in a long-lived server, asyncio integration and simultaneous
+embedding in a long-lived server and simultaneous
 sessions. Keep the Python runtime dependencies within the standard library.
 
 ### Which thread owns the session?
@@ -94,7 +94,9 @@ from different threads.
 
 The current Rust `Door` is deliberately `!Send` and `!Sync`. Its compile-fail
 tests protect those guarantees. For the Rust-backed Python implementation,
-the thread entering the context owns it through shutdown. Other threads
+the thread entering the synchronous context owns it through shutdown.
+[AsyncDoor](../reference/python/AsyncDoor.md) enters and runs that context
+on a dedicated Rust worker for the asyncio event loop. Other threads
 can use copied caller data and send work to the owner through ordinary
 Python queues. A mutex around the current Rust value would still require
 it to be transferable. Keep the Rust guarantees intact.

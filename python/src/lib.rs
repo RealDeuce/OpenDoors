@@ -3,6 +3,7 @@
 mod callbacks;
 mod startup;
 mod values;
+mod worker;
 use callbacks::{ChatControl, Errors, PersonalityContext, EDITOR};
 use opendoors::{self as od, binding::Session as Owner};
 use opendoors::{Connection, Destination, Inactivity, InputSource, Key, Rect, TimeRemaining};
@@ -1059,6 +1060,7 @@ fn split_command_line(command: &[u8]) -> PyResult<Vec<Vec<u8>>> {
 #[pymodule]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Session>()?;
+    m.add_class::<worker::Worker>()?;
     m.add_class::<LocalScreen>()?;
     m.add_class::<ChatControl>()?;
     m.add_class::<PersonalityContext>()?;

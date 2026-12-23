@@ -92,7 +92,7 @@ def verify(work, dist):
     run("cargo", "fmt", "--check", cwd=PACKAGE)
     run("cargo", "clippy", "--locked", "--offline", "--", "-D", "warnings", cwd=PACKAGE)
     run("mypy", "--strict", "py", "examples", cwd=PACKAGE)
-    run("cargo", "test", "--locked", "--offline", "-p", "opendoors", "--features", "binding",
+    run("cargo", "test", "--locked", "--offline", "-p", "opendoors", "--features", "binding,async",
         "--test", "binding", "--test", "screen", "--test", "transport", cwd=ROOT/"rust")
     run("cargo", "build", "--locked", "--offline", "-p", "opendoors", "--example",
         "vote", cwd=ROOT/"rust")

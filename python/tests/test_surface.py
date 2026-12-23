@@ -56,7 +56,7 @@ class Surface(unittest.TestCase):
 
     def test_exports(self):
         expected = set("""
-            Bitmap BitmapEvent Border ByteEvent Cell ChatControl ChatDecision Color ColorMarkup
+            AsyncDoor Bitmap BitmapEvent Border ByteEvent Cell ChatControl ChatDecision Color ColorMarkup
             ColorWord CommMethod Communications ConfigKeyword Connection ConsolePersonality
             CustomLine CustomLogin Destination Disconnected DisplayStyle Door DoorError
             DropFileFormat DropFileInfo EditAction EditedField EditedText Encoding EventStatus

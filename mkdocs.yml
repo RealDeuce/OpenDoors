@@ -559,6 +559,7 @@ nav:
               - Overview: reference/python/index.md
               - Launching a door:
                   - Door: reference/python/Door.md
+                  - AsyncDoor: reference/python/AsyncDoor.md
                   - Door.from_args: reference/python/Door-from_args.md
               - Lifetime and polling:
                   - Door.close: reference/python/Door-close.md
@@ -728,6 +729,33 @@ nav:
           - Rust session and errors:
               - Overview: reference/rust/index.md
               - Types, fields and options: reference/rust/types.md
+              - Async sessions:
+                  - AsyncDoor::open: reference/rust/AsyncDoor-open.md
+                  - AsyncDoor::call: reference/rust/AsyncDoor-call.md
+                  - AsyncDoor::poll: reference/rust/AsyncDoor-poll.md
+                  - AsyncDoor::user: reference/rust/AsyncDoor-user.md
+                  - AsyncDoor::system: reference/rust/AsyncDoor-system.md
+                  - AsyncDoor::terminal: reference/rust/AsyncDoor-terminal.md
+                  - AsyncDoor::connection: reference/rust/AsyncDoor-connection.md
+                  - AsyncDoor::elapsed: reference/rust/AsyncDoor-elapsed.md
+                  - AsyncDoor::time_remaining: reference/rust/AsyncDoor-time_remaining.md
+                  - AsyncDoor::inactivity: reference/rust/AsyncDoor-inactivity.md
+                  - AsyncDoor::reset_inactivity: reference/rust/AsyncDoor-reset_inactivity.md
+                  - AsyncDoor::drain_notifications: reference/rust/AsyncDoor-drain_notifications.md
+                  - AsyncDoor::print: reference/rust/AsyncDoor-print.md
+                  - AsyncDoor::println: reference/rust/AsyncDoor-println.md
+                  - AsyncDoor::clear_screen: reference/rust/AsyncDoor-clear_screen.md
+                  - AsyncDoor::sleep: reference/rust/AsyncDoor-sleep.md
+                  - AsyncDoor::read_event: reference/rust/AsyncDoor-read_event.md
+                  - AsyncDoor::read_key: reference/rust/AsyncDoor-read_key.md
+                  - AsyncDoor::poll_event: reference/rust/AsyncDoor-poll_event.md
+                  - AsyncDoor::read_event_timeout: reference/rust/AsyncDoor-read_event_timeout.md
+                  - AsyncDoor::read_event_until: reference/rust/AsyncDoor-read_event_until.md
+                  - AsyncDoor::clear_input: reference/rust/AsyncDoor-clear_input.md
+                  - AsyncDoor::read_line: reference/rust/AsyncDoor-read_line.md
+                  - AsyncDoor::shutdown: reference/rust/AsyncDoor-shutdown.md
+                  - AsyncDoor::finish: reference/rust/AsyncDoor-finish.md
+                  - AsyncDoor::hangup: reference/rust/AsyncDoor-hangup.md
               - Launching a door:
                   - Door::builder: reference/rust/Door-builder.md
                   - DoorBuilder::program: reference/rust/DoorBuilder-program.md

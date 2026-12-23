@@ -31,7 +31,7 @@ from ._native import (
 )
 
 __all__ = [
-    "Bitmap", "BitmapEvent", "Border", "ByteEvent", "Cell", "ChatControl", "ChatDecision",
+    "AsyncDoor", "Bitmap", "BitmapEvent", "Border", "ByteEvent", "Cell", "ChatControl", "ChatDecision",
     "Color", "ColorMarkup", "ColorWord", "CommMethod", "Communications", "ConfigKeyword",
     "Connection", "ConsolePersonality", "CustomLine", "CustomLogin", "Destination",
     "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileFormat", "DropFileInfo",
@@ -1971,29 +1971,11 @@ class Door:
 
     def read_line(self, max_bytes: int) -> str:
         """Echo and edit up to max_bytes on the wire. CR, LF and CRLF end a line."""
-        _number("max_bytes", max_bytes, 1, 65534)
-        encoding = self.terminal.encoding
-        line: list[str] = []
-        size = 0
+        line = _Line(self, max_bytes)
         while True:
-            event = self.read_event()
-            key = event.key
-            char = key.char
-            if char in ("\r", "\n"):
-                if char == "\r":
-                    self._after_cr.add(event.source)
-                self.println()
-                return "".join(line)
-            if char in ("\b", "\x7f") or key.kind is KeyKind.DELETE:
-                if line:
-                    size -= len(line.pop().encode(encoding))
-                    self.print("\b \b")
-            elif char and char.isprintable():
-                width = len(char.encode(encoding))
-                if size + width <= max_bytes:
-                    self.print(char)
-                    line.append(char)
-                    size += width
+            result = line.accept(self, self.read_event())
+            if result is not None:
+                return result
 
     def log(self, message: str) -> None:
         """Append a line to the configured log file and flush it."""
@@ -2210,3 +2192,35 @@ class Bitmap(_Resource):
         """Read local graphics input, returning None on timeout."""
         _wait(timeout, until)
         return self._active.bitmap_event(timeout, until)
+
+
+class _Line:
+    """Shared editing state for synchronous and asynchronous line input."""
+
+    def __init__(self, door: Door, max_bytes: int):
+        self.limit = _number("max_bytes", max_bytes, 1, 65534)
+        self.encoding = door.terminal.encoding
+        self.text: list[str] = []
+        self.size = 0
+
+    def accept(self, door: Door, event: InputEvent) -> str | None:
+        char = event.key.char
+        if char in ("\r", "\n"):
+            if char == "\r":
+                door._after_cr.add(event.source)
+            door.println()
+            return "".join(self.text)
+        if char in ("\b", "\x7f") or event.key.kind is KeyKind.DELETE:
+            if self.text:
+                self.size -= len(self.text.pop().encode(self.encoding))
+                door.print("\b \b")
+        elif char and char.isprintable():
+            width = len(char.encode(self.encoding))
+            if self.size + width <= self.limit:
+                door.print(char)
+                self.text.append(char)
+                self.size += width
+        return None
+
+
+from ._async import AsyncDoor as AsyncDoor
