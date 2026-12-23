@@ -37,6 +37,7 @@ fn child() -> Result<()> {
         return Ok(());
     }
     let bytes = b"-name \"Jane Doe\"\t-end";
+    eprintln!("split command line before initialization");
     let split = DoorBuilder::split_command_line(bytes)?;
     #[cfg(unix)]
     assert_eq!(
@@ -47,17 +48,20 @@ fn child() -> Result<()> {
     assert_eq!(&split[1..], [b"-name".as_slice(), b"Jane Doe", b"-end"]);
     assert!(DoorBuilder::split_command_line(b"x\0").is_err());
     assert_eq!(DoorBuilder::split_command_line(b"")?.len(), 1);
+    eprintln!("initialize local session");
     let mut door = Door::builder().local().silent().init()?;
     assert_eq!(door.split_command_line(bytes)?, split);
     assert!(matches!(
         DoorBuilder::split_command_line(b"x"),
         Err(Error::AlreadyInitialized)
     ));
+    eprintln!("split long command line");
     assert_eq!(door.split_command_line(b"a ".repeat(4200))?.len(), 4096);
     door.set_spawn_freeze_time(true)?;
     assert!(door.spawn_freeze_time()?);
     door.set_spawn_freeze_time(false)?;
     assert!(!door.spawn_freeze_time()?);
+    eprintln!("spawn and wait");
     let program = Program::new(env::current_exe()?)
         .arg0("worker")
         .args(["--exact", "worker", "--skip"])
@@ -67,6 +71,7 @@ fn child() -> Result<()> {
         23
     );
     assert_eq!(fs::read_to_string("wait")?, "worker complete");
+    eprintln!("spawn without waiting");
     door.launch_program(&program.environment(worker_env("nowait")))?;
     for _ in 0..100 {
         if fs::read_to_string("nowait")
@@ -78,6 +83,7 @@ fn child() -> Result<()> {
         door.sleep(Duration::from_millis(20))?;
     }
     assert_eq!(fs::read_to_string("nowait")?, "worker complete");
+    eprintln!("check invalid programs");
     assert!(Path::new("wait").is_file());
     assert!(door
         .run_program(&Program::new("no-such-opendoors-program"))
@@ -89,6 +95,7 @@ fn child() -> Result<()> {
     assert!(door
         .run_program(&Program::new("unused").environment([("a=b", "c")]))
         .is_err());
+    eprintln!("run shell command");
     #[cfg(unix)]
     {
         assert_eq!(
@@ -101,6 +108,7 @@ fn child() -> Result<()> {
     #[cfg(windows)]
     door.run_command("cmd.exe /c exit 23")?;
     assert!(door.run_command("a\0b").is_err());
+    eprintln!("finish session");
     door.finish()?;
     println!("completed");
     Ok(())
