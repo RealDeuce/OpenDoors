@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import tomllib
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,6 +30,19 @@ class Stage(unittest.TestCase):
                 self.assertEqual((path/src).read_bytes(), (ROOT/"python"/src).read_bytes())
             self.assertFalse((path/"target").exists())
             self.assertEqual((path/"LICENSE").read_bytes(), (ROOT/"LICENSE").read_bytes())
+            project = tomllib.loads((path/"pyproject.toml").read_text())["project"]
+            for notice in ("LICENSE", "TRIO-NOTICE", "RUST-NOTICES"):
+                self.assertIn(notice, project["license-files"])
+                self.assertTrue((path/notice).is_file())
+            rust = (path/"RUST-NOTICES").read_text(encoding="utf-8")
+            locked = tomllib.loads((path/"Cargo.lock").read_text())["package"]
+            for crate in locked:
+                if crate["name"] in ("pyo3", "pyo3-ffi", "libc", "once_cell", "portable-atomic"):
+                    self.assertIn(f"{crate['name']} {crate['version']}", rust)
+            for text in ("PyO3 Project and Contributors",
+                         "The Rust Project Developers", "Permission is hereby granted",
+                         "UNICODE LICENSE V3"):
+                self.assertIn(text, rust)
 
 
 if __name__ == "__main__":

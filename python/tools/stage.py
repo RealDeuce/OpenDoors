@@ -1,5 +1,6 @@
 """Assemble a standalone source tree without tracking duplicate native files."""
 import argparse
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -7,6 +8,11 @@ import sys
 
 PACKAGE = Path(__file__).resolve().parents[1]
 ROOT = PACKAGE.parent
+LICENSE_FILES = {
+    "LICENSE": ROOT/"LICENSE",
+    "TRIO-NOTICE": ROOT/"third_party/trio/NOTICE",
+    "RUST-NOTICES": PACKAGE/"RUST-NOTICES",
+}
 
 
 def stage(dest: Path) -> None:
@@ -18,12 +24,12 @@ def stage(dest: Path) -> None:
             target = dest / source.relative_to(PACKAGE)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
-    shutil.copyfile(ROOT/"LICENSE", dest/"LICENSE")
-    shutil.copyfile(ROOT/"third_party/trio/README", dest/"TRIO-NOTICE")
+    for name, source in LICENSE_FILES.items():
+        shutil.copyfile(source, dest/name)
     manifest = (PACKAGE/"Cargo.toml").read_text()
     (dest/"Cargo.toml").write_text(manifest.replace('"../rust/opendoors"', '"rust/opendoors"'))
     config = (PACKAGE/"pyproject.toml").read_text()
-    config = config.replace("[project]", '[project]\nlicense-files = ["LICENSE", "TRIO-NOTICE"]')
+    config = config.replace("[project]", "[project]\nlicense-files = " + json.dumps(list(LICENSE_FILES)))
     (dest/"pyproject.toml").write_text(config + """
 include = [
     { path = "rust/**/*", format = "sdist" },

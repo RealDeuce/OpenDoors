@@ -213,7 +213,11 @@ prepare a corrected Python version.
 
 Review the [license](../LICENSE), [Rust redistribution notes](../rust/RELEASING.md#redistribution)
 and transitive dependencies for the actual artifacts. Inspect the wheel's
-license directory for `LICENSE` and `TRIO-NOTICE`. Keep the matching
+license directory for `LICENSE`, `TRIO-NOTICE` and `RUST-NOTICES`.
+Compare [Rust notices](RUST-NOTICES) with the locked dependencies and the
+standard library used for each wheel. Run `cargo tree --locked --offline
+--edges normal,no-proc-macro` in `python/` to identify runtime dependencies
+on the build host. Review changes before updating the notices. Keep the matching
 source archive, including the Python sources and typing files, Rust crates,
 native headers and sources, Windows resources, Trio files and notices.
 Follow the [rebuild instructions](README.md#building-from-the-source-distribution)

@@ -57,6 +57,19 @@ class SourceRelease(unittest.TestCase):
                         "historic", "docs", ".github", ".git", "build", "site"}
             self.assertFalse(excluded & {path.split("/")[0] for path in names})
 
+    def test_dos_sdk_preserves_trio_notice(self):
+        library = self.work / "ODOORL.LIB"
+        library.write_bytes(b"test library")
+        sdk = self.work / "dos"
+        subprocess.run([
+            sys.executable, ROOT / "tools/stage_release.py", "dos",
+            "--library", library, "--destination", sdk, "--platform", "DOS",
+            "--architecture", "i8086-large", "--toolchain", "Turbo C 2.01",
+        ], cwd=ROOT, check=True)
+        notice = (sdk / "share/licenses/OpenDoors/TRIO.TXT").read_text()
+        self.assertIn("1998, 2009 Bjorn Reese and Daniel Stenberg", notice)
+        self.assertIn("Permission to use, copy, modify, and distribute", notice)
+
     def test_reproducible_candidate_and_rehearsal(self):
         for suffix in ("-rc1", "-dry-run"):
             version = self.version + suffix

@@ -128,6 +128,9 @@ def dos(args):
     shutil.copy2(args.library, destination / "lib" / "ODOORL.LIB")
     shutil.copy2(ROOT / "LICENSE",
                  destination / "share" / "licenses" / "OpenDoors")
+    # Turbo C includes the Trio fallback for vsnprintf.
+    shutil.copy2(ROOT / "third_party/trio/NOTICE",
+                 destination / "share/licenses/OpenDoors/TRIO.TXT")
     shutil.copy2(ROOT / "VERSION", destination / "VERSION")
     write_buildinfo(destination / "BUILDINFO.txt", args)
 

@@ -11,7 +11,7 @@ import tempfile
 import venv
 import zipfile
 
-from stage import PACKAGE, ROOT, stage
+from stage import LICENSE_FILES, PACKAGE, ROOT, stage
 
 
 def run(*args, cwd=ROOT, env=None, timeout=600):
@@ -41,9 +41,12 @@ def check_wheel(wheel, work):
     require("-cp311-abi3-" in wheel.name, f"unexpected wheel tag {wheel}")
     with zipfile.ZipFile(wheel) as wheel_zip:
         names = wheel_zip.namelist()
-        for file in ("opendoors/py.typed", "opendoors/_native.pyi", "opendoors/__init__.py",
-                     "/licenses/LICENSE", "/licenses/TRIO-NOTICE"):
+        for file in ("opendoors/py.typed", "opendoors/_native.pyi", "opendoors/__init__.py"):
             require(any(n.endswith(file) for n in names), f"missing {file}")
+        for name, source in LICENSE_FILES.items():
+            matches = [n for n in names if n.endswith(f".dist-info/licenses/{name}")]
+            require(len(matches) == 1, f"expected one wheel license file for {name}")
+            require(wheel_zip.read(matches[0]) == source.read_bytes(), f"changed notice {name}")
         extension, = [n for n in names if n.endswith((".pyd", ".so"))]
         module = wheel_zip.extract(extension, work)
     inspector = (["dumpbin", "/dependents"] if os.name == "nt" else
