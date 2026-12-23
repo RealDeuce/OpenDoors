@@ -6,7 +6,7 @@ traditional OpenDoors notation.
 
 ## Unreleased
 
-## 6.4.0 - In preparation
+## 6.4.0 - 2026-12-23
 
 Traditional OpenDoors version 6.40.
 

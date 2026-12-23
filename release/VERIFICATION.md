@@ -1,11 +1,18 @@
 # OpenDoors 6.4.0 pre-release checks
 
-## Candidate status on 2026-12-23
+## Branch rehearsal on 2026-12-23
+
+The [release rehearsal](https://github.com/RealDeuce/OpenDoors/actions/runs/51444498945)
+on `47aa8c6974d1d3be279ab5d8bbe537e46fbae7b3` passed all 50 jobs after
+four retries for macOS runner capacity. All 13 archives matched the
+checksum manifest and the individually verified artifacts. The
+[release date](../CHANGELOG.md#640---2026-12-23) was set to 2026-12-23
+after this rehearsal.
+
+## Earlier candidate checks on 2026-12-23
 
 The [tested revision](https://github.com/RealDeuce/OpenDoors/commit/bdf152b6cd90dcc04d047616871010ce0f572cfe)
-is `bdf152b6cd90dcc04d047616871010ce0f572cfe`. The release date stays
-open until the [branch rehearsal](../RELEASING.md#3-rehearse-the-exact-commit-on-github)
-passes. Repeat the applicable checks on the exact commit selected for tagging.
+was `bdf152b6cd90dcc04d047616871010ce0f572cfe`.
 
 | Hosted check | Result on this revision |
 | --- | --- |
@@ -239,8 +246,8 @@ checkout and run `python3 tools/check_version.py`.
 
 ## Outstanding evidence
 
-Run the full [release rehearsal](../RELEASING.md#3-rehearse-the-exact-commit-on-github)
-on the chosen branch and verify the 13 archives and checksum manifest.
+Repeat the [release rehearsal](../RELEASING.md#3-rehearse-the-exact-commit-on-github)
+on the dated commit and verify the 13 archives and checksum manifest.
 Obtain fresh Go and Python results on the reviewed revision, including
 the complete macOS Python interpreter matrix. Check the exact distributions
 and their hashes, review redistribution terms and obtain publication approval.
