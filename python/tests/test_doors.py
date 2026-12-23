@@ -480,9 +480,12 @@ with Door() as door:
     door.print("cancel page")
     door.page_sysop()
     door.print("returned")
+    # Keep the socket open until the client has received the final output.
+    assert door.read_key().char == "K"
 ''', encoding="utf-8")
-        self.launch(str(self.root/"operator"), [(b"choose", b"b"), (b"cancel page", b"\r"),
-                                               (b"returned", b"")], ansi=True)
+        self.launch(str(self.root/"operator"), [(b"choose", b"b"), (b"cancel page", b""),
+                                               (b"Blank line to cancel", b"\r"),
+                                               (b"returned", b"K")], ansi=True)
 
     def test_line_endings(self):
         (self.root/"lines.py").write_text(r"""

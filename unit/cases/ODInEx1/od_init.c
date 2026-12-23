@@ -268,7 +268,6 @@ char *utm_strstr(const char *text, const char *needle)
 {
    size_t length = utm_strlen(needle);
    UT_ASSERT(text != NULL);
-   if(text == NULL) return NULL;
    do
    {
       if(utm_strncmp(text, needle, length) == 0)

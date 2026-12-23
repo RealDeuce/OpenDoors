@@ -171,11 +171,17 @@ unusable_console:
    /* Win9x exports stubs for wide APIs. Only the platform family matters,
     * so version virtualization on newer NT releases is harmless. */
    Version.dwOSVersionInfoSize = sizeof(Version);
-#ifdef _MSC_VER
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
 #pragma warning(suppress: 4996)
 #endif
    bLegacyConsole = GetVersionExA(&Version)
       && Version.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS;
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
    if(bLegacyConsole)
    {
       /* Best effort, just as on DOS. Local glyphs must not block a call. */

@@ -25,6 +25,40 @@ static unsigned ut_suspend_calls, ut_resume_calls, ut_publish_calls, ut_shutdown
 #define UT_CUSTOM_MOCK_ODSyncAPIReacquire
 #endif
 #ifdef ODPLAT_WIN32
+#define UT_CUSTOM_MOCK_GetEnvironmentVariableA
+#define UT_CUSTOM_MOCK_SetEnvironmentVariableA
+#define UT_CUSTOM_MOCK_GetFullPathNameA
+static BOOL ut_drive_present, ut_drive_failure, ut_inherit_env;
+static DWORD ut_drive_length;
+static unsigned ut_drive_updates;
+
+DWORD WINAPI utm_GetEnvironmentVariableA(LPCSTR name, LPSTR value, DWORD size)
+{
+   UT_ASSERT(strcmp(name, "=C:") == 0);
+   UT_ASSERT(value == NULL && size == 0);
+   return ut_drive_present ? 4 : 0;
+}
+
+DWORD WINAPI utm_GetFullPathNameA(LPCSTR path, DWORD size, LPSTR buffer,
+   LPSTR *file)
+{
+   UT_ASSERT(strcmp(path, "C:.") == 0);
+   UT_ASSERT(size == MAX_PATH && file == NULL);
+   strcpy(buffer, "C:\\here");
+   return ut_drive_length;
+}
+
+BOOL WINAPI utm_SetEnvironmentVariableA(LPCSTR name, LPCSTR value)
+{
+   UT_ASSERT(strcmp(name, "=C:") == 0);
+   ++ut_drive_updates;
+   if(value != NULL)
+      UT_ASSERT(strcmp(value, "C:\\here") == 0);
+   if(ut_drive_failure) return FALSE;
+   ut_drive_present = value != NULL;
+   return TRUE;
+}
+
 #define UT_CUSTOM_MOCK_CloseHandle
 #define UT_CUSTOM_MOCK_ODWindowsQuoteArguments
 #define UT_CUSTOM_MOCK_ODScrnShowMessage
@@ -203,12 +237,18 @@ static UTSpawnResult ut_spawn_primitive(INT16 mode, const char *path,
 #endif
    UT_ASSERT(strcmp(path, "program") == 0);
 #ifdef ODPLAT_WIN32
+   UT_ASSERT(ut_drive_present || ut_inherit_env);
    UT_ASSERT_EQ_PTR(ut_expect_quoted_arguments ? ut_quoted_arguments :
       ut_arguments, arguments);
 #else
    UT_ASSERT_EQ_PTR(ut_arguments, arguments);
 #endif
-   UT_ASSERT_EQ_PTR(ut_environment, environment); return(ut_spawn_result);
+#ifdef ODPLAT_WIN32
+   UT_ASSERT_EQ_PTR(ut_inherit_env ? NULL : ut_environment, environment);
+#else
+   UT_ASSERT_EQ_PTR(ut_environment, environment);
+#endif
+   return(ut_spawn_result);
 }
 #ifdef ODPLAT_DOS32
 int utm_spawnvpe(int mode, const char *path, const char *const arguments[],
@@ -342,6 +382,10 @@ static void reset_spawnvpe(void)
    ut_release_calls = ut_reacquire_calls = 0;
 #endif
 #ifdef ODPLAT_WIN32
+   ut_drive_present = TRUE;
+   ut_inherit_env = ut_drive_failure = FALSE;
+   ut_drive_length = 7;
+   ut_drive_updates = 0;
    ut_show_calls = ut_remove_calls = ut_disable_dtr_calls = 0;
    ut_quote_fails = FALSE;
    ut_expect_quoted_arguments = TRUE;
@@ -420,6 +464,50 @@ static void covers_waiting_and_nonwaiting_modes(void)
 #endif
 
 #ifdef ODPLAT_WIN32
+static void supplies_missing_drive_record_for_explicit_environment(void)
+{
+   reset_spawnvpe();
+   UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_UINT(0, ut_drive_updates);
+
+   reset_spawnvpe();
+   ut_drive_present = FALSE;
+   ut_inherit_env = TRUE;
+   UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, NULL));
+   UT_ASSERT_EQ_UINT(0, ut_drive_updates);
+
+   reset_spawnvpe();
+   ut_drive_present = FALSE;
+   UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_UINT(2, ut_drive_updates);
+   UT_ASSERT(!ut_drive_present);
+
+   reset_spawnvpe();
+   ut_drive_present = FALSE;
+   ut_spawn_result = -1;
+   UT_ASSERT_EQ_INT(-1, TEST_SPAWNVPE(P_NOWAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_UINT(2, ut_drive_updates);
+   UT_ASSERT(!ut_drive_present);
+
+   reset_spawnvpe();
+   ut_drive_present = FALSE;
+   ut_drive_failure = TRUE;
+   UT_ASSERT_EQ_INT(-1, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_UINT(0, ut_spawn_calls);
+
+   reset_spawnvpe();
+   ut_drive_present = FALSE;
+   ut_drive_length = MAX_PATH;
+   UT_ASSERT_EQ_INT(-1, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_UINT(0, ut_spawn_calls);
+
+   reset_spawnvpe();
+   ut_drive_present = FALSE;
+   ut_drive_length = 0;
+   UT_ASSERT_EQ_INT(-1, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
+   UT_ASSERT_EQ_UINT(0, ut_spawn_calls);
+}
+
 static void rejects_invalid_arguments_and_quote_failure(void)
 {
    reset_spawnvpe();
@@ -664,6 +752,7 @@ static const UTTestCase ut_cases[] = {
    {"wait modes", covers_waiting_and_nonwaiting_modes},
 #endif
 #ifdef ODPLAT_WIN32
+   {"explicit environment", supplies_missing_drive_record_for_explicit_environment},
    {"arguments and quote failure", rejects_invalid_arguments_and_quote_failure},
    {"preformatted arguments", preserves_preformatted_windows_arguments},
 #endif

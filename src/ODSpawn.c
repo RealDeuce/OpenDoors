@@ -461,6 +461,9 @@ static INT16 ODSpawnVPEInternal(INT16 nModeFlag, const char *pszPath,
 #ifdef ODPLAT_WIN32
    void *pWindow;
    intptr_t nSpawnResult;
+#ifndef __WATCOMC__
+   BOOL bAddedDrive = FALSE;
+#endif
    const char *const *papszWindowsArguments;
    char **papszQuotedWindowsArguments = NULL;
 #endif /* ODPLAT_WIN32 */   
@@ -661,8 +664,31 @@ after_wait_shutdown:
    nToReturn = bPortError ? -1 : spawnvpe(nModeFlag, pszPath, papszArg, papszEnv);
 #else
 #ifdef ODPLAT_WIN32
+#ifndef __WATCOMC__
+   /* Some UCRT versions scan past the environment block looking for
+    * a drive directory when packing an explicit child environment.
+    * Hosts that build their own environment may have no such records.
+    * Supply the effective C: directory without changing the working
+    * directory or overwriting an existing record. */
+   if(!bPortError && papszEnv != NULL
+      && GetEnvironmentVariableA("=C:", NULL, 0) == 0)
+   {
+      char szDrive[MAX_PATH];
+      DWORD dwLength = GetFullPathNameA("C:.", MAX_PATH, szDrive, NULL);
+
+      if(dwLength == 0 || dwLength >= MAX_PATH
+         || !SetEnvironmentVariableA("=C:", szDrive))
+         bPortError = TRUE;
+      else
+         bAddedDrive = TRUE;
+   }
+#endif
    nSpawnResult = bPortError ? -1 : _spawnvpe(nModeFlag, pszPath,
       papszWindowsArguments, papszEnv);
+#ifndef __WATCOMC__
+   if(bAddedDrive)
+      SetEnvironmentVariableA("=C:", NULL);
+#endif
    if(bRestoreInheritance && !SetHandleInformation(
       (HANDLE)od_control.od_open_handle, HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT))
       bPortError = TRUE;

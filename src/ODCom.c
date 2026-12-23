@@ -2430,14 +2430,17 @@ tODResult ODComCarrier(tPortHandle hPort, BOOL *pbIsCarrier)
 			pfd.fd = pPortInfo->socket;
 			pfd.events = POLLIN | POLLHUP;
 			i = poll(&pfd, 1, 0);
-			if (i == 0)
-				*pbIsCarrier = TRUE;
-			else if (i == -1 || !(pfd.revents & POLLIN))
+			/* A signal or a stale readiness indication is not a hangup.
+			 * Leave the next probe to the cooperative kernel. */
+			if (i <= 0)
+				*pbIsCarrier = i == 0 || errno == EINTR;
+			else if (!(pfd.revents & POLLIN))
 				*pbIsCarrier = FALSE;
-			else if (recv(pPortInfo->socket,&ch,1,MSG_PEEK)==1)
-				*pbIsCarrier = TRUE;
 			else
-				*pbIsCarrier = FALSE;
+			{
+				i = recv(pPortInfo->socket, &ch, 1, MSG_PEEK);
+				*pbIsCarrier = i == 1 || (i < 0 && (errno == EINTR || errno == EAGAIN));
+			}
 #endif
 			break;
 		}

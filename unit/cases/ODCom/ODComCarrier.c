@@ -83,6 +83,10 @@ int PASCAL utm_select(int count, fd_set FAR *read_set,
 int PASCAL utm_recv(SOCKET socket_handle, char FAR *buffer, int size,
    int flags)
 #else
+static int ut_errno;
+#define UT_ERRNO_STORAGE ut_errno
+#include "../unix_errno_mock.h"
+
 #define UT_CUSTOM_MOCK_poll
 static int ut_poll_result;
 static short ut_poll_events;
@@ -263,6 +267,11 @@ static void reports_socket_carrier_state(void)
       utt_ODComCarrier(ODPTR2HANDLE(&ut_port, tPortInfo), &carrier));
    UT_ASSERT_EQ_INT(TRUE, carrier);
    ut_poll_result = -1;
+   errno = EINTR;
+   UT_ASSERT_EQ_INT(kODRCSuccess,
+      utt_ODComCarrier(ODPTR2HANDLE(&ut_port, tPortInfo), &carrier));
+   UT_ASSERT_EQ_INT(TRUE, carrier);
+   errno = EBADF;
    UT_ASSERT_EQ_INT(kODRCSuccess,
       utt_ODComCarrier(ODPTR2HANDLE(&ut_port, tPortInfo), &carrier));
    UT_ASSERT_EQ_INT(FALSE, carrier);
@@ -272,6 +281,19 @@ static void reports_socket_carrier_state(void)
       utt_ODComCarrier(ODPTR2HANDLE(&ut_port, tPortInfo), &carrier));
    UT_ASSERT_EQ_INT(FALSE, carrier);
    ut_poll_events = POLLIN;
+   ut_recv_result = -1;
+   errno = EINTR;
+   UT_ASSERT_EQ_INT(kODRCSuccess,
+      utt_ODComCarrier(ODPTR2HANDLE(&ut_port, tPortInfo), &carrier));
+   UT_ASSERT_EQ_INT(TRUE, carrier);
+   errno = EAGAIN;
+   UT_ASSERT_EQ_INT(kODRCSuccess,
+      utt_ODComCarrier(ODPTR2HANDLE(&ut_port, tPortInfo), &carrier));
+   UT_ASSERT_EQ_INT(TRUE, carrier);
+   errno = ECONNRESET;
+   UT_ASSERT_EQ_INT(kODRCSuccess,
+      utt_ODComCarrier(ODPTR2HANDLE(&ut_port, tPortInfo), &carrier));
+   UT_ASSERT_EQ_INT(FALSE, carrier);
    ut_recv_result = 1;
    UT_ASSERT_EQ_INT(kODRCSuccess,
       utt_ODComCarrier(ODPTR2HANDLE(&ut_port, tPortInfo), &carrier));
