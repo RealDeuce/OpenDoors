@@ -88,6 +88,7 @@
 #include "ODScrn.h"
 #include "ODVScrn.h"
 #include "ODCore.h"
+#include "ODInEx.h"
 #include "ODInQue.h"
 #ifdef OD_UNIX_LOCAL_DISPLAY
 #include "ODUnixDisplay.h"
@@ -1364,7 +1365,7 @@ ODAPIDEF void ODCALL od_set_attrib(INT nColor)
    OD_API_ENTRY();
 
    /* If color value is -1, then make no change. */
-   if(nColor == -1)
+   if(nColor == -1 || bDoorDropMono)
    {
       OD_API_EXIT();
       return;
@@ -1550,6 +1551,12 @@ ODAPIDEF void ODCALL od_putch(char chToDisplay)
    OD_RETURN_VOID_IF_SESSION_ENDED();
 
    OD_API_ENTRY();
+
+   if(bDoorDropMute && chToDisplay == '\a')
+   {
+      OD_API_EXIT();
+      return;
+   }
 
    /* Display the character on the authoritative screen. */
    if(ODSessionScreenAvailable())

@@ -55,7 +55,7 @@ in [`OpenDoor.h`](../api/index.md). For enum fields, supply the named type from 
 | `flow_control` | `automatic`, `rts_cts`, `none` |
 | `event_state` | `deleted`, `enabled`, `disabled` |
 | `paging` | `disabled`, `enabled`, `hours` |
-| `drop_format` | `dorinfo`, `exitinfo`, `ra1`, `chain`, `sfdoors`, `callinfo`, `gap`, `doorway`, `quickbbs`, `custom`, `wildcat`, `ra2`, `tribbs`, `door32`, `bbsdev`, `none` |
+| `drop_format` | `dorinfo`, `exitinfo`, `ra1`, `chain`, `sfdoors`, `callinfo`, `gap`, `doorway`, `quickbbs`, `custom`, `wildcat`, `ra2`, `tribbs`, `door32`, `bbsdev`, `doordrop`, `none` |
 | `feature` | `info_file`, `carrier_detection`, `timeout`, `local_override`, `baud_setting`, `local_input`, `sysop_keys`, `dtr_disable`, `name_prompt`, `sighup` |
 
 Set `feature::sighup` on the builder to manage Unix hangups yourself and

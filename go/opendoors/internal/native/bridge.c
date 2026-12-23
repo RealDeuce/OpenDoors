@@ -248,7 +248,7 @@ int odgo_get_user(odgo_user *user)
     COPY_FIELD(user->alias, control->user_handle);
     COPY_FIELD(user->location, control->user_location);
     user->security = control->user_security;
-    user->utf8 = control->od_info_type == BBSDEVDRP;
+    user->utf8 = control->od_info_type == BBSDEVDRP || control->od_info_type == DOORDROPINI;
     user->id = od_get_user_id();
     return ended ? OD_GO_ENDED : 0;
 }
@@ -258,7 +258,7 @@ void odgo_get_system(odgo_system *system)
     COPY_FIELD(system->name, control->system_name);
     COPY_FIELD(system->sysop, control->sysop_name);
     system->node = control->od_node;
-    system->utf8 = control->od_info_type == BBSDEVDRP;
+    system->utf8 = control->od_info_type == BBSDEVDRP || control->od_info_type == DOORDROPINI;
 }
 
 void odgo_get_terminal(odgo_terminal *term)

@@ -783,6 +783,19 @@ static void handles_custom_drop_file_selection_failures_and_eof(void)
 static void retains_initialized_inactivity_for_explicit_zero(void)
 {
    reset_fixture();
+   ut_write_config_text("INACTIVITYTIMEOUT 30\n");
+   ut_open_enabled = TRUE;
+   szOriginalDir = ut_allocation;
+   od_control.od_config_filename = "UTCFG.CFG";
+   wDoorDropIdle = 10;
+   utt_ODConfigInit();
+   UT_ASSERT_EQ_INT(10, od_control.od_inactivity);
+   wDoorDropIdle = 40;
+   utt_ODConfigInit();
+   UT_ASSERT_EQ_INT(30, od_control.od_inactivity);
+   wDoorDropIdle = 0;
+   remove("UTCFG.CFG");
+   reset_fixture();
    ut_write_config_text("INACTIVITYTIMEOUT 0\n");
    ut_open_enabled = TRUE;
    szOriginalDir = ut_allocation;

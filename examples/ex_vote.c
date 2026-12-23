@@ -652,7 +652,8 @@ void AddQuestion(void)
    
    /* Set creator name and creation time for this question. */
    VoteCreatorName(QuestionRecord.szCreatorName, od_control.user_name,
-      od_control.od_info_type == BBSDEVDRP, od_control.od_cp437_to_utf8_out);
+      od_control.od_info_type == BBSDEVDRP || od_control.od_info_type == DOORDROPINI,
+      od_control.od_cp437_to_utf8_out);
    CreationTime = time(NULL);
    if(CreationTime == (time_t)-1
       || (time_t)(DWORD)CreationTime != CreationTime)

@@ -135,6 +135,11 @@ Register flags on your own `flag.FlagSet` or set the fields directly.
 | `--silent` | Suppress the name prompt and request silent local presentation. |
 | `--telnet-binary` | Supply an inherited fallback of `none`, `rx`, `tx` or `both`. |
 
+For [DOORDROP.INI](../reference/control/connection.md#doordropini-sessions),
+set `DOORDROP_INI` to the absolute path before starting the door. This also
+works for paths longer than 59 bytes. Identity fields use UTF-8 even on
+CP437 connections.
+
 On Unix, `--local` and `Config.Local` automatically select UTF-8 for a
 [UTF-8 locale](../reference/go/Config-Run.md#local-encoding). To run a local
 door in a CP437 terminal regardless of the locale, set

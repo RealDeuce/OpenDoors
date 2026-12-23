@@ -85,7 +85,7 @@ transport accepted and leaves the screen model unchanged.
 
 ### Receiving text and bytes
 
-BBSDEV.DRP selects the input encoding automatically. For other UTF-8
+`BBSDEV.DRP` and `DOORDROP.INI` select the input encoding automatically. For other UTF-8
 connections, call [`od_set_input_utf8(TRUE)`](../reference/api/od_set_input_utf8.md).
 The output option above is independent. Local keyboards retain their
 platform's CP437 mapping.

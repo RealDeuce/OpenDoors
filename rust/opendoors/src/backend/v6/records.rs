@@ -98,6 +98,7 @@ impl Session {
                 sys::TRIBBSSYS => TriBbs,
                 sys::DOOR32SYS => Door32,
                 sys::BBSDEVDRP => BbsDev,
+                sys::DOORDROPINI => DoorDrop,
                 sys::CUSTOM => Custom,
                 sys::NO_DOOR_FILE => None,
                 _ => Other(value),
@@ -193,7 +194,10 @@ macro_rules! record {
                 // SAFETY: The live control object is accessed by value.
                 // Only byte-aligned character buffers are borrowed.
                 self.call(|$ptr| unsafe {
-                    let codec = Codec { utf8: (*$ptr).od_info_type == sys::BBSDEVDRP as u8, errors };
+                    let codec = Codec {
+                        utf8: matches!(u32::from((*$ptr).od_info_type), sys::BBSDEVDRP | sys::DOORDROPINI),
+                        errors,
+                    };
                     Ok($ty {
                         $($field: read!($kind, codec, (*$base).$member),)*
                         $($extra: $expr,)*
@@ -206,7 +210,10 @@ macro_rules! record {
                 // SAFETY: All writes are by value during exclusive access
                 // to the session. No user code or native callbacks run here.
                 self.call(|$ptr| unsafe {
-                    let codec = Codec { utf8: (*$ptr).od_info_type == sys::BBSDEVDRP as u8, errors };
+                    let codec = Codec {
+                        utf8: matches!(u32::from((*$ptr).od_info_type), sys::BBSDEVDRP | sys::DOORDROPINI),
+                        errors,
+                    };
                     $(let $field = if before.$field == after.$field { None } else {
                         Some(prepare!($kind, codec, (*$base).$member, before.$field, after.$field, stringify!($field)))
                     };)*

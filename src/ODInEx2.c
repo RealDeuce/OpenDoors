@@ -362,9 +362,9 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
       /* Update remaining time. */
       od_control.user_timelimit += od_control.od_maxtime_deduction;
 
-      /* A deadline-free BBSDEV session has no BBS balance to adjust. */
+      /* A deadline-free launcher session has no BBS balance to adjust. */
       nDoorEndTime = time(NULL);
-      if((!bBBSDevSession || bBBSDevDeadlineSet)
+      if((!bLauncherSession || bLauncherDeadlineSet)
          && ODGetElapsedMinutes(&dwActiveMinutes, nStartupUnixTime, nDoorEndTime))
       {
          od_control.user_time_used += ((nInitialRemaining
@@ -911,11 +911,11 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
    {
       free(apszDropFileInfo[btCount]);
    }
-   if(pszBBSDevStorage != NULL)
+   if(pszLauncherStorage != NULL)
    {
-      free(pszBBSDevStorage);
-      pszBBSDevStorage = NULL;
-      pszBBSDevUserID = NULL;
+      free(pszLauncherStorage);
+      pszLauncherStorage = NULL;
+      pszLauncherUserID = NULL;
    }
 
    /* If logfile system is active. */

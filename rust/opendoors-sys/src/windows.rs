@@ -119,6 +119,7 @@ pub const RA2EXITINFO: u32 = 11;
 pub const TRIBBSSYS: u32 = 12;
 pub const DOOR32SYS: u32 = 13;
 pub const BBSDEVDRP: u32 = 14;
+pub const DOORDROPINI: u32 = 15;
 pub const NO_DOOR_FILE: u32 = 100;
 pub const ERR_NONE: u32 = 0;
 pub const ERR_MEMORY: u32 = 1;

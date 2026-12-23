@@ -69,7 +69,7 @@ int utm_sprintf(char *buffer, const char *format, ...)
 
 static void reset_time_update(void)
 {
-   bBBSDevSession = bBBSDevDeadlineSet = FALSE;
+   bLauncherSession = bLauncherDeadlineSet = FALSE;
    memset(&od_control, 0, sizeof(od_control));
    hODInputQueue = (tODInQueueHandle)1;
    ut_times[0] = 100;
@@ -267,7 +267,7 @@ static void preserves_unlimited_time_until_the_door_sets_a_limit(void)
    for(i = 0; i < DIM(balances); ++i)
    {
       reset_time_update();
-      bBBSDevSession = TRUE;
+      bLauncherSession = TRUE;
       od_control.user_timelimit = balances[i];
       nNextTimeDeductTime = 100;
       UT_ASSERT(!utt_ODKrnlTimeUpdate(FALSE));
@@ -275,7 +275,7 @@ static void preserves_unlimited_time_until_the_door_sets_a_limit(void)
    }
 
    reset_time_update();
-   bBBSDevSession = TRUE;
+   bLauncherSession = TRUE;
    od_control.user_timelimit = 32767;
    nNextTimeDeductTime = 40;
    UT_ASSERT(!utt_ODKrnlTimeUpdate(FALSE));
@@ -290,7 +290,7 @@ static void preserves_unlimited_time_until_the_door_sets_a_limit(void)
    UT_ASSERT_EQ_UINT(ERRORLEVEL_TIMEOUT, ut_delivery_reason);
 
    reset_time_update();
-   bBBSDevSession = bBBSDevDeadlineSet = TRUE;
+   bLauncherSession = bLauncherDeadlineSet = TRUE;
    od_control.user_timelimit = 32767;
    nNextTimeDeductTime = 100;
    UT_ASSERT(!utt_ODKrnlTimeUpdate(FALSE));
@@ -424,7 +424,34 @@ static void resume_after_two_more_elapsed_minutes(void)
    UT_ASSERT(strcmp("1 minutes", ut_delivery_text) == 0);
 }
 
+#define UT_CUSTOM_MOCK_ODDropRemaining
+static DWORD ut_remaining;
+DWORD utm_ODDropRemaining(void) { return ut_remaining; }
+
+static void honors_host_deadline(void)
+{
+   reset_time_update();
+   bLauncherDeadlineSet = TRUE;
+   od_control.od_info_type = DOORDROPINI;
+   od_control.od_disable = DIS_TIMEOUT;
+   ut_remaining = 0;
+   UT_ASSERT(utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_INT(ERRORLEVEL_TIMEOUT, ut_delivery_reason);
+   reset_time_update();
+   od_control.od_info_type = DOORDROPINI;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   bLauncherDeadlineSet = TRUE;
+   od_control.od_info_type = BBSDEVDRP;
+   ut_time_index = 0;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   od_control.od_info_type = DOORDROPINI;
+   ut_remaining = 5;
+   ut_time_index = 0;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+}
+
 static const UTTestCase ut_cases[] = {
+   {"host deadline", honors_host_deadline},
    {"resume without intervening calls", first_kernel_pass_after_a_long_transfer},
    {"resume after delay", resume_after_two_more_elapsed_minutes},
    {"deferred warnings", defers_only_current_warnings},

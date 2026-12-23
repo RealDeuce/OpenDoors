@@ -339,6 +339,7 @@ const (
 	DropTriBBS
 	DropDoor32
 	DropBBSDev
+	DropDoorDrop
 	DropNone DropFormat = 100
 )
 

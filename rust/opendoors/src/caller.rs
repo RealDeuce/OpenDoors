@@ -81,6 +81,8 @@ pub enum DropFileFormat {
     Door32,
     /// BBSDev launcher record.
     BbsDev,
+    /// DOORDROP.INI launcher record.
+    DoorDrop,
     /// Fields supplied by a custom reader or configuration mapping.
     Custom,
     /// No native door information file was selected.

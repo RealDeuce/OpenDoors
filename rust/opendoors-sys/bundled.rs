@@ -6,7 +6,7 @@ use std::process::Command;
 
 // Checked against src/CMakeLists.txt by tools/test_bundled.py.
 const COMMON: &str = "ODAuto.c ODBitmap.c ODBlock.c ODCFile.c ODCmdLn.c ODCom.c
-    ODCore.c ODDrBox.c ODEdit.c ODEdStr.c ODEmu.c ODFormat.c ODFmtFB.c
+    ODCore.c ODDrBox.c ODDrop.c ODEdit.c ODEdStr.c ODEmu.c ODFormat.c ODFmtFB.c
     ODGetIn.c ODGraph.c ODInEx1.c ODInEx2.c ODInQue.c ODKrnl.c ODList.c
     ODLog.c ODMulti.c ODPlat.c ODPCB.c ODPopup.c ODPrntf.c ODRA.c ODRsv.c
     ODSafe.c ODScrn.c ODSpawn.c ODStand.c ODStat.c ODStr.c ODSync.c ODUtil.c

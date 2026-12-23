@@ -78,7 +78,7 @@ static BOOL utm_ODBBSDevLanguageTagValid(const char *language)
    return ut_language_valid;
 }
 
-static void utm_ODBBSDevCopyText(char *destination, size_t size,
+void utm_ODBBSDevCopyText(char *destination, size_t size,
    const char *source)
 {
    size_t index = 0;
@@ -91,7 +91,7 @@ static void utm_ODBBSDevCopyText(char *destination, size_t size,
    destination[index] = '\0';
 }
 
-static BOOL utm_ODBBSDevAbsolutePath(const char *path)
+BOOL utm_ODBBSDevAbsolutePath(const char *path)
 {
    return ut_path_valid && path != NULL && path[0] != '\0';
 }
@@ -182,11 +182,11 @@ static void reset_input(void)
    ut_user_8bit = FALSE;
    ut_language_valid = TRUE;
    ut_path_valid = TRUE;
-   bBBSDevDeadlineSet = FALSE;
-   bBBSDevSession = FALSE;
-   nBBSDevComMethod = kComMethodUnspecified;
-   pszBBSDevStorage = NULL;
-   pszBBSDevUserID = NULL;
+   bLauncherDeadlineSet = FALSE;
+   bLauncherSession = FALSE;
+   nLauncherComMethod = kComMethodUnspecified;
+   pszLauncherStorage = NULL;
+   pszLauncherUserID = NULL;
 }
 
 static void build_fields(void)
@@ -273,8 +273,8 @@ static void accepts_core(void)
    UT_ASSERT_EQ_INT(42, od_control.user_security);
    UT_ASSERT_EQ_INT(7, od_control.od_node);
    UT_ASSERT_EQ_INT(TRUE, od_control.od_force_local);
-   UT_ASSERT_EQ_INT(TRUE, bBBSDevSession);
-   UT_ASSERT_EQ_INT(TRUE, bBBSDevDeadlineSet);
+   UT_ASSERT_EQ_INT(TRUE, bLauncherSession);
+   UT_ASSERT_EQ_INT(TRUE, bLauncherDeadlineSet);
    UT_ASSERT_EQ_INT((time_t)1898553599L, nBBSDevDeadline);
    UT_ASSERT_EQ_UINT(1, ut_user_8bit_calls);
    UT_ASSERT_EQ_INT(TRUE, ut_user_8bit);
@@ -287,7 +287,7 @@ static void accepts_core(void)
 
    set_core("local", "", "");
    UT_ASSERT(parse());
-   UT_ASSERT_EQ_INT(FALSE, bBBSDevDeadlineSet);
+   UT_ASSERT_EQ_INT(FALSE, bLauncherDeadlineSet);
    UT_ASSERT_EQ_INT(32767, od_control.user_timelimit);
 }
 
@@ -635,7 +635,7 @@ static void accepts_modes(void)
 #ifdef ODPLAT_NIX
    set_core("stdio", "", "");
    UT_ASSERT(parse());
-   UT_ASSERT_EQ_INT(kComMethodStdIO, nBBSDevComMethod);
+   UT_ASSERT_EQ_INT(kComMethodStdIO, nLauncherComMethod);
    set_core("serial", "9", "");
    UT_ASSERT(parse());
    UT_ASSERT_EQ_INT(9, od_control.od_open_handle);
@@ -643,18 +643,18 @@ static void accepts_modes(void)
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
    set_core("socket", "12", "");
    UT_ASSERT(parse());
-   UT_ASSERT_EQ_INT(kComMethodSocket, nBBSDevComMethod);
+   UT_ASSERT_EQ_INT(kComMethodSocket, nLauncherComMethod);
    UT_ASSERT_EQ_INT(TRUE, od_control.od_use_socket);
 #endif
 #ifdef ODPLAT_WIN32
    set_core("winserial", "15", "");
    UT_ASSERT(parse());
-   UT_ASSERT_EQ_INT(kComMethodWin32, nBBSDevComMethod);
+   UT_ASSERT_EQ_INT(kComMethodWin32, nLauncherComMethod);
 #endif
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
    set_core("uart", "03F8,4", "");
    UT_ASSERT(parse());
-   UT_ASSERT_EQ_INT(kComMethodUART, nBBSDevComMethod);
+   UT_ASSERT_EQ_INT(kComMethodUART, nLauncherComMethod);
    UT_ASSERT_EQ_INT(0x03f8, od_control.od_com_address);
    UT_ASSERT_EQ_INT(4, od_control.od_com_irq);
    set_core("uart", "03F8,15", "");
@@ -662,7 +662,7 @@ static void accepts_modes(void)
    UT_ASSERT_EQ_INT(15, od_control.od_com_irq);
    set_core("fossil", "0", "");
    UT_ASSERT(parse());
-   UT_ASSERT_EQ_INT(kComMethodFOSSIL, nBBSDevComMethod);
+   UT_ASSERT_EQ_INT(kComMethodFOSSIL, nLauncherComMethod);
 #endif
 }
 
@@ -681,7 +681,7 @@ static void rejects_socket_modes(void)
    set_core("socket", "0", "");
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
    UT_ASSERT(parse());
-   UT_ASSERT(bBBSDevOpenHandleSet && od_control.od_open_handle == 0);
+   UT_ASSERT(bLauncherOpenHandleSet && od_control.od_open_handle == 0);
 #else
    UT_ASSERT(!parse());
 #endif

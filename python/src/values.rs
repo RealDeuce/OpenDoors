@@ -340,7 +340,7 @@ record!(Cell: character, attribute);
 numbered!(EventStatus: Deleted, Enabled, Disabled);
 numbered!(DropFileFormat:
     DorInfo, ExitInfo, RemoteAccess1, RemoteAccess2, QuickBbs275, Chain, Spitfire, CallInfo,
-    Gap, DoorWay, Wildcat, TriBbs, Door32, BbsDev, Custom, None
+    Gap, DoorWay, Wildcat, TriBbs, Door32, BbsDev, DoorDrop, Custom, None
 );
 numbered!(CommMethod: Local, Fossil, Internal, Win32, Door32, Socket, Stdio);
 numbered!(FifoTrigger: Default, One, Four, Eight, Fourteen);

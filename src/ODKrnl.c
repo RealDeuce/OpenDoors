@@ -1019,6 +1019,17 @@ static BOOL ODKrnlTimeUpdate(BOOL bAllowApplicationCallbacks)
    /* Obtain the current time. */
    CurrentTime = time(NULL);
 
+   /* A relative host budget keeps running through chat, shell escapes
+    * and door-granted extra minutes. */
+   if(od_control.od_info_type == DOORDROPINI && bLauncherDeadlineSet
+      && ODDropRemaining() == 0)
+   {
+      od_control.user_timelimit = 0;
+      ODKrnlDeliverTimeMessage(od_control.od_no_time, ERRORLEVEL_TIMEOUT,
+         bAllowApplicationCallbacks);
+      return(TRUE);
+   }
+
    /* If inactivity setting has changed. */
    if(nLastInactivitySetting != od_control.od_inactivity)
    {
@@ -1079,7 +1090,7 @@ static BOOL ODKrnlTimeUpdate(BOOL bAllowApplicationCallbacks)
       if(CurrentTime >= nNextTimeDeductTime)
       {
          nNextTimeDeductTime += 60;
-         if(bBBSDevSession && !bBBSDevDeadlineSet
+         if(bLauncherSession && !bLauncherDeadlineSet
             && od_control.user_timelimit == OD_TIMELIMIT_MAX)
             continue;
          bForceStatusUpdate = TRUE;

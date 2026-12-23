@@ -217,6 +217,19 @@ foreach(format IN ITEMS dorinfo chain sfdoors doorway gap wildcat callinfo
 endforeach()
 
 if(UNIX)
+    opendoors_acceptance_test(doordrop doordrop_test.c local)
+    set_tests_properties(acceptance.doordrop PROPERTIES ENVIRONMENT "OPENDOORS_LOCAL_DISPLAY=off")
+    # First letter selects file encoding, second selects wire encoding.
+    # c = CP437, u = UTF-8, t suffix = Telnet framing.
+    foreach(mode cc cu uc uu cct)
+        add_test(NAME acceptance.doordrop.${mode}
+            COMMAND opendoors_acceptance_doordrop ${mode})
+        set_tests_properties(acceptance.doordrop.${mode} PROPERTIES TIMEOUT 10)
+    endforeach()
+    add_test(NAME acceptance.doordrop.invalid
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/expect_failure.py"
+            --expected "Unable to read or validate DOORDROP.INI"
+            $<TARGET_FILE:opendoors_acceptance_doordrop>)
     opendoors_acceptance_test(broken_pipe broken_pipe_test.c write default)
     foreach(operation write flush)
         foreach(policy default handler blocked pending ignored)

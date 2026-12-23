@@ -130,6 +130,10 @@ int main(int argc, char** argv)
             CHECK(user.location == "Café" && user.security == 42);
             CHECK(term.rows == 30 && d.time_remaining() == time_balance(45min));
             d.set_time_remaining(40min);
+        } else if (scenario == "doordrop") {
+            CHECK(d.get(fields::info_type) == drop_format::doordrop);
+            CHECK(user.name == "Renée" && user.alias == "猫");
+            CHECK(user.id == "Case-42" && user.security == 42 && system.name == "Café");
         } else {
             CHECK(scenario == "bbsdev" || scenario == "deadline");
             CHECK(d.get(fields::user_name) == "Renée");

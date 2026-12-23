@@ -64,6 +64,7 @@ constant	adapter	go	Console and PersonalityOperation	TestPersonality	STATUS_ALTE
 constant	adapter	native	Private ABI guard only	native	OD_VERSION
 constant	adapter	bridge	DisableSIGHUP	TestNotifyHangup	DIS_SIGHUP
 constant	adapter	bridge	Private launch configuration	TestCaller	BBSDEVDRP
+constant	adapter	bridge	Private launch configuration	TestCaller	DOORDROPINI
 constant	adapter	bridge	Private launch configuration	TestCaller	DIS_INFOFILE DIS_NAME_PROMPT
 control-field	adapter	bridge	ConnectionSettings	TestSettings	od_com_method od_com_address od_com_fifo_trigger od_com_flow_control od_com_irq od_com_no_fifo od_com_rx_buf od_com_tx_buf
 control-field	adapter	bridge	ConnectionSettings	TestSettings	od_connect_speed port

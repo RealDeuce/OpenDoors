@@ -117,7 +117,7 @@ Aliases in the same row have identical behavior.
 | `-IRQ` | decimal number | Stores the result of `atoi()` in [`od_control.od_com_irq`](../control/connection.md#od_com_irq). |
 | `-NOFOSSIL` | none | Sets [`od_control.od_no_fossil`](../control/connection.md#od_no_fossil) to [`TRUE`](../constants/general.md#true). |
 | `-NOFIFO` | none | Sets [`od_control.od_com_no_fifo`](../control/connection.md#od_com_no_fifo) to [`TRUE`](../constants/general.md#true). |
-| `-D`, `-DROPFILE` | path | Copies the path to [`od_control.info_path`](../control/connection.md#info_path), truncated to fit that field. The value may name a directory or a particular door-information file. |
+| `-D`, `-DROPFILE` | path | Copies the path to [`od_control.info_path`](../control/connection.md#info_path), truncated to fit that field. Long [DOORDROP.INI](../control/connection.md#doordropini-sessions) paths are kept separately in full. The value may name a directory or a particular door-information file. |
 | `-USERNAME` | one or more words | Stores the words in [`od_control.user_name`](../control/caller.md#user_name), retaining at most 35 bytes plus the terminating nul. |
 | `-TIMELEFT` | decimal number | Stores the result of `atoi()` in [`od_control.user_timelimit`](../control/caller.md#user_timelimit). |
 | `-SECURITY` | decimal number | Stores the result of `atoi()` in [`od_control.user_security`](../control/caller.md#user_security). |

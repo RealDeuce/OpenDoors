@@ -608,7 +608,7 @@ static INT16 ODSpawnVPEInternal(INT16 nModeFlag, const char *pszPath,
        * supplied handles and all Telnet state intact in the parent. */
       bSuspendPort = od_control.baud != 0;
 #if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
-      if(bSuspendPort && (od_control.od_open_handle != 0 || bBBSDevOpenHandleSet))
+      if(bSuspendPort && (od_control.od_open_handle != 0 || bLauncherOpenHandleSet))
       {
          bSuspendPort = FALSE;
 #ifdef ODPLAT_WIN32
@@ -751,7 +751,7 @@ after_wait_shutdown:
       /* The cooperative kernel owns all deductions, including any partial
        * first minute. Only move its deadline for a suspended clock. */
       if(bIsShell || od_control.od_spawn_freeze_time
-         || (bBBSDevSession && !bBBSDevDeadlineSet
+         || (bLauncherSession && !bLauncherDeadlineSet
             && od_control.user_timelimit == OD_TIMELIMIT_MAX))
       {
          nNextTimeDeductTime += time(NULL) - nStartUnixTime;

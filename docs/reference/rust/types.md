@@ -374,6 +374,7 @@ Effective source of the session record. Include a wildcard arm when matching.
 | `TriBbs` | TRIBBS.SYS caller record. |
 | `Door32` | DOOR32.SYS, which can supply an existing connection. |
 | `BbsDev` | BBSDev launcher record. |
+| `DoorDrop` | DOORDROP.INI launcher record. |
 | `Custom` | Fields supplied by a custom reader or configuration mapping. |
 | `None` | No native door information file was selected. |
 | `Other(u8)` | Unrecognized native format code, preserved for inspection. |

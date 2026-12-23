@@ -116,6 +116,11 @@ inherited raw socket, standard-I/O descriptor, serial descriptor, Windows
 serial handle, UART, or FOSSIL connection when that method is supported on the
 current platform.
 
+### `DOORDROPINI`
+
+OpenDoors read a [DOORDROP.INI 1.0](https://github.com/SynchronetBBS/sbbs/blob/master/docs/doordrop_ini.md)
+launcher file. The file is read-only. See [launch options and field mappings](../control/connection.md#doordropini-sessions).
+
 ### `NO_DOOR_FILE`
 
 No door-information file was selected. This is the expected result in an
@@ -237,7 +242,7 @@ od_control.od_disable |= DIS_NAME_PROMPT;
 
 ### `DIS_INFOFILE`
 
-Skip the ordinary drop-file search, including `BBSDEV_DRP`, and select
+Skip the ordinary drop-file search, including `BBSDEV_DRP` and `DOORDROP_INI`, and select
 [`NO_DOOR_FILE`](#no_door_file) so there is no drop file to rewrite.
 The configuration reader runs earlier and can still read a
 [custom file](../../guides/door-information-formats.md). Omit those
@@ -257,7 +262,7 @@ does not restore the caller.
 Disable automatic termination when the caller's available BBS/door time
 expires. It does not disable finite timeouts explicitly passed to input
 functions and does not disable inactivity handling. Initialization clears
-this bit when `BBSDEV.DRP` supplies a finite deadline.
+this bit when `BBSDEV.DRP` supplies a finite deadline or `DOORDROP.INI` supplies `TIME_LEFT`.
 
 ### `DIS_LOCAL_OVERRIDE`
 

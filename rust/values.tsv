@@ -29,7 +29,7 @@ constant	OD_NO_TIMEOUT	od_get_input od_send od_reserve_wait od_local_bitmap_wait
 constant	PAGE_DISABLE PAGE_ENABLE PAGE_USE_HOURS	od_okaytopage	PagePolicy variants.
 constant	P_NOWAIT P_WAIT	od_spawnvpe	Separate waiting and detached operations.
 constant	SCROLL_NORMAL SCROLL_NO_CLEAR	od_scroll	ScrollMode with and without clearing.
-constant	BBSDEVDRP CALLINFO CHAINTXT CUSTOM DOOR32SYS DOORSYS_DRWY DOORSYS_GAP DOORSYS_WILDCAT DORINFO1 EXITINFO NO_DOOR_FILE QBBS275EXITINFO RA1EXITINFO RA2EXITINFO SFDOORSDAT TRIBBSSYS	od_info_type	DropFileFormat identifies each supported native layout.
+constant	BBSDEVDRP DOORDROPINI CALLINFO CHAINTXT CUSTOM DOOR32SYS DOORSYS_DRWY DOORSYS_GAP DOORSYS_WILDCAT DORINFO1 EXITINFO NO_DOOR_FILE QBBS275EXITINFO RA1EXITINFO RA2EXITINFO SFDOORSDAT TRIBBSSYS	od_info_type	DropFileFormat identifies each supported native layout.
 type	BOOL	od_get_user_8bit	bool
 type	BYTE WORD DWORD INT INT8 INT16 INT32 UINT	od_control	Checked Rust integers, typed enums and bounded collections.
 type	DWORD_PTR	od_open_handle	Owned Rust streams or devices with a pointer-width diagnostic identifier.

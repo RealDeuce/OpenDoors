@@ -84,7 +84,7 @@ limit.
 | [Drop-file search path](../reference/control/connection.md#info_path) | 59 |
 | [Log filename](../reference/control/customization.md#od_logfile_name) and [swap path](../reference/control/customization.md#od_swapping_path) | 79 |
 
-For `BBSDEV.DRP`, the launcher's absolute path and the caller identifier
+For `BBSDEV.DRP` and `DOORDROP.INI`, the launcher's absolute path and the caller identifier
 are independent of these buffers. Use [`od_get_user_id()`](../reference/api/od_get_user_id.md)
 for account lookups.
 

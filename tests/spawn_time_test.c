@@ -44,14 +44,14 @@ int main(void)
    OD_TEST_CHECK(CheckWait(59, 60, 20, 160) == 0);
    OD_TEST_CHECK(CheckWait(60, 60, 19, 220) == 0);
    OD_TEST_CHECK(CheckWait(120, 60, 18, 280) == 0);
-   bBBSDevSession = bBBSDevDeadlineSet = TRUE;
+   bLauncherSession = bLauncherDeadlineSet = TRUE;
    OD_TEST_CHECK(CheckWait(75, 15, 18, 235) == 0);
    od_control.od_spawn_freeze_time = TRUE;
    OD_TEST_CHECK(CheckWait(120, 15, 20, 235) == 0);
    od_control.od_spawn_freeze_time = FALSE;
    bIsShell = TRUE;
    OD_TEST_CHECK(CheckWait(120, 15, 20, 235) == 0);
-   bIsShell = bBBSDevSession = bBBSDevDeadlineSet = FALSE;
+   bIsShell = bLauncherSession = bLauncherDeadlineSet = FALSE;
    od_exit(0, FALSE);
    return(0);
 }

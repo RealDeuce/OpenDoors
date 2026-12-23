@@ -33,7 +33,7 @@ def local_encoding(program, directory, env):
 
 def run(program, case, directory):
     env = dict(os.environ, OPENDOORS_LOCAL_DISPLAY="off")
-    for key in ("BBSDEV_DRP", "OPENDOORS_TELNET_BINARY", "TASK", "SBBSNNUM"):
+    for key in ("BBSDEV_DRP", "DOORDROP_INI", "OPENDOORS_TELNET_BINARY", "TASK", "SBBSNNUM"):
         env.pop(key, None)
     if case == "local_encoding":
         return local_encoding(program, directory, env)
@@ -54,6 +54,14 @@ def run(program, case, directory):
         record = directory / "door32.sys"
         original = b"0\n0\n0\nBBS\n17\nFixture Caller\nFixture Alias\n42\n60\n1\n3\n"
         record.write_bytes(original)
+    elif case == "doordrop":
+        record = directory / "Node.ini"
+        original = ("[file]\nFILE_TIME=2026-10-31T12:00:00\nFILE_UTF8=1\n"
+                    "[system]\nSYS_SOFTWARE=Host\nSYS_NAME=Café\nSYS_OP=Jörg\nSYS_NODE_NUM=3\n"
+                    "[comm]\nCOMM_TYPE=local\n[user]\nUSER_REALNAME=Renée\nUSER_ALIAS=猫\n"
+                    "USER_KEY=Case-42\n[terminal]\nTERM_TYPE=ansi\n[x-sbbs]\nX_SBBS_LEVEL=42\n").encode()
+        record.write_bytes(original)
+        env["DOORDROP_INI"] = str(record)
     elif case in ("bbsdev", "deadline"):
         record = directory / "BBSDEV.DRP"
         original = ("1.0\nlocal\n\nRenée\n🔑:42\n100\n33\nY\nN\n1.332\n\nIBM437\nen-US\n"
@@ -70,7 +78,7 @@ def run(program, case, directory):
         passed = child.returncode == 1 and b"BBSDEV.DRP" in child.stderr
     else:
         passed = child.returncode == 0 and b"completed" in child.stdout
-    if case in ("door32", "bbsdev", "deadline") and record.read_bytes() != original:
+    if case in ("door32", "bbsdev", "doordrop", "deadline") and record.read_bytes() != original:
         raise RuntimeError("read-only launcher record changed")
     if case == "gap" and (directory / "door.sys").read_bytes().splitlines()[18] != b"55":
         raise RuntimeError("startup time deduction was not restored")

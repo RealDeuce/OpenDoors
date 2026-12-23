@@ -26,6 +26,7 @@ impl Fixture {
             .stderr(Stdio::piped());
         for key in [
             "BBSDEV_DRP",
+            "DOORDROP_INI",
             "TASK",
             "SBBSNNUM",
             "BBS",

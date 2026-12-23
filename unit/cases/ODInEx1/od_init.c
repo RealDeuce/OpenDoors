@@ -7,6 +7,8 @@
 #define UT_CUSTOM_MOCK_ODFileAccessMode
 #define UT_CUSTOM_MOCK_ODFramingIsEightBit
 #define UT_CUSTOM_MOCK_ODInQueueAlloc
+#define UT_CUSTOM_MOCK_ODInitReadDoorDrop
+#define UT_CUSTOM_MOCK_free
 #define UT_CUSTOM_MOCK_ODInitError
 #define UT_CUSTOM_MOCK_ODInitPartTwo
 #define UT_CUSTOM_MOCK_ODInitReadBBSDevDropFile
@@ -97,6 +99,21 @@ static const char *ut_error_text;
 static const char *ut_task_value;
 static const char *ut_sbbs_node_value;
 static const char *ut_bbsdev_path_value;
+static char *ut_ini_path;
+static char *ut_expected_ini;
+static unsigned ut_ini_calls;
+static BOOL ut_ini_success;
+BOOL utm_ODInitReadDoorDrop(char *path)
+{
+   ++ut_ini_calls;
+   UT_ASSERT_EQ_PTR(ut_expected_ini, path);
+   return ut_ini_success;
+}
+
+void utm_free(void *p)
+{
+   UT_ASSERT_EQ_PTR(pszDoorDropPath, p);
+}
 static const char *ut_locale_value;
 static BOOL ut_exitinfo_succeeds;
 static BOOL ut_bbsdev_succeeds;
@@ -426,6 +443,8 @@ void *utm_malloc(size_t size)
 
 char *utm_getenv(const char *name)
 {
+   if(utm_strcmp(name, "DOORDROP_INI") == 0)
+      return (char *)ut_ini_path;
    if(utm_strcmp(name, "BBSDEV_DRP") == 0)
       return (char *)ut_bbsdev_path_value;
    if(utm_strcmp(name, "TASK") == 0)
@@ -670,6 +689,9 @@ static void reset_init_fixture(void)
    ut_task_value = NULL;
    ut_sbbs_node_value = NULL;
    ut_bbsdev_path_value = NULL;
+   ut_ini_path = ut_expected_ini = pszDoorDropPath = NULL;
+   ut_ini_calls = 0;
+   ut_ini_success = TRUE;
    ut_locale_value = "C";
    ut_exitinfo_succeeds = TRUE;
    ut_bbsdev_succeeds = TRUE;
@@ -999,16 +1021,52 @@ static void handles_disabled_drop_files(void)
 {
    reset_init_fixture();
    od_control.od_force_local = FALSE;
+   ut_ini_path = "ignored.ini";
    od_control.od_disable = DIS_INFOFILE;
    utt_od_init();
    UT_ASSERT_EQ_INT(NO_DOOR_FILE, od_control.od_info_type);
    UT_ASSERT_EQ_UINT(1, ut_part_two_calls);
 }
 
+static void reads_doordrop_environment_path(void)
+{
+   reset_init_fixture();
+   od_control.od_force_local = FALSE;
+   ut_expected_ini = ut_ini_path = "/srv/bbs/node 7/NODE7.INI";
+   wPreSetInfo = PRESET_REQUIRED;
+   utt_od_init();
+   UT_ASSERT_EQ_INT(DOORDROPINI, od_control.od_info_type);
+   UT_ASSERT_EQ_UINT(1, ut_ini_calls);
+
+   reset_init_fixture();
+   od_control.od_force_local = FALSE;
+   ut_ini_path = "ignored.ini";
+   utm_strcpy(od_control.info_path, "/explicit.InI");
+   ut_expected_ini = od_control.info_path;
+   utt_od_init();
+   UT_ASSERT_EQ_UINT(1, ut_ini_calls);
+
+   reset_init_fixture();
+   od_control.od_force_local = FALSE;
+   ut_expected_ini = pszDoorDropPath = "/long.ini";
+   utt_od_init();
+   UT_ASSERT_NULL(pszDoorDropPath);
+   UT_ASSERT_EQ_UINT(1, ut_ini_calls);
+
+   reset_init_fixture();
+   od_control.od_force_local = FALSE;
+   ut_ini_success = FALSE;
+   ut_expected_ini = ut_ini_path = "";
+   run_expecting_fatal_exit();
+   UT_ASSERT_EQ_UINT(1, ut_ini_calls);
+   UT_ASSERT_EQ_UINT(0, ut_read_count);
+}
+
 static void reads_bbsdev_environment_path(void)
 {
    reset_init_fixture();
    od_control.od_force_local = FALSE;
+   ut_ini_path = "ignored.ini";
    ut_bbsdev_path_value = "/srv/bbs/node 7/BBSDEV.DRP";
    utt_od_init();
    UT_ASSERT_EQ_UINT(1, ut_bbsdev_calls);
@@ -1789,6 +1847,7 @@ static const UTTestCase ut_cases[] = {
    {"custom and forced local", handles_custom_and_forced_local_inputs},
    {"configuration resume", resumes_after_configuration_callback},
    {"disabled drop files", handles_disabled_drop_files},
+   {"DOORDROP discovery", reads_doordrop_environment_path},
    {"BBSDEV discovery", reads_bbsdev_environment_path},
 #endif
 #if UT_TURBO_SHARD == 0 || UT_TURBO_SHARD == 2

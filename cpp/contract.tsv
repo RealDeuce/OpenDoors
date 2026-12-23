@@ -10,6 +10,7 @@ compatibility-alias	native	C source compatibility	ra_hold_attr2 ra_hold_len ra_l
 compatibility-alias	native	C source compatibility	user_credit
 constant	caller	Builder settings and local defaults	DIS_INFOFILE DIS_NAME_PROMPT DIS_SIGHUP
 constant	caller	Caller and terminal snapshots	BBSDEVDRP
+constant	caller	Caller and terminal snapshots	DOORDROPINI
 constant	capabilities	Options, field values and results	BOX_BOTTOM BOX_LEFT BOX_LOWERLEFT BOX_LOWERRIGHT BOX_RIGHT BOX_TOP BOX_UPPERLEFT BOX_UPPERRIGHT CALLINFO CHAINTXT
 constant	capabilities	Options, field values and results	COM_DEFAULT_FLOW COM_DOOR32 COM_FOSSIL COM_INTERNAL COM_NO_FLOW COM_RTSCTS_FLOW COM_SOCKET COM_STDIO COM_WIN32 CUSTOM
 constant	capabilities	Options, field values and results	DETECT_NORMAL DIS_BPS_SETTING DIS_CARRIERDETECT DIS_DTR_DISABLE DIS_LOCAL_INPUT DIS_LOCAL_OVERRIDE DIS_SYSOP_KEYS DIS_TIMEOUT DOOR32SYS DOORSYS_DRWY

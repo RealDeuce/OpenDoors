@@ -787,6 +787,8 @@ ODAPIDEF void ODCALLBACK ODConfigInit(void)
 
    if(bInactivitySet && nInactivity != 0)
    {
+      if(wDoorDropIdle != 0 && wDoorDropIdle < nInactivity)
+         nInactivity = wDoorDropIdle;
       od_control.od_inactivity = nInactivity;
    }
 

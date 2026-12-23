@@ -170,6 +170,11 @@ for the full set of native launch options.
 | `--telnet-binary none`, `rx`, `tx` or `both` | Set the inherited Telnet BINARY fallback from the door's perspective. |
 | `-h`, `--help` | Return `Error::HelpRequested`. The examples print `USAGE` and exit successfully. |
 
+For [DOORDROP.INI](../reference/control/connection.md#doordropini-sessions),
+set `DOORDROP_INI` to the absolute path before starting the door. This also
+works for paths longer than 59 bytes. Identity fields use UTF-8 even on
+CP437 connections.
+
 On Unix, [local mode](../reference/rust/DoorBuilder-local.md) automatically
 converts CP437 display text to UTF-8 for a UTF-8 terminal locale. Use
 `.encoding(Encoding::Cp437)` to keep a legacy terminal's byte stream

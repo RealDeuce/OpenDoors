@@ -222,7 +222,7 @@ static BOOL ODCALL ut_log_close(INT errorlevel)
 static void reset_exit(void)
 {
    unsigned index;
-   bBBSDevSession = bBBSDevDeadlineSet = FALSE;
+   bLauncherSession = bLauncherDeadlineSet = FALSE;
    memset(&od_control, 0, sizeof(od_control)); bODInitialized = TRUE;
    eODLifecycleState = kODLifecycleActive;
    bODExitPrologueComplete = FALSE;
@@ -231,7 +231,7 @@ static void reset_exit(void)
    hSerialPort = NULL;
    ut_port_closes = ut_port_frees = ut_dtr_calls = 0;
    bPreOrExit = FALSE; szOriginalDir = NULL; dwFileBPS = 0;
-   pszBBSDevStorage = NULL; pszBBSDevUserID = NULL;
+   pszLauncherStorage = NULL; pszLauncherUserID = NULL;
    nInitialRemaining = 30; nStartupUnixTime = 0;
    memset(&ut_ra2_record, 0, sizeof(ut_ra2_record));
    memset(&ut_exitinfo_record, 0, sizeof(ut_exitinfo_record));
@@ -336,29 +336,29 @@ static void resets_exit_state_without_terminating_process(void)
 {
    char bbsdev_storage;
    reset_exit();
-   pszBBSDevStorage = &bbsdev_storage;
-   pszBBSDevUserID = &bbsdev_storage;
+   pszLauncherStorage = &bbsdev_storage;
+   pszLauncherUserID = &bbsdev_storage;
    utt_od_exit(7, FALSE);
    UT_ASSERT_EQ_INT(FALSE, bODInitialized);
    UT_ASSERT_EQ_UINT(1, ut_api_entry_calls);
    UT_ASSERT_EQ_UINT(1, ut_api_exit_calls);
    UT_ASSERT_EQ_UINT(0, ut_process_exit_calls);
    UT_ASSERT_EQ_UINT(1, ut_reserve_shutdown_calls);
-   UT_ASSERT_NULL(pszBBSDevStorage);
-   UT_ASSERT_NULL(pszBBSDevUserID);
+   UT_ASSERT_NULL(pszLauncherStorage);
+   UT_ASSERT_NULL(pszLauncherUserID);
 }
 
 static void covers_entry_hooks_time_and_process_exit(void)
 {
    reset_exit();
-   bBBSDevSession = TRUE;
+   bLauncherSession = TRUE;
    nInitialRemaining = od_control.user_timelimit = 32767;
    ut_elapsed_valid = TRUE; ut_elapsed_minutes = 4;
    utt_od_exit(7, FALSE);
    UT_ASSERT_EQ_INT(0, od_control.user_time_used);
 
    reset_exit();
-   bBBSDevSession = bBBSDevDeadlineSet = TRUE;
+   bLauncherSession = bLauncherDeadlineSet = TRUE;
    od_control.user_timelimit = 24;
    ut_elapsed_valid = TRUE; ut_elapsed_minutes = 4;
    utt_od_exit(7, FALSE);
@@ -537,11 +537,11 @@ static void covers_text_drop_file_formats(void)
 static void closes_only_allocated_ports(void)
 {
    /* A local BBSDEV session can restore nonzero drop-file baud at exit. */
-   reset_exit(); bBBSDevSession = TRUE; dwFileBPS = 1;
+   reset_exit(); bLauncherSession = TRUE; dwFileBPS = 1;
    utt_od_exit(7, FALSE);
    UT_ASSERT_EQ_UINT(0, ut_port_closes);
    UT_ASSERT_EQ_UINT(0, ut_port_frees);
-   reset_exit(); bBBSDevSession = TRUE; dwFileBPS = 1;
+   reset_exit(); bLauncherSession = TRUE; dwFileBPS = 1;
    utt_od_exit(7, TRUE);
    UT_ASSERT_EQ_UINT(0, ut_dtr_calls);
 

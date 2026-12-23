@@ -33,11 +33,12 @@ The application may assign this field before initialization. The
 [`-D`](../api/od_parse_cmd_line.md#recognized-options) and `-DROPFILE`
 command-line options copy their following argument into it, and the
 configuration component's `BBSDir` setting can also assign it. Values supplied
-by either interface are truncated to fit the array. OpenDoors reads the field
+by either interface are truncated to fit the array, except that the command
+line retains long `.ini` paths separately and leaves the array empty. OpenDoors reads the field
 during discovery but does not replace it with the path ultimately selected. It
 may therefore remain empty even when a file was found elsewhere.
 
-For `BBSDEV.DRP`, the launcher supplies an absolute path in `BBSDEV_DRP`.
+The launcher can also supply an absolute path in `BBSDEV_DRP` or `DOORDROP_INI`.
 OpenDoors opens that path directly, so the 59-byte limit does not apply.
 
 ### `od_info_type`
@@ -65,6 +66,7 @@ caller and system fields were obtained:
 | [`TRIBBSSYS`](../constants/session.md#tribbssys) | `TRIBBS.SYS` |
 | [`DOOR32SYS`](../constants/session.md#door32sys) | `DOOR32.SYS` |
 | [`BBSDEVDRP`](../constants/session.md#bbsdevdrp) | `BBSDEV.DRP` from `BBSDEV_DRP` |
+| [`DOORDROPINI`](../constants/session.md#doordropini) | [DOORDROP.INI](#doordropini-sessions) from an explicit filename or `DOORDROP_INI` |
 | [`CUSTOM`](../constants/session.md#custom) | Application/configuration-defined record |
 | [`NO_DOOR_FILE`](../constants/session.md#no_door_file) | No door-information file is in use |
 
@@ -91,6 +93,37 @@ read-only. A custom door-information callback is the exception: it sets
 `od_info_type` to [`CUSTOM`](../constants/session.md#custom) and supplies the fields required by the session.
 Changing the value after initialization can select the wrong shutdown rewrite
 and corrupt an unrelated file.
+
+#### DOORDROP.INI sessions
+
+Set `DOORDROP_INI` to the absolute native path of the file, or pass the
+absolute filename to [`-D`](../api/od_parse_cmd_line.md#recognized-options).
+For example, a Unix launcher can run
+`DOORDROP_INI=/bbs/node1/doordrop.ini ./door`. The filename must end in
+`.ini`. OpenDoors never looks for INI files in a directory search.
+
+[`DIS_INFOFILE`](../constants/session.md#dis_infofile) skips this handoff.
+Otherwise `BBSDEV_DRP` takes priority, followed by forced local mode and
+custom data. An explicitly selected file takes priority over `DOORDROP_INI`,
+which precedes the ordinary directory search. A selected INI file that
+cannot be read or used stops initialization. OpenDoors never rewrites it.
+
+The reader uses the first occurrence of each recognized key. Sections and
+unmapped keys are ignored. An embedded equals sign, semicolon or hash sign
+is part of the value. The file and the connection have separate encodings.
+
+| Launcher values | OpenDoors behavior |
+| --- | --- |
+| `FILE_UTF8` | A nonzero value selects UTF-8 text. Otherwise OpenDoors converts CP437 text to UTF-8. Fixed identity fields end at a complete character. |
+| `SYS_NAME`, `SYS_OP`, `SYS_NODE_NUM` | Set the [system](caller.md#system_name), [operator](caller.md#sysop_name) and [node](#od_node). |
+| `USER_ALIAS`, `USER_REALNAME`, `USER_LOCATION` | Set the [handle](caller.md#user_handle), [name](caller.md#user_name) and [location](caller.md#user_location). The name falls back to the alias, then the operator for a local session. |
+| `USER_KEY`, `USER_NUMBER` | [`od_get_user_id()`](../api/od_get_user_id.md) returns the exact key. The [user number](caller.md#user_num) is zero when the supplied number exceeds 65535. |
+| `USER_ROLE`, `X_SBBS_LEVEL` | Recognize sysop and cosysop roles independently of the numeric [security level](caller.md#user_security). |
+| `COMM_TYPE` | All builds support `local`. Unix and Windows support inherited `socket` (raw), `telnet` and `serial` handles. Unix also supports `stdio`. DOS supports `fossil` and `uart`. |
+| `COMM_CHARSET` | Remote sessions require `CP437` or `UTF-8`. This selects both [input and output conversion](../../guides/terminal-screen.md#receiving-text-and-bytes). |
+| `TERM_TYPE`, `TERM_RIP`, `TERM_COLS`, `TERM_ROWS` | Set ANSI, AVATAR and RIP capabilities and screen dimensions. Local sessions default to 80 by 24. |
+| `TERM_MONO`, `PREF_SOUND`, `PREF_PAUSE`, `PREF_EXPERT`, `LOCAL_DISPLAY` | Control attribute changes, bell output, page pauses, expert mode and local display. Doors sending raw sequences must respect the caller's preferences themselves. |
+| `TIME_LEFT`, `IDLE_LIMIT` | A time budget is measured in seconds from startup and displayed in rounded-up minutes. A shorter door cap still applies. A positive idle limit can shorten the door's inactivity timer. |
 
 ### `od_extended_info`
 

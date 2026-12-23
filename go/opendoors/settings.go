@@ -54,6 +54,10 @@ func (m member) value(v reflect.Value) reflect.Value {
 	return dst
 }
 
+func (format DropFormat) utf8Identity() bool {
+	return format == DropBBSDev || format == DropDoorDrop
+}
+
 func (m member) encoding(unicode bool) Encoding {
 	switch m.name {
 	case "info_path", "od_config_filename", "od_logfile_name", "od_swapping_path":
@@ -70,7 +74,7 @@ func readSettings(policy EncodingErrors) (Settings, error) {
 	var out Settings
 	v := reflect.ValueOf(&out).Elem()
 	format, _ := native.Lookup("od_info_type")
-	unicode := DropFormat(format.Number()) == DropBBSDev
+	unicode := DropFormat(format.Number()).utf8Identity()
 	for _, m := range members {
 		dst := m.value(v)
 		switch dst.Kind() {
@@ -170,7 +174,7 @@ func updateSettings(policy EncodingErrors, startup bool, edit func(*Settings) er
 		var number uint64
 		switch val.Kind() {
 		case reflect.String:
-			text, err := m.encode(val.String(), next.Connection.InfoType == DropBBSDev, policy)
+			text, err := m.encode(val.String(), next.Connection.InfoType.utf8Identity(), policy)
 			if err != nil {
 				return fmt.Errorf("%s: %w", m.name, err)
 			}

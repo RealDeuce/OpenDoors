@@ -94,6 +94,11 @@ Arguments with values use a separate word.
 | `--telnet-binary MODE` | Set the fallback to `none`, `rx`, `tx` or `both`, from the door's perspective. |
 | `--help`, `-h` | Raise `errc::help_requested` so the application controls usage and exit status. |
 
+For [DOORDROP.INI](../reference/control/connection.md#doordropini-sessions),
+set `DOORDROP_INI` to the absolute path before starting the door. This also
+works for paths longer than 59 bytes. Identity fields use UTF-8 even on
+CP437 connections.
+
 Only use trusted launcher records and inherited descriptors. Program name
 and version each fit 39 CP437 bytes. Drop and log paths have limits of 59
 and 79 bytes. Use native path bytes on Unix and ASCII paths on Windows.

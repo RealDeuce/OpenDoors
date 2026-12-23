@@ -640,6 +640,7 @@ typedef char od_check_enum_widths[
 #define TRIBBSSYS             12                               /* TRIBBS.SYS */
 #define DOOR32SYS             13                               /* DOOR32.SYS */
 #define BBSDEVDRP             14                               /* BBSDEV.DRP */
+#define DOORDROPINI           15                            /* DOORDROP.INI */
 #define NO_DOOR_FILE          100      /* No door information file was found */
 
 /* Error type (od_control.od_error). */

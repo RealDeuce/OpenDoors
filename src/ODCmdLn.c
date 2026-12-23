@@ -817,6 +817,27 @@ static void ODParseCommandLineArguments(INT nArgCount,
 
          case kParamDropFile:
             ODAdvanceToNextArg(&nCurrentArg, nArgCount, pszCurrentArg);
+            /* A launcher path can outlive argv on Windows. Save long
+             * INI names separately, leaving the public ABI unchanged. */
+            if(pszDoorDropPath != NULL)
+            {
+               free(pszDoorDropPath);
+               pszDoorDropPath = NULL;
+            }
+            pszCurrentArg = papszArguments[nCurrentArg];
+            if(ODStringHasTail(pszCurrentArg, ".ini")
+               && strlen(pszCurrentArg) >= sizeof(od_control.info_path))
+            {
+               pszDoorDropPath = (char *)malloc(strlen(pszCurrentArg) + 1);
+               if(pszDoorDropPath == NULL)
+               {
+                  ODInitError("Unable to store DOORDROP.INI path.");
+                  exit(1);
+               }
+               strcpy(pszDoorDropPath, pszCurrentArg);
+               od_control.info_path[0] = 0;
+               break;
+            }
             strncpy(od_control.info_path, papszArguments[nCurrentArg],
                sizeof(od_control.info_path) - 1);
             od_control.info_path[sizeof(od_control.info_path) - 1] = '\0';

@@ -293,6 +293,7 @@ class DropFileFormat(StrEnum):
     TRI_BBS = "TriBbs"
     DOOR32 = "Door32"
     BBS_DEV = "BbsDev"
+    DOOR_DROP = "DoorDrop"
     CUSTOM = "Custom"
     NONE = "None"
 

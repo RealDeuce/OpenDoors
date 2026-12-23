@@ -1736,6 +1736,19 @@
     },
     {
       "kind": "constant",
+      "name": "DOORDROPINI",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
       "name": "DOORSYS_DRWY",
       "platforms": [
         "windows",

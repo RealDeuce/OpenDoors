@@ -11,6 +11,7 @@
     {"path": "src/ODConsole.c", "platforms": ["windows"]},
     {"path": "src/ODCore.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
     {"path": "src/ODDrBox.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
+    {"path": "src/ODDrop.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
     {"path": "src/ODEdit.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
     {"path": "src/ODEdStr.c", "platforms": ["unix", "windows", "dos16", "dos32"]},
     {"path": "src/ODEmu.c", "platforms": ["unix", "windows", "dos16", "dos32"]},

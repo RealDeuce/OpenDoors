@@ -43,6 +43,7 @@ enum class drop_format {
     sfdoors = SFDOORSDAT, callinfo = CALLINFO, gap = DOORSYS_GAP, doorway = DOORSYS_DRWY,
     quickbbs = QBBS275EXITINFO, custom = CUSTOM, wildcat = DOORSYS_WILDCAT,
     ra2 = RA2EXITINFO, tribbs = TRIBBSSYS, door32 = DOOR32SYS, bbsdev = BBSDEVDRP,
+    doordrop = DOORDROPINI,
     none = NO_DOOR_FILE
 };
 
@@ -425,13 +426,14 @@ namespace opendoors::detail {
 
 inline encoding field_encoding(const tODControl& c)
 {
-    return c.od_info_type == BBSDEVDRP ? encoding::utf8 : encoding::cp437;
+    return c.od_info_type == BBSDEVDRP || c.od_info_type == DOORDROPINI
+        ? encoding::utf8 : encoding::cp437;
 }
 
 template<class Tag>
 inline encoding setting_encoding(const tODControl& c)
 {
-    // Only identity fields from BBSDEV contain UTF-8. Display prompts and
+    // Only identity fields from BBSDEV and DOORDROP contain UTF-8. Display prompts and
     // the other legacy record fields still belong to the CP437 interface.
     if constexpr (std::is_same_v<Tag, std::remove_const_t<decltype(fields::user_name)>> ||
                   std::is_same_v<Tag, std::remove_const_t<decltype(fields::user_handle)>> ||

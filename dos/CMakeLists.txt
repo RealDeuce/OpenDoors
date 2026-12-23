@@ -66,6 +66,7 @@ set(OPENDOORS_DOS_SOURCES
     ODCom.c
     ODCore.c
     ODDrBox.c
+    ODDrop.c
     ODEdit.c
     ODEdStr.c
     ODEmu.c

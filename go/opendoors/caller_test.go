@@ -32,7 +32,7 @@ func isolated(t *testing.T, test, scenario string, bbsdev bool, fn func(*testing
 	for _, env := range os.Environ() {
 		key, _, _ := strings.Cut(env, "=")
 		switch strings.ToUpper(key) {
-		case "BBSDEV_DRP", "TASK", "SBBSNNUM", "OPENDOORS_TELNET_BINARY":
+		case "BBSDEV_DRP", "DOORDROP_INI", "TASK", "SBBSNNUM", "OPENDOORS_TELNET_BINARY":
 			continue
 		}
 		cmd.Env = append(cmd.Env, env)
@@ -40,6 +40,9 @@ func isolated(t *testing.T, test, scenario string, bbsdev bool, fn func(*testing
 	cmd.Env = append(cmd.Env, "OD_GO_CHILD="+test+"/"+scenario, "OPENDOORS_LOCAL_DISPLAY=off")
 	// The Windows C runtime snapshots the launcher environment at startup.
 	// The child writes the drop file once it knows its socket handle.
+	if scenario == "doordrop" {
+		cmd.Env = append(cmd.Env, "DOORDROP_INI="+filepath.Join(cmd.Dir, "Node.ini"))
+	}
 	if bbsdev {
 		cmd.Env = append(cmd.Env, "BBSDEV_DRP="+filepath.Join(cmd.Dir, "BBSDEV.DRP"))
 	}
@@ -52,7 +55,7 @@ func isolated(t *testing.T, test, scenario string, bbsdev bool, fn func(*testing
 }
 
 func TestCaller(t *testing.T) {
-	for _, scenario := range []string{"local", "door32", "gap", "bbsdev", "cleanup"} {
+	for _, scenario := range []string{"local", "door32", "gap", "bbsdev", "doordrop", "cleanup"} {
 		t.Run(scenario, func(t *testing.T) {
 			isolated(t, "TestCaller", scenario, scenario == "bbsdev", func(t *testing.T) { caller(t, scenario) })
 		})
@@ -84,6 +87,9 @@ func caller(t *testing.T, scenario string) {
 		data = strings.Join(lines, "\n") + "\n"
 		cfg.DropFile = path
 		cfg.MaxTime = 45 * time.Minute
+	case "doordrop":
+		path = "Node.ini"
+		data = "[file]\nFILE_TIME=2026-10-31T12:00:00\nFILE_UTF8=1\n[system]\nSYS_SOFTWARE=Host\nSYS_NAME=Café\nSYS_OP=Jörg\nSYS_NODE_NUM=3\n[comm]\nCOMM_TYPE=local\n[user]\nUSER_REALNAME=Renée\nUSER_ALIAS=猫\nUSER_KEY=Case-42\n[terminal]\nTERM_TYPE=ansi\n[x-sbbs]\nX_SBBS_LEVEL=42\n"
 	case "bbsdev":
 		path = "BBSDEV.DRP"
 		data = "1.0\nlocal\n\nRenée\n🔑:42\n100\n33\nY\nN\n1.332\n\nIBM437\nen-US\nBBS 1.0\nThe Café\nJörg\n65535\n7\nN\n"
@@ -141,6 +147,24 @@ func caller(t *testing.T, scenario string) {
 		case "door32":
 			if u.Name != "Fixture Caller" || u.Alias != "Fixture Alias" || u.Security != 42 || sys.Node != 3 || string(u.ID.Bytes()) != "17:Fixture Caller" || left.Duration != time.Hour {
 				t.Fatal(u, sys, left)
+			}
+		case "doordrop":
+			if u.Name != "Renée" || u.Alias != "猫" || string(u.ID.Bytes()) != "Case-42" || u.Security != 42 || sys.Name != "Café" {
+				t.Fatal(u, sys)
+			}
+			settings, err := d.Settings()
+			must(t, err)
+			if settings.Connection.InfoType != od.DropDoorDrop || settings.Caller.Alias != u.Alias || settings.System.Name != sys.Name {
+				t.Fatal(settings.Caller.Alias, settings.System.Name)
+			}
+			must(t, d.UpdateSettings(func(s *od.Settings) error {
+				s.Caller.Alias = "東京"
+				return nil
+			}))
+			updated, err := d.User()
+			must(t, err)
+			if updated.Alias != "東京" {
+				t.Fatal(updated.Alias)
 			}
 		case "bbsdev":
 			if u.Name != "Renée" || u.Alias != u.Name || string(u.NameBytes()) != "Renée" || u.Security != 65535 || string(u.ID.Bytes()) != "🔑:42" || sys.Name != "The Café" || sys.Sysop != "Jörg" || sys.Node != 7 || term.Rows != 33 || term.Columns != 100 || term.Encoding != od.CP437 || !left.AtMaximum {

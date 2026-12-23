@@ -81,6 +81,7 @@ compatibility-alias	ra_sysop_next	windows,unix,dos16,dos32	native	C compatibilit
 compatibility-alias	ra_userhandle	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
 compatibility-alias	user_credit	windows,unix,dos16,dos32	native	C compatibility spelling	surface.aliases
 constant	BBSDEVDRP	windows,unix,dos16,dos32	adapter	DropFileFormat identifies each supported native layout.	check_abi.py,caller.rs
+constant	DOORDROPINI	windows,unix,dos16,dos32	adapter	DropFileFormat identifies each supported native layout.	check_abi.py,caller.rs
 constant	BOX_BOTTOM	windows,unix,dos16,dos32	adapter	DisplayStyle and Border	check_abi.py,popup.rs
 constant	BOX_LEFT	windows,unix,dos16,dos32	adapter	DisplayStyle and Border	check_abi.py,popup.rs
 constant	BOX_LOWERLEFT	windows,unix,dos16,dos32	adapter	DisplayStyle and Border	check_abi.py,popup.rs

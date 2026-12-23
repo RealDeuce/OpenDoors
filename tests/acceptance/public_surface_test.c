@@ -128,6 +128,7 @@ int main(void)
    OD_TEST_CHECK(offsetof(tODControl, od_hot_function) == 5616);
 #endif
    OD_TEST_CHECK(DORINFO1 == 0 && DOOR32SYS == 13 && BBSDEVDRP == 14 &&
+      DOORDROPINI == 15 &&
       NO_DOOR_FILE == 100);
    OD_TEST_CHECK(ERR_NONE == 0 && ERR_UNSUPPORTED == 11);
    OD_TEST_CHECK(D_BLACK == 0 && L_WHITE == 15);

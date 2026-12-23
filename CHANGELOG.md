@@ -6,6 +6,10 @@ traditional OpenDoors notation.
 
 ## Unreleased
 
+- Read DOORDROP.INI 1.0 from an explicit path or `DOORDROP_INI`. Doors can
+  use the existing caller, terminal and session fields and obtain the exact
+  `USER_KEY` through `od_get_user_id()`.
+
 ## 6.4.0 - In preparation
 
 Traditional OpenDoors version 6.40.

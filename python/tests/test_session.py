@@ -10,7 +10,7 @@ import unittest
 
 def environment():
     env = os.environ.copy()
-    for key in ("BBSDEV_DRP", "BBS", "TASK", "RA", "SBBSNNUM", "DORINFO",
+    for key in ("BBSDEV_DRP", "DOORDROP_INI", "BBS", "TASK", "RA", "SBBSNNUM", "DORINFO",
                 "DOOR", "PCBOARD", "OPENDOORS_TELNET_BINARY"):
         env.pop(key, None)
     env["OPENDOORS_LOCAL_DISPLAY"] = "off"
@@ -151,6 +151,26 @@ class Sessions(unittest.TestCase):
                         continue
                     assert False
             assert isinstance(user.name_bytes, bytes)
+        """)
+
+    def test_doordrop(self):
+        self.child(r"""
+            import os
+            from pathlib import Path
+            from opendoors import Door, DropFileFormat
+            p = Path("Node.ini")
+            data = ("[file]\nFILE_TIME=2026-10-31T12:00:00\nFILE_UTF8=1\n"
+                    "[system]\nSYS_SOFTWARE=Host\nSYS_NAME=Café\nSYS_OP=Jörg\nSYS_NODE_NUM=3\n"
+                    "[comm]\nCOMM_TYPE=local\n[user]\nUSER_REALNAME=Renée\nUSER_ALIAS=猫\n"
+                    "USER_KEY=Case-42\n[terminal]\nTERM_TYPE=ansi\n[x-sbbs]\nX_SBBS_LEVEL=42\n").encode()
+            p.write_bytes(data)
+            os.environ["DOORDROP_INI"] = str(p.absolute())
+            with Door(silent=True) as d:
+                assert d.user.name == "Renée" and d.user.alias == "猫"
+                assert d.user.security == 42 and d.user.id == b"Case-42"
+                assert d.system.name == "Café"
+                assert d.drop_file_info.format == DropFileFormat.DOOR_DROP
+            assert p.read_bytes() == data
         """)
 
     def test_caller(self):

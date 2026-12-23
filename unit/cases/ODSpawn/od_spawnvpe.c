@@ -232,7 +232,7 @@ static UTSpawnResult ut_spawn_primitive(INT16 mode, const char *path,
 {
    ++ut_spawn_calls; UT_ASSERT(mode == P_WAIT || mode == P_NOWAIT);
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
-   if(mode == P_WAIT && od_control.baud && (od_control.od_open_handle || bBBSDevOpenHandleSet))
+   if(mode == P_WAIT && od_control.baud && (od_control.od_open_handle || bLauncherOpenHandleSet))
       UT_ASSERT(!ut_inheritable);
 #endif
    UT_ASSERT(strcmp(path, "program") == 0);
@@ -359,12 +359,12 @@ static void reset_spawnvpe(void)
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
    ut_inherit_calls = ut_inherit_fail_at = 0;
    ut_inheritable = TRUE;
-   bBBSDevOpenHandleSet = FALSE;
+   bLauncherOpenHandleSet = FALSE;
 #ifdef ODPLAT_NIX
    errno = 0;
 #endif
 #endif
-   bBBSDevSession = bBBSDevDeadlineSet = FALSE;
+   bLauncherSession = bLauncherDeadlineSet = FALSE;
    memset(&od_control, 0, sizeof(od_control)); bODInitialized = TRUE;
    ut_init_succeeds = TRUE;
    bIsShell = FALSE; nNextTimeDeductTime = 0; od_control.user_timelimit = 20;
@@ -630,7 +630,7 @@ static void leaves_supplied_transports_open(void)
 
    reset_spawnvpe();
    od_control.baud = 9600;
-   bBBSDevOpenHandleSet = TRUE;
+   bLauncherOpenHandleSet = TRUE;
    ut_spawn_result = -1;
    UT_ASSERT_EQ_INT(-1, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
    UT_ASSERT_EQ_UINT(1, ut_spawn_calls);
@@ -667,20 +667,20 @@ static void leaves_supplied_transports_open(void)
 static void covers_time_accounting_modes(void)
 {
    reset_spawnvpe();
-   bBBSDevSession = TRUE;
+   bLauncherSession = TRUE;
    od_control.user_timelimit = 32767;
    UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
    UT_ASSERT_EQ_INT(32767, od_control.user_timelimit);
    UT_ASSERT(nNextTimeDeductTime == 120);
 
    reset_spawnvpe();
-   bBBSDevSession = TRUE;
+   bLauncherSession = TRUE;
    UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
    UT_ASSERT_EQ_INT(20, od_control.user_timelimit);
    UT_ASSERT(nNextTimeDeductTime == 0);
 
    reset_spawnvpe();
-   bBBSDevSession = bBBSDevDeadlineSet = TRUE;
+   bLauncherSession = bLauncherDeadlineSet = TRUE;
    od_control.user_timelimit = 32767;
    UT_ASSERT_EQ_INT(7, TEST_SPAWNVPE(P_WAIT, "program", ut_arguments, ut_environment));
    UT_ASSERT_EQ_INT(32767, od_control.user_timelimit);

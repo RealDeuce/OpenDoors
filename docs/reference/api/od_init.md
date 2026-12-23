@@ -58,6 +58,10 @@ is enabled, its value is interpreted as the absolute path of a version 1
 ordinary drop-file search and the local-mode override. OpenDoors rejects a malformed record or an unsupported
 communication method instead of falling back. The input file is read-only.
 
+For [DOORDROP.INI](../control/connection.md#doordropini-sessions), pass an
+absolute `.ini` path or set `DOORDROP_INI`. OpenDoors checks the environment
+after explicit file selection and before searching directories.
+
 The bit flags in
 [`od_control.od_disable`](../control/customization.md#od_disable) can suppress
 selected initialization and runtime activities. For example,

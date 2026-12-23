@@ -61,7 +61,7 @@ or `Stdio`. Some legacy methods have no implementation on Go hosts.
 `InfoType` identifies the launcher record. Values include `DropDORINFO`,
 `DropEXITINFO`, `DropRA1`, `DropChain`, `DropSFDoors`, `DropCallInfo`,
 `DropGAP`, `DropDoorway`, `DropQBBS275`, `DropCustom`, `DropWildcat`, `DropRA2`,
-`DropTriBBS`, `DropDoor32`, `DropBBSDev` and `DropNone`.
+`DropTriBBS`, `DropDoor32`, `DropBBSDev`, `DropDoorDrop` and `DropNone`.
 See [door information formats](../../guides/door-information-formats.md).
 
 ## System

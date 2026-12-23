@@ -450,6 +450,9 @@ This variable contains the user's alias or handle name, if any. If the user does
 For `BBSDEV.DRP`, this field contains the caller alias and is identical to
 `user_name`.
 
+For `DOORDROP.INI`, this field holds `USER_ALIAS`. The optional short
+nickname in `USER_HANDLE` is ignored.
+
 On the Unix forced-local [name prompt](#user_name) path, OpenDoors
 replaces this field with the login name from the current user's account record. If that record or its login name
 is unavailable, the existing field is retained. OpenDoors reads the handle for
@@ -615,6 +618,10 @@ hold up to 39 bytes. The reader truncates valid UTF-8 at a code point
 boundary. Distinct aliases can share the same prefix, so use
 [`od_get_user_id()`](../api/od_get_user_id.md) for the full caller identifier.
 
+For `DOORDROP.INI`, this field holds `USER_REALNAME` when supplied, otherwise
+`USER_ALIAS`. A local session without either uses `SYS_OP`. The same UTF-8
+storage limits apply.
+
 In most cases, a door should not change this value because a user's name does
 not normally change and some BBS formats write the modified value back when
 the door exits. For an example of reading this field, see the `EX_VOTE.C`
@@ -761,6 +768,10 @@ for a particular command.
 can supply a numeric value. For `BBSDEV.DRP`, OpenDoors caps numeric
 access at 65535. The named roles `sysop` and `cosysop` leave this field
 unchanged.
+
+For `DOORDROP.INI`, Synchronet's `X_SBBS_LEVEL` supplies the numeric level
+from 0 through 99. A missing level gives zero. The caller's `USER_ROLE`
+does not assign a numeric level.
 
 ### `user_sex`
 

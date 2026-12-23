@@ -49,6 +49,11 @@ passes the caller's actual transport to the child.
 | Legacy | Run `/doors/env/bin/python /doors/hello.py --drop /nodes/3/door.sys` with the configured I/O channel. |
 | DOOR32 | Run `C:\Doors\env\Scripts\python.exe C:\Doors\hello.py -d C:\Node3\door32.sys` with the socket inherited. A file alone cannot transfer the socket. |
 
+For [DOORDROP.INI](../reference/control/connection.md#doordropini-sessions),
+set `DOORDROP_INI` to the absolute path before starting the door. This also
+works for paths longer than 59 bytes. Identity fields use UTF-8 even on
+CP437 connections.
+
 Use trusted BBS files and handles. `--local` ignores all drop files.
 Otherwise `BBSDEV_DRP` takes precedence over a supplied path. The last
 `-l`/`--local` or `-d`/`--drop` wins. `--silent` suppresses the local

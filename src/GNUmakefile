@@ -240,6 +240,7 @@ OBJECTS := ${OBJDIR}ODAuto${OBJFILE}\
          ${OBJDIR}ODCom${OBJFILE}\
          ${OBJDIR}ODCore${OBJFILE}\
          ${OBJDIR}ODDrBox${OBJFILE}\
+         ${OBJDIR}ODDrop${OBJFILE}\
          ${OBJDIR}ODEdit${OBJFILE}\
          ${OBJDIR}ODEdStr${OBJFILE}\
          ${OBJDIR}ODEmu${OBJFILE}\

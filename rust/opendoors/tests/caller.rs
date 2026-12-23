@@ -83,7 +83,7 @@ fn child() -> Result<()> {
         "door32" => builder.drop_file("door32.sys"),
         "gap" => builder.drop_file("door.sys").max_time(45 * MINUTE),
         "local" => builder.args(["--node", "8", "--local"])?,
-        "bbsdev" => builder,
+        "bbsdev" | "doordrop" => builder,
         "deadline" => builder.max_time(2 * MINUTE),
         _ => panic!("unexpected scenario"),
     }
@@ -217,6 +217,14 @@ fn child() -> Result<()> {
             assert_eq!(remaining, TimeRemaining::Finite(2 * MINUTE));
             door.set_time_remaining(2 * MINUTE)?;
         }
+        "doordrop" => {
+            assert_eq!(door.drop_file_info()?.format, DropFileFormat::DoorDrop);
+            assert_eq!(user.name, "Renée");
+            assert_eq!(user.alias, "猫");
+            assert_eq!(user.id.as_ref().unwrap().as_bytes(), b"Case-42");
+            assert_eq!(user.security, 42);
+            assert_eq!(system.name, "Café");
+        }
         "bbsdev" => {
             assert_eq!(user.name, "Renée");
             assert_eq!(door.drop_file_info()?.format, DropFileFormat::BbsDev);
@@ -294,6 +302,11 @@ fn disposable_records() {
         success(&mut f.command(case));
         fs::remove_dir(&path).unwrap();
     }
+    let path = f.0.join("Node.ini");
+    let text = "[file]\nFILE_TIME=2026-10-31T12:00:00\nFILE_UTF8=1\n[system]\nSYS_SOFTWARE=Host\nSYS_NAME=Café\nSYS_OP=Jörg\nSYS_NODE_NUM=3\n[comm]\nCOMM_TYPE=local\n[user]\nUSER_REALNAME=Renée\nUSER_ALIAS=猫\nUSER_KEY=Case-42\n[terminal]\nTERM_TYPE=ansi\n[x-sbbs]\nX_SBBS_LEVEL=42\n";
+    fs::write(&path, text).unwrap();
+    success(f.command("doordrop").env("DOORDROP_INI", &path));
+    assert_eq!(fs::read_to_string(&path).unwrap(), text);
     let path = f.0.join("BBSDEV.DRP");
     let text="1.0\nlocal\n\nRenée\n🔑:42\n100\n33\nY\nN\n1.332\n\nIBM437\nen-US\nBBS 1.0\nThe Café\nJörg\n65535\n7\nN\n";
     fs::write(&path, text).unwrap();

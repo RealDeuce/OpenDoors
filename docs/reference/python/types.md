@@ -342,6 +342,7 @@ Effective source of the session record. Include a wildcard arm when matching.
 | `TRI_BBS = 'TriBbs'` | TRIBBS.SYS caller record. |
 | `DOOR32 = 'Door32'` | DOOR32.SYS, which can supply an existing connection. |
 | `BBS_DEV = 'BbsDev'` | BBSDev launcher record. |
+| `DOOR_DROP = 'DoorDrop'` | DOORDROP.INI launcher record. |
 | `CUSTOM = 'Custom'` | Fields supplied by a custom reader or configuration mapping. |
 | `NONE = 'None'` | No native door information file was selected. |
 
