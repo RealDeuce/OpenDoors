@@ -39,11 +39,42 @@ jobs:
 
       - name: Build
         shell: pwsh
+        # Keep Release optimizations and embed symbols in static library
+        # objects so the installed-package tests can link complete PDBs too.
+        env: &msvc-symbols
+          CL: ${{ matrix.configuration != 'Debug' && '/Z7' || '' }}
+          _LINK_: ${{ matrix.configuration != 'Debug' && '/DEBUG:FULL /INCREMENTAL:NO /OPT:REF /OPT:ICF' || '' }}
         run: >-
           .\build-msvc.ps1
           -Architecture '${{ matrix.architecture }}'
           -Configuration '${{ matrix.configuration }}'
           -WarningsAsErrors
+
+      - &enable-msvc-dumps
+        name: Enable MSVC test minidumps
+        shell: pwsh
+        run: |
+          $tests = Get-ChildItem build -Recurse -File -Filter 'opendoors_*.exe' |
+            Where-Object { $_.Name -match '^opendoors_(acceptance_.*|.*_smoke)\.exe$' }
+          $chat = $tests | Where-Object Name -eq 'opendoors_acceptance_windows_chat.exe'
+          if (-not $chat -or -not (Test-Path -LiteralPath ($chat.FullName -replace '\.exe$', '.pdb'))) {
+            throw 'Missing Windows chat executable or matching PDB.'
+          }
+
+          # The installed suite reuses the same image names. Limit WER to
+          # test processes and cover both registry views on the x64 runner.
+          $folder = New-Item -ItemType Directory -Path 'build/msvc-dumps' -Force
+          $root = 'SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps'
+          foreach ($view in 'Registry32', 'Registry64') {
+            $hive = [Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', $view)
+            foreach ($image in ($tests.Name + 'opendoors_package_consumer.exe')) {
+              $key = $hive.CreateSubKey("$root\$image")
+              $key.SetValue('DumpFolder', $folder.FullName, 'ExpandString')
+              $key.SetValue('DumpType', 1, 'DWord')
+              $key.Close()
+            }
+            $hive.Close()
+          }
 
       - name: Run smoke integration tests
         shell: pwsh
@@ -53,6 +84,45 @@ jobs:
           -C '${{ matrix.configuration }}'
           -R '^(shared_link_smoke|static_link_smoke|acceptance\.)'
           --output-on-failure
+
+      - &msvc-crash-events
+        name: Report MSVC test crash events
+        if: failure()
+        shell: pwsh
+        run: |
+          if (-not (Test-Path 'build/msvc-dumps')) { return }
+          $start = (Get-Item 'build/msvc-dumps').CreationTime
+          # Application Error can report the faulting module and offset even
+          # when Windows does not produce a dump. Allow time for event delivery.
+          for ($attempt = 0; $attempt -lt 5; ++$attempt) {
+            $events = Get-WinEvent -FilterHashtable @{
+              LogName = 'Application'
+              Id = 1000
+              StartTime = $start
+            } -ErrorAction SilentlyContinue |
+              Where-Object { $_.Message -match 'opendoors_.*\.exe' }
+            if ($events) {
+              $events | Format-List TimeCreated, Message
+              break
+            }
+            Start-Sleep -Seconds 1
+          }
+
+      - &upload-msvc-dumps
+        name: Upload MSVC crash dumps and symbols
+        if: failure() && hashFiles('build/msvc-dumps/*.dmp') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: msvc-crash-${{ matrix.variant || matrix.architecture }}-${{ matrix.configuration || 'Release' }}-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            build/msvc-dumps/*.dmp
+            build/**/opendoors_*.exe
+            build/**/opendoors_*.pdb
+            build/**/ODoors*.dll
+            build/**/ODoors*.pdb
+            build/**/Testing/Temporary/LastTest.log
 
       - name: Inspect DLL architecture and exports
         shell: pwsh
@@ -527,10 +597,16 @@ jobs:
           -DOPENDOORS_WARNINGS_AS_ERRORS=ON
           -DCMAKE_MSVC_RUNTIME_LIBRARY=${{ matrix.runtime }}
 
-      - name: Build and smoke-test selected variant
+      - name: Build selected variant
+        shell: pwsh
+        env: *msvc-symbols
+        run: cmake --build build/package --config Release --parallel
+
+      - *enable-msvc-dumps
+
+      - name: Smoke-test selected variant
         shell: pwsh
         run: |
-          cmake --build build/package --config Release --parallel
           ctest --test-dir build/package -C Release `
             -R '^(shared_link_smoke|static_link_smoke|acceptance\.)' `
             --output-on-failure
@@ -557,6 +633,7 @@ jobs:
 
       - name: Build installed-package consumer
         shell: pwsh
+        env: *msvc-symbols
         run: |
           $runtime = if ('${{ matrix.variant }}' -eq 'StaticMT') {
               'MultiThreaded'
@@ -576,6 +653,7 @@ jobs:
 
       - name: Run installed-package acceptance suite
         shell: pwsh
+        env: *msvc-symbols
         run: |
           $runtime = if ('${{ matrix.variant }}' -eq 'StaticMT') {
               'MultiThreaded'
@@ -592,6 +670,9 @@ jobs:
           cmake --build build/acceptance --config Release --parallel
           $env:PATH = "$env:RUNNER_TEMP\opendoors-install\bin;$env:PATH"
           ctest --test-dir build/acceptance -C Release --output-on-failure
+
+      - *msvc-crash-events
+      - *upload-msvc-dumps
 
       - name: Link staged StaticMT examples with matching MSVC runtimes
         if: matrix.variant == 'StaticMT'
