@@ -5,6 +5,48 @@ including the Go and C++ work in progress. Repeat the applicable checks
 on the final commit. The [release checklist](../RELEASING.md) covers
 the separate hosted rehearsal, public tags and package publication.
 
+## Windows acceptance on 2026-12-23
+
+On `257dd77`, [MinGW32 Shared](https://github.com/RealDeuce/OpenDoors/actions/runs/51408825014/job/158847837770)
+and [Static](https://github.com/RealDeuce/OpenDoors/actions/runs/51408825014/job/158847837959)
+failed to find the Python interpreter required by the installed consumer.
+The [MinGW32 smoke job](https://github.com/RealDeuce/OpenDoors/actions/runs/51408804120/job/158847172815)
+passed with zero tests in the main build. Its two package consumers ran.
+The workflows now pass the runner's Python path to CMake, enable testing
+explicitly and fail on an empty CTest selection.
+
+Local checks used i686 MinGW GCC 15.2.0 on FreeBSD to build separate
+shared-only and static-only SDKs. Each installed SDK was tested with
+`tests/acceptance` and `-DOPENDOORS_ACCEPTANCE_EXTENDED=ON`. Both builds
+used `-DBUILD_TESTING=ON` and an explicit `-DPython3_EXECUTABLE` path
+containing a space. Wine passed 47/47 shared and 49/49 static tests.
+A missing interpreter failed configuration and `ctest --no-tests=error`
+rejected an empty test directory.
+
+The [Windows display job](https://github.com/RealDeuce/OpenDoors/actions/runs/51408825014/job/158847836958)
+failed at the first `wait_for_pointer(TRUE)`. Its log did not record the
+cursor handle or flags. To reproduce that assertion locally, use a
+disposable copy of the test and call `ShowCursor(FALSE)` once on the
+window thread before the first client check. A thread-specific
+`WH_CALLWNDPROC` hook on a synchronous `WM_NULL` can do this without
+changing the library. Run the display-enabled x64 MinGW build under Wine.
+
+```sh
+tools/wine-ctest --display :164 --wine /usr/local/bin/wine64.bin \
+  --prefix "$prefix" --artifacts "$artifacts" --test-dir "$build" \
+  -R '^acceptance\.local_bitmap(_remote)?$' --no-tests=error --output-on-failure
+```
+
+At a display count of -1, Wine returned a valid cursor handle with flags
+zero. The old check failed. Checking the selected handle passed, and
+deliberately leaving the cursor selected on the first hide request
+failed at `wait_for_pointer(FALSE)` even with flags zero. Returning
+`CLR_INVALID` on the first pixel read reproduced a separate intermittent
+failure at `text_pixel != CLR_INVALID`. The bounded retry passed with both
+conditions forced. Without fault injection, all three Windows display
+cases passed the JUnit report check and both bitmap cases passed ten
+consecutive runs each. Hosted Windows confirmation is still needed.
+
 ## Windows chat shutdown on 2026-12-23
 
 On `6cc4bc3` the [MSVC x86 Shared job](https://github.com/RealDeuce/OpenDoors/actions/runs/51398342196/job/158811626231)

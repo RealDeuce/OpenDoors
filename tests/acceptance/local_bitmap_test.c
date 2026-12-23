@@ -62,20 +62,28 @@ static BOOL wait_for_pixel(HWND window, int x, int y, COLORREF color)
    return(FALSE);
 }
 
+/* The GDI backend selects a cursor or NULL with SetCursor. Windows can
+ * suppress drawing even a selected cursor on a runner without a mouse. */
 static BOOL wait_for_pointer(BOOL visible)
 {
+   CURSORINFO cursor;
    unsigned attempt;
 
+   cursor.cbSize = sizeof(cursor);
    for(attempt = 0; attempt < 100; ++attempt)
    {
-      CURSORINFO cursor;
-      cursor.cbSize = sizeof(cursor);
-      if(GetCursorInfo(&cursor)
-         && (cursor.hCursor != NULL && (cursor.flags & CURSOR_SHOWING) != 0)
-            == visible)
+      if(!GetCursorInfo(&cursor))
+      {
+         fprintf(stderr, "GetCursorInfo failed (%lu)\n", GetLastError());
+         return(FALSE);
+      }
+      if((cursor.hCursor != NULL) == visible)
          return(TRUE);
       Sleep(10);
    }
+   fprintf(stderr, "Expected %s cursor, got %p (flags %lu at %ld,%ld)\n",
+      visible ? "a selected" : "a null", (void *)cursor.hCursor, cursor.flags,
+      cursor.ptScreenPos.x, cursor.ptScreenPos.y);
    return(FALSE);
 }
 
@@ -179,6 +187,7 @@ int main(int argc, char **argv)
    RECT original;
    POINT saved_pointer;
    COLORREF text_pixel;
+   unsigned attempt;
 #else
    int sockets[2];
    int caller;
@@ -220,7 +229,14 @@ int main(int argc, char **argv)
    OD_TEST_CHECK(window != NULL);
    OD_TEST_CHECK(GetWindowRect(window, &original));
    OD_TEST_CHECK(GetClientRect(window, &client));
-   text_pixel = window_pixel(window, 0, client.bottom - 1);
+   /* The first paint can still be pending when the window appears. */
+   for(attempt = 0; attempt < 100; ++attempt)
+   {
+      text_pixel = window_pixel(window, 0, client.bottom - 1);
+      if(text_pixel != CLR_INVALID)
+         break;
+      Sleep(10);
+   }
    OD_TEST_CHECK(text_pixel != CLR_INVALID);
 #endif
 

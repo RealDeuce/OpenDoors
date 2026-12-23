@@ -167,14 +167,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: msys2/setup-msys2@v2
+      - uses: ./.github/actions/setup-mingw
         with:
           msystem: ${{ matrix.msystem }}
-          update: true
-          pacboy: >-
-            cmake:p
-            ninja:p
-            toolchain:p
 
       - name: Configure, build, and test
         shell: msys2 {0}
@@ -184,10 +179,12 @@ jobs:
             -B build/release-mingw \
             -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=ON \
+            -DPython3_EXECUTABLE="$MINGW_PYTHON" \
             -DOPENDOORS_BUILD_EXAMPLES=OFF \
             -DOPENDOORS_WARNINGS_AS_ERRORS=ON
           cmake --build build/release-mingw --parallel
-          ctest --test-dir build/release-mingw --output-on-failure
+          ctest --test-dir build/release-mingw --no-tests=error --output-on-failure
 
       - name: Stage and test installed SDK
         shell: msys2 {0}
@@ -197,7 +194,7 @@ jobs:
           name="OpenDoors-${ASSET_VERSION}-windows-${{ matrix.asset }}"
           stage="$PWD/build/release/$name"
           cmake --install build/release-mingw --prefix "$stage"
-          python3 tools/stage_release.py metadata \
+          "$MINGW_PYTHON" tools/stage_release.py metadata \
             --prefix "$stage" \
             --platform Windows \
             --architecture '${{ matrix.architecture }}' \

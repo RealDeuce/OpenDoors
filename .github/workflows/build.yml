@@ -216,14 +216,9 @@ jobs:
       - uses: actions/checkout@v7
 
       - id: msys2
-        uses: msys2/setup-msys2@v2
+        uses: ./.github/actions/setup-mingw
         with:
           msystem: ${{ matrix.msystem }}
-          update: true
-          pacboy: >-
-            cmake:p
-            ninja:p
-            toolchain:p
 
       - name: Enable UCRT crash dumps
         if: matrix.msystem == 'UCRT64'
@@ -268,6 +263,8 @@ jobs:
             -B build/mingw \
             -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=ON \
+            -DPython3_EXECUTABLE="$MINGW_PYTHON" \
             -DOPENDOORS_WARNINGS_AS_ERRORS=ON
 
       - name: Build
@@ -285,7 +282,7 @@ jobs:
           $toolDirectory = Split-Path -Parent $ctest
           $env:PATH = "$toolDirectory;$env:PATH"
           if ('${{ matrix.msystem }}' -ne 'UCRT64') {
-            & $ctest --test-dir build\mingw `
+            & $ctest --test-dir build\mingw --no-tests=error `
               -R '^(shared_link_smoke|static_link_smoke|acceptance\.)' `
               --output-on-failure
             exit $LASTEXITCODE
@@ -320,7 +317,7 @@ jobs:
               Pop-Location
             }
 
-            & $ctest --test-dir build\mingw `
+            & $ctest --test-dir build\mingw --no-tests=error `
               -R '^(shared_link_smoke|static_link_smoke|acceptance\.)' `
               --output-on-failure `
               -E '^acceptance\.spawn$'

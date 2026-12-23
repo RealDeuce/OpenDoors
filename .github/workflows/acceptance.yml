@@ -365,14 +365,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: msys2/setup-msys2@v2
+      - id: msys2
+        uses: ./.github/actions/setup-mingw
         with:
           msystem: ${{ matrix.msystem }}
-          update: true
-          pacboy: >-
-            cmake:p
-            ninja:p
-            toolchain:p
 
       - name: Build and install selected library
         shell: msys2 {0}
@@ -382,6 +378,8 @@ jobs:
             -B build/library \
             -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=ON \
+            -DPython3_EXECUTABLE="$MINGW_PYTHON" \
             -DOPENDOORS_BUILD_SHARED=${{ matrix.shared }} \
             -DOPENDOORS_BUILD_STATIC=${{ matrix.static }} \
             -DOPENDOORS_BUILD_EXAMPLES=OFF \
@@ -402,6 +400,8 @@ jobs:
             -B build/acceptance \
             -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=ON \
+            -DPython3_EXECUTABLE="$MINGW_PYTHON" \
             -DCMAKE_PREFIX_PATH="$PWD/build/install" \
             -DOPENDOORS_VARIANT=${{ matrix.variant }} \
             -DOPENDOORS_ACCEPTANCE_EXTENDED=ON
@@ -414,12 +414,13 @@ jobs:
           if (-not (Test-Path -LiteralPath $ctest)) {
             throw "CTest was not found at $ctest"
           }
-          $runtimeDirectory = 'C:\msys64\${{ matrix.prefix }}\bin'
+          $runtimeDirectory = Join-Path '${{ steps.msys2.outputs.msys2-location }}' `
+            '${{ matrix.prefix }}\bin'
           $installBin = Join-Path $PWD 'build\install\bin'
           $env:PATH = "$installBin;$runtimeDirectory;$env:PATH"
           & $ctest `
             --test-dir build\acceptance `
-            --output-on-failure `
+            --no-tests=error --output-on-failure `
             --output-junit "acceptance-${{ matrix.msystem }}-${{ matrix.variant }}.xml"
           exit $LASTEXITCODE
 
