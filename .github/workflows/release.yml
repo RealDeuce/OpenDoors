@@ -13,6 +13,9 @@ jobs:
   acceptance:
     needs: validate
     name: Full public acceptance suite
+    permissions:
+      actions: read
+      contents: read
     uses: ./.github/workflows/acceptance.yml
 
   validate:
