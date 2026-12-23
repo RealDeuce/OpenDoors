@@ -52,8 +52,8 @@ mapped	od_set_input_utf8	Door::read_event	input.rs	Preserve bytes for the Rust i
 mapped	od_get_input od_get_input_until	Door::read_event Door::read_event_timeout Door::read_event_until Door::read_byte_event	input.rs	Decoded keys and wire and CP437 byte translation modes, relative initial wait and absolute deadline
 mapped	od_clear_keybuffer od_key_pending	Door::clear_input Door::key_pending	input.rs	Queue handling including decoder state
 mapped	od_input_str	Door::read_line_bytes	editors.rs	Legacy byte queue with unsigned range, destructive backspace, capacity and NUL preservation
-mapped	od_edit_str	Door::edit_field	editors.rs	Native format grammar and all flag combinations with typed outcomes
-mapped	od_multiline_edit	Door::edit_multiline Door::edit_multiline_with	editors.rs	Four formats, rectangle, fixed or growing storage and scoped synchronous menu
+mapped	od_edit_str	Door::edit_field Door::edit_field_with_input	editors.rs	Native format grammar and all flag combinations with typed outcomes
+mapped	od_multiline_edit	Door::edit_multiline Door::edit_multiline_with Door::edit_multiline_with_input	editors.rs	Four formats, rectangle, fixed or growing storage and scoped synchronous menu
 mapped	od_page	Door::page_sysop	services.rs	Prompt and page operator
 mapped	od_chat	Door::chat	services.rs	Native chat loop including pre-chat cancellation
 mapped	od_spawn od_spawnvpe	Door::run_command Door::run_program Door::launch_program Program::new Program::arg0 Program::arg Program::args Program::environment	process.rs	Platform command text, literal arguments, replacement environment, waited and asynchronous child launches

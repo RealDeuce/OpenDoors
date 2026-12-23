@@ -331,6 +331,8 @@ const (
 	PermanentLiterals
 	LeaveBlank
 	ShowSize
+	CP437Field   // Accept CP437 Latin letters and high bytes in printable positions.
+	Unrestricted // Accept bytes 0x20 through 0xff unchanged in all editable positions.
 )
 
 // Field describes a CP437 input mask at a zero-based position.
@@ -354,7 +356,7 @@ const (
 
 // EditField edits at most 80 positions. A nonempty Value enables EditExisting.
 func (d *Door) EditField(f Field) (string, EditAction, error) {
-	if !position(f.Row, f.Column) || f.Format == "" || f.Options >= ShowSize<<1 {
+	if !position(f.Row, f.Column) || f.Format == "" || f.Options >= Unrestricted<<1 {
 		return "", 0, ErrInvalidParameter
 	}
 	if f.Blank == 0 {
@@ -420,6 +422,15 @@ type TextEditor struct {
 // Escape or Ctrl-Z. To offer a discard command, record that choice in
 // OnMenu and keep the original string when EditText returns.
 func (d *Door) EditText(initial string, o TextEditor) (string, error) {
+	return d.editText(initial, o, false)
+}
+
+// EditTextCP437 works like EditText and accepts all high bytes as text.
+func (d *Door) EditTextCP437(initial string, o TextEditor) (string, error) {
+	return d.editText(initial, o, true)
+}
+
+func (d *Door) editText(initial string, o TextEditor, cp437 bool) (string, error) {
 	if o.Format > NoWordWrap || o.Capacity < 0 || strings.IndexByte(initial, 0) >= 0 {
 		return "", ErrInvalidParameter
 	}
@@ -453,7 +464,7 @@ func (d *Door) EditText(initial string, o TextEditor) (string, error) {
 	}
 	err = d.prompt("edit text", func() int {
 		var code int
-		text, code = native.Edit(text, o.Capacity+1, l, t, r, b, int(o.Format), o.Grow, callback)
+		text, code = native.Edit(text, o.Capacity+1, l, t, r, b, int(o.Format), o.Grow, cp437, callback)
 		return code
 	})
 	if err == nil {

@@ -878,6 +878,8 @@ class FieldOptions:
     fixed_literals: bool = False
     leave_blank: bool = False
     show_size: bool = False
+    cp437: bool = False
+    unrestricted: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -886,6 +888,7 @@ class MultilineOptions:
     format: TextFormat = TextFormat.PARAGRAPHS
     capacity: int = 3999
     grow: bool = False
+    cp437: bool = False
 
 
 @dataclass(frozen=True, slots=True)

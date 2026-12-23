@@ -42,7 +42,7 @@ struct field_options {
     char blank{' '};
     bool no_redraw{}, field_mode{}, strict{}, password{}, cancel{}, fill{},
          auto_enter{}, auto_delete{}, keep_blank{}, permanent_literals{},
-         leave_blank{}, show_size{};
+         leave_blank{}, show_size{}, cp437{}, unrestricted{};
 };
 enum class text_format { paragraphs, lines, ftsc, no_wrap };
 struct multiline_options {
@@ -51,6 +51,7 @@ struct multiline_options {
     std::size_t capacity{4096};
     bool grow{};
     std::function<bool()> on_menu; // true finishes editing
+    bool cp437{};
 };
 
 struct bitmap_mode {

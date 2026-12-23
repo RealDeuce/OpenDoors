@@ -10,6 +10,9 @@ func (d *Door) EditText(initial string, o TextEditor) (string, error)
 
 ## Description
 
+To accept all high bytes as text, use [EditTextCP437](Door-EditTextCP437.md).
+The default editor follows the native compiler's plain `char` signedness.
+
 Pass an empty string to compose a message or supply the existing text to edit.
 The editor needs ANSI or AVATAR cursor addressing. Input and storage use CP437,
 including in a UTF-8 session. The binding converts between CP437 and Go strings

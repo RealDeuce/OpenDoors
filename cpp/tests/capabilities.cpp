@@ -50,6 +50,16 @@ void interactive(door& d)
     d.print("field-start");
     auto result = d.edit_field({2, 0}, "##", "1");
     CHECK(result.action == edit_action::accepted && result.text == "12");
+    expect(errc::invalid_argument, [&] {
+        (void)d.edit_field({-1, 0}, "U", "", {.cp437 = true});
+    });
+    d.print("bytes-start");
+    CHECK(static_cast<unsigned char>(d.key_byte()) == 0xc3);
+    CHECK(static_cast<unsigned char>(d.key_byte()) == 0xa9);
+    d.print("latin-start");
+    CHECK(d.edit_field({2, 0}, "U", "", {.cp437 = true}).text == "\xc3\x89");
+    d.print("free-start");
+    CHECK(d.edit_field({2, 0}, "U#", "", {.unrestricted = true}).text == "a!");
     d.print("popup-start");
     CHECK(d.popup_menu({0, 0}, "Test", "^Yes|^No", {.keep = true}) == popup_result{std::size_t{1}});
     d.dismiss_popup();
@@ -58,8 +68,9 @@ void interactive(door& d)
     multiline_options options;
     options.capacity = 4;
     options.grow = true;
+    options.cp437 = true;
     options.on_menu = [&] { return ++menus == 2; };
-    CHECK(d.edit_multiline("", options) == "hello");
+    CHECK(d.edit_multiline("", options) == "h\xc3\xa9llo");
     CHECK(menus == 2);
     d.print("range-start");
     CHECK(d.input_bytes(4, '0', '9') == "42");

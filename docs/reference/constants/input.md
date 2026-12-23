@@ -281,6 +281,22 @@ usual additional cursor cell. This is useful when the field must fit a fixed
 screen rectangle. It changes presentation width, not the number of bytes the
 application must allocate.
 
+### `EDIT_FLAG_CP437`
+
+Enable CP437 Latin letters in `A`, `C`, `F`, `L`, `M`, `U`, `W` and `X` positions.
+The additional bytes are `0x80–0x9A`, `0x9F–0xA7`, `0xE1` and `0xFC`.
+Greek letters and drawing characters are excluded from these classes.
+The printable `*` class accepts all high bytes. Other classes keep their
+usual rules. See [formatted input](../api/od_edit_str.md#eight-bit-input)
+for conversion details.
+
+### `EDIT_FLAG_UNRESTRICTED`
+
+Accept any character byte from `0x20` through `0xFF` unchanged at editable
+positions, including numeric and case-converting positions. C0 bytes
+cannot be entered as data. Quoted literals, field width and editing
+commands still apply. This flag takes precedence over `EDIT_FLAG_CP437`.
+
 ## Single-line editor results
 
 Always inspect the return value before using the edited buffer.
@@ -368,8 +384,14 @@ its normal final-buffer processing and returns its own success or error result.
 ### `EFLAG_NORMAL`
 
 The zero/default value for [`tODEditOptions.dwEditFlags`](../types.md#dweditflags).
-No other public multiline edit bits are defined, and the current implementation
-does not inspect the member.
+The native editor compares plain `char` values with 32, so whether it accepts
+high bytes depends on the compiler's signedness for `char`.
+
+### `EFLAG_CP437`
+
+Treat input characters as unsigned bytes in [multiline editing](../api/od_multiline_edit.md).
+All high bytes can be entered as text. Editing commands keep their usual
+meaning and C0 bytes are never inserted as ordinary text.
 
 ## Multiline editor results
 

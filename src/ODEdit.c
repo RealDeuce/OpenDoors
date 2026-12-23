@@ -935,7 +935,8 @@ static INT ODEditMainLoop(tEditInstance *pEditInstance)
                ODEditUpdateCursorPos(pEditInstance);
             }
          }
-         else if(InputEvent.chKeyPress >= 32)
+         else if((pEditInstance->pUserOptions->dwEditFlags & EFLAG_CP437)
+            ? (BYTE)InputEvent.chKeyPress >= 32 : InputEvent.chKeyPress >= 32)
          {
             char szTextToAdd[2];
             szTextToAdd[0] = InputEvent.chKeyPress;

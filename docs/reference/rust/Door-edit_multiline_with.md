@@ -13,6 +13,8 @@ Related types · [`EditedText`](types.md#editedtext) · [`MenuAction`](types.md#
 
 ## Description
 
+For explicit character rules, use [`Door::edit_multiline_with_input`](Door-edit_multiline_with_input.md).
+
 Escape and Ctrl-Z invoke `menu` synchronously on the calling thread. The callback can borrow local state, inspect the current bytes and operate the door. Return `MenuAction::Resume` to restore the editor cursor and continue or `MenuAction::Exit` to finish. Restore any screen cells the menu covers, for example with [`with_window`](Door-with_window.md).
 
 The callback and text borrow cannot escape the call. V6 keeps ownership of its editor bookkeeping and Rust retains ownership of all text storage.

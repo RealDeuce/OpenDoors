@@ -1931,6 +1931,19 @@
     },
     {
       "kind": "constant",
+      "name": "EDIT_FLAG_CP437",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
       "name": "EDIT_FLAG_EDIT_STRING",
       "platforms": [
         "windows",
@@ -2074,6 +2087,19 @@
     },
     {
       "kind": "constant",
+      "name": "EDIT_FLAG_UNRESTRICTED",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
       "name": "EDIT_MENU_DO_NOTHING",
       "platforms": [
         "windows",
@@ -2153,6 +2179,19 @@
     {
       "kind": "constant",
       "name": "EDIT_RETURN_PREVIOUS",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "EFLAG_CP437",
       "platforms": [
         "windows",
         "unix",

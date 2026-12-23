@@ -1,7 +1,7 @@
 use super::{failure, sys, text, Session};
 use crate::{
-    Door, EditAction, EditedField, EditedText, Error, FieldOptions, MenuAction, MultilineOptions,
-    Rect, Result, TextFormat,
+    Door, EditAction, EditedField, EditedText, EditorInput, Error, FieldOptions, MenuAction,
+    MultilineOptions, Rect, Result, TextFormat,
 };
 use std::{
     any::Any,
@@ -11,8 +11,12 @@ use std::{
     ptr,
 };
 
-fn field_flags(o: FieldOptions, existing: bool) -> sys::WORD {
-    let mut flags = sys::EDIT_FLAG_NORMAL;
+fn field_flags(o: FieldOptions, existing: bool, input: EditorInput) -> sys::WORD {
+    let mut flags = match input {
+        EditorInput::Normal => sys::EDIT_FLAG_NORMAL,
+        EditorInput::Cp437 => sys::EDIT_FLAG_CP437,
+        EditorInput::Unrestricted => sys::EDIT_FLAG_UNRESTRICTED,
+    };
     for (enabled, flag) in [
         (existing, sys::EDIT_FLAG_EDIT_STRING),
         (o.no_redraw, sys::EDIT_FLAG_NO_REDRAW),
@@ -45,6 +49,7 @@ impl Session {
         format: &str,
         initial: Option<&[u8]>,
         o: FieldOptions,
+        input: EditorInput,
     ) -> Result<EditedField> {
         self.decoder.require_idle()?;
         let mut format = text::encode(format, self.errors)?;
@@ -55,7 +60,7 @@ impl Session {
             return Err(Error::InvalidParameter("field"));
         }
         format.push(0);
-        let flags = field_flags(o, initial.is_some());
+        let flags = field_flags(o, initial.is_some(), input);
         let blank = text::encode_char(o.blank, self.errors)?;
         // V6 truncates any starting value to the represented field width.
         let mut value = [0u8; 81];
@@ -67,6 +72,12 @@ impl Session {
         // buffers include the terminator and stay live throughout editing.
         let (outcome, code) = self.call(|ptr| unsafe {
             (*ptr).od_error = 0;
+            // The binding normally asks V6 for wire bytes. The native editor
+            // needs one CP437 cell per character on a UTF-8 connection.
+            let utf8 = input != EditorInput::Normal && (*ptr).od_cp437_to_utf8_out != 0;
+            if utf8 {
+                sys::od_set_input_utf8(1);
+            }
             let outcome = sys::od_edit_str(
                 value.as_mut_ptr().cast(),
                 format.as_mut_ptr().cast(),
@@ -77,6 +88,9 @@ impl Session {
                 blank as _,
                 flags,
             );
+            if utf8 {
+                sys::od_set_input_utf8(0);
+            }
             (outcome, (*ptr).od_error)
         })?;
         let action = match u32::from(outcome) {
@@ -100,6 +114,7 @@ struct Context<'a> {
     door: &'a mut Door,
     menu: &'a mut Menu<'a>,
     buffer: Vec<u8>,
+    utf8: bool,
     error: Option<Error>,
     panic: Option<Box<dyn Any + Send>>,
 }
@@ -122,9 +137,19 @@ unsafe extern "C" fn menu(_: *mut c_void) -> sys::tODEditMenuResult {
     // SAFETY: Registration pins the context on this thread for this call.
     // V6 suspends all access to editor state until this callback returns.
     let context = unsafe { &mut *ACTIVE.get().cast::<Context<'_>>() };
-    match catch_unwind(AssertUnwindSafe(|| {
+    // A menu can read through the binding's own decoder.
+    if context.utf8 {
+        // SAFETY: The editor is suspended and the callback owns the session.
+        unsafe { sys::od_set_input_utf8(0) };
+    }
+    let result = catch_unwind(AssertUnwindSafe(|| {
         (context.menu)(context.door, contents(&context.buffer))
-    })) {
+    }));
+    if context.utf8 {
+        // SAFETY: The synchronous callback has returned control to the editor.
+        unsafe { sys::od_set_input_utf8(1) };
+    }
+    match result {
         Ok(Ok(MenuAction::Resume)) => return sys::EDIT_MENU_DO_NOTHING,
         Ok(Ok(MenuAction::Exit)) => {}
         Ok(Err(error)) => context.error = Some(error),
@@ -154,6 +179,7 @@ pub(crate) fn edit_multiline(
     door: &mut Door,
     initial: &[u8],
     options: MultilineOptions,
+    input: EditorInput,
     mut on_menu: impl FnMut(&mut Door, &[u8]) -> Result<MenuAction>,
 ) -> Result<EditedText> {
     if !ACTIVE.get().is_null() {
@@ -182,7 +208,10 @@ pub(crate) fn edit_multiline(
         },
         pfMenuCallback: Some(menu),
         pfBufferRealloc: if options.grow { Some(grow) } else { None },
-        dwEditFlags: sys::EFLAG_NORMAL,
+        dwEditFlags: match input {
+            EditorInput::Normal => sys::EFLAG_NORMAL,
+            EditorInput::Cp437 | EditorInput::Unrestricted => sys::EFLAG_CP437,
+        },
         pszFinalBuffer: ptr::null_mut(),
         unFinalBufferSize: 0,
     };
@@ -197,11 +226,15 @@ pub(crate) fn edit_multiline(
     buffer.extend_from_slice(initial);
     buffer.resize(size as usize, 0);
     // SAFETY: Exclusive session access before handing control to the editor.
-    door.session.call(|ptr| unsafe { (*ptr).od_error = 0 })?;
+    let utf8 = door.session.call(|ptr| unsafe {
+        (*ptr).od_error = 0;
+        input != EditorInput::Normal && (*ptr).od_cp437_to_utf8_out != 0
+    })?;
     door.session.decoder.after_cr = [false; 2];
     let mut context = Context {
         door,
         menu: &mut on_menu,
+        utf8,
         buffer,
         error: None,
         panic: None,
@@ -212,7 +245,16 @@ pub(crate) fn edit_multiline(
     // SAFETY: Both buffers are writable for the supplied sizes, and the
     // registered context owns the only door borrow until V6 returns. Do
     // not hold a Session::call borrow across the synchronous Rust menu.
-    let status = unsafe { sys::od_multiline_edit(data.cast(), size, &mut native) };
+    let status = unsafe {
+        if utf8 {
+            sys::od_set_input_utf8(1);
+        }
+        let status = sys::od_multiline_edit(data.cast(), size, &mut native);
+        if utf8 {
+            sys::od_set_input_utf8(0);
+        }
+        status
+    };
     drop(registration);
     if let Some(payload) = context.panic {
         resume_unwind(payload);

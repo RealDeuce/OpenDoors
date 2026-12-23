@@ -451,6 +451,7 @@ typedef enum
 
 /* Editor flags. */
 #define EFLAG_NORMAL       0x00000000
+#define EFLAG_CP437        0x00000001
 
 /* Optional multi-line editor settings. */
 typedef struct
@@ -562,6 +563,8 @@ typedef char od_check_enum_widths[
 #define EDIT_FLAG_PERMALITERAL  0x0400
 #define EDIT_FLAG_LEAVE_BLANK   0x0800
 #define EDIT_FLAG_SHOW_SIZE     0x1000
+#define EDIT_FLAG_CP437         0x2000
+#define EDIT_FLAG_UNRESTRICTED  0x4000
 
 /* od_edit_str() return values. */
 #define EDIT_RETURN_ERROR       0

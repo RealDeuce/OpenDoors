@@ -70,7 +70,8 @@ pub use caller::{
 };
 pub use console::{Personality, PersonalityContext, PersonalityEvent};
 pub use editor::{
-    EditAction, EditedField, EditedText, FieldOptions, MenuAction, MultilineOptions, TextFormat,
+    EditAction, EditedField, EditedText, EditorInput, FieldOptions, MenuAction, MultilineOptions,
+    TextFormat,
 };
 pub use error::{Error, Result};
 pub use hooks::{

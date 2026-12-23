@@ -12,6 +12,8 @@ Related types · [`EditedField`](types.md#editedfield) · [`FieldOptions`](types
 
 ## Description
 
+For explicit character rules, use [`Door::edit_field_with_input`](Door-edit_field_with_input.md).
+
 Use `None` for a new field or `Some(bytes)` to edit an existing value. The [native format grammar](../api/od_edit_str.md#format-string) describes up to 80 positions. Quoted literals count toward the width. Initial contents are truncated to that width. `EditedField` contains `bytes: Vec<u8>` and an `action` of `EditAction::Accepted`, `Cancelled`, `Previous` or `Next`. Cancellation restores the starting value.
 
 `FieldOptions::default()` starts at zero-based `row` and `column` zero, with `normal` attribute 7, `highlight` 14 and `_` as `blank`. All switches default to false.

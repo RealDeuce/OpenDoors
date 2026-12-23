@@ -12,6 +12,8 @@ Related types · [`EditedText`](types.md#editedtext) · [`MultilineOptions`](typ
 
 ## Description
 
+For portable high-byte input use [`Door::edit_multiline_with_input`](Door-edit_multiline_with_input.md).
+
 `MultilineOptions::default()` uses the top-left 80 columns and 23 rows, paragraph wrapping, a fixed capacity of 3999 bytes and no growth. Set `area` to `Some(Rect)` for a zero-based inclusive rectangle. `capacity` excludes the terminator. With `grow: true`, Rust owns the buffer across native resize requests. Otherwise the editor rejects input beyond capacity. `EditedText` gives the resulting `bytes` and final usable `capacity`.
 
 Choose `TextFormat::Paragraphs` to wrap for display, `Lines` to store wrapped breaks, `NoWordWrap` for explicit line breaks or `Ftsc` for CR paragraphs and hidden FTSC control lines. Both exit keys retain changes. Use `edit_multiline_with` to offer a menu.

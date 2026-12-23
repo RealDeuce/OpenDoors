@@ -141,6 +141,7 @@ constant	D_RED	windows,unix,dos16,dos32	adapter	Screen colors	check_abi.py,outpu
 constant	EDIT_FLAG_ALLOW_CANCEL	windows,unix,dos16,dos32	adapter	FieldOptions, starting bytes and EditAction	check_abi.py,editors.rs
 constant	EDIT_FLAG_AUTO_DELETE	windows,unix,dos16,dos32	adapter	FieldOptions, starting bytes and EditAction	check_abi.py,editors.rs
 constant	EDIT_FLAG_AUTO_ENTER	windows,unix,dos16,dos32	adapter	FieldOptions, starting bytes and EditAction	check_abi.py,editors.rs
+constant	EDIT_FLAG_CP437	windows,unix,dos16,dos32	adapter	EditorInput	check_abi.py,editors.rs
 constant	EDIT_FLAG_EDIT_STRING	windows,unix,dos16,dos32	adapter	FieldOptions, starting bytes and EditAction	check_abi.py,editors.rs
 constant	EDIT_FLAG_FIELD_MODE	windows,unix,dos16,dos32	adapter	FieldOptions, starting bytes and EditAction	check_abi.py,editors.rs
 constant	EDIT_FLAG_FILL_STRING	windows,unix,dos16,dos32	adapter	FieldOptions, starting bytes and EditAction	check_abi.py,editors.rs
@@ -152,6 +153,7 @@ constant	EDIT_FLAG_PASSWORD_MODE	windows,unix,dos16,dos32	adapter	FieldOptions, 
 constant	EDIT_FLAG_PERMALITERAL	windows,unix,dos16,dos32	adapter	FieldOptions, starting bytes and EditAction	check_abi.py,editors.rs
 constant	EDIT_FLAG_SHOW_SIZE	windows,unix,dos16,dos32	adapter	FieldOptions, starting bytes and EditAction	check_abi.py,editors.rs
 constant	EDIT_FLAG_STRICT_INPUT	windows,unix,dos16,dos32	adapter	FieldOptions, starting bytes and EditAction	check_abi.py,editors.rs
+constant	EDIT_FLAG_UNRESTRICTED	windows,unix,dos16,dos32	adapter	EditorInput	check_abi.py,editors.rs
 constant	EDIT_MENU_DO_NOTHING	windows,unix,dos16,dos32	adapter	MultilineOptions, MenuAction and Result	check_abi.py,editors.rs
 constant	EDIT_MENU_EXIT_EDITOR	windows,unix,dos16,dos32	adapter	MultilineOptions, MenuAction and Result	check_abi.py,editors.rs
 constant	EDIT_RETURN_ACCEPT	windows,unix,dos16,dos32	adapter	FieldOptions, starting bytes and EditAction	check_abi.py,editors.rs
@@ -159,6 +161,7 @@ constant	EDIT_RETURN_CANCEL	windows,unix,dos16,dos32	adapter	FieldOptions, start
 constant	EDIT_RETURN_ERROR	windows,unix,dos16,dos32	adapter	FieldOptions, starting bytes and EditAction	check_abi.py,editors.rs
 constant	EDIT_RETURN_NEXT	windows,unix,dos16,dos32	adapter	FieldOptions, starting bytes and EditAction	check_abi.py,editors.rs
 constant	EDIT_RETURN_PREVIOUS	windows,unix,dos16,dos32	adapter	FieldOptions, starting bytes and EditAction	check_abi.py,editors.rs
+constant	EFLAG_CP437	windows,unix,dos16,dos32	adapter	EditorInput	check_abi.py,editors.rs
 constant	EFLAG_NORMAL	windows,unix,dos16,dos32	adapter	MultilineOptions, MenuAction and Result	check_abi.py,editors.rs
 constant	ERRORLEVEL_CRITICAL	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs
 constant	ERRORLEVEL_DROPTOBBS	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs

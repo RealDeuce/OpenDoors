@@ -53,6 +53,9 @@ each position. Format letters are case-insensitive. Unquoted spaces are ignored
 and may be inserted to make a format more readable; they do not occupy field
 positions. At most 80 editable or literal positions may be represented.
 
+The table describes the default behavior. [Eight-bit input](#eight-bit-input)
+explains the optional extensions.
+
 The format character should describe the meaning of the field position, not
 merely the characters which happen to pass validation. For example, `F` is
 intended for a filename or path, while `W` is intended for a filename or path
@@ -64,7 +67,7 @@ pattern containing wildcards.
 | `%` | Numeric position which may be blank | Decimal digit or space |
 | `9` | Floating-point number position | Decimal digit, `.`, `+`, or `-` |
 | `?` | Unrestricted position | Any input byte not already handled as an editor command |
-| `*` | Printable-text position | Any value which the implementation treats as 32 or greater |
+| `*` | Printable-text position | Plain `char` values of 32 or greater. High bytes pass only on unsigned-`char` builds |
 | `A` | Alphabetic-text position | ASCII letter or space |
 | `C` | City or location-name position | ASCII letter, space, comma, period, `*`, or `?`; the first letter of each word is converted to upper case and remaining letters to lower case |
 | `D` | Date position | Decimal digit, `-`, or `/` |
@@ -104,6 +107,28 @@ used as a format delimiter must itself be escaped.
 all literals from the beginning and prevents editing operations from moving or
 deleting them. Without that flag, a literal appears when preceding input
 reaches it.
+
+## Eight-bit input
+
+Use [`EDIT_FLAG_CP437`](../constants/input.md#edit_flag_cp437) for names and
+other Latin text. For example, an `M` field can capitalize `élise` to `Élise`.
+The alphabetic parts of `A`, `C`, `F`, `L`, `M`, `U`, `W` and `X` also accept
+CP437 Latin letters. The existing case rules use the single-cell pairs
+ç/Ç, ü/Ü, é/É, ä/Ä, å/Å, æ/Æ, ö/Ö and ñ/Ñ. Characters without a matching
+single-byte case remain unchanged. Greek letters and drawing characters
+are valid in `*` positions, which accept all high bytes, and are excluded
+from the letter classes. Numeric and yes-or-no validation is unchanged.
+
+Use [`EDIT_FLAG_UNRESTRICTED`](../constants/input.md#edit_flag_unrestricted)
+to accept `0x20` through `0xFF` without validation against the position's
+class or case conversion. This also excludes C0 bytes from `?` positions.
+It takes precedence if both flags are set. For example, `"U'-'#"` can store
+`a-!`. Quoted literals and editing commands still apply. In particular,
+remote DEL (`0x7F`) normally becomes the Delete command before validation.
+
+Both flags apply to character events after [input decoding](od_set_input_utf8.md)
+and to the final validation of existing text. They do not change the wire
+encoding or the one-byte width of each position.
 
 ## Editing keys
 
@@ -150,6 +175,8 @@ values with bitwise OR. The complete behavioral definitions are in
 | [`EDIT_FLAG_PERMALITERAL`](../constants/input.md#edit_flag_permaliteral) | Keep format literals visible and fixed; insertion mode is disabled. |
 | [`EDIT_FLAG_LEAVE_BLANK`](../constants/input.md#edit_flag_leave_blank) | Return an empty string when the only stored characters are leading literals. |
 | [`EDIT_FLAG_SHOW_SIZE`](../constants/input.md#edit_flag_show_size) | Omit the usual extra displayed cursor cell. |
+| [`EDIT_FLAG_CP437`](../constants/input.md#edit_flag_cp437) | Extend Latin text classes and accept high bytes in `*` positions. |
+| [`EDIT_FLAG_UNRESTRICTED`](../constants/input.md#edit_flag_unrestricted) | Accept non-C0 bytes unchanged at editable positions. |
 
 ## Return value
 
@@ -177,13 +204,13 @@ condition for this function.
 
 ## Examples
 
-Input a name of at most 25 characters, applying word capitalization:
+Input a CP437 name of at most 25 characters with word capitalization.
 
 ```c
 char name[26];
 
 od_edit_str(name, "MMMMMMMMMMMMMMMMMMMMMMMMM", 1, 1,
-    0x03, 0x21, (char)176, EDIT_FLAG_NORMAL);
+    0x03, 0x21, (char)176, EDIT_FLAG_CP437);
 ```
 
 Require a complete North American telephone-number form:

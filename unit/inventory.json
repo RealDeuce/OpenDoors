@@ -1776,7 +1776,7 @@
           "name": "ODEditMainLoop",
           "signature_line": 583,
           "body_line": 597,
-          "end_line": 956,
+          "end_line": 957,
           "platforms": [
             "unix",
             "windows",
@@ -1787,9 +1787,9 @@
         },
         {
           "name": "ODEditGotoPreviousLine",
-          "signature_line": 956,
-          "body_line": 970,
-          "end_line": 988,
+          "signature_line": 957,
+          "body_line": 971,
+          "end_line": 989,
           "platforms": [
             "unix",
             "windows",
@@ -1800,9 +1800,9 @@
         },
         {
           "name": "ODEditGotoNextLine",
-          "signature_line": 988,
-          "body_line": 1002,
-          "end_line": 1025,
+          "signature_line": 989,
+          "body_line": 1003,
+          "end_line": 1026,
           "platforms": [
             "unix",
             "windows",
@@ -1813,9 +1813,9 @@
         },
         {
           "name": "ODEditScrollArea",
-          "signature_line": 1025,
-          "body_line": 1044,
-          "end_line": 1169,
+          "signature_line": 1026,
+          "body_line": 1045,
+          "end_line": 1170,
           "platforms": [
             "unix",
             "windows",
@@ -1826,9 +1826,9 @@
         },
         {
           "name": "ODEditRecommendFullRedraw",
-          "signature_line": 1169,
-          "body_line": 1195,
-          "end_line": 1218,
+          "signature_line": 1170,
+          "body_line": 1196,
+          "end_line": 1219,
           "platforms": [
             "unix",
             "windows",
@@ -1839,9 +1839,9 @@
         },
         {
           "name": "ODEditEstDrawBytes",
-          "signature_line": 1218,
-          "body_line": 1242,
-          "end_line": 1289,
+          "signature_line": 1219,
+          "body_line": 1243,
+          "end_line": 1290,
           "platforms": [
             "unix",
             "windows",
@@ -1852,9 +1852,9 @@
         },
         {
           "name": "ODEditGetCurrentLineInArea",
-          "signature_line": 1289,
-          "body_line": 1304,
-          "end_line": 1308,
+          "signature_line": 1290,
+          "body_line": 1305,
+          "end_line": 1309,
           "platforms": [
             "unix",
             "windows",
@@ -1865,9 +1865,9 @@
         },
         {
           "name": "ODEditUpdateCursorPos",
-          "signature_line": 1308,
-          "body_line": 1322,
-          "end_line": 1329,
+          "signature_line": 1309,
+          "body_line": 1323,
+          "end_line": 1330,
           "platforms": [
             "unix",
             "windows",
@@ -1878,9 +1878,9 @@
         },
         {
           "name": "ODEditUpdateCursorIfMoved",
-          "signature_line": 1329,
-          "body_line": 1344,
-          "end_line": 1356,
+          "signature_line": 1330,
+          "body_line": 1345,
+          "end_line": 1357,
           "platforms": [
             "unix",
             "windows",
@@ -1891,9 +1891,9 @@
         },
         {
           "name": "ODEditEnterText",
-          "signature_line": 1356,
-          "body_line": 1376,
-          "end_line": 1473,
+          "signature_line": 1357,
+          "body_line": 1377,
+          "end_line": 1474,
           "platforms": [
             "unix",
             "windows",
@@ -1904,9 +1904,9 @@
         },
         {
           "name": "ODEditSetBreakSequence",
-          "signature_line": 1473,
-          "body_line": 1493,
-          "end_line": 1544,
+          "signature_line": 1474,
+          "body_line": 1494,
+          "end_line": 1545,
           "platforms": [
             "unix",
             "windows",
@@ -1917,9 +1917,9 @@
         },
         {
           "name": "ODEditCursorLeft",
-          "signature_line": 1544,
-          "body_line": 1560,
-          "end_line": 1597,
+          "signature_line": 1545,
+          "body_line": 1561,
+          "end_line": 1598,
           "platforms": [
             "unix",
             "windows",
@@ -1930,9 +1930,9 @@
         },
         {
           "name": "ODEditDeleteCurrentChar",
-          "signature_line": 1597,
-          "body_line": 1613,
-          "end_line": 1632,
+          "signature_line": 1598,
+          "body_line": 1614,
+          "end_line": 1633,
           "platforms": [
             "unix",
             "windows",
@@ -1943,9 +1943,9 @@
         },
         {
           "name": "ODEditDeleteCurrentLine",
-          "signature_line": 1632,
-          "body_line": 1645,
-          "end_line": 1684,
+          "signature_line": 1633,
+          "body_line": 1646,
+          "end_line": 1685,
           "platforms": [
             "unix",
             "windows",
@@ -1956,9 +1956,9 @@
         },
         {
           "name": "ODEditPastEndOfCurLine",
-          "signature_line": 1684,
-          "body_line": 1701,
-          "end_line": 1706,
+          "signature_line": 1685,
+          "body_line": 1702,
+          "end_line": 1707,
           "platforms": [
             "unix",
             "windows",
@@ -1969,9 +1969,9 @@
         },
         {
           "name": "ODEditRememberBufferSize",
-          "signature_line": 1706,
-          "body_line": 1719,
-          "end_line": 1724,
+          "signature_line": 1707,
+          "body_line": 1720,
+          "end_line": 1725,
           "platforms": [
             "unix",
             "windows",
@@ -1982,9 +1982,9 @@
         },
         {
           "name": "ODEditRememberArea",
-          "signature_line": 1724,
-          "body_line": 1744,
-          "end_line": 1788,
+          "signature_line": 1725,
+          "body_line": 1745,
+          "end_line": 1789,
           "platforms": [
             "unix",
             "windows",
@@ -1995,9 +1995,9 @@
         },
         {
           "name": "ODEditRedrawChanged",
-          "signature_line": 1788,
-          "body_line": 1815,
-          "end_line": 1867,
+          "signature_line": 1789,
+          "body_line": 1816,
+          "end_line": 1868,
           "platforms": [
             "unix",
             "windows",
@@ -2008,9 +2008,9 @@
         },
         {
           "name": "ODEditDetermineChanged",
-          "signature_line": 1867,
-          "body_line": 1908,
-          "end_line": 2035,
+          "signature_line": 1868,
+          "body_line": 1909,
+          "end_line": 2036,
           "platforms": [
             "unix",
             "windows",
@@ -2021,9 +2021,9 @@
         },
         {
           "name": "ODEditRedrawSubArea",
-          "signature_line": 2035,
-          "body_line": 2060,
-          "end_line": 2162,
+          "signature_line": 2036,
+          "body_line": 2061,
+          "end_line": 2163,
           "platforms": [
             "unix",
             "windows",
@@ -2034,9 +2034,9 @@
         },
         {
           "name": "ODEditGetActualCurPos",
-          "signature_line": 2162,
-          "body_line": 2182,
-          "end_line": 2195,
+          "signature_line": 2163,
+          "body_line": 2183,
+          "end_line": 2196,
           "platforms": [
             "unix",
             "windows",
@@ -2047,9 +2047,9 @@
         },
         {
           "name": "ODEditIsEOLForMode",
-          "signature_line": 2195,
-          "body_line": 2209,
-          "end_line": 2218,
+          "signature_line": 2196,
+          "body_line": 2210,
+          "end_line": 2219,
           "platforms": [
             "unix",
             "windows",
@@ -2060,9 +2060,9 @@
         },
         {
           "name": "ODEditCalculateLineArrayGrowth",
-          "signature_line": 2218,
-          "body_line": 2243,
-          "end_line": 2262,
+          "signature_line": 2219,
+          "body_line": 2244,
+          "end_line": 2263,
           "platforms": [
             "unix",
             "windows",
@@ -2073,9 +2073,9 @@
         },
         {
           "name": "ODEditBufferFormatAndIndex",
-          "signature_line": 2262,
-          "body_line": 2276,
-          "end_line": 2480,
+          "signature_line": 2263,
+          "body_line": 2277,
+          "end_line": 2481,
           "platforms": [
             "unix",
             "windows",
@@ -2086,9 +2086,9 @@
         },
         {
           "name": "ODEditBufferGetLineLength",
-          "signature_line": 2480,
-          "body_line": 2497,
-          "end_line": 2532,
+          "signature_line": 2481,
+          "body_line": 2498,
+          "end_line": 2533,
           "platforms": [
             "unix",
             "windows",
@@ -2099,9 +2099,9 @@
         },
         {
           "name": "ODEditBufferGetTotalLines",
-          "signature_line": 2532,
-          "body_line": 2545,
-          "end_line": 2551,
+          "signature_line": 2533,
+          "body_line": 2546,
+          "end_line": 2552,
           "platforms": [
             "unix",
             "windows",
@@ -2112,9 +2112,9 @@
         },
         {
           "name": "ODEditBufferGetCharacter",
-          "signature_line": 2551,
-          "body_line": 2574,
-          "end_line": 2582,
+          "signature_line": 2552,
+          "body_line": 2575,
+          "end_line": 2583,
           "platforms": [
             "unix",
             "windows",
@@ -2125,9 +2125,9 @@
         },
         {
           "name": "ODEditBufferMakeSpace",
-          "signature_line": 2582,
-          "body_line": 2608,
-          "end_line": 2686,
+          "signature_line": 2583,
+          "body_line": 2609,
+          "end_line": 2687,
           "platforms": [
             "unix",
             "windows",
@@ -2138,9 +2138,9 @@
         },
         {
           "name": "ODEditTryToGrow",
-          "signature_line": 2686,
-          "body_line": 2710,
-          "end_line": 2774,
+          "signature_line": 2687,
+          "body_line": 2711,
+          "end_line": 2775,
           "platforms": [
             "unix",
             "windows",
@@ -2164,7 +2164,7 @@
           "name": "od_edit_str",
           "signature_line": 77,
           "body_line": 113,
-          "end_line": 956,
+          "end_line": 954,
           "platforms": [
             "unix",
             "windows",
@@ -2175,9 +2175,9 @@
         },
         {
           "name": "ODEditIsCharValidForPos",
-          "signature_line": 956,
-          "body_line": 975,
-          "end_line": 1128,
+          "signature_line": 954,
+          "body_line": 974,
+          "end_line": 1150,
           "platforms": [
             "unix",
             "windows",
@@ -2188,9 +2188,9 @@
         },
         {
           "name": "ODEditAsCharForPos",
-          "signature_line": 1128,
-          "body_line": 1149,
-          "end_line": 1208,
+          "signature_line": 1150,
+          "body_line": 1172,
+          "end_line": 1222,
           "platforms": [
             "unix",
             "windows",
@@ -2201,9 +2201,9 @@
         },
         {
           "name": "ODEditDisplayPermaliteral",
-          "signature_line": 1208,
-          "body_line": 1223,
-          "end_line": 1256,
+          "signature_line": 1222,
+          "body_line": 1237,
+          "end_line": 1270,
           "platforms": [
             "unix",
             "windows",
@@ -2214,9 +2214,9 @@
         },
         {
           "name": "ODEditGetWindowSize",
-          "signature_line": 1256,
-          "body_line": 1265,
-          "end_line": 1281,
+          "signature_line": 1270,
+          "body_line": 1279,
+          "end_line": 1295,
           "platforms": [
             "unix",
             "windows",

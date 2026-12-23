@@ -20,6 +20,12 @@ new value. V6 truncates initial contents to the width. Escape restores the start
 value when cancellation is allowed. Password masking affects display only. See
 [all switches](types.md#fieldoptions).
 
+Use `FieldOptions(cp437=True)` for Latin letters and case conversion.
+Greek letters and drawing characters can be entered in `*` positions.
+Use `FieldOptions(unrestricted=True)` to accept non-C0 bytes unchanged in
+every editable position. Both modes map remote UTF-8 input to CP437 on
+UTF-8 connections. See the [native byte classes](../api/od_edit_str.md#eight-bit-input).
+
 ## Return value
 
 An `EditedField` containing bytes and an `EditAction` of ACCEPTED, CANCELLED,

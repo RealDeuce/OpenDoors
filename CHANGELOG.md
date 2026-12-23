@@ -33,6 +33,13 @@ Traditional OpenDoors version 6.40.
 
 ### Door development
 
+- Added `EDIT_FLAG_CP437` for CP437 Latin letters and case conversion in
+  formatted fields. Greek and drawing characters are allowed in printable
+  positions. Use `EDIT_FLAG_UNRESTRICTED` to accept non-C0 bytes unchanged
+  in editable positions, or `EFLAG_CP437` for high bytes in multiline text.
+  C++, Go, Python and Rust expose the same choices. Existing modes keep
+  their original character rules.
+
 - Added standalone UTF-8 and CP437 string and code point conversions.
   Pass a replacement byte or zero to `od_utf8_to_cp437()` to replace or
   strip characters without a mapping.

@@ -66,6 +66,11 @@ func EditField(text, format string, y, x int, normal, active, blank byte, flags 
 	p := (*C.char)(unsafe.Pointer(&buf[0]))
 	q := C.CString(format)
 	defer C.free(unsafe.Pointer(q))
+	if flags&(C.EDIT_FLAG_CP437|C.EDIT_FLAG_UNRESTRICTED) != 0 {
+		_, _, _, _, utf8 := Terminal()
+		C.od_set_input_utf8(C.BOOL(flag(utf8)))
+		defer C.od_set_input_utf8(0)
+	}
 	C.odgo_begin()
 	a := C.od_edit_str(p, q, C.INT(y+1), C.INT(x+1), C.BYTE(normal), C.BYTE(active), C.char(blank), C.WORD(flags))
 	return C.GoString(p), int(a), int(C.odgo_boolean(flag(a != C.EDIT_RETURN_ERROR)))
@@ -84,13 +89,19 @@ func odgo_menu() (result C.int) {
 	return C.EDIT_MENU_DO_NOTHING
 }
 
-func Edit(text string, n, left, top, right, bottom, format int, grow bool, menu func() bool) (string, int) {
+func Edit(text string, n, left, top, right, bottom, format int, grow, cp437 bool, menu func() bool) (string, int) {
 	buf := C.calloc(C.size_t(n), 1)
 	if buf == nil {
 		return "", C.ERR_MEMORY
 	}
 	copy(unsafe.Slice((*byte)(buf), n), text)
 	opts := C.tODEditOptions{nAreaLeft: C.INT(left), nAreaTop: C.INT(top), nAreaRight: C.INT(right), nAreaBottom: C.INT(bottom), TextFormat: C.tODEditTextFormat(format)}
+	if cp437 {
+		opts.dwEditFlags = C.EFLAG_CP437
+		_, _, _, _, utf8 := Terminal()
+		C.od_set_input_utf8(C.BOOL(flag(utf8)))
+		defer C.od_set_input_utf8(0)
+	}
 	editorMenu = menu
 	defer func() { editorMenu = nil }()
 	C.odgo_options(&opts, flag(menu != nil), flag(grow))

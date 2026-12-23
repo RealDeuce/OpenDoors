@@ -143,6 +143,8 @@ class Surface(unittest.TestCase):
             "Door.open_bitmap": "Door.bitmap", "Door.scroll_with": "Door.scroll",
             "Door.poll_event": "Door.read_event", "Door.read_event_timeout": "Door.read_event",
             "Door.read_byte_timeout": "Door.read_byte", "Door.edit_multiline_with": "Door.edit_multiline",
+            "Door.edit_field_with_input": "Door.edit_field",
+            "Door.edit_multiline_with_input": "Door.edit_multiline",
             "Door.with_unsolicited_output_disabled": "Door.suppress_unsolicited_output",
             "DoorBuilder.args": "Door.from_args", "DoorBuilder.parse_args": "Door.from_args",
             "DoorBuilder.init": "Door.__enter__", "DoorBuilder.run": "Door.__exit__",
@@ -218,6 +220,11 @@ class Surface(unittest.TestCase):
                 actual = {field.name for field in fields(record)}
             else:
                 actual = set(record._fields)
+            # Python carries the Rust EditorInput argument in these options.
+            if name in {"FieldOptions", "MultilineOptions"}:
+                expected.add("cp437")
+            if name == "FieldOptions":
+                expected.add("unrestricted")
             if name == "User":
                 expected.add("name_bytes")
             self.assertEqual(expected, actual, name)

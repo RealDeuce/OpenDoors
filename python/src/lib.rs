@@ -728,9 +728,19 @@ impl Session {
         initial: Option<&[u8]>,
         options: &Value<'_>,
     ) -> PyResult<Object> {
+        let cp437: bool = field(options, "cp437")?;
+        let input = if field(options, "unrestricted")? {
+            od::EditorInput::Unrestricted
+        } else if cp437 {
+            od::EditorInput::Cp437
+        } else {
+            od::EditorInput::Normal
+        };
         let options = od::FieldOptions::read(options)?;
-        self.call(py, |d| d.edit_field(format, initial, options))?
-            .object(py)
+        self.call(py, |d| {
+            d.edit_field_with_input(format, initial, options, input)
+        })?
+        .object(py)
     }
     fn edit_multiline(
         &self,
@@ -739,15 +749,18 @@ impl Session {
         options: &Value<'_>,
         menu: Option<Object>,
     ) -> PyResult<Object> {
-        let options = od::MultilineOptions::read(options)?;
-        let Some(menu) = menu else {
-            return self
-                .call(py, |d| d.edit_multiline(initial, options))?
-                .object(py);
+        let input = if field(options, "cp437")? {
+            od::EditorInput::Cp437
+        } else {
+            od::EditorInput::Normal
         };
+        let options = od::MultilineOptions::read(options)?;
         let errors = Errors::default();
         let result = self.call(py, |d| {
-            d.edit_multiline_with(initial, options, |door, text| {
+            d.edit_multiline_with_input(initial, options, input, |door, text| {
+                let Some(menu) = menu.as_ref() else {
+                    return Ok(od::MenuAction::Exit);
+                };
                 Ok(errors.run(od::MenuAction::Exit, |py| {
                     EDITOR.with(|slot| {
                         slot.lend(door, || {

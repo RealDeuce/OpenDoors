@@ -20,6 +20,7 @@ The editor works on a CP437 copy of the initial text. Set the following members 
 | `capacity` | Initial buffer size in encoded bytes including the terminator. Defaults to 4096. |
 | `grow` | Allow the editor to request a larger buffer. Defaults to false. |
 | `on_menu` | Optional `std::function<bool()>`. Return true to finish or false to resume editing. |
+| `cp437` | Allow all high bytes as text, including Greek letters and drawing characters. In a UTF-8 session remote characters are mapped to CP437. Defaults to false. |
 
 Even with growth enabled the initial message and its terminator must fit. The
 binding owns the buffer throughout editing.

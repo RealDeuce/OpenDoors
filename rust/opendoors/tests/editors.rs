@@ -3,7 +3,8 @@ mod socket;
 mod support;
 
 use opendoors::{
-    Door, EditAction, Error, FieldOptions, MenuAction, MultilineOptions, Rect, Result, TextFormat,
+    Door, EditAction, EditorInput, Error, FieldOptions, MenuAction, MultilineOptions, Rect, Result,
+    TextFormat,
 };
 use std::{
     io::Write,
@@ -50,6 +51,40 @@ fn child() -> Result<()> {
             let field = d.edit_field("#%9*CADFHL'-'MTUWXY?", None, opts)?;
             assert_eq!(field.action, EditAction::Accepted);
             assert_eq!(field.bytes, b"7 -!db/Faq-J+Rw3N@");
+            // DEL is translated to the Delete command before byte validation.
+            peer.write_all(b"\xe0\xe4\x82\x90\xdb\xa4\xfe\x82\x7f\xff\r")?;
+            let field = d.edit_field_with_input("MLX*U**", None, opts, EditorInput::Cp437)?;
+            assert_eq!(field.bytes, b"\x90\x82\xa4\xfe\x90\xff");
+            peer.write_all(b"\x01a\x82\xe0\r")?;
+            let field = d.edit_field_with_input("U'-'#Y", None, opts, EditorInput::Unrestricted)?;
+            assert_eq!(field.bytes, b"a-\x82\xe0");
+            peer.write_all(b"\r")?;
+            let field =
+                d.edit_field_with_input("MM", Some(b"\x82\x90"), opts, EditorInput::Cp437)?;
+            assert_eq!(field.bytes, b"\x90\x82");
+            d.set_encoding(opendoors::Encoding::Utf8)?;
+            peer.write_all("αé\rßα\u{1a}éé\u{1a}é".as_bytes())?;
+            let field = d.edit_field_with_input("U", None, opts, EditorInput::Cp437)?;
+            assert_eq!(field.bytes, b"\x90");
+            let mut calls = 0;
+            let text = d.edit_multiline_with_input(
+                b"",
+                MultilineOptions::default(),
+                EditorInput::Cp437,
+                |door, _| {
+                    calls += 1;
+                    if calls == 1 {
+                        assert_eq!(door.read_key_byte()?, 0xc3);
+                        assert_eq!(door.read_key_byte()?, 0xa9);
+                        return Ok(MenuAction::Resume);
+                    }
+                    Ok(MenuAction::Exit)
+                },
+            )?;
+            assert!(text.bytes.starts_with(b"\xe1\xe0\x82"));
+            assert_eq!(d.read_key_byte()?, 0xc3);
+            assert_eq!(d.read_key_byte()?, 0xa9);
+            d.set_encoding(opendoors::Encoding::Cp437)?;
             let fields = FieldOptions {
                 field_mode: true,
                 ..opts
@@ -144,6 +179,11 @@ fn child() -> Result<()> {
             assert_eq!(calls, 2);
             assert_eq!(text.capacity, 79);
             assert!(text.bytes.starts_with(b"AB"));
+            peer.write_all(b"\x82\xe0\xdb\xff\x1a")?;
+            let high = d.edit_multiline_with_input(b"", opts, EditorInput::Cp437, |_, _| {
+                Ok(MenuAction::Exit)
+            })?;
+            assert!(high.bytes.starts_with(b"\x82\xe0\xdb\xff"));
             let grow = MultilineOptions {
                 capacity: 3,
                 grow: true,

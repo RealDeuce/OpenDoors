@@ -344,9 +344,9 @@ including on an error return.
 
 #### `dwEditFlags`
 
-Set this member to [`EFLAG_NORMAL`](constants/input.md#eflag_normal). No other
-public multiline editor flags are defined, and the current implementation does
-not read `dwEditFlags`.
+Set this member to [`EFLAG_NORMAL`](constants/input.md#eflag_normal) for
+the default character rules or [`EFLAG_CP437`](constants/input.md#eflag_cp437)
+to accept all high bytes as text.
 
 #### `pszFinalBuffer`
 

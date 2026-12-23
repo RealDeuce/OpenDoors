@@ -1,6 +1,18 @@
 use crate::{backend, Destination, Door, Error, Rect, Result};
 use std::ops::RangeInclusive;
 
+/// Character policy for [Door::edit_field_with_input] and [Door::edit_multiline_with_input].
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum EditorInput {
+    /// Preserve the native editor's original character rules.
+    #[default]
+    Normal,
+    /// Allow CP437 Latin letters in text classes and all high bytes in printable positions.
+    Cp437,
+    /// Accept bytes 0x20 through 0xff unchanged in editable positions. Keep literals and commands.
+    Unrestricted,
+}
+
 /// How a formatted field finished editing.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum EditAction {
@@ -188,7 +200,18 @@ impl Door {
         initial: Option<&[u8]>,
         options: FieldOptions,
     ) -> Result<EditedField> {
-        self.session.edit_field(format, initial, options)
+        self.edit_field_with_input(format, initial, options, EditorInput::Normal)
+    }
+
+    /// Like [Door::edit_field], with an explicit policy for editable positions.
+    pub fn edit_field_with_input(
+        &mut self,
+        format: &str,
+        initial: Option<&[u8]>,
+        options: FieldOptions,
+        input: EditorInput,
+    ) -> Result<EditedField> {
+        self.session.edit_field(format, initial, options, input)
     }
 
     /// Edit a byte document. Escape or Ctrl-Z finishes with the current text.
@@ -210,6 +233,19 @@ impl Door {
         options: MultilineOptions,
         menu: impl FnMut(&mut Door, &[u8]) -> Result<MenuAction>,
     ) -> Result<EditedText> {
-        backend::edit_multiline(self, initial, options, menu)
+        self.edit_multiline_with_input(initial, options, EditorInput::Normal, menu)
+    }
+
+    /// Like [Door::edit_multiline_with], with a choice of accepted bytes.
+    /// Cp437 and Unrestricted both allow high bytes because there is no field mask.
+    /// Use `|_, _| Ok(MenuAction::Exit)` to finish on Escape or Ctrl-Z.
+    pub fn edit_multiline_with_input(
+        &mut self,
+        initial: &[u8],
+        options: MultilineOptions,
+        input: EditorInput,
+        menu: impl FnMut(&mut Door, &[u8]) -> Result<MenuAction>,
+    ) -> Result<EditedText> {
+        backend::edit_multiline(self, initial, options, input, menu)
     }
 }

@@ -58,6 +58,12 @@ Combine flags with the Go bitwise OR operator. Zero enables ordinary editing.
 | `PermanentLiterals` | Display fixed literals throughout editing and disable insertion. |
 | `LeaveBlank` | Return empty text when only leading literals remain. |
 | `ShowSize` | Omit the extra displayed cursor cell. |
+| `CP437Field` | Accept Latin CP437 letters in text classes and high bytes in `*` positions. |
+| `Unrestricted` | Accept non-C0 bytes unchanged in editable positions. Overrides `CP437Field`. |
+
+With either flag, the editor maps remote UTF-8 input to CP437 in a UTF-8
+session. See the [byte classes and case pairs](../api/od_edit_str.md#eight-bit-input).
+Greek letters are allowed in printable positions and excluded from letter classes.
 
 Use Left, Right, Home and End to move. Insert toggles overwrite when allowed.
 Ctrl-Y clears the field. Enter or Ctrl-Z attempts to accept the value.

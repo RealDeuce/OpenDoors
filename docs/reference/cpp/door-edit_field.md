@@ -34,6 +34,11 @@ before saving the value that Escape can restore.
 | `permanent_literals` | Keep literals fixed and visible. |
 | `leave_blank` | Return empty text when only leading literals remain. |
 | `show_size` | Omit the extra cursor cell after the field. |
+| `cp437` | Allow CP437 Latin letters in text classes and high bytes in `*` positions. |
+| `unrestricted` | Accept non-C0 bytes unchanged in editable positions. Overrides `cp437`. |
+
+With either flag, the editor maps remote UTF-8 input to CP437 in a UTF-8
+session. See the [byte classes and case pairs](../api/od_edit_str.md#eight-bit-input).
 
 All flags default to false. Leave space for the extra cursor cell unless `show_size`
 is set.

@@ -23,15 +23,19 @@ func TestInvalidChoices(t *testing.T) {
 }
 
 func TestCapabilities(t *testing.T) {
-	for _, name := range []string{"screen", "session", "edit", "files", "settings", "process", "bitmap", "queue"} {
+	for _, name := range []string{"screen", "session", "edit", "editUTF8", "files", "settings", "process", "bitmap", "queue"} {
 		t.Run(name, func(t *testing.T) {
-			remoteCase := name == "edit" || name == "files"
+			remoteCase := name == "edit" || name == "editUTF8" || name == "files"
 			isolated(t, "TestCapabilities", name, remoteCase, func(t *testing.T) {
 				cfg := od.Config{Local: true, Silent: true}
 				var setup od.Setup
 				var keys func(string)
 				if remoteCase {
-					c, peer := remote(t, false, "IBM437", true)
+					charset := "IBM437"
+					if name == "editUTF8" {
+						charset = "UTF-8"
+					}
+					c, peer := remote(t, false, charset, true)
 					cfg = c
 					keys = func(s string) { send(t, peer, s) }
 				}
@@ -188,6 +192,18 @@ func TestCapabilities(t *testing.T) {
 						if _, ok, err := d.ShowMenu("file", "A\r"); ok || err != nil {
 							t.Fatal(ok, err)
 						}
+					case "editUTF8":
+						keys("αé\réα\x1a")
+						value, _, err := d.EditField(od.Field{Format: "U", Row: 2, Options: od.CP437Field})
+						must(t, err)
+						if value != "É" {
+							t.Fatal(value)
+						}
+						text, err := d.EditTextCP437("", od.TextEditor{})
+						must(t, err)
+						if text != "éα" {
+							t.Fatal(text)
+						}
 					case "edit":
 						keys("b")
 						choice, err := d.Popup(od.PopupMenu{Items: []string{"^Alpha", "^Beta"}, Keep: true})
@@ -201,6 +217,24 @@ func TestCapabilities(t *testing.T) {
 						must(t, err)
 						if action != od.EditAccept || value != "12" {
 							t.Fatal(value, action)
+						}
+						keys("\xe0\x82\r")
+						value, _, err = d.EditField(od.Field{Format: "U", Row: 2, Options: od.CP437Field})
+						must(t, err)
+						if value != "É" {
+							t.Fatal(value)
+						}
+						keys("a!\r")
+						value, _, err = d.EditField(od.Field{Format: "U#", Row: 2, Options: od.Unrestricted})
+						must(t, err)
+						if value != "a!" {
+							t.Fatal(value)
+						}
+						keys("\x82\xe0\x1a")
+						high, err := d.EditTextCP437("", od.TextEditor{})
+						must(t, err)
+						if high != "éα" {
+							t.Fatal(high)
 						}
 						keys("a2z1\r")
 						value, err = d.ReadLineRange(8, '0', '9')

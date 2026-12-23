@@ -9,6 +9,7 @@ struct editor {
     std::vector<char> bytes;
     const std::function<bool()>& menu;
     std::exception_ptr failure;
+    bool utf8{};
     static inline thread_local editor* current{};
     editor* previous;
 
@@ -29,7 +30,12 @@ struct editor {
 
     static tODEditMenuResult choose(void*) noexcept
     {
-        try { return current->menu() ? EDIT_MENU_EXIT_EDITOR : EDIT_MENU_DO_NOTHING; }
+        if (current->utf8) od_set_input_utf8(false);
+        try {
+            bool done = current->menu();
+            if (current->utf8) od_set_input_utf8(true);
+            return done ? EDIT_MENU_EXIT_EDITOR : EDIT_MENU_DO_NOTHING;
+        }
         catch (...) {
             current->failure = std::current_exception();
             return EDIT_MENU_EXIT_EDITOR;
@@ -146,11 +152,17 @@ inline edit_result door::edit_field(position at, std::string_view format,
         | (o.cancel ? EDIT_FLAG_ALLOW_CANCEL : 0) | (o.fill ? EDIT_FLAG_FILL_STRING : 0)
         | (o.auto_enter ? EDIT_FLAG_AUTO_ENTER : 0) | (o.auto_delete ? EDIT_FLAG_AUTO_DELETE : 0)
         | (o.keep_blank ? EDIT_FLAG_KEEP_BLANK : 0) | (o.permanent_literals ? EDIT_FLAG_PERMALITERAL : 0)
-        | (o.leave_blank ? EDIT_FLAG_LEAVE_BLANK : 0) | (o.show_size ? EDIT_FLAG_SHOW_SIZE : 0);
+        | (o.leave_blank ? EDIT_FLAG_LEAVE_BLANK : 0) | (o.show_size ? EDIT_FLAG_SHOW_SIZE : 0)
+        | (o.cp437 ? EDIT_FLAG_CP437 : 0) | (o.unrestricted ? EDIT_FLAG_UNRESTRICTED : 0);
+    const auto row = detail::coordinate(at.row);
+    const auto column = detail::coordinate(at.column);
     WORD result{};
+    bool utf8 = (o.cp437 || o.unrestricted) && detail::terminal(native_).charset == encoding::utf8;
     native_.checked("edit field", [&] {
-        result = od_edit_str(text.data(), mask.data(), detail::coordinate(at.row),
-            detail::coordinate(at.column), o.normal, o.highlight, o.blank, flags);
+        if (utf8) od_set_input_utf8(true);
+        result = od_edit_str(text.data(), mask.data(), row, column,
+            o.normal, o.highlight, o.blank, flags);
+        if (utf8) od_set_input_utf8(false);
         return result != EDIT_RETURN_ERROR;
     });
     edit_action action;
@@ -183,12 +195,16 @@ inline std::string door::edit_multiline(std::string_view initial, multiline_opti
     case text_format::ftsc: options.TextFormat = FORMAT_FTSC_MESSAGE; break;
     case text_format::no_wrap: options.TextFormat = FORMAT_NO_WORDWRAP; break;
     }
+    if (o.cp437) options.dwEditFlags = EFLAG_CP437;
     if (o.on_menu) options.pfMenuCallback = detail::editor::choose;
     if (o.grow) options.pfBufferRealloc = detail::editor::grow;
     detail::editor edit(o.capacity, o.on_menu);
+    edit.utf8 = o.cp437 && detail::terminal(native_).charset == encoding::utf8;
     std::copy(text.begin(), text.end(), edit.bytes.begin());
     native_.checked("multiline editor", [&] {
+        if (edit.utf8) od_set_input_utf8(true);
         auto status = od_multiline_edit(edit.bytes.data(), static_cast<UINT>(o.capacity), &options);
+        if (edit.utf8) od_set_input_utf8(false);
         if (edit.failure) std::rethrow_exception(edit.failure);
         return status == OD_MULTIEDIT_SUCCESS;
     });

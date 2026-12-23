@@ -150,9 +150,11 @@ def until(peer, marker):
 
 
 def capabilities(directory, program, case):
-    with launch(directory, [program, case]) as peer:
-        for marker, data in [(b"field", b"2\r"), (b"popup", b"n"),
-                             (b"editor", b"hello\x1a\x1a"), (b"range", b"a42\r"),
+    with launch(directory, [program, case], encoding="UTF-8") as peer:
+        for marker, data in [(b"field", b"2\r"), (b"bytes", "é".encode()),
+                             (b"latin", "αé\r".encode()),
+                             (b"free", b"a!\r"), (b"popup", b"n"),
+                             (b"editor", "héllo\x1a\x1a".encode()), (b"range", b"a42\r"),
                              (b"answer", b"\r\ny"), (b"key", b"z"), (b"event", b"\0")]:
             until(peer, marker + b"-start")
             peer.sendall(data)

@@ -467,6 +467,8 @@ Formatting and navigation for [edit_field](Door-edit_field.md). Positions start 
 | `fixed_literals: bool = False` | Keep quoted literals visible and fixed in position. |
 | `leave_blank: bool = False` | Return empty when only leading literals were entered. |
 | `show_size: bool = False` | Omit the extra displayed cursor cell. |
+| `cp437: bool = False` | Allow Latin CP437 letters in text classes and all high bytes in `*` positions. |
+| `unrestricted: bool = False` | Accept non-C0 bytes unchanged in editable positions. Overrides `cp437`. |
 
 ## FifoTrigger
 
@@ -719,6 +721,7 @@ Buffer and display options for `Door.edit_multiline`.
 | `format: TextFormat = TextFormat.PARAGRAPHS` | How to wrap text and store line breaks. |
 | `capacity: int = 3999` | Initial capacity in bytes of text. Excludes the reserved terminator. |
 | `grow: bool = False` | Permit V6 to request additional storage during editing. |
+| `cp437: bool = False` | Allow all high bytes as text. |
 
 ## NativeError
 

@@ -50,6 +50,10 @@ char name[36];
 od_input_str(name, 35, 32, 126);
 ```
 
+To include all high bytes and exclude C0 controls, use
+`od_input_str(name, 35, 32, 255)`. This range includes DEL (`0x7F`).
+The simple reader has no format classes or case conversion.
+
 Use [`od_edit_str()`](od_edit_str.md) when the application needs formatted
 fields, cursor movement, editing of an existing value, password display, or a
 distinguishable cancel result. Use

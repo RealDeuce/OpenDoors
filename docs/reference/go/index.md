@@ -16,7 +16,7 @@ absolute deadlines, reservations, operator callbacks and child programs.
 | --- | --- |
 | Configure the launcher or read a custom keyword | [RunWith](Config-RunWith.md) and [callbacks](callbacks.md#launcher-hooks) |
 | Inspect or customize a record | [Settings](Door-Settings.md), [UpdateSettings](Door-UpdateSettings.md) and the [field reference](settings.md) |
-| Edit a message or form | [EditText](Door-EditText.md), [EditField](Door-EditField.md) and [Popup](Door-Popup.md) |
+| Edit a message or form | [EditText](Door-EditText.md), [EditTextCP437](Door-EditTextCP437.md), [EditField](Door-EditField.md) and [Popup](Door-Popup.md) |
 | Work with a screen region | [WithWindow](Door-WithWindow.md) and [ReadCells](Door-ReadCells.md) |
 | Draw in the operator window | [WithBitmap](Door-WithBitmap.md) and [console personalities](callbacks.md#console-personalities) |
 | Share a deadline across calls | [Elapsed](Door-Elapsed.md), [ReadEventUntil](Door-ReadEventUntil.md) and [Reservation.WaitUntil](Reservation-WaitUntil.md) |

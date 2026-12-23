@@ -487,6 +487,7 @@ nav:
                   - Door.ReadLineRange: reference/go/Door-ReadLineRange.md
                   - Door.EditField: reference/go/Door-EditField.md
                   - Door.EditText: reference/go/Door-EditText.md
+                  - Door.EditTextCP437: reference/go/Door-EditTextCP437.md
                   - EditorMenu.Popup: reference/go/EditorMenu-Popup.md
               - Hotkeys and popups:
                   - Door.HotkeyMenu: reference/go/Door-HotkeyMenu.md
@@ -952,8 +953,10 @@ nav:
                   - Door::read_line: reference/rust/Door-read_line.md
                   - Door::read_line_bytes: reference/rust/Door-read_line_bytes.md
                   - Door::edit_field: reference/rust/Door-edit_field.md
+                  - Door::edit_field_with_input: reference/rust/Door-edit_field_with_input.md
                   - Door::edit_multiline: reference/rust/Door-edit_multiline.md
                   - Door::edit_multiline_with: reference/rust/Door-edit_multiline_with.md
+                  - Door::edit_multiline_with_input: reference/rust/Door-edit_multiline_with_input.md
                   - Door::answer: reference/rust/Door-answer.md
           - Rust binary I/O and services:
               - Overview: reference/rust/services.md

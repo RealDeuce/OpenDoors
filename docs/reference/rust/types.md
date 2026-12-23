@@ -421,6 +421,16 @@ Contents and final usable byte capacity of a multiline edit.
 | `bytes: Vec<u8>` | Final text without the native terminator. |
 | `capacity: usize` | Usable bytes after any buffer growth, excluding the terminator. |
 
+## EditorInput
+
+Character policy for [`Door::edit_field_with_input`](Door-edit_field_with_input.md) and [`Door::edit_multiline_with_input`](Door-edit_multiline_with_input.md).
+
+| Member | Meaning |
+| --- | --- |
+| `Normal (default)` | Preserve the native editor's original character rules. |
+| `Cp437` | Allow CP437 Latin letters in text classes and all high bytes in printable positions. |
+| `Unrestricted` | Accept bytes 0x20 through 0xff unchanged in editable positions. Keep literals and commands. |
+
 ## Encoding
 
 Encoding used on the remote connection. V6 screen cells use CP437. Allow for additional encodings when matching the connection type. Include a wildcard arm when matching.

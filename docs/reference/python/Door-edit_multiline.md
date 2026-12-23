@@ -15,6 +15,10 @@ Related types · [`EditedText`](types.md#editedtext) · [`MenuAction`](types.md#
 
 ## Description
 
+Use `MultilineOptions(cp437=True)` to allow all high bytes as text.
+This maps remote UTF-8 input to CP437 on UTF-8 connections. The returned
+buffer contains CP437 bytes. Editing commands still apply.
+
 Escape and Ctrl-Z finish with the current text. If given, `menu(data)` receives a
 copy of the current bytes at either exit key. Return RESUME to keep editing or EXIT
 to finish. This callback can use ordinary door I/O. Restore any overwritten cells

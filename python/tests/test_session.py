@@ -913,6 +913,12 @@ class Sessions(unittest.TestCase):
                 d.ansi = True
                 peer.sendall(b"7\r")
                 assert d.edit_field("#").bytes == b"7"
+                peer.sendall("αé\r".encode())
+                assert d.edit_field("U", options=FieldOptions(cp437=True)).bytes == b"\x90"
+                peer.sendall(b"a!\r")
+                assert d.edit_field("U#", options=FieldOptions(unrestricted=True)).bytes == b"a!"
+                peer.sendall("éα\x1a".encode())
+                assert d.edit_multiline(options=MultilineOptions(cp437=True)).bytes.startswith(b"\x82\xe0")
                 peer.sendall(b"hi\x1a")
                 def menu(data):
                     d.poll()
