@@ -5,6 +5,42 @@ including the Go and C++ work in progress. Repeat the applicable checks
 on the final commit. The [release checklist](../RELEASING.md) covers
 the separate hosted rehearsal, public tags and package publication.
 
+## Windows chat shutdown on 2026-12-23
+
+On `6cc4bc3` the [MSVC x86 Shared job](https://github.com/RealDeuce/OpenDoors/actions/runs/51398342196/job/158811626231)
+reported a segfault in `acceptance.windows_chat`. Its CTest logs had no
+stack trace. The following evidence comes from MinGW shared builds under
+Wine on FreeBSD.
+
+To reproduce, use a disposable copy of `tests/acceptance/windows_chat_test.c`.
+In `BeforeChat`, save the frame thread ID before confirming the close.
+After sending `IDYES`, wait for `IsWindow(frame)` to become false within
+the existing five-second deadline. Post `WM_NULL` to the saved thread
+with `PostThreadMessage` and, if posted, allow 50 ms for delivery before
+returning to the door.
+
+Both original DLLs faulted reading the accelerator handle through a null
+window data pointer. With MinGW RelWithDebInfo and Wine DLL load tracing,
+the x86 fault at DLL offset `0x2fc94` read `0x20`, and the x64 fault at
+`0x2e7c6` read `0x40`. Both mapped to `ODFrameTranslateAccelerator` at
+`src/ODFrame.c:1654` in that revision. A native Windows dump would be
+needed to confirm the same fault site in the hosted run.
+
+The isolated regression command was
+
+```sh
+tools/unit-xvfb --display :164 run --platform windows \
+  --windows-architecture x64 --cc x86_64-w64-mingw32-gcc \
+  --wine /usr/local/bin/wine64.bin --function ODFrameMessageLoop --coverage
+```
+
+Before the fix, the loop fetched another message after dispatch destroyed
+the frame and tried to translate a message when a sent close destroyed
+the frame during `GetMessage`. Both cases and normal dispatch passed on
+x86 and x64 after checking that the frame was still active before and
+after the wait. On each architecture, both the original chat test and
+the queued-message reproduction passed ten consecutive runs.
+
 ## Binding version alignment on 2026-12-23
 
 FreeBSD amd64, local working tree. The binding packages now share the

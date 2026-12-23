@@ -7388,7 +7388,7 @@
           "name": "ODFrameMessageLoop",
           "signature_line": 1592,
           "body_line": 1607,
-          "end_line": 1624,
+          "end_line": 1629,
           "platforms": [
             "windows"
           ],
@@ -7396,9 +7396,9 @@
         },
         {
           "name": "ODFrameTranslateAccelerator",
-          "signature_line": 1624,
-          "body_line": 1641,
-          "end_line": 1656,
+          "signature_line": 1629,
+          "body_line": 1646,
+          "end_line": 1661,
           "platforms": [
             "windows"
           ],
@@ -7406,9 +7406,9 @@
         },
         {
           "name": "ODFrameThreadProc",
-          "signature_line": 1656,
-          "body_line": 1670,
-          "end_line": 1707,
+          "signature_line": 1661,
+          "body_line": 1675,
+          "end_line": 1712,
           "platforms": [
             "windows"
           ],
@@ -7416,9 +7416,9 @@
         },
         {
           "name": "ODFrameStart",
-          "signature_line": 1707,
-          "body_line": 1722,
-          "end_line": 1771,
+          "signature_line": 1712,
+          "body_line": 1727,
+          "end_line": 1776,
           "platforms": [
             "windows"
           ],
@@ -7426,9 +7426,9 @@
         },
         {
           "name": "ODFramePostThreadQuit",
-          "signature_line": 1771,
-          "body_line": 1783,
-          "end_line": 1791,
+          "signature_line": 1776,
+          "body_line": 1788,
+          "end_line": 1796,
           "platforms": [
             "windows"
           ],
@@ -7436,9 +7436,9 @@
         },
         {
           "name": "ODFrameRequestShutdown",
-          "signature_line": 1791,
-          "body_line": 1804,
-          "end_line": 1827,
+          "signature_line": 1796,
+          "body_line": 1809,
+          "end_line": 1832,
           "platforms": [
             "windows"
           ],
@@ -7446,9 +7446,9 @@
         },
         {
           "name": "ODFrameShutdown",
-          "signature_line": 1827,
-          "body_line": 1837,
-          "end_line": 1869,
+          "signature_line": 1832,
+          "body_line": 1842,
+          "end_line": 1874,
           "platforms": [
             "windows"
           ],
@@ -7456,9 +7456,9 @@
         },
         {
           "name": "ODFrameMessageDlgProc",
-          "signature_line": 1869,
-          "body_line": 1889,
-          "end_line": 1932,
+          "signature_line": 1874,
+          "body_line": 1894,
+          "end_line": 1937,
           "platforms": [
             "windows"
           ],
