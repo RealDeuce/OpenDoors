@@ -39,29 +39,35 @@ class Examples(unittest.TestCase):
                telnet=False, encoding="IBM437", status=0):
         args = self.command(program)
         with socket.create_server(("127.0.0.1", 0)) as listener, \
-                socket.create_connection(listener.getsockname()) as peer:
-            stream, _ = listener.accept()
-            with stream:
-                path = self.root / f"node-{node}.drp"
-                path.write_text(
-                    f"1.0\nsocket\n{stream.fileno()}\n{user}\nID-{node}\n80\n25\n"
-                    f"{'Y' if ansi else 'N'}\nN\n1.332\n\n{encoding}\nen-US\n"
-                    f"Example BBS\nFixture\nOperator\n42\n{node}\nN\n", encoding="utf-8")
-                env = dict(clean_env(), BBSDEV_DRP=str(path), OPENDOORS_LOCAL_DISPLAY="off")
-                if telnet:
-                    del env["BBSDEV_DRP"]
-                    (self.root / "door32.sys").write_text(
-                        f"2\n{stream.fileno()}\n38400\nBBS\n17\nAda\nAda\n42\n60\n1\n3\n",
-                        encoding="ascii")
-                    args.extend(["--drop", "door32.sys", "--telnet-binary", "both"])
-                if os.name == "nt":
-                    stream.set_inheritable(True)
-                    handles = {"close_fds": False}
-                else:
-                    handles = {"pass_fds": (stream.fileno(),)}
-                child = subprocess.Popen(args, cwd=self.root, env=env,
-                                         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                         stderr=subprocess.PIPE, **handles)
+                socket.create_connection(listener.getsockname()) as peer, \
+                listener.accept()[0] as stream:
+            path = self.root / f"node-{node}.drp"
+            path.write_text(
+                f"1.0\nsocket\n{stream.fileno()}\n{user}\nID-{node}\n80\n25\n"
+                f"{'Y' if ansi else 'N'}\nN\n1.332\n\n{encoding}\nen-US\n"
+                f"Example BBS\nFixture\nOperator\n42\n{node}\nN\n", encoding="utf-8")
+            env = dict(clean_env(), BBSDEV_DRP=str(path), OPENDOORS_LOCAL_DISPLAY="off")
+            if telnet:
+                del env["BBSDEV_DRP"]
+                (self.root / "door32.sys").write_text(
+                    f"2\n{stream.fileno()}\n38400\nBBS\n17\nAda\nAda\n42\n60\n1\n3\n",
+                    encoding="ascii")
+                args.extend(["--drop", "door32.sys", "--telnet-binary", "both"])
+            if os.name == "nt":
+                stream.set_inheritable(True)
+                handles = {"close_fds": False}
+            else:
+                handles = {"pass_fds": (stream.fileno(),)}
+            child = subprocess.Popen(args, cwd=self.root, env=env,
+                                     stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                     stderr=subprocess.PIPE, **handles)
+            if os.name == "nt":
+                # Keep the launcher's socket alive until the peer has received
+                # the final prompt. Winsock teardown can reset the last handle
+                # when the door exits with output still in flight.
+                stream.set_inheritable(False)
+            else:
+                stream.close()
             transcript = bytearray()
             limit = time.monotonic() + 12
             start = 0
