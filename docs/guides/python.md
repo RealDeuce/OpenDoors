@@ -1,6 +1,6 @@
 # Writing a Python door
 
-The Python package is an unpublished candidate. It uses a private PyO3
+The [Python package](https://pypi.org/project/opendoors/) uses a private PyO3
 extension built on the [safe Rust library](rust.md). The wheel includes
 the OpenDoors console library. A wheel installation needs a matching
 platform and GIL-enabled CPython 3.11 or later. See the
@@ -11,13 +11,14 @@ For method signatures and return values, see the [Python API reference](../refer
 
 ## Run Hello
 
-Use a virtual environment. Point `WHEEL_DIR` at a directory containing
-the appropriate candidate wheel, such as `build/python-dist` after
-verification. The following command installs from that directory offline.
+Install the wheel from PyPI in a virtual environment.
 
 ```sh
-python -m pip install --no-index --only-binary=:all: --find-links "$WHEEL_DIR" opendoors
+python -m pip install --only-binary=:all: opendoors==6.4.0
 ```
+
+For an offline installation, append `--no-index --find-links "$WHEEL_DIR"`
+with `WHEEL_DIR` set to the directory containing the appropriate wheel.
 
 Save this script as `hello.py`.
 

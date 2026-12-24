@@ -1,5 +1,89 @@
 # OpenDoors 6.4.0 pre-release checks
 
+## OpenDoors 6.40 release
+
+[Tag `v6.4.0`](https://github.com/RealDeuce/OpenDoors/releases/tag/v6.4.0)
+points to `93e4c966b770cf8abe6a8923efb96766ae9a2379`.
+The [Release workflow](https://github.com/RealDeuce/OpenDoors/actions/runs/51479863551)
+passed all 50 jobs after one retry for macOS arm64 runner capacity.
+The release date and license notices changed after the branch rehearsal.
+The tagged run included full strict coverage and acceptance.
+
+The 13 public archives matched the individual build artifacts and combined
+artifact. All 14 public files, including `SHA256SUMS`, passed GitHub
+attestation verification against the tag, release workflow and commit.
+The 11 SDKs had matching versions, build metadata, headers and licenses.
+Both large-model DOS SDKs included `TRIO.TXT`.
+
+On FreeBSD amd64, the source archive passed 104 native tests. The installed
+SDK passed 86 C++ tests and the external consumer for each of Static and
+Shared. The offline documentation index and its local links resolved.
+The companion examples built with both variants.
+
+### Public packages
+
+- The [Go package](https://pkg.go.dev/github.com/RealDeuce/OpenDoors/v6@v6.4.0/go/opendoors)
+  was indexed at `v6.4.0`. The module resolved to `v6.4.0`
+  by exact version and latest lookup at release. The public checksums
+  matched the rehearsal. Go 1.26.12 ran Hello with bundled, vendored
+  and shared builds on FreeBSD. Windows x86 Go coverage was limited
+  to cross-link checks.
+- The crates.io index and downloaded archives matched the reviewed
+  [opendoors-sys](https://crates.io/crates/opendoors-sys/6.4.0) and
+  [opendoors](https://crates.io/crates/opendoors/6.4.0) packages. Both
+  docs.rs builds succeeded. A clean FreeBSD project ran Hello with the
+  release build dependencies and with Cargo's current defaults. Both
+  executables also ran alone outside the application tree.
+- [PyPI](https://pypi.org/project/opendoors/6.4.0/) served the four reviewed
+  wheels and the Linux-built source archive from the
+  [candidate run](https://github.com/RealDeuce/OpenDoors/actions/runs/51464254257).
+  [Fresh installs](https://github.com/RealDeuce/OpenDoors/actions/runs/51487868608)
+  checked wheel names and SHA-256 hashes and ran the 89-test suite on
+  CPython 3.12 on Linux x86-64, Windows x64 and both macOS architectures.
+  The Apple Silicon wheel also ran Hello on CPython 3.14.11.
+  The 6.4.0 package description retains a pre-release availability sentence.
+  BBS tests used disposable loopback sessions.
+
+### Published checksums
+
+The first three groups use SHA-256. The Go entries use the module
+checksums from the fresh application.
+
+```text
+896013821b4b33073784d844a03b963d51f1530351250314cd40a4a06cd8653e  OpenDoors-6.4.0-dos-openwatcom-large.zip
+b6754f984fa45d0a058077165d6d68ed9c24aed4795bbfb3f7acc555df3ef36b  OpenDoors-6.4.0-dos-turboc-2.01-large.zip
+62296f31c0b55436187800eec546af3c06f62bffcf8474fe897ba1fefc0f41ef  OpenDoors-6.4.0-dos32-openwatcom.zip
+8e7e043e2fb78ab6a89c22bb4525fb9bcbc93a2a92a22670ee8f9100cc64cbdd  OpenDoors-6.4.0-examples-and-docs.zip
+6dd80cbb8a2f687b8b2f08679a74153a296f5b46ef9e9d744d8782a21a5a5232  OpenDoors-6.4.0-macos-arm64-11.0.tar.gz
+d76025f1b5084627b740a9002010f372b73cf2697d0d34c54cbfd1529044332f  OpenDoors-6.4.0-macos-x86_64-10.13.tar.gz
+0706e88610ff6b1f243cdaf32127edebd54b15e2c4f64ca124b1f8d59c541b24  OpenDoors-6.4.0-src.tar.gz
+857443a8c0d341677b41205d54860161bd87382b41cfab368757fbe68311079d  OpenDoors-6.4.0-windows-mingw32-i686.zip
+3233ebfd2ea87e74b05e8112137fdca429209d4d20773791e7e31e5a855e9927  OpenDoors-6.4.0-windows-mingw64-x86_64.zip
+0f46701c197ff26edfe4bf932431bae9fb7db12b78aa3b98f7034bd6a2b9434d  OpenDoors-6.4.0-windows-msvc-x64.zip
+3e3d228363dbfa7d81c7dbb93a18b6ae805fe7b451c61fd1d882208b5cf93e4e  OpenDoors-6.4.0-windows-msvc-x86.zip
+b85dcce0d55a3ce50fdb748b84405efaafdbc12882da645153f4dada4c68424b  OpenDoors-6.4.0-windows-openwatcom-x86.zip
+c1822ac87da75bd6969d13e6abd2f1e2db227649137c6ef39a80e7f87b147638  OpenDoors-6.4.0-windows-ucrt64-x86_64.zip
+f3cc80c2a9dd5d32f9d80d9e2bf13dca8df4fee2b37d31a2d6af8067bd2234b6  SHA256SUMS
+```
+
+```text
+cb3d25f0f09d8bc90523cf3f64bafc18a9e1d69cb00992f73fc70c09c9f9cfd1  opendoors-6.4.0.crate
+f430123c44edf9b6abf98bd4ba192ec9dfc29323393f8e194a4d496869e55a7d  opendoors-sys-6.4.0.crate
+```
+
+```text
+c0afb14ebc3bfb22b4fa3de284c26af11a3e7904c3bd985b9c065c8287040690  opendoors-6.4.0-cp311-abi3-macosx_10_12_x86_64.whl
+9233a3ca1391075e3d3e5afbee81aa1a6973193720a5036f421f96819727364b  opendoors-6.4.0-cp311-abi3-macosx_11_0_arm64.whl
+4a7cd150bac90d7c86635fca2ded5467994cfa013c65169a1b5579c3d4870efb  opendoors-6.4.0-cp311-abi3-manylinux_2_34_x86_64.whl
+57259dbb67de7111fe0a5063e419d504729a2c6e938c1b8dd5a9f115c24af43d  opendoors-6.4.0-cp311-abi3-win_amd64.whl
+aa0af85ee31a131960de14207fca4c2e13c442050c9570cf11b28f3c1479816e  opendoors-6.4.0.tar.gz
+```
+
+```text
+github.com/RealDeuce/OpenDoors/v6 v6.4.0 h1:YldahR9DIuOAB/urvcjCQJxCBHL3X/1Ims0+7xiI2vU=
+github.com/RealDeuce/OpenDoors/v6 v6.4.0/go.mod h1:TwH4Fdpp9cnsxiY3DBnHDcM9KpTQghu+zni06kDPkhA=
+```
+
 ## Branch rehearsal on 2026-12-23
 
 The [release rehearsal](https://github.com/RealDeuce/OpenDoors/actions/runs/51444498945)

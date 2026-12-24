@@ -15,15 +15,15 @@ the same build settings you use for the door.
 
 Use Rust 1.100 or later and a C toolchain for the target. On Windows
 include the Windows SDK resource tools for MSVC or windres for MinGW.
-From an existing project, point Cargo at a local checkout.
+In an existing project, add the [safe crate](https://crates.io/crates/opendoors).
 
 ```sh
-cargo add --path /path/to/OpenDoors/rust/opendoors
+cargo add opendoors@6.4.0
 ```
 
-When the Rust workspace is available on GitHub, use
-`cargo add opendoors --git https://github.com/RealDeuce/OpenDoors`.
-After the first crates.io release, use `cargo add opendoors`.
+For development, use `cargo add --path /path/to/OpenDoors/rust/opendoors`
+or `cargo add opendoors --git https://github.com/RealDeuce/OpenDoors`.
+
 The default build links OpenDoors statically. It does not require an SDK,
 CMake, or a separate OpenDoors shared library at runtime. Cargo needs
 its normal access to the build dependencies or a populated offline cache.

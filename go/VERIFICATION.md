@@ -4,7 +4,7 @@ FreeBSD 15.2 amd64 with Clang 21.1.8 and Go 1.26.12. The current
 target is OpenDoors **6.4.0**. The original development checks below
 used an unreleased checkout still labeled 6.3.0. Those observations
 do not establish compatibility with the published 6.3 SDK.
-No package has been published.
+The first public module version is `github.com/RealDeuce/OpenDoors/v6@v6.4.0`.
 
 ## 6.4.0 candidate on 2026-12-23
 

@@ -1,6 +1,7 @@
 # OpenDoors for Go
 
-This unpublished module is under development. See the
+The [Go package](https://pkg.go.dev/github.com/RealDeuce/OpenDoors/v6/go/opendoors)
+bundles the native OpenDoors console library. See the
 [implementation plan](../docs/development/go-implementation-plan.md) and
 [verification record](VERIFICATION.md) for scope and platform evidence.
 The Go toolchain, cgo and a native C compiler are required. Start with Go
@@ -43,19 +44,17 @@ func main() {
 }
 ```
 
-For a local build of the 6.4.0 candidate, point the replacement at the
-repository root. The `/v6` suffix belongs to the module path.
+The `/v6` suffix belongs to the module path.
 
 ```sh
 go mod init example.org/greeting
-go mod edit -require github.com/RealDeuce/OpenDoors/v6@v6.4.0
-go mod edit -replace github.com/RealDeuce/OpenDoors/v6=/path/to/OpenDoors
+go get github.com/RealDeuce/OpenDoors/v6/go/opendoors@v6.4.0
 go run .
 ```
 
-After publication, a fresh application can use
-`go get github.com/RealDeuce/OpenDoors/v6/go/opendoors@v6.4.0`
-in place of both `go mod edit` commands.
+For a local build, run
+`go mod edit -replace github.com/RealDeuce/OpenDoors/v6=/path/to/OpenDoors`
+before `go run .`. Point the replacement at the repository root.
 
 Use a disposable working directory and trusted launcher records. Run a
 single session in a dedicated process. Goroutines can share the door.

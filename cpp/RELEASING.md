@@ -1,6 +1,6 @@
 # C++ SDK release checklist
 
-This is an unpublished part of the hosted SDK. The [native release
+The C++20 headers ship in the desktop SDKs. The [native release
 process](../RELEASING.md) controls versions, authorization and publication.
 There is no separate C++ binary or package version.
 

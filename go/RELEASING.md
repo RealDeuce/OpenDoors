@@ -2,7 +2,7 @@
 
 Start with the [repository release checklist](../RELEASING.md). Run the
 commands from the repository root in a POSIX shell. Use the reviewed native
-6.4.0 commit for the first Go release. The Go module is **unpublished**.
+6.4.0 commit for the first Go release. The first module version is `v6.4.0`.
 Local preparation and version checks work offline. Review CI separately.
 
 | Item | First candidate |

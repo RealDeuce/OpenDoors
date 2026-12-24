@@ -68,17 +68,22 @@ The hosted SDK includes a header-only [C++20 binding](cpp/README.md).
 See [Writing a C++ door](docs/guides/cpp.md) and the
 [Hello, Vote, Ski and Binary examples](cpp/examples/).
 
-The optional [Rust workspace](rust/README.md) builds OpenDoors from source
-by default and can also link an installed 6.4 SDK.
+Use [`opendoors`](https://crates.io/crates/opendoors) for the safe Rust API
+or [`opendoors-sys`](https://crates.io/crates/opendoors-sys) for raw bindings.
+The [Rust workspace](rust/README.md) builds OpenDoors from source by default
+and can also link an installed 6.4 SDK.
 Its [Hello, Vote, Ski and Binary examples](rust/opendoors/examples/) accompany the
 existing C programs. Native and DOS builds remain independent of Cargo.
 
 The optional [Python package](python/README.md) includes a PyO3 extension
 over the safe Rust crate. See [Writing a Python door](docs/guides/python.md)
-and the [example scripts](python/examples/). The package is unpublished.
+and the [example scripts](python/examples/). Install a [PyPI wheel](https://pypi.org/project/opendoors/)
+with `python -m pip install --only-binary=:all: opendoors==6.4.0`.
 
-The unpublished [Go module](go/README.md) builds the console sources with
+The [Go module](go/README.md) builds the console sources with
 cgo by default. Use `-tags opendoors_system` for a matching shared SDK.
+Install the [package](https://pkg.go.dev/github.com/RealDeuce/OpenDoors/v6/go/opendoors)
+with `go get github.com/RealDeuce/OpenDoors/v6/go/opendoors@v6.4.0`.
 See [Writing a Go door](docs/guides/go.md) and the [examples](go/examples/).
 
 ## CMake builds

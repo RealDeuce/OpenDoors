@@ -1,7 +1,7 @@
 # Writing a Go door
 
-The unpublished Go package runs one synchronous door session in a dedicated
-process. It uses cgo and the console sources from the same checkout. Go
+The [Go package](https://pkg.go.dev/github.com/RealDeuce/OpenDoors/v6/go/opendoors)
+runs one synchronous door session in a dedicated process. It uses cgo and the console sources from the same module. Go
 1.26.12 and a C compiler are the minimum tested combination on FreeBSD.
 The [implementation plan](../development/go-implementation-plan.md)
 records the scope and the contract for a future V7 backend.
@@ -17,19 +17,17 @@ example, it prints two lines and waits for one key before returning to the BBS.
 go run ./go/examples/hello --local --silent
 ```
 
-For your own module, start in a new directory and point Go at your checkout.
-The local replacement makes the whole source tree available to cgo.
+For your own module, start in a new directory. The `/v6` suffix identifies
+the major version.
 
 ```sh
 go mod init example.org/greeting
-go mod edit -require github.com/RealDeuce/OpenDoors/v6@v6.4.0
-go mod edit -replace github.com/RealDeuce/OpenDoors/v6=/absolute/path/to/OpenDoors
+go get github.com/RealDeuce/OpenDoors/v6/go/opendoors@v6.4.0
 ```
 
-The module stays at the repository root. The `/v6` suffix identifies
-its major version. After publication, a new application can replace
-the two `go mod edit` commands with
-`go get github.com/RealDeuce/OpenDoors/v6/go/opendoors@v6.4.0`.
+To test a local checkout, run
+`go mod edit -replace github.com/RealDeuce/OpenDoors/v6=/absolute/path/to/OpenDoors`.
+The module lives at the repository root.
 
 To personalize the greeting, create `main.go` with this code.
 

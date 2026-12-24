@@ -27,11 +27,11 @@ earlier compilers yet. For an existing Cargo project, choose one source.
 | Source | Command from the application directory |
 | --- | --- |
 | Local checkout | `cargo add --path /path/to/OpenDoors/rust/opendoors` |
-| Git after the Rust workspace lands | `cargo add opendoors --git https://github.com/RealDeuce/OpenDoors` |
-| crates.io after publication | `cargo add opendoors` |
+| Git | `cargo add opendoors --git https://github.com/RealDeuce/OpenDoors` |
+| [crates.io](https://crates.io/crates/opendoors) | `cargo add opendoors` |
 
 For a reproducible Git dependency, append `--rev` with the reviewed commit.
-The registry release is pending. See the [release checklist](RELEASING.md).
+See the [release checklist](RELEASING.md).
 
 The default `bundled` feature compiles the static console library using
 `cc`. It uses the canonical sources in a checkout and the staged sources in
