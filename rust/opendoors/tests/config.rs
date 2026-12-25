@@ -6,6 +6,9 @@ const MINUTE: Duration = Duration::from_secs(60);
 
 #[test]
 fn command_line_rejects_bad_options_without_exiting() {
+    for mode in ["off", "ansi", "avatar", "rip"] {
+        assert!(Door::builder().args(["--graphics", mode]).is_ok(), "{mode}");
+    }
     for argv in [
         vec!["-d"],
         vec!["--local", "--handle", "3"],
@@ -18,6 +21,11 @@ fn command_line_rejects_bad_options_without_exiting() {
         vec!["--time-left", "32768"],
         vec!["--security", "65536"],
         vec!["--graphics", "bad"],
+        vec!["--graphics", "on"],
+        vec!["--graphics", "0"],
+        vec!["--graphics", "1"],
+        vec!["--graphics", "ascii"],
+        vec!["--graphics", "ANSI"],
         vec!["--handle", "0"],
         vec!["--socket", "-1"],
         vec!["--socket", "18446744073709551616"],
@@ -62,7 +70,15 @@ fn invalid_settings_do_not_consume_the_session() -> Result<()> {
         Door::builder().program("☃", "1").init(),
         Err(Error::Encoding)
     ));
+    let mut overrides = opendoors::LaunchOverrides::default();
+    overrides.graphics = Some(opendoors::GraphicsMode::Avatar);
     let mut door = Door::builder()
+        .overrides(overrides)
+        .graphics(opendoors::Graphics {
+            ansi: false,
+            avatar: false,
+            rip: true,
+        })
         .program("é".repeat(39), "v☃")
         .encoding_errors(EncodingErrors::Replace)
         .node(123)
@@ -106,7 +122,8 @@ fn invalid_settings_do_not_consume_the_session() -> Result<()> {
     }
     assert_eq!(door.system()?.node, 0);
     assert_eq!(door.terminal()?.encoding, Encoding::Utf8);
-    assert!(!door.terminal()?.ansi);
+    let terminal = door.terminal()?;
+    assert!(terminal.ansi && terminal.avatar && !terminal.rip);
     assert_eq!(door.user()?.name, "Grace Hopper");
     assert_eq!(door.user()?.location, "New York");
     assert_eq!(door.user()?.security, 65535);

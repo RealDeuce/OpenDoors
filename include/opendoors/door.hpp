@@ -247,7 +247,8 @@ struct launch_overrides {
     std::optional<std::string> username, location, bbs_name, drop;
     std::optional<int> node, security;
     std::optional<std::chrono::minutes> time_left, max_time;
-    std::optional<bool> graphics, silent;
+    std::optional<graphics_mode> graphics;
+    std::optional<bool> silent;
     std::optional<encoding> charset;
     std::optional<telnet_binary> fallback;
     std::optional<DWORD_PTR> handle, socket;
@@ -259,6 +260,8 @@ class door_builder {
 
     static void validate_source(const launch_overrides& v)
     {
+        if (v.graphics && (*v.graphics < graphics_mode::off || *v.graphics > graphics_mode::rip))
+            throw error(errc::invalid_argument, "graphics");
         if ((v.local && (v.socket || v.handle)) ||
             (v.socket && v.handle))
             throw error(errc::invalid_argument, "conflicting connections");
@@ -361,7 +364,14 @@ class door_builder {
         if (v.location) capture(OD_OVERRIDE_LOCATION, fields::user_location, *v.location);
         if (v.bbs_name) capture(OD_OVERRIDE_BBSNAME, fields::system_name, *v.bbs_name);
         if (v.security) capture(OD_OVERRIDE_SECURITY, fields::user_security, *v.security);
-        if (v.graphics) capture(OD_OVERRIDE_GRAPHICS, fields::user_ansi, *v.graphics);
+        if (v.graphics) {
+            mask |= OD_OVERRIDE_GRAPHICS;
+            actions.emplace_back([mode = *v.graphics](tODControl& c) {
+                c.user_ansi = mode != graphics_mode::off;
+                c.user_avatar = mode == graphics_mode::avatar;
+                c.user_rip = mode == graphics_mode::rip;
+            });
+        }
         if (v.time_left) capture(OD_OVERRIDE_TIMELEFT, fields::user_timelimit, v.time_left->count());
         if (v.node) capture(OD_OVERRIDE_NODE, fields::node, *v.node);
         if (v.max_time) capture(OD_OVERRIDE_TIME, fields::maxtime, v.max_time->count());
@@ -571,8 +581,10 @@ public:
                 cli_.time_left = std::chrono::minutes(detail::number(value(), 0, 32767));
             else if (option == "--graphics") {
                 auto mode = value();
-                if (mode == "on" || mode == "1") cli_.graphics = true;
-                else if (mode == "off" || mode == "0") cli_.graphics = false;
+                if (mode == "off") cli_.graphics = graphics_mode::off;
+                else if (mode == "ansi") cli_.graphics = graphics_mode::ansi;
+                else if (mode == "avatar") cli_.graphics = graphics_mode::avatar;
+                else if (mode == "rip") cli_.graphics = graphics_mode::rip;
                 else throw error(errc::invalid_argument, "graphics");
             } else if (option == "--cp437-utf8")
                 cli_.charset = encoding::utf8;

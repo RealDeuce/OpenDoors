@@ -95,6 +95,17 @@ func TestLocalOverrides(t *testing.T) {
 }
 
 func TestConfigEx(t *testing.T) {
+	for _, mode := range []string{"off", "ansi", "avatar", "rip"} {
+		var cfg ConfigEx
+		fs := flag.NewFlagSet("door", flag.ContinueOnError)
+		cfg.RegisterFlags(fs)
+		if err := fs.Parse([]string{"--graphics", mode}); err != nil {
+			t.Fatal(mode, err)
+		}
+	}
+	if err := (ConfigEx{Overrides: LaunchOverrides{Graphics: GraphicsMode(255)}}).Validate(); err == nil {
+		t.Fatal("accepted invalid graphics mode")
+	}
 	var remote ConfigEx
 	flags := flag.NewFlagSet("door", flag.ContinueOnError)
 	remote.RegisterFlags(flags)
@@ -122,6 +133,7 @@ func TestConfigEx(t *testing.T) {
 	}
 	for _, input := range []string{"--handle 0", "--socket -1", "--socket 18446744073709551616",
 		"--handle 3 --socket 4", "--local --socket 3", "--time-left 32768", "--graphics bad",
+		"--graphics on", "--graphics 0", "--graphics 1", "--graphics ascii", "--graphics ANSI",
 		"--security 65536", "--username=", "--location " + strings.Repeat("é", 26)} {
 		var cfg ConfigEx
 		fs := flag.NewFlagSet("door", flag.ContinueOnError)

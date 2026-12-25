@@ -13,11 +13,44 @@ Pass each value as a separate argument and quote text containing spaces in the s
 | `--time-left MINUTES` | `-TIMELEFT` | Remaining time limit, 0 through 32767 minutes. The separate `--time` cap still applies. |
 | `--security LEVEL` | `-SECURITY` | Caller access level, 0 through 65535. |
 | `--location TEXT` | `-LOCATION` | Caller location, up to 25 CP437 bytes. |
-| `--graphics on\|off` | `-GRAPHICS 1\|0` | Enable or disable ANSI. Portable parsers also accept `1` and `0`. |
+| `--graphics MODE` | `-GRAPHICS 1\|0` | Portable parsers select a [graphics mode](#graphics-modes). The native C option controls ANSI alone. |
 | `--bbs-name NAME` | `-BBSNAME` | System name, up to 39 CP437 bytes. |
 | `--handle ID` | `-HANDLE` | Borrow an open duplex Unix descriptor or Windows serial handle. |
 | `--socket ID` | `-SOCKET` | Adopt a connected raw socket. OpenDoors closes it at shutdown. |
 | `--cp437-utf8` | `-CP437UTF8` | Select UTF-8 for the terminal. Caller overrides still use CP437 field limits. |
+
+## Graphics modes
+
+`--graphics` accepts exactly four lowercase values. Omit the option to
+keep the graphics capabilities selected during normal startup.
+
+| Mode | ANSI | AVATAR | RIP |
+| --- | --- | --- | --- |
+| `off` | No | No | No |
+| `ansi` | Yes | No | No |
+| `avatar` | Yes | Yes | No |
+| `rip` | Yes | No | Yes |
+
+For example, `--graphics ansi` disables AVATAR and RIP even if the BBS
+reports them. `off` leaves character encoding and eight-bit capability
+unchanged. An override applies for the session. If the door later changes
+any of the three flags, normal writeback rules apply to the resulting mode.
+
+To select AVATAR in code, set the graphics override to `graphics_mode::avatar`
+in C++, `GraphicsAvatar` in Go, `GraphicsMode::Avatar` in Rust or
+`GraphicsMode.AVATAR` in Python. In C, set the three flags before taking
+the override snapshot.
+
+```c
+od_control.user_ansi = TRUE;
+od_control.user_avatar = TRUE;
+od_control.user_rip = FALSE;
+if(!od_set_overrides(OD_OVERRIDE_GRAPHICS))
+   return 1;
+```
+
+The historical [C parser](../reference/api/od_parse_cmd_line.md#graphics-value)
+sets only the ANSI default. A drop file can replace that default.
 
 ## Selecting a caller file
 
@@ -124,7 +157,7 @@ requested or found, the door can use the supplied caller information alone.
 
 ```sh
 ./vote --local --username "Grace Hopper" --location "New York" \\
-  --bbs-name "Test BBS" --security 50 --time-left 45 --time 15 --graphics on
+  --bbs-name "Test BBS" --security 50 --time-left 45 --time 15 --graphics ansi
 ```
 
 The caller has a 45-minute balance. The door starts with 15 minutes available.

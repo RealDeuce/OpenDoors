@@ -49,6 +49,8 @@ func TestLauncherFlags(t *testing.T) {
 				launcher := od.ConfigEx{Config: cfg}
 				if scenario != "local" {
 					launcher.Overrides.Security = new(uint16(18))
+					launcher.Overrides.Graphics = od.GraphicsAvatar
+					args = append(args, "--graphics", "rip")
 				}
 				launcher.RegisterFlags(fs)
 				must(t, fs.Parse(args))
@@ -62,6 +64,9 @@ func TestLauncherFlags(t *testing.T) {
 							t.Fatal("caller defaults")
 						}
 					} else {
+						if s.Caller.ANSI == 0 || s.Caller.Avatar == 0 || s.Caller.RIP != 0 {
+							t.Fatal("graphics override")
+						}
 						want := uint16(4)
 						if scenario == "zero" {
 							want = 1

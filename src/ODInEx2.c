@@ -285,8 +285,15 @@ static void ODRestoreOverrides(void)
       od_control.user_security = odOriginal.security;
    if((fields & OD_OVERRIDE_NODE) && od_control.od_node == odOverrides.node)
       od_control.od_node = odOriginal.node;
-   if((fields & OD_OVERRIDE_GRAPHICS) && od_control.user_ansi == odOverrides.ansi)
+   /* Restore the whole mode only if the door left all three flags alone. */
+   if((fields & OD_OVERRIDE_GRAPHICS) && od_control.user_ansi == odOverrides.ansi
+      && od_control.user_avatar == odOverrides.avatar
+      && od_control.user_rip == odOverrides.rip)
+   {
       od_control.user_ansi = odOriginal.ansi;
+      od_control.user_avatar = odOriginal.avatar;
+      od_control.user_rip = odOriginal.rip;
+   }
    if((fields & OD_OVERRIDE_USERNAME) && !strcmp(od_control.user_name, odOverrides.name))
       strcpy(od_control.user_name, odOriginal.name);
    if((fields & OD_OVERRIDE_LOCATION) && !strcmp(od_control.user_location, odOverrides.location))

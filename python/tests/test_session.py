@@ -242,6 +242,42 @@ class Sessions(unittest.TestCase):
                 assert d.user.name == "Caller" and d.system.node == 3
         """)
 
+    def test_graphics_modes(self):
+        from opendoors import LaunchOverrides
+        with self.assertRaises(TypeError):
+            LaunchOverrides(graphics=True)
+        for mode, expected in (("off", (False, False, False)),
+                               ("ansi", (True, False, False)),
+                               ("avatar", (True, True, False)),
+                               ("rip", (True, False, True))):
+            with self.subTest(mode=mode):
+                self.child(f"""
+                    from opendoors import Door, Graphics
+                    with Door.from_args(["--silent", "--local", "--graphics", "{mode}"],
+                                        graphics=Graphics(ansi=False, avatar=True, rip=True)) as d:
+                        t = d.terminal
+                        assert (t.ansi, t.avatar, t.rip) == {expected}, t
+                """)
+
+    def test_graphics_override_replaces_drop_file_mode(self):
+        self.child(r"""
+            from pathlib import Path
+            from opendoors import Door
+            p = Path("door32.sys")
+            p.write_bytes(b"0\n0\n0\nBBS\n17\nCaller\nAlias\n42\n60\n2\n3\n")
+            with Door.from_args(["--drop", str(p), "--silent", "--graphics", "ansi"]) as d:
+                assert d.terminal.ansi and not d.terminal.avatar and not d.terminal.rip
+        """)
+        self.child(r"""
+            from pathlib import Path
+            from opendoors import Door, GraphicsMode, LaunchOverrides
+            p = Path("door32.sys")
+            p.write_bytes(b"0\n0\n0\nBBS\n17\nCaller\nAlias\n42\n60\n3\n3\n")
+            with Door.from_args(["--drop", str(p), "--silent", "--graphics", "off"],
+                                overrides=LaunchOverrides(graphics=GraphicsMode.AVATAR)) as d:
+                assert d.terminal.ansi and d.terminal.avatar and not d.terminal.rip
+        """)
+
     def test_launcher_options(self):
         self.child(r"""
             from opendoors import Door, Encoding
@@ -368,20 +404,22 @@ class Sessions(unittest.TestCase):
             from datetime import timedelta
             import os
             from pathlib import Path
-            from opendoors import Door, Encoding, LaunchOverrides
+            from opendoors import Door, Encoding, GraphicsMode, LaunchOverrides
             p = Path("BBSDEV.DRP")
             data = ("1.0\nlocal\n\nRenée\n🔑:42\n100\n33\nY\nN\n1.332\n"
                     "2099-01-01T00:00:00Z\nIBM437\nen-US\nBBS 1.0\nThe Café\nJörg\n65535\n7\nN\n").encode()
             p.write_bytes(data)
             os.environ["BBSDEV_DRP"] = str(p.absolute())
             with Door.from_args(["--silent", "--username", "André", "--time-left", "10",
-                                 "--cp437-utf8", "--node", "9", "--bbs-name", "New BBS"],
+                                 "--cp437-utf8", "--node", "9", "--bbs-name", "New BBS",
+                                 "--graphics", "rip"],
                                 overrides=LaunchOverrides(time_left=timedelta(minutes=5),
-                                                          node=8, graphics=False)) as d:
+                                                          node=8, graphics=GraphicsMode.OFF)) as d:
                 assert d.time_remaining == timedelta(minutes=5)
                 assert d.user.name == "André" and d.user.id == "🔑:42".encode()
                 assert d.system.node == 8 and d.system.name == "New BBS"
                 assert d.terminal.encoding == Encoding.UTF8 and not d.terminal.ansi
+                assert not d.terminal.avatar and not d.terminal.rip
             assert p.read_bytes() == data
         """)
 
@@ -406,7 +444,8 @@ class Sessions(unittest.TestCase):
             with peer, Door.from_args(["--silent", "--drop", str(p), "--node", "9",
                                  "--socket", str(stream.detach()),
                                  "--time-left", "20", "--security", "0",
-                                 "--username", "Temporary", "--location", "Away"]) as d:
+                                 "--graphics", "rip", "--username", "Temporary", "--location", "Away"]) as d:
+                assert d.terminal.ansi and d.terminal.rip and not d.terminal.avatar
                 assert d.user.security == 0 and d.system.node == 9
                 assert d.user.name == "Temporary" and d.user.location == "Away"
                 assert d.time_remaining == timedelta(minutes=20)
@@ -415,6 +454,7 @@ class Sessions(unittest.TestCase):
             result = p.read_bytes().decode("cp437").splitlines()
             assert result[9:11] == [gap[9].upper(), "Moved"], result
             assert result[14] == "42" and result[18] == "40", result
+            assert result[19] == "GR", result
             assert result[0] == gap[0] and result[3] == "3", result
         """)
 
@@ -665,7 +705,9 @@ class Sessions(unittest.TestCase):
         self.child("""
             from opendoors import Door
             for args in (['-n','+2'], ['--time','1_2'], ['-l','-d',''],
-                         ['--time-left','32768'], ['--graphics','bad'], ['--security','65536'],
+                         ['--time-left','32768'], ['--graphics','bad'],
+                         ['--graphics','on'], ['--graphics','0'], ['--graphics','1'],
+                         ['--graphics','ascii'], ['--graphics','ANSI'], ['--security','65536'],
                          ['--socket','0'], ['--handle','-1'], ['--username',''],
                          ['--local','--socket','5'], ['--socket','5','--handle','6']):
                 try:

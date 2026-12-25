@@ -38,7 +38,8 @@ Omitted fields inherit the [launcher settings](../../guides/launcher-options.md)
 | --- | --- |
 | `username`, `location`, `bbs_name` | CP437 text within the native field limits. |
 | `security`, `node` | Integers 0–65535. Node zero requests local mode and becomes 1 for remote connections. |
-| `graphics`, `silent` | Optional booleans. False explicitly disables the setting. |
+| `graphics` | [`GraphicsMode`](#graphicsmode) overrides all three terminal flags. `None` inherits the launcher mode. |
+| `silent` | Optional boolean. False explicitly disables silent presentation. |
 | `time_left`, `max_time` | Whole-minute `timedelta` for the balance limit and door cap. |
 | `encoding`, `telnet_binary` | `Encoding` and `TelnetBinary` selections. |
 | `drop` | `Path` to a caller record or directory. |
@@ -532,6 +533,19 @@ Defaults for a session without a launcher-supplied graphics mode.
 | `ansi: bool = False` | Enable ANSI escape sequences. |
 | `avatar: bool = False` | Enable AVATAR control sequences. |
 | `rip: bool = False` | Enable Remote Imaging Protocol graphics. |
+
+## GraphicsMode
+
+Use this [mode](../../guides/launcher-options.md#graphics-modes) in
+[`LaunchOverrides`](#launchoverrides). Use [`Graphics`](#graphics) for
+ordinary defaults.
+
+| Member | Meaning |
+| --- | --- |
+| `OFF = 'off'` | Disable ANSI, AVATAR and RIP. |
+| `ANSI = 'ansi'` | Enable ANSI alone. |
+| `AVATAR = 'avatar'` | Enable AVATAR and ANSI. |
+| `RIP = 'rip'` | Enable RIP and ANSI. |
 
 ## HEADER_VERSION
 

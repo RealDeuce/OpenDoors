@@ -30,7 +30,11 @@ Use [`user_security`](../control/caller.md#user_security), including level zero.
 
 ### `OD_OVERRIDE_GRAPHICS`
 
-Use [`user_ansi`](../control/caller.md#user_ansi) to select ANSI graphics.
+Capture [`user_ansi`](../control/caller.md#user_ansi),
+[`user_avatar`](../control/caller.md#user_avatar) and
+[`user_rip`](../control/caller.md#user_rip) together. Set all three before
+calling [`od_set_overrides()`](../api/od_set_overrides.md). See the
+[graphics mode table](../../guides/launcher-options.md#graphics-modes).
 
 ### `OD_OVERRIDE_TIMELEFT`
 

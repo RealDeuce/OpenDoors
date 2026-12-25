@@ -19,6 +19,10 @@ Omitted fields inherit the launcher settings.
 `charset`, `fallback`, `handle` and `socket`. The `local` flag defaults to
 false. Use `std::chrono::minutes` for time values.
 
+`graphics` takes a `graphics_mode` of `off`, `ansi`, `avatar` or `rip`.
+Each [mode](../../guides/launcher-options.md#graphics-modes) selects all
+three terminal flags. Omit it to inherit the launcher's settings.
+
 ## Return value
 
 A reference to the builder.

@@ -57,10 +57,14 @@ int main(int argc, char **argv)
    OD_TEST_CHECK(od_set_port(0));
    OD_TEST_CHECK(od_control.port == 0);
    od_control.user_security = 23;
-   OD_TEST_CHECK(od_set_overrides(OD_OVERRIDE_SECURITY));
+   od_control.user_ansi = od_control.user_avatar = TRUE;
+   od_control.user_rip = FALSE;
+   OD_TEST_CHECK(od_set_overrides(OD_OVERRIDE_SECURITY | OD_OVERRIDE_GRAPHICS));
+   od_control.user_avatar = FALSE;
    od_control.user_security = 1;
    od_init();
    OD_TEST_CHECK(od_control.user_security == 23);
+   OD_TEST_CHECK(od_control.user_ansi && od_control.user_avatar && !od_control.user_rip);
    OD_TEST_CHECK(!od_set_dropfile_path("late"));
    OD_TEST_CHECK(!od_set_overrides(OD_OVERRIDE_SECURITY));
    od_control.od_error = ERR_NONE;

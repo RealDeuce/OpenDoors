@@ -67,7 +67,8 @@ zero identifiers and unspecified modes inherit the lower-priority choice.
 | `Username`, `Location`, `BBSName` | `string` | Caller and system text. |
 | `Security` | `*uint16` | Caller access level, including zero. |
 | `TimeLeft`, `MaxTime` | `*time.Duration` | Remaining time limit and door cap in whole minutes. |
-| `Graphics`, `Silent` | `*bool` | ANSI graphics and silent presentation. |
+| `Graphics` | `GraphicsMode` | Select [`GraphicsOff`, `GraphicsANSI`, `GraphicsAvatar` or `GraphicsRIP`](../../guides/launcher-options.md#graphics-modes). The zero value `GraphicsDefault` inherits the mode. |
+| `Silent` | `*bool` | Select silent presentation. |
 | `Handle`, `Socket` | `uintptr` | One borrowed device handle or one dedicated raw socket. |
 | `Local`, `DropFile` | `bool`, `string` | Force local mode or select a file or directory. |
 | `Node` | `*uint16` | Node for discovery and play. `nil` inherits the setting. `new(uint16)` requests local node 0. Remote connections use 1 in its place. |

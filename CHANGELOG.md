@@ -19,7 +19,11 @@ The shared release target for the C library and all four bindings is 6.5.0.
   take priority over portable flags, which take priority over drop-file values,
   including DOORDROP and BBSDEV. Native C connection options retain their
   6.4.0 behavior.
-- Added portable caller, graphics, encoding and connection options, including
+- Portable `--graphics` selects `off`, `ansi`, `avatar` or `rip` for the
+  session. Native `-GRAPHICS` continues to set only the ANSI default.
+  OpenDoors recognizes line-terminated `RIP` entries in `DOOR.SYS` and
+  initializes session timing before sending RIP setup commands.
+- Added portable caller, encoding and connection options, including
   Go's new `ConfigEx`. A raw socket bypasses type-2 DOOR32.SYS Telnet handling.
   Time limits preserve unused BBS minutes on writeback.
 - Local mode defaults to node 0 and accepts numbered callers. Node 0

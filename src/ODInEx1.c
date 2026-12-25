@@ -502,7 +502,12 @@ ODAPIDEF BOOL ODCALL od_set_overrides(WORD fields)
    if(fields & OD_OVERRIDE_BBSNAME)
       ODStringCopy(odOverrides.system, od_control.system_name, sizeof(odOverrides.system));
    if(fields & OD_OVERRIDE_SECURITY) odOverrides.security = od_control.user_security;
-   if(fields & OD_OVERRIDE_GRAPHICS) odOverrides.ansi = od_control.user_ansi;
+   if(fields & OD_OVERRIDE_GRAPHICS)
+   {
+      odOverrides.ansi = od_control.user_ansi;
+      odOverrides.avatar = od_control.user_avatar;
+      odOverrides.rip = od_control.user_rip;
+   }
    if(fields & OD_OVERRIDE_TIME) odOverrides.maximum = od_control.od_maxtime;
    if(fields & OD_OVERRIDE_TIMELEFT) odOverrides.minutes = od_control.user_timelimit;
    if(fields & OD_OVERRIDE_SILENT) odOverrides.silent = od_control.od_silent_mode;
@@ -1562,11 +1567,18 @@ static void ODApplyOverrides(void)
 
    if(!fields) return;
    odOriginal.security = od_control.user_security;
-   odOriginal.ansi = od_control.user_ansi;
    odOriginal.node = od_control.od_node;
    if(fields & OD_OVERRIDE_NODE) od_control.od_node = odOverrides.node;
    if(fields & OD_OVERRIDE_SECURITY) od_control.user_security = odOverrides.security;
-   if(fields & OD_OVERRIDE_GRAPHICS) od_control.user_ansi = odOverrides.ansi;
+   if(fields & OD_OVERRIDE_GRAPHICS)
+   {
+      odOriginal.ansi = od_control.user_ansi;
+      odOriginal.avatar = od_control.user_avatar;
+      odOriginal.rip = od_control.user_rip;
+      od_control.user_ansi = odOverrides.ansi;
+      od_control.user_avatar = odOverrides.avatar;
+      od_control.user_rip = odOverrides.rip;
+   }
    if(fields & OD_OVERRIDE_SILENT) od_control.od_silent_mode = odOverrides.silent;
    if(fields & OD_OVERRIDE_TIME) od_control.od_maxtime = odOverrides.maximum;
    if((fields & OD_OVERRIDE_TIMELEFT) && od_control.od_info_type == NO_DOOR_FILE)
@@ -2246,6 +2258,7 @@ read_dorinfox:
 
           if(szIFTemp[0]=='C' && szIFTemp[1]=='O' && szIFTemp[2]=='M' && szIFTemp[4]==':')
           {                            /* GAP style DOOR.SYS */
+             BOOL bComplete;
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
              if(bInherited)
                 ODStringCopy(szOriginalCommLine, szIFTemp, sizeof(szOriginalCommLine));
@@ -2255,7 +2268,6 @@ read_dorinfox:
                 BOOL bSocket = !strncmp(szIFTemp, "COM0:SOCKET", 11);
                 if(bSocket || !strncmp(szIFTemp, "COM0:HANDLE", 11))
                 {
-                   BOOL bComplete;
                    ODStringNormalizeLine(szIFTemp, &bComplete);
                    if(!bComplete || !ODParseOpenHandle(szIFTemp + 11,
                       &od_control.od_open_handle))
@@ -2377,6 +2389,7 @@ read_dorinfox:
 
              /* Read line 20. */
              if(fgets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             ODStringNormalizeLine(szIFTemp, &bComplete);
              strupr(szIFTemp);
              if(!strcmp(szIFTemp,"RIP"))
              {
@@ -4009,12 +4022,6 @@ malloc_error:
    }
 #endif /* !ODPLAT_WIN32 */
 
-   /* Setup remote terminal for ANSI graphics if operating in RIP mode. */
-   if(od_control.user_rip)
-   {
-      od_clr_scr();
-   }
-
    /* Initialize the cooperative kernel before application callbacks can
     * enter other OpenDoors APIs. */
    Result = ODKrnlInitialize();
@@ -4075,6 +4082,11 @@ malloc_error:
       od_control.od_maxtime_deduction = nInitialRemaining - nMaxMinutes;
       od_control.user_timelimit = nMaxMinutes;
    }
+
+   /* RIP setup sends output through od_disp(), which may run the kernel.
+    * Initialize the clock and resolve the caller's balance first. */
+   if(od_control.user_rip)
+      od_clr_scr();
 
 #ifdef ODPLAT_NIX
    if(bPromptForUserName)

@@ -14,6 +14,19 @@ void configuration()
         const char* args[] = {"test", arg};
         expect(errc::help_requested, [&] { door::builder().parse_args(2, args); });
     }
+    expect(errc::invalid_argument, [] {
+        launch_overrides policy;
+        policy.graphics = static_cast<graphics_mode>(42);
+        door::builder().overrides(policy).open();
+    });
+    for (auto mode : {"off", "ansi", "avatar", "rip"}) {
+        const char* args[] = {"test", "--graphics", mode};
+        door::builder().parse_args(3, args);
+    }
+    for (auto mode : {"on", "0", "1", "ascii", "ANSI", ""}) {
+        const char* args[] = {"test", "--graphics", mode};
+        expect(errc::invalid_argument, [&] { door::builder().parse_args(3, args); });
+    }
     for (auto arg : {"65536", "1s", "-1", "", "99999999999999"}) {
         const char* args[] = {"test", "--node", arg};
         expect(errc::invalid_argument, [&] { door::builder().parse_args(3, args); });
@@ -67,7 +80,7 @@ void configuration()
     CHECK(d.system().node == 0);
     CHECK(d.user().name == "Grace Hopper" && d.user().location == "New York");
     CHECK(d.user().security == 65535 && d.system().name == "Café BBS");
-    CHECK(!d.terminal().ansi && c->od_cp437_to_utf8_out);
+    CHECK(!d.terminal().ansi && !d.terminal().rip && !c->user_avatar && c->od_cp437_to_utf8_out);
     CHECK(c->od_maxtime_deduction == 16);
     CHECK(d.terminal().columns == 80 && d.terminal().rows == 23);
 #ifdef ODPLAT_NIX
@@ -126,9 +139,10 @@ int main(int argc, char** argv)
         if (scenario == "node_zero") {
             cfg.node(0).drop_file("door32.sys");
         } else if (scenario == "door32") {
-            const char* args[] = {"test", "-l", "--drop", "door32.sys", "--security", "0", "--node", "6", "--time-left", "12"};
+            const char* args[] = {"test", "-l", "--drop", "door32.sys", "--graphics", "off", "--security", "0", "--node", "6", "--time-left", "12"};
             launch_overrides policy;
             policy.security = 18;
+            policy.graphics = graphics_mode::avatar;
             cfg.overrides(policy).parse_args(std::size(args), args);
         } else if (scenario == "bbsdev") {
             auto path = std::string(100, 'p') + "/BBSDEV.DRP";
@@ -151,6 +165,7 @@ int main(int argc, char** argv)
             CHECK(system.node == 0 && d.connection() == connection::local);
             CHECK(user.name == "Fixture Caller");
         } else if (scenario == "door32") {
+            CHECK(term.ansi && !term.rip && d.get(fields::user_avatar));
             CHECK(user.name == "Fixture Caller" && user.alias == "Fixture Alias");
             CHECK(user.id == "17:Fixture Caller" && user.security == 18);
             CHECK(system.node == 6 && d.time_remaining() == time_balance(12min));

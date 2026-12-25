@@ -60,7 +60,7 @@ class Surface(unittest.TestCase):
             ColorWord CommMethod Communications ConfigKeyword Connection ConsolePersonality
             CustomLine CustomLogin Destination Disconnected DisplayStyle Door DoorError
             DropFileFormat DropFileInfo EditAction EditedField EditedText Encoding EventStatus
-            ExitLevels ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Graphics
+            ExitLevels ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Graphics GraphicsMode
             HEADER_VERSION Inactivity InitializationError InputEvent InputMode InputSource Key
             KeyKind LaunchOverrides LaunchSettings LegacySettings LineSettings ListingColors LocalScreen LogMessage
             MenuAction MenuResult MissingFile MouseButtons MultilineOptions NativeError

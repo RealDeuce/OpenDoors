@@ -611,6 +611,17 @@ Defaults for a session without a launcher-supplied graphics mode.
 | `avatar: bool` | Enable AVATAR control sequences. |
 | `rip: bool` | Enable Remote Imaging Protocol graphics. |
 
+## GraphicsMode
+
+A complete terminal protocol selection for the current session.
+
+| Member | Meaning |
+| --- | --- |
+| `Off` | Disable ANSI, AVATAR and RIP without changing the character encoding. |
+| `Ansi` | ANSI commands only. |
+| `Avatar` | AVATAR commands with ANSI support. |
+| `Rip` | RIP commands with ANSI support. |
+
 ## HEADER_VERSION
 
 Major, minor and patch of the OpenDoors header used by this binding. This compile-time value does not query the library loaded at runtime.
@@ -725,7 +736,7 @@ A decoded character or a translated keyboard command. Include a wildcard arm whe
 
 Explicit launcher choices. Unset fields inherit portable flags, then the selected caller record. An owned connection may accompany a drop file. This struct is non-exhaustive.
 
-Related types · [`Encoding`](#encoding) · [`TelnetBinary`](#telnetbinary)
+Related types · [`Encoding`](#encoding) · [`GraphicsMode`](#graphicsmode) · [`TelnetBinary`](#telnetbinary)
 
 | Member | Meaning |
 | --- | --- |
@@ -735,7 +746,7 @@ Related types · [`Encoding`](#encoding) · [`TelnetBinary`](#telnetbinary)
 | `security: Option<u16>` | Numeric access level. |
 | `time_left: Option<Duration>` | Whole-minute restriction on remaining caller time. |
 | `max_time: Option<Duration>` | Door time cap. Zero removes the door cap. |
-| `graphics: Option<bool>` | Select ANSI capability. |
+| `graphics: Option<GraphicsMode>` | Override all three graphics capabilities together. |
 | `encoding: Option<Encoding>` | Select wire encoding. |
 | `telnet_binary: Option<TelnetBinary>` | Inherited Telnet binary fallback. |
 | `drop_file: Option<PathBuf>` | Explicit file or directory. |

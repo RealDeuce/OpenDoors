@@ -31,6 +31,33 @@ static void restores(void)
    UT_ASSERT(utm_strcmp("Original", od_control.user_name) == 0);
    UT_ASSERT(utm_strcmp("Home", od_control.user_location) == 0);
    UT_ASSERT(utm_strcmp("BBS", od_control.system_name) == 0);
+   /* Changing just one flag selects a new mode. Never mix that mode
+    * with flags from the original record. */
+   odOriginal.ansi = FALSE;
+   odOverrides.ansi = TRUE;
+   od_control.user_avatar = TRUE;
+   utt_ODRestoreOverrides();
+   UT_ASSERT(od_control.user_ansi && od_control.user_avatar);
+   od_control.user_avatar = FALSE;
+   od_control.user_rip = TRUE;
+   utt_ODRestoreOverrides();
+   UT_ASSERT(od_control.user_ansi && od_control.user_rip);
+   od_control.user_ansi = FALSE;
+   od_control.user_rip = FALSE;
+   odOriginal.ansi = 8;
+   odOriginal.avatar = 2;
+   utt_ODRestoreOverrides();
+   UT_ASSERT(!od_control.user_ansi && !od_control.user_avatar);
+   od_control.user_ansi = TRUE;
+   utt_ODRestoreOverrides();
+   UT_ASSERT_EQ_INT(8, od_control.user_ansi);
+   UT_ASSERT_EQ_INT(2, od_control.user_avatar);
+   odOriginal.avatar = 0;
+   odOriginal.rip = TRUE;
+   od_control.user_ansi = TRUE;
+   od_control.user_avatar = FALSE;
+   utt_ODRestoreOverrides();
+   UT_ASSERT(!od_control.user_avatar && od_control.user_rip);
    od_control.user_security = 12;
    utm_strcpy(od_control.user_name, "Changed");
    utt_ODRestoreOverrides();

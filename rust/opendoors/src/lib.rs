@@ -63,7 +63,7 @@ mod services;
 mod transport;
 
 pub use bitmap::{Bitmap, BitmapEvent, BitmapMode, MouseAction, MouseButtons};
-pub use builder::{DoorBuilder, LaunchOverrides, USAGE};
+pub use builder::{DoorBuilder, GraphicsMode, LaunchOverrides, USAGE};
 pub use caller::{
     DropFileFormat, DropFileInfo, Encoding, EncodingErrors, EventStatus, Inactivity, LineSettings,
     Secret, SystemInfo, Terminal, TimeRemaining, User, UserId,

@@ -37,7 +37,7 @@ __all__ = [
     "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileFormat", "DropFileInfo",
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitLevels",
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
-    "Graphics", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode",
+    "Graphics", "GraphicsMode", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode",
     "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
     "ListingColors", "LocalScreen", "LogMessage", "MenuAction", "MenuResult", "MissingFile",
     "MouseButtons", "MultilineOptions", "NativeError", "Notification", "NotificationKind",
@@ -76,6 +76,14 @@ class Encoding(StrEnum):
     def decode_bytes(self, data: bytes) -> str:
         """Decode strictly using the OpenDoors character table."""
         return _native.decode(self, data)
+
+
+class GraphicsMode(StrEnum):
+    """Override ANSI, AVATAR and RIP together for the session."""
+    OFF = "off"
+    ANSI = "ansi"
+    AVATAR = "avatar"
+    RIP = "rip"
 
 
 class TelnetBinary(StrEnum):
@@ -1024,7 +1032,7 @@ class LaunchOverrides:
     location: str | None = None
     bbs_name: str | None = None
     security: int | None = None
-    graphics: bool | None = None
+    graphics: GraphicsMode | None = None
     time_left: timedelta | None = None
     max_time: timedelta | None = None
     node: int | None = None
@@ -1037,6 +1045,8 @@ class LaunchOverrides:
     serial_handle: BinaryIO | None = None
 
     def __post_init__(self) -> None:
+        if self.graphics is not None and not isinstance(self.graphics, GraphicsMode):
+            raise TypeError("graphics must be a GraphicsMode")
         if self.local + (self.socket is not None) + (self.serial_handle is not None) > 1:
             raise ValueError("conflicting connections")
         if self.socket is not None and not isinstance(self.socket, Socket):
@@ -1182,7 +1192,7 @@ class Door:
         parser.add_argument("--bbs-name")
         parser.add_argument("--security", type=decimal)
         parser.add_argument("--time-left", type=decimal, metavar="MINUTES")
-        parser.add_argument("--graphics", choices=("on", "off", "1", "0"))
+        parser.add_argument("--graphics", choices=tuple(mode.value for mode in GraphicsMode))
         parser.add_argument("--cp437-utf8", action="store_true")
         connection = parser.add_mutually_exclusive_group()
         connection.add_argument("--socket", type=decimal)

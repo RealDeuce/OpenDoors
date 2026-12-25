@@ -353,6 +353,9 @@ void utm_ODAtExitCallback(void)
 
 void ODCALL utm_od_clr_scr(void)
 {
+   /* RIP output can enter od_kernel() via od_disp(). */
+   UT_ASSERT_EQ_UINT(1, ut_kernel_calls);
+   UT_ASSERT_EQ_INT(15, od_control.user_timelimit);
    ++ut_clear_calls;
 }
 
@@ -923,6 +926,8 @@ static void clears_rip_and_invokes_the_log_component(void)
 {
    reset_part_two_fixture();
    od_control.user_rip = TRUE;
+   od_control.user_timelimit = 45;
+   od_control.od_maxtime = 15;
    od_control.od_logfile = ut_log_callback;
    utt_ODInitPartTwo();
    UT_ASSERT_EQ_UINT(1, ut_clear_calls);

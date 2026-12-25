@@ -172,6 +172,11 @@ Consequently, the reliable explicit forms are a nonzero decimal number to enable
 graphics and `0` or `N` to disable it. Do not use words such as `Y` or `ANSI`:
 `atoi()` also converts those strings to zero, which disables graphics.
 
+The native option leaves [`user_avatar`](../control/caller.md#user_avatar) and
+[`user_rip`](../control/caller.md#user_rip) unchanged. For a complete
+[graphics mode](../../guides/launcher-options.md#graphics-modes), set the three
+flags and use [`od_set_overrides()`](od_set_overrides.md).
+
 The disabling value is consumed. A nonzero enabling value is subsequently seen
 as an ordinary non-option argument and ignored, with the same final result.
 

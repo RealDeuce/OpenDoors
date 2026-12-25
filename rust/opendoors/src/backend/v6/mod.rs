@@ -25,7 +25,9 @@ pub(crate) use screen::WindowHandle;
 mod services;
 mod text;
 
-use crate::{DoorBuilder, Encoding, EncodingErrors, Error, Result, TelnetBinary, TelnetStatus};
+use crate::{
+    DoorBuilder, Encoding, EncodingErrors, Error, GraphicsMode, Result, TelnetBinary, TelnetStatus,
+};
 pub(crate) use input::Wait;
 use opendoors_sys as sys;
 pub(crate) use screen::{with_window, LocalSnapshot, Snapshot};
@@ -212,8 +214,10 @@ impl Session {
                 (*ptr).user_timelimit = minutes;
                 mask |= sys::OD_OVERRIDE_TIMELEFT;
             }
-            if let Some(ansi) = v.graphics {
-                (*ptr).user_ansi = ansi.into();
+            if let Some(mode) = v.graphics {
+                (*ptr).user_ansi = (mode != GraphicsMode::Off).into();
+                (*ptr).user_avatar = (mode == GraphicsMode::Avatar).into();
+                (*ptr).user_rip = (mode == GraphicsMode::Rip).into();
                 mask |= sys::OD_OVERRIDE_GRAPHICS;
             }
             if let Some(encoding) = v.encoding {
@@ -271,9 +275,9 @@ impl Session {
             if let Some(style) = config.style {
                 (*ptr).od_box_chars = popup::glyphs(style.border);
             }
-            if (*ptr).od_info_type == sys::NO_DOOR_FILE as u8 {
+            if (*ptr).od_info_type == sys::NO_DOOR_FILE as u8 && v.graphics.is_none() {
                 if let Some(g) = config.graphics {
-                    (*ptr).user_ansi = v.graphics.unwrap_or(g.ansi).into();
+                    (*ptr).user_ansi = g.ansi.into();
                     (*ptr).user_avatar = g.avatar.into();
                     (*ptr).user_rip = g.rip.into();
                 }

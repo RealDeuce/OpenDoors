@@ -141,7 +141,7 @@ including `--node` and `--drop` as defaults.
 | `--telnet-binary` | Supply an inherited fallback of `none`, `rx`, `tx` or `both`. |
 
 Use [`ConfigEx`](../reference/go/index.md#configex) to register [additional launcher options](launcher-options.md)
-for caller overrides, ANSI graphics, UTF-8 and inherited connections.
+for caller overrides, [graphics modes](launcher-options.md#graphics-modes), UTF-8 and inherited connections.
 For example, `--drop door32.sys --socket 7` uses the inherited raw socket
 and still loads the caller from the file.
 

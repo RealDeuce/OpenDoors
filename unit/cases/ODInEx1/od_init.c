@@ -1914,7 +1914,7 @@ static void prepare_gap(void)
    ut_set_line(16, "01/02/90\n");
    ut_set_line(17, "unused\n");
    ut_set_line(18, "45\n");
-   ut_set_line(19, "RIP");
+   ut_set_line(19, "RIP\r\n");
    ut_set_line(20, "24\n");
    ut_set_line(21, "expert\n");
    ut_set_line(22, "conferences\n");

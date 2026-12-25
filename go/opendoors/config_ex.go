@@ -19,6 +19,17 @@ type ConfigEx struct {
 	args      LaunchOverrides
 }
 
+// GraphicsMode selects the terminal protocols for a session.
+type GraphicsMode uint8
+
+const (
+	GraphicsDefault GraphicsMode = iota // Inherit the launcher or application defaults.
+	GraphicsOff
+	GraphicsANSI
+	GraphicsAvatar // AVATAR with ANSI support.
+	GraphicsRIP    // RIP with ANSI support.
+)
+
 // LaunchOverrides describes explicit startup choices. Nil pointers, empty
 // strings and zero identifiers inherit the corresponding lower-priority value.
 // A socket is adopted by OpenDoors. A device handle stays with its owner.
@@ -27,7 +38,8 @@ type LaunchOverrides struct {
 	Username, Location, BBSName string
 	Security                    *uint16
 	TimeLeft, MaxTime           *time.Duration
-	Graphics, Silent            *bool
+	Graphics                    GraphicsMode
+	Silent                      *bool
 	Handle, Socket              uintptr
 	Local                       bool
 	DropFile                    string
@@ -73,12 +85,16 @@ func (c *ConfigEx) RegisterFlags(fs *flag.FlagSet) {
 		cfg.TimeLeft = new(time.Duration(n) * time.Minute)
 		return nil
 	})
-	fs.Func("graphics", "ANSI graphics (on or off)", func(s string) error {
+	fs.Func("graphics", "terminal graphics (off, ansi, avatar or rip)", func(s string) error {
 		switch s {
-		case "on", "1":
-			cfg.Graphics = new(true)
-		case "off", "0":
-			cfg.Graphics = new(false)
+		case "off":
+			cfg.Graphics = GraphicsOff
+		case "ansi":
+			cfg.Graphics = GraphicsANSI
+		case "avatar":
+			cfg.Graphics = GraphicsAvatar
+		case "rip":
+			cfg.Graphics = GraphicsRIP
 		default:
 			return ErrInvalidParameter
 		}
@@ -125,7 +141,7 @@ func (cfg LaunchOverrides) validateConnection() error {
 }
 
 func (v LaunchOverrides) validate() error {
-	if v.Local && (v.Handle != 0 || v.Socket != 0) {
+	if v.Graphics > GraphicsRIP || v.Local && (v.Handle != 0 || v.Socket != 0) {
 		return ErrInvalidParameter
 	}
 	if d := v.TimeLeft; d != nil && (*d < 0 || *d > 32767*time.Minute || *d%time.Minute != 0) {
@@ -270,11 +286,17 @@ func (v LaunchOverrides) apply(policy EncodingErrors) error {
 			mask |= native.OverrideTimeleft
 			s.Caller.Minutes = int16(*v.TimeLeft / time.Minute)
 		}
-		if v.Graphics != nil {
+		if v.Graphics != GraphicsDefault {
 			mask |= native.OverrideGraphics
-			s.Caller.ANSI = 0
-			if *v.Graphics {
+			s.Caller.ANSI, s.Caller.Avatar, s.Caller.RIP = 0, 0, 0
+			if v.Graphics != GraphicsOff {
 				s.Caller.ANSI = 1
+			}
+			switch v.Graphics {
+			case GraphicsAvatar:
+				s.Caller.Avatar = 1
+			case GraphicsRIP:
+				s.Caller.RIP = 1
 			}
 		}
 		return nil

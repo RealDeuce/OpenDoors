@@ -29,6 +29,9 @@ static void applies(void)
    UT_ASSERT_EQ_INT(55, od_control.user_security);
    utm_strcpy(od_control.user_name, "Original");
    od_control.user_ansi = TRUE;
+   od_control.user_avatar = TRUE;
+   od_control.user_rip = TRUE;
+   od_control.user_rip_ver = 7;
    odOverrides.fields = OD_OVERRIDE_USERNAME | OD_OVERRIDE_LOCATION |
       OD_OVERRIDE_SECURITY | OD_OVERRIDE_NODE | OD_OVERRIDE_BBSNAME |
       OD_OVERRIDE_GRAPHICS | OD_OVERRIDE_TIME | OD_OVERRIDE_TIMELEFT |
@@ -48,11 +51,19 @@ static void applies(void)
    UT_ASSERT(strcmp(odOriginal.name, "Original") == 0);
    UT_ASSERT(strcmp(od_control.user_name, "Test") == 0);
    UT_ASSERT(!od_control.user_ansi && input);
+   UT_ASSERT(!od_control.user_avatar && !od_control.user_rip);
+   UT_ASSERT_EQ_INT(7, od_control.user_rip_ver);
+   UT_ASSERT(odOriginal.ansi && odOriginal.avatar && odOriginal.rip);
+   odOverrides.ansi = odOverrides.avatar = TRUE;
    od_control.od_info_type = NO_DOOR_FILE;
    utt_ODApplyOverrides();
    UT_ASSERT_EQ_INT(35, od_control.user_timelimit);
+   UT_ASSERT(od_control.user_ansi && od_control.user_avatar && !od_control.user_rip);
+   odOverrides.avatar = FALSE;
+   odOverrides.rip = TRUE;
    od_control.od_info_type = DOORDROPINI;
    utt_ODApplyOverrides();
+   UT_ASSERT(od_control.user_ansi && !od_control.user_avatar && od_control.user_rip);
    UT_ASSERT(strcmp(od_control.user_name, "*Test") == 0);
    UT_ASSERT(strcmp(od_control.user_location, "*Home") == 0);
    UT_ASSERT(strcmp(od_control.system_name, "*BBS") == 0);

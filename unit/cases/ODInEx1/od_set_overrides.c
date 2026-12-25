@@ -53,6 +53,8 @@ static void snapshots(void)
    UT_ASSERT_EQ_INT(ERR_PARAMETER, od_control.od_error);
    UT_ASSERT_EQ_INT(0, odOverrides.fields);
    od_control.user_timelimit = 0;
+   od_control.user_ansi = TRUE;
+   od_control.user_avatar = TRUE;
    od_control.user_security = 7;
    od_control.od_node = 9;
    od_control.od_maxtime = 12;
@@ -66,8 +68,13 @@ static void snapshots(void)
       | OD_OVERRIDE_DROP | OD_OVERRIDE_ENCODING | OD_OVERRIDE_SILENT));
    od_control.user_security = 0;
    od_control.user_name[0] = 0;
+   od_control.user_avatar = FALSE;
+   od_control.user_rip = TRUE;
    UT_ASSERT(utt_od_set_overrides(OD_OVERRIDE_SECURITY));
    UT_ASSERT_EQ_INT(0, odOverrides.security);
+   UT_ASSERT(odOverrides.ansi && odOverrides.avatar && !odOverrides.rip);
+   UT_ASSERT(utt_od_set_overrides(OD_OVERRIDE_GRAPHICS));
+   UT_ASSERT(odOverrides.ansi && !odOverrides.avatar && odOverrides.rip);
    UT_ASSERT_EQ_INT(9, odOverrides.node);
    UT_ASSERT(strcmp("Grace", odOverrides.name) == 0);
    UT_ASSERT(odOverrides.fields & OD_OVERRIDE_USERNAME);

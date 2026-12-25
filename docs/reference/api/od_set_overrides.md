@@ -26,6 +26,11 @@ For [`OD_OVERRIDE_DROP`](../constants/session.md#od_override_drop), set the
 file or directory with [`od_set_dropfile_path()`](od_set_dropfile_path.md)
 or assign a short path directly to [`info_path`](../control/connection.md#info_path).
 
+[`OD_OVERRIDE_GRAPHICS`](../constants/session.md#od_override_graphics)
+captures the ANSI, AVATAR and RIP flags together. See
+[graphics modes](../../guides/launcher-options.md#graphics-modes) for the
+flag combinations and writeback rules.
+
 Caller strings use CP437. OpenDoors converts them for UTF-8 caller records.
 An explicit raw socket bypasses Telnet processing even for type-2 DOOR32.SYS.
 The [native parser](od_parse_cmd_line.md) retains its existing precedence.

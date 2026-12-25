@@ -35,6 +35,7 @@ public:
 
 enum class encoding { cp437, utf8 };
 enum class encoding_errors { strict, replace };
+enum class graphics_mode { off, ansi, avatar, rip };
 enum class telnet_binary { none, receive, transmit, both };
 enum class connection { local, connected, disconnected };
 

@@ -300,6 +300,17 @@ impl Write for WindowShow {
         }
     }
 }
+impl Read for GraphicsMode {
+    fn read(v: &Value<'_>) -> PyResult<Self> {
+        match v.extract::<&str>()? {
+            "off" => Ok(Self::Off),
+            "ansi" => Ok(Self::Ansi),
+            "avatar" => Ok(Self::Avatar),
+            "rip" => Ok(Self::Rip),
+            _ => Err(invalid("graphics")),
+        }
+    }
+}
 impl Read for Encoding {
     fn read(v: &Value<'_>) -> PyResult<Self> {
         match v.extract::<&str>()? {

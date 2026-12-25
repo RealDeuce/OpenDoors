@@ -496,7 +496,8 @@ typedef struct
 {
    WORD fields, security, node, maximum;
    INT16 minutes;
-   BOOL ansi, silent, utf8, socket;
+   BYTE ansi, avatar, rip;
+   BOOL silent, utf8, socket;
    DWORD_PTR handle;
    char name[36], location[26], system[40];
    char *path;

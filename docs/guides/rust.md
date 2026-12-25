@@ -171,7 +171,7 @@ for the full set of native launch options.
 | `-h`, `--help` | Return `Error::HelpRequested`. The examples print `USAGE` and exit successfully. |
 
 See the [additional launcher options](launcher-options.md)
-for caller overrides, ANSI graphics, UTF-8 and inherited connections.
+for caller overrides, [graphics modes](launcher-options.md#graphics-modes), UTF-8 and inherited connections.
 For example, `--drop door32.sys --socket 7` uses the inherited raw socket
 and still loads the caller from the file.
 

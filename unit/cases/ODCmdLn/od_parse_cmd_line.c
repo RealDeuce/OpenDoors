@@ -396,7 +396,9 @@ static void covers_port_graphics_handle_and_socket_alternatives(void)
    invoke_parser(2, graphics_missing);
    UT_ASSERT_EQ_INT(TRUE, od_control.user_ansi);
    reset_fixture();
+   od_control.user_avatar = od_control.user_rip = TRUE;
    invoke_parser(3, graphics_zero);
+   UT_ASSERT(od_control.user_avatar && od_control.user_rip);
    UT_ASSERT_EQ_INT(FALSE, od_control.user_ansi);
    reset_fixture();
    ut_special_n_value = TRUE;

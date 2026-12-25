@@ -5,9 +5,22 @@ use std::{ffi::OsString, path::PathBuf, time::Duration};
 pub const USAGE: &str = concat!(
     "[-l|--local] [-d|--drop PATH] [-n|--node NUMBER] [-t|--time MINUTES] [--silent] ",
     "[--username NAME] [--time-left MINUTES] [--security LEVEL] [--location CITY] ",
-    "[--graphics on|off] [--bbs-name NAME] [--handle ID | --socket ID] [--cp437-utf8] ",
+    "[--graphics off|ansi|avatar|rip] [--bbs-name NAME] [--handle ID | --socket ID] [--cp437-utf8] ",
     "[--telnet-binary none|rx|tx|both] [-h|--help]"
 );
+
+/// A complete terminal protocol selection for the current session.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum GraphicsMode {
+    /// Disable ANSI, AVATAR and RIP without changing the character encoding.
+    Off,
+    /// ANSI commands only.
+    Ansi,
+    /// AVATAR commands with ANSI support.
+    Avatar,
+    /// RIP commands with ANSI support.
+    Rip,
+}
 
 /// Explicit launcher choices. Unset fields inherit portable flags, then the
 /// selected caller record. An owned connection may accompany a drop file.
@@ -26,8 +39,8 @@ pub struct LaunchOverrides {
     pub time_left: Option<Duration>,
     /// Door time cap. Zero removes the door cap.
     pub max_time: Option<Duration>,
-    /// Select ANSI capability.
-    pub graphics: Option<bool>,
+    /// Override all three graphics capabilities together.
+    pub graphics: Option<GraphicsMode>,
     /// Select wire encoding.
     pub encoding: Option<Encoding>,
     /// Inherited Telnet binary fallback.
@@ -356,12 +369,13 @@ impl DoorBuilder {
                     self
                 }
                 Some("--graphics") => {
-                    let ansi = match value()?.to_str() {
-                        Some("on" | "1") => true,
-                        Some("off" | "0") => false,
+                    self.launcher.graphics = Some(match value()?.to_str() {
+                        Some("off") => GraphicsMode::Off,
+                        Some("ansi") => GraphicsMode::Ansi,
+                        Some("avatar") => GraphicsMode::Avatar,
+                        Some("rip") => GraphicsMode::Rip,
                         _ => return Err(Error::InvalidParameter("graphics")),
-                    };
-                    self.launcher.graphics = Some(ansi);
+                    });
                     self
                 }
                 Some("--handle" | "--socket") => {
