@@ -177,7 +177,7 @@ and still loads the caller from the file.
 
 Use `--drop BBSDEV.DRP` or `--drop DOORDROP.INI` to
 [select a caller file](launcher-options.md#selecting-a-caller-file) by name.
-For other filenames or paths longer than 59 bytes, set `BBSDEV_DRP` or
+For other filenames, set `BBSDEV_DRP` or
 `DOORDROP_INI` to the absolute path. Identity fields use UTF-8 even on
 CP437 connections.
 
@@ -188,7 +188,7 @@ in CP437. Check `door.terminal()?.encoding` for the effective setting.
 
 Later builder settings win, including the choice of local mode or a drop
 file. Reject embedded NULs and out-of-range values. Program name and version
-each fit 39 CP437 bytes. Drop-file paths fit 59 bytes and log paths 79.
+each fit 39 CP437 bytes. Log paths fit 79 bytes.
 Unix paths retain their bytes. Windows paths must be ASCII because the
 native runtime uses narrow paths.
 

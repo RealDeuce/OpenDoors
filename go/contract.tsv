@@ -63,6 +63,7 @@ constant	adapter	go	Console and PersonalityOperation	TestPersonality	PEROP_UPDAT
 constant	adapter	go	Console and PersonalityOperation	TestPersonality	STATUS_ALTERNATE_6 STATUS_ALTERNATE_7 STATUS_NONE STATUS_NORMAL
 constant	adapter	native	Private ABI guard only	native	OD_VERSION
 constant	adapter	bridge	LaunchOverrides	TestLauncherFlags	OD_OVERRIDE_BBSNAME OD_OVERRIDE_CONNECTION OD_OVERRIDE_DROP OD_OVERRIDE_ENCODING OD_OVERRIDE_GRAPHICS OD_OVERRIDE_LOCAL OD_OVERRIDE_LOCATION OD_OVERRIDE_NODE OD_OVERRIDE_SECURITY OD_OVERRIDE_SILENT OD_OVERRIDE_TIME OD_OVERRIDE_TIMELEFT OD_OVERRIDE_USERNAME
+function	adapter	bridge	Config.DropFile	TestExplicitDrop	od_get_dropfile_path od_set_dropfile_path
 function	adapter	bridge	ConfigEx.RunWith	TestLauncherFlags	od_set_overrides
 constant	adapter	bridge	DisableSIGHUP	TestNotifyHangup	DIS_SIGHUP
 constant	adapter	bridge	Private launch configuration	TestCaller	BBSDEVDRP
@@ -72,7 +73,8 @@ control-field	adapter	bridge	ConnectionSettings	TestSettings	od_com_method od_co
 control-field	adapter	bridge	ConnectionSettings	TestSettings	od_connect_speed port
 control-field	adapter	bridge	ConnectionSettings	TestSettings	od_extended_info od_ra_info
 control-field	adapter	bridge	ConnectionSettings	TestSettings	od_no_fossil od_open_handle od_use_socket
-control-field	adapter	bridge	ConnectionSettings	TestSettings	info_path od_node baud od_cp437_to_utf8_out od_info_type
+control-field	raw	bridge	ConnectionSettings	TestExplicitDrop	info_path
+control-field	adapter	bridge	ConnectionSettings	TestSettings	od_node baud od_cp437_to_utf8_out od_info_type
 control-field	adapter	bridge	SessionOptions	TestSettings	od_force_local od_inactive_warning od_inactivity od_maxtime od_prog_name od_prog_version od_logfile_name od_disable
 control-field	adapter	bridge	SessionOptions	TestSettings	od_errorlevel od_silent_mode
 control-field	adapter	bridge	Setup, Hooks and session lifecycle	TestSetup	od_cafter_chat od_cbefore_chat od_time_msg_func od_before_exit

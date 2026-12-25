@@ -12,7 +12,7 @@ pub(super) struct Setup {
     pub bbs_name: Option<[c_char; 40]>,
     pub name: [c_char; 40],
     pub version: [c_char; 40],
-    pub path: [c_char; 60],
+    pub path: std::ffi::CString,
     pub maximum: u16,
     pub color_names: [[c_char; 33]; 12],
     pub log: Option<[c_char; 80]>,
@@ -37,8 +37,9 @@ impl Setup {
             ([0; 40], [0; 40])
         };
         let path = match &config.drop_file {
-            Some(path) => text::fixed(text::path_bytes(path)?, "drop file")?,
-            None => [0; 60],
+            Some(path) => std::ffi::CString::new(text::path_bytes(path)?)
+                .map_err(|_| Error::InvalidParameter("drop file"))?,
+            None => std::ffi::CString::default(),
         };
         let mut color_names = [[0; 33]; 12];
         for (slot, name) in color_names.iter_mut().zip(&config.color_names) {
@@ -278,15 +279,15 @@ mod tests {
     #[test]
     fn settings_are_prepared_before_native_start() {
         let config = DoorBuilder::default()
-            .drop_file("a".repeat(59))
+            .drop_file("a".repeat(160))
             .node(42)
             .inactivity_timeout(Duration::from_secs(11));
         let prepared = Setup::prepare(&config).unwrap();
-        assert_eq!(prepared.path[59], 0);
+        assert_eq!(prepared.path.as_bytes(), &[b'a'; 160]);
         assert_eq!(prepared.inactivity, Some((11, 10)));
         let local = config.local().inactivity_timeout(Duration::from_secs(10));
         let prepared = Setup::prepare(&local).unwrap();
-        assert_eq!(prepared.path, [0; 60]);
+        assert!(prepared.path.as_bytes().is_empty());
         assert_eq!(prepared.inactivity, Some((10, 0)));
         assert!(Setup::prepare(&local.program("", "1")).is_err());
     }

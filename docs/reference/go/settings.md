@@ -35,7 +35,7 @@ private and avoid logging entire records.
 
 | Field | Go type | Max bytes | Meaning | Native field |
 | --- | --- | --- | --- | --- |
-| `DropFile` | `string` | 59 | Launcher file or directory search path. Configure before discovery. | [`info_path`](../control/connection.md#info_path) |
+| `DropFile` | `string` | platform | Launcher file or directory search path. Configure before discovery. | [`info_path`](../control/connection.md#info_path) |
 | `Baud` | `uint32` | — | Communications line rate in bits per second. Zero normally selects local operation. | [`baud`](../control/connection.md#baud) |
 | `ConnectSpeed` | `uint32` | — | Reported peer connection speed in bits per second, which can differ from a locked port rate. | [`od_connect_speed`](../control/connection.md#od_connect_speed) |
 | `Address` | `int16` | — | Direct DOS UART base I/O address. Legacy field on Go hosts. | [`od_com_address`](../control/connection.md#od_com_address) |

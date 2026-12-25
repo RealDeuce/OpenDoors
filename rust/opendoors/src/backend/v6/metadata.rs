@@ -233,9 +233,15 @@ fn path_field(value: &[c_char]) -> Result<std::path::PathBuf> {
 
 impl Session {
     pub(crate) fn launch_settings(&mut self) -> Result<crate::LaunchSettings> {
-        // SAFETY: Both paths are byte-aligned fixed fields. Scalars are copied.
+        // SAFETY: The getter copies at most the queried byte count into our
+        // owned buffer. The remaining packed fields are copied by value.
         self.call(|ptr| unsafe {
-            let path = path_field(&(*ptr).info_path)?;
+            let size = sys::od_get_dropfile_path(std::ptr::null_mut(), 0);
+            let mut bytes = vec![0; size];
+            if size == 0 || sys::od_get_dropfile_path(bytes.as_mut_ptr(), size) != size {
+                return Err(Error::SessionEnded);
+            }
+            let path = path_field(&bytes)?;
             let minutes = (*ptr).od_maxtime;
             Ok(crate::LaunchSettings {
                 drop_file: (!path.as_os_str().is_empty()).then_some(path),

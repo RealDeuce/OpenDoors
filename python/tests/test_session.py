@@ -54,7 +54,7 @@ class Sessions(unittest.TestCase):
             from datetime import timedelta
             from opendoors import Door, OwnershipError
             for options in [dict(name="x"*40), dict(node=-1), dict(node=True),
-                            dict(drop="a"*60), dict(version="a\\0b"),
+                            dict(version="a\\0b"),
                             dict(max_time=timedelta(seconds=12)), dict(errors="ignore")]:
                 try:
                     with Door(local=True, silent=True, **options):
@@ -195,6 +195,39 @@ class Sessions(unittest.TestCase):
             with Door.from_args(["--silent", "--drop", "DoorDrop.Ini"], overrides=LaunchOverrides(drop=p)) as d:
                 assert d.user.name == "Caller" and d.system.node == 7
         """)
+
+    def test_long_drop_paths(self):
+        for source in ("file", "directory", "environment"):
+            with self.subTest(source=source):
+                self.child("source = " + repr(source) + "\n" + textwrap.dedent(r"""
+                    import os
+                    from pathlib import Path
+                    from opendoors import Door
+                    root = Path("node directory " * 10 + "7")
+                    root.mkdir(exist_ok=True)
+                    p = root / "door.sys"
+                    gap = ["0"] * 31
+                    for i, text in {0:"COM0:", 2:"8N1", 3:"3", 4:"N", 9:"Long Caller",
+                            10:"Home", 11:"555-1212", 12:"555-1213", 13:"unused", 14:"42",
+                            17:"2700", 18:"45", 19:"GR", 20:"30", 23:"plain protocol",
+                            24:"01-02-24", 25:"17"}.items():
+                        gap[i] = text
+                    p.write_bytes(("\n".join(gap)+"\n").encode())
+                    path = p if source == "file" else root
+                    args = ["--silent"]
+                    if source == "environment":
+                        os.environ["SBBSNODE"] = str(root.absolute())
+                    else:
+                        os.environ["BBSDEV_DRP"] = "ignored"
+                        args += ["--drop", str(path)]
+                    with Door.from_args(args) as d:
+                        assert d.user.name == "Long Caller", d.user.name
+                        if source != "environment":
+                            assert str(d.launch_settings.drop_file) == str(path), d.launch_settings
+                        from dataclasses import replace
+                        d.user = replace(d.user, security=43)
+                    assert p.read_bytes().splitlines()[14] == b"43"
+                """))
 
     def test_ini_directory(self):
         self.child(r"""

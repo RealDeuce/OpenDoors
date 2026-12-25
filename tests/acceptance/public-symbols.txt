@@ -23,6 +23,7 @@ od_exit
 od_free_split_cmd_line
 od_get_answer
 od_get_cursor
+od_get_dropfile_path
 od_get_input
 od_get_input_until
 od_get_key
@@ -73,6 +74,7 @@ od_send_file_section
 od_set_attrib
 od_set_color
 od_set_cursor
+od_set_dropfile_path
 od_set_dtr
 od_set_input_utf8
 od_set_personality

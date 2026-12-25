@@ -265,25 +265,28 @@ size_t utm_strlen(const char *text)
    while(text[length] != '\0') ++length;
    return length;
 }
-#define UT_CUSTOM_MOCK_ODLauncherFileType
-#define UT_CUSTOM_MOCK_malloc
-#define UT_CUSTOM_MOCK_free
+#define UT_CUSTOM_MOCK_ODStoreDropPath
 #define UT_CUSTOM_MOCK_ODInitError
 static char ut_path[96];
+char *pszDoorDropPath;
 static BOOL ut_no_mem;
-INT utm_ODLauncherFileType(const char *s)
+BOOL utm_ODStoreDropPath(const char *path, BOOL capture)
 {
-   size_t n = utm_strlen(s);
-   if(n >= 12 && ut_casecmp(s + n - 12, "DOORDROP.INI", 12) == 0) return DOORDROPINI;
-   if(n >= 10 && ut_casecmp(s + n - 10, "BBSDEV.DRP", 10) == 0) return BBSDEVDRP;
-   return NO_DOOR_FILE;
+   UT_ASSERT(!capture);
+   if(ut_no_mem) return FALSE;
+   if(utm_strlen(path) >= sizeof(od_control.info_path))
+   {
+      UT_ASSERT(utm_strlen(path) < sizeof(ut_path));
+      pszDoorDropPath = utm_strcpy(ut_path, path);
+      od_control.info_path[0] = 0;
+   }
+   else
+   {
+      pszDoorDropPath = NULL;
+      utm_strcpy(od_control.info_path, path);
+   }
+   return TRUE;
 }
-void *utm_malloc(size_t size)
-{
-   UT_ASSERT(size <= sizeof(ut_path));
-   return ut_no_mem ? NULL : ut_path;
-}
-void utm_free(void *p) { UT_ASSERT_EQ_PTR(ut_path, p); }
 char *utm_strcpy(char *dest, const char *src)
 {
    char *p = dest;
@@ -517,7 +520,11 @@ static void long_launcher_path(void)
       "/one/two/three/four/five/six/seven/eight/nine/ten/eleven/node7.INI" };
    reset_fixture();
    invoke_parser(3, args);
-   UT_ASSERT_NULL(pszDoorDropPath);
+   UT_ASSERT(pszDoorDropPath != NULL);
+   args[2] = "/one/two/three/four/five/six/seven/eight/nine/ten/eleven/door32.sys";
+   invoke_parser(3, args);
+   UT_ASSERT(pszDoorDropPath != NULL);
+   UT_ASSERT_EQ_INT(0, od_control.info_path[0]);
    args[2] = "/one/two/three/four/five/six/seven/eight/nine/ten/eleven/BBSDEV.DRP";
    invoke_parser(3, args);
    UT_ASSERT(pszDoorDropPath != NULL);

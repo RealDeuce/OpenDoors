@@ -4,6 +4,17 @@ void utm_ODStringCopy(char *dst, const char *src, INT n) { UT_ASSERT(strlen(src)
 static BOOL allowed;
 BOOL utm_ODSyncPublicCallAllowed(void) { return allowed; }
 
+#define UT_CUSTOM_MOCK_ODConfiguredDropPath
+#define UT_CUSTOM_MOCK_ODStoreDropPath
+char *utm_ODConfiguredDropPath(void) { return pszDoorDropPath ? pszDoorDropPath : od_control.info_path; }
+static BOOL fail_store;
+BOOL utm_ODStoreDropPath(const char *path, BOOL capture)
+{
+   UT_ASSERT(capture);
+   if(fail_store) return FALSE;
+   odOverrides.path = (char *)path;
+   return TRUE;
+}
 static void snapshots(void)
 {
    memset(&od_control, 0, sizeof(od_control));
@@ -25,6 +36,15 @@ static void snapshots(void)
    UT_ASSERT_EQ_INT(3, odOverrides.node);
    memset(&odOverrides, 0, sizeof(odOverrides));
    UT_ASSERT(!utt_od_set_overrides(OD_OVERRIDE_DROP));
+   pszDoorDropPath = "123456789012345678901234567890123456789012345678901234567890/door.sys";
+   fail_store = TRUE;
+   UT_ASSERT(!utt_od_set_overrides(OD_OVERRIDE_DROP));
+   UT_ASSERT(!odOverrides.fields);
+   fail_store = FALSE;
+   UT_ASSERT(utt_od_set_overrides(OD_OVERRIDE_DROP));
+   UT_ASSERT(strcmp(odOverrides.path, pszDoorDropPath) == 0);
+   pszDoorDropPath = NULL;
+   memset(&odOverrides, 0, sizeof(odOverrides));
    od_control.user_timelimit = -1;
    UT_ASSERT(!utt_od_set_overrides(OD_OVERRIDE_TIMELEFT));
    od_control.od_maxtime = 1441;

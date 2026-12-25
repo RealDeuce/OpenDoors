@@ -147,7 +147,7 @@ and still loads the caller from the file.
 
 Use `--drop BBSDEV.DRP` or `--drop DOORDROP.INI` to
 [select a caller file](launcher-options.md#selecting-a-caller-file) by name.
-For other filenames or paths longer than 59 bytes, set `BBSDEV_DRP` or
+For other filenames, set `BBSDEV_DRP` or
 `DOORDROP_INI` to the absolute path. Identity fields use UTF-8 even on
 CP437 connections.
 
@@ -156,8 +156,8 @@ On Unix, `--local` and `Config.Local` automatically select UTF-8 for a
 door in a CP437 terminal regardless of the locale, set
 `cfg.Encoding = opendoors.CP437` before calling `Run`.
 
-Program and version fields each fit 39 CP437 bytes. Drop and log paths
-fit 59 and 79 bytes. Windows paths must be ASCII. Use `Validate` before
+Program and version fields each fit 39 CP437 bytes. Log paths
+fit 79 bytes. Windows paths must be ASCII. Use `Validate` before
 starting if you want to report configuration problems separately.
 
 ## Display and events

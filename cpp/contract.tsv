@@ -79,6 +79,7 @@ function	capabilities	Character output, color and markup	od_disp_str od_emulate 
 function	capabilities	Component logging	ODLogEnable
 function	capabilities	Console personalities and status selection	ODMPSEnable od_set_personality od_set_statusline pdef_od_onerow pdef_opendoors pdef_pcboard pdef_ra pdef_wildcat
 function	capabilities	File sections and directory listings	od_list_files od_send_file_section
+function	caller	Drop file path and readback	od_get_dropfile_path od_set_dropfile_path
 function	caller	Explicit launch overrides	od_set_overrides
 function	capabilities	Port, framing and terminal capabilities	od_set_dtr od_set_port od_autodetect od_get_user_8bit od_local_display_is_tty od_set_user_8bit
 function	capabilities	Screen cells, windows, popups and local snapshots	od_restore_screen od_save_screen od_popup_menu od_puttext od_window_create od_window_remove

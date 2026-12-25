@@ -101,13 +101,12 @@ and still loads the caller from the file.
 
 Use `--drop BBSDEV.DRP` or `--drop DOORDROP.INI` to
 [select a caller file](launcher-options.md#selecting-a-caller-file) by name.
-For other filenames or paths longer than 59 bytes, set `BBSDEV_DRP` or
+For other filenames, set `BBSDEV_DRP` or
 `DOORDROP_INI` to the absolute path. Identity fields use UTF-8 even on
 CP437 connections.
 
 Only use trusted launcher records and inherited descriptors. Program name
-and version each fit 39 CP437 bytes. Drop and log paths have limits of 59
-and 79 bytes. Use native path bytes on Unix and ASCII paths on Windows.
+and version each fit 39 CP437 bytes. Log paths fit 79 bytes. Use native path bytes on Unix and ASCII paths on Windows.
 Embedded NULs in these settings are invalid.
 
 Use one session per process, owned by a single application module. Pass

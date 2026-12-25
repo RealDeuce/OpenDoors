@@ -67,7 +67,7 @@ The names below are the defaults in
 
 ### Files and startup
 
-- `BBSDir` sets the drop-file search path (up to 59 characters).
+- `BBSDir` sets the drop-file search path within the configuration line length limit.
 - `DoorDir` requests a working directory change after initialization (up to
   79 characters). OpenDoors ignores an empty value or a request for which it
   cannot save the original directory. It restores the saved directory on exit.

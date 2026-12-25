@@ -112,7 +112,7 @@ pointers. Supply the corresponding `hooks` member as a C++ callable.
 
 | Tag | Value type | Byte limit | Write | Native field |
 | --- | --- | --- | --- | --- |
-| [`info_path`](../control/connection.md#info_path) | `std::string` | 59 | startup | [`info_path`](../control/connection.md#info_path) |
+| [`info_path`](../control/connection.md#info_path) | `std::string` | platform | startup | [`info_path`](../control/connection.md#info_path) |
 
 ## Serial port settings
 

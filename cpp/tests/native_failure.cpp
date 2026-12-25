@@ -85,6 +85,7 @@ extern "C" BOOL ODCALL od_log_open()
     control.od_error = ERR_FILEOPEN;
     return false;
 }
+extern "C" BOOL ODCALL od_set_dropfile_path(const char*) { return TRUE; }
 extern "C" BOOL ODCALL od_set_overrides(WORD) { return TRUE; }
 
 extern "C" void ODCALL od_init()

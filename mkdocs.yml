@@ -134,6 +134,8 @@ nav:
               - od_carrier: reference/api/od_carrier.md
               - od_notify_hangup: reference/api/od_notify_hangup.md
               - od_set_dtr: reference/api/od_set_dtr.md
+              - od_get_dropfile_path: reference/api/od_get_dropfile_path.md
+              - od_set_dropfile_path: reference/api/od_set_dropfile_path.md
               - od_set_overrides: reference/api/od_set_overrides.md
               - od_set_port: reference/api/od_set_port.md
               - od_autodetect: reference/api/od_autodetect.md

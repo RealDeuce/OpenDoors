@@ -12,8 +12,7 @@ func (cfg Config) Validate() error
 
 The zero value requests native discovery. See [all configuration
 fields](index.md#config). Program and version each fit 39 encoded bytes. A version
-requires a program name. The drop path is ignored in local mode. Otherwise it fits 59
-bytes. Log paths fit 79. Use native path bytes on Unix and ASCII paths on Windows.
+requires a program name. The drop path is ignored in local mode. Log paths fit 79 bytes. Use native path bytes on Unix and ASCII paths on Windows.
 Embedded NULs are invalid. `MaxTime` is zero or whole minutes up to 24 hours.
 `Inactivity` is optional. The check does not read the launcher file, test log
 permissions or acquire registry locks.

@@ -196,6 +196,8 @@ fn main() {
 }
 
 const REQUIRED_SYMBOLS: &[&str] = &[
+    "od_set_dropfile_path",
+    "od_get_dropfile_path",
     "od_set_overrides",
     "od_send",
     "od_reset_inactivity",

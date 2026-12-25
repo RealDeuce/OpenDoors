@@ -164,7 +164,7 @@ process arguments. Document a custom `argparse` example.
 
 Accept path-like objects through the filesystem protocol. Preserve Unix
 path bytes. Check V6 Windows ASCII paths, embedded NULs, 39-byte CP437
-program fields, 59-byte drop paths, 79-byte log paths, node 1–65535 and
+program fields, long drop paths, 79-byte log paths, node 0–65535 and
 whole-minute caps through 1440 with zero disabling the cap. Reject
 booleans as numeric settings. Exercise launcher precedence for
 `BBSDEV_DRP`, explicit local mode, node and encoding overrides.

@@ -42,7 +42,6 @@ void configuration()
     expect(errc::invalid_argument, [] { door::builder().max_time(-1min).open(); });
     expect(errc::invalid_argument, [] { door::builder().inactivity({32768s, 0s}).open(); });
     expect(errc::invalid_argument, [] { door::builder().inactivity({1s, 2s}).open(); });
-    expect(errc::invalid_argument, [] { door::builder().drop_file(std::string(60, 'd')).open(); });
     expect(errc::invalid_argument, [] { door::builder().drop_file("a\0b"sv).open(); });
     for (auto mode : {"none", "rx", "tx", "BOTH"}) {
         const char* args[] = {"test", "--telnet-binary", mode, "--time", "0", "--node", "65535"};
@@ -132,7 +131,9 @@ int main(int argc, char** argv)
             policy.security = 18;
             cfg.overrides(policy).parse_args(std::size(args), args);
         } else if (scenario == "bbsdev") {
-            const char* args[] = {"test", "--drop", "BBSDEV.DRP"};
+            auto path = std::string(100, 'p') + "/BBSDEV.DRP";
+            const char* args[] = {"test", "--drop", path.c_str()};
+            cfg.set(fields::info_path, std::string(160, 'q'));
             cfg.parse_args(std::size(args), args);
         } else if (scenario == "gap") {
             cfg.drop_file("door.sys").max_time(45min);
@@ -164,6 +165,8 @@ int main(int argc, char** argv)
             CHECK(user.id == "Case-42" && user.security == 42 && system.name == "Café");
         } else {
             CHECK(scenario == "bbsdev" || scenario == "deadline");
+            if (scenario == "bbsdev")
+                CHECK(d.get(fields::info_path) == std::string(100, 'p') + "/BBSDEV.DRP");
             CHECK(d.get(fields::user_name) == "Renée");
             d.set(fields::user_net_credit, 11u);
             d.set(fields::account_credit, 4000000000u);

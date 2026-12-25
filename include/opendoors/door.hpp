@@ -106,7 +106,15 @@ public:
     auto get(Tag) const
     {
         return native_.call([&](const auto& c) {
-            return detail::read_setting<Tag>(c, native_.policy);
+            if constexpr (std::is_same_v<Tag, std::remove_const_t<decltype(fields::info_path)>>) {
+                auto size = od_get_dropfile_path(nullptr, 0);
+                std::string path(size, '\0');
+                if (!size || od_get_dropfile_path(path.data(), size) != size)
+                    throw error(errc::native, "drop file", int(c.od_error));
+                path.pop_back();
+                return path;
+            } else
+                return detail::read_setting<Tag>(c, native_.policy);
         });
     }
 
@@ -332,7 +340,7 @@ class door_builder {
         }
         if (drop) {
             detail::check_path(*drop);
-            cfg.path = detail::fixed<60>(*drop, "drop file");
+            cfg.path = *drop;
         }
         if (cfg.node && (*cfg.node < 0 || *cfg.node > 65535))
             throw error(errc::invalid_argument, "node");
@@ -363,7 +371,8 @@ class door_builder {
         if (v.drop) {
             mask |= OD_OVERRIDE_DROP;
             actions.emplace_back([path = cfg.path](tODControl& c) {
-                std::copy(path.begin(), path.end(), c.info_path);
+                if (!od_set_dropfile_path(path.c_str()))
+                    throw error(errc::initialization, "drop file", int(c.od_error));
             });
         }
         if (v.handle || v.socket) {
@@ -404,6 +413,15 @@ public:
     template<class Tag, class V> requires (Tag::permissions != detail::access::read)
     door_builder& set(Tag tag, const V& value)
     {
+        if constexpr (std::is_same_v<Tag, std::remove_const_t<decltype(fields::info_path)>>) {
+            std::string path(value);
+            if (!path.empty()) detail::check_path(path);
+            options_.startup.emplace_back([path = std::move(path)](tODControl& c) {
+                if (!od_set_dropfile_path(path.c_str()))
+                    throw error(errc::initialization, "drop file", int(c.od_error));
+            });
+            return *this;
+        }
         auto prepared = detail::replacement(tag, value, encoding::cp437, options_.policy);
         // V6 initializes both timeout fields unconditionally. Merge explicit
         // assignments into the policy so the pair is validated before open.

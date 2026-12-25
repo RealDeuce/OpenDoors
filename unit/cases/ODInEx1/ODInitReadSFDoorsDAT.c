@@ -21,7 +21,7 @@ static void reset_sfdoors_fixture(void)
    memset(ut_drop_storage, 0, sizeof(ut_drop_storage));
    for(index = 0; index < 25; ++index)
       apszDropFileInfo[index] = ut_drop_storage[index];
-   utm_strcpy(szDropFilePath, "node/sfdoors.dat");
+   szDropFilePath = "node/sfdoors.dat";
    ut_text_expected_path = szDropFilePath;
    ut_text_expected_mode = "r";
 

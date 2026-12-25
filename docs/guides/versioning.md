@@ -88,9 +88,10 @@ limit.
 | [Caller name](../reference/control/caller.md#user_name) and [handle](../reference/control/caller.md#user_handle) | 35 |
 | [Caller location](../reference/control/caller.md#user_location) | 25 |
 | [System](../reference/control/caller.md#system_name) and [sysop](../reference/control/caller.md#sysop_name) names | 39 |
-| [Drop-file search path](../reference/control/connection.md#info_path) | 59 |
+| [Legacy `info_path` array](../reference/control/connection.md#info_path) | 59 |
 | [Log filename](../reference/control/customization.md#od_logfile_name) and [swap path](../reference/control/customization.md#od_swapping_path) | 79 |
 
+Use [`od_set_dropfile_path()`](../reference/api/od_set_dropfile_path.md) for longer paths.
 For `BBSDEV.DRP` and `DOORDROP.INI`, paths supplied through environment variables and caller identifiers
 are independent of these buffers. Use [`od_get_user_id()`](../reference/api/od_get_user_id.md)
 for account lookups.

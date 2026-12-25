@@ -8,6 +8,7 @@
 #define UT_CUSTOM_MOCK_ODDirChangeCurrent
 #define UT_CUSTOM_MOCK_ODDirGetCurrent
 #define UT_CUSTOM_MOCK_ODInitError
+#define UT_CUSTOM_MOCK_ODStoreDropPath
 #define UT_CUSTOM_MOCK_ODSearchForDropFile
 #define UT_CUSTOM_MOCK_ODSyncPublicCallAllowed
 #define UT_CUSTOM_MOCK_ODStringCopy
@@ -242,11 +243,14 @@ static BOOL utm_ODCfgIsTrue(char *text)
       || *text == 'y' || *text == 'Y' || *text == 'g' || *text == 'G';
 }
 
+static BOOL ut_store_fails;
+static FILE *ut_failed_config;
 FILE *utm_fopen(const char *name, const char *mode)
 {
    ++ut_fopen_calls;
    if(!ut_open_enabled || (ut_fail_first_open && ut_fopen_calls == 1))
       return NULL;
+   if(ut_store_fails) return ut_failed_config = fopen(name, mode);
    return fopen(name, mode);
 }
 
@@ -296,14 +300,17 @@ void utm_ODDirChangeCurrent(char *path)
       (INT)sizeof(ut_changed_directory));
 }
 
-INT utm_ODSearchForDropFile(char **names, INT count, char *found,
-   char *directory)
+BOOL utm_ODStoreDropPath(const char *path, BOOL capture)
+{
+   UT_ASSERT(!capture);
+   utm_ODStringCopy(od_control.info_path, path, sizeof(od_control.info_path));
+   return !ut_store_fails;
+}
+INT utm_ODSearchForDropFile(char **names, INT count, char **found)
 {
    (void)names;
    (void)count;
-   (void)directory;
-   if(ut_search_result != -1)
-      utm_ODStringCopy(found, ut_search_path, 256);
+   if(ut_search_result != -1) *found = ut_search_path;
    return ut_search_result;
 }
 
@@ -575,6 +582,20 @@ static void missing_explicit_configuration_is_fatal(void)
 
 static void parses_every_builtin_and_custom_drop_mapping(void)
 {
+   reset_fixture();
+   ut_write_full_configuration();
+   ut_open_enabled = TRUE;
+   od_control.od_config_filename = "UTCFG.CFG";
+   ut_store_fails = TRUE;
+   if(setjmp(ut_exit_target) == 0)
+   {
+      utt_ODConfigInit();
+      UT_ASSERT(FALSE);
+   }
+   UT_ASSERT_EQ_UINT(1, ut_error_calls);
+   /* The intercepted exit would normally close the configuration file. */
+   if(ut_failed_config) fclose(ut_failed_config);
+   ut_store_fails = FALSE;
    reset_fixture();
    ut_write_drop_file();
    ut_write_full_configuration();

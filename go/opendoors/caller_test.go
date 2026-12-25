@@ -58,14 +58,22 @@ func isolated(t *testing.T, test, scenario string, bbsdev bool, fn func(*testing
 func TestExplicitDrop(t *testing.T) {
 	isolated(t, "TestExplicitDrop", "override", false, func(t *testing.T) {
 		data := "1.0\nlocal\n\nCaller\n42\n80\n25\nY\nN\n1.332\n\nIBM437\nen-US\nBBS\nHost\nSysop\n42\n7\nN\n"
-		must(t, os.WriteFile("BbsDev.Drp", []byte(data), 0600))
-		cfg := od.ConfigEx{Config: od.Config{Silent: true}, Overrides: od.LaunchOverrides{DropFile: "BbsDev.Drp"}}
+		dir := strings.Repeat("p", 100)
+		must(t, os.Mkdir(dir, 0700))
+		path := filepath.Join(dir, "BbsDev.Drp")
+		must(t, os.WriteFile(path, []byte(data), 0600))
+		cfg := od.ConfigEx{Config: od.Config{Silent: true}, Overrides: od.LaunchOverrides{DropFile: path}}
 		fs := flag.NewFlagSet("door", flag.ContinueOnError)
 		cfg.RegisterFlags(fs)
 		must(t, fs.Parse([]string{"--drop", "DOORDROP.INI"}))
 		must(t, cfg.Run(func(d *od.Door) error {
 			u, err := d.User()
 			must(t, err)
+			s, err := d.Settings()
+			must(t, err)
+			if s.Connection.DropFile != path {
+				t.Fatal(s.Connection.DropFile)
+			}
 			if u.Name != "Caller" {
 				t.Fatal(u.Name)
 			}

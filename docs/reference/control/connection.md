@@ -29,20 +29,21 @@ restricts selection to the named file; special handling also recognizes a
 node-specific `DORINFO?.DEF` name. The array has room for 59 bytes plus
 the terminating null byte.
 
-The application may assign this field before initialization. The
-[`-D`](../api/od_parse_cmd_line.md#recognized-options) and `-DROPFILE`
-command-line options copy their following argument into it, and the
-configuration component's `BBSDir` setting can also assign it. Values supplied
-by either interface are truncated to fit the array, except that the command
-line retains long `DOORDROP.INI` and `BBSDEV.DRP` paths separately and
-leaves the array empty. OpenDoors reads the field
-during discovery but does not replace it with the path ultimately selected. It
-may therefore remain empty even when a file was found elsewhere.
+The application may assign this field before initialization. For longer
+paths, use [`od_set_dropfile_path()`](../api/od_set_dropfile_path.md).
+The setter, [`-D`](../api/od_parse_cmd_line.md#recognized-options),
+`-DROPFILE` and `BBSDir` store short paths in the array. A longer path
+leaves the array empty and lives in library-owned memory. A later
+nonempty assignment to the array takes precedence during discovery.
+Use the setter to clear the default or replace a long path.
+
+[`od_get_dropfile_path()`](../api/od_get_dropfile_path.md) reads the full
+configured path. OpenDoors tracks the selected file separately for writeback.
 
 For `BBSDEV.DRP` and `DOORDROP.INI`, supply an explicit absolute or relative
 filename. OpenDoors matches the complete filename case-insensitively and
 opens the path as written. A directory search never selects these files.
-For a different filename or a path over 59 bytes, the launcher can supply
+For a different filename, the launcher can supply
 an absolute path in `BBSDEV_DRP` or `DOORDROP_INI`. The variable specifies
 the format regardless of the filename.
 

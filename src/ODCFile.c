@@ -248,8 +248,11 @@ ODAPIDEF void ODCALLBACK ODConfigInit(void)
                      break;
 
                   case 1:
-                     ODStringCopy(od_control.info_path, pchConfigText,
-                        sizeof(od_control.info_path));
+                     if(!ODStoreDropPath(pchConfigText, FALSE))
+                     {
+                        ODInitError("Unable to store drop file path.");
+                        exit(od_control.od_errorlevel[1]);
+                     }
                      break;
 
                   case 2:
@@ -356,12 +359,13 @@ ODAPIDEF void ODCALLBACK ODConfigInit(void)
                   case 20:
                      if(pfCustomDropFile == NULL && !od_control.od_force_local)
                      {
+                        char *path;
                         apszFileNames[0] = (char *)pchConfigText;
-                        if(ODSearchForDropFile(apszFileNames, 1, szTempString,
-                           NULL) != -1)
+                        if(ODSearchForDropFile(apszFileNames, 1, &path) != -1)
                         {
-                           if((pfCustomDropFile = fopen(szTempString, "rt"))
-                              != NULL)
+                           pfCustomDropFile = fopen(path, "rt");
+                           free(path);
+                           if(pfCustomDropFile != NULL)
                            {
                               od_control.od_info_type = CUSTOM;
                               od_control.user_attribute = 0x06;

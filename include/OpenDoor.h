@@ -1357,6 +1357,8 @@ ODAPIDEF void ODCALL   od_set_color(INT nForeground, INT nBackground);
 ODAPIDEF void ODCALL   od_set_cursor(INT nRow, INT nColumn);
 ODAPIDEF void ODCALL   od_set_dtr(BOOL bHigh);
 ODAPIDEF BOOL ODCALL   od_set_port(INT nPort);
+ODAPIDEF BOOL ODCALL   od_set_dropfile_path(const char *path);
+ODAPIDEF size_t ODCALL od_get_dropfile_path(char *buffer, size_t size);
 ODAPIDEF BOOL ODCALL   od_set_overrides(WORD fields);
 ODAPIDEF BOOL ODCALL   od_set_personality(const char *pszName);
 ODAPIDEF void ODCALL   od_set_statusline(INT nSetting);

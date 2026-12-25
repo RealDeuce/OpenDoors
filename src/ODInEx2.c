@@ -73,6 +73,7 @@ typedef uint32_t tODPrintUInt32;
 #define PRIu32 "lu"
 typedef unsigned long tODPrintUInt32;
 #endif
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
@@ -126,7 +127,7 @@ static char *apszEnvVarNames[] =
 
 /* Local helper functions. */
 static INT ODSearchInDir(char **papszFileNames, INT nNumFileNames,
-   char *pszFound, char *pszDirectory);
+   char **ppszFound, char *pszDirectory);
 
 typedef struct tODDropFileWriter
 {
@@ -446,8 +447,6 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
    ODRestoreOverrides();
    if(od_control.od_extended_info)     /* Update EXITINFO.BBS, if applicable */
    {
-      ODMakeFilename(szExitinfoBBSPath, szExitinfoBBSPath, "exitinfo.bbs",
-         sizeof(szExitinfoBBSPath));
       if(ODDropFileOpen(&BinaryDropFile, szExitinfoBBSPath, "r+b"))
       {
          switch(od_control.od_info_type)
@@ -928,7 +927,9 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
          break;
    }
 
-   /* Deallocate temorary strings. */
+   ODReleaseDropPaths();
+
+   /* Deallocate temporary strings. */
    for(btCount=0;btCount<25;++btCount)
    {
       free(apszDropFileInfo[btCount]);
@@ -1144,12 +1145,9 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
  * ODSearchForDropFile()
  *
  * Searches for a door information (drop) file, given a list of possible drop
- * file names. Searches for the drop file first in the directory specified
- * by od_control.info_path. If a directory was specified in the configuration
- * file, this is where that directory name would be stored. This function will
- * then proceed to search the current directory and any directories specified
- * by recognized environment variables, until either a drop file is found, or
- * until all possibilities are exhaused.
+ * file names. Search the configured directory first. Unless an explicit
+ * override limits the search, try the current directory and then the
+ * directories specified by recognized environment variables.
  *
  * If a directory contains more than one supported dropfile, the choice of
  * drop files is narrowed to the most recently written file, and any files
@@ -1164,36 +1162,29 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
  *
  *             nNumFilesNames - The number of names in papszFileNames.
  *
- *             pszFound       - If a drop file was found, this string
- *                              will be changed to point to the filename
- *                              of the file that was found.
- *
- *             pszDirectory   - If a drop file was found, this string
- *                              will be changed to contain the name of
- *                              the directory in which the file was found.
+ *             ppszFound      - Receives an allocated path on success.
+ *                              The caller releases it with free().
  *
  *     Return: Index in the array of the file that was found, or -1 if no
  *             potential drop file was found.
  */
 INT ODSearchForDropFile(char **papszFileNames, INT nNumFileNames,
-   char *pszFound, char *pszDirectory)
+   char **ppszFound)
 {
    BYTE btCount;
+   char *configured = ODConfiguredDropPath();
    char *pszEnvVarSetting;
    INT nResult;
 
    ASSERT(papszFileNames != NULL);
    ASSERT(nNumFileNames > 0);
-   ASSERT(pszFound != NULL);
+   ASSERT(ppszFound != NULL);
 
-   /* First, look for the drop file(s) in the directory specified by */
-   /* od_control.info_path.                                          */
-   if(strlen(od_control.info_path) != 0)
+   if(configured[0])
    {
-      if((nResult = ODSearchInDir(papszFileNames, nNumFileNames, pszFound,
-         od_control.info_path)) != -1)
+      if((nResult = ODSearchInDir(papszFileNames, nNumFileNames, ppszFound,
+         configured)) != -1)
       {
-         if(pszDirectory != NULL) strcpy(pszDirectory, od_control.info_path);
          return(nResult);
       }
    }
@@ -1201,10 +1192,9 @@ INT ODSearchForDropFile(char **papszFileNames, INT nNumFileNames,
    if(odOverrides.fields & OD_OVERRIDE_DROP) return(-1);
 
    /* Next, look for the drop file(s) in the current directory. */
-   if((nResult = ODSearchInDir(papszFileNames, nNumFileNames, pszFound,
+   if((nResult = ODSearchInDir(papszFileNames, nNumFileNames, ppszFound,
       "."DIRSEP_STR)) != -1)
    {
-      if(pszDirectory != NULL) strcpy(pszDirectory, "."DIRSEP_STR);
       return(nResult);
    }
 
@@ -1216,16 +1206,33 @@ INT ODSearchForDropFile(char **papszFileNames, INT nNumFileNames,
    {
       if((pszEnvVarSetting = (char *)getenv(apszEnvVarNames[btCount])) != NULL)
       {
-         if((nResult = ODSearchInDir(papszFileNames, nNumFileNames, pszFound,
+         if((nResult = ODSearchInDir(papszFileNames, nNumFileNames, ppszFound,
             pszEnvVarSetting)) != -1)
          {
-            if(pszDirectory != NULL) strcpy(pszDirectory,pszEnvVarSetting);
             return(nResult);
          }
       }
    }
 
    return(-1);
+}
+
+
+/* Allocate a candidate, or copy an exact filename with directory "".
+ * A failed allocation must never redirect discovery to another caller. */
+char *ODBuildDropPath(const char *directory, const char *name)
+{
+   size_t d = strlen(directory), n = strlen(name);
+   char *path = NULL;
+   if(d <= INT_MAX - 2 && n <= INT_MAX - 2 - d)
+      path = (char *)malloc(d + n + 2);
+   if(!path)
+   {
+      ODInitError("Unable to allocate drop file path.");
+      exit(od_control.od_errorlevel[1]);
+   }
+   ODMakeFilename(path, directory, name, (INT)(d + n + 2));
+   return path;
 }
 
 
@@ -1241,9 +1248,8 @@ INT ODSearchForDropFile(char **papszFileNames, INT nNumFileNames,
  *
  *             nNumFilesNames - The number of names in papszFileNames.
  *
- *             pszFound       - If a drop file was found, this string
- *                              will be changed to point to the filename
- *                              of the file that was found.
+ *             ppszFound      - Receives an allocated path on success.
+ *                              The caller releases it with free().
  *
  *             pszDirectory   - Name of the directory to search in.
  *
@@ -1251,10 +1257,10 @@ INT ODSearchForDropFile(char **papszFileNames, INT nNumFileNames,
  *             potential drop file was found.
  */
 static INT ODSearchInDir(char **papszFileNames, INT nNumFileNames,
-   char *pszFound, char *pszDirectory)
+   char **ppszFound, char *pszDirectory)
 {
    BYTE btCount;
-   char szFullName[80];
+   char *szFullName, *selected = NULL;
    INT nFound = -1;
    tODDirHandle hDir;
    tODDirEntry DirEntry;
@@ -1262,7 +1268,7 @@ static INT ODSearchInDir(char **papszFileNames, INT nNumFileNames,
 
    ASSERT(papszFileNames != NULL);
    ASSERT(nNumFileNames > 0);
-   ASSERT(pszFound != NULL);
+   ASSERT(ppszFound != NULL);
    ASSERT(pszDirectory != NULL);
 
    for(btCount=0; btCount < nNumFileNames; ++btCount)
@@ -1276,8 +1282,7 @@ static INT ODSearchInDir(char **papszFileNames, INT nNumFileNames,
 
       ASSERT(papszFileNames[btCount] != NULL);
 
-      ODMakeFilename(szFullName, pszDirectory, (char *)papszFileNames[btCount],
-         sizeof(szFullName));
+      szFullName = ODBuildDropPath(pszDirectory, papszFileNames[btCount]);
 
       /* Attempt to open directory. */
       if(ODDirOpen(szFullName, DIR_ATTRIB_NORMAL | DIR_ATTRIB_ARCH, &hDir)
@@ -1291,6 +1296,9 @@ static INT ODSearchInDir(char **papszFileNames, INT nNumFileNames,
          {
             if(!ODFileAccessMode(szFullName, 4))
             {
+               free(selected);
+               selected = szFullName;
+               szFullName = NULL;
                nFound=btCount;
                LatestTime = DirEntry.LastWriteTime;
             }
@@ -1299,13 +1307,11 @@ static INT ODSearchInDir(char **papszFileNames, INT nNumFileNames,
          /* Close the open directory. */
          ODDirClose(hDir);
       }
+      free(szFullName);
    }
 
    if(nFound != -1)
-   {
-      ODMakeFilename(pszFound, pszDirectory, (char *)papszFileNames[nFound],
-         160);
-   }
+      *ppszFound = selected;
 
    return(nFound);
 }

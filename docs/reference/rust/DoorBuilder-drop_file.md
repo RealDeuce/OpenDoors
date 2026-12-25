@@ -11,8 +11,8 @@ pub fn drop_file(self, path: impl Into<PathBuf>) -> Self
 ## Description
 
 This clears forced local mode. A launcher-supplied `BBSDEV_DRP` still takes
-precedence. The path may identify a file or a directory for native discovery. The
-maximum is 59 bytes before the terminator. Use native path bytes on Unix and ASCII
+precedence. The path may identify a file or a directory for native discovery.
+Use native path bytes on Unix and ASCII
 paths on Windows. Embedded NULs are invalid. The launcher must also pass any inherited
 socket or handle.
 

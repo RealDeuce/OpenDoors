@@ -40,7 +40,7 @@ and return the builder. Later settings win.
 | [`config_keyword`](DoorBuilder-config_keyword.md), [`custom_line`](DoorBuilder-custom_line.md) | Rename a built-in keyword or custom drop-file field. |
 | [`socket`](DoorBuilder-socket.md), [`serial_handle`](DoorBuilder-serial_handle.md) | Take ownership of an open connection and skip ordinary drop files. |
 | [`serial`](DoorBuilder-serial.md), [`disable_dtr_command`](DoorBuilder-disable_dtr_command.md) | Configure serial settings and the modem cleanup command. |
-| [`local()`](DoorBuilder-local.md), [`drop_file(path)`](DoorBuilder-drop_file.md) | Ignore launcher files or select a native file or directory (59 bytes). Outside local mode `BBSDEV_DRP` takes precedence. |
+| [`local()`](DoorBuilder-local.md), [`drop_file(path)`](DoorBuilder-drop_file.md) | Ignore launcher files or select a native file or directory. Outside local mode `BBSDEV_DRP` takes precedence. |
 | [`silent()`](DoorBuilder-silent.md) | Suppress the name prompt and request silent presentation. |
 | [`node(u16)`](DoorBuilder-node.md), [`max_time(Duration)`](DoorBuilder-max_time.md) | Node 0–65535 (zero requests local mode and becomes 1 for remote connections) and cap 1–1440 whole minutes. Zero duration removes the cap. |
 | [`inactivity(Inactivity)`](DoorBuilder-inactivity.md), [`inactivity_timeout(Duration)`](DoorBuilder-inactivity_timeout.md) | Set both timers or use a ten-second warning when the limit exceeds ten seconds, otherwise no warning. |

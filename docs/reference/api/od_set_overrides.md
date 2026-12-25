@@ -22,6 +22,10 @@ node zero with a caller file. If a socket or device handle is selected,
 [`od_init()`](od_init.md) keeps that connection and uses node 1 in place of zero.
 Local stdio can use node zero.
 
+For [`OD_OVERRIDE_DROP`](../constants/session.md#od_override_drop), set the
+file or directory with [`od_set_dropfile_path()`](od_set_dropfile_path.md)
+or assign a short path directly to [`info_path`](../control/connection.md#info_path).
+
 Caller strings use CP437. OpenDoors converts them for UTF-8 caller records.
 An explicit raw socket bypasses Telnet processing even for type-2 DOOR32.SYS.
 The [native parser](od_parse_cmd_line.md) retains its existing precedence.
@@ -37,6 +41,9 @@ Returns [`TRUE`](../constants/general.md#true) on success and
 [`FALSE`](../constants/general.md#false) on failure.
 
 ## Errors
+
+[`ERR_MEMORY`](../constants/errors.md#err_memory) indicates that copying the
+path failed. The previous selection remains in effect.
 
 [`ERR_PARAMETER`](../constants/errors.md#err_parameter) indicates initialization
 has begun, an unknown flag, a negative balance, a cap above

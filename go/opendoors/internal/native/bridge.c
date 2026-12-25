@@ -136,6 +136,8 @@ int odgo_boolean(int ok)
 
 int odgo_start(const odgo_config *cfg)
 {
+    REQUIRE_API(od_set_dropfile_path);
+    REQUIRE_API(od_get_dropfile_path);
     REQUIRE_API(od_set_overrides);
     REQUIRE_API(od_send);
     REQUIRE_API(od_reset_inactivity);
@@ -159,7 +161,8 @@ int odgo_start(const odgo_config *cfg)
      * to Go, including the terminating NUL. The registry setter copies. */
     memcpy(control->od_prog_name, cfg->program, strlen(cfg->program) + 1);
     memcpy(control->od_prog_version, cfg->version, strlen(cfg->version) + 1);
-    memcpy(control->info_path, cfg->path, strlen(cfg->path) + 1);
+    if (!od_set_dropfile_path(cfg->path))
+        return odgo_boolean(0);
     if (*cfg->log_path)
         memcpy(control->od_logfile_name, cfg->log_path, strlen(cfg->log_path) + 1);
     control->od_maxtime = cfg->minutes;

@@ -107,7 +107,9 @@ impl Session {
             }
             (*ptr).od_prog_name = setup.name;
             (*ptr).od_prog_version = setup.version;
-            (*ptr).info_path = setup.path;
+            if sys::od_set_dropfile_path(setup.path.as_ptr()) == 0 {
+                return Err(Error::Initialization);
+            }
             (*ptr).od_maxtime = setup.maximum;
             (*ptr).od_color_names = setup.color_names;
             if let Some(port) = config.port {
@@ -231,7 +233,10 @@ impl Session {
                 mask |= sys::OD_OVERRIDE_TIME;
             }
             if v.drop_file.is_some() {
-                (*ptr).info_path = setup.path;
+                if sys::od_set_dropfile_path(setup.path.as_ptr()) == 0 {
+                    configuration.finish();
+                    return Err(Error::Initialization);
+                }
                 mask |= sys::OD_OVERRIDE_DROP;
             }
             if v.local {

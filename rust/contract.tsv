@@ -342,7 +342,7 @@ control-field	event_force	windows,unix,dos16,dos32	adapter	SystemInfo and valida
 control-field	event_last_run	windows,unix,dos16,dos32	adapter	SystemInfo and validated event and BBS edits	check_abi.py,caller.rs
 control-field	event_starttime	windows,unix,dos16,dos32	adapter	SystemInfo and validated event and BBS edits	check_abi.py,caller.rs
 control-field	event_status	windows,unix,dos16,dos32	adapter	SystemInfo and validated event and BBS edits	check_abi.py,caller.rs
-control-field	info_path	windows,unix,dos16,dos32	adapter	DoorBuilder	check_abi.py,config.rs
+control-field	info_path	windows,unix,dos16,dos32	raw	Equivalent operation via DoorBuilder::drop_file Door::launch_settings	check_abi.py,caller.rs
 control-field	key_chat	windows,unix,dos16,dos32	adapter	OperatorKeys	check_abi.py,hooks.rs
 control-field	key_dosshell	windows,unix,dos16,dos32	adapter	OperatorKeys	check_abi.py,hooks.rs
 control-field	key_drop2bbs	windows,unix,dos16,dos32	adapter	OperatorKeys	check_abi.py,hooks.rs
@@ -617,6 +617,7 @@ function	od_exit	windows,unix,dos16,dos32	adapter	Exit, session and feature poli
 function	od_free_split_cmd_line	windows,unix,dos16,dos32	adapter	Native command tail splitting with owned results	check_abi.py,process.rs
 function	od_get_answer	windows,unix,dos16,dos32	adapter	Legacy byte queue and choices	check_abi.py,input.rs
 function	od_get_cursor	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
+function	od_get_dropfile_path	windows,unix,dos16,dos32	adapter	Drop file path	check_abi.py,caller.rs
 function	od_get_input	windows,unix,dos16,dos32	adapter	Session clock and translated or raw events	check_abi.py,input.rs
 function	od_get_input_until	windows,unix,dos16,dos32	adapter	Session clock and translated or raw events	check_abi.py,input.rs
 function	od_get_key	windows,unix,dos16,dos32	adapter	Legacy byte queue and choices	check_abi.py,input.rs
@@ -667,6 +668,7 @@ function	od_send_file_section	windows,unix,dos16,dos32	adapter	Display files and
 function	od_set_attrib	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
 function	od_set_color	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
 function	od_set_cursor	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
+function	od_set_dropfile_path	windows,unix,dos16,dos32	adapter	Drop file path	check_abi.py,caller.rs
 function	od_set_dtr	windows,unix,dos16,dos32	adapter	Line settings and DTR	check_abi.py,connection.rs
 function	od_set_input_utf8	windows,unix,dos16,dos32	adapter	Leave decoding to the Rust input adapter	check_abi.py,input.rs
 function	od_set_personality	windows,unix,dos16,dos32	adapter	Windows console registration and named selection	check_abi.py,console.rs

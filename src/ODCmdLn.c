@@ -818,30 +818,11 @@ static void ODParseCommandLineArguments(INT nArgCount,
 
          case kParamDropFile:
             ODAdvanceToNextArg(&nCurrentArg, nArgCount, pszCurrentArg);
-            /* A launcher path can outlive argv on Windows. Save long
-             * DOORDROP.INI and BBSDEV.DRP names separately, leaving the public ABI unchanged. */
-            if(pszDoorDropPath != NULL)
+            if(!ODStoreDropPath(papszArguments[nCurrentArg], FALSE))
             {
-               free(pszDoorDropPath);
-               pszDoorDropPath = NULL;
+               ODInitError("Unable to store drop file path.");
+               exit(1);
             }
-            pszCurrentArg = papszArguments[nCurrentArg];
-            if(strlen(pszCurrentArg) >= sizeof(od_control.info_path)
-               && ODLauncherFileType(pszCurrentArg) != NO_DOOR_FILE)
-            {
-               pszDoorDropPath = (char *)malloc(strlen(pszCurrentArg) + 1);
-               if(pszDoorDropPath == NULL)
-               {
-                  ODInitError("Unable to store launcher file path.");
-                  exit(1);
-               }
-               strcpy(pszDoorDropPath, pszCurrentArg);
-               od_control.info_path[0] = 0;
-               break;
-            }
-            strncpy(od_control.info_path, papszArguments[nCurrentArg],
-               sizeof(od_control.info_path) - 1);
-            od_control.info_path[sizeof(od_control.info_path) - 1] = '\0';
             break;
 
          case kParamUserName:

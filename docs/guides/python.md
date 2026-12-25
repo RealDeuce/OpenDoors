@@ -57,7 +57,7 @@ and still loads the caller from the file.
 
 Use `--drop BBSDEV.DRP` or `--drop DOORDROP.INI` to
 [select a caller file](launcher-options.md#selecting-a-caller-file) by name.
-For other filenames or paths longer than 59 bytes, set `BBSDEV_DRP` or
+For other filenames, set `BBSDEV_DRP` or
 `DOORDROP_INI` to the absolute path. Identity fields use UTF-8 even on
 CP437 connections.
 
@@ -89,7 +89,7 @@ include `drop`, `node`, `max_time`, `encoding`, `errors`, `registry`,
 `local`, `silent` and `notifications`. Parse configuration strings such as
 `"false"` before constructing a door. Use `datetime.timedelta` for durations.
 Paths accept path-like objects. V6 limits program name and
-version to 39 CP437 bytes each, drop paths to 59 bytes and logs to 79
+version to 39 CP437 bytes each and log paths to 79
 bytes. Use ASCII paths on Windows.
 
 ## Ownership and errors

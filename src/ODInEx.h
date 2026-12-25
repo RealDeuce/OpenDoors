@@ -420,7 +420,11 @@ void ODExitInfoRA2Endian(tRA2ExitInfoRecord *pRecord,
 BOOL ODCALL ODGetElapsedMinutes(DWORD *pdwMinutes, time_t nStartTime,
    time_t nEndTime);
 INT ODSearchForDropFile(char **papszFileNames, INT nNumFileNames,
-   char *pszFound, char *pszDirectory);
+   char **ppszFound);
+char *ODConfiguredDropPath(void);
+BOOL ODStoreDropPath(const char *path, BOOL capture);
+void ODReleaseDropPaths(void);
+char *ODBuildDropPath(const char *directory, const char *name);
 void ODInitError(char *pszErrorText);
 #ifdef ODPLAT_NIX
 DWORD ODInitSelectTerminalBaud(speed_t nInputSpeed, speed_t nOutputSpeed);
@@ -442,8 +446,8 @@ extern BYTE btExitReason;
 extern DWORD dwForcedBPS;
 extern INT nForcedPort;
 extern DWORD dwFileBPS;
-extern char szDropFilePath[120];
-extern char szExitinfoBBSPath[120];
+extern char *szDropFilePath;
+extern char *szExitinfoBBSPath;
 extern INT16 nInitialElapsed;
 extern char *szOriginalDir;
 extern BYTE btDoorSYSLock;
@@ -494,7 +498,8 @@ typedef struct
    INT16 minutes;
    BOOL ansi, silent, utf8, socket;
    DWORD_PTR handle;
-   char name[36], location[26], system[40], path[60];
+   char name[36], location[26], system[40];
+   char *path;
 } tODOverrides;
 extern tODOverrides odOverrides, odOriginal;
 extern char szOriginalCommLine[256];

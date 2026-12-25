@@ -197,3 +197,7 @@ EXPORTS
    od_set_input_utf8=_od_set_input_utf8@4 @191
    _od_set_overrides@4=_od_set_overrides@4 @192
    od_set_overrides=_od_set_overrides@4 @193
+   _od_set_dropfile_path@4=_od_set_dropfile_path@4 @194
+   od_set_dropfile_path=_od_set_dropfile_path@4 @195
+   _od_get_dropfile_path@8=_od_get_dropfile_path@8 @196
+   od_get_dropfile_path=_od_get_dropfile_path@8 @197

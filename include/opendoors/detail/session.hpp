@@ -15,7 +15,7 @@ namespace opendoors::detail {
 
 struct setup {
     std::array<char, 40> name{}, version{};
-    std::array<char, 60> path{};
+    std::string path;
     std::optional<int> node;
     std::chrono::minutes maximum{};
     std::optional<inactivity_policy> inactivity;
@@ -148,7 +148,8 @@ public:
         c.od_before_exit = opendoors_cpp_before_exit;
         std::copy(cfg.name.begin(), cfg.name.end(), c.od_prog_name);
         std::copy(cfg.version.begin(), cfg.version.end(), c.od_prog_version);
-        std::copy(cfg.path.begin(), cfg.path.end(), c.info_path);
+        if (!od_set_dropfile_path(cfg.path.c_str()))
+            throw error(errc::initialization, "drop file", int(c.od_error));
         c.od_maxtime = static_cast<WORD>(cfg.maximum.count());
         if (cfg.node)
             c.od_node = static_cast<WORD>(*cfg.node);

@@ -43,7 +43,9 @@ fn child() -> Result<()> {
         return Ok(());
     }
     if case == "ra2" || case == "qbbs" || case == "classic" {
-        let mut door = builder.drop_file("exitinfo.bbs").init()?;
+        let path = std::path::PathBuf::from("b".repeat(130)).join("exitinfo.bbs");
+        let mut door = builder.drop_file(&path).init()?;
+        assert_eq!(door.launch_settings()?.drop_file, Some(path));
         let info = door.drop_file_info()?;
         assert!(info.extended);
         assert_eq!(info.remote_access, case == "ra2");
@@ -79,8 +81,9 @@ fn child() -> Result<()> {
         println!("completed {case}");
         return Ok(());
     }
+    let long_path = format!("{}/door32.sys", "n".repeat(100));
     let mut door = match case.as_str() {
-        "door32" => builder.drop_file("door32.sys"),
+        "door32" => builder.native_args(["-D", &long_path]),
         "gap" => builder.drop_file("door.sys").max_time(45 * MINUTE),
         "local" => builder.args(["--node", "8", "--local"])?,
         "bbsdev" => builder.args(["--drop", "BBSDEV.DRP"])?,
@@ -95,6 +98,7 @@ fn child() -> Result<()> {
     let remaining = door.time_remaining()?;
     match case.as_str() {
         "door32" => {
+            assert_eq!(door.launch_settings()?.drop_file, Some(long_path.into()));
             assert_eq!(user.name, "Fixture Caller");
             assert_eq!(user.id.as_ref().unwrap().as_bytes(), b"17:Fixture Caller");
             assert_eq!(user.alias, "Fixture Alias");
@@ -259,7 +263,9 @@ fn disposable_records() {
         f.command("local")
             .env("BBSDEV_DRP", "ignored-relative-path"),
     );
-    let path = f.0.join("door32.sys");
+    let node = f.0.join("n".repeat(100));
+    fs::create_dir(&node).unwrap();
+    let path = node.join("door32.sys");
     let text = "0\n0\n0\nBBS\n17\nFixture Caller\nFixture Alias\n42\n60\n1\n3\n";
     fs::write(&path, text).unwrap();
     success(&mut f.command("door32"));
@@ -328,7 +334,9 @@ fn binary_records() {
     let f = Fixture::new("binary-records");
     // Packed little-endian files. Check the actual disk offsets independently
     // of the native control block and its generated Rust declaration.
-    let path = f.0.join("exitinfo.bbs");
+    let node = f.0.join("b".repeat(130));
+    fs::create_dir(&node).unwrap();
+    let path = node.join("exitinfo.bbs");
     for (case, size, password, level) in [
         ("classic", 476, 303, 437),
         ("qbbs", 902, 303, 437),
@@ -345,7 +353,7 @@ fn binary_records() {
         }
         fs::write(&path, record).unwrap();
         fs::write(
-            f.0.join("dorinfo1.def"),
+            node.join("dorinfo1.def"),
             "BBS\nTest\nSysop\nCOM0\n0\n0\nFixture\nCaller\nLab\n1\n42\n60\n",
         )
         .unwrap();

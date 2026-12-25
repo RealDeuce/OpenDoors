@@ -128,7 +128,7 @@ impl DoorBuilder {
         self
     }
 
-    /// Set a native file or directory path (up to 59 bytes in V6).
+    /// Set a native file or directory path for drop-file discovery.
     /// The launcher's BBSDEV_DRP environment variable takes precedence.
     pub fn drop_file(mut self, path: impl Into<PathBuf>) -> Self {
         self.endpoint = None;

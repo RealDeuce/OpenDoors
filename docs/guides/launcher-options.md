@@ -31,12 +31,15 @@ The extension alone never selects either format. If a launcher uses a name
 such as `node3.ini`, set `DOORDROP_INI` to the absolute path. For a BBSDEV
 record with another name, use `BBSDEV_DRP`. Both records are read-only.
 
-In C, copy the path into [`od_control.info_path`](../reference/control/connection.md#info_path)
-and call [`od_set_overrides(OD_OVERRIDE_DROP)`](../reference/api/od_set_overrides.md)
-before initialization to supersede an inherited path. In the other languages
-use the drop-file field of the application overrides below. Portable paths
-and [`info_path`](../reference/control/connection.md#info_path) hold up to 59 bytes. The native `-D` option and the environment
-variables can supply longer paths for these two formats.
+The BBS can pass long file or directory paths directly through `--drop`
+or native `-D`. The 59-byte limit applies only to direct writes to the legacy
+[`od_control.info_path`](../reference/control/connection.md#info_path) array.
+
+If a C door needs to insist on a different path, call
+[`od_set_dropfile_path()`](../reference/api/od_set_dropfile_path.md) followed by
+[`od_set_overrides(OD_OVERRIDE_DROP)`](../reference/api/od_set_overrides.md)
+before initialization. The setter alone supplies an ordinary default.
+In the other languages use the drop-file field of the application overrides below.
 
 ## Precedence and lifetime
 

@@ -49,7 +49,6 @@ fn invalid_settings_do_not_consume_the_session() -> Result<()> {
         Door::builder().program("x".repeat(40), ""),
         Door::builder().drop_file(""),
         Door::builder().drop_file("test\0path"),
-        Door::builder().drop_file("a".repeat(60)),
         Door::builder().max_time(Duration::MAX),
         Door::builder().max_time(MINUTE * 1441),
         Door::builder().max_time(Duration::from_secs(1)),

@@ -13,7 +13,8 @@
 #define UT_CUSTOM_MOCK_ODGetElapsedMinutes
 #define UT_CUSTOM_MOCK_ODInQueueFree
 #define UT_CUSTOM_MOCK_ODKrnlShutdown
-#define UT_CUSTOM_MOCK_ODMakeFilename
+#define UT_CUSTOM_MOCK_ODReleaseDropPaths
+void utm_ODReleaseDropPaths(void) { szExitinfoBBSPath = NULL; }
 #define UT_CUSTOM_MOCK_ODProcessExit
 #define UT_CUSTOM_MOCK_ODReserveSessionShutdown
 #define UT_CUSTOM_MOCK_ODScrnClear
@@ -144,15 +145,13 @@ time_t utm_time(time_t *storage)
 void *utm_ODScrnShowMessage(char *text, int flags) { (void)text; (void)flags; return(&ut_now); }
 void utm_ODScrnRemoveMessage(void *window) { (void)window; }
 void utm_ODDirChangeCurrent(char *path) { (void)path; }
-tODResult utm_ODMakeFilename(char *out, const char *path, const char *name, INT maximum)
-{
-   (void)out; (void)path; (void)maximum;
-   /* Match the exact name used by ODInitReadExitInfo. */
-   UT_ASSERT(strcmp(name, "exitinfo.bbs") == 0);
-   return(kODRCSuccess);
-}
 BOOL ODCALL utm_ODDropFileOpen(tODDropFileWriter *writer, const char *path, const char *mode)
-{ (void)path; (void)mode; writer->pFile = (FILE *)&ut_now; return(ut_drop_open); }
+{
+   if(!strcmp(mode, "r+b")) UT_ASSERT(!strcmp(path, "node/exitinfo.bbs"));
+   else UT_ASSERT_EQ_PTR(szDropFilePath, path);
+   writer->pFile = (FILE *)&ut_now;
+   return ut_drop_open;
+}
 BOOL ODCALL utm_ODDropFileClose(tODDropFileWriter *writer) { (void)writer; return(TRUE); }
 BOOL ODCALL utm_ODDropFileWrite(tODDropFileWriter *writer, const void *data, size_t size)
 { (void)writer; (void)data; (void)size; return(TRUE); }
@@ -231,6 +230,8 @@ static void reset_exit(void)
    ut_restored = 0;
    bLauncherSession = bLauncherDeadlineSet = FALSE;
    memset(&od_control, 0, sizeof(od_control)); bODInitialized = TRUE;
+   szExitinfoBBSPath = "node/exitinfo.bbs";
+   szDropFilePath = "node/selected";
    eODLifecycleState = kODLifecycleActive;
    bODExitPrologueComplete = FALSE;
    bODExitRequestedDuringInitialization = FALSE;

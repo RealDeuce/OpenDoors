@@ -200,7 +200,7 @@ func (cfg Config) prepare() (native.Config, error) {
 		path        bool
 	}{
 		{"program", c.Program, 39, false}, {"version", c.Version, 39, false},
-		{"drop file", c.DropFile, 59, true}, {"log file", c.LogFile, 79, true}, {"registry", c.Registry, 0, true},
+		{"drop file", c.DropFile, 0, true}, {"log file", c.LogFile, 79, true}, {"registry", c.Registry, 0, true},
 	} {
 		if strings.IndexByte(field.value, 0) >= 0 || field.limit > 0 && len(field.value) > field.limit {
 			return c, fmt.Errorf("%s: %w", field.name, ErrInvalidParameter)

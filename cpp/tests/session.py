@@ -63,7 +63,11 @@ def run(program, case, directory):
         record.write_bytes(original)
         env["DOORDROP_INI"] = str(record)
     elif case in ("bbsdev", "deadline"):
-        record = directory / "BBSDEV.DRP"
+        if case == "bbsdev":
+            (directory / ("p" * 100)).mkdir()
+            record = directory / ("p" * 100) / "BBSDEV.DRP"
+        else:
+            record = directory / "BBSDEV.DRP"
         original = ("1.0\nlocal\n\nRenée\n🔑:42\n100\n33\nY\nN\n1.332\n\nIBM437\nen-US\n"
                     "BBS 1.0\nThe Café\nJörg\n65535\n7\nN\n").encode()
         if case == "deadline":

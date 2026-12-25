@@ -10,7 +10,7 @@
 #define UT_CUSTOM_MOCK_ODLauncherFileType
 #define UT_CUSTOM_MOCK_ODBBSDevAbsolutePath
 #define UT_CUSTOM_MOCK_ODInitReadDoorDrop
-#define UT_CUSTOM_MOCK_free
+#define UT_CUSTOM_MOCK_ODReleaseDropPaths
 #define UT_CUSTOM_MOCK_ODInitError
 #define UT_CUSTOM_MOCK_ODApplyOverrides
 static unsigned ut_override_calls;
@@ -29,7 +29,9 @@ void utm_ODApplyOverrides(void)
 #define UT_CUSTOM_MOCK_ODInitReadBBSDevDropFile
 #define UT_CUSTOM_MOCK_ODInitReadExitInfo
 #define UT_CUSTOM_MOCK_ODInitReadSFDoorsDAT
-#define UT_CUSTOM_MOCK_ODMakeFilename
+#define UT_CUSTOM_MOCK_ODBuildDropPath
+#define UT_CUSTOM_MOCK_ODConfiguredDropPath
+#define UT_CUSTOM_MOCK_ODStoreDropPath
 #define UT_CUSTOM_MOCK_ODParseOpenHandle
 #define UT_CUSTOM_MOCK_ODStringNormalizeLine
 #define UT_CUSTOM_MOCK_ODPlatInit
@@ -133,10 +135,7 @@ BOOL utm_ODInitReadDoorDrop(char *path)
    return ut_ini_success;
 }
 
-void utm_free(void *p)
-{
-   UT_ASSERT_EQ_PTR(pszDoorDropPath, p);
-}
+void utm_ODReleaseDropPaths(void) { pszDoorDropPath = NULL; }
 static const char *ut_locale_value;
 static BOOL ut_exitinfo_succeeds;
 static BOOL ut_bbsdev_succeeds;
@@ -509,27 +508,37 @@ tODResult utm_ODInQueueAlloc(tODInQueueHandle *queue, INT size)
 
 BOOL utm_ODFileAccessMode(const char *path, int mode)
 {
-   UT_ASSERT_EQ_PTR(od_control.info_path, path);
+   UT_ASSERT_EQ_PTR(pszDoorDropPath ? pszDoorDropPath : od_control.info_path, path);
    UT_ASSERT_EQ_INT(4, mode);
    return ut_file_is_accessible;
 }
 
-INT utm_ODSearchForDropFile(char **names, INT count, char *found,
-   char *exitinfo_path)
+char *utm_ODConfiguredDropPath(void)
+{
+   return pszDoorDropPath ? pszDoorDropPath : od_control.info_path;
+}
+static BOOL ut_store_fails;
+BOOL utm_ODStoreDropPath(const char *path, BOOL capture)
+{
+   UT_ASSERT(!capture);
+   if(ut_store_fails) return FALSE;
+   pszDoorDropPath = NULL;
+   utm_strcpy(od_control.info_path, path);
+   return TRUE;
+}
+INT utm_ODSearchForDropFile(char **names, INT count, char **found)
 {
    (void)names;
    UT_ASSERT_EQ_UINT(DIM(apszDropFileNames), count);
-   utm_strcpy(found, "selected.drop");
-   utm_strcpy(exitinfo_path, "selected-dir");
+   *found = "selected.drop";
    return ut_found;
 }
 
-tODResult utm_ODMakeFilename(char *output, const char *path,
-   const char *name, INT size)
+char *utm_ODBuildDropPath(const char *path, const char *name)
 {
-   (void)path;
-   ut_copy(output, name, (size_t)size);
-   return kODRCSuccess;
+   static char result[192];
+   UT_ASSERT(!*path);
+   return ut_copy(result, name, sizeof(result));
 }
 
 FILE *utm_fopen(const char *path, const char *mode)
@@ -947,6 +956,12 @@ static void preserves_tables_and_delegates_to_configuration(void)
 static void handles_allocation_and_queue_failures(void)
 {
    reset_init_fixture();
+   odOverrides.fields = OD_OVERRIDE_DROP;
+   odOverrides.path = "dir";
+   ut_store_fails = TRUE;
+   run_expecting_fatal_exit();
+   ut_store_fails = FALSE;
+   reset_init_fixture();
    ut_malloc_failure = 7;
    run_expecting_fatal_exit();
    UT_ASSERT_EQ_UINT(8, ut_malloc_count);
@@ -1047,7 +1062,7 @@ static void applies_node_precedence(void)
 
    reset_init_fixture();
    odOverrides.fields = OD_OVERRIDE_DROP;
-   utm_strcpy(odOverrides.path, "dir");
+   odOverrides.path = "dir";
    wPreSetInfo = PRESET_REQUIRED;
    utt_od_init();
    UT_ASSERT(!od_control.od_force_local);
@@ -1221,7 +1236,7 @@ static void reads_doordrop_environment_path(void)
    od_control.od_force_local = FALSE;
    ut_expected_ini = pszDoorDropPath = "/long/DOORDROP.INI";
    utt_od_init();
-   UT_ASSERT_NULL(pszDoorDropPath);
+   UT_ASSERT_EQ_PTR(ut_expected_ini, pszDoorDropPath);
    UT_ASSERT_EQ_UINT(1, ut_ini_calls);
 
    reset_init_fixture();
@@ -1243,7 +1258,7 @@ static void reads_bbsdev_environment_path(void)
 {
    reset_init_fixture();
    odOverrides.fields = OD_OVERRIDE_DROP;
-   utm_strcpy(odOverrides.path, "BbsDev.Drp");
+   odOverrides.path = "BbsDev.Drp";
    ut_bbsdev_path_value = "/ignored.drp";
    pszDoorDropPath = "/long/DOORDROP.INI";
    ut_expected_bbsdev = od_control.info_path;
@@ -1257,7 +1272,7 @@ static void reads_bbsdev_environment_path(void)
    ut_expected_bbsdev = pszDoorDropPath = "/long/BBSDEV.DRP";
    ut_ini_path = "/ignored.ini";
    utt_od_init();
-   UT_ASSERT_NULL(pszDoorDropPath);
+   UT_ASSERT_EQ_PTR(ut_expected_bbsdev, pszDoorDropPath);
    UT_ASSERT_EQ_UINT(1, ut_bbsdev_calls);
    UT_ASSERT_EQ_UINT(0, ut_ini_calls);
 
@@ -1608,7 +1623,7 @@ static void reads_door32_and_switch_variants(void)
    unsigned index;
    prepare_door32();
    odOverrides.fields = OD_OVERRIDE_LOCAL | OD_OVERRIDE_NODE | OD_OVERRIDE_DROP;
-   utm_strcpy(odOverrides.path, "door32.sys");
+   odOverrides.path = "door32.sys";
    ut_set_line(0, "0\n");
    utt_od_init();
    UT_ASSERT(od_control.od_force_local);
@@ -1616,7 +1631,7 @@ static void reads_door32_and_switch_variants(void)
 
    prepare_door32();
    odOverrides.fields = OD_OVERRIDE_NODE | OD_OVERRIDE_DROP;
-   utm_strcpy(odOverrides.path, "door32.sys");
+   odOverrides.path = "door32.sys";
    ut_set_line(0, "2\n");
    utt_od_init();
    UT_ASSERT_EQ_INT(1, od_control.od_node);
@@ -1642,7 +1657,7 @@ static void reads_door32_and_switch_variants(void)
 
    prepare_door32();
    odOverrides.fields = OD_OVERRIDE_LOCAL | OD_OVERRIDE_DROP;
-   utm_strcpy(odOverrides.path, "door32.sys");
+   odOverrides.path = "door32.sys";
    ut_set_line(0, "2\n");
    run_expecting_fatal_exit();
 
@@ -1940,7 +1955,7 @@ static void reads_gap_required_and_optional_lines(void)
 
    prepare_gap();
    odOverrides.fields = OD_OVERRIDE_LOCAL | OD_OVERRIDE_NODE | OD_OVERRIDE_DROP;
-   utm_strcpy(odOverrides.path, "door.sys");
+   odOverrides.path = "door.sys";
    ut_set_line(0, "COM0:\n");
    utt_od_init();
    UT_ASSERT(od_control.od_force_local);

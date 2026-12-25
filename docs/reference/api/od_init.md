@@ -43,7 +43,8 @@ selection and automatic log opening follow. The individual
 are unconditional, which preserve a value supplied by the application, and
 which depend upon a particular door-information format.
 
-The [`od_init()`](od_init.md) function searches for door information at the location in
+The [`od_init()`](od_init.md) function searches for door information at the location supplied by
+[`od_set_dropfile_path()`](od_set_dropfile_path.md) or the legacy field
 [`od_control.info_path`](../control/connection.md#info_path). The value may
 identify a directory to search or a recognized door-information filename. If
 it is empty, OpenDoors searches the current directory and supported BBS
@@ -130,12 +131,8 @@ int main(int argc, char *argv[])
    }
 
    /* This example accepts a bare information path as its first argument. */
-   if(argc > 1)
-   {
-      strncpy(od_control.info_path, argv[1],
-         sizeof(od_control.info_path) - 1);
-      od_control.info_path[sizeof(od_control.info_path) - 1] = '\0';
-   }
+   if(argc > 1 && !od_set_dropfile_path(argv[1]))
+      return 1;
 
    od_init();
    door();

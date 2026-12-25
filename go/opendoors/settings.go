@@ -79,6 +79,14 @@ func readSettings(policy EncodingErrors) (Settings, error) {
 		dst := m.value(v)
 		switch dst.Kind() {
 		case reflect.String:
+			if m.name == "info_path" {
+				path, ok := native.DropPath()
+				if !ok {
+					return Settings{}, ErrInvalidParameter
+				}
+				dst.SetString(path)
+				continue
+			}
 			text := m.field.Text()
 			if enc := m.encoding(unicode); enc != DefaultEncoding {
 				var err error
@@ -178,7 +186,9 @@ func updateSettings(policy EncodingErrors, startup bool, edit func(*Settings) er
 			if err != nil {
 				return fmt.Errorf("%s: %w", m.name, err)
 			}
-			apply = append(apply, func() { m.field.SetText(text) })
+			if m.name != "info_path" {
+				apply = append(apply, func() { m.field.SetText(text) })
+			}
 			continue
 		case reflect.Bool:
 			if val.Bool() {
@@ -190,6 +200,11 @@ func updateSettings(policy EncodingErrors, startup bool, edit func(*Settings) er
 			number = val.Uint()
 		}
 		apply = append(apply, func() { m.field.SetNumber(number) })
+	}
+	if next.Connection.DropFile != before.Connection.DropFile {
+		if err := failure("drop file", native.SetDropPath(next.Connection.DropFile)); err != nil {
+			return err
+		}
 	}
 	for _, write := range apply {
 		write()
@@ -219,7 +234,7 @@ func (m member) encode(text string, unicode bool, policy EncodingErrors) (string
 			}
 		}
 	}
-	if !m.field.Indirect && len(text) >= m.field.Width {
+	if m.name != "info_path" && !m.field.Indirect && len(text) >= m.field.Width {
 		return "", ErrInvalidParameter
 	}
 	// Only specific native prompts are printf templates. Restrict conversions to

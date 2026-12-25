@@ -38,6 +38,22 @@ int main(int argc, char **argv)
    od_control.user_screenwidth = 100;
    od_control.user_screen_length = 30;
 
+   {
+      char path[161], copy[161];
+      memset(path, 'x', sizeof(path) - 1);
+      path[sizeof(path) - 1] = 0;
+      OD_TEST_CHECK(od_set_dropfile_path(path));
+      path[0] = 'y';
+      OD_TEST_CHECK(!od_control.info_path[0]);
+      OD_TEST_CHECK(od_get_dropfile_path(NULL, 0) == sizeof(copy));
+      OD_TEST_CHECK(od_get_dropfile_path(copy, sizeof(copy)) == sizeof(copy));
+      OD_TEST_CHECK(copy[0] == 'x' && strcmp(copy+1, path+1) == 0);
+      OD_TEST_CHECK(od_set_dropfile_path(NULL));
+      strcpy(od_control.info_path, "legacy");
+      OD_TEST_CHECK(od_get_dropfile_path(copy, sizeof(copy)) == 7);
+      OD_TEST_CHECK(strcmp(copy, "legacy") == 0);
+      od_control.info_path[0] = 0;
+   }
    OD_TEST_CHECK(od_set_port(0));
    OD_TEST_CHECK(od_control.port == 0);
    od_control.user_security = 23;
@@ -45,6 +61,7 @@ int main(int argc, char **argv)
    od_control.user_security = 1;
    od_init();
    OD_TEST_CHECK(od_control.user_security == 23);
+   OD_TEST_CHECK(!od_set_dropfile_path("late"));
    OD_TEST_CHECK(!od_set_overrides(OD_OVERRIDE_SECURITY));
    od_control.od_error = ERR_NONE;
 #if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)

@@ -314,8 +314,8 @@ BYTE btExitReason = 0;
 DWORD dwForcedBPS = 1;
 INT nForcedPort = -1;
 DWORD dwFileBPS;
-char szDropFilePath[120];
-char szExitinfoBBSPath[120];
+char *szDropFilePath;
+char *szExitinfoBBSPath;
 INT16 nInitialElapsed;
 char *szOriginalDir = NULL;
 BYTE btDoorSYSLock = 0;
@@ -382,6 +382,80 @@ safe_strcat(char *dst, const char *src, size_t sz)
 }
 
 
+/* Short values live in the ABI field. A later direct assignment there
+ * takes precedence over a long default, up to the override snapshot. */
+char *ODConfiguredDropPath(void)
+{
+   if(od_control.info_path[0] || !pszDoorDropPath)
+      return od_control.info_path;
+   return pszDoorDropPath;
+}
+
+/* The override and default have independent lifetimes. Do not release
+ * the old value until the replacement has been successfully copied. */
+BOOL ODStoreDropPath(const char *path, BOOL capture)
+{
+   char **slot = capture ? &odOverrides.path : &pszDoorDropPath;
+   char *copy = NULL;
+   size_t length = strlen(path);
+
+   if(capture || length >= sizeof(od_control.info_path))
+   {
+      copy = (char *)malloc(length + 1);
+      if(!copy)
+      {
+         od_control.od_error = ERR_MEMORY;
+         return FALSE;
+      }
+      strcpy(copy, path);
+      if(!capture) od_control.info_path[0] = 0;
+   }
+   else
+      memmove(od_control.info_path, path, length + 1);
+
+   free(*slot);
+   *slot = copy;
+   return TRUE;
+}
+
+void ODReleaseDropPaths(void)
+{
+   free(pszDoorDropPath);
+   free(odOverrides.path);
+   free(szDropFilePath);
+   free(szExitinfoBBSPath);
+   pszDoorDropPath = odOverrides.path = szDropFilePath = szExitinfoBBSPath = NULL;
+   odOverrides.fields &= ~OD_OVERRIDE_DROP;
+}
+
+ODAPIDEF BOOL ODCALL od_set_dropfile_path(const char *path)
+{
+   if(!ODSyncPublicCallAllowed()) return FALSE;
+   if(bODInitialized)
+   {
+      od_control.od_error = ERR_PARAMETER;
+      return FALSE;
+   }
+   return ODStoreDropPath(path ? path : "", FALSE);
+}
+
+ODAPIDEF size_t ODCALL od_get_dropfile_path(char *buffer, size_t size)
+{
+   const char *path;
+   size_t required;
+   if(!ODSyncPublicCallAllowed()) return 0;
+   path = ODConfiguredDropPath();
+   required = strlen(path) + 1;
+   if(!buffer && !size) return required;
+   if(!buffer || size < required)
+   {
+      od_control.od_error = ERR_PARAMETER;
+      return 0;
+   }
+   strcpy(buffer, path);
+   return required;
+}
+
 /* Capture explicit application choices separately from ordinary defaults.
  * Validate the complete request before modifying any previously saved value. */
 ODAPIDEF BOOL ODCALL od_set_overrides(WORD fields)
@@ -391,7 +465,7 @@ ODAPIDEF BOOL ODCALL od_set_overrides(WORD fields)
       goto invalid;
    if((fields & OD_OVERRIDE_TIME) && od_control.od_maxtime > 1440) goto invalid;
    if((fields & OD_OVERRIDE_TIMELEFT) && od_control.user_timelimit < 0) goto invalid;
-   if((fields & OD_OVERRIDE_DROP) && !od_control.info_path[0]) goto invalid;
+   if((fields & OD_OVERRIDE_DROP) && !ODConfiguredDropPath()[0]) goto invalid;
    if((fields & OD_OVERRIDE_LOCAL) && (fields & OD_OVERRIDE_CONNECTION))
       goto invalid;
    if(fields & OD_OVERRIDE_CONNECTION)
@@ -403,19 +477,24 @@ ODAPIDEF BOOL ODCALL od_set_overrides(WORD fields)
       if(id > (DWORD_PTR)INT_MAX || (!od_control.od_use_socket && id >= 1024))
          goto invalid;
 #endif
-      odOverrides.fields &= ~OD_OVERRIDE_LOCAL;
-      odOverrides.handle = id;
-      odOverrides.socket = od_control.od_use_socket;
 #else
       goto invalid;
 #endif
    }
+   if((fields & OD_OVERRIDE_DROP) && !ODStoreDropPath(ODConfiguredDropPath(), TRUE))
+      return FALSE;
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   if(fields & OD_OVERRIDE_CONNECTION)
+   {
+      odOverrides.fields &= ~OD_OVERRIDE_LOCAL;
+      odOverrides.handle = od_control.od_open_handle;
+      odOverrides.socket = od_control.od_use_socket;
+   }
+#endif
 
    if(fields & OD_OVERRIDE_LOCAL)
       odOverrides.fields &= ~(OD_OVERRIDE_DROP | OD_OVERRIDE_CONNECTION);
    if(fields & OD_OVERRIDE_NODE) odOverrides.node = od_control.od_node;
-   if(fields & OD_OVERRIDE_DROP)
-      ODStringCopy(odOverrides.path, od_control.info_path, sizeof(odOverrides.path));
    if(fields & OD_OVERRIDE_USERNAME)
       ODStringCopy(odOverrides.name, od_control.user_name, sizeof(odOverrides.name));
    if(fields & OD_OVERRIDE_LOCATION)
@@ -1588,6 +1667,7 @@ ODAPIDEF void ODCALL od_init(void)
       if(Result != kODRCSuccess)
       {
          od_control.od_error = ERR_GENERALFAILURE;
+         ODReleaseDropPaths();
          ODInitError("Unable to initialize OpenDoors synchronization.");
          return;
       }
@@ -1779,13 +1859,13 @@ malloc_error:
       {
          odOverrides.fields |= OD_OVERRIDE_NODE;
          odOverrides.node = od_control.od_node;
-         if(od_control.info_path[0] || pszDoorDropPath)
+         if(ODConfiguredDropPath()[0])
             od_control.od_force_local = FALSE;
       }
    }
    if(odOverrides.fields & OD_OVERRIDE_DROP)
    {
-      strcpy(od_control.info_path, odOverrides.path);
+      if(!ODStoreDropPath(odOverrides.path, FALSE)) goto malloc_error;
       od_control.od_info_type = NO_DOOR_FILE;
       od_control.od_disable &= ~DIS_INFOFILE;
       od_control.od_force_local = FALSE;
@@ -1864,9 +1944,7 @@ force_local:
       else
       {
          if(od_control.od_info_type == CUSTOM) goto drop_ready;
-         pointer = od_control.info_path;
-         if(pszDoorDropPath && !(odOverrides.fields & OD_OVERRIDE_DROP))
-            pointer = pszDoorDropPath;
+         pointer = ODConfiguredDropPath();
          nLauncherType = ODLauncherFileType(pointer);
       }
       if(nLauncherType == BBSDEVDRP)
@@ -1900,26 +1978,26 @@ bad_bbsdev:
 
       nFound = FOUND_NONE;
 
-      if(!ODFileAccessMode(od_control.info_path, 4))
+      if(!ODFileAccessMode(pointer, 4))
       {
          /* Check for a DORINFOx.DEF filename. */
-         if(ODStringHasTail(od_control.info_path, ".def") &&
-            strlen(od_control.info_path) >= strlen(apszDropFileNames[2]) &&
-            strnicmp((char *)&od_control.info_path +
-            (strlen(od_control.info_path) - 12), "dorinfo", 7) == 0)
+         if(ODStringHasTail(pointer, ".def") &&
+            strlen(pointer) >= 12 &&
+            strnicmp(pointer +
+            (strlen(pointer) - 12), "dorinfo", 7) == 0)
          {
             nFound = FOUND_DORINFO1_DEF;
-            strcpy(szDropFilePath, od_control.info_path);
+            szDropFilePath = ODBuildDropPath("", pointer);
          }
          else
          {
             /* Check filenames other than DORINFOx.DEF */
             for(btCount = 0; btCount < DIM(apszDropFileNames); ++btCount)
             {
-               if(ODStringHasTail(od_control.info_path,
+               if(ODStringHasTail(pointer,
                   apszDropFileNames[btCount]))
                {
-                  strcpy(szDropFilePath, od_control.info_path);
+                  szDropFilePath = ODBuildDropPath("", pointer);
                   nFound = btCount;
                   break;
                }
@@ -1946,22 +2024,24 @@ bad_doordrop:
       if(nFound == FOUND_NONE)
       {
          nFound = ODSearchForDropFile((char **)&apszDropFileNames,
-            DIM(apszDropFileNames), (char *)&szDropFilePath,
-            (char *)&szExitinfoBBSPath);
+            DIM(apszDropFileNames), &szDropFilePath);
       }
 
       if(nFound == FOUND_EXITINFO_BBS)
       {
          od_control.od_info_type = NO_DOOR_FILE;
+         szExitinfoBBSPath = szDropFilePath;
+         szDropFilePath = NULL;
          ODInitReadExitInfo();
          if(od_control.od_info_type == NO_DOOR_FILE)
          {
             goto DropFileFail;
          }
 
-         ODMakeFilename(szODWorkString, szExitinfoBBSPath, "dorinfo1.def",
-            sizeof(szExitinfoBBSPath));
-         if((pfDropFile = fopen(szODWorkString, "r")) == NULL)
+         /* EXITINFO.BBS and its companion have equal length basenames. */
+         szDropFilePath = ODBuildDropPath("", szExitinfoBBSPath);
+         strcpy(szDropFilePath + strlen(szDropFilePath) - 12, "dorinfo1.def");
+         if((pfDropFile = fopen(szDropFilePath, "r")) == NULL)
          {
             goto DropFileFail;
          }
@@ -2833,7 +2913,7 @@ DropFileFail:
           /* Exit with failure if the no file function has not read a */
           /* door information file itself.                            */
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
-          if(bInherited && nFound == FOUND_NONE && !od_control.info_path[0])
+          if(bInherited && nFound == FOUND_NONE && !ODConfiguredDropPath()[0])
              goto drop_ready;
 #endif
           if(od_control.od_info_type == NO_DOOR_FILE
@@ -2846,11 +2926,6 @@ DropFileFail:
    }
 
 drop_ready:
-   if(pszDoorDropPath != NULL)
-   {
-      free(pszDoorDropPath);
-      pszDoorDropPath = NULL;
-   }
    ODApplyOverrides();
    /* Resolve node zero against the final transport. Unix serial handles
     * also use the stdio driver, even when the descriptor itself is zero. */
@@ -2884,7 +2959,10 @@ drop_ready:
    }
    ODInitPartTwo();
    if(!bODInitialized)
+   {
+      ODReleaseDropPaths();
       return;
+   }
    if(!bCalledFromConfig)
    {
       eODLifecycleState = kODLifecycleActive;
@@ -3127,9 +3205,7 @@ static void ODInitReadExitInfo(void)
    od_control.od_ra_info=FALSE;
 
    /* Try to open EXITINFO.BBS. */
-   ODMakeFilename(szODWorkString, szExitinfoBBSPath, "exitinfo.bbs",
-      sizeof(szExitinfoBBSPath));
-   if((pfDropFile = fopen(szODWorkString, "rb")) != NULL)
+   if((pfDropFile = fopen(szExitinfoBBSPath, "rb")) != NULL)
    {
       dwFileSize = ODFileSize(pfDropFile);
 

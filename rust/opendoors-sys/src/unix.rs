@@ -975,6 +975,12 @@ unsafe extern "C" {
     pub fn od_set_port(nPort: INT) -> BOOL;
 }
 unsafe extern "C" {
+    pub fn od_set_dropfile_path(path: *const ::std::os::raw::c_char) -> BOOL;
+}
+unsafe extern "C" {
+    pub fn od_get_dropfile_path(buffer: *mut ::std::os::raw::c_char, size: usize) -> usize;
+}
+unsafe extern "C" {
     pub fn od_set_overrides(fields: WORD) -> BOOL;
 }
 unsafe extern "C" {

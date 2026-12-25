@@ -25,6 +25,24 @@ const (
 	OverrideLocal      = C.OD_OVERRIDE_LOCAL
 )
 
+func SetDropPath(path string) int {
+	value := C.CString(path)
+	defer C.free(unsafe.Pointer(value))
+	return int(C.odgo_boolean(C.int(C.od_set_dropfile_path(value))))
+}
+
+func DropPath() (string, bool) {
+	size := C.od_get_dropfile_path(nil, 0)
+	if size == 0 {
+		return "", false
+	}
+	value := make([]byte, size)
+	if C.od_get_dropfile_path((*C.char)(unsafe.Pointer(&value[0])), size) != size {
+		return "", false
+	}
+	return string(value[:size-1]), true
+}
+
 func SetOverrides(mask uint16) int {
 	return int(C.odgo_boolean(C.int(C.od_set_overrides(C.WORD(mask)))))
 }

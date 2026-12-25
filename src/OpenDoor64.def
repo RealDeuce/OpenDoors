@@ -104,3 +104,5 @@ EXPORTS
    od_cp437_to_utf8 @97
    od_set_input_utf8 @98
    od_set_overrides @99
+   od_set_dropfile_path @100
+   od_get_dropfile_path @101

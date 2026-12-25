@@ -16,6 +16,7 @@ int main(void)
    char szCurrentDirectory[512];
    char szDoorDirectory[DOOR_DIRECTORY_CHARACTERS + 1];
    char szLongBBSDir[sizeof(od_control.info_path) + 32];
+   char szConfigured[sizeof(szLongBBSDir)];
    char szLongDoorDirectory[sizeof(szDoorDirectory) + 1];
    char szLongLogFileName[sizeof(od_control.od_logfile_name) + 32];
    char szOriginalDirectory[512];
@@ -59,9 +60,9 @@ int main(void)
    od_control.od_noexit = TRUE;
 
    od_init();
-   CHECK(strlen(od_control.info_path) == sizeof(od_control.info_path) - 1);
-   CHECK(strncmp(od_control.info_path, szLongBBSDir,
-      sizeof(od_control.info_path) - 1) == 0);
+   CHECK(!od_control.info_path[0]);
+   CHECK(od_get_dropfile_path(szConfigured, sizeof(szConfigured)) == sizeof(szConfigured));
+   CHECK(strcmp(szConfigured, szLongBBSDir) == 0);
    CHECK(strlen(od_control.od_logfile_name)
       == sizeof(od_control.od_logfile_name) - 1);
    CHECK(strncmp(od_control.od_logfile_name, szLongLogFileName,

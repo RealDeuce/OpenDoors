@@ -73,7 +73,7 @@ mapped	user_timelimit	Door::time_remaining Door::set_time_remaining	caller.rs	Wh
 mapped	od_inactivity od_inactive_warning	Door::inactivity Door::set_inactivity	config.rs	Timeout and advance warning
 mapped	od_node	DoorBuilder::node Door::system	caller.rs	Requested and effective node
 mapped	od_cp437_to_utf8_out	DoorBuilder::local DoorBuilder::encoding Door::terminal	connection.rs	Unix local character locale, explicit overrides and effective output encoding
-mapped	info_path	DoorBuilder::drop_file	caller.rs	Select drop file
+mapped	info_path od_set_dropfile_path od_get_dropfile_path	DoorBuilder::drop_file Door::launch_settings	caller.rs	Set and read the configured drop file path
 mapped	od_maxtime	DoorBuilder::max_time	caller.rs	Set time cap
 mapped	od_force_local	DoorBuilder::local	lifecycle.rs	Force local mode
 mapped	od_prog_name od_prog_version od_silent_mode	DoorBuilder::program DoorBuilder::silent	config.rs	Startup metadata and silent mode

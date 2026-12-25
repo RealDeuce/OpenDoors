@@ -1,5 +1,4 @@
 #define UT_CUSTOM_MOCK_ODFileSize
-#define UT_CUSTOM_MOCK_ODMakeFilename
 #define UT_CUSTOM_MOCK_ODReadExitInfoPrimitive
 #define UT_CUSTOM_MOCK_ODExitInfoExtendedEndian
 #define UT_CUSTOM_MOCK_ODExitInfoRA2Endian
@@ -55,21 +54,6 @@ static void ut_pascal(char *destination, const char *text)
       destination[index + 1] = text[index];
 }
 
-tODResult utm_ODMakeFilename(char *destination, const char *directory,
-   const char *name, INT size)
-{
-   unsigned index = 0;
-   (void)directory;
-   UT_ASSERT(strcmp("exitinfo.bbs", name) == 0);
-   UT_ASSERT_EQ_UINT(sizeof(szExitinfoBBSPath), size);
-   while(index + 1 < (unsigned)size && name[index] != '\0')
-   {
-      destination[index] = name[index];
-      ++index;
-   }
-   destination[index] = '\0';
-   return kODRCSuccess;
-}
 
 FILE *utm_fopen(const char *path, const char *mode)
 {
@@ -154,6 +138,7 @@ int utm_fclose(FILE *stream)
 
 static void reset_exitinfo_fixture(void)
 {
+   szExitinfoBBSPath = "exitinfo.bbs";
    memset(&od_control, 0, sizeof(od_control));
    memset(&ut_ra2_record, 0, sizeof(ut_ra2_record));
    memset(&ut_extended_record, 0, sizeof(ut_extended_record));

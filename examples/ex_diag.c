@@ -381,9 +381,8 @@ void ParseStandardCommandLine(int nArgCount, char *papszArguments[])
 
 	 case kParamDropFile:
 	    AdvanceToNextArg(&nCurrentArg, nArgCount, pszCurrentArg);
-	    strncpy(od_control.info_path, papszArguments[nCurrentArg],
-	       sizeof(od_control.info_path) - 1);
-	    od_control.info_path[sizeof(od_control.info_path) - 1] = '\0';
+	    if(!od_set_dropfile_path(papszArguments[nCurrentArg]))
+	       exit(1);
 	    break;
 
 	 case kParamUserName:

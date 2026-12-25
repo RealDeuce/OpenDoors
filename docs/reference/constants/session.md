@@ -54,7 +54,7 @@ Use [`od_cp437_to_utf8_out`](../control/connection.md#od_cp437_to_utf8_out) for 
 
 ### `OD_OVERRIDE_DROP`
 
-Use [`info_path`](../control/connection.md#info_path) in preference to environment discovery.
+Use the path set by [`od_set_dropfile_path()`](../api/od_set_dropfile_path.md) or [`info_path`](../control/connection.md#info_path) in preference to environment discovery.
 
 ### `OD_OVERRIDE_CONNECTION`
 

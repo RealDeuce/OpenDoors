@@ -134,9 +134,12 @@ func TestConfigEx(t *testing.T) {
 }
 
 func TestValidation(t *testing.T) {
+	if err := (Config{DropFile: strings.Repeat("x", 160)}).Validate(); err != nil {
+		t.Fatal(err)
+	}
 	for _, cfg := range []Config{
 		{Program: "x\x00"}, {Version: "1"}, {Program: strings.Repeat("x", 40)},
-		{DropFile: strings.Repeat("x", 60)}, {LogFile: strings.Repeat("y", 80)},
+		{DropFile: "bad\x00path"}, {LogFile: strings.Repeat("y", 80)},
 		{Registry: "x\x00"}, {MaxTime: time.Second}, {MaxTime: -time.Minute},
 		{MaxTime: 1441 * time.Minute}, {Inactivity: &Inactivity{Warning: time.Second}},
 		{Inactivity: &Inactivity{Timeout: time.Nanosecond}},

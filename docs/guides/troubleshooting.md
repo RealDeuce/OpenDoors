@@ -68,9 +68,9 @@ documented API file-open operation failed. Drop-file discovery does not assign
 a separate public error constant: if initialization cannot read a required
 door-information file and the no-file callback does not recover, it displays
 an initialization error and exits with the configured critical error level.
-Record the working directory and
-[`od_control.info_path`](../reference/control/connection.md#info_path); relative
-paths are resolved in that context, not relative to the executable's location.
+Record the working directory and the full configured path returned by
+[`od_get_dropfile_path()`](../reference/api/od_get_dropfile_path.md). OpenDoors
+resolves relative paths from the working directory.
 
 ## Build and link failures
 
@@ -132,7 +132,7 @@ open does not convert the session.
 ## Drop file is not found or is parsed incorrectly
 
 OpenDoors searches according to
-[`od_control.info_path`](../reference/control/connection.md#info_path), standard
+the [configured path](../reference/api/od_set_dropfile_path.md), standard
 command-line options, configuration, and the current directory. Supply a full
 file name when a directory contains multiple recognized formats and selection
 must be unambiguous. In multi-node installations, do not let several nodes
