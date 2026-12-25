@@ -721,6 +721,30 @@ A decoded character or a translated keyboard command. Include a wildcard arm whe
 | `Function(u8)` | Function key numbered 1 to 12. |
 | `Extended(u8)` | An extended key without a portable name. |
 
+## LaunchOverrides
+
+Explicit launcher choices. Unset fields inherit portable flags, then the selected caller record. An owned connection may accompany a drop file. This struct is non-exhaustive.
+
+Related types · [`Encoding`](#encoding) · [`TelnetBinary`](#telnetbinary)
+
+| Member | Meaning |
+| --- | --- |
+| `username: Option<String>` | Caller name. |
+| `location: Option<String>` | Caller location. |
+| `bbs_name: Option<String>` | System name. |
+| `security: Option<u16>` | Numeric access level. |
+| `time_left: Option<Duration>` | Whole-minute restriction on remaining caller time. |
+| `max_time: Option<Duration>` | Door time cap. Zero removes the door cap. |
+| `graphics: Option<bool>` | Select ANSI capability. |
+| `encoding: Option<Encoding>` | Select wire encoding. |
+| `telnet_binary: Option<TelnetBinary>` | Inherited Telnet binary fallback. |
+| `drop_file: Option<PathBuf>` | Explicit file or directory. |
+| `node: Option<u16>` | Node for discovery and play. Zero requests local operation and becomes one for remote connections. |
+| `local: bool` | Bypass launcher records. |
+| `silent: Option<bool>` | Suppress local presentation. |
+| `socket: Option<std::net::TcpStream>` | Connected raw socket to adopt. |
+| `serial_handle: Option<std::fs::File>` | Borrow the file's native handle until shutdown. |
+
 ## LaunchSettings
 
 Effective launch settings after argument, configuration and drop-file processing. This struct is non-exhaustive.

@@ -120,7 +120,7 @@ fn main() {
         "OpenDoors header and metadata versions differ"
     );
 
-    for name in TRANSPORT {
+    for name in REQUIRED_SYMBOLS {
         assert!(
             header
                 .lines()
@@ -195,7 +195,8 @@ fn main() {
     }
 }
 
-const TRANSPORT: &[&str] = &[
+const REQUIRED_SYMBOLS: &[&str] = &[
+    "od_set_overrides",
     "od_send",
     "od_reset_inactivity",
     "od_enable_unsolicited_output",
@@ -203,7 +204,7 @@ const TRANSPORT: &[&str] = &[
     "od_get_telnet_binary",
 ];
 
-// Verify the transport symbols against the actual link inputs. Never run
+// Verify the startup and transport symbols against the actual link inputs. Never run
 // the target binary (including for a native build).
 fn check_symbols(target: &str, library: &Path, libs: &[String], windows_dll: bool) {
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
@@ -211,7 +212,7 @@ fn check_symbols(target: &str, library: &Path, libs: &[String], windows_dll: boo
     println!("cargo:rerun-if-changed=src");
     let probe = out.join("opendoors_symbols.rs");
     let mut source = format!("#![allow(dead_code)]\n#[path={bindings:?}] mod raw;\nfn main() {{\n");
-    for name in TRANSPORT {
+    for name in REQUIRED_SYMBOLS {
         source.push_str(&format!(
             "std::hint::black_box(raw::{name} as *const ());\n"
         ));
@@ -252,7 +253,7 @@ fn check_symbols(target: &str, library: &Path, libs: &[String], windows_dll: boo
         .output()
         .expect("cannot invoke rustc for SDK link check");
     assert!(result.status.success(),
-        "cannot link required OpenDoors transport symbols {TRANSPORT:?} for {target} in {}. Check the target linker and rebuild the 6.4 SDK or use bundled OpenDoors.\n{}",
+        "cannot link required OpenDoors startup and transport symbols {REQUIRED_SYMBOLS:?} for {target} in {}. Check the target linker and rebuild the 6.4 SDK or use bundled OpenDoors.\n{}",
         library.display(), String::from_utf8_lossy(&result.stderr));
 }
 

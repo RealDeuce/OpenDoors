@@ -276,6 +276,25 @@ static char szDebugWorkString[500] = "";
 
 
 
+/* Compare after the before-exit hook. Preserve deliberate live edits. */
+static void ODRestoreOverrides(void)
+{
+   WORD fields = odOverrides.fields;
+   if((fields & OD_OVERRIDE_SECURITY) && od_control.user_security == odOverrides.security)
+      od_control.user_security = odOriginal.security;
+   if((fields & OD_OVERRIDE_NODE) && od_control.od_node == odOverrides.node)
+      od_control.od_node = odOriginal.node;
+   if((fields & OD_OVERRIDE_GRAPHICS) && od_control.user_ansi == odOverrides.ansi)
+      od_control.user_ansi = odOriginal.ansi;
+   if((fields & OD_OVERRIDE_USERNAME) && !strcmp(od_control.user_name, odOverrides.name))
+      strcpy(od_control.user_name, odOriginal.name);
+   if((fields & OD_OVERRIDE_LOCATION) && !strcmp(od_control.user_location, odOverrides.location))
+      strcpy(od_control.user_location, odOriginal.location);
+   if((fields & OD_OVERRIDE_BBSNAME) && !strcmp(od_control.system_name, odOverrides.system))
+      strcpy(od_control.system_name, odOriginal.system);
+}
+
+
 /* ----------------------------------------------------------------------------
  * od_exit()
  *
@@ -424,6 +443,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
       szOriginalDir=NULL;
    }
 
+   ODRestoreOverrides();
    if(od_control.od_extended_info)     /* Update EXITINFO.BBS, if applicable */
    {
       ODMakeFilename(szExitinfoBBSPath, szExitinfoBBSPath, "exitinfo.bbs",
@@ -618,7 +638,9 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
          {
             break;
          }
-         if(od_control.baud==0L)
+         if(szOriginalCommLine[0])
+            ODTextDropFileWrite(&TextDropFile,"%s",szOriginalCommLine);
+         else if(od_control.baud==0L)
          {
             ODTextDropFileWrite(&TextDropFile,"COM0:\n");
          }
@@ -1175,6 +1197,8 @@ INT ODSearchForDropFile(char **papszFileNames, INT nNumFileNames,
          return(nResult);
       }
    }
+
+   if(odOverrides.fields & OD_OVERRIDE_DROP) return(-1);
 
    /* Next, look for the drop file(s) in the current directory. */
    if((nResult = ODSearchInDir(papszFileNames, nNumFileNames, pszFound,

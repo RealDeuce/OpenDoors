@@ -125,9 +125,20 @@ void binary_mode(door& d, std::string_view mode)
 
 int main(int argc, char** argv)
 {
-    CHECK(argc == 2);
+    CHECK(argc >= 2);
     std::string_view scenario(argv[1]);
     auto cfg = door::builder().silent();
+    if (scenario == "inherited" || scenario == "handle") {
+        auto d = cfg.parse_args(argc - 1, argv + 1).open();
+        CHECK(d.get(fields::node) == 1);
+        CHECK(!d.telnet_status());
+        CHECK(d.get(fields::use_socket) == (scenario == "inherited"));
+        d.print(d.user().name);
+        CHECK(d.read_key() == key(U'Q'));
+        d.print("Z");
+        d.finish();
+        return 0;
+    }
     if (scenario == "suppression") {
         cfg.local();
     } else if (scenario != "raw") {

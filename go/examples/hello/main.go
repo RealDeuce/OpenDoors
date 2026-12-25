@@ -9,7 +9,7 @@ import (
 )
 
 func main() {
-	cfg := opendoors.Config{Program: "Hello", Version: "1.0"}
+	cfg := opendoors.ConfigEx{Config: opendoors.Config{Program: "Hello", Version: "1.0"}}
 	cfg.RegisterFlags(flag.CommandLine)
 	flag.Parse()
 	if err := cfg.Run(hello); err != nil {

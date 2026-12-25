@@ -163,12 +163,17 @@ for the full set of native launch options.
 | Option | Effect |
 | --- | --- |
 | `-l`, `--local` | Ignore drop files, including BBSDEV_DRP, and run locally. |
-| `-d`, `--drop PATH` | Supply a native file or directory path. A launcher BBSDEV_DRP takes precedence. |
-| `-n`, `--node NUMBER` | Default node, 1 through 65535. A BBS record or node environment setting may override it. |
+| `-d`, `--drop PATH` | Select a file or directory ahead of environment discovery. |
+| `-n`, `--node NUMBER` | Use node 0 through 65535 for discovery and play. Zero requests local mode. Remote connections use node 1 in its place. |
 | `-t`, `--time MINUTES` | Native maximum of 1 through 1440 minutes. Zero removes the cap. |
 | `--silent` | Suppress the name prompt and request silent local presentation. |
 | `--telnet-binary none`, `rx`, `tx` or `both` | Set the inherited Telnet BINARY fallback from the door's perspective. |
 | `-h`, `--help` | Return `Error::HelpRequested`. The examples print `USAGE` and exit successfully. |
+
+See the [additional launcher options](launcher-options.md)
+for caller overrides, ANSI graphics, UTF-8 and inherited connections.
+For example, `--drop door32.sys --socket 7` uses the inherited raw socket
+and still loads the caller from the file.
 
 For [DOORDROP.INI](../reference/control/connection.md#doordropini-sessions),
 set `DOORDROP_INI` to the absolute path before starting the door. This also

@@ -230,7 +230,7 @@ static BOOL ODDropValidate(tDoorDrop *r)
       if(r->seen[key] && !ODDropNumber(r->value[key], &r->number[key]))
          return FALSE;
    }
-   if(!r->number[Node] || r->number[Node] > 65535UL) return FALSE;
+   if(r->number[Node] > 65535UL) return FALSE;
    if(r->number[Level] > 99) return FALSE;
    if(!r->seen[Columns]) r->number[Columns] = 80;
    if(!r->seen[Rows]) r->number[Rows] = 24;

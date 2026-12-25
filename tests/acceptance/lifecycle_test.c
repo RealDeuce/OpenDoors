@@ -40,7 +40,13 @@ int main(int argc, char **argv)
 
    OD_TEST_CHECK(od_set_port(0));
    OD_TEST_CHECK(od_control.port == 0);
+   od_control.user_security = 23;
+   OD_TEST_CHECK(od_set_overrides(OD_OVERRIDE_SECURITY));
+   od_control.user_security = 1;
    od_init();
+   OD_TEST_CHECK(od_control.user_security == 23);
+   OD_TEST_CHECK(!od_set_overrides(OD_OVERRIDE_SECURITY));
+   od_control.od_error = ERR_NONE;
 #if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
    OD_TEST_CHECK(!od_set_telnet_binary_fallback(FALSE, TRUE));
    OD_TEST_CHECK(od_control.od_error == ERR_GENERALFAILURE);
@@ -51,6 +57,7 @@ int main(int argc, char **argv)
 
    OD_TEST_CHECK(od_control.od_info_type == NO_DOOR_FILE);
    OD_TEST_CHECK(od_control.od_force_local == TRUE);
+   OD_TEST_CHECK(od_control.od_node == 0);
 #ifdef ODPLAT_WIN32
    /* ODTestConfigureLocal() explicitly requests silent mode. Windows
     * preserves that request and must not attach to or allocate a console. */

@@ -789,6 +789,7 @@ static void ODParseCommandLineArguments(INT nArgCount,
          case kParamNode:
             ODAdvanceToNextArg(&nCurrentArg, nArgCount, pszCurrentArg);
             od_control.od_node = atoi(papszArguments[nCurrentArg]);
+            wPreSetInfo |= PRESET_NODE;
             break;
 
          case kParamMaxTime:

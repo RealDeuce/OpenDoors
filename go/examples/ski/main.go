@@ -276,12 +276,12 @@ func play(d *opendoors.Door) error {
 }
 
 func main() {
-	cfg := opendoors.Config{
+	cfg := opendoors.ConfigEx{Config: opendoors.Config{
 		Program: "Grand Slalom", Version: "Version 6.00", Registry: "ski-rust.syn",
 		// The shared table can contain names outside the CP437 display set.
 		// Substitute missing glyphs on screen and keep the UTF-8 records intact.
 		EncodingErrors: opendoors.Replace,
-	}
+	}}
 	cfg.RegisterFlags(flag.CommandLine)
 	flag.Parse()
 	if err := cfg.Run(play); err != nil {

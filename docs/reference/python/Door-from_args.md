@@ -24,7 +24,10 @@ Pass a sequence without the script name or omit `argv` to use `sys.argv[1:]`. Ke
 settings, including [advanced options](startup.md), are forwarded to the constructor. The [launcher
 options](../../guides/python.md#configure-the-launcher) determine local mode, drop
 path, silent mode, node, time and Telnet fallback. The last local or drop option wins.
-Parse application-specific flags first. Abbreviations are disabled. Use
+The [additional options](../../guides/launcher-options.md) override caller fields,
+encoding and the inherited connection. Pass `overrides=LaunchOverrides(...)`
+to supersede individual flags. Parse application-specific flags first.
+Abbreviations are disabled. Use
 [`USAGE`](types.md#usage) to include the launcher options in your own help.
 
 ## Return value

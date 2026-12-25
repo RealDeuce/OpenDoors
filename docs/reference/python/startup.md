@@ -11,6 +11,7 @@ Unknown options raise `TypeError`. Use a fresh process for every caller.
 
 | Keyword | Value and effect |
 | --- | --- |
+| `overrides` | [LaunchOverrides](types.md#launchoverrides) takes precedence over portable arguments and file values. A supplied endpoint may accompany a drop file. |
 | `copyright` | Program notice up to 39 CP437 bytes. Read it back with [program_info](Door-program_info.md). |
 | `legacy` | [LegacySettings](types.md#legacysettings) for registration, copyright, key latency and swapping. [Limits and compatibility](Door-legacy.md). |
 | `window` | Windows [WindowOptions](types.md#windowoptions). Supply a show mode or command and an optional built-in icon, nonzero resource ID or nonempty resource name. Unix raises `Unsupported`. |

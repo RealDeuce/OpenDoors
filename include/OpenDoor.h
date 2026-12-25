@@ -769,6 +769,21 @@ typedef void(ODFAR OD_PERSONALITY_PROC)(BYTE);
 #define DIS_NAME_PROMPT       0x0100
 #define DIS_SIGHUP            0x0200  /* Unix: host manages SIGHUP from startup */
 
+/* Fields captured by od_set_overrides() before initialization. */
+#define OD_OVERRIDE_USERNAME       0x0001
+#define OD_OVERRIDE_LOCATION       0x0002
+#define OD_OVERRIDE_BBSNAME        0x0004
+#define OD_OVERRIDE_SECURITY       0x0008
+#define OD_OVERRIDE_GRAPHICS       0x0010
+#define OD_OVERRIDE_TIMELEFT       0x0020
+#define OD_OVERRIDE_NODE           0x0040
+#define OD_OVERRIDE_TIME           0x0080
+#define OD_OVERRIDE_SILENT         0x0100
+#define OD_OVERRIDE_ENCODING       0x0200
+#define OD_OVERRIDE_CONNECTION     0x0400
+#define OD_OVERRIDE_DROP           0x0800
+#define OD_OVERRIDE_LOCAL          0x1000
+
 /* Event status settings. */
 #define ES_DELETED            0
 #define ES_ENABLED            1
@@ -1342,6 +1357,7 @@ ODAPIDEF void ODCALL   od_set_color(INT nForeground, INT nBackground);
 ODAPIDEF void ODCALL   od_set_cursor(INT nRow, INT nColumn);
 ODAPIDEF void ODCALL   od_set_dtr(BOOL bHigh);
 ODAPIDEF BOOL ODCALL   od_set_port(INT nPort);
+ODAPIDEF BOOL ODCALL   od_set_overrides(WORD fields);
 ODAPIDEF BOOL ODCALL   od_set_personality(const char *pszName);
 ODAPIDEF void ODCALL   od_set_statusline(INT nSetting);
 ODAPIDEF BOOL ODCALL   od_set_user_8bit(BOOL bEightBit);

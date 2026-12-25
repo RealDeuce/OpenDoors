@@ -14,14 +14,26 @@ void configuration()
         const char* args[] = {"test", arg};
         expect(errc::help_requested, [&] { door::builder().parse_args(2, args); });
     }
-    for (auto arg : {"0", "65536", "1s", "-1", "", "99999999999999"}) {
+    for (auto arg : {"65536", "1s", "-1", "", "99999999999999"}) {
         const char* args[] = {"test", "--node", arg};
         expect(errc::invalid_argument, [&] { door::builder().parse_args(3, args); });
     }
+    for (auto arg : {"0", "-1", "12s", "", "18446744073709551616"}) {
+        const char* args[] = {"test", "--socket", arg};
+        expect(errc::invalid_argument, [&] { door::builder().parse_args(3, args); });
+    }
+    const char* conflict[] = {"test", "--handle", "3", "--socket", "4"};
+    expect(errc::invalid_argument, [&] { door::builder().parse_args(5, conflict); });
     const char* invalid[] = {"test", "--telnet-binary", "on"};
     expect(errc::invalid_argument, [&] { door::builder().parse_args(3, invalid); });
     expect(errc::invalid_argument, [] { door::builder().parse_args(2, nullptr); });
-    expect(errc::invalid_argument, [] { door::builder().node(0).open(); });
+    const char* numbered[] = {"test", "--local", "--node", "3"};
+    door::builder().parse_args(4, numbered);
+    const char* remote[] = {"test", "-n", "0", "--socket", "7"};
+    door::builder().parse_args(5, remote);
+    const char* local_remote[] = {"test", "--local", "--socket", "7"};
+    expect(errc::invalid_argument, [&] { door::builder().parse_args(4, local_remote); });
+    expect(errc::invalid_argument, [] { door::builder().node(-1).open(); });
     expect(errc::invalid_argument, [] { door::builder().node(65536).open(); });
     expect(errc::invalid_argument, [] { door::builder().program("", "").open(); });
     expect(errc::invalid_argument, [] { door::builder().program(std::string(40, 'a'), "").open(); });
@@ -36,8 +48,10 @@ void configuration()
         const char* args[] = {"test", "--telnet-binary", mode, "--time", "0", "--node", "65535"};
         door::builder().parse_args(7, args);
     }
-    const char* args[] = {"test", "-d", "invalid", "--local", "--silent", "-n", "23",
-                          "-t", "4", "--telnet-binary", "RX"};
+    const char* args[] = {"test", "-d", "invalid", "--local", "--silent", "-n", "0",
+                          "-t", "4", "--telnet-binary", "RX", "--username", "Grace Hopper",
+                          "--bbs-name", "Café BBS", "--location", "New York", "--security", "65535",
+                          "--graphics", "off", "--time-left", "20", "--cp437-utf8"};
     std::string program;
     for (int i = 0; i < 39; ++i)
         program += "é";
@@ -46,12 +60,16 @@ void configuration()
         .set(fields::disable, feature::info_file | feature::name_prompt | feature::sighup)
 #endif
         .node(12).max_time(3min).inactivity({200s, 17s}).text_encoding(encoding::cp437)
-        .telnet_binary_fallback(telnet_binary::both).parse_args(11, args).open();
+        .telnet_binary_fallback(telnet_binary::both).parse_args(std::size(args), args).open();
     auto* c = od_control_get();
     CHECK(c->od_prog_name == std::string(39, '\x82'));
     CHECK(c->od_prog_version == "v?"sv);
     CHECK(c->od_silent_mode && c->info_path[0] == 0);
-    CHECK(d.system().node == 23);
+    CHECK(d.system().node == 0);
+    CHECK(d.user().name == "Grace Hopper" && d.user().location == "New York");
+    CHECK(d.user().security == 65535 && d.system().name == "Café BBS");
+    CHECK(!d.terminal().ansi && c->od_cp437_to_utf8_out);
+    CHECK(c->od_maxtime_deduction == 16);
     CHECK(d.terminal().columns == 80 && d.terminal().rows == 23);
 #ifdef ODPLAT_NIX
     CHECK(c->od_disable & DIS_SIGHUP);
@@ -106,9 +124,13 @@ int main(int argc, char** argv)
             CHECK(e.native_code() == ERR_FILEOPEN && e.operation() == "shutdown");
         }
     } else {
-        if (scenario == "door32") {
-            const char* args[] = {"test", "-l", "--drop", "door32.sys"};
-            cfg.parse_args(4, args);
+        if (scenario == "node_zero") {
+            cfg.node(0).drop_file("door32.sys");
+        } else if (scenario == "door32") {
+            const char* args[] = {"test", "-l", "--drop", "door32.sys", "--security", "0", "--node", "6", "--time-left", "12"};
+            launch_overrides policy;
+            policy.security = 18;
+            cfg.overrides(policy).parse_args(std::size(args), args);
         } else if (scenario == "gap") {
             cfg.drop_file("door.sys").max_time(45min);
         } else {
@@ -121,10 +143,13 @@ int main(int argc, char** argv)
         auto system = d.system();
         auto term = d.terminal();
         CHECK(term.ansi);
-        if (scenario == "door32") {
+        if (scenario == "node_zero") {
+            CHECK(system.node == 0 && d.connection() == connection::local);
+            CHECK(user.name == "Fixture Caller");
+        } else if (scenario == "door32") {
             CHECK(user.name == "Fixture Caller" && user.alias == "Fixture Alias");
-            CHECK(user.id == "17:Fixture Caller" && user.security == 42);
-            CHECK(system.node == 3 && d.time_remaining() == time_balance(60min));
+            CHECK(user.id == "17:Fixture Caller" && user.security == 18);
+            CHECK(system.node == 6 && d.time_remaining() == time_balance(12min));
             d.set_time_remaining(11min);
         } else if (scenario == "gap") {
             CHECK(user.location == "Café" && user.security == 42);

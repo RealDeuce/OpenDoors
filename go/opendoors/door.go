@@ -60,7 +60,11 @@ func (cfg Config) Run(fn func(*Door) error) error {
 // RunWith starts a session like [Config.Run] with additional launcher settings
 // and hooks. Both cfg and options are validated before claiming the process.
 // On Unix the binding forwards SIGHUP unless BeforeInit sets DisableSIGHUP.
-func (cfg Config) RunWith(options Setup, fn func(*Door) error) (err error) {
+func (cfg Config) RunWith(options Setup, fn func(*Door) error) error {
+	return cfg.runWith(options, fn, nil)
+}
+
+func (cfg Config) runWith(options Setup, fn func(*Door) error, overrides *LaunchOverrides) (err error) {
 	if fn == nil {
 		return ErrInvalidParameter
 	}
@@ -84,6 +88,24 @@ func (cfg Config) RunWith(options Setup, fn func(*Door) error) (err error) {
 	}
 	if err := options.apply(cfg.EncodingErrors); err != nil {
 		return initializationError(err)
+	}
+	// Config has no presence bit for Node. Local records an explicit
+	// zero and may be paired with a file supplying the caller.
+	if cfg.Local && cfg.DropFile != "" {
+		if overrides == nil {
+			overrides = &LaunchOverrides{}
+		}
+		overrides.DropFile = cfg.DropFile
+		if cfg.Node != 0 {
+			overrides.Local = true
+		} else if overrides.Node == nil {
+			overrides.Node = new(uint16)
+		}
+	}
+	if overrides != nil {
+		if err := overrides.apply(cfg.EncodingErrors); err != nil {
+			return initializationError(err)
+		}
 	}
 	stopHangup := watchHangup()
 	defer stopHangup()

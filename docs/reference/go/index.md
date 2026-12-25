@@ -2,8 +2,8 @@
 
 [Go guide](../../guides/go.md) · [Display and input](terminal.md) · [Binary I/O and services](services.md)
 
-Import `"github.com/RealDeuce/OpenDoors/v6/go/opendoors"`. Configure one
-`Config` value and work with the `*Door` supplied to your callback.
+Import `"github.com/RealDeuce/OpenDoors/v6/go/opendoors"`. Configure a
+[`Config`](#config) or [`ConfigEx`](#configex) value and work with the `*Door` supplied to your callback.
 New examples import the package as `od`. The examples omit imports and run inside a function returning `error`.
 In session examples, `d` is the argument to the [`Config.Run`](Config-Run.md)
 callback.
@@ -30,7 +30,7 @@ exported. A `time.Duration` of zero has the meaning shown for each setting.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `Program`, `Version` | `string` | Up to 39 CP437 bytes each. A version requires a program name. |
-| `Local`, `Silent` | `bool` | Ignore launcher records, or suppress the name prompt and request silent presentation. |
+| `Local`, `Silent` | `bool` | Run locally (default node 0), or suppress the name prompt and request silent presentation. |
 | `DropFile` | `string` | File or directory, up to 59 bytes. `BBSDEV_DRP` takes precedence outside local mode. |
 | `Node` | `uint16` | Default node, zero for launcher selection. |
 | `MaxTime` | `time.Duration` | Whole minutes through 24 hours. Zero removes the cap. |
@@ -42,6 +42,41 @@ exported. A `time.Duration` of zero has the meaning shown for each setting.
 | `Notifications` | `bool` | Queue [notifications](services.md#notifications) and take over warning display. |
 
 Avoid embedded NULs. Windows paths must be ASCII.
+
+## ConfigEx
+
+`ConfigEx` embeds [Config](#config) and provides the same four methods.
+`RegisterFlags` adds the [extended launcher options](../../guides/launcher-options.md).
+`Validate`, `Run` and `RunWith` check the extended settings too. The embedded
+`Config` holds defaults. Parsed flags are kept separately. `Overrides` takes
+priority even if set before parsing.
+
+```go
+cfg := od.ConfigEx{Config: od.Config{Program: "Quiz", Silent: true}}
+cfg.RegisterFlags(flag.CommandLine)
+flag.Parse()
+cfg.Overrides.Node = new(uint16(3))
+return cfg.Run(play)
+```
+
+`LaunchOverrides` accepts the following fields. Nil pointers, empty strings,
+zero identifiers and unspecified modes inherit the lower-priority choice.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `Username`, `Location`, `BBSName` | `string` | Caller and system text. |
+| `Security` | `*uint16` | Caller access level, including zero. |
+| `TimeLeft`, `MaxTime` | `*time.Duration` | Remaining time limit and door cap in whole minutes. |
+| `Graphics`, `Silent` | `*bool` | ANSI graphics and silent presentation. |
+| `Handle`, `Socket` | `uintptr` | One borrowed device handle or one dedicated raw socket. |
+| `Local`, `DropFile` | `bool`, `string` | Force local mode or select a file or directory. |
+| `Node` | `*uint16` | Node for discovery and play. `nil` inherits the setting. `new(uint16)` requests local node 0. Remote connections use 1 in its place. |
+| `Encoding`, `TelnetBinary` | `Encoding`, `TelnetBinary` | Terminal encoding and Telnet fallback. |
+
+Use keyed literals. Embedded fields can be assigned directly after construction,
+such as `cfg.Local = true`. For a helper that accepts either configuration,
+declare the methods it needs, such as `interface{ Run(func(*od.Door) error) error }`.
+Pass a pointer if the helper also registers flags.
 
 ## Session ownership
 

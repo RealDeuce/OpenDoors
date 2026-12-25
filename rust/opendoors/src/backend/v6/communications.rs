@@ -41,6 +41,9 @@ impl Endpoint {
 }
 
 pub(super) fn prepare(config: &DoorBuilder) -> Result<[c_char; 40]> {
+    if config.launcher.inherited.is_some() && (config.endpoint.is_some() || config.local) {
+        return Err(Error::InvalidParameter("conflicting connections"));
+    }
     if config.serial.irq > 14 || matches!(config.serial.fifo_trigger, FifoTrigger::Other(_)) {
         return Err(Error::InvalidParameter("serial settings"));
     }
@@ -89,14 +92,23 @@ pub(super) unsafe fn startup(
             FifoTrigger::Other(n) => n,
         };
         (*ptr).od_disable_dtr = command;
-        if let Some(endpoint) = &config.endpoint {
+        if let Some((id, socket)) = config.launcher.inherited {
+            // The launcher provides the identifier, just as in a drop file.
+            // Never construct a second Rust owner for the native socket.
+            (*ptr).od_open_handle = id;
+            (*ptr).od_use_socket = socket.into();
+            (*ptr).user_ansi = 1;
+            (*ptr).user_timelimit = 60;
+        } else if let Some(endpoint) = &config.endpoint {
             (*ptr).od_open_handle = endpoint.identifier();
             (*ptr).od_use_socket = matches!(endpoint, Endpoint::Socket(_)).into();
             (*ptr).baud = config.baud.max(1);
             (*ptr).od_force_local = 0;
             (*ptr).user_ansi = 1;
             (*ptr).user_timelimit = 60;
-            (*ptr).od_disable |= (sys::DIS_INFOFILE | sys::DIS_NAME_PROMPT) as sys::WORD;
+            if !config.override_endpoint {
+                (*ptr).od_disable |= (sys::DIS_INFOFILE | sys::DIS_NAME_PROMPT) as sys::WORD;
+            }
         }
     }
 }

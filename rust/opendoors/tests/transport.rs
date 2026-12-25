@@ -136,6 +136,41 @@ fn child() -> Result<()> {
             ));
             door.finish()?;
         }
+        "inherited" => {
+            let mut peer = socket::pair(true, "IBM437", true);
+            let record = std::fs::read_to_string("door32.sys")?;
+            let id = record.lines().nth(1).unwrap();
+            std::fs::write(
+                "door32.sys",
+                record.replacen(&format!("\n{id}\n"), "\n0\n", 1),
+            )?;
+            let mut overrides = opendoors::LaunchOverrides::default();
+            overrides.security = Some(18);
+            let mut d = builder
+                .overrides(overrides)
+                .args([
+                    "--node",
+                    "0",
+                    "--socket",
+                    id,
+                    "--drop",
+                    "door32.sys",
+                    "--security",
+                    "0",
+                    "--username",
+                    "Grace",
+                ])?
+                .init()?;
+            assert_eq!(d.system()?.node, 1);
+            assert_eq!(d.user()?.name, "Grace");
+            assert_eq!(d.user()?.security, 18);
+            assert_eq!(d.telnet_binary()?, None);
+            d.write_raw(b"\xffZ", Remote, Some(LIMIT)).unwrap();
+            let mut reply = [0; 2];
+            peer.read_exact(&mut reply)?;
+            assert_eq!(reply, [255, b'Z']);
+            d.finish()?;
+        }
         "raw" => {
             let mut peer = socket::pair(false, "UTF-8", true);
             let mut d = builder.init()?;
@@ -190,6 +225,7 @@ fn child() -> Result<()> {
             let mut d = builder
                 .drop_file("door32.sys")
                 .telnet_binary_fallback(TelnetBinary::None)
+                .native_args(["-telnetbinary", "none"])
                 .args(["--telnet-binary", mode])?
                 .init()?;
             let info = d.telnet_binary()?.unwrap();
@@ -255,6 +291,7 @@ fn transport() {
     for case in [
         "ended",
         "ended-owned",
+        "inherited",
         "raw",
         "owned",
         "scope",

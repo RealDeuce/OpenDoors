@@ -50,7 +50,7 @@ def run(program, case, directory):
                              24: "01-02-24", 25: "17"}.items():
             fields[index] = value
         (directory / "door.sys").write_bytes(("\n".join(fields) + "\n").encode("cp437"))
-    elif case == "door32":
+    elif case in ("door32", "node_zero"):
         record = directory / "door32.sys"
         original = b"0\n0\n0\nBBS\n17\nFixture Caller\nFixture Alias\n42\n60\n1\n3\n"
         record.write_bytes(original)
@@ -78,7 +78,7 @@ def run(program, case, directory):
         passed = child.returncode == 1 and b"BBSDEV.DRP" in child.stderr
     else:
         passed = child.returncode == 0 and b"completed" in child.stdout
-    if case in ("door32", "bbsdev", "doordrop", "deadline") and record.read_bytes() != original:
+    if case in ("door32", "node_zero", "bbsdev", "doordrop", "deadline") and record.read_bytes() != original:
         raise RuntimeError("read-only launcher record changed")
     if case == "gap" and (directory / "door.sys").read_bytes().splitlines()[18] != b"55":
         raise RuntimeError("startup time deduction was not restored")

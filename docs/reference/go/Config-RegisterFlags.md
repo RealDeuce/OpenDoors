@@ -13,9 +13,14 @@ func (cfg *Config) RegisterFlags(fs *flag.FlagSet)
 Call this once before parsing the [launcher
 options](../../guides/go.md#session-and-configuration). The handlers write directly to
 `cfg`. Keep the same address until parsing finishes. Setting local true clears
-`DropFile`. A later drop path clears `Local`. `-local=false` clears the local flag
+`DropFile`. A later drop path clears `Local` unless `--node 0` also
+requests local operation. A positive node is valid in local mode. `-local=false` clears the local flag
 without restoring an earlier drop path. The parser accepts a separate argument or
 `=value` for value flags.
+
+To register caller, encoding and connection flags as well, call
+[`ConfigEx.RegisterFlags`](index.md#configex) once. It also registers all of
+the flags on `Config`.
 
 ## Return value
 

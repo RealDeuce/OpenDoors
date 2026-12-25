@@ -50,16 +50,21 @@ passes the caller's actual transport to the child.
 | Legacy | Run `/doors/env/bin/python /doors/hello.py --drop /nodes/3/door.sys` with the configured I/O channel. |
 | DOOR32 | Run `C:\Doors\env\Scripts\python.exe C:\Doors\hello.py -d C:\Node3\door32.sys` with the socket inherited. A file alone cannot transfer the socket. |
 
+See the [additional launcher options](launcher-options.md)
+for caller overrides, ANSI graphics, UTF-8 and inherited connections.
+For example, `--drop door32.sys --socket 7` uses the inherited raw socket
+and still loads the caller from the file.
+
 For [DOORDROP.INI](../reference/control/connection.md#doordropini-sessions),
 set `DOORDROP_INI` to the absolute path before starting the door. This also
 works for paths longer than 59 bytes. Identity fields use UTF-8 even on
 CP437 connections.
 
 Use trusted BBS files and handles. `--local` ignores all drop files.
-Otherwise `BBSDEV_DRP` takes precedence over a supplied path. The last
+An explicit `--drop` takes precedence over `BBSDEV_DRP`. The last
 `-l`/`--local` or `-d`/`--drop` wins. `--silent` suppresses the local
-name prompt and requests silent presentation. `-n`/`--node` supplies a
-default from 1 to 65535. The launcher can override it. `-t`/`--time`
+name prompt and requests silent presentation. `-n`/`--node` selects
+node 0 through 65535 for discovery and play. Zero requests local mode. Remote connections use node 1 in its place. `-t`/`--time`
 caps whole minutes through 1440, with zero disabling the cap.
 `--telnet-binary` accepts `none`, `rx`, `tx` or `both` from the door's
 perspective. Help exits with status 0 and invalid usage with status 2.

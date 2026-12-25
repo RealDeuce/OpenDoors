@@ -4,6 +4,11 @@ OpenDoors retains the version notation used by the original toolkit while
 also presenting releases in the three-component form expected by current
 build and package tools.
 
+The C library and C++, Go, Python and Rust bindings share a release version.
+Update them together whenever any component changes. See the
+[compatibility backlog](../development/compatibility-backlog.md) for proposed
+changes that require a rebuild or source migration.
+
 ## Reading an OpenDoors version
 
 The traditional version `6.40` and the release version `6.4.0` identify the
@@ -25,12 +30,14 @@ The three components have the following meanings:
 
 - The **major** number identifies the public source/API generation. A change
   that requires existing door source to be rewritten increments this number.
-- The **minor** number identifies the binary ABI generation. A change such as
-  altering the layout of [`tODControl`](../reference/control/index.md)
-  increments this number even when existing source still compiles.
-- The **patch** number identifies a binary-compatible maintenance release.
-  Fixes and additive interfaces may increment this number when existing
-  programs and libraries remain compatible.
+- The **minor** number advances for new public functionality in any language.
+  It also identifies the native binary ABI generation.
+- The **patch** number identifies a compatible maintenance release for fixes.
+
+The startup override APIs target 6.5.0 under the
+[Semantic Versioning rules for additions](https://semver.org/). The existing
+C structures and Go `Config` retain their layouts. Preparing this release
+will still change the native library names to the 6.5 line.
 
 Windows DLL names contain the major and minor digits, such as
 `ODoors64.dll`. Unix and macOS shared libraries use the same `6.4` ABI line

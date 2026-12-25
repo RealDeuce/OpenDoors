@@ -1743,6 +1743,24 @@
     },
     {
       "source": "src/ODInEx1.c",
+      "function": "od_set_overrides",
+      "case": "unit/cases/ODInEx1/od_set_overrides.c",
+      "platforms": ["unix", "windows", "dos16", "dos32"]
+    },
+    {
+      "source": "src/ODInEx1.c",
+      "function": "ODApplyOverrides",
+      "case": "unit/cases/ODInEx1/ODApplyOverrides.c",
+      "platforms": ["unix", "windows", "dos16", "dos32"]
+    },
+    {
+      "source": "src/ODInEx2.c",
+      "function": "ODRestoreOverrides",
+      "case": "unit/cases/ODInEx2/ODRestoreOverrides.c",
+      "platforms": ["unix", "windows", "dos16", "dos32"]
+    },
+    {
+      "source": "src/ODInEx1.c",
       "function": "od_set_port",
       "case": "unit/cases/ODInEx1/od_set_port.c",
       "platforms": ["unix", "windows", "dos16", "dos32"]

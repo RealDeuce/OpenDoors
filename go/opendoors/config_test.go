@@ -47,13 +47,89 @@ func TestLaunchFlags(t *testing.T) {
 	if err := fs.Parse(strings.Fields("-d other --local -t 0 --node 2")); err != nil || !cfg.Local || cfg.DropFile != "" || cfg.MaxTime != 0 || cfg.Node != 2 {
 		t.Fatal(cfg, err)
 	}
-	for _, input := range []string{"-d", "--drop=", "--node 0", "-n 65536", "--time -1", "-t 1441", "-t 1m", "--telnet-binary bad"} {
+	for _, input := range []string{"-d", "--drop=", "-n 65536", "--time -1", "-t 1441", "-t 1m", "--telnet-binary bad"} {
 		if fs.Parse(strings.Fields(input)) == nil {
 			t.Error("accepted", input)
 		}
 	}
 	if !errors.Is(fs.Parse([]string{"--help"}), flag.ErrHelp) {
 		t.Fatal("help")
+	}
+}
+
+func TestNodeZero(t *testing.T) {
+	var cfg Config
+	fs := flag.NewFlagSet("door", flag.ContinueOnError)
+	cfg.RegisterFlags(fs)
+	if err := fs.Parse([]string{"--node", "0"}); err != nil || !cfg.Local {
+		t.Fatal(cfg, err)
+	}
+	if err := (Config{Local: true, Node: 3}).Validate(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestLocalOverrides(t *testing.T) {
+	for _, args := range []string{"--drop door32.sys --node 0", "--node 0 --drop door32.sys"} {
+		var cfg ConfigEx
+		fs := flag.NewFlagSet("door", flag.ContinueOnError)
+		cfg.RegisterFlags(fs)
+		if err := fs.Parse(strings.Fields(args)); err != nil {
+			t.Fatal(err)
+		}
+		c, v, err := cfg.resolve()
+		if err != nil || !c.Local || c.DropFile != "door32.sys" || v.Local || v.Node == nil || *v.Node != 0 {
+			t.Fatal(c, v, err)
+		}
+	}
+	cfg := ConfigEx{Overrides: LaunchOverrides{Node: new(uint16(0))}}
+	fs := flag.NewFlagSet("door", flag.ContinueOnError)
+	cfg.RegisterFlags(fs)
+	if err := fs.Parse([]string{"--node", "4", "--socket", "7"}); err != nil {
+		t.Fatal(err)
+	}
+	c, v, err := cfg.resolve()
+	if err != nil || c.Local || c.Node != 1 || v.Socket != 7 {
+		t.Fatal(c, v, err)
+	}
+}
+
+func TestConfigEx(t *testing.T) {
+	var remote ConfigEx
+	flags := flag.NewFlagSet("door", flag.ContinueOnError)
+	remote.RegisterFlags(flags)
+	if err := flags.Parse(strings.Fields("--node 0 --handle 5")); err != nil {
+		t.Fatal(err)
+	}
+	if c, v, err := remote.resolve(); err != nil || c.Local || c.Node != 1 || v.Handle != 5 {
+		t.Fatal(c, v, err)
+	}
+	type launcher interface {
+		RegisterFlags(*flag.FlagSet)
+		Validate() error
+		Run(func(*Door) error) error
+		RunWith(Setup, func(*Door) error) error
+	}
+	for _, cfg := range []launcher{&Config{}, &ConfigEx{}} {
+		fs := flag.NewFlagSet("door", flag.ContinueOnError)
+		cfg.RegisterFlags(fs)
+		if err := fs.Parse([]string{"--local"}); err != nil {
+			t.Fatal(err)
+		}
+		if err := cfg.Validate(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, input := range []string{"--handle 0", "--socket -1", "--socket 18446744073709551616",
+		"--handle 3 --socket 4", "--local --socket 3", "--time-left 32768", "--graphics bad",
+		"--security 65536", "--username=", "--location " + strings.Repeat("é", 26)} {
+		var cfg ConfigEx
+		fs := flag.NewFlagSet("door", flag.ContinueOnError)
+		fs.SetOutput(io.Discard)
+		cfg.RegisterFlags(fs)
+		if fs.Parse(strings.Fields(input)) == nil && cfg.Validate() == nil {
+			t.Error("accepted", input)
+		}
 	}
 }
 

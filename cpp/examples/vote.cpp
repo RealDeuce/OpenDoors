@@ -4,6 +4,7 @@
 #include "vote_records.hpp"
 #include <chrono>
 #include <iomanip>
+#include "usage.hpp"
 #include <iostream>
 #include <sstream>
 
@@ -440,7 +441,7 @@ try {
     return 0;
 } catch (const opendoors::error& e) {
     if (e.code() == opendoors::errc::help_requested) {
-        std::cout << "Usage: vote [--local | --drop PATH] [--silent] [--node NUMBER]\n";
+        std::cout << "Usage: vote " << launcher_usage;
         return 0;
     }
     std::cerr << e.what() << '\n';

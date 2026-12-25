@@ -76,6 +76,7 @@ pub(crate) struct Session {
 
 impl Session {
     pub(crate) fn start(config: DoorBuilder) -> Result<Self> {
+        let config = config.resolve()?;
         if matches!(config.capacity, Some(0 | u16::MAX)) {
             return Err(Error::InvalidParameter("input capacity"));
         }
@@ -131,12 +132,13 @@ impl Session {
             if let Some(encoding) = config.encoding {
                 (*ptr).od_cp437_to_utf8_out = (encoding == Encoding::Utf8).into();
             }
-            if let Some(mode) = config.telnet_binary {
+            let set_fallback = |mode| {
                 let rx = matches!(mode, TelnetBinary::Receive | TelnetBinary::Both);
                 let tx = matches!(mode, TelnetBinary::Transmit | TelnetBinary::Both);
-                if sys::od_set_telnet_binary_fallback(rx.into(), tx.into()) == 0 {
-                    return Err(Error::Initialization);
-                }
+                sys::od_set_telnet_binary_fallback(rx.into(), tx.into()) != 0
+            };
+            if config.telnet_binary.is_some_and(|mode| !set_fallback(mode)) {
+                return Err(Error::Initialization);
             }
             (*ptr).od_before_exit = Some(before_exit);
             if let Some(log) = setup.log {
@@ -180,6 +182,68 @@ impl Session {
                     return Err(error);
                 }
             }
+            // Explicit choices outlive native parsing and file processing.
+            // The C library snapshots just the fields marked here.
+            let v = &config.launcher;
+            if v.telnet_binary.is_some_and(|mode| !set_fallback(mode)) {
+                configuration.finish();
+                return Err(Error::Initialization);
+            }
+            let mut mask = 0;
+            if let Some(name) = setup.username {
+                (*ptr).user_name = name;
+                mask |= sys::OD_OVERRIDE_USERNAME;
+            }
+            if let Some(location) = setup.location {
+                (*ptr).user_location = location;
+                mask |= sys::OD_OVERRIDE_LOCATION;
+            }
+            if let Some(name) = setup.bbs_name {
+                (*ptr).system_name = name;
+                mask |= sys::OD_OVERRIDE_BBSNAME;
+            }
+            if let Some(level) = v.security {
+                (*ptr).user_security = level;
+                mask |= sys::OD_OVERRIDE_SECURITY;
+            }
+            if let Some(minutes) = setup.minutes {
+                (*ptr).user_timelimit = minutes;
+                mask |= sys::OD_OVERRIDE_TIMELEFT;
+            }
+            if let Some(ansi) = v.graphics {
+                (*ptr).user_ansi = ansi.into();
+                mask |= sys::OD_OVERRIDE_GRAPHICS;
+            }
+            if let Some(encoding) = v.encoding {
+                (*ptr).od_cp437_to_utf8_out = (encoding == Encoding::Utf8).into();
+                mask |= sys::OD_OVERRIDE_ENCODING;
+            }
+            if let Some(node) = v.node {
+                (*ptr).od_node = node;
+                mask |= sys::OD_OVERRIDE_NODE;
+            }
+            if let Some(silent) = v.silent {
+                (*ptr).od_silent_mode = silent.into();
+                mask |= sys::OD_OVERRIDE_SILENT;
+            }
+            if v.max_time.is_some() {
+                (*ptr).od_maxtime = setup.maximum;
+                mask |= sys::OD_OVERRIDE_TIME;
+            }
+            if v.drop_file.is_some() {
+                (*ptr).info_path = setup.path;
+                mask |= sys::OD_OVERRIDE_DROP;
+            }
+            if v.local {
+                mask |= sys::OD_OVERRIDE_LOCAL;
+            }
+            if v.inherited.is_some() || config.override_endpoint {
+                mask |= sys::OD_OVERRIDE_CONNECTION;
+            }
+            if mask != 0 && sys::od_set_overrides(mask as sys::WORD) == 0 {
+                configuration.finish();
+                return Err(Error::Initialization);
+            }
             sys::od_init();
             let config_path = configuration.finish();
             let device = config.endpoint.and_then(|endpoint| {
@@ -204,7 +268,7 @@ impl Session {
             }
             if (*ptr).od_info_type == sys::NO_DOOR_FILE as u8 {
                 if let Some(g) = config.graphics {
-                    (*ptr).user_ansi = g.ansi.into();
+                    (*ptr).user_ansi = v.graphics.unwrap_or(g.ansi).into();
                     (*ptr).user_avatar = g.avatar.into();
                     (*ptr).user_rip = g.rip.into();
                 }

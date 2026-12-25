@@ -1,0 +1,108 @@
+# Passing a caller and connection to a door
+
+Use the portable command line in C++ `parse_args`, Go `ConfigEx.RegisterFlags`,
+Rust `args` or `parse_args`, and Python `Door.from_args` or `AsyncDoor.from_args`.
+The [native C parser](../reference/api/od_parse_cmd_line.md) uses the spellings
+in the second column and retains its 6.4.0 precedence. The new portable options
+and override APIs target 6.5.0. Use an SDK built from the matching source.
+Pass each value as a separate argument and quote text containing spaces in the shell.
+
+| Portable option | C option | Effect |
+| --- | --- | --- |
+| `--username NAME` | `-USERNAME` | Caller name, up to 35 CP437 bytes. |
+| `--time-left MINUTES` | `-TIMELEFT` | Remaining time limit, 0 through 32767 minutes. The separate `--time` cap still applies. |
+| `--security LEVEL` | `-SECURITY` | Caller access level, 0 through 65535. |
+| `--location TEXT` | `-LOCATION` | Caller location, up to 25 CP437 bytes. |
+| `--graphics on\|off` | `-GRAPHICS 1\|0` | Enable or disable ANSI. Portable parsers also accept `1` and `0`. |
+| `--bbs-name NAME` | `-BBSNAME` | System name, up to 39 CP437 bytes. |
+| `--handle ID` | `-HANDLE` | Borrow an open duplex Unix descriptor or Windows serial handle. |
+| `--socket ID` | `-SOCKET` | Adopt a connected raw socket. OpenDoors closes it at shutdown. |
+| `--cp437-utf8` | `-CP437UTF8` | Select UTF-8 for the terminal. Caller overrides still use CP437 field limits. |
+
+## Precedence and lifetime
+
+1. Explicit application overrides take priority regardless of parsing order.
+2. A portable argument overrides the corresponding file, environment or default
+   value. This includes `--node` during discovery and play, and `--drop` over
+   `BBSDEV_DRP` and `DOORDROP_INI`. `--local` skips file discovery.
+3. Other fields retain normal initialization behavior, including the BBS
+   caller record, configuration, environment and application defaults.
+
+| Language | How to request an explicit override |
+| --- | --- |
+| C | Set fields and call [`od_set_overrides`](../reference/api/od_set_overrides.md) before initialization. |
+| C++ | Pass `launch_overrides` to [`door_builder::overrides`](../reference/cpp/door_builder-overrides.md). |
+| Go | Set [`ConfigEx.Overrides`](../reference/go/index.md#configex). The original `Config.RegisterFlags` still writes ordinary defaults. |
+| Rust | Pass `LaunchOverrides` to [`DoorBuilder::overrides`](../reference/rust/DoorBuilder-overrides.md). |
+| Python | Pass [`LaunchOverrides`](../reference/python/types.md#launchoverrides) as `overrides=` to a constructor or `from_args`. |
+
+The path, local mode, node selection, connection and protocol setup take effect
+during initialization. Editing the control record later cannot reopen the
+connection or repeat discovery. Use the runtime APIs for supported changes
+to the caller, graphics and remaining time. Startup values apply once.
+
+`--time-left` can shorten a BBS balance. The earlier of the BBS deadline,
+remaining balance, requested limit and any door cap applies. A shorter limit
+leaves unused minutes with the BBS. For example, with 45 minutes on file
+and `--time-left 20`, the door starts at 20. After five minutes the door
+shows 15 and writes back 40 on formats that report time. Other overrides
+are session-only. If the application changes a field during play, the
+format's normal writeback rules apply to the changed value.
+
+## Local mode and node numbers
+
+Local callers can use any node from 0 through 65535. If no source supplies
+a node, OpenDoors defaults to 0 for local mode and 1 otherwise.
+
+Node 0 requests local operation. Standard input and output (stdio) can
+serve a local caller. If the selected connection requires a remote node,
+OpenDoors uses node 1 and keeps the connection. This applies to command-line
+arguments, application overrides and drop files. An explicit `--local`
+still conflicts with `--socket` or `--handle`.
+
+| Arguments | Result |
+| --- | --- |
+| `--local` | Local mode, normally node 0. |
+| `--local --node 3` | Local mode on node 3. |
+| `--node 0` | Local mode on node 0. |
+| `--drop door32.sys` | A local caller on BBS node 3 keeps node 3. |
+| `--node 0 --drop door32.sys` | Load the caller. Use node 0 for local and node 1 for remote. |
+| `--node 0 --socket 7` | Start on node 1 using raw socket 7. |
+| `--handle 7 --node 0` | Start on node 1 using device handle 7. |
+
+For Go, `Config.Node` still uses zero for an omitted number. Use
+`ConfigEx.Overrides.Node = new(uint16)` for an explicit zero.
+
+## Inherited connections
+
+A launcher that passes a raw connected socket as descriptor 7 can run
+
+```sh
+./vote --drop door32.sys --socket 7
+```
+
+The child must actually inherit the connection. Only use identifiers from a
+trusted launcher. Give OpenDoors a dedicated socket with no other owner in
+the door process. Supply one connection option and a positive decimal ID.
+Unix stream handles must be below 1024. Unix socket IDs can use the full
+positive signed 32-bit range. Windows IDs must fit the process pointer width
+and cannot be the all-ones invalid handle. Omit `--local` for remote callers.
+
+OpenDoors still reads the caller, security, time and terminal information
+from the file, including DOORDROP.INI and BBSDEV.DRP. The explicit connection
+takes priority over local, serial, socket and Telnet entries. With `--socket`,
+a type-2 `DOOR32.SYS` supplies caller data without starting Telnet negotiation
+or escaping data bytes. Omit the override to retain the file's normal Telnet
+handling. A raw socket must already carry the byte stream expected by the door.
+
+Normal file discovery still runs. With an inherited connection and no file
+requested or found, the door can use the supplied caller information alone.
+
+## Local example
+
+```sh
+./vote --local --username "Grace Hopper" --location "New York" \\
+  --bbs-name "Test BBS" --security 50 --time-left 45 --time 15 --graphics on
+```
+
+The caller has a 45-minute balance. The door starts with 15 minutes available.

@@ -354,7 +354,7 @@ static void parses_standard_value_and_flag_options(void)
    UT_ASSERT_EQ_INT(TRUE, od_control.od_force_local);
    UT_ASSERT_EQ_UINT(57600, od_control.baud);
    UT_ASSERT_EQ_INT(1, od_control.port);
-   UT_ASSERT_EQ_UINT(PRESET_BPS | PRESET_PORT, wPreSetInfo);
+   UT_ASSERT_EQ_UINT(PRESET_BPS | PRESET_PORT | PRESET_NODE, wPreSetInfo);
    UT_ASSERT_EQ_INT(7, od_control.od_node);
    UT_ASSERT_EQ_INT(30, od_control.od_maxtime);
    UT_ASSERT_EQ_UINT(0x3f8, od_control.od_com_address);
@@ -381,6 +381,9 @@ static void covers_port_graphics_handle_and_socket_alternatives(void)
    char *graphics_zero[] = {"door", "-GRAPHICS", "0"};
    char *graphics_n[] = {"door", "-GRAPHICS", "N"};
    char *bad_handle[] = {"door", "-HANDLE", "bad"};
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   char *handle[] = {"door", "-HANDLE", "123"};
+#endif
    char *socket[] = {"door", "-SOCKET", "456"};
    reset_fixture();
    invoke_parser(3, numeric_port);
@@ -406,6 +409,12 @@ static void covers_port_graphics_handle_and_socket_alternatives(void)
    invoke_parser(3, socket);
    UT_ASSERT_EQ_INT(TRUE, od_control.od_use_socket);
    UT_ASSERT_EQ_UINT(456, od_control.od_open_handle);
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   ut_parse_handle_value = 123;
+   invoke_parser(3, handle);
+   UT_ASSERT(od_control.od_use_socket); /* 6.4.0 native parser behaviour */
+   UT_ASSERT_EQ_UINT(123, od_control.od_open_handle);
+#endif
 }
 
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)

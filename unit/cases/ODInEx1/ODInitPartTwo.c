@@ -656,6 +656,7 @@ static void reset_part_two_fixture(void)
    hSerialPort = NULL;
    nForcedPort = -1;
    dwForcedBPS = 1;
+   odOverrides.fields = 0;
    nInitialRemaining = 0;
    nNextTimeDeductTime = 0;
    bLauncherSession = FALSE;
@@ -791,6 +792,24 @@ static void preserves_configured_defaults_and_caps_session_time(void)
 
 static void initializes_bbsdev_time_limit(void)
 {
+   reset_part_two_fixture();
+   od_control.user_timelimit = 45;
+   odOverrides.fields = OD_OVERRIDE_TIMELEFT;
+   odOverrides.minutes = 20;
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_INT(45, nInitialRemaining);
+   UT_ASSERT_EQ_INT(20, od_control.user_timelimit);
+   UT_ASSERT_EQ_INT(25, od_control.od_maxtime_deduction);
+
+   reset_part_two_fixture();
+   od_control.user_timelimit = 15;
+   od_control.od_maxtime = 10;
+   odOverrides.fields = OD_OVERRIDE_TIMELEFT;
+   odOverrides.minutes = 20;
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_INT(10, od_control.user_timelimit);
+   UT_ASSERT_EQ_INT(5, od_control.od_maxtime_deduction);
+
    reset_part_two_fixture();
    od_control.od_info_type = DOORDROPINI;
    bLauncherSession = bLauncherDeadlineSet = TRUE;
@@ -1475,6 +1494,13 @@ static void environment_off_disables_the_display_for_remote_and_local_sessions(v
 #endif
 
 #ifdef ODPLAT_NIX
+   reset_part_two_fixture();
+   od_control.od_force_local = TRUE;
+   od_control.od_com_method = COM_STDIO;
+   ut_display_mode = "off";
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_UINT(1, ut_alloc_calls);
+
    reset_part_two_fixture();
    od_control.od_force_local = TRUE;
    od_control.od_disable = DIS_LOCAL_OVERRIDE;

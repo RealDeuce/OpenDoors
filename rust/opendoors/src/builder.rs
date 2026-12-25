@@ -2,13 +2,58 @@ use crate::{backend, Door, Encoding, EncodingErrors, Error, Inactivity, Result, 
 use std::{ffi::OsString, path::PathBuf, time::Duration};
 
 /// The portable launch options accepted by [DoorBuilder::args].
-pub const USAGE: &str =
-    "[-l|--local] [-d|--drop PATH] [-n|--node NUMBER] [-t|--time MINUTES] [--silent] [--telnet-binary none|rx|tx|both] [-h|--help]";
+pub const USAGE: &str = concat!(
+    "[-l|--local] [-d|--drop PATH] [-n|--node NUMBER] [-t|--time MINUTES] [--silent] ",
+    "[--username NAME] [--time-left MINUTES] [--security LEVEL] [--location CITY] ",
+    "[--graphics on|off] [--bbs-name NAME] [--handle ID | --socket ID] [--cp437-utf8] ",
+    "[--telnet-binary none|rx|tx|both] [-h|--help]"
+);
+
+/// Explicit launcher choices. Unset fields inherit portable flags, then the
+/// selected caller record. An owned connection may accompany a drop file.
+#[derive(Default, Debug)]
+#[non_exhaustive]
+pub struct LaunchOverrides {
+    /// Caller name.
+    pub username: Option<String>,
+    /// Caller location.
+    pub location: Option<String>,
+    /// System name.
+    pub bbs_name: Option<String>,
+    /// Numeric access level.
+    pub security: Option<u16>,
+    /// Whole-minute restriction on remaining caller time.
+    pub time_left: Option<Duration>,
+    /// Door time cap. Zero removes the door cap.
+    pub max_time: Option<Duration>,
+    /// Select ANSI capability.
+    pub graphics: Option<bool>,
+    /// Select wire encoding.
+    pub encoding: Option<Encoding>,
+    /// Inherited Telnet binary fallback.
+    pub telnet_binary: Option<TelnetBinary>,
+    /// Explicit file or directory.
+    pub drop_file: Option<PathBuf>,
+    /// Node for discovery and play. Zero requests local operation and becomes one for remote connections.
+    pub node: Option<u16>,
+    /// Bypass launcher records.
+    pub local: bool,
+    /// Suppress local presentation.
+    pub silent: Option<bool>,
+    /// Connected raw socket to adopt.
+    pub socket: Option<std::net::TcpStream>,
+    /// Borrow the file's native handle until shutdown.
+    pub serial_handle: Option<std::fs::File>,
+    pub(crate) inherited: Option<(usize, bool)>,
+}
 
 /// Settings accumulated before the one native initialization attempt.
 #[derive(Default, Debug)]
 #[must_use]
 pub struct DoorBuilder {
+    pub(crate) launcher: LaunchOverrides,
+    explicit: LaunchOverrides,
+    pub(crate) override_endpoint: bool,
     pub(crate) command_line: crate::native_args::CommandLine,
     pub(crate) configuration: crate::configuration::Configuration,
     pub(crate) legacy: crate::LegacySettings,
@@ -92,7 +137,8 @@ impl DoorBuilder {
         self
     }
 
-    /// Supply a default node. TASK, SBBSNNUM or the BBS record can override it.
+    /// Zero requests local operation and becomes one for remote connections.
+    /// TASK, SBBSNNUM or the BBS record can override a nonzero default.
     pub fn node(mut self, node: u16) -> Self {
         self.node = Some(node);
         self
@@ -167,8 +213,88 @@ impl DoorBuilder {
         self.args(std::env::args_os().skip(1))
     }
 
+    /// Supply application overrides. These take priority even when args()
+    /// follows this call. Repeated calls replace the application choices.
+    pub fn overrides(mut self, values: LaunchOverrides) -> Self {
+        self.explicit = values;
+        self
+    }
+
+    pub(crate) fn resolve(mut self) -> Result<Self> {
+        use crate::communications::Endpoint;
+        let v = &mut self.launcher;
+        let o = std::mem::take(&mut self.explicit);
+        let endpoint = match (o.socket, o.serial_handle) {
+            (Some(_), Some(_)) => return Err(Error::InvalidParameter("conflicting connections")),
+            (Some(s), None) => Some(Endpoint::Socket(s)),
+            (None, Some(f)) => Some(Endpoint::Device(f)),
+            _ => None,
+        };
+        if o.local {
+            if endpoint.is_some() {
+                return Err(Error::InvalidParameter("conflicting node and connection"));
+            }
+            v.local = true;
+            v.inherited = None;
+        } else if endpoint.is_some() {
+            v.local = false;
+        }
+        v.username = o.username.or(v.username.take());
+        v.location = o.location.or(v.location.take());
+        v.bbs_name = o.bbs_name.or(v.bbs_name.take());
+        v.security = o.security.or(v.security);
+        v.graphics = o.graphics.or(v.graphics);
+        v.time_left = o.time_left.or(v.time_left);
+        v.max_time = o.max_time.or(v.max_time);
+        v.node = o.node.or(v.node);
+        v.silent = o.silent.or(v.silent);
+        v.encoding = o.encoding.or(v.encoding);
+        v.telnet_binary = o.telnet_binary.or(v.telnet_binary);
+        v.drop_file = o.drop_file.or(v.drop_file.take());
+
+        if v.local {
+            self.drop_file = None;
+            self.endpoint = None;
+            self.local = true;
+        } else if v.drop_file.is_some() || endpoint.is_some() || v.inherited.is_some() {
+            self.local = false;
+            if self.node == Some(0) {
+                self.node = None;
+            }
+        }
+        if let Some(path) = &v.drop_file {
+            self.drop_file = Some(path.clone());
+            self.endpoint = None;
+        }
+        if endpoint.is_some() {
+            v.inherited = None;
+            self.endpoint = endpoint;
+            self.override_endpoint = true;
+            self.local = false;
+        } else if v.inherited.is_some() {
+            self.local = false;
+            self.endpoint = None;
+        }
+        self.node = v.node.or(self.node);
+        if self.node == Some(0) {
+            if self.endpoint.is_some() || v.inherited.is_some() {
+                self.node = Some(1);
+            } else {
+                self.local = true;
+                v.drop_file.clone_from(&self.drop_file);
+            }
+            v.node = self.node;
+        }
+        self.silent = v.silent.unwrap_or(self.silent);
+        self.encoding = v.encoding.or(self.encoding);
+        self.max_time = v.max_time.unwrap_or(self.max_time);
+        Ok(self)
+    }
+
     /// Parse portable arguments without invoking the exiting V6 parser.
     /// The last setting wins, including the choice of local mode or drop file.
+    /// Only accept trusted launcher arguments. Supply a dedicated inherited
+    /// socket that the native library may close, or a borrowed device handle.
     pub fn args<I, S>(mut self, args: I) -> Result<Self>
     where
         I: IntoIterator<Item = S>,
@@ -183,28 +309,99 @@ impl DoorBuilder {
             };
             self = match option.to_str() {
                 Some("--help" | "-h") => return Err(Error::HelpRequested),
-                Some("--local" | "-l") => self.local(),
+                Some("--local" | "-l") => {
+                    self.launcher.local = true;
+                    self.launcher.drop_file = None;
+                    self
+                }
                 Some("--telnet-binary") => {
                     let mode = value()?;
                     let mode = mode
                         .to_str()
                         .ok_or(Error::InvalidParameter("Telnet BINARY mode"))?;
-                    self.telnet_binary_fallback(match mode.to_ascii_lowercase().as_str() {
+                    self.launcher.telnet_binary = Some(match mode.to_ascii_lowercase().as_str() {
                         "none" => TelnetBinary::None,
                         "rx" => TelnetBinary::Receive,
                         "tx" => TelnetBinary::Transmit,
                         "both" => TelnetBinary::Both,
                         _ => return Err(Error::InvalidParameter("Telnet BINARY mode")),
-                    })
+                    });
+                    self
                 }
-                Some("--silent") => self.silent(),
-                Some("--drop" | "-d") => self.drop_file(value()?),
-                Some("--node" | "-n") => self.node(number(value()?, 1, u16::MAX)?),
-                Some("--time" | "-t") => self.max_time(Duration::from_secs(
-                    u64::from(number(value()?, 0, 1440)?) * 60,
-                )),
+                Some("--silent") => {
+                    self.launcher.silent = Some(true);
+                    self
+                }
+                Some("--cp437-utf8") => {
+                    self.launcher.encoding = Some(Encoding::Utf8);
+                    self
+                }
+                Some("--username" | "--location" | "--bbs-name") => {
+                    let text = value()?.into_string().map_err(|_| Error::Encoding)?;
+                    match option.to_str() {
+                        Some("--username") => self.launcher.username = Some(text),
+                        Some("--location") => self.launcher.location = Some(text),
+                        _ => self.launcher.bbs_name = Some(text),
+                    }
+                    self
+                }
+                Some("--time-left") => {
+                    self.launcher.time_left = Some(Duration::from_secs(
+                        60 * u64::from(number(value()?, 0, i16::MAX as u16)?),
+                    ));
+                    self
+                }
+                Some("--security") => {
+                    self.launcher.security = Some(number(value()?, 0, u16::MAX)?);
+                    self
+                }
+                Some("--graphics") => {
+                    let ansi = match value()?.to_str() {
+                        Some("on" | "1") => true,
+                        Some("off" | "0") => false,
+                        _ => return Err(Error::InvalidParameter("graphics")),
+                    };
+                    self.launcher.graphics = Some(ansi);
+                    self
+                }
+                Some("--handle" | "--socket") => {
+                    let socket = option == "--socket";
+                    let id = value()?
+                        .to_str()
+                        .filter(|s| s.bytes().all(|b| b.is_ascii_digit()))
+                        .and_then(|s| s.parse::<usize>().ok())
+                        .ok_or(Error::InvalidParameter("communications handle"))?;
+                    if id == 0
+                        || id == usize::MAX
+                        || (cfg!(unix) && (id > i32::MAX as usize || (!socket && id >= 1024)))
+                        || self.launcher.inherited.is_some_and(|(_, s)| s != socket)
+                    {
+                        return Err(Error::InvalidParameter("communications handle"));
+                    }
+                    self.launcher.inherited = Some((id, socket));
+                    self
+                }
+                Some("--drop" | "-d") => {
+                    self.launcher.local = false;
+                    self.launcher.drop_file = Some(value()?.into());
+                    self
+                }
+                Some("--node" | "-n") => {
+                    self.launcher.node = Some(number(value()?, 0, u16::MAX)?);
+                    self
+                }
+                Some("--time" | "-t") => {
+                    self.launcher.max_time = Some(Duration::from_secs(
+                        u64::from(number(value()?, 0, 1440)?) * 60,
+                    ));
+                    self
+                }
                 _ => return Err(Error::InvalidParameter("command-line option")),
             };
+        }
+        let v = &self.launcher;
+        if v.inherited.is_some() && v.local {
+            return Err(Error::InvalidParameter("conflicting connections"));
         }
         Ok(self)
     }

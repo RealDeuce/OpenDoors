@@ -257,7 +257,7 @@ func (p *poll) run(d *opendoors.Door) (err error) {
 }
 
 func main() {
-	cfg := opendoors.Config{Program: "Vote", Version: "Version 6.00", Registry: "VOTE.SYN", LogFile: "vote.log"}
+	cfg := opendoors.ConfigEx{Config: opendoors.Config{Program: "Vote", Version: "Version 6.00", Registry: "VOTE.SYN", LogFile: "vote.log"}}
 	cfg.RegisterFlags(flag.CommandLine)
 	flag.Parse()
 

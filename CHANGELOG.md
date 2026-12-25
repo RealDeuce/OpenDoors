@@ -6,6 +6,19 @@ traditional OpenDoors notation.
 
 ## Unreleased
 
+The shared release target for the C library and all four bindings is 6.5.0.
+
+- Added explicit startup overrides in all five languages. Application overrides
+  take priority over portable flags, which take priority over drop-file values,
+  including DOORDROP and BBSDEV. Native C connection options retain their
+  6.4.0 behavior.
+- Added portable caller, graphics, encoding and connection options, including
+  Go's new `ConfigEx`. A raw socket bypasses type-2 DOOR32.SYS Telnet handling.
+  Time limits preserve unused BBS minutes on writeback.
+- Local mode defaults to node 0 and accepts numbered callers. Node 0
+  requests local operation, including over stdio. A remote connection
+  keeps its transport and uses node 1 if the requested node is 0.
+  The native C parser distinguishes `-NODE 0` from an omitted node.
 - Fixed a startup failure on Unix and Windows where `/NOFOSSIL` or the
   equivalent setting could override the selected connection method with
   direct UART access. DOS and DOS32 behavior is unchanged.

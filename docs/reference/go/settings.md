@@ -53,7 +53,7 @@ private and avoid logging entire records.
 | `UTF8` | `bool` | — | Convert outgoing CP437 display text to UTF-8 on supported transports. | [`od_cp437_to_utf8_out`](../control/connection.md#od_cp437_to_utf8_out) |
 | `InfoType` | `DropFormat` | — | Format selected by the launcher reader. Determines record interpretation and write-back. | [`od_info_type`](../control/connection.md#od_info_type) |
 | `ExtendedInfo` | `byte` | — | Nonzero when extended binary EXITINFO information was read. | [`od_extended_info`](../control/connection.md#od_extended_info) |
-| `Node` | `uint16` | — | One-based node number. Zero leaves selection to the launcher at startup. | [`od_node`](../control/connection.md#od_node) |
+| `Node` | `uint16` | — | BBS node number. Zero requires local operation. | [`od_node`](../control/connection.md#od_node) |
 | `RAInfo` | `byte` | — | Nonzero for RemoteAccess 1.x or 2.x extended EXITINFO layouts. | [`od_ra_info`](../control/connection.md#od_ra_info) |
 
 `Method` uses `Fossil`, `InternalSerial`, `WindowsSerial`, `Door32`, `Socket`

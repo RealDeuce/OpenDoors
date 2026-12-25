@@ -8,13 +8,20 @@ const MINUTE: Duration = Duration::from_secs(60);
 fn command_line_rejects_bad_options_without_exiting() {
     for argv in [
         vec!["-d"],
-        vec!["--node", "0"],
+        vec!["--local", "--handle", "3"],
         vec!["--node", "-1"],
         vec!["--node", "65536"],
         vec!["-t", "1441"],
         vec!["-t", "x"],
         vec!["--unknown"],
         vec!["--drop", ""],
+        vec!["--time-left", "32768"],
+        vec!["--security", "65536"],
+        vec!["--graphics", "bad"],
+        vec!["--handle", "0"],
+        vec!["--socket", "-1"],
+        vec!["--socket", "18446744073709551616"],
+        vec!["--socket", "12", "--handle", "13"],
     ] {
         assert!(matches!(
             Door::builder().args(argv),
@@ -25,8 +32,12 @@ fn command_line_rejects_bad_options_without_exiting() {
         Door::builder().args(["--help"]),
         Err(Error::HelpRequested)
     ));
+    assert!(Door::builder().args(["--local", "--node", "3"]).is_ok());
     assert!(Door::builder()
         .args(["-d", "door.sys", "--time", "0", "--node", "65535"])
+        .is_ok());
+    assert!(Door::builder()
+        .args(["--handle", "42", "--drop", "door.sys"])
         .is_ok());
 }
 
@@ -45,7 +56,6 @@ fn invalid_settings_do_not_consume_the_session() -> Result<()> {
         Door::builder().inactivity(Inactivity::new(MINUTE, MINUTE * 2)),
         Door::builder().inactivity(Inactivity::new(Duration::from_nanos(1), Duration::ZERO)),
         Door::builder().inactivity_timeout(Duration::from_secs(32768)),
-        Door::builder().node(0),
     ] {
         assert!(matches!(builder.init(), Err(Error::InvalidParameter(_))));
     }
@@ -63,13 +73,24 @@ fn invalid_settings_do_not_consume_the_session() -> Result<()> {
             Duration::from_secs(17),
         ))
         .args([
-            OsString::from("--local"),
-            "-n".into(),
-            "23".into(),
+            OsString::from("-n"),
+            "0".into(),
             "-t".into(),
             "4".into(),
+            "--username".into(),
+            "Grace Hopper".into(),
+            "--location".into(),
+            "New York".into(),
+            "--bbs-name".into(),
+            "Café BBS".into(),
+            "--time-left".into(),
+            "20".into(),
+            "--security".into(),
+            "65535".into(),
+            "--graphics".into(),
+            "off".into(),
+            "--cp437-utf8".into(),
         ])?
-        .encoding(Encoding::Cp437)
         .silent()
         .init()?;
     // SAFETY: Serialized, by-value reads for this sole owner. Inspect the
@@ -84,8 +105,15 @@ fn invalid_settings_do_not_consume_the_session() -> Result<()> {
         let warning = (*ptr).od_inactive_warning;
         assert_eq!(warning, 17);
     }
-    assert_eq!(door.terminal()?.encoding, Encoding::Cp437);
+    assert_eq!(door.system()?.node, 0);
+    assert_eq!(door.terminal()?.encoding, Encoding::Utf8);
+    assert!(!door.terminal()?.ansi);
+    assert_eq!(door.user()?.name, "Grace Hopper");
+    assert_eq!(door.user()?.location, "New York");
+    assert_eq!(door.user()?.security, 65535);
+    assert_eq!(door.system()?.name, "Café BBS");
     assert_eq!(door.time_remaining()?, TimeRemaining::Finite(MINUTE * 4));
+    assert_eq!(door.withheld_time()?, MINUTE * 16);
     assert_eq!(
         door.inactivity()?,
         Inactivity::new(Duration::from_secs(200), Duration::from_secs(17))

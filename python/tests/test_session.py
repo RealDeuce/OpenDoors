@@ -53,7 +53,7 @@ class Sessions(unittest.TestCase):
             import os
             from datetime import timedelta
             from opendoors import Door, OwnershipError
-            for options in [dict(name="x"*40), dict(node=0), dict(node=True),
+            for options in [dict(name="x"*40), dict(node=-1), dict(node=True),
                             dict(drop="a"*60), dict(version="a\\0b"),
                             dict(max_time=timedelta(seconds=12)), dict(errors="ignore")]:
                 try:
@@ -61,7 +61,7 @@ class Sessions(unittest.TestCase):
                         assert False
                 except (TypeError, ValueError):
                     pass
-            for argv, expected in [(["--help"], 0), (["--node","0"],2)]:
+            for argv, expected in [(["--help"], 0), (["--local", "--socket", "7"],2)]:
                 try:
                     Door.from_args(argv)
                 except SystemExit as exc:
@@ -70,6 +70,7 @@ class Sessions(unittest.TestCase):
                     assert False
             os.environ["BBSDEV_DRP"] = "invalid"
             with Door.from_args(["--drop", "none", "--local", "--silent"]) as d:
+                assert d.system.node == 0
                 d.close()
             try:
                 with Door(local=True):
@@ -135,9 +136,9 @@ class Sessions(unittest.TestCase):
         self.child("""
             from datetime import timedelta as td
             from opendoors import Door, Inactivity, Connection, Encoding
-            with Door(local=True, silent=True, node=8, encoding=Encoding.CP437) as d:
+            with Door(silent=True, node=0, encoding=Encoding.CP437) as d:
                 user = d.user
-                assert d.system.node == 8
+                assert d.system.node == 0
                 assert d.terminal.columns == 80 and d.terminal.encoding == Encoding.CP437
                 assert d.connection == Connection.LOCAL
                 d.time_remaining = td(minutes=7)
@@ -173,6 +174,112 @@ class Sessions(unittest.TestCase):
             assert p.read_bytes() == data
         """)
 
+    def test_launcher_options(self):
+        self.child(r"""
+            from opendoors import Door, Encoding
+            from datetime import timedelta
+            with Door.from_args(["--node", "0", "--username", "Grace Hopper",
+                    "--bbs-name", "Café BBS", "--location", "New York",
+                    "--security", "65535", "--graphics", "off", "--time-left", "20",
+                    "--cp437-utf8"]) as d:
+                assert d.user.name == "Grace Hopper" and d.user.location == "New York"
+                assert d.user.security == 65535 and d.system.name == "Café BBS"
+                assert not d.terminal.ansi and d.terminal.encoding == Encoding.UTF8
+                assert d.time_remaining == timedelta(minutes=20)
+        """)
+
+    def test_numbered_local(self):
+        self.child("""
+            from opendoors import Connection, Door
+            with Door.from_args(["--local", "--node", "4", "--silent"]) as d:
+                assert d.connection == Connection.LOCAL and d.system.node == 4
+        """)
+
+    def test_local_node_drop(self):
+        self.child(r"""
+            from pathlib import Path
+            from opendoors import Connection, Door
+            Path("door32.sys").write_text("0\n0\n0\nBBS\n17\nLocal Caller\nAlias\n42\n60\n1\n3\n")
+            with Door.from_args(["--drop", "door32.sys", "--node", "0", "--silent"]) as d:
+                assert d.user.name == "Local Caller"
+                assert d.system.node == 0 and d.connection == Connection.LOCAL
+        """)
+
+        self.child(r"""
+            from pathlib import Path
+            from opendoors import Connection, Door
+            with Door(drop=Path("door32.sys"), node=0, silent=True) as d:
+                assert d.user.name == "Local Caller"
+                assert d.system.node == 0 and d.connection == Connection.LOCAL
+        """)
+
+    def test_node_zero_socket(self):
+        self.child(r"""
+            from socket import create_server, create_connection
+            from opendoors import Connection, Door
+            with create_server(("127.0.0.1", 0)) as server, create_connection(server.getsockname()) as peer:
+                stream, _ = server.accept()
+                peer.settimeout(3)
+                with Door.from_args(["--node", "0", "--socket", str(stream.detach())]) as d:
+                    assert d.system.node == 1 and d.connection == Connection.CONNECTED
+                    assert d.write_raw(b"Z") == 1
+                    assert peer.recv(1) == b"Z"
+        """)
+
+    @unittest.skipUnless(os.name == "posix", "BBSDEV stdio requires Unix")
+    def test_node_zero_stdio(self):
+        child = self.child(r"""
+            import os
+            from pathlib import Path
+            from opendoors import Connection, Door
+            p = Path("BBSDEV.DRP")
+            p.write_text("1.0\nstdio\n\nCaller\nID\n80\n25\nY\nN\n1.332\n\nIBM437\nen-US\nBBS\nHost\nSysop\n42\n0\nN\n")
+            os.environ["BBSDEV_DRP"] = str(p.absolute())
+            with Door(silent=True) as d:
+                assert d.system.node == 0 and d.connection == Connection.LOCAL
+                d.print("local stdio")
+        """)
+        self.assertIn(b"local stdio", child.stdout)
+
+    def test_legacy_connection(self):
+        self.child(r"""
+            from pathlib import Path
+            from socket import create_server, create_connection
+            from opendoors import Door, LaunchOverrides
+            with create_server(("127.0.0.1", 0)) as server, create_connection(server.getsockname()) as peer:
+                stream, _ = server.accept()
+                peer.settimeout(3)
+                Path("door32.sys").write_text("2\n0\n38400\nBBS\n17\nFixture Caller\nAlias\n42\n60\n1\n3\n")
+                with Door.from_args(["--drop", "door32.sys", "--socket", str(stream.detach()), "--silent",
+                                     "--time-left", "7", "--security", "0", "--node", "0"],
+                                    overrides=LaunchOverrides(security=18)) as d:
+                    assert d.user.security == 18 and d.system.node == 1
+                    assert d.time_remaining.total_seconds() == 420
+                    assert d.user.name == "Fixture Caller"
+                    assert d.telnet_binary is None
+                    assert d.write_raw(b"\xffZ") == 2
+                    assert peer.makefile("rb").read(2) == b"\xffZ"
+        """)
+
+    def test_remote_drop_node_zero(self):
+        self.child(r"""
+            from pathlib import Path
+            from socket import create_server, create_connection
+            from opendoors import Connection, Door
+            p = Path("door32.sys")
+            with create_server(("127.0.0.1", 0)) as server, create_connection(server.getsockname()) as peer:
+                stream, _ = server.accept()
+                peer.settimeout(3)
+                p.write_text(f"2\n{stream.detach()}\n38400\nBBS\n17\nFixture Caller\nAlias\n42\n60\n1\n3\n")
+                with Door.from_args(["--node", "0", "--drop", str(p), "--silent"]) as d:
+                    assert d.system.node == 1 and d.connection == Connection.CONNECTED
+                    assert d.user.name == "Fixture Caller" and d.telnet_binary is not None
+                    # The Telnet connection can send negotiation bytes first.
+                    d.println("Z")
+                    assert peer.makefile("rb").readline().endswith(b"Z\r\n")
+            assert p.read_text().splitlines()[10] == "3"
+        """)
+
     def test_caller(self):
         self.child(r"""
             import os
@@ -185,6 +292,90 @@ class Sessions(unittest.TestCase):
             with Door(silent=True, node=5) as d:
                 assert d.user.name == "Renée" and d.user.id == "🔑:42".encode()
                 assert d.system.node == 7 and d.terminal.rows == 33
+            assert p.read_bytes() == data
+        """)
+
+    def test_bbsdev_overrides(self):
+        self.child(r"""
+            from datetime import timedelta
+            import os
+            from pathlib import Path
+            from opendoors import Door, Encoding, LaunchOverrides
+            p = Path("BBSDEV.DRP")
+            data = ("1.0\nlocal\n\nRenée\n🔑:42\n100\n33\nY\nN\n1.332\n"
+                    "2099-01-01T00:00:00Z\nIBM437\nen-US\nBBS 1.0\nThe Café\nJörg\n65535\n7\nN\n").encode()
+            p.write_bytes(data)
+            os.environ["BBSDEV_DRP"] = str(p.absolute())
+            with Door.from_args(["--silent", "--username", "André", "--time-left", "10",
+                                 "--cp437-utf8", "--node", "9", "--bbs-name", "New BBS"],
+                                overrides=LaunchOverrides(time_left=timedelta(minutes=5),
+                                                          node=8, graphics=False)) as d:
+                assert d.time_remaining == timedelta(minutes=5)
+                assert d.user.name == "André" and d.user.id == "🔑:42".encode()
+                assert d.system.node == 8 and d.system.name == "New BBS"
+                assert d.terminal.encoding == Encoding.UTF8 and not d.terminal.ansi
+            assert p.read_bytes() == data
+        """)
+
+    def test_override_writeback(self):
+        self.child(r"""
+            from dataclasses import replace
+            from datetime import timedelta
+            import os
+            from pathlib import Path
+            from opendoors import Door
+            gap = ["0"] * 31
+            for i, text in {0:"COM0:STDIO", 2:"8N1", 3:"3", 4:"N", 9:"Fixture Caller",
+                    10:"Home", 11:"555-1212", 12:"555-1213", 13:"unused", 14:"42",
+                    17:"2700", 18:"45", 19:"GR", 20:"30", 23:"plain protocol",
+                    24:"01-02-24", 25:"17"}.items():
+                gap[i] = text
+            p = Path("door.sys")
+            p.write_bytes(("\n".join(gap)+"\n").encode())
+            import socket
+            stream, peer = socket.socketpair()
+            os.environ.update(BBSDEV_DRP="invalid", TASK="2")
+            with peer, Door.from_args(["--silent", "--drop", str(p), "--node", "9",
+                                 "--socket", str(stream.detach()),
+                                 "--time-left", "20", "--security", "0",
+                                 "--username", "Temporary", "--location", "Away"]) as d:
+                assert d.user.security == 0 and d.system.node == 9
+                assert d.user.name == "Temporary" and d.user.location == "Away"
+                assert d.time_remaining == timedelta(minutes=20)
+                d.time_remaining = timedelta(minutes=15)
+                d.user = replace(d.user, location="Moved")
+            result = p.read_bytes().decode("cp437").splitlines()
+            assert result[9:11] == [gap[9].upper(), "Moved"], result
+            assert result[14] == "42" and result[18] == "40", result
+            assert result[0] == gap[0] and result[3] == "3", result
+        """)
+
+    def test_modern_connection(self):
+        self.child(r"""
+            from datetime import timedelta
+            import os
+            from pathlib import Path
+            from socket import create_server, create_connection
+            from opendoors import Door, LaunchOverrides, Encoding
+            p = Path("Node.ini")
+            data = ("[file]\nFILE_TIME=2026-10-31T12:00:00\nFILE_UTF8=1\n"
+                    "[system]\nSYS_SOFTWARE=Host\nSYS_NAME=Café\nSYS_OP=Jörg\nSYS_NODE_NUM=3\n"
+                    "[session]\nTIME_LEFT=115\n[comm]\nCOMM_TYPE=local\n[user]\nUSER_REALNAME=Renée\nUSER_ALIAS=猫\n"
+                    "USER_KEY=Case-42\n[terminal]\nTERM_TYPE=ansi\n[x-sbbs]\nX_SBBS_LEVEL=42\n").encode()
+            p.write_bytes(data)
+            os.environ["DOORDROP_INI"] = str(p.absolute())
+            with create_server(("127.0.0.1", 0)) as server, create_connection(server.getsockname()) as peer:
+                stream, _ = server.accept()
+                peer.settimeout(3)
+                with stream, Door.from_args(["--silent", "--username", "André", "--node", "6",
+                        "--security", "1", "--graphics", "off", "--socket", "999",
+                        "--time-left", "30", "--cp437-utf8"], overrides=LaunchOverrides(socket=stream, security=0)) as d:
+                    assert d.time_remaining == timedelta(minutes=2)
+                    assert d.user.name == "André" and d.user.alias == "猫"
+                    assert d.user.security == 0 and d.system.node == 6
+                    assert not d.terminal.ansi and d.terminal.encoding == Encoding.UTF8
+                    assert d.write_raw(b"\xffZ") == 2
+                    assert peer.makefile("rb").read(2) == b"\xffZ"
             assert p.read_bytes() == data
         """)
 
@@ -405,7 +596,10 @@ class Sessions(unittest.TestCase):
     def test_cli(self):
         self.child("""
             from opendoors import Door
-            for args in (['-n','+2'], ['--time','1_2'], ['-l','-d','']):
+            for args in (['-n','+2'], ['--time','1_2'], ['-l','-d',''],
+                         ['--time-left','32768'], ['--graphics','bad'], ['--security','65536'],
+                         ['--socket','0'], ['--handle','-1'], ['--username',''],
+                         ['--local','--socket','5'], ['--socket','5','--handle','6']):
                 try:
                     Door.from_args(args)
                 except SystemExit as e:

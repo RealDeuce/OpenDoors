@@ -71,9 +71,12 @@ selects local operation when no explicit BBSDEV handoff applies. The complete me
 each flag is given in the [session constants](../constants/session.md).
 
 For the initial [node number](../control/connection.md#od_node), OpenDoors
-checks `TASK`, then `SBBSNNUM`, then the configuration component's node
-setting, then a nonzero value already set by the application or command
-line. The default is 1. A drop file can replace this value.
+uses an explicit [node override](od_set_overrides.md) first. Otherwise it
+checks `TASK`, `SBBSNNUM`, the configuration component's node setting and
+the application or native command line in that order. A drop file can
+replace an ordinary default. Local mode defaults to 0 and other sessions
+default to 1. If the final connection requires a remote node, OpenDoors
+changes node 0 to 1. Local stdio can keep node 0.
 
 Fatal initialization failures, such as inability to allocate required
 storage or establish the selected communications method, display an

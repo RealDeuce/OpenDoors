@@ -179,7 +179,7 @@ fn key(key: Key) -> PyResult<(&'static str, Option<char>, Option<u8>)> {
 impl Session {
     #[new]
     #[allow(clippy::too_many_arguments)]
-    #[pyo3(signature=(name, version, args, replace, utf8, log, registry, notifications, options))]
+    #[pyo3(signature=(name, version, args, replace, utf8, log, registry, notifications, options, defaults))]
     fn new(
         py: Python<'_>,
         name: String,
@@ -191,6 +191,7 @@ impl Session {
         registry: Option<PathBuf>,
         notifications: bool,
         options: Py<PyDict>,
+        defaults: startup::Defaults,
     ) -> PyResult<Self> {
         let token = Self {
             thread: thread::current().id(),
@@ -204,8 +205,7 @@ impl Session {
                 }
                 // Build here. Native hooks are owned by this thread and the
                 // configured DoorBuilder cannot cross the detach boundary.
-                let mut b = Door::builder()
-                    .program(name, version)
+                let mut b = startup::defaults(Door::builder().program(name, version), defaults)?
                     .args(args)
                     .map_err(translate)?;
                 if replace {

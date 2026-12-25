@@ -164,21 +164,25 @@ distinguish RemoteAccess records from the other extended variants.
 WORD od_control.od_node;
 ```
 
-`od_node` is the one-based BBS node number. Its static-storage value is zero.
-During initialization OpenDoors chooses the first available source in this
-order:
+A node number is in the range 0–65535. Node zero requests a local
+connection, which can use stdio. If the selected transport requires a
+remote connection, initialization changes zero to 1 and keeps that
+transport. A local caller may also use a positive BBS node number.
+If no source supplies a number, local mode defaults to 0 and other
+sessions default to 1.
 
-1. the `TASK` environment variable;
-2. the `SBBSNNUM` environment variable;
-3. the configuration component's `Node` value;
-4. a nonzero value already assigned to `od_control.od_node`, including the
-   value assigned by the `-N` or `-NODE` command-line option;
-5. the default node number 1.
+An explicit [startup override](../api/od_set_overrides.md) sets the node
+for discovery and play. Otherwise discovery consults `TASK`, `SBBSNNUM`,
+the configuration component's `Node` value and the initial control record,
+in that order. The control record starts at zero, so assigning zero directly
+leaves selection open. Use [`od_set_overrides()`](../api/od_set_overrides.md)
+with [`OD_OVERRIDE_NODE`](../constants/session.md#od_override_node) to
+request zero explicitly. The native parser also records whether `-N` or
+`-NODE` was supplied.
 
-Some door-information formats subsequently provide their own node number and
-replace that value: `SFDOORS.DAT`, GAP/PCBoard and Wildcat `DOOR.SYS`,
-`TRIBBS.SYS`, `DOOR32.SYS` and `BBSDEV.DRP`. The BBSDEV reader caps the
-node at 65535. For `DORINFO?.DEF`, the value is used before
+A node in `SFDOORS.DAT`, GAP/PCBoard or Wildcat `DOOR.SYS`, `TRIBBS.SYS`,
+`DOOR32.SYS`, `DOORDROP.INI` or `BBSDEV.DRP` replaces an ordinary default.
+The BBSDEV reader caps the node at 65535. For `DORINFO?.DEF`, the value is used before
 the file is opened: nodes 1 through 9 select the corresponding digit, nodes
 10 through 35 use the traditional letter suffix, and higher values initially
 fall back to `DORINFO1.DEF`.

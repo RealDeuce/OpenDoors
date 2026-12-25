@@ -62,7 +62,7 @@ class Surface(unittest.TestCase):
             DropFileFormat DropFileInfo EditAction EditedField EditedText Encoding EventStatus
             ExitLevels ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Graphics
             HEADER_VERSION Inactivity InitializationError InputEvent InputMode InputSource Key
-            KeyKind LaunchSettings LegacySettings LineSettings ListingColors LocalScreen LogMessage
+            KeyKind LaunchOverrides LaunchSettings LegacySettings LineSettings ListingColors LocalScreen LogMessage
             MenuAction MenuResult MissingFile MouseButtons MultilineOptions NativeError
             Notification NotificationKind OperatorKey OperatorKeys OwnershipError PageKeys
             PagePolicy Paging Personality PersonalityContext PersonalityEvent Popup PopupMenu
@@ -220,6 +220,9 @@ class Surface(unittest.TestCase):
                 actual = {field.name for field in fields(record)}
             else:
                 actual = set(record._fields)
+            if name == "LaunchOverrides":
+                expected.remove("drop_file")
+                expected.add("drop")
             # Python carries the Rust EditorInput argument in these options.
             if name in {"FieldOptions", "MultilineOptions"}:
                 expected.add("cp437")

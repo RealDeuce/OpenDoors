@@ -7,6 +7,74 @@ use pyo3::{
 };
 use std::{ffi::OsString, fs::File, net::TcpStream, path::PathBuf};
 
+pub type Defaults = (
+    bool,
+    bool,
+    Option<PathBuf>,
+    Option<u16>,
+    u16,
+    Option<String>,
+);
+
+fn binary(value: &str) -> PyResult<od::TelnetBinary> {
+    match value {
+        "none" => Ok(od::TelnetBinary::None),
+        "rx" => Ok(od::TelnetBinary::Receive),
+        "tx" => Ok(od::TelnetBinary::Transmit),
+        "both" => Ok(od::TelnetBinary::Both),
+        _ => Err(invalid("telnet_binary")),
+    }
+}
+
+// Direct constructor arguments are defaults, never synthetic CLI flags.
+pub fn defaults(mut b: DoorBuilder, values: Defaults) -> PyResult<DoorBuilder> {
+    let (local, silent, path, node, minutes, fallback) = values;
+    if local {
+        b = b.local()
+    }
+    if silent {
+        b = b.silent()
+    }
+    if let Some(path) = path {
+        b = b.drop_file(path)
+    }
+    if let Some(node) = node {
+        b = b.node(node)
+    }
+    if let Some(mode) = fallback {
+        b = b.telnet_binary_fallback(binary(&mode)?)
+    }
+    Ok(b.max_time(std::time::Duration::from_secs(u64::from(minutes) * 60)))
+}
+
+fn overrides(v: &Value<'_>) -> PyResult<od::LaunchOverrides> {
+    let mut o = od::LaunchOverrides::default();
+    o.username = field(v, "username")?;
+    o.location = field(v, "location")?;
+    o.bbs_name = field(v, "bbs_name")?;
+    o.security = field(v, "security")?;
+    o.time_left = field(v, "time_left")?;
+    o.max_time = field(v, "max_time")?;
+    o.graphics = field(v, "graphics")?;
+    o.node = field(v, "node")?;
+    o.silent = field(v, "silent")?;
+    o.encoding = field(v, "encoding")?;
+    o.local = field(v, "local")?;
+    o.drop_file = field(v, "drop")?;
+    if let Some(mode) = field::<Option<String>>(v, "telnet_binary")? {
+        o.telnet_binary = Some(binary(&mode)?);
+    }
+    let stream = v.getattr("socket")?;
+    if !stream.is_none() {
+        o.socket = Some(socket(&stream)?);
+    }
+    let handle = v.getattr("serial_handle")?;
+    if !handle.is_none() {
+        o.serial_handle = Some(device(&handle)?);
+    }
+    Ok(o)
+}
+
 pub fn configure(
     mut b: DoorBuilder,
     opts: &Bound<'_, PyDict>,
@@ -115,6 +183,9 @@ pub fn configure(
     }
     if let Some(v) = opts.get_item("serial_handle")? {
         b = b.serial_handle(device(&v)?)
+    }
+    if let Some(v) = opts.get_item("overrides")? {
+        b = b.overrides(overrides(&v)?);
     }
     Ok(b.hooks(hooks(opts, errors)?))
 }

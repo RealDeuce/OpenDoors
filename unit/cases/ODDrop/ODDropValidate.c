@@ -21,9 +21,10 @@ static void validation(void)
       r.seen[i] = TRUE;
    }
    utm_strcpy(r.value[Comm], "local");
-   r.number[Node] = 1;
+   r.number[Node] = 0;
    UT_ASSERT(utt_ODDropValidate(&r));
    UT_ASSERT(r.number[Columns] == 80 && r.number[Rows] == 24);
+   r.number[Node] = 1;
    r.seen[FileUTF8] = TRUE;
    r.number[FileUTF8] = 2;
    utm_strcpy(r.value[Comm], "socket");
@@ -35,7 +36,7 @@ static void validation(void)
    }
    UT_ASSERT(utt_ODDropValidate(&r));
    r.number[Node] = 0;
-   UT_ASSERT(!utt_ODDropValidate(&r));
+   UT_ASSERT(utt_ODDropValidate(&r));
    r.number[Node] = 65536UL;
    UT_ASSERT(!utt_ODDropValidate(&r));
    r.number[Node] = 65535UL;

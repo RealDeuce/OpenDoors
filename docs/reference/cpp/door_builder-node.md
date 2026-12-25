@@ -10,8 +10,10 @@ door_builder& node(int value);
 
 ## Description
 
-Use 1 through 65535. Leave the option unset for native discovery. Launcher data may
-override the default. Read the system snapshot after startup for the actual node
+Node zero requests local operation, including stdio. A remote connection
+uses node 1 in its place. A positive node through 65535 is a
+default that launcher data can replace. An omitted node defaults to 0
+for local mode and 1 otherwise when no BBS value is available. Read the system snapshot after startup for the actual node
 before selecting per-node files.
 
 ## Return value

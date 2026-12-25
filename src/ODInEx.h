@@ -485,6 +485,18 @@ BOOL ODInitReadDoorDrop(char *pszPath);
 DWORD ODDropRemaining(void);
 BOOL ODInitReadBBSDevDropFile(const char *pszPath);
 extern WORD wPreSetInfo;
+
+/* One session per process. Kept outside the public control record. */
+typedef struct
+{
+   WORD fields, security, node, maximum;
+   INT16 minutes;
+   BOOL ansi, silent, utf8, socket;
+   DWORD_PTR handle;
+   char name[36], location[26], system[40], path[60];
+} tODOverrides;
+extern tODOverrides odOverrides, odOriginal;
+extern char szOriginalCommLine[256];
 #ifdef ODPLAT_WIN32
 extern tODThreadHandle hFrameThread;
 #endif /* ODPLAT_WIN32 */
@@ -493,6 +505,7 @@ extern tODThreadHandle hFrameThread;
 /* wPreSetInfo flags. */
 #define PRESET_BPS         0x0001
 #define PRESET_PORT        0x0002
+#define PRESET_NODE        0x0004
 #define PRESET_REQUIRED    (PRESET_BPS | PRESET_PORT)
 
 

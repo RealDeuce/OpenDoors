@@ -180,6 +180,19 @@ pub const DIS_SYSOP_KEYS: u32 = 64;
 pub const DIS_DTR_DISABLE: u32 = 128;
 pub const DIS_NAME_PROMPT: u32 = 256;
 pub const DIS_SIGHUP: u32 = 512;
+pub const OD_OVERRIDE_USERNAME: u32 = 1;
+pub const OD_OVERRIDE_LOCATION: u32 = 2;
+pub const OD_OVERRIDE_BBSNAME: u32 = 4;
+pub const OD_OVERRIDE_SECURITY: u32 = 8;
+pub const OD_OVERRIDE_GRAPHICS: u32 = 16;
+pub const OD_OVERRIDE_TIMELEFT: u32 = 32;
+pub const OD_OVERRIDE_NODE: u32 = 64;
+pub const OD_OVERRIDE_TIME: u32 = 128;
+pub const OD_OVERRIDE_SILENT: u32 = 256;
+pub const OD_OVERRIDE_ENCODING: u32 = 512;
+pub const OD_OVERRIDE_CONNECTION: u32 = 1024;
+pub const OD_OVERRIDE_DROP: u32 = 2048;
+pub const OD_OVERRIDE_LOCAL: u32 = 4096;
 pub const ES_DELETED: u32 = 0;
 pub const ES_ENABLED: u32 = 1;
 pub const ES_DISABLED: u32 = 2;
@@ -987,6 +1000,9 @@ unsafe extern "system" {
 }
 unsafe extern "system" {
     pub fn od_set_port(nPort: INT) -> BOOL;
+}
+unsafe extern "system" {
+    pub fn od_set_overrides(fields: WORD) -> BOOL;
 }
 unsafe extern "system" {
     pub fn od_set_personality(pszName: *const ::std::os::raw::c_char) -> BOOL;

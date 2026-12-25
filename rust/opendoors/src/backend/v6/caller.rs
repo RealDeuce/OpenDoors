@@ -6,6 +6,10 @@ use std::{ffi::c_char, time::Duration};
 
 /// Validate and encode all fallible settings before claiming native state.
 pub(super) struct Setup {
+    pub minutes: Option<i16>,
+    pub username: Option<[c_char; 36]>,
+    pub location: Option<[c_char; 26]>,
+    pub bbs_name: Option<[c_char; 40]>,
     pub name: [c_char; 40],
     pub version: [c_char; 40],
     pub path: [c_char; 60],
@@ -18,9 +22,6 @@ pub(super) struct Setup {
 
 impl Setup {
     pub fn prepare(config: &DoorBuilder) -> Result<Self> {
-        if config.node == Some(0) {
-            return Err(Error::InvalidParameter("node"));
-        }
         let (name, version) = if let Some((name, version)) = &config.program {
             if name.is_empty() {
                 return Err(Error::InvalidParameter("program name"));
@@ -46,7 +47,28 @@ impl Setup {
                 *slot = text::fixed(&bytes, "color name")?;
             }
         }
+        let caller = &config.launcher;
+        let encode = |s: &String| text::encode(s, config.encoding_errors);
         Ok(Self {
+            minutes: caller
+                .time_left
+                .map(|d| minutes(d, i16::MAX as u16).map(|m| m as i16))
+                .transpose()?,
+            username: caller
+                .username
+                .as_ref()
+                .map(|s| text::fixed(&encode(s)?, "username"))
+                .transpose()?,
+            location: caller
+                .location
+                .as_ref()
+                .map(|s| text::fixed(&encode(s)?, "location"))
+                .transpose()?,
+            bbs_name: caller
+                .bbs_name
+                .as_ref()
+                .map(|s| text::fixed(&encode(s)?, "BBS name"))
+                .transpose()?,
             color_names,
             name,
             version,

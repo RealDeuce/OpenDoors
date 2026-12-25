@@ -54,6 +54,12 @@ static void finds_configured_or_current_directory(void)
    ut_found_directory = "." DIRSEP_STR;
    UT_ASSERT_EQ_INT(1, utt_ODSearchForDropFile(names, 2, found, NULL));
    UT_ASSERT_EQ_UINT(2, ut_search_calls);
+   reset_search(); utm_strcpy(od_control.info_path, "requested");
+   odOverrides.fields = OD_OVERRIDE_DROP;
+   ut_found_directory = "." DIRSEP_STR;
+   UT_ASSERT_EQ_INT(-1, utt_ODSearchForDropFile(names, 2, found, NULL));
+   UT_ASSERT_EQ_UINT(1, ut_search_calls);
+   odOverrides.fields = 0;
    reset_search(); ut_found_directory = "." DIRSEP_STR;
    UT_ASSERT_EQ_INT(1, utt_ODSearchForDropFile(names, 2, found, directory));
    UT_ASSERT(strcmp(directory, "." DIRSEP_STR) == 0); UT_ASSERT_EQ_UINT(1, ut_search_calls);

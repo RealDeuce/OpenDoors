@@ -30,7 +30,8 @@ All arguments are keyword-only. Both constructors also accept [advanced startup 
 fields](index.md#door-configuration) for path limits, encoding policies and service
 switches. Supply actual booleans for `local`, `silent` and `notifications`.
 `local=True` conflicts with an explicit `drop`. Pass a whole-minute `max_time` through
-24 hours. Zero removes the cap. `node` is a default from 1 to 65535. Use native path
+24 hours. Zero removes the cap. `node` accepts 0–65535. Zero requests local mode.
+Remote connections use node 1 in its place. Use native path
 bytes on Unix and ASCII paths on Windows. Embedded NULs are invalid.
 
 Construction does not initialize the native library. Enter the context once on the

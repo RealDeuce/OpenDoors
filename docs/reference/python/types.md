@@ -29,6 +29,22 @@ Local graphics input. For [waiting and dispatch](resources.md#bitmap), inspect k
 | `buttons: MouseButtons | None = None` | Snapshot of held buttons on a pointer event. |
 | `wheel: tuple[int, int] | None = None` | Signed horizontal and vertical wheel deltas. |
 
+## LaunchOverrides
+
+Keyword-only settings for `Door` and `AsyncDoor`, including `from_args`.
+Omitted fields inherit the [launcher settings](../../guides/launcher-options.md).
+
+| Fields | Values |
+| --- | --- |
+| `username`, `location`, `bbs_name` | CP437 text within the native field limits. |
+| `security`, `node` | Integers 0–65535. Node zero requests local mode and becomes 1 for remote connections. |
+| `graphics`, `silent` | Optional booleans. False explicitly disables the setting. |
+| `time_left`, `max_time` | Whole-minute `timedelta` for the balance limit and door cap. |
+| `encoding`, `telnet_binary` | `Encoding` and `TelnetBinary` selections. |
+| `drop` | `Path` to a caller record or directory. |
+| `socket`, `serial_handle` | One connected socket or duplex binary file. The extension duplicates it on entry. |
+| `local` | True selects local mode. A local caller file is allowed. Defaults to false. |
+
 ## Border
 
 CP437 frame glyphs. A zero bottom or right inherits the top or left the next time

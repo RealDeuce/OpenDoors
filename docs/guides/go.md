@@ -127,16 +127,23 @@ carrier loss automatically. To handle the signal yourself, set
 `od.DisableSIGHUP` in `Setup.BeforeInit` and call
 [`od.NotifyHangup()`](../reference/go/NotifyHangup.md) from your listener.
 
-Register flags on your own `flag.FlagSet` or set the fields directly.
+Register flags with `ConfigEx.RegisterFlags` on your own `flag.FlagSet` for
+the precedence below. `Config.RegisterFlags` retains the previous behavior,
+including `--node` and `--drop` as defaults.
 
 | Flag | Effect |
 | --- | --- |
 | `--local`, `-l` | Ignore caller records. The last local or drop option wins. |
-| `--drop`, `-d` | Select a file or directory. The BBSDEV_DRP environment setting has priority outside local mode. |
-| `--node`, `-n` | Set a default node from 1 to 65535. Launcher data can override it. |
+| `--drop`, `-d` | Select a file or directory ahead of environment discovery. |
+| `--node`, `-n` | Use node 0 through 65535 for discovery and play. Zero requests local mode. Remote connections use node 1 in its place. |
 | `--time`, `-t` | Set a maximum in minutes through 1440. Zero removes the cap. |
 | `--silent` | Suppress the name prompt and request silent local presentation. |
 | `--telnet-binary` | Supply an inherited fallback of `none`, `rx`, `tx` or `both`. |
+
+Use [`ConfigEx`](../reference/go/index.md#configex) to register [additional launcher options](launcher-options.md)
+for caller overrides, ANSI graphics, UTF-8 and inherited connections.
+For example, `--drop door32.sys --socket 7` uses the inherited raw socket
+and still loads the caller from the file.
 
 For [DOORDROP.INI](../reference/control/connection.md#doordropini-sessions),
 set `DOORDROP_INI` to the absolute path before starting the door. This also

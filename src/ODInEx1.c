@@ -346,6 +346,8 @@ BOOL bRAStatus;
 BOOL bPromptForUserName = FALSE;
 BOOL bParsedCmdLine = FALSE;
 WORD wPreSetInfo = 0;
+tODOverrides odOverrides, odOriginal;
+char szOriginalCommLine[256];
 #ifdef ODPLAT_WIN32
 tODThreadHandle hFrameThread;
 #endif /* ODPLAT_WIN32 */
@@ -379,6 +381,60 @@ safe_strcat(char *dst, const char *src, size_t sz)
 	return dst;
 }
 
+
+/* Capture explicit application choices separately from ordinary defaults.
+ * Validate the complete request before modifying any previously saved value. */
+ODAPIDEF BOOL ODCALL od_set_overrides(WORD fields)
+{
+   if(!ODSyncPublicCallAllowed()) return(FALSE);
+   if(bODInitialized || (fields & ~(OD_OVERRIDE_LOCAL * 2U - 1U)))
+      goto invalid;
+   if((fields & OD_OVERRIDE_TIME) && od_control.od_maxtime > 1440) goto invalid;
+   if((fields & OD_OVERRIDE_TIMELEFT) && od_control.user_timelimit < 0) goto invalid;
+   if((fields & OD_OVERRIDE_DROP) && !od_control.info_path[0]) goto invalid;
+   if((fields & OD_OVERRIDE_LOCAL) && (fields & OD_OVERRIDE_CONNECTION))
+      goto invalid;
+   if(fields & OD_OVERRIDE_CONNECTION)
+   {
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+      DWORD_PTR id = od_control.od_open_handle;
+      if(!id || id == (DWORD_PTR)-1) goto invalid;
+#ifdef ODPLAT_NIX
+      if(id > (DWORD_PTR)INT_MAX || (!od_control.od_use_socket && id >= 1024))
+         goto invalid;
+#endif
+      odOverrides.fields &= ~OD_OVERRIDE_LOCAL;
+      odOverrides.handle = id;
+      odOverrides.socket = od_control.od_use_socket;
+#else
+      goto invalid;
+#endif
+   }
+
+   if(fields & OD_OVERRIDE_LOCAL)
+      odOverrides.fields &= ~(OD_OVERRIDE_DROP | OD_OVERRIDE_CONNECTION);
+   if(fields & OD_OVERRIDE_NODE) odOverrides.node = od_control.od_node;
+   if(fields & OD_OVERRIDE_DROP)
+      ODStringCopy(odOverrides.path, od_control.info_path, sizeof(odOverrides.path));
+   if(fields & OD_OVERRIDE_USERNAME)
+      ODStringCopy(odOverrides.name, od_control.user_name, sizeof(odOverrides.name));
+   if(fields & OD_OVERRIDE_LOCATION)
+      ODStringCopy(odOverrides.location, od_control.user_location, sizeof(odOverrides.location));
+   if(fields & OD_OVERRIDE_BBSNAME)
+      ODStringCopy(odOverrides.system, od_control.system_name, sizeof(odOverrides.system));
+   if(fields & OD_OVERRIDE_SECURITY) odOverrides.security = od_control.user_security;
+   if(fields & OD_OVERRIDE_GRAPHICS) odOverrides.ansi = od_control.user_ansi;
+   if(fields & OD_OVERRIDE_TIME) odOverrides.maximum = od_control.od_maxtime;
+   if(fields & OD_OVERRIDE_TIMELEFT) odOverrides.minutes = od_control.user_timelimit;
+   if(fields & OD_OVERRIDE_SILENT) odOverrides.silent = od_control.od_silent_mode;
+   if(fields & OD_OVERRIDE_ENCODING) odOverrides.utf8 = od_control.od_cp437_to_utf8_out;
+   odOverrides.fields |= fields;
+   return(TRUE);
+
+invalid:
+   od_control.od_error = ERR_PARAMETER;
+   return(FALSE);
+}
 
 /* ----------------------------------------------------------------------------
  * od_set_port()
@@ -1395,6 +1451,63 @@ finished:
 
 #undef BBSDEV_REJECT
 
+/* Amend the resolved record once, before opening the transport. The
+ * original caller values are needed only when writing legacy files. */
+static void ODApplyOverrides(void)
+{
+   WORD fields = odOverrides.fields;
+   BOOL utf8 = od_control.od_info_type == BBSDEVDRP
+      || od_control.od_info_type == DOORDROPINI;
+
+   if(!fields) return;
+   odOriginal.security = od_control.user_security;
+   odOriginal.ansi = od_control.user_ansi;
+   odOriginal.node = od_control.od_node;
+   if(fields & OD_OVERRIDE_NODE) od_control.od_node = odOverrides.node;
+   if(fields & OD_OVERRIDE_SECURITY) od_control.user_security = odOverrides.security;
+   if(fields & OD_OVERRIDE_GRAPHICS) od_control.user_ansi = odOverrides.ansi;
+   if(fields & OD_OVERRIDE_SILENT) od_control.od_silent_mode = odOverrides.silent;
+   if(fields & OD_OVERRIDE_TIME) od_control.od_maxtime = odOverrides.maximum;
+   if((fields & OD_OVERRIDE_TIMELEFT) && od_control.od_info_type == NO_DOOR_FILE)
+      od_control.user_timelimit = odOverrides.minutes;
+   if(fields & OD_OVERRIDE_USERNAME)
+   {
+      ODStringCopy(odOriginal.name, od_control.user_name, sizeof(odOriginal.name));
+      if(utf8) od_cp437_to_utf8(od_control.user_name, sizeof(od_control.user_name), odOverrides.name);
+      else strcpy(od_control.user_name, odOverrides.name);
+   }
+   if(fields & OD_OVERRIDE_LOCATION)
+   {
+      ODStringCopy(odOriginal.location, od_control.user_location, sizeof(odOriginal.location));
+      if(utf8) od_cp437_to_utf8(od_control.user_location, sizeof(od_control.user_location), odOverrides.location);
+      else strcpy(od_control.user_location, odOverrides.location);
+   }
+   if(fields & OD_OVERRIDE_BBSNAME)
+   {
+      ODStringCopy(odOriginal.system, od_control.system_name, sizeof(odOriginal.system));
+      if(utf8) od_cp437_to_utf8(od_control.system_name, sizeof(od_control.system_name), odOverrides.system);
+      else strcpy(od_control.system_name, odOverrides.system);
+      bSystemNameSet = FALSE; /* ODConfigInit must not reapply SystemName. */
+   }
+   if(fields & OD_OVERRIDE_ENCODING)
+   {
+      od_control.od_cp437_to_utf8_out = odOverrides.utf8;
+      od_set_input_utf8(odOverrides.utf8);
+   }
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   if(fields & OD_OVERRIDE_CONNECTION)
+   {
+      bTelnetSocket = FALSE;
+      nLauncherComMethod = kComMethodUnspecified;
+      bLauncherOpenHandleSet = FALSE;
+      od_control.od_force_local = FALSE;
+      od_control.od_open_handle = odOverrides.handle;
+      od_control.od_use_socket = odOverrides.socket;
+      if(od_control.baud == 0) od_control.baud = 1;
+   }
+#endif
+}
+
 /* ----------------------------------------------------------------------------
  * od_init()
  *
@@ -1564,8 +1677,16 @@ malloc_error:
       }
    }
 
-   /* Determine the current node number. */ 
-   if((pointer=getenv("TASK")) != NULL)
+   /* Local is a transport choice. The BBS may still number its console. */
+   if(odOverrides.fields & (OD_OVERRIDE_CONNECTION | OD_OVERRIDE_DROP))
+      od_control.od_force_local = FALSE;
+   if(odOverrides.fields & OD_OVERRIDE_LOCAL)
+      od_control.od_force_local = TRUE;
+
+   /* A zero-initialized control record leaves the node unspecified. */
+   if(odOverrides.fields & OD_OVERRIDE_NODE)
+      od_control.od_node = odOverrides.node;
+   else if((pointer=getenv("TASK")) != NULL)
    {
       od_control.od_node = atoi(pointer);
    }
@@ -1577,9 +1698,9 @@ malloc_error:
    {
       od_control.od_node = wODNodeNumber;
    }
-   else if(od_control.od_node == 0)
+   else if(!od_control.od_node && !(wPreSetInfo & PRESET_NODE))
    {
-      od_control.od_node = 1;
+      od_control.od_node = od_control.od_force_local ? 0 : 1;
    }
 
    /* If a custom drop file format is not being used, then set certain   */
@@ -1621,6 +1742,33 @@ malloc_error:
    /* Enable user's keyboard by default. */
    od_control.od_user_keyboard_on = TRUE;
 
+   if(!od_control.od_node)
+   {
+      /* Choose the discovery node before constructing any file names. */
+      if(od_control.od_open_handle || (odOverrides.fields & OD_OVERRIDE_CONNECTION))
+      {
+         od_control.od_node = 1;
+         od_control.od_force_local = FALSE;
+      }
+      else
+         od_control.od_force_local = TRUE;
+      /* -NODE 0 with a path still needs the caller record. */
+      if(wPreSetInfo & PRESET_NODE)
+      {
+         odOverrides.fields |= OD_OVERRIDE_NODE;
+         odOverrides.node = od_control.od_node;
+         if(od_control.info_path[0] || pszDoorDropPath)
+            od_control.od_force_local = FALSE;
+      }
+   }
+   if(odOverrides.fields & OD_OVERRIDE_DROP)
+   {
+      strcpy(od_control.info_path, odOverrides.path);
+      od_control.od_info_type = NO_DOOR_FILE;
+      od_control.od_disable &= ~DIS_INFOFILE;
+      od_control.od_force_local = FALSE;
+   }
+
    /* If door information (drop) file reading has been disabled, then */
    /* don't attempt to read any drop file.                            */
    if(od_control.od_disable & DIS_INFOFILE)
@@ -1629,7 +1777,8 @@ malloc_error:
    }
 
    /* BBSDEV.DRP uses an explicit full path supplied by the launcher. */
-   else if((pointer = getenv("BBSDEV_DRP")) != NULL)
+   else if(!od_control.od_force_local && !(odOverrides.fields & OD_OVERRIDE_DROP)
+      && (pointer = getenv("BBSDEV_DRP")) != NULL)
    {
       if(!ODInitReadBBSDevDropFile(pointer))
       {
@@ -1692,6 +1841,11 @@ force_local:
    /* specified, then attempt to find and read a standard drop file.   */
    else if(od_control.od_info_type != CUSTOM)
    {
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+      /* Legacy records still supply caller data when the launcher has
+       * explicitly handed us a different transport. */
+      BOOL bInherited = (odOverrides.fields & OD_OVERRIDE_CONNECTION) != 0;
+#endif
       /* Generate the name of the dorinfox.def file for this node. */
       if(od_control.od_node > 35)
       {
@@ -1739,10 +1893,10 @@ force_local:
 
       /* Only an explicit filename or launcher variable selects an INI.
        * A stale file in a search directory must never select a caller. */
-      pointer = pszDoorDropPath;
+      pointer = (odOverrides.fields & OD_OVERRIDE_DROP) ? NULL : pszDoorDropPath;
       if(pointer == NULL && ODStringHasTail(od_control.info_path, ".ini"))
          pointer = od_control.info_path;
-      if(pointer == NULL && nFound == FOUND_NONE)
+      if(pointer == NULL && nFound == FOUND_NONE && !(odOverrides.fields & OD_OVERRIDE_DROP))
          pointer = getenv("DOORDROP_INI");
       if(pointer != NULL)
       {
@@ -1979,20 +2133,27 @@ read_dorinfox:
 
           if(szIFTemp[0]=='C' && szIFTemp[1]=='O' && szIFTemp[2]=='M' && szIFTemp[4]==':')
           {                            /* GAP style DOOR.SYS */
-             BOOL bSocket = !strncmp(szIFTemp, "COM0:SOCKET", 11);
-             if(bSocket || !strncmp(szIFTemp, "COM0:HANDLE", 11))
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+             if(bInherited)
+                ODStringCopy(szOriginalCommLine, szIFTemp, sizeof(szOriginalCommLine));
+             else
+#endif
              {
-                BOOL bComplete;
-                ODStringNormalizeLine(szIFTemp, &bComplete);
-                if(!bComplete || !ODParseOpenHandle(szIFTemp + 11,
-                   &od_control.od_open_handle))
-                   goto DropFileFail;
-                od_control.od_com_method = bSocket ? COM_SOCKET : COM_WIN32;
-                if(bSocket)
-                   od_control.od_use_socket = TRUE;
+                BOOL bSocket = !strncmp(szIFTemp, "COM0:SOCKET", 11);
+                if(bSocket || !strncmp(szIFTemp, "COM0:HANDLE", 11))
+                {
+                   BOOL bComplete;
+                   ODStringNormalizeLine(szIFTemp, &bComplete);
+                   if(!bComplete || !ODParseOpenHandle(szIFTemp + 11,
+                      &od_control.od_open_handle))
+                      goto DropFileFail;
+                   od_control.od_com_method = bSocket ? COM_SOCKET : COM_WIN32;
+                   if(bSocket)
+                      od_control.od_use_socket = TRUE;
+                }
+                else if(!strncmp(szIFTemp, "COM0:STDIO", 10))
+                   od_control.od_com_method = COM_STDIO;
              }
-             else if(!strncmp(szIFTemp, "COM0:STDIO", 10))
-                od_control.od_com_method = COM_STDIO;
 
              od_control.od_info_type = DOORSYS_GAP;
              od_control.port = szIFTemp[3] - '1';
@@ -2533,19 +2694,24 @@ finished:
           if(fgets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
           ODStringNormalizeLine(szIFTemp, &bComplete);
           if(!bComplete) goto DropFileFail;
-          if(nCommType == 0)
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+          if(!bInherited)
+#endif
           {
-             od_control.od_force_local = TRUE;
-             od_control.od_open_handle = 0;
-          }
-          else
-          {
-             if(!ODParseOpenHandle(szIFTemp, &od_control.od_open_handle))
-                goto DropFileFail;
-             if(nCommType == 2)
+             if(nCommType == 0)
              {
-                od_control.od_use_socket = TRUE;
-                bTelnetSocket = TRUE;
+                od_control.od_force_local = TRUE;
+                od_control.od_open_handle = 0;
+             }
+             else
+             {
+                if(!ODParseOpenHandle(szIFTemp, &od_control.od_open_handle))
+                   goto DropFileFail;
+                if(nCommType == 2)
+                {
+                   od_control.od_use_socket = TRUE;
+                   bTelnetSocket = TRUE;
+                }
              }
           }
 
@@ -2633,6 +2799,10 @@ DropFileFail:
 
           /* Exit with failure if the no file function has not read a */
           /* door information file itself.                            */
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+          if(bInherited && nFound == FOUND_NONE && !od_control.info_path[0])
+             goto drop_ready;
+#endif
           if(od_control.od_info_type == NO_DOOR_FILE
             && (wPreSetInfo & PRESET_REQUIRED) != PRESET_REQUIRED)
           {
@@ -2648,6 +2818,37 @@ drop_ready:
       free(pszDoorDropPath);
       pszDoorDropPath = NULL;
    }
+   ODApplyOverrides();
+   /* Resolve node zero against the final transport. Unix serial handles
+    * also use the stdio driver, even when the descriptor itself is zero. */
+   if((!od_control.od_node || (odOverrides.fields & OD_OVERRIDE_LOCAL))
+      && !od_control.od_force_local)
+   {
+      if(bLauncherSession)
+      {
+         if(nLauncherComMethod == kComMethodStdIO && !bLauncherOpenHandleSet)
+         {
+            od_control.od_com_method = COM_STDIO;
+            od_control.od_force_local = TRUE;
+         }
+      }
+      else if(!od_control.od_open_handle && od_control.port == -1
+         && (!od_control.od_com_method || od_control.od_com_method == COM_STDIO))
+         od_control.od_force_local = TRUE;
+
+      if(!od_control.od_force_local && (odOverrides.fields & OD_OVERRIDE_LOCAL))
+      {
+         ODInitError("Local mode conflicts with the remote connection.");
+         exit(od_control.od_errorlevel[1]);
+      }
+      if(!od_control.od_force_local)
+      {
+         /* Keep the correction session-only, including on writeback. */
+         if(!(odOverrides.fields & OD_OVERRIDE_NODE)) odOriginal.node = 0;
+         odOverrides.fields |= OD_OVERRIDE_NODE;
+         odOverrides.node = od_control.od_node = 1;
+      }
+   }
    ODInitPartTwo();
    if(!bODInitialized)
       return;
@@ -2662,6 +2863,7 @@ drop_ready:
          od_exit(nSavedErrorLevel, bSavedTermCall);
       }
    }
+   return;
 }
 
 
@@ -3421,7 +3623,8 @@ static void ODInitPartTwo(void)
 
 #ifdef ODPLAT_NIX
    bLockedLocalRate = (od_control.od_disable & DIS_LOCAL_OVERRIDE) && dwForcedBPS > 1;
-   if(od_control.od_force_local && !bLockedLocalRate)
+   /* Explicit stdio remains the caller transport even with the display off. */
+   if(od_control.od_force_local && !bLockedLocalRate && od_control.od_com_method != COM_STDIO)
    {
       /* An explicitly disabled local display also suppresses stdio fallback. */
       if(bLocalDisplayOff)
@@ -3716,6 +3919,8 @@ malloc_error:
 
    if(od_control.od_maxtime > 0 && od_control.od_maxtime <= 1440)
       nMaxMinutes = od_control.od_maxtime;
+   if((odOverrides.fields & OD_OVERRIDE_TIMELEFT) && odOverrides.minutes < nMaxMinutes)
+      nMaxMinutes = odOverrides.minutes;
 
    if(bLauncherSession && bLauncherDeadlineSet)
    {

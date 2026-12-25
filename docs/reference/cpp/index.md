@@ -20,7 +20,8 @@ limits and the phases in which you can write it.
 | [`program(name, version)`](door_builder-program.md) | Nonempty name and a version, each up to 39 CP437 bytes. |
 | [`local()`](door_builder-local.md), [`drop_file(path)`](door_builder-drop_file.md) | Ignore launcher records or select a file or directory (59 bytes). Outside local mode `BBSDEV_DRP` takes precedence. |
 | [`silent(enabled = true)`](door_builder-silent.md) | Suppress the name prompt and request silent presentation. |
-| [`node(int)`](door_builder-node.md), [`max_time(std::chrono::minutes)`](door_builder-max_time.md) | Default node 1–65535 and cap 1–1440 minutes. Zero minutes removes the cap. |
+| [`overrides(launch_overrides)`](door_builder-overrides.md) | Supply explicit startup overrides. |
+| [`node(int)`](door_builder-node.md), [`max_time(std::chrono::minutes)`](door_builder-max_time.md) | Node 0–65535 (zero requests local mode and becomes 1 for remote connections) and cap 1–1440 minutes. Zero minutes removes the cap. |
 | [`inactivity(inactivity_policy)`](door_builder-inactivity.md) | Set the initial timeout and warning. |
 | [`text_encoding(encoding)`](door_builder-text_encoding.md), [`errors(encoding_errors)`](door_builder-errors.md) | Choose `cp437` or `utf8` and `strict` (default) or `replace`. BBSDEV can override the charset. |
 | [`telnet_binary_fallback(telnet_binary)`](door_builder-telnet_binary_fallback.md) | Set the inherited mode to `none`, `receive`, `transmit` or `both`. |

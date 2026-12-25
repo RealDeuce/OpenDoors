@@ -233,7 +233,68 @@ public:
     void poll() { native_.call([](auto&) { od_kernel(); }); }
 };
 
+// Unspecified fields inherit lower-priority settings. A supplied connection
+// replaces the entire transport selection, including any Telnet mode.
+struct launch_overrides {
+    std::optional<std::string> username, location, bbs_name, drop;
+    std::optional<int> node, security;
+    std::optional<std::chrono::minutes> time_left, max_time;
+    std::optional<bool> graphics, silent;
+    std::optional<encoding> charset;
+    std::optional<telnet_binary> fallback;
+    std::optional<DWORD_PTR> handle, socket;
+    bool local{};
+};
+
 class door_builder {
+    launch_overrides cli_, explicit_;
+
+    static void validate_source(const launch_overrides& v)
+    {
+        if ((v.local && (v.socket || v.handle)) ||
+            (v.socket && v.handle))
+            throw error(errc::invalid_argument, "conflicting connections");
+        if (v.socket || v.handle) {
+            auto id = v.socket ? *v.socket : *v.handle;
+            if (!id || id == std::numeric_limits<DWORD_PTR>::max())
+                throw error(errc::invalid_argument, "communications handle");
+#ifdef ODPLAT_NIX
+            if (id > std::numeric_limits<int>::max() || (v.handle && id >= 1024))
+                throw error(errc::invalid_argument, "Unix descriptor");
+#endif
+        }
+    }
+
+    launch_overrides resolved() const
+    {
+        validate_source(explicit_);
+        auto v = cli_;
+        const auto& o = explicit_;
+        if (o.local) {
+            v.socket.reset();
+            v.handle.reset();
+            v.local = true;
+        } else if (o.socket || o.handle) {
+            v.local = false;
+            v.socket = o.socket;
+            v.handle = o.handle;
+        }
+        if (o.username) v.username = o.username;
+        if (o.location) v.location = o.location;
+        if (o.bbs_name) v.bbs_name = o.bbs_name;
+        if (o.security) v.security = o.security;
+        if (o.time_left) v.time_left = o.time_left;
+        if (o.graphics) v.graphics = o.graphics;
+        if (o.node) v.node = o.node;
+        if (v.node == 0 && (v.socket || v.handle)) v.node = 1;
+        if (o.max_time) v.max_time = o.max_time;
+        if (o.silent) v.silent = o.silent;
+        if (o.charset) v.charset = o.charset;
+        if (o.fallback) v.fallback = o.fallback;
+        if (o.drop) v.drop = o.drop;
+        return v;
+    }
+
     std::optional<std::string> name_;
     std::string version_;
     std::optional<std::string> drop_;
@@ -242,26 +303,104 @@ class door_builder {
     detail::setup prepare() const
     {
         auto cfg = options_;
+        auto v = resolved();
+        auto drop = v.drop ? v.drop : drop_;
+        if (v.local || v.node == 0) {
+            cfg.local = true;
+            drop = v.drop;
+        } else if (v.drop || v.socket || v.handle) {
+            cfg.local = false;
+            if (cfg.node == 0) cfg.node.reset();
+        }
+        if (v.node) cfg.node = v.node;
+        if (cfg.node == 0) {
+            cfg.local = true;
+            v.node = 0;
+            v.drop = drop;
+        }
+        if (v.max_time) cfg.maximum = *v.max_time;
+        if (v.charset) cfg.charset = v.charset;
+        if (v.silent) cfg.silent = *v.silent;
+        if ((v.security && (*v.security < 0 || *v.security > 65535)) ||
+            (v.time_left && (v.time_left->count() < 0 || v.time_left->count() > 32767)))
+            throw error(errc::invalid_argument, "caller overrides");
         if (name_) {
             if (name_->empty())
                 throw error(errc::invalid_argument, "empty program name");
             cfg.name = detail::fixed<40>(detail::encode(*name_, cfg.policy), "program name");
             cfg.version = detail::fixed<40>(detail::encode(version_, cfg.policy), "program version");
         }
-        if (drop_) {
-            detail::check_path(*drop_);
-            cfg.path = detail::fixed<60>(*drop_, "drop file");
+        if (drop) {
+            detail::check_path(*drop);
+            cfg.path = detail::fixed<60>(*drop, "drop file");
         }
-        if (cfg.node && (*cfg.node < 1 || *cfg.node > 65535))
+        if (cfg.node && (*cfg.node < 0 || *cfg.node > 65535))
             throw error(errc::invalid_argument, "node");
         if (cfg.maximum.count() < 0 || cfg.maximum.count() > 1440)
             throw error(errc::invalid_argument, "maximum session time");
         if (cfg.inactivity)
             detail::validate(*cfg.inactivity);
+        WORD mask = 0;
+        std::vector<detail::setup::action> actions;
+        auto capture = [&]<class Tag>(WORD bit, Tag tag, const auto& value) {
+            auto prepared = detail::replacement(tag, value, encoding::cp437, cfg.policy);
+            actions.emplace_back([prepared = std::move(prepared)](tODControl& c) {
+                detail::store_field<Tag>(c, prepared);
+            });
+            mask |= bit;
+        };
+        if (v.username) capture(OD_OVERRIDE_USERNAME, fields::user_name, *v.username);
+        if (v.location) capture(OD_OVERRIDE_LOCATION, fields::user_location, *v.location);
+        if (v.bbs_name) capture(OD_OVERRIDE_BBSNAME, fields::system_name, *v.bbs_name);
+        if (v.security) capture(OD_OVERRIDE_SECURITY, fields::user_security, *v.security);
+        if (v.graphics) capture(OD_OVERRIDE_GRAPHICS, fields::user_ansi, *v.graphics);
+        if (v.time_left) capture(OD_OVERRIDE_TIMELEFT, fields::user_timelimit, v.time_left->count());
+        if (v.node) capture(OD_OVERRIDE_NODE, fields::node, *v.node);
+        if (v.max_time) capture(OD_OVERRIDE_TIME, fields::maxtime, v.max_time->count());
+        if (v.silent) capture(OD_OVERRIDE_SILENT, fields::silent_mode, *v.silent);
+        if (v.charset) capture(OD_OVERRIDE_ENCODING, fields::cp437_to_utf8_out, *v.charset == encoding::utf8);
+        if (v.local) mask |= OD_OVERRIDE_LOCAL;
+        if (v.drop) {
+            mask |= OD_OVERRIDE_DROP;
+            actions.emplace_back([path = cfg.path](tODControl& c) {
+                std::copy(path.begin(), path.end(), c.info_path);
+            });
+        }
+        if (v.handle || v.socket) {
+            mask |= OD_OVERRIDE_CONNECTION;
+            actions.emplace_back([id = v.socket ? *v.socket : *v.handle,
+                                  socket = bool(v.socket)](tODControl& c) {
+                c.od_open_handle = id;
+                c.od_use_socket = socket;
+            });
+        }
+        if (mask || v.fallback) {
+            cfg.parse = [parse = std::move(cfg.parse), mask, actions = std::move(actions),
+                         fallback = v.fallback](tODControl& c) {
+                if (parse) parse(c);
+                if (mask & OD_OVERRIDE_CONNECTION) {
+                    c.user_ansi = true;
+                    c.user_timelimit = 60;
+                }
+                for (const auto& apply : actions) apply(c);
+                if (fallback && !od_set_telnet_binary_fallback(
+                    *fallback == telnet_binary::receive || *fallback == telnet_binary::both,
+                    *fallback == telnet_binary::transmit || *fallback == telnet_binary::both))
+                    throw detail::failure("Telnet fallback", c.od_error);
+                if (mask && !od_set_overrides(mask))
+                    throw detail::failure("launcher overrides", c.od_error);
+            };
+        }
         return cfg;
     }
 
 public:
+    door_builder& overrides(launch_overrides values)
+    {
+        explicit_ = std::move(values);
+        return *this;
+    }
+
     template<class Tag, class V> requires (Tag::permissions != detail::access::read)
     door_builder& set(Tag tag, const V& value)
     {
@@ -397,21 +536,49 @@ public:
             std::string_view option = argv[i] ? argv[i] : "";
             if (option == "--help" || option == "-h")
                 throw error(errc::help_requested, "help requested");
-            else if (option == "--local" || option == "-l")
-                local();
-            else if (option == "--silent")
-                silent();
-            else if (option == "--drop" || option == "-d")
-                drop_file(value());
-            else if (option == "--node" || option == "-n")
-                node(detail::number(value(), 1, 65535));
+            else if (option == "--local" || option == "-l") {
+                cli_.local = true;
+                cli_.drop.reset();
+            } else if (option == "--silent")
+                cli_.silent = true;
+            else if (option == "--username")
+                cli_.username = value();
+            else if (option == "--location")
+                cli_.location = value();
+            else if (option == "--bbs-name")
+                cli_.bbs_name = value();
+            else if (option == "--security")
+                cli_.security = detail::number(value(), 0, 65535);
+            else if (option == "--time-left")
+                cli_.time_left = std::chrono::minutes(detail::number(value(), 0, 32767));
+            else if (option == "--graphics") {
+                auto mode = value();
+                if (mode == "on" || mode == "1") cli_.graphics = true;
+                else if (mode == "off" || mode == "0") cli_.graphics = false;
+                else throw error(errc::invalid_argument, "graphics");
+            } else if (option == "--cp437-utf8")
+                cli_.charset = encoding::utf8;
+            else if (option == "--handle" || option == "--socket") {
+                DWORD_PTR handle{};
+                auto id = value();
+                auto end = id.data() + id.size();
+                auto parsed = std::from_chars(id.data(), end, handle);
+                if (parsed.ec != std::errc{} || parsed.ptr != end || !handle)
+                    throw error(errc::invalid_argument, "communications handle");
+                (option == "--socket" ? cli_.socket : cli_.handle) = handle;
+            } else if (option == "--drop" || option == "-d") {
+                cli_.drop = value();
+                cli_.local = false;
+            } else if (option == "--node" || option == "-n")
+                cli_.node = detail::number(value(), 0, 65535);
             else if (option == "--time" || option == "-t")
-                max_time(std::chrono::minutes(detail::number(value(), 0, 1440)));
+                cli_.max_time = std::chrono::minutes(detail::number(value(), 0, 1440));
             else if (option == "--telnet-binary")
-                telnet_binary_fallback(detail::parse_binary(std::string(value())));
+                cli_.fallback = detail::parse_binary(std::string(value()));
             else
                 throw error(errc::invalid_argument, "unknown command-line option");
         }
+        validate_source(cli_);
         return *this;
     }
 

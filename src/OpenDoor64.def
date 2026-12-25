@@ -103,3 +103,4 @@ EXPORTS
    od_utf8_to_cp437 @96
    od_cp437_to_utf8 @97
    od_set_input_utf8 @98
+   od_set_overrides @99

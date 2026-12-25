@@ -6,6 +6,64 @@ automatic behavior, and BBS event status. Fields which report a selected mode
 are normally read after initialization; configuration fields must be set before
 initialization unless their individual reference permits a run-time change.
 
+## Startup overrides
+
+Combine these flags with bitwise OR for
+[`od_set_overrides()`](../api/od_set_overrides.md). Field names refer to
+[`od_control`](../control/index.md).
+
+### `OD_OVERRIDE_USERNAME`
+
+Use [`user_name`](../control/caller.md#user_name) as the caller name.
+
+### `OD_OVERRIDE_LOCATION`
+
+Use [`user_location`](../control/caller.md#user_location) as the caller location.
+
+### `OD_OVERRIDE_BBSNAME`
+
+Use [`system_name`](../control/caller.md#system_name) as the BBS name.
+
+### `OD_OVERRIDE_SECURITY`
+
+Use [`user_security`](../control/caller.md#user_security), including level zero.
+
+### `OD_OVERRIDE_GRAPHICS`
+
+Use [`user_ansi`](../control/caller.md#user_ansi) to select ANSI graphics.
+
+### `OD_OVERRIDE_TIMELEFT`
+
+Limit the remaining balance to [`user_timelimit`](../control/caller.md#user_timelimit) minutes. With no file this sets the initial balance.
+
+### `OD_OVERRIDE_TIME`
+
+Set the door cap from [`od_maxtime`](../control/customization.md#od_maxtime) in minutes. Zero removes the door cap.
+
+### `OD_OVERRIDE_NODE`
+
+Use [`od_node`](../control/connection.md#od_node) for discovery and the session, including when the file names a different node.
+
+### `OD_OVERRIDE_SILENT`
+
+Request the presentation mode in [`od_silent_mode`](../control/runtime.md#od_silent_mode).
+
+### `OD_OVERRIDE_ENCODING`
+
+Use [`od_cp437_to_utf8_out`](../control/connection.md#od_cp437_to_utf8_out) for both terminal input and output.
+
+### `OD_OVERRIDE_DROP`
+
+Use [`info_path`](../control/connection.md#info_path) in preference to environment discovery.
+
+### `OD_OVERRIDE_CONNECTION`
+
+Use [`od_open_handle`](../control/connection.md#od_open_handle) and [`od_use_socket`](../control/connection.md#od_use_socket) on Unix or Windows. A true socket flag selects a raw socket. A false flag selects a borrowed device handle.
+
+### `OD_OVERRIDE_LOCAL`
+
+Run locally. The default node is zero. An explicit path may supply a local caller record.
+
 ## Door-information formats
 
 [`od_control.od_info_type`](../control/connection.md#od_info_type) is set to one

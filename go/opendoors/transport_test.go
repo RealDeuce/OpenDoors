@@ -4,8 +4,11 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
+	"flag"
 	"io"
 	"net"
+	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -18,6 +21,62 @@ func receive(t *testing.T, peer net.Conn, want []byte) {
 	_, err := io.ReadFull(peer, data)
 	if err != nil || !bytes.Equal(data, want) {
 		t.Fatalf("received %x, want %x: %v", data[:min(24, len(data))], want[:min(24, len(want))], err)
+	}
+}
+
+func TestLauncherFlags(t *testing.T) {
+	for _, scenario := range []string{"local", "socket", "zero"} {
+		t.Run(scenario, func(t *testing.T) {
+			isolated(t, "TestLauncherFlags", scenario, false, func(t *testing.T) {
+				cfg := od.Config{Silent: true}
+
+				var peer net.Conn
+				args := []string{"--node", "0", "--username", "Grace Hopper", "--bbs-name", "Café BBS",
+					"--location", "New York", "--time-left", "20", "--security", "65535", "--graphics", "off", "--cp437-utf8"}
+				if scenario != "local" {
+					cfg, peer = remote(t, true, "IBM437", true)
+					data, err := os.ReadFile(cfg.DropFile)
+					must(t, err)
+					lines := strings.Split(string(data), "\n")
+					args = []string{"--socket", lines[1], "--drop", cfg.DropFile, "--node", "4", "--security", "0", "--time-left", "8"}
+					if scenario == "zero" {
+						args[5] = "0"
+					}
+					lines[1] = "0"
+					must(t, os.WriteFile(cfg.DropFile, []byte(strings.Join(lines, "\n")), 0600))
+				}
+				fs := flag.NewFlagSet("door", flag.ContinueOnError)
+				launcher := od.ConfigEx{Config: cfg}
+				if scenario != "local" {
+					launcher.Overrides.Security = new(uint16(18))
+				}
+				launcher.RegisterFlags(fs)
+				must(t, fs.Parse(args))
+				must(t, launcher.Run(func(d *od.Door) error {
+					s, err := d.Settings()
+					must(t, err)
+					if peer == nil {
+						if s.Connection.Node != 0 || s.Caller.Name != "Grace Hopper" || s.Caller.Location != "New York" ||
+							s.Caller.Security != 65535 || s.Caller.Minutes != 20 || s.Caller.ANSI != 0 ||
+							s.System.Name != "Café BBS" || !s.Connection.UTF8 {
+							t.Fatal("caller defaults")
+						}
+					} else {
+						want := uint16(4)
+						if scenario == "zero" {
+							want = 1
+						}
+						if s.Connection.Node != want || s.Caller.Security != 18 || s.Caller.Minutes != 8 || !s.Connection.UseSocket || s.Caller.Name != "Fixture Caller" {
+							t.Fatal("legacy caller or socket lost")
+						}
+						_, err = d.WriteRaw([]byte{255, 'Z'}, time.Second)
+						must(t, err)
+						receive(t, peer, []byte{255, 'Z'})
+					}
+					return nil
+				}))
+			})
+		})
 	}
 }
 

@@ -1,6 +1,7 @@
 #include "display.hpp"
 #include "slalom.hpp"
 #include "storage.hpp"
+#include "usage.hpp"
 #include <iostream>
 
 namespace ski {
@@ -169,7 +170,7 @@ try {
     return 10;
 } catch (const opendoors::error& e) {
     if (e.code() == opendoors::errc::help_requested) {
-        std::cout << "Usage: ski [--local | --drop PATH] [--silent] [--node NUMBER]\n";
+        std::cout << "Usage: ski " << launcher_usage;
         return 0;
     }
     std::cerr << e.what() << '\n';

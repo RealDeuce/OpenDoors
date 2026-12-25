@@ -136,6 +136,7 @@ int odgo_boolean(int ok)
 
 int odgo_start(const odgo_config *cfg)
 {
+    REQUIRE_API(od_set_overrides);
     REQUIRE_API(od_send);
     REQUIRE_API(od_reset_inactivity);
     REQUIRE_API(od_enable_unsolicited_output);

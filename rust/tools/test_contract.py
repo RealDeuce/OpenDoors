@@ -12,6 +12,10 @@ TABLE = ROOT / "rust/contract.tsv"
 
 
 class Contract(unittest.TestCase):
+    def test_sdk_requires_override_api(self):
+        build = (SYS / "build.rs").read_text()
+        self.assertIn('"od_set_overrides",', build)
+
     def test_dispositions(self):
         native = json.loads(CONTRACT.read_text())["coverage"]
         expected = {(i["kind"], i["name"]): ",".join(i["platforms"]) for i in native}

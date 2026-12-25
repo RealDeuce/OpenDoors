@@ -38,7 +38,7 @@ __all__ = [
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitLevels",
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
     "Graphics", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode",
-    "InputSource", "Key", "KeyKind", "LaunchSettings", "LegacySettings", "LineSettings",
+    "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
     "ListingColors", "LocalScreen", "LogMessage", "MenuAction", "MenuResult", "MissingFile",
     "MouseButtons", "MultilineOptions", "NativeError", "Notification", "NotificationKind",
     "OperatorKey", "OperatorKeys", "OwnershipError", "PageKeys", "PagePolicy", "Paging",
@@ -1017,7 +1017,44 @@ class ConsolePersonality:
     bottom: int = 22
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class LaunchOverrides:
+    """Explicit application choices that take precedence over portable arguments."""
+    username: str | None = None
+    location: str | None = None
+    bbs_name: str | None = None
+    security: int | None = None
+    graphics: bool | None = None
+    time_left: timedelta | None = None
+    max_time: timedelta | None = None
+    node: int | None = None
+    local: bool = False
+    silent: bool | None = None
+    encoding: Encoding | None = None
+    telnet_binary: TelnetBinary | None = None
+    drop: Path | None = None
+    socket: Socket | None = None
+    serial_handle: BinaryIO | None = None
+
+    def __post_init__(self) -> None:
+        if self.local + (self.socket is not None) + (self.serial_handle is not None) > 1:
+            raise ValueError("conflicting connections")
+        if self.socket is not None and not isinstance(self.socket, Socket):
+            raise TypeError("socket must be a socket.socket")
+        if self.serial_handle is not None and not callable(getattr(self.serial_handle, "fileno", None)):
+            raise TypeError("serial_handle must be an open file")
+        if self.node is not None:
+            _number("node", self.node, 0, 65535)
+        if self.security is not None:
+            _number("security", self.security, 0, 65535)
+        if self.time_left is not None:
+            _units("time_left", self.time_left, timedelta(minutes=1), 32767)
+        if self.max_time is not None:
+            _units("max_time", self.max_time, timedelta(minutes=1), 1440)
+
+
 class _Startup(TypedDict, total=False):
+    overrides: LaunchOverrides
     host_managed_sighup: bool
     copyright: str
     legacy: LegacySettings
@@ -1090,22 +1127,18 @@ class Door:
             raise ValueError("errors must be strict or replace")
         if local and drop is not None:
             raise ValueError("choose local or drop")
-        args: list[str] = []
-        if local:
-            args.append("--local")
-        if drop is not None:
-            args.extend(("--drop", os.fsdecode(drop)))
-        if silent:
-            args.append("--silent")
         if node is not None:
-            args.extend(("--node", str(_number("node", node, 1, 65535))))
-        args.extend(("--time", str(_units("max_time", max_time, timedelta(minutes=1), 1440))))
-        if telnet_binary is not None:
-            args.extend(("--telnet-binary", TelnetBinary(telnet_binary).value))
+            _number("node", node, 0, 65535)
+        minutes = _units("max_time", max_time, timedelta(minutes=1), 1440)
+        binary = None if telnet_binary is None else TelnetBinary(telnet_binary).value
+        defaults = (local, silent, None if drop is None else os.fsdecode(drop), node, minutes, binary)
+        args: list[str] = []
         utf8 = None if encoding is None else Encoding(encoding) == Encoding.UTF8
         unknown = options.keys() - _Startup.__annotations__.keys()
         if unknown:
             raise TypeError(f"unexpected option {min(unknown)!r}")
+        if "overrides" in options and not isinstance(options["overrides"], LaunchOverrides):
+            raise TypeError("overrides must be LaunchOverrides")
         if "socket" in options and not isinstance(options["socket"], Socket):
             raise TypeError("socket must be a socket.socket")
         if "serial_handle" in options and not callable(getattr(options["serial_handle"], "fileno", None)):
@@ -1116,8 +1149,9 @@ class Door:
             raise ValueError("choose log_file or deferred_log_file")
         if len({"native_args", "native_byte_args", "win_main_args"} & options.keys()) > 1:
             raise ValueError("choose one native argument source")
+        self._launcher_args = args
         self._config = (name, version, args, errors == "replace", utf8,
-                        log_file, registry, notifications, options)
+                        log_file, registry, notifications, options, defaults)
         self._session: _native.Session | None = None
         self._busy = False
         self._scopes: list[_Scope[Any]] = []
@@ -1141,20 +1175,55 @@ class Door:
         parser.add_argument("-d", "--drop", dest="launch", metavar="PATH")
         parser.add_argument("--silent", action="store_true")
         parser.add_argument("-n", "--node", type=decimal)
-        parser.add_argument("-t", "--time", type=decimal, default=0, metavar="MINUTES")
+        parser.add_argument("-t", "--time", type=decimal, metavar="MINUTES")
         parser.add_argument("--telnet-binary", type=TelnetBinary, choices=list(TelnetBinary))
+        parser.add_argument("--username")
+        parser.add_argument("--location")
+        parser.add_argument("--bbs-name")
+        parser.add_argument("--security", type=decimal)
+        parser.add_argument("--time-left", type=decimal, metavar="MINUTES")
+        parser.add_argument("--graphics", choices=("on", "off", "1", "0"))
+        parser.add_argument("--cp437-utf8", action="store_true")
+        connection = parser.add_mutually_exclusive_group()
+        connection.add_argument("--socket", type=decimal)
+        connection.add_argument("--handle", type=decimal)
         opts = parser.parse_args(argv)
         if opts.launch == "":
             parser.error("drop path must not be empty")
-        if opts.node is not None and not 1 <= opts.node <= 65535:
-            parser.error("node must be 1 through 65535")
-        if not 0 <= opts.time <= 1440:
+        if opts.node is not None and not 0 <= opts.node <= 65535:
+            parser.error("node must be 0 through 65535")
+        if opts.time is not None and not 0 <= opts.time <= 1440:
             parser.error("time must be 0 through 1440 minutes")
-        return cls(name=name, version=version, errors=errors, registry=registry,
-                   log_file=log_file, notifications=notifications, encoding=encoding,
-                   local=opts.launch is True, silent=opts.silent, node=opts.node,
-                   drop=opts.launch if isinstance(opts.launch, str) else None,
-                   max_time=timedelta(minutes=opts.time), telnet_binary=opts.telnet_binary, **options)
+        if opts.security is not None and opts.security > 65535:
+            parser.error("security must be 0 through 65535")
+        if opts.time_left is not None and opts.time_left > 32767:
+            parser.error("time left must be 0 through 32767 minutes")
+        if opts.socket is not None or opts.handle is not None:
+            if opts.launch is True or "socket" in options or "serial_handle" in options:
+                parser.error("conflicting connections")
+            identifier = opts.socket if opts.socket is not None else opts.handle
+            maximum = 2 * sys.maxsize if os.name == "nt" else (2147483647 if opts.socket is not None else 1023)
+            if not 1 <= identifier <= maximum:
+                parser.error("invalid communications handle")
+        door = cls(name=name, version=version, errors=errors, registry=registry,
+                   log_file=log_file, notifications=notifications, encoding=encoding, **options)
+        if opts.launch is True:
+            door._launcher_args.append("--local")
+        elif isinstance(opts.launch, str):
+            door._launcher_args.extend(("--drop", opts.launch))
+        if opts.silent:
+            door._launcher_args.append("--silent")
+        if opts.cp437_utf8:
+            door._launcher_args.append("--cp437-utf8")
+        # Keep inherited numeric endpoints separate from Python-owned streams.
+        for flag in ("node", "time", "telnet-binary", "username", "location", "bbs-name", "security", "time-left",
+                     "graphics", "socket", "handle"):
+            value = getattr(opts, flag.replace("-", "_"))
+            if value == "":
+                parser.error(f"--{flag} requires a value")
+            if value is not None:
+                door._launcher_args.extend(("--" + flag, str(value)))
+        return door
 
     def __reduce__(self) -> Never:
         raise TypeError("a Door cannot be copied or pickled")

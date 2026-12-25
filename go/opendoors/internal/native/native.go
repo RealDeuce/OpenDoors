@@ -2,11 +2,36 @@
 // The caller pins the owner and guards session lifetime.
 package native
 
+// #include <OpenDoor.h>
 // #include <stdlib.h>
 // #include "bridge.h"
 import "C"
 
 import "unsafe"
+
+const (
+	OverrideUsername   = C.OD_OVERRIDE_USERNAME
+	OverrideLocation   = C.OD_OVERRIDE_LOCATION
+	OverrideBbsname    = C.OD_OVERRIDE_BBSNAME
+	OverrideSecurity   = C.OD_OVERRIDE_SECURITY
+	OverrideGraphics   = C.OD_OVERRIDE_GRAPHICS
+	OverrideTimeleft   = C.OD_OVERRIDE_TIMELEFT
+	OverrideNode       = C.OD_OVERRIDE_NODE
+	OverrideTime       = C.OD_OVERRIDE_TIME
+	OverrideSilent     = C.OD_OVERRIDE_SILENT
+	OverrideEncoding   = C.OD_OVERRIDE_ENCODING
+	OverrideConnection = C.OD_OVERRIDE_CONNECTION
+	OverrideDrop       = C.OD_OVERRIDE_DROP
+	OverrideLocal      = C.OD_OVERRIDE_LOCAL
+)
+
+func SetOverrides(mask uint16) int {
+	return int(C.odgo_boolean(C.int(C.od_set_overrides(C.WORD(mask)))))
+}
+
+func SetBinary(rx, tx bool) int {
+	return int(C.odgo_boolean(C.int(C.od_set_telnet_binary_fallback(C.BOOL(flag(rx)), C.BOOL(flag(tx))))))
+}
 
 const Ended = C.OD_GO_ENDED
 const Invalid = C.OD_GO_INVALID

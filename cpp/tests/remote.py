@@ -18,15 +18,19 @@ def clean_env():
 
 @contextmanager
 def launch(directory, args, *, encoding="IBM437", ansi=True, user="Fixture Caller",
-           node=7, telnet=False, expected=0, timeout=10, error_text=b""):
+           node=7, telnet=False, override=None, expected=0, timeout=10, error_text=b""):
     env = clean_env()
     with socket.create_server(("127.0.0.1", 0)) as listener, \
             socket.create_connection(listener.getsockname()) as peer:
         stream, _ = listener.accept()
         with stream:
             if telnet:
+                descriptor = stream.fileno()
+                if override:
+                    args = [*args, override, str(descriptor), "--node", "0", "--drop", "door32.sys"]
+                    descriptor = 0
                 (directory / "door32.sys").write_text(
-                    f"2\n{stream.fileno()}\n38400\nBBS\n17\n{user}\nAlias\n42\n60\n1\n{node}\n",
+                    f"2\n{descriptor}\n38400\nBBS\n17\n{user}\nAlias\n42\n60\n1\n{node}\n",
                     encoding="ascii")
             else:
                 path = directory / f"node-{node}.drp"
@@ -118,13 +122,19 @@ def input_case(directory, program, case):
 
 
 def transport(directory, program, case):
-    with launch(directory, [program, case], encoding="UTF-8", telnet=case != "raw") as peer:
+    override = {"inherited": "--socket", "handle": "--handle"}.get(case)
+    with launch(directory, [program, case], encoding="UTF-8",
+                telnet=case != "raw", override=override) as peer:
         def check(expected):
             actual = receive(peer, len(expected))
             if expected != actual:
                 raise AssertionError((expected[:80], actual[:80]))
 
-        if case == "raw":
+        if case in ("inherited", "handle"):
+            check(b"Fixture Caller")
+            peer.sendall(b"Q")
+            check(b"Z")
+        elif case == "raw":
             data = b"\0\x1b[A\xff\xc3\x82\r\n\x13"
             check(b"start")
             peer.sendall(data)

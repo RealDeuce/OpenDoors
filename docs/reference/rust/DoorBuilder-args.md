@@ -14,7 +14,9 @@ where
 ## Description
 
 The iterator must exclude the executable name. Items convert into `OsString`,
-preserving native Unix path bytes. Apply program defaults first. The last local or
+preserving native Unix path bytes. Portable arguments take precedence over
+builder defaults. Use [`overrides`](DoorBuilder-overrides.md) for application
+choices that supersede the arguments. The last local or
 drop option wins. Supply each value as a separate argument. Accepted options and
 ranges appear in the [launcher table](../../guides/rust.md#startup-and-caller-data).
 Unknown options, missing values and out-of-range numbers are rejected. The parser does

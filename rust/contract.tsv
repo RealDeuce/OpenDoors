@@ -123,6 +123,19 @@ constant	DIS_INFOFILE	windows,unix,dos16,dos32	adapter	Exit, session and feature
 constant	DIS_LOCAL_INPUT	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs
 constant	DIS_LOCAL_OVERRIDE	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs
 constant	DIS_NAME_PROMPT	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs
+constant	OD_OVERRIDE_BBSNAME	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
+constant	OD_OVERRIDE_CONNECTION	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
+constant	OD_OVERRIDE_DROP	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
+constant	OD_OVERRIDE_ENCODING	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
+constant	OD_OVERRIDE_GRAPHICS	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
+constant	OD_OVERRIDE_LOCAL	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
+constant	OD_OVERRIDE_LOCATION	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
+constant	OD_OVERRIDE_NODE	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
+constant	OD_OVERRIDE_SECURITY	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
+constant	OD_OVERRIDE_SILENT	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
+constant	OD_OVERRIDE_TIME	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
+constant	OD_OVERRIDE_TIMELEFT	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
+constant	OD_OVERRIDE_USERNAME	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
 constant	DIS_SIGHUP	windows,unix,dos16,dos32	adapter	Host signal management	check_abi.py,input.rs
 constant	DIS_SYSOP_KEYS	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs
 constant	DIS_TIMEOUT	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs
@@ -657,6 +670,7 @@ function	od_set_cursor	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,outp
 function	od_set_dtr	windows,unix,dos16,dos32	adapter	Line settings and DTR	check_abi.py,connection.rs
 function	od_set_input_utf8	windows,unix,dos16,dos32	adapter	Leave decoding to the Rust input adapter	check_abi.py,input.rs
 function	od_set_personality	windows,unix,dos16,dos32	adapter	Windows console registration and named selection	check_abi.py,console.rs
+function	od_set_overrides	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
 function	od_set_port	windows,unix,dos16,dos32	adapter	Line settings and DTR	check_abi.py,connection.rs
 function	od_set_statusline	windows,unix,dos16,dos32	adapter	Status selection, hidden state and complete redraw	check_abi.py,console.rs
 function	od_set_telnet_binary_fallback	windows,unix	adapter	Telnet binary directions	check_abi.py,transport.rs

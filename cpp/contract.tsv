@@ -8,7 +8,7 @@ compatibility-alias	native	C source compatibility	od_rbbs_node od_registered_to 
 compatibility-alias	native	C source compatibility	ra_emsi_crtdef ra_emsi_protocols ra_emsi_requests ra_emsi_session ra_emsi_software ra_error_free ra_file_area ra_firstcall ra_forward_to ra_hold_attr1
 compatibility-alias	native	C source compatibility	ra_hold_attr2 ra_hold_len ra_language ra_menustack ra_menustackpointer ra_msg_area ra_screenwidth ra_subdate ra_sysop_next ra_userhandle
 compatibility-alias	native	C source compatibility	user_credit
-constant	caller	Builder settings and local defaults	DIS_INFOFILE DIS_NAME_PROMPT DIS_SIGHUP
+constant	caller	Builder settings and local defaults	OD_OVERRIDE_BBSNAME OD_OVERRIDE_CONNECTION OD_OVERRIDE_DROP OD_OVERRIDE_ENCODING OD_OVERRIDE_GRAPHICS OD_OVERRIDE_LOCAL OD_OVERRIDE_LOCATION OD_OVERRIDE_NODE OD_OVERRIDE_SECURITY OD_OVERRIDE_SILENT OD_OVERRIDE_TIME OD_OVERRIDE_TIMELEFT OD_OVERRIDE_USERNAME DIS_INFOFILE DIS_NAME_PROMPT DIS_SIGHUP
 constant	caller	Caller and terminal snapshots	BBSDEVDRP
 constant	caller	Caller and terminal snapshots	DOORDROPINI
 constant	capabilities	Options, field values and results	BOX_BOTTOM BOX_LEFT BOX_LOWERLEFT BOX_LOWERRIGHT BOX_RIGHT BOX_TOP BOX_UPPERLEFT BOX_UPPERRIGHT CALLINFO CHAINTXT
@@ -79,6 +79,7 @@ function	capabilities	Character output, color and markup	od_disp_str od_emulate 
 function	capabilities	Component logging	ODLogEnable
 function	capabilities	Console personalities and status selection	ODMPSEnable od_set_personality od_set_statusline pdef_od_onerow pdef_opendoors pdef_pcboard pdef_ra pdef_wildcat
 function	capabilities	File sections and directory listings	od_list_files od_send_file_section
+function	caller	Explicit launch overrides	od_set_overrides
 function	capabilities	Port, framing and terminal capabilities	od_set_dtr od_set_port od_autodetect od_get_user_8bit od_local_display_is_tty od_set_user_8bit
 function	capabilities	Screen cells, windows, popups and local snapshots	od_restore_screen od_save_screen od_popup_menu od_puttext od_window_create od_window_remove
 function	capabilities	Session command line and configuration	od_free_split_cmd_line od_parse_cmd_line od_parse_cmd_line_cons od_split_cmd_line ODConfigInit

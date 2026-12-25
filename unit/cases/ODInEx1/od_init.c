@@ -10,6 +10,19 @@
 #define UT_CUSTOM_MOCK_ODInitReadDoorDrop
 #define UT_CUSTOM_MOCK_free
 #define UT_CUSTOM_MOCK_ODInitError
+#define UT_CUSTOM_MOCK_ODApplyOverrides
+static unsigned ut_override_calls;
+void utm_ODApplyOverrides(void)
+{
+   ++ut_override_calls;
+   if(odOverrides.fields & OD_OVERRIDE_NODE) od_control.od_node = odOverrides.node;
+   if(odOverrides.fields & OD_OVERRIDE_CONNECTION)
+   {
+      od_control.od_open_handle = odOverrides.handle;
+      od_control.od_force_local = FALSE;
+      if(od_control.baud == 0) od_control.baud = 1;
+   }
+}
 #define UT_CUSTOM_MOCK_ODInitPartTwo
 #define UT_CUSTOM_MOCK_ODInitReadBBSDevDropFile
 #define UT_CUSTOM_MOCK_ODInitReadExitInfo
@@ -103,10 +116,18 @@ static char *ut_ini_path;
 static char *ut_expected_ini;
 static unsigned ut_ini_calls;
 static BOOL ut_ini_success;
+static BOOL ut_ini_stdio, ut_ini_serial;
 BOOL utm_ODInitReadDoorDrop(char *path)
 {
    ++ut_ini_calls;
    UT_ASSERT_EQ_PTR(ut_expected_ini, path);
+   bLauncherSession = ut_ini_success;
+   if(ut_ini_stdio || ut_ini_serial)
+   {
+      od_control.od_node = 0;
+      bLauncherOpenHandleSet = ut_ini_serial;
+      nLauncherComMethod = kComMethodStdIO;
+   }
    return ut_ini_success;
 }
 
@@ -550,6 +571,7 @@ BOOL utm_ODInitReadSFDoorsDAT(void)
 
 void utm_ODInitPartTwo(void)
 {
+   UT_ASSERT_EQ_UINT(ut_part_two_calls + 1, ut_override_calls);
    ++ut_part_two_calls;
    if(!ut_part_two_succeeds)
       bODInitialized = FALSE;
@@ -651,6 +673,7 @@ static void reset_init_fixture(void)
 {
    unsigned index;
    memset(&od_control, 0, sizeof(od_control));
+   memset(&odOverrides, 0, sizeof(odOverrides));
    memset(ut_allocations, 0, sizeof(ut_allocations));
    memset(ut_lines, 0, sizeof(ut_lines));
    memset(apszDropFileInfo, 0, sizeof(apszDropFileInfo));
@@ -672,7 +695,7 @@ static void reset_init_fixture(void)
    ut_sync_calls = 0;
    ut_platform_calls = 0;
    ut_session_time_calls = 0;
-   ut_part_two_calls = 0;
+   ut_override_calls = ut_part_two_calls = 0;
    ut_error_calls = 0;
    ut_exit_calls = 0;
    ut_config_calls = 0;
@@ -692,6 +715,7 @@ static void reset_init_fixture(void)
    ut_ini_path = ut_expected_ini = pszDoorDropPath = NULL;
    ut_ini_calls = 0;
    ut_ini_success = TRUE;
+   ut_ini_stdio = ut_ini_serial = FALSE;
    ut_locale_value = "C";
    ut_exitinfo_succeeds = TRUE;
    ut_bbsdev_succeeds = TRUE;
@@ -814,7 +838,7 @@ static void initializes_tables_allocations_and_local_defaults(void)
    UT_ASSERT(od_control.od_cfg_lines[0][0] != '\0');
    UT_ASSERT(od_control.od_cfg_text[0][0] != '\0');
    UT_ASSERT_EQ_UINT(25, ut_malloc_count);
-   UT_ASSERT_EQ_INT(1, od_control.od_node);
+   UT_ASSERT_EQ_INT(0, od_control.od_node);
    UT_ASSERT_EQ_INT(256, DEFAULT_EVENT_QUEUE_SIZE);
    UT_ASSERT_EQ_INT(DEFAULT_EVENT_QUEUE_SIZE, ut_queue_size);
    UT_ASSERT_EQ_INT(TRUE, od_control.od_user_keyboard_on);
@@ -923,22 +947,119 @@ static void handles_allocation_and_queue_failures(void)
 static void applies_node_precedence(void)
 {
    reset_init_fixture();
+   od_control.od_force_local = FALSE;
+   od_control.od_disable |= DIS_INFOFILE;
+   utt_od_init();
+   UT_ASSERT_EQ_INT(1, od_control.od_node);
+
+   reset_init_fixture();
+   od_control.od_force_local = FALSE;
+   wPreSetInfo = PRESET_NODE;
+   utt_od_init();
+   UT_ASSERT(od_control.od_force_local);
+   UT_ASSERT_EQ_INT(0, od_control.od_node);
+
+   reset_init_fixture();
+   od_control.od_node = 4;
+   utt_od_init();
+   UT_ASSERT(od_control.od_force_local);
+   UT_ASSERT_EQ_INT(4, od_control.od_node);
+
+   reset_init_fixture();
+   odOverrides.fields = OD_OVERRIDE_LOCAL;
+   od_control.od_force_local = FALSE;
+   utt_od_init();
+   UT_ASSERT(od_control.od_force_local);
+   UT_ASSERT_EQ_INT(0, od_control.od_node);
+
+   reset_init_fixture();
+   odOverrides.fields = OD_OVERRIDE_LOCAL | OD_OVERRIDE_NODE;
+   odOverrides.node = 4;
+   od_control.od_force_local = FALSE;
+   utt_od_init();
+   UT_ASSERT(od_control.od_force_local);
+   UT_ASSERT_EQ_INT(4, od_control.od_node);
+
+   reset_init_fixture();
+   od_control.od_force_local = FALSE;
+   od_control.od_disable |= DIS_INFOFILE;
+   wPreSetInfo = PRESET_NODE;
+   od_control.od_open_handle = 7;
+   utt_od_init();
+   UT_ASSERT_EQ_INT(1, od_control.od_node);
+   UT_ASSERT_EQ_INT(7, od_control.od_open_handle);
+   UT_ASSERT(!od_control.od_force_local);
+
+   reset_init_fixture();
+   odOverrides.fields = OD_OVERRIDE_CONNECTION | OD_OVERRIDE_NODE;
+   odOverrides.handle = 7;
+   od_control.od_disable |= DIS_INFOFILE;
+   utt_od_init();
+   UT_ASSERT_EQ_INT(1, od_control.od_node);
+   UT_ASSERT_EQ_INT(7, od_control.od_open_handle);
+   UT_ASSERT(!od_control.od_force_local);
+
+   reset_init_fixture();
+   od_control.od_force_local = FALSE;
+   od_control.od_disable |= DIS_INFOFILE;
+   odOverrides.fields = OD_OVERRIDE_NODE;
+   odOverrides.node = 9;
+   ut_task_value = "4";
+   utt_od_init();
+   UT_ASSERT_EQ_INT(9, od_control.od_node);
+
+   reset_init_fixture();
+   odOverrides.fields = OD_OVERRIDE_LOCAL | OD_OVERRIDE_NODE;
+   od_control.od_disable |= DIS_INFOFILE;
+   od_control.od_force_local = FALSE;
+   od_control.user_timelimit = 17;
+#ifdef ODPLAT_NIX
+   ut_locale_value = "en_US.UTF-8";
+#endif
+   utt_od_init();
+   UT_ASSERT(od_control.od_force_local);
+   UT_ASSERT_EQ_INT(17, od_control.user_timelimit);
+   UT_ASSERT(!od_control.od_cp437_to_utf8_out);
+
+   reset_init_fixture();
+   odOverrides.fields = OD_OVERRIDE_LOCAL | OD_OVERRIDE_NODE;
+   od_control.od_force_local = FALSE;
+   utt_od_init();
+   UT_ASSERT(od_control.od_force_local);
+
+   reset_init_fixture();
+   odOverrides.fields = OD_OVERRIDE_DROP;
+   utm_strcpy(odOverrides.path, "dir");
+   wPreSetInfo = PRESET_REQUIRED;
+   utt_od_init();
+   UT_ASSERT(!od_control.od_force_local);
+   UT_ASSERT(!utm_strcmp(od_control.info_path, "dir"));
+
+   reset_init_fixture();
+   od_control.od_force_local = FALSE;
+   od_control.od_disable |= DIS_INFOFILE;
    ut_task_value = "3";
    ut_sbbs_node_value = "4";
    utt_od_init();
    UT_ASSERT_EQ_INT(3, od_control.od_node);
 
    reset_init_fixture();
+   od_control.od_force_local = FALSE;
+   od_control.od_disable |= DIS_INFOFILE;
    ut_sbbs_node_value = "4";
    utt_od_init();
    UT_ASSERT_EQ_INT(4, od_control.od_node);
 
    reset_init_fixture();
+   od_control.od_force_local = FALSE;
+   od_control.od_disable |= DIS_INFOFILE;
    wODNodeNumber = 5;
    utt_od_init();
    UT_ASSERT_EQ_INT(5, od_control.od_node);
 
    reset_init_fixture();
+   od_control.od_force_local = FALSE;
+   od_control.od_disable |= DIS_INFOFILE;
    od_control.od_node = 6;
    utt_od_init();
    UT_ASSERT_EQ_INT(6, od_control.od_node);
@@ -1030,6 +1151,31 @@ static void handles_disabled_drop_files(void)
 
 static void reads_doordrop_environment_path(void)
 {
+   reset_init_fixture();
+   od_control.od_force_local = FALSE;
+   wPreSetInfo = PRESET_NODE;
+   ut_expected_ini = pszDoorDropPath = "/explicit.ini";
+   utt_od_init();
+   UT_ASSERT_EQ_INT(1, od_control.od_node);
+   UT_ASSERT_EQ_UINT(1, ut_ini_calls);
+
+   reset_init_fixture();
+   od_control.od_force_local = FALSE;
+   ut_expected_ini = ut_ini_path = "/stdio.ini";
+   ut_ini_stdio = TRUE;
+   utt_od_init();
+   UT_ASSERT_EQ_INT(0, od_control.od_node);
+   UT_ASSERT(od_control.od_force_local);
+   UT_ASSERT_EQ_INT(COM_STDIO, od_control.od_com_method);
+
+   reset_init_fixture();
+   od_control.od_force_local = FALSE;
+   ut_expected_ini = ut_ini_path = "/serial.ini";
+   ut_ini_serial = TRUE;
+   utt_od_init();
+   UT_ASSERT_EQ_INT(1, od_control.od_node);
+   UT_ASSERT(!od_control.od_force_local);
+
    reset_init_fixture();
    od_control.od_force_local = FALSE;
    ut_expected_ini = ut_ini_path = "/srv/bbs/node 7/NODE7.INI";
@@ -1395,6 +1541,46 @@ static void reads_door32_and_switch_variants(void)
    static const INT communication[] = {0, 1, 2, 9};
    static const INT terminals[] = {0, 1, 2, 3, 9};
    unsigned index;
+   prepare_door32();
+   odOverrides.fields = OD_OVERRIDE_LOCAL | OD_OVERRIDE_NODE | OD_OVERRIDE_DROP;
+   utm_strcpy(odOverrides.path, "door32.sys");
+   ut_set_line(0, "0\n");
+   utt_od_init();
+   UT_ASSERT(od_control.od_force_local);
+   UT_ASSERT_EQ_INT(DOOR32SYS, od_control.od_info_type);
+
+   prepare_door32();
+   odOverrides.fields = OD_OVERRIDE_NODE | OD_OVERRIDE_DROP;
+   utm_strcpy(odOverrides.path, "door32.sys");
+   ut_set_line(0, "2\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(1, od_control.od_node);
+   UT_ASSERT(od_control.od_use_socket);
+   UT_ASSERT(!od_control.od_force_local);
+
+   prepare_door32();
+   wPreSetInfo = PRESET_NODE;
+   utm_strcpy(od_control.info_path, "door32.sys");
+   ut_set_line(0, "0\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(DOOR32SYS, od_control.od_info_type);
+   UT_ASSERT_EQ_INT(0, od_control.od_node);
+
+   prepare_door32();
+   od_control.port = -1;
+   ut_set_line(0, "2\n");
+   ut_set_line(10, "0\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(1, od_control.od_node);
+   UT_ASSERT(od_control.od_use_socket);
+   UT_ASSERT(!od_control.od_force_local);
+
+   prepare_door32();
+   odOverrides.fields = OD_OVERRIDE_LOCAL | OD_OVERRIDE_DROP;
+   utm_strcpy(odOverrides.path, "door32.sys");
+   ut_set_line(0, "2\n");
+   run_expecting_fatal_exit();
+
    exercise_open_failure(prepare_door32);
    exercise_required_line_failures(prepare_door32, 11);
 
@@ -1426,6 +1612,54 @@ static void reads_door32_and_switch_variants(void)
    UT_ASSERT_EQ_INT(DOOR32SYS, od_control.od_info_type);
    UT_ASSERT(od_control.od_open_handle == 0);
    UT_ASSERT(od_control.user_num == 42);
+
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   /* Never start without the requested caller record if it is damaged. */
+   prepare_door32();
+   odOverrides.fields = OD_OVERRIDE_CONNECTION;
+   od_control.od_open_handle = odOverrides.handle = 456;
+   ut_line_count = 4;
+   wPreSetInfo = 0;
+   run_expecting_fatal_exit();
+
+   /* An inherited connection supersedes both Telnet and local records. */
+   prepare_door32();
+   ut_set_line(0, "2\n");
+   od_control.od_open_handle = odOverrides.handle = 456;
+   odOverrides.fields = OD_OVERRIDE_CONNECTION;
+   utt_od_init();
+   UT_ASSERT_EQ_INT(DOOR32SYS, od_control.od_info_type);
+   UT_ASSERT(od_control.od_open_handle == 456);
+   UT_ASSERT(!od_control.od_use_socket && !bTelnetSocket);
+   UT_ASSERT_EQ_INT(80, od_control.user_security);
+
+   prepare_door32();
+   ut_set_line(0, "0\n");
+   ut_set_line(1, "-1\n");
+   ut_set_line(2, "0\n");
+   od_control.od_open_handle = odOverrides.handle = 456;
+   od_control.od_use_socket = TRUE;
+   odOverrides.fields = OD_OVERRIDE_CONNECTION;
+   utt_od_init();
+   UT_ASSERT(!od_control.od_force_local && od_control.baud != 0);
+   UT_ASSERT(od_control.od_open_handle == 456 && od_control.od_use_socket);
+
+   reset_init_fixture();
+   od_control.od_force_local = FALSE;
+   odOverrides.fields = OD_OVERRIDE_CONNECTION;
+   od_control.od_open_handle = odOverrides.handle = 456;
+   utt_od_init();
+   UT_ASSERT_EQ_UINT(0, ut_exit_calls);
+   UT_ASSERT_EQ_INT(NO_DOOR_FILE, od_control.od_info_type);
+   UT_ASSERT(od_control.baud != 0);
+
+   reset_init_fixture();
+   od_control.od_force_local = FALSE;
+   odOverrides.fields = OD_OVERRIDE_CONNECTION;
+   od_control.od_open_handle = odOverrides.handle = 456;
+   utm_strcpy(od_control.info_path, "missing");
+   run_expecting_fatal_exit();
+#endif
 
    prepare_door32();
    ut_set_line(1, sizeof(DWORD_PTR) == 8 ?
@@ -1639,6 +1873,36 @@ static void reads_gap_required_and_optional_lines(void)
 {
    unsigned available;
 
+   prepare_gap();
+   odOverrides.fields = OD_OVERRIDE_LOCAL | OD_OVERRIDE_NODE | OD_OVERRIDE_DROP;
+   utm_strcpy(odOverrides.path, "door.sys");
+   ut_set_line(0, "COM0:\n");
+   utt_od_init();
+   UT_ASSERT(od_control.od_force_local);
+   UT_ASSERT_EQ_INT(0, od_control.od_node);
+
+   prepare_gap();
+   ut_set_line(0, "COM1:\n");
+   ut_set_line(3, "0\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(1, od_control.od_node);
+   UT_ASSERT(!od_control.od_force_local);
+
+   prepare_gap();
+   ut_set_line(0, "COM0:SOCKET0\n");
+   ut_set_line(3, "0\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(1, od_control.od_node);
+   UT_ASSERT(!od_control.od_force_local);
+
+   prepare_gap();
+   ut_set_line(0, "COM0:STDIO\n");
+   ut_set_line(3, "0\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(0, od_control.od_node);
+   UT_ASSERT(od_control.od_force_local);
+   UT_ASSERT_EQ_INT(COM_STDIO, od_control.od_com_method);
+
    exercise_open_failure(prepare_gap);
    exercise_required_line_failures(prepare_gap, 31);
 
@@ -1707,6 +1971,15 @@ static void reads_gap_required_and_optional_lines(void)
 
 static void reads_gap_communication_modes(void)
 {
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   prepare_gap();
+   ut_set_line(0, "COM0:SOCKET123\n");
+   od_control.od_open_handle = odOverrides.handle = 456;
+   odOverrides.fields = OD_OVERRIDE_CONNECTION;
+   utt_od_init();
+   UT_ASSERT(od_control.od_open_handle == 456 && !od_control.od_use_socket);
+   UT_ASSERT_EQ_INT(DOORSYS_WILDCAT, od_control.od_info_type);
+#endif
    prepare_gap();
    ut_set_line(0, "COM0:STDIO\n");
    utt_od_init();

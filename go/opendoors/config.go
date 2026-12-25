@@ -32,7 +32,7 @@ type Inactivity struct {
 }
 
 // Config supplies defaults before the single session. The zero value
-// uses native launcher discovery. Local mode ignores drop files.
+// uses native launcher discovery. Local defaults to node zero.
 type Config struct {
 	Program, Version string
 	Local, Silent    bool
@@ -51,12 +51,25 @@ type Config struct {
 // RegisterFlags adds portable launcher options to fs. The caller parses
 // its arguments. The last local or drop option wins.
 func (cfg *Config) RegisterFlags(fs *flag.FlagSet) {
+	cfg.registerFlags(fs, nil)
+}
+
+func (cfg *Config) registerFlags(fs *flag.FlagSet, args *LaunchOverrides) {
+	var nodeZero bool
+	localFlag := cfg.Local
 	local := func(arg string) error {
 		v, err := strconv.ParseBool(arg)
 		if err != nil {
 			return err
 		}
-		cfg.Local = v
+		localFlag = v
+		cfg.Local = v || nodeZero
+		if args != nil {
+			args.Local = v
+			if v {
+				args.DropFile = ""
+			}
+		}
 		if v {
 			cfg.DropFile = ""
 		}
@@ -66,16 +79,25 @@ func (cfg *Config) RegisterFlags(fs *flag.FlagSet) {
 		if arg == "" {
 			return ErrInvalidParameter
 		}
-		cfg.Local = false
+		localFlag = false
+		cfg.Local = nodeZero
 		cfg.DropFile = arg
+		if args != nil {
+			args.Local, args.DropFile = false, arg
+		}
 		return nil
 	}
 	node := func(arg string) error {
 		n, err := strconv.ParseUint(arg, 10, 16)
-		if err != nil || n == 0 {
+		if err != nil {
 			return ErrInvalidParameter
 		}
+		nodeZero = n == 0
+		cfg.Local = nodeZero || localFlag
 		cfg.Node = uint16(n)
+		if args != nil {
+			args.Node = new(cfg.Node)
+		}
 		return nil
 	}
 	limit := func(arg string) error {
@@ -84,6 +106,9 @@ func (cfg *Config) RegisterFlags(fs *flag.FlagSet) {
 			return ErrInvalidParameter
 		}
 		cfg.MaxTime = time.Duration(n) * time.Minute
+		if args != nil {
+			args.MaxTime = new(cfg.MaxTime)
+		}
 		return nil
 	}
 	for _, name := range []string{"local", "l"} {
@@ -98,7 +123,18 @@ func (cfg *Config) RegisterFlags(fs *flag.FlagSet) {
 	for _, name := range []string{"time", "t"} {
 		fs.Func(name, "session limit in minutes", limit)
 	}
-	fs.BoolVar(&cfg.Silent, "silent", cfg.Silent, "suppress the name prompt and local presentation")
+	const help = "suppress the name prompt and local presentation"
+	if args == nil {
+		fs.BoolVar(&cfg.Silent, "silent", cfg.Silent, help)
+	} else {
+		fs.BoolFunc("silent", help, func(arg string) error {
+			v, err := strconv.ParseBool(arg)
+			if err == nil {
+				args.Silent = &v
+			}
+			return err
+		})
+	}
 	fs.Func("telnet-binary", "inherited BINARY mode (none, rx, tx, both)", func(arg string) error {
 		switch arg {
 		case "none":
@@ -111,6 +147,9 @@ func (cfg *Config) RegisterFlags(fs *flag.FlagSet) {
 			cfg.TelnetBinary = BinaryBoth
 		default:
 			return ErrInvalidParameter
+		}
+		if args != nil {
+			args.TelnetBinary = cfg.TelnetBinary
 		}
 		return nil
 	})
@@ -153,9 +192,7 @@ func (cfg Config) prepare() (native.Config, error) {
 	}
 	c.Local, c.Silent = cfg.Local, cfg.Silent
 	c.Notifications = cfg.Notifications
-	if !cfg.Local {
-		c.DropFile = cfg.DropFile
-	}
+	c.DropFile = cfg.DropFile
 	c.LogFile, c.Registry = cfg.LogFile, cfg.Registry
 	for _, field := range []struct {
 		name, value string

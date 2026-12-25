@@ -13,7 +13,7 @@ import (
 )
 
 func main() {
-	cfg := opendoors.Config{Program: "Binary", Version: "1.0"}
+	cfg := opendoors.ConfigEx{Config: opendoors.Config{Program: "Binary", Version: "1.0"}}
 	cfg.RegisterFlags(flag.CommandLine)
 	flag.Parse()
 	err := cfg.Run(func(d *opendoors.Door) error {

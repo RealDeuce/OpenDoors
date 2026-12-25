@@ -195,3 +195,5 @@ EXPORTS
    od_cp437_to_utf8=_od_cp437_to_utf8@12 @189
    _od_set_input_utf8@4=_od_set_input_utf8@4 @190
    od_set_input_utf8=_od_set_input_utf8@4 @191
+   _od_set_overrides@4=_od_set_overrides@4 @192
+   od_set_overrides=_od_set_overrides@4 @193

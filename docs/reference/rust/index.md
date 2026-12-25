@@ -42,7 +42,7 @@ and return the builder. Later settings win.
 | [`serial`](DoorBuilder-serial.md), [`disable_dtr_command`](DoorBuilder-disable_dtr_command.md) | Configure serial settings and the modem cleanup command. |
 | [`local()`](DoorBuilder-local.md), [`drop_file(path)`](DoorBuilder-drop_file.md) | Ignore launcher files or select a native file or directory (59 bytes). Outside local mode `BBSDEV_DRP` takes precedence. |
 | [`silent()`](DoorBuilder-silent.md) | Suppress the name prompt and request silent presentation. |
-| [`node(u16)`](DoorBuilder-node.md), [`max_time(Duration)`](DoorBuilder-max_time.md) | Default node 1–65535 and cap 1–1440 whole minutes. Zero duration removes the cap. |
+| [`node(u16)`](DoorBuilder-node.md), [`max_time(Duration)`](DoorBuilder-max_time.md) | Node 0–65535 (zero requests local mode and becomes 1 for remote connections) and cap 1–1440 whole minutes. Zero duration removes the cap. |
 | [`inactivity(Inactivity)`](DoorBuilder-inactivity.md), [`inactivity_timeout(Duration)`](DoorBuilder-inactivity_timeout.md) | Set both timers or use a ten-second warning when the limit exceeds ten seconds, otherwise no warning. |
 | [`encoding(Encoding)`](DoorBuilder-encoding.md), [`encoding_errors(EncodingErrors)`](DoorBuilder-encoding_errors.md) | Select `Cp437` or `Utf8`, and `Strict` (default) or `Replace`. Explicit BBSDEV encoding wins. |
 | [`color_name(word, name)`](DoorBuilder-color_name.md) | Replace one of the twelve color description keywords. |
@@ -74,6 +74,7 @@ Use [`enable`](DoorBuilder-enable.md) and [`disable`](DoorBuilder-disable.md)
 to configure individual features. Inspect [a switch](Door-feature_enabled.md)
 or [change a runtime switch](Door-set_feature_enabled.md). Select
 [initial graphics](DoorBuilder-graphics.md) for sessions without a drop file.
+Use [`DoorBuilder::overrides`](DoorBuilder-overrides.md) for explicit launcher overrides.
 Set [input queue capacity](DoorBuilder-input_capacity.md) in usable events
 and [query it](Door-input_capacity.md) independently of serial buffering.
 

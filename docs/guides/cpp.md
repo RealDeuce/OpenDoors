@@ -80,19 +80,24 @@ loaded library. Start with a fresh build directory after switching SDKs.
 
 ## Launch and lifetime
 
-The builder copies strings. Set defaults before `parse_args`. Later
-settings win, including the choice between local mode and a drop file.
+The builder copies strings. Portable options take precedence over defaults.
+Use `overrides` for explicit application choices. The last local or drop option wins.
 Arguments with values use a separate word.
 
 | Option | Effect |
 | --- | --- |
 | `--local`, `-l` | Ignore drop files and BBSDEV_DRP. |
-| `--drop PATH`, `-d PATH` | Select a native file or directory. The launcher's BBSDEV_DRP takes precedence. |
+| `--drop PATH`, `-d PATH` | Select a file or directory ahead of environment discovery. |
 | `--silent` | Suppress the name prompt and request silent presentation. |
-| `--node N`, `-n N` | Set a default node from 1 to 65535. Native launcher data can override it. |
+| `--node N`, `-n N` | Use node 0 through 65535 for discovery and play. Zero requests local mode. Remote connections use node 1 in its place. |
 | `--time N`, `-t N` | Cap the session at 1 to 1440 minutes. Zero removes the cap. |
 | `--telnet-binary MODE` | Set the fallback to `none`, `rx`, `tx` or `both`, from the door's perspective. |
 | `--help`, `-h` | Raise `errc::help_requested` so the application controls usage and exit status. |
+
+See the [additional launcher options](launcher-options.md)
+for caller overrides, ANSI graphics, UTF-8 and inherited connections.
+For example, `--drop door32.sys --socket 7` uses the inherited raw socket
+and still loads the caller from the file.
 
 For [DOORDROP.INI](../reference/control/connection.md#doordropini-sessions),
 set `DOORDROP_INI` to the absolute path before starting the door. This also

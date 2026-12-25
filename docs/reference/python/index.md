@@ -40,7 +40,7 @@ Help raises `SystemExit(0)` and invalid usage raises `SystemExit(2)`.
 | `name`, `version` | Nonempty program name and a version, each up to 39 CP437 bytes. |
 | `local`, `silent` | Ignore launcher files or suppress the local name prompt and request silent presentation. Use actual booleans. |
 | `drop` | Drop file or directory, up to 59 bytes. Mutually exclusive with `local=True`. `BBSDEV_DRP` takes precedence. |
-| `node`, `max_time` | Default node 1–65535 and whole-minute cap up to 1440 minutes. Zero duration removes the cap. |
+| `node`, `max_time` | Node 0–65535 (zero requests local mode and becomes 1 for remote connections) and whole-minute cap up to 1440 minutes. Zero duration removes the cap. |
 | `errors`, `encoding` | `"strict"` or `"replace"`. Select `Encoding.CP437`, `Encoding.UTF8` or leave the default. Explicit BBSDEV encoding wins. |
 | `telnet_binary` | [`TelnetBinary`](services.md#telnet) fallback for inherited connections. |
 | `log_file`, `registry` | Log path (79 bytes maximum) and shared reservation registry. Use ASCII paths on Windows. |

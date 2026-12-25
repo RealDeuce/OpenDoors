@@ -53,6 +53,10 @@
 #endif
 #endif
 
+#define UT_CUSTOM_MOCK_ODRestoreOverrides
+static unsigned ut_restored;
+void utm_ODRestoreOverrides(void) { ++ut_restored; }
+
 static BOOL ut_drop_open;
 static BOOL ut_elapsed_valid;
 static BOOL ut_carrier;
@@ -224,6 +228,7 @@ static BOOL ODCALL ut_log_close(INT errorlevel)
 static void reset_exit(void)
 {
    unsigned index;
+   ut_restored = 0;
    bLauncherSession = bLauncherDeadlineSet = FALSE;
    memset(&od_control, 0, sizeof(od_control)); bODInitialized = TRUE;
    eODLifecycleState = kODLifecycleActive;
@@ -331,6 +336,7 @@ static void resumes_teardown_after_a_completed_prologue(void)
    UT_ASSERT_EQ_INT(kODLifecycleTerminal, eODLifecycleState);
    UT_ASSERT_EQ_UINT(1, ut_api_entry_calls);
    UT_ASSERT_EQ_UINT(1, ut_api_exit_calls);
+   UT_ASSERT_EQ_UINT(1, ut_restored);
    UT_ASSERT_EQ_UINT(1, ut_reserve_shutdown_calls);
 }
 
@@ -496,9 +502,11 @@ static void covers_text_drop_file_formats(void)
    ut_drop_open = TRUE; btDoorSYSLock = 0; od_control.user_rip = TRUE;
    utt_od_exit(7, FALSE);
    reset_exit(); od_control.od_info_type = DOORSYS_GAP; od_control.od_noexit = TRUE;
+   szOriginalCommLine[0] = 'C';
    ut_drop_open = TRUE; btDoorSYSLock = 1; dwFileBPS = 9600; od_control.user_ansi = TRUE;
    utt_od_exit(7, FALSE);
    reset_exit(); od_control.od_info_type = DOORSYS_WILDCAT; od_control.od_noexit = TRUE;
+   szOriginalCommLine[0] = 0;
    ut_drop_open = TRUE; btDoorSYSLock = 2; dwFileBPS = 9600;
    od_control.user_error_free = TRUE; utt_od_exit(7, FALSE);
    reset_exit(); od_control.od_info_type = DOORSYS_WILDCAT; od_control.od_noexit = TRUE;
