@@ -9,7 +9,8 @@ startup read write	od_reg_name od_reg_key od_nocopyright od_max_key_latency od_s
 startup managed	od_config_file od_logfile	-	-
 startup read	od_config_filename od_color_names od_node baud port od_connect_speed od_cfg_text od_cfg_lines od_in_buf_size od_prog_copyright	-	-
 startup read	od_cmd_show od_app_icon od_com_address od_com_fifo_trigger od_com_flow_control od_com_irq od_com_no_fifo od_com_rx_buf od_com_tx_buf od_no_fossil	-	-
-startup read	od_logfile_name info_path od_force_local od_silent_mode od_maxtime	Door::launch_settings	policy.rs
+startup read	od_silent_mode	Door::launch_settings Door::set_silent	policy.rs
+startup read	od_logfile_name info_path od_force_local od_maxtime	Door::launch_settings	policy.rs
 startup	od_mps od_default_personality od_cmd_line_help	-	-
 read write	od_current_statusline od_update_status_now user_password user_logonpassword user_pwd_crc user_logon_pwd_crc user_name user_location user_dataphone user_homephone	-	-
 read write	user_lasttime user_lastdate user_attribute user_flags user_net_credit user_account_credit user_handle user_comment user_firstcall user_combinedrecord user_birthday	-	-

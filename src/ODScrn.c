@@ -1285,10 +1285,10 @@ void ODScrnShutdown(void)
          ODMutexDestroy(&ScreenPresentationMutex);
    }
 #else /* !ODPLAT_WIN32 */
-   /* In silent mode, we must deallocate screen buffer memory. */
+   /* Buffer ownership was determined at startup, before live mode changes. */
    /* *nix is always in silent mode                            */
 #ifndef ODPLAT_NIX
-   if(od_control.od_silent_mode && pAllocatedBufferMemory != NULL)
+   if(pAllocatedBufferMemory != NULL)
    {
 #endif
       free(pAllocatedBufferMemory);

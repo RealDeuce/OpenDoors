@@ -238,6 +238,17 @@ public:
     void hangup() { native_.hangup(); }
     void finish(int status) { native_.finish(status); }
     void hangup(int status) { native_.hangup(status); }
+    // The process-wide copy remains available after finish() or session_ended.
+    static std::optional<opendoors::exit_info> exit_info() noexcept
+    {
+        if (!detail::exit_ready.load())
+            return std::nullopt;
+        return detail::saved_exit;
+    }
+    void set_silent(bool silent)
+    {
+        native_.checked("silent mode", [silent] { return od_set_silent(silent); });
+    }
     void poll() { native_.call([](auto&) { od_kernel(); }); }
 };
 

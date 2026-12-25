@@ -415,13 +415,15 @@ with Door(errors="replace") as door:
     def test_expiry(self):
         (self.root/"expiry.py").write_text(r'''
 from datetime import timedelta as td
-from opendoors import Door, Inactivity, SessionEnded, NotificationKind
+from opendoors import Door, ExitReason, Inactivity, SessionEnded, NotificationKind
 with Door(notifications=True) as door:
     door.inactivity = Inactivity(td(seconds=1))
     door.reset_inactivity()
     try:
         door.read_event(td(seconds=4))
     except SessionEnded:
+        assert door.exit_info.reason is ExitReason.INACTIVITY
+        assert door.exit_info.hangup
         assert NotificationKind.SESSION_ENDING in [e.kind for e in door.drain_notifications()]
         try:
             door.poll()

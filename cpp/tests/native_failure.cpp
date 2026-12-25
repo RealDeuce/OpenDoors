@@ -103,6 +103,11 @@ extern "C" void ODCALL od_set_input_utf8(BOOL enabled)
     CHECK(starts == 1 && !enabled);
 }
 extern "C" void ODCALL od_kernel() {}
+extern "C" const tODExitInfo* ODCALL od_get_exit_info()
+{
+    static const tODExitInfo info{};
+    return &info;
+}
 extern "C" void ODCALL od_exit(INT status, BOOL hangup)
 {
     CHECK(!status && !hangup);

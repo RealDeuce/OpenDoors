@@ -1,6 +1,51 @@
 use crate::{Door, DoorBuilder, Error, Result};
 use std::time::Duration;
 
+/// What initiated native shutdown, independent of configured exit levels.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+#[repr(u8)]
+pub enum ExitReason {
+    /// The application requested shutdown, including normal scope cleanup.
+    Explicit = 0,
+    /// The caller disconnected.
+    CarrierLost = 1,
+    /// An operator requested a disconnect.
+    Hangup = 2,
+    /// The caller ran out of time.
+    TimeExpired = 3,
+    /// The caller exceeded the inactivity limit.
+    Inactivity = 4,
+    /// The operator returned the caller to the BBS.
+    ReturnToBbs = 5,
+    /// The native library reported an unrecognized reason.
+    Unknown = 255,
+}
+
+/// Immutable values captured immediately before the exit hook runs.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ExitInfo {
+    /// Cause of shutdown.
+    pub reason: ExitReason,
+    /// Requested native errorlevel, including any configured mapping.
+    pub errorlevel: i32,
+    /// Whether shutdown requested a disconnect.
+    pub hangup: bool,
+    /// Remaining minutes after restoring time withheld by the door.
+    pub minutes_remaining: i16,
+    /// Session ANSI flag.
+    pub ansi: bool,
+    /// Session RIP flag.
+    pub rip: bool,
+}
+
+/// Read the process's shutdown snapshot, including from a before-exit hook
+/// or after consuming the door. Returns `None` until shutdown starts.
+/// This reads a saved copy and never enters the native session.
+pub fn exit_info() -> Option<ExitInfo> {
+    crate::backend::exit_info()
+}
+
 /// Defaults for a session without a launcher-supplied graphics mode.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct Graphics {

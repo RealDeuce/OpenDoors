@@ -84,10 +84,23 @@ inline telnet_binary parse_binary(std::string mode)
 // fails, and must never refer to a door object whose lifetime has ended.
 inline std::atomic<bool> claimed{false};
 inline std::atomic<bool> ended{false};
+inline std::atomic<bool> exit_ready{false};
+inline exit_info saved_exit{};
+static_assert(int(exit_reason::explicit_exit) == OD_EXIT_EXPLICIT
+    && int(exit_reason::carrier_lost) == OD_EXIT_CARRIER_LOST
+    && int(exit_reason::hangup) == OD_EXIT_HANGUP
+    && int(exit_reason::time_expired) == OD_EXIT_TIME_EXPIRED
+    && int(exit_reason::inactivity) == OD_EXIT_INACTIVITY
+    && int(exit_reason::return_to_bbs) == OD_EXIT_RETURN_TO_BBS);
 
 extern "C" inline void opendoors_cpp_before_exit() noexcept
 {
     ended.store(true);
+    if (auto* info = od_get_exit_info()) {
+        saved_exit = {static_cast<exit_reason>(info->reason), info->errorlevel,
+            info->hangup != 0, info->minutes_remaining, info->ansi != 0, info->rip != 0};
+        exit_ready.store(true);
+    }
     notices.push(notification_kind::session_ending);
     write_back();
 }

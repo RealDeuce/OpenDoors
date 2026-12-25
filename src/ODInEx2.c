@@ -277,6 +277,27 @@ static char szDebugWorkString[500] = "";
 
 
 
+/* This process has one session. Unlike od_control, the saved scalars
+ * remain readable in the exit hook and after native teardown. */
+static tODExitInfo exitInfo;
+static BOOL bExitInfoReady;
+
+ODAPIDEF const tODExitInfo * ODCALL od_get_exit_info(void)
+{
+   return bExitInfoReady ? &exitInfo : NULL;
+}
+
+ODAPIDEF BOOL ODCALL od_set_silent(BOOL silent)
+{
+   if(eODLifecycleState != kODLifecycleActive || bExitInfoReady)
+   {
+      od_control.od_error = ERR_GENERALFAILURE;
+      return FALSE;
+   }
+   od_control.od_silent_mode = silent != FALSE;
+   return TRUE;
+}
+
 /* Compare after the before-exit hook. Preserve deliberate live edits. */
 static void ODRestoreOverrides(void)
 {
@@ -405,6 +426,16 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
 
    /* Reset to original bps rate that was stored in drop file */
       od_control.baud = dwFileBPS;
+
+      /* Capture once, before callbacks, deferred teardown and restoration
+       * of session-only overrides can change the live control fields. */
+      exitInfo.reason = btExitReason;
+      exitInfo.errorlevel = nErrorLevel;
+      exitInfo.hangup = bTermCall;
+      exitInfo.minutes_remaining = od_control.user_timelimit;
+      exitInfo.ansi = od_control.user_ansi;
+      exitInfo.rip = od_control.user_rip;
+      bExitInfoReady = TRUE;
 
    /* If function hook is defined. */
       if(od_control.od_before_exit != NULL)

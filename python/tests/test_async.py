@@ -21,6 +21,9 @@ class AsyncSessions(unittest.TestCase):
                     before_exit=lambda: exits.append(threading.get_ident()),
                     kernel=lambda: ticks.append(threading.get_ident()))
                 async with config as d:
+                    assert d.exit_info is None
+                    await d.set_silent(False)
+                    await d.set_silent(True)
                     owner = await d.call(lambda door: threading.get_ident())
                     assert owner != main
                     before = len(ticks)

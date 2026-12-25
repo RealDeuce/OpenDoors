@@ -22,7 +22,7 @@ PUBLIC_TYPES = {
     "tODBitmap", "tODBitmapResult", "tODBitmapPixelFormat", "tODBitmapMode",
     "tODBitmapColor", "tODBitmapFrame", "tODBitmapEventType", "tODBitmapEvent",
     "tODEditMenuResult", "tODEditOptions", "tODInputEventType",
-    "tODInputEvent", "OD_COMPONENT", "OD_PERSONALITY_PROC", "tODControl",
+    "tODInputEvent", "tODExitInfo", "OD_COMPONENT", "OD_PERSONALITY_PROC", "tODControl",
 }
 
 

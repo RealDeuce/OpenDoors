@@ -23,7 +23,7 @@ and still runs cleanup. A panicking before-chat handler also cancels.
 | `kernel` | Near the start of each nonrecursive kernel pass. |
 | `before_chat`, `after_chat` | Decide whether to enter chat, then observe cleanup. |
 | `before_shell`, `after_shell` | Around an operator shell on supporting consoles. |
-| `before_exit` | During shutdown, including automatic exit. |
+| `before_exit` | During shutdown, including automatic exit. Read [`opendoors::exit_info()`](Door-exit_info.md) here without borrowing the door. |
 | `local_input` | Receive an `OperatorKey` before normal local queue delivery. |
 | `time_message` | Receive the full formatted CP437 message decoded as `&str`. This replaces default display. |
 | `configure`, `help` | Keep the corresponding Windows menu commands. These run on the frame thread. |

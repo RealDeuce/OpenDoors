@@ -12,7 +12,7 @@ Related type · [`LaunchSettings`](types.md#launchsettings)
 
 ## Description
 
-`LaunchSettings` reports the drop-file search path, configured log path, optional time cap, local override and silent mode after native startup. The search path can be empty when a launcher provided the caller record.
+`LaunchSettings` reports the drop-file search path, configured log path, optional time cap, local override and the current silent mode, including changes made with [`set_silent`](Door-set_silent.md). The search path can be empty when a launcher provided the caller record.
 
 ## Errors
 

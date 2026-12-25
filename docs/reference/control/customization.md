@@ -278,6 +278,9 @@ application cleanup and make final changes to fields which must be written
 back to the BBS. The pointer is initially `NULL`; OpenDoors reads it but never
 assigns it.
 
+Read [`od_get_exit_info()`](../api/od_get_exit_info.md) here to save the
+shutdown reason and final values without retaining a control pointer.
+
 ### `od_cafter_chat`
 
 ```c

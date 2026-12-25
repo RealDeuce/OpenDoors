@@ -234,7 +234,7 @@ See [door information formats](../../guides/door-information-formats.md).
 | `Version` | `string` | 39 | Program version displayed with the door name. | [`od_prog_version`](../control/customization.md#od_prog_version) |
 | `RegKey` | `uint32` | — | Unused registration key retained for compatibility. | [`od_reg_key`](../control/customization.md#od_reg_key) |
 | `RegName` | `string` | 35 | Unused registration name retained for compatibility. | [`od_reg_name`](../control/customization.md#od_reg_name) |
-| `SilentMode` | `bool` | — | Suppress the operator interface at initialization. Prefer Config.Silent. | [`od_silent_mode`](../control/runtime.md#od_silent_mode) |
+| `SilentMode` | `bool` | — | Current silent mode. Use Config.Silent at startup and Door.SetSilent during the session. | [`od_silent_mode`](../control/runtime.md#od_silent_mode) |
 | `StatusOn` | `bool` | — | Enable local status processing. Set false after startup to disable it. | [`od_status_on`](../control/customization.md#od_status_on) |
 | `SpawnFreezeTime` | `bool` | — | Suspend caller time charging for supported waited child launches. | [`od_spawn_freeze_time`](../control/customization.md#od_spawn_freeze_time) |
 | `SwappingDisable` | `bool` | — | Legacy DOS option to prevent swapping the door out for a child. | [`od_swapping_disable`](../control/customization.md#od_swapping_disable) |

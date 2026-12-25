@@ -657,7 +657,15 @@ typedef char od_check_enum_widths[
 #define ERR_NOMATCH           10                       /* No match was found */
 #define ERR_UNSUPPORTED       11            /* Not supported in this version */
 
-/* od_control.od_errorlevel indicies. */
+/* The shutdown cause is independent of configurable process errorlevels. */
+#define OD_EXIT_EXPLICIT       0
+#define OD_EXIT_CARRIER_LOST   1
+#define OD_EXIT_HANGUP         2
+#define OD_EXIT_TIME_EXPIRED   3
+#define OD_EXIT_INACTIVITY     4
+#define OD_EXIT_RETURN_TO_BBS  5
+
+/* od_control.od_errorlevel indices. */
 #define ERRORLEVEL_ENABLE     0
 #define ERRORLEVEL_CRITICAL   1
 #define ERRORLEVEL_NOCARRIER  2
@@ -1137,6 +1145,18 @@ typedef struct
 #endif
 
 
+/* Borrowed read-only snapshot. Available from od_before_exit onward,
+ * including after a returning od_exit(). The library owns this storage. */
+typedef struct
+{
+   BYTE reason;
+   INT errorlevel;
+   BOOL hangup;
+   INT16 minutes_remaining;
+   BOOL ansi;
+   BOOL rip;
+} tODExitInfo;
+
 /* The od_control external variable. */
 #ifdef __cplusplus
 extern "C" {
@@ -1229,6 +1249,8 @@ od_control;
  *    od_kernel()             - Call when not calling other functions
  *    od_reset_inactivity()   - Restarts the caller inactivity interval
  *    od_exit()               - Ends OpenDoors program
+ *    od_get_exit_info()      - Reads the saved shutdown snapshot
+ *    od_set_silent()         - Changes the live silent-mode flag
  *    od_carrier()            - Indicates whether remote connection is present
  *    od_set_dtr()            - Raises / lowers the DTR signal to the modem
  *    od_set_port()           - Selects a port before initialization
@@ -1260,6 +1282,8 @@ ODAPIDEF void ODCALL   od_clr_line(void);
 ODAPIDEF void ODCALL   od_clr_scr(void);
 ODAPIDEF BYTE ODCALL   od_color_config(char *pszColorDesc);
 ODAPIDEF tODControl *  ODCALL od_control_get(void);
+ODAPIDEF const tODExitInfo * ODCALL od_get_exit_info(void);
+ODAPIDEF BOOL ODCALL   od_set_silent(BOOL silent);
 ODAPIDEF BOOL ODCALL   od_local_display_is_tty(void);
 ODAPIDEF int ODCALL    od_local_bitmap_open(const tODBitmapMode *mode,
                                          tODBitmap **out);

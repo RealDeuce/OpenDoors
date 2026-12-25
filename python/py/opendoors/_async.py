@@ -11,9 +11,9 @@ from types import TracebackType
 from typing import Any, Never, Self, TypeVar, Unpack, overload
 
 from . import (
-    Connection, Door, Encoding, Inactivity, InputEvent, Key, Notification, OwnershipError,
+    Connection, Door, Encoding, ExitInfo, Inactivity, InputEvent, Key, Notification, OwnershipError,
     Path, SystemInfo, TelnetBinary, Terminal, TimeRemaining, User, _ErrorPolicy, _Line,
-    _Startup, _milliseconds, _native, _number,
+    _Startup, _milliseconds, _native, _number, exit_info,
 )
 
 _T = TypeVar("_T")
@@ -199,6 +199,15 @@ class AsyncDoor:
         await self.shutdown(hangup=True)
 
     notify_hangup = staticmethod(Door.notify_hangup)
+
+    @property
+    def exit_info(self) -> ExitInfo | None:
+        """Read the saved snapshot without entering the worker."""
+        return exit_info()
+
+    async def set_silent(self, silent: bool) -> None:
+        """Change silent mode on the owning thread."""
+        await self.call(lambda d: d.set_silent(silent))
 
     async def poll(self) -> None:
         """Service the kernel now. The worker also polls when idle."""

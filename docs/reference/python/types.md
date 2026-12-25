@@ -423,6 +423,30 @@ BBS event state. Preserve unknown values on round trips.
 | `ENABLED = 'Enabled'` | The event is scheduled to run. |
 | `DISABLED = 'Disabled'` | The event is defined but inactive. |
 
+## exit_info
+
+Call [`exit_info()`](Door-exit_info.md) to get the process's saved snapshot,
+including inside a `before_exit` callback. Returns `None` until shutdown starts.
+
+## ExitInfo
+
+Immutable [shutdown snapshot](Door-exit_info.md) with these fields in constructor order.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `reason` | `ExitReason` | What initiated shutdown. |
+| `errorlevel` | `int` | Requested native exit code. |
+| `hangup` | `bool` | Whether shutdown requested disconnection. |
+| `minutes_remaining` | `int` | Remaining minutes including restored time. |
+| `ansi` | `bool` | Session ANSI flag. |
+| `rip` | `bool` | Session RIP flag. |
+
+## ExitReason
+
+`IntEnum` with [native shutdown causes](../constants/session.md#shutdown-reasons)
+`EXPLICIT`, `CARRIER_LOST`, `HANGUP`, `TIME_EXPIRED`, `INACTIVITY` and
+`RETURN_TO_BBS`. An unrecognized cause maps to `UNKNOWN`.
+
 ## ExitLevels
 
 Exit codes used by V6 for library-initiated shutdown.
@@ -637,7 +661,7 @@ Effective launch settings after argument, configuration and drop-file processing
 | `log_file: pathlib.Path` | Configured log name even when logging is disabled. |
 | `max_time: timedelta | None` | A zero cap is reported as None. |
 | `force_local: bool` | Whether startup explicitly requested local operation. |
-| `silent: bool` | Whether startup requested silent presentation. |
+| `silent: bool` | Current silent mode, including changes made during the session. |
 
 ## LegacySettings
 

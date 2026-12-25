@@ -102,3 +102,5 @@ EXPORTS
    od_set_overrides=od_set_overrides@4 @97
    od_set_dropfile_path=od_set_dropfile_path@4 @98
    od_get_dropfile_path=od_get_dropfile_path@8 @99
+   od_get_exit_info=od_get_exit_info@0 @100
+   od_set_silent=od_set_silent@4 @101

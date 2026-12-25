@@ -23,7 +23,7 @@ Returns `None` on success.
 ## Errors
 
 Carrier loss, a time limit or an operator action can end the session during the call.
-Stop normal work on `SessionEnded`. A generic shutdown does not identify the cause.
+Stop normal work on `SessionEnded`. Read [`exit_info`](Door-exit_info.md) for the cause.
 
 ## Example
 

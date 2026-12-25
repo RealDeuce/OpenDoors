@@ -48,6 +48,22 @@ class Sessions(unittest.TestCase):
                 assert False
         """)
 
+    def test_exit_snapshot(self):
+        self.child("""
+            from opendoors import Door, ExitReason, exit_info
+            seen = []
+            with Door(local=True, silent=True, before_exit=lambda: seen.append(exit_info())) as door:
+                assert door.exit_info is None
+                door.set_silent(False)
+                assert not door.launch_settings.silent
+                door.set_silent(True)
+            info = door.exit_info
+            assert seen == [info] and info == exit_info()
+            assert info.reason is ExitReason.EXPLICIT and info.errorlevel == 0
+            assert not info.hangup and info.minutes_remaining == 60
+            assert info.ansi and not info.rip
+        """)
+
     def test_validation(self):
         self.child("""
             import os

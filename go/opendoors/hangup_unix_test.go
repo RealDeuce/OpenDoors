@@ -3,6 +3,7 @@
 package opendoors_test
 
 import (
+	"errors"
 	"os"
 	"syscall"
 	"testing"
@@ -12,13 +13,15 @@ import (
 )
 
 func TestNotifyHangup(t *testing.T) {
-	for _, mode := range []string{"stdio", "automatic"} {
+	for _, mode := range []string{"stdio", "automatic", "kernel"} {
 		t.Run(mode, func(t *testing.T) {
 			isolated(t, "TestNotifyHangup", mode, true, func(t *testing.T) {
 				drop := "1.0\nstdio\n\nCaller\nkey\n80\n25\nY\nN\n1.332\n\nIBM437\nen-US\nFixture BBS\nTest Board\nTest Sysop\n90\n1\nN\n"
 				must(t, os.WriteFile(os.Getenv("BBSDEV_DRP"), []byte(drop), 0600))
 				setup := od.Setup{BeforeInit: func(s *od.Settings) error {
-					s.Options.Disabled |= od.DisableCarrierDetection
+					if mode != "kernel" {
+						s.Options.Disabled |= od.DisableCarrierDetection
+					}
 					if mode == "stdio" {
 						s.Options.Disabled |= od.DisableSIGHUP
 					}
@@ -55,6 +58,15 @@ func TestNotifyHangup(t *testing.T) {
 						close(done)
 					}()
 					<-done
+					if mode == "kernel" {
+						if err := d.Poll(); !errors.Is(err, od.ErrSessionEnded) {
+							t.Fatal(err)
+						}
+						if info, ok := d.ExitInfo(); !ok || info.Reason != od.ReasonCarrierLost || info.Hangup {
+							t.Fatal(info, ok)
+						}
+						return nil
+					}
 					if c, err := d.Connection(); err != nil || c != od.Disconnected {
 						t.Fatal(c, err)
 					}

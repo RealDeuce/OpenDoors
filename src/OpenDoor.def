@@ -201,3 +201,7 @@ EXPORTS
    od_set_dropfile_path=_od_set_dropfile_path@4 @195
    _od_get_dropfile_path@8=_od_get_dropfile_path@8 @196
    od_get_dropfile_path=_od_get_dropfile_path@8 @197
+   _od_get_exit_info@0=_od_get_exit_info@0 @198
+   od_get_exit_info=_od_get_exit_info@0 @199
+   _od_set_silent@4=_od_set_silent@4 @200
+   od_set_silent=_od_set_silent@4 @201

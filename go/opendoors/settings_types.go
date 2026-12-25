@@ -196,7 +196,7 @@ type SessionOptions struct {
 	Version           string       `od:"od_prog_version"`       // Program version displayed with the door name.
 	RegKey            uint32       `od:"od_reg_key"`            // Unused registration key retained for compatibility.
 	RegName           string       `od:"od_reg_name"`           // Unused registration name retained for compatibility.
-	SilentMode        bool         `od:"od_silent_mode"`        // Suppress the operator interface at initialization. Prefer Config.Silent.
+	SilentMode        bool         `od:"od_silent_mode"`        // Current silent mode. Use Config.Silent at startup and Door.SetSilent during the session.
 	StatusOn          bool         `od:"od_status_on"`          // Enable local status processing. Set false after startup to disable it.
 	SpawnFreezeTime   bool         `od:"od_spawn_freeze_time"`  // Suspend caller time charging for supported waited child launches.
 	SwappingDisable   bool         `od:"od_swapping_disable"`   // Legacy DOS option to prevent swapping the door out for a child.

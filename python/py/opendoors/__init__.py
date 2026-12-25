@@ -35,7 +35,8 @@ __all__ = [
     "Color", "ColorMarkup", "ColorWord", "CommMethod", "Communications", "ConfigKeyword",
     "Connection", "ConsolePersonality", "CustomLine", "CustomLogin", "Destination",
     "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileFormat", "DropFileInfo",
-    "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitLevels",
+    "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitInfo", "ExitLevels",
+    "ExitReason", "exit_info",
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
     "Graphics", "GraphicsMode", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode",
     "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
@@ -787,6 +788,39 @@ class WindowOptions:
     icon: WindowIcon | int | str | None = None
 
 
+class ExitReason(IntEnum):
+    """The shutdown cause, independent of configured exit levels."""
+
+    EXPLICIT = 0
+    CARRIER_LOST = 1
+    HANGUP = 2
+    TIME_EXPIRED = 3
+    INACTIVITY = 4
+    RETURN_TO_BBS = 5
+    UNKNOWN = 255
+
+
+@dataclass(frozen=True, slots=True)
+class ExitInfo:
+    """Session values captured before the exit hook, with withheld time restored."""
+
+    reason: ExitReason
+    errorlevel: int
+    hangup: bool
+    minutes_remaining: int
+    ansi: bool
+    rip: bool
+
+
+def exit_info() -> ExitInfo | None:
+    """Read the saved shutdown snapshot, including from before_exit or after close."""
+    saved = _native.exit_info()
+    if saved is None:
+        return None
+    reason, level, hangup, minutes, ansi, rip = saved
+    return ExitInfo(ExitReason(reason), level, hangup, minutes, ansi, rip)
+
+
 @dataclass(frozen=True, slots=True)
 class LaunchSettings:
     drop_file: FilePath | None
@@ -1294,6 +1328,17 @@ class Door:
     def hangup(self) -> None:
         """End the caller's connection and close this door."""
         self._finish(True)
+
+    @property
+    def exit_info(self) -> ExitInfo | None:
+        """The saved shutdown snapshot, or None before shutdown starts."""
+        return exit_info()
+
+    def set_silent(self, silent: bool) -> None:
+        """Change silent mode without repeating startup or opening a new display."""
+        if not isinstance(silent, bool):
+            raise TypeError("silent must be a bool")
+        self._active.set_silent(silent)
 
     def poll(self) -> None:
         """Service the cooperative kernel during computation."""

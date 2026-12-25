@@ -138,7 +138,26 @@ fn child() -> Result<()> {
             assert_eq!(block_on(d.read_key())?, Key::Char('z'));
             assert!(block_on(d.read_event_until(Duration::ZERO))?.is_none());
         }
+        "carrier" => {
+            drop(peer);
+            for _ in 0..100 {
+                if let Some(info) = d.exit_info() {
+                    assert_eq!(info.reason, opendoors::ExitReason::CarrierLost);
+                    break;
+                }
+                thread::sleep(Duration::from_millis(20));
+            }
+            let saved = d.exit_info().expect("idle worker missed disconnect");
+            // Reading the snapshot must not consume a pending worker error.
+            assert!(matches!(block_on(d.finish()), Err(Error::SessionEnded)));
+            assert_eq!(opendoors::exit_info(), Some(saved));
+            println!("completed");
+            return Ok(());
+        }
         "lifecycle" => {
+            assert_eq!(d.exit_info(), None);
+            block_on(d.set_silent(false))?;
+            block_on(d.set_silent(true))?;
             block_on(d.println("hello"))?;
             block_on(d.sleep(Duration::from_millis(5)))?;
             assert_eq!(owner, block_on(d.call(|_| Ok(thread::current().id())))?);
@@ -161,7 +180,7 @@ fn child() -> Result<()> {
 
 #[test]
 fn async_session() {
-    for case in ["cancel", "lifecycle", "drop", "idle_error"] {
+    for case in ["cancel", "lifecycle", "drop", "idle_error", "carrier"] {
         let f = Fixture::new(case);
         success(f.command(case).env("BBSDEV_DRP", f.0.join("BBSDEV.DRP")));
     }

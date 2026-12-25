@@ -22,7 +22,7 @@ Returns `nil` on success.
 ## Errors
 
 Carrier loss, a time limit or an operator action can end the session during the call.
-Stop normal work on `ErrSessionEnded`. A generic shutdown does not identify the cause.
+Stop normal work on `ErrSessionEnded`. Read [`ExitInfo`](Door-ExitInfo.md) for the cause.
 
 ## Example
 

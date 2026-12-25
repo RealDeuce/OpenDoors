@@ -25,6 +25,7 @@ fn levels() -> ExitLevels {
 fn settings_and_exit() {
     let f = Fixture::new("policy");
     success(&mut f.command("policy"));
+    success(&mut f.command("snapshot"));
     let log = fs::read_to_string(f.0.join("door.log")).unwrap();
     assert!(log.contains("errorlevel -45678"), "{log}");
     for (case, code) in [("fatal", 37), ("exit", 57), ("carrier", 38)] {
@@ -50,6 +51,43 @@ fn child() -> Result<()> {
     if case == "fatal" {
         let _ = builder.init();
         panic!("startup should fail");
+    }
+    if case == "snapshot" {
+        let peer = socket::pair(true, "IBM437", true);
+        let mut overrides = opendoors::LaunchOverrides::default();
+        overrides.graphics = Some(opendoors::GraphicsMode::Rip);
+        overrides.time_left = Some(Duration::from_secs(20 * 60));
+        let mut door = builder
+            .drop_file("door32.sys")
+            .overrides(overrides)
+            .hooks(opendoors::Hooks {
+                before_exit: Some(Box::new(|| {
+                    let info = opendoors::exit_info().unwrap();
+                    assert_eq!(info.reason, opendoors::ExitReason::CarrierLost);
+                    assert_eq!(info.errorlevel, 38);
+                    assert_eq!(info.minutes_remaining, 60);
+                    assert!(info.ansi && info.rip);
+                    assert!(!info.hangup);
+                })),
+                ..Default::default()
+            })
+            .init()?;
+        assert_eq!(door.exit_info(), None);
+        assert_eq!(door.withheld_time()?, Duration::from_secs(40 * 60));
+        drop(peer);
+        for _ in 0..100 {
+            if matches!(door.poll(), Err(Error::SessionEnded)) {
+                let info = door.exit_info().unwrap();
+                assert_eq!(info.reason, opendoors::ExitReason::CarrierLost);
+                assert!(matches!(door.set_silent(false), Err(Error::SessionEnded)));
+                door.finish()?;
+                assert_eq!(opendoors::exit_info(), Some(info));
+                println!("completed {case}");
+                return Ok(());
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        panic!("lost carrier did not trigger shutdown");
     }
     if case == "carrier" {
         let peer = socket::pair(true, "IBM437", true);
@@ -125,6 +163,9 @@ fn child() -> Result<()> {
     assert_eq!(door.last_diagnostic()?, None);
     let settings = door.launch_settings()?;
     assert!(settings.silent && settings.force_local);
+    door.set_silent(false)?;
+    assert!(!door.launch_settings()?.silent);
+    door.set_silent(true)?;
     assert_eq!(settings.log_file, std::path::PathBuf::from("door.log"));
     assert_eq!(settings.drop_file, None);
     assert_eq!(settings.max_time, None);
@@ -166,6 +207,10 @@ fn child() -> Result<()> {
         code: -45678,
         hangup: false,
     })?;
+    let info = opendoors::exit_info().unwrap();
+    assert_eq!(info.reason, opendoors::ExitReason::Explicit);
+    assert_eq!(info.errorlevel, -45678);
+    assert!(info.ansi && !info.rip && !info.hangup);
     println!("completed {case}");
     Ok(())
 }

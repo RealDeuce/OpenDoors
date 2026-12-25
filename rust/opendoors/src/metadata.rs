@@ -128,7 +128,7 @@ pub struct LaunchSettings {
     pub max_time: Option<Duration>,
     /// Whether startup explicitly requested local operation.
     pub force_local: bool,
-    /// Whether startup requested silent presentation.
+    /// Current silent mode, including changes made during the session.
     pub silent: bool,
 }
 

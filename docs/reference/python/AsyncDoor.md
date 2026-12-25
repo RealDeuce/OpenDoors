@@ -41,6 +41,8 @@ Use `await` for every entry in this table. Durations are `datetime.timedelta`.
 | `user()`, `system()`, `terminal()` | Copy a `User`, `SystemInfo` or `Terminal` snapshot. |
 | `connection()`, `time_remaining()`, `inactivity()` | Read the corresponding [caller and clock values](index.md#caller-and-clock). |
 | `elapsed()`, `reset_inactivity()` | Read the session clock or restart its idle timer. |
+| [`exit_info`](Door-exit_info.md) | Synchronous property. Available even after the worker exits. |
+| [`set_silent(silent)`](Door-set_silent.md) | Await to change silent mode. |
 | `poll()`, `sleep(duration)` | Service the kernel now or delay while the worker continues polling. |
 | `drain_notifications()` | Take queued notifications. The application displays intercepted warnings. |
 | `print(text)`, `println(text="")`, `clear_screen()` | Display literal text, display a line or clear the screen. |

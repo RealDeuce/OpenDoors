@@ -88,6 +88,7 @@ func TestOperatorHooks(t *testing.T) {
 	t.Run("before-exit", func(t *testing.T) {
 		isolated(t, "TestOperatorHooks", "before-exit", false, func(t *testing.T) {
 			var balance int16
+			var saved od.ExitInfo
 			cfg := od.Config{Local: true, Silent: true}
 			setup := od.Setup{Hooks: od.Hooks{BeforeExit: func(context *od.HookContext) {
 				s, err := context.Settings()
@@ -95,8 +96,27 @@ func TestOperatorHooks(t *testing.T) {
 					panic(err)
 				}
 				balance = s.Caller.Minutes
+				var ok bool
+				saved, ok = od.LastExitInfo()
+				if !ok || saved.MinutesRemaining != balance || saved.Reason != od.ReasonExplicit || saved.Hangup {
+					panic("missing exit snapshot")
+				}
 			}}}
-			must(t, cfg.RunWith(setup, func(d *od.Door) error { return nil }))
+			must(t, cfg.RunWith(setup, func(d *od.Door) error {
+				if _, ok := d.ExitInfo(); ok {
+					t.Fatal("early snapshot")
+				}
+				must(t, d.SetSilent(false))
+				s, err := d.Settings()
+				must(t, err)
+				if s.Options.SilentMode {
+					t.Fatal("still silent")
+				}
+				return d.SetSilent(true)
+			}))
+			if got, ok := od.LastExitInfo(); !ok || got != saved {
+				t.Fatal(got, ok)
+			}
 			if balance != 60 {
 				t.Fatal(balance)
 			}

@@ -24,6 +24,7 @@ od_free_split_cmd_line
 od_get_answer
 od_get_cursor
 od_get_dropfile_path
+od_get_exit_info
 od_get_input
 od_get_input_until
 od_get_key
@@ -80,6 +81,7 @@ od_set_input_utf8
 od_set_personality
 od_set_overrides
 od_set_port
+od_set_silent
 od_set_statusline
 od_set_telnet_binary_fallback [windows, unix]
 od_set_user_8bit

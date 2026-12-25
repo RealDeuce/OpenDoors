@@ -91,6 +91,8 @@ diagnostics. [Read](Door-session_policy.md) and
 | [`builder.init()`](DoorBuilder-init.md) | `Result<Door>`. Own the only session on the opening thread. |
 | [`builder.run(application)`](DoorBuilder-run.md) | `Result<T>`. Call `FnOnce(&mut Door) -> Result<T>` and check shutdown. |
 | [`door.finish()`](Door-finish.md), [`door.hangup()`](Door-hangup.md) | Consume the owner and return `Result<()>`. Return to the BBS or disconnect. |
+| [`door.exit_info()`](Door-exit_info.md), [`opendoors::exit_info()`](Door-exit_info.md) | `Option<ExitInfo>`. Read the shutdown snapshot, including from the exit hook. |
+| [`door.set_silent(true)`](Door-set_silent.md) | `Result<()>`. Change silent mode during the session. |
 | [`door.poll()`](Door-poll.md), [`door.sleep(duration)`](Door-sleep.md) | `Result<()>`. Service the kernel during work or a delay. |
 | [`door.reset_inactivity()`](Door-reset_inactivity.md) | `Result<()>`. Restart the idle timer after meaningful activity. |
 
@@ -115,7 +117,7 @@ and leave a fallback arm.
 | --- | --- |
 | `HelpRequested`, `InvalidParameter(name)`, `Encoding` | Launcher help, invalid argument or failed conversion. |
 | `AlreadyInitialized`, `Initialization` | Process already claimed or startup failed. |
-| `SessionEnded`, `Disconnected`, `TimeExpired` | Shutdown, observed caller loss or known expiry. V6 can only report `SessionEnded` for expiry. |
+| `SessionEnded`, `Disconnected`, `TimeExpired` | Shutdown, observed caller loss or known expiry. Check [`exit_info()`](Door-exit_info.md) for the cause of `SessionEnded`. |
 | `NoAnsi`, `Unsupported(feature)`, `Timeout` | Missing screen capability, unsupported operation or expired wait. |
 | `SectionNotFound` | The selected display file has no matching section marker. |
 | `Native { operation, code }`, `Io(error)` | Native diagnostic or an `io::Error`. |

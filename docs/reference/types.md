@@ -98,6 +98,20 @@ Intervals describe elapsed time, not a wall-clock timestamp. Do not store a
 calendar time in `tODMilliSec`, and do not add intervals without considering
 32-bit wraparound.
 
+### `tODExitInfo`
+
+[`od_get_exit_info()`](api/od_get_exit_info.md) returns a read-only snapshot
+owned by OpenDoors. Its fields contain no pointers.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `reason` | `BYTE` | [Shutdown cause](constants/session.md#shutdown-reasons). |
+| `errorlevel` | `INT` | Errorlevel passed to [`od_exit()`](api/od_exit.md), including any custom mapping. |
+| `hangup` | `BOOL` | Whether the door requested a disconnect, independent of carrier state. |
+| `minutes_remaining` | `INT16` | Minutes left after restoring time withheld by the door. |
+| `ansi` | `BOOL` | Session ANSI flag at entry to the exit hook. |
+| `rip` | `BOOL` | Session RIP flag at entry to the exit hook. |
+
 ### `tODSendResult`
 
 ```c

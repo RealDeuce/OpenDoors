@@ -51,7 +51,7 @@ def declarations():
         code = file.read_text(encoding="utf-8")
         lines = code.splitlines()
         for i, line in enumerate(lines):
-            match = re.match(r"pub (struct|enum|type|const) (\w+)", line)
+            match = re.match(r"pub (struct|enum|type|const|fn) (\w+)", line)
             if not match:
                 continue
             kind, name = match.groups()
@@ -63,7 +63,9 @@ def declarations():
                 summary += f"\n\n```rust\n{line}\n```"
             if kind == "const":
                 summary += f"\n\n`{line.split(' =')[0].removeprefix('pub ')}`"
-            rows = list(members(lines, i, kind)) if line.endswith(" {") else []
+            if kind == "fn":
+                summary += f"\n\n```rust\n{line.removesuffix(' {')}\n```"
+            rows = list(members(lines, i, kind)) if kind != "fn" and line.endswith(" {") else []
             result[name] = (summary, rows)
 
         for impl in re.finditer(r"^impl (\w+) \{(.*?)^\}", code, re.M | re.S):

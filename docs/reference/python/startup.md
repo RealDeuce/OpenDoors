@@ -126,7 +126,7 @@ observation without Python hooks.
 
 | Keyword | Arguments and return |
 | --- | --- |
-| `before_exit` | No arguments. Runs as shutdown starts. |
+| `before_exit` | No arguments. Read [`opendoors.exit_info()`](Door-exit_info.md) as shutdown starts. |
 | `before_chat` | No arguments. Return `ChatDecision.ENTER` or `ChatDecision.CANCEL`. Failure cancels entry. |
 | `after_chat` | No arguments. Also runs after cancellation. |
 | `before_shell`, `after_shell` | No arguments. Run around the operator shell. |

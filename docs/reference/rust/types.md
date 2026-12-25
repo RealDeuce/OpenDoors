@@ -10,7 +10,7 @@ These names are exported by `opendoors`. Field types follow the field name. For 
 
 Executor-independent asynchronous access to a single [`Door`](#door).  Enable the `async` feature. Construct the session and any non-Send hooks inside [`AsyncDoor::open`](AsyncDoor-open.md). The worker polls the kernel while the application awaits other work. Dropping the handle requests background cleanup. Await [`AsyncDoor::finish`](AsyncDoor-finish.md) to observe shutdown errors.
 
-Methods · [`call`](AsyncDoor-call.md) · [`clear_input`](AsyncDoor-clear_input.md) · [`clear_screen`](AsyncDoor-clear_screen.md) · [`connection`](AsyncDoor-connection.md) · [`drain_notifications`](AsyncDoor-drain_notifications.md) · [`elapsed`](AsyncDoor-elapsed.md) · [`finish`](AsyncDoor-finish.md) · [`hangup`](AsyncDoor-hangup.md) · [`inactivity`](AsyncDoor-inactivity.md) · [`open`](AsyncDoor-open.md) · [`poll`](AsyncDoor-poll.md) · [`poll_event`](AsyncDoor-poll_event.md) · [`print`](AsyncDoor-print.md) · [`println`](AsyncDoor-println.md) · [`read_event`](AsyncDoor-read_event.md) · [`read_event_timeout`](AsyncDoor-read_event_timeout.md) · [`read_event_until`](AsyncDoor-read_event_until.md) · [`read_key`](AsyncDoor-read_key.md) · [`read_line`](AsyncDoor-read_line.md) · [`reset_inactivity`](AsyncDoor-reset_inactivity.md) · [`shutdown`](AsyncDoor-shutdown.md) · [`sleep`](AsyncDoor-sleep.md) · [`system`](AsyncDoor-system.md) · [`terminal`](AsyncDoor-terminal.md) · [`time_remaining`](AsyncDoor-time_remaining.md) · [`user`](AsyncDoor-user.md)
+Methods · [`call`](AsyncDoor-call.md) · [`clear_input`](AsyncDoor-clear_input.md) · [`clear_screen`](AsyncDoor-clear_screen.md) · [`connection`](AsyncDoor-connection.md) · [`drain_notifications`](AsyncDoor-drain_notifications.md) · [`elapsed`](AsyncDoor-elapsed.md) · [`exit_info`](AsyncDoor-exit_info.md) · [`finish`](AsyncDoor-finish.md) · [`hangup`](AsyncDoor-hangup.md) · [`inactivity`](AsyncDoor-inactivity.md) · [`open`](AsyncDoor-open.md) · [`poll`](AsyncDoor-poll.md) · [`poll_event`](AsyncDoor-poll_event.md) · [`print`](AsyncDoor-print.md) · [`println`](AsyncDoor-println.md) · [`read_event`](AsyncDoor-read_event.md) · [`read_event_timeout`](AsyncDoor-read_event_timeout.md) · [`read_event_until`](AsyncDoor-read_event_until.md) · [`read_key`](AsyncDoor-read_key.md) · [`read_line`](AsyncDoor-read_line.md) · [`reset_inactivity`](AsyncDoor-reset_inactivity.md) · [`set_silent`](AsyncDoor-set_silent.md) · [`shutdown`](AsyncDoor-shutdown.md) · [`sleep`](AsyncDoor-sleep.md) · [`system`](AsyncDoor-system.md) · [`terminal`](AsyncDoor-terminal.md) · [`time_remaining`](AsyncDoor-time_remaining.md) · [`user`](AsyncDoor-user.md)
 
 ## Bitmap
 
@@ -490,6 +490,21 @@ BBS event state. Preserve unknown values on round trips.
 | `Disabled` | The event is defined but inactive. |
 | `Other(u8)` | An unrecognized status byte retained from the record. |
 
+## ExitInfo
+
+Immutable values captured immediately before the exit hook runs.
+
+Related types · [`ExitReason`](#exitreason)
+
+| Member | Meaning |
+| --- | --- |
+| `reason: ExitReason` | Cause of shutdown. |
+| `errorlevel: i32` | Requested native errorlevel, including any configured mapping. |
+| `hangup: bool` | Whether shutdown requested a disconnect. |
+| `minutes_remaining: i16` | Remaining minutes after restoring time withheld by the door. |
+| `ansi: bool` | Session ANSI flag. |
+| `rip: bool` | Session RIP flag. |
+
 ## ExitLevels
 
 Exit codes used by V6 for library-initiated shutdown.
@@ -514,6 +529,20 @@ Related types · [`ExitLevels`](#exitlevels)
 | --- | --- |
 | `levels: Option<ExitLevels>` | None uses the V6 defaults with fatal startup status 1. |
 | `terminate_on_automatic_exit: bool` | Allow V6 to terminate the process on automatic shutdown. Rust destructors do not run in this case. Explicit cleanup still returns. |
+
+## ExitReason
+
+What initiated native shutdown, independent of configured exit levels. Include a wildcard arm when matching.
+
+| Member | Meaning |
+| --- | --- |
+| `Explicit = 0` | The application requested shutdown, including normal scope cleanup. |
+| `CarrierLost = 1` | The caller disconnected. |
+| `Hangup = 2` | An operator requested a disconnect. |
+| `TimeExpired = 3` | The caller ran out of time. |
+| `Inactivity = 4` | The caller exceeded the inactivity limit. |
+| `ReturnToBbs = 5` | The operator returned the caller to the BBS. |
+| `Unknown = 255` | The native library reported an unrecognized reason. |
 
 ## Feature
 
@@ -644,7 +673,7 @@ Related types · [`ChatDecision`](#chatdecision) · [`FrameHook`](#framehook) ·
 
 | Member | Meaning |
 | --- | --- |
-| `before_exit: Option<Hook>` | Run as native shutdown begins. |
+| `before_exit: Option<Hook>` | Run as native shutdown begins. Read [`exit_info`](#exit_info) without reentering the session. |
 | `before_chat: Option<Hook<ChatDecision>>` | Decide whether to enter the chat loop. |
 | `after_chat: Option<Hook>` | Run after chat, including a cancelled entry. |
 | `before_shell: Option<Hook>` | Run before entering the operator shell. |
@@ -768,7 +797,7 @@ Effective launch settings after argument, configuration and drop-file processing
 | `log_file: PathBuf` | Configured log name even when logging is disabled. |
 | `max_time: Option<Duration>` | A zero cap is reported as None. |
 | `force_local: bool` | Whether startup explicitly requested local operation. |
-| `silent: bool` | Whether startup requested silent presentation. |
+| `silent: bool` | Current silent mode, including changes made during the session. |
 
 ## LegacySettings
 
@@ -1485,3 +1514,11 @@ Complete IBM text attributes for a temporary text window.
 | `border: u8` | Attribute for the frame characters. |
 | `title: u8` | Attribute for the title in the frame. |
 | `interior: u8` | Attribute used to fill the inside of the window. |
+
+## exit_info
+
+Read the process's shutdown snapshot, including from a before-exit hook or after consuming the door. Returns `None` until shutdown starts. This reads a saved copy and never enters the native session.
+
+```rust
+pub fn exit_info() -> Option<ExitInfo>
+```

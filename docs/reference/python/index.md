@@ -102,6 +102,10 @@ values are frozen snapshots. Assign a modified `user` or `system` using
 | [`time_remaining`](Door-time_remaining.md) | Whole-minute `timedelta` or `TimeRemaining.AT_MAXIMUM` for a saturated counter. Assign a whole-minute duration, leaving room for any legacy startup deduction. |
 | [`inactivity`](Door-inactivity.md) | Read or assign `Inactivity(timeout, warning=timedelta())`. Use whole seconds through 32767 with warning at most timeout. Zero disables the corresponding timer. |
 
+Use [`door.set_silent(True)`](Door-set_silent.md) to suppress local activity.
+After a kernel shutdown, [`door.exit_info`](Door-exit_info.md) records the reason
+even when the exception is `SessionEnded`.
+
 Call [`poll()`](Door-poll.md) during computation, [`sleep(duration)`](Door-sleep.md) for a finite,
 nonnegative cooperative delay and [`reset_inactivity()`](Door-reset_inactivity.md) after meaningful
 activity. All three return `None`.

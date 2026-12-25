@@ -45,6 +45,8 @@ Use native path bytes on Unix and ASCII on Windows.
 | [`builder.open()`](door_builder-open.md) | Return a noncopyable, nonmovable `door`. Pass it by reference and serialize access. |
 | [`builder.run(work)`](door_builder-run.md) | Invoke `work(door&)`, check shutdown and return the result by value, or return `void` for a void callable. |
 | [`door.finish()`](door-finish.md), [`door.hangup()`](door-hangup.md) | Return to the BBS or request disconnection. Both return `void`. |
+| [`door::exit_info()`](door-exit_info.md) | Read the shutdown snapshot, including after cleanup. |
+| [`door.set_silent(enabled)`](door-set_silent.md) | Change silent mode during the session. |
 | [`door.poll()`](door-poll.md), [`door.sleep(duration)`](door-sleep.md) | Service the kernel during computation or a delay. Both return `void`. |
 
 Keep all guards within the lifetime of the door. Let the binding own native

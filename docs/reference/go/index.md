@@ -89,6 +89,8 @@ Pass a pointer if the helper also registers flags.
 | [`cfg.Run(fn func(*Door) error) error`](Config-Run.md) | Start one session, run `fn` and clean up on return or panic. |
 | [`cfg.RunWith(options Setup, fn func(*Door) error) error`](Config-RunWith.md) | Start a session with native launcher settings and callbacks. |
 | [`d.Hangup() error`](Door-Hangup.md) | Disconnect early. Return from the callback for normal shutdown. |
+| [`d.ExitInfo()`](Door-ExitInfo.md), [`LastExitInfo()`](Door-ExitInfo.md) | Read the saved `(ExitInfo, bool)` even after shutdown. |
+| [`d.SetSilent(silent bool) error`](Door-SetSilent.md) | Change silent mode during the session. |
 | [`d.Poll() error`](Door-Poll.md), [`d.Sleep(duration time.Duration) error`](Door-Sleep.md) | Service the kernel during computation or a delay. |
 | [`d.ResetInactivity() error`](Door-ResetInactivity.md) | Restart the idle timer after meaningful activity. |
 

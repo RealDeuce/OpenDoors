@@ -18,7 +18,7 @@ returns.
 | Member | Signature | When to use it |
 | --- | --- | --- |
 | `no_file` | `void(startup_fields&)` | Supply missing launcher data or select local operation. |
-| `before_exit` | `void(exit_fields&)` | Inspect or amend the record before writeback. |
+| `before_exit` | `void(exit_fields&)` | Inspect or amend the record before writeback. [`door::exit_info()`](door-exit_info.md) preserves the values before any edits. |
 | `config`, `command` | `void(std::string_view, std::string_view)` | Handle a keyword and its options. |
 | `command_flag` | `bool(std::string_view)` | Return true for a flag without a value. |
 | `command_help` | `void()` | Provide launcher help. |

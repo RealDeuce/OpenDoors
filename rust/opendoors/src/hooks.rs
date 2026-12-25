@@ -97,7 +97,7 @@ pub type TimeMessageHook = Box<dyn Fn(&str)>;
 /// never reenter OpenDoors. See [Door::check_callbacks] for panic handling.
 #[derive(Default)]
 pub struct Hooks {
-    /// Run as native shutdown begins.
+    /// Run as native shutdown begins. Read [crate::exit_info] without reentering the session.
     pub before_exit: Option<Hook>,
     /// Decide whether to enter the chat loop.
     pub before_chat: Option<Hook<ChatDecision>>,

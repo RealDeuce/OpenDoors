@@ -162,8 +162,8 @@ nor manages a console. Traditional non-Windows local initialization forces
 this field back to false unless `OPENDOORS_LOCAL_DISPLAY=off`. Unix-like
 standard-I/O sessions can use a nonzero baud value. OpenDoors reads the value
 throughout local-screen and kernel operation.
-Changing it after initialization does not reconstruct resources omitted at
-startup and is unsupported.
+Use [`od_set_silent()`](../api/od_set_silent.md) to change it during a session.
+Clearing the flag does not create display resources omitted at startup.
 
 ## Time and paging state
 

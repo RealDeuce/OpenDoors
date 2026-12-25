@@ -127,6 +127,16 @@ impl AsyncDoor {
         self.submit(move |state| work(state.active()?))?.await
     }
 
+    /// Read the saved shutdown snapshot without scheduling worker activity.
+    pub fn exit_info(&self) -> Option<crate::ExitInfo> {
+        crate::exit_info()
+    }
+
+    /// Change silent mode on the owning thread.
+    pub async fn set_silent(&mut self, silent: bool) -> Result<()> {
+        self.call(move |d| d.set_silent(silent)).await
+    }
+
     /// Service the kernel immediately.
     pub async fn poll(&mut self) -> Result<()> {
         self.call(Door::poll).await

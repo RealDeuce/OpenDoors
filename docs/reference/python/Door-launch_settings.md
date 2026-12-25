@@ -15,7 +15,7 @@ Related types · [`LaunchSettings`](types.md#launchsettings)
 Read the effective paths, local and silent flags, and maximum duration after the
 launcher and configuration file have run. A discovered file need not appear in
 `drop_file`. A zero cap becomes `None`, and the log path can be present even when
-logging is disabled.
+logging is disabled. The `silent` flag reflects [runtime changes](Door-set_silent.md).
 
 ## Return value
 

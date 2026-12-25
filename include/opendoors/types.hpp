@@ -11,6 +11,18 @@
 
 namespace opendoors {
 
+enum class exit_reason {
+    explicit_exit, carrier_lost, hangup, time_expired, inactivity, return_to_bbs
+};
+
+struct exit_info {
+    exit_reason reason;
+    int errorlevel;
+    bool hangup;
+    short minutes_remaining;
+    bool ansi, rip;
+};
+
 enum class errc {
     invalid_argument, already_initialized, wrong_thread, initialization,
     encoding, unsupported, disconnected, session_ended, timeout, native,

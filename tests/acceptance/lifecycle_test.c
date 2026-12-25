@@ -1,11 +1,13 @@
 #include "test_support.h"
 
 static int before_exit_calls;
+static const tODExitInfo *observed;
 static int kernel_exit_calls;
 static int sleep_kernel_calls;
 
 static void ODCALLBACK BeforeExit(void)
 {
+   observed = od_get_exit_info();
    ++before_exit_calls;
    od_control.od_noexit = TRUE;
 }
@@ -31,6 +33,8 @@ int main(int argc, char **argv)
    OD_TEST_CHECK(od_set_telnet_binary_fallback(TRUE, FALSE));
 #endif
 
+   OD_TEST_CHECK(od_get_exit_info() == NULL);
+   OD_TEST_CHECK(!od_set_silent(TRUE));
    ODTestConfigureLocal();
    strcpy(od_control.od_prog_name, "Acceptance Door");
    strcpy(od_control.od_prog_version, "1.0");
@@ -97,6 +101,13 @@ int main(int argc, char **argv)
    OD_TEST_CHECK(od_control.od_color_delimiter == '`');
    OD_TEST_CHECK(od_control.od_error == ERR_NONE);
    OD_TEST_CHECK(od_control_get() == &od_control);
+   OD_TEST_CHECK(od_get_exit_info() == NULL);
+   {
+      BOOL original = od_control.od_silent_mode;
+      OD_TEST_CHECK(od_set_silent(!original));
+      OD_TEST_CHECK(od_control.od_silent_mode == !original);
+      OD_TEST_CHECK(od_set_silent(original));
+   }
 
    od_set_statusline(STATUS_NONE);
    od_set_statusline(STATUS_NORMAL);
@@ -147,6 +158,10 @@ int main(int argc, char **argv)
    }
    OD_TEST_CHECK(kernel_exit_calls == 1);
    OD_TEST_CHECK(before_exit_calls == 1);
+   OD_TEST_CHECK(observed != NULL && observed == od_get_exit_info());
+   OD_TEST_CHECK(observed->reason == OD_EXIT_EXPLICIT && observed->errorlevel == 23);
+   OD_TEST_CHECK(!observed->hangup && observed->ansi && !observed->rip);
+   OD_TEST_CHECK(!od_set_silent(TRUE));
    OD_TEST_CHECK(od_control_get() == NULL);
    OD_TEST_CHECK(od_control.od_error == ERR_GENERALFAILURE);
    od_control.od_error = ERR_NONE;

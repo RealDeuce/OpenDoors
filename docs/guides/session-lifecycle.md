@@ -64,3 +64,22 @@ still directly inspect
 [`od_window_remove()`](../reference/api/od_window_remove.md) to release any
 remaining window handles without restoring the screen. Perform all other
 work without calling OpenDoors.
+
+## Inspecting shutdown
+
+The kernel can end a session inside an input, output or polling call.
+Once shutdown starts, read the saved [exit information](../reference/types.md#todexitinfo)
+without making another call on the live session. A caller who disconnected
+can have `hangup` false because OpenDoors did not request the disconnect.
+
+| Language | Saved exit information | Change silent mode while active |
+| --- | --- | --- |
+| C | [`od_get_exit_info()`](../reference/api/od_get_exit_info.md) | [`od_set_silent(TRUE)`](../reference/api/od_set_silent.md) |
+| C++ | [`door::exit_info()`](../reference/cpp/door-exit_info.md) | [`d.set_silent(true)`](../reference/cpp/door-set_silent.md) |
+| Go | [`opendoors.LastExitInfo()`](../reference/go/Door-ExitInfo.md) | [`d.SetSilent(true)`](../reference/go/Door-SetSilent.md) |
+| Python | [`opendoors.exit_info()`](../reference/python/Door-exit_info.md) | [`door.set_silent(True)`](../reference/python/Door-set_silent.md) |
+| Rust | [`opendoors::exit_info()`](../reference/rust/Door-exit_info.md) | [`door.set_silent(true)?`](../reference/rust/Door-set_silent.md) |
+
+Read the snapshot from the exit hook if the process will terminate. For a
+returning session it also remains available after cleanup. A typical use is
+to record the reason and remaining minutes after the door returns to its host.

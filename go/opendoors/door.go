@@ -225,6 +225,59 @@ func (d *Door) Finish(level int32, hangup bool) error {
 	return s.close(level, hangup)
 }
 
+// ExitReason identifies the cause of shutdown independently of the exit level.
+type ExitReason uint8
+
+// Shutdown causes. The Exit* indices into SessionOptions.ExitLevels are separate.
+const (
+	ReasonExplicit    ExitReason = native.ReasonExplicit
+	ReasonCarrierLost ExitReason = native.ReasonCarrierLost
+	ReasonHangup      ExitReason = native.ReasonHangup
+	ReasonTimeExpired ExitReason = native.ReasonTimeExpired
+	ReasonInactivity  ExitReason = native.ReasonInactivity
+	ReasonReturnToBBS ExitReason = native.ReasonReturnToBBS
+)
+
+// ExitInfo captures the session just before BeforeExit, after restoring withheld time.
+type ExitInfo struct {
+	Reason           ExitReason
+	ErrorLevel       int32
+	Hangup           bool
+	MinutesRemaining int16
+	ANSI, RIP        bool
+}
+
+var savedExit atomic.Pointer[ExitInfo]
+
+// LastExitInfo returns a copy of the process's shutdown snapshot. The second
+// result is false until shutdown starts. It is safe inside BeforeExit and
+// after Run returns.
+func LastExitInfo() (ExitInfo, bool) {
+	if info := savedExit.Load(); info != nil {
+		return *info, true
+	}
+	return ExitInfo{}, false
+}
+
+// ExitInfo returns the saved snapshot even after ErrSessionEnded.
+func (d *Door) ExitInfo() (ExitInfo, bool) {
+	if d == nil || d.state == nil {
+		return ExitInfo{}, false
+	}
+	return LastExitInfo()
+}
+
+// SetSilent changes silent mode for subsequent local activity.
+// It does not create a display or repeat startup prompts.
+func (d *Door) SetSilent(silent bool) error {
+	s, err := d.enter()
+	if err != nil {
+		return err
+	}
+	defer s.mu.Unlock()
+	return s.result("silent mode", native.SetSilent(silent))
+}
+
 // Poll services the cooperative kernel during computation between I/O calls.
 func (d *Door) Poll() error {
 	s, err := d.enter()

@@ -133,6 +133,12 @@ pub const ERR_GENERALFAILURE: u32 = 8;
 pub const ERR_NOTHINGWAITING: u32 = 9;
 pub const ERR_NOMATCH: u32 = 10;
 pub const ERR_UNSUPPORTED: u32 = 11;
+pub const OD_EXIT_EXPLICIT: u32 = 0;
+pub const OD_EXIT_CARRIER_LOST: u32 = 1;
+pub const OD_EXIT_HANGUP: u32 = 2;
+pub const OD_EXIT_TIME_EXPIRED: u32 = 3;
+pub const OD_EXIT_INACTIVITY: u32 = 4;
+pub const OD_EXIT_RETURN_TO_BBS: u32 = 5;
 pub const ERRORLEVEL_ENABLE: u32 = 0;
 pub const ERRORLEVEL_CRITICAL: u32 = 1;
 pub const ERRORLEVEL_NOCARRIER: u32 = 2;
@@ -649,6 +655,16 @@ pub struct tODControl {
     pub od_menu_highlight_col: BYTE,
     pub od_menu_highkey_col: BYTE,
 }
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct tODExitInfo {
+    pub reason: BYTE,
+    pub errorlevel: INT,
+    pub hangup: BOOL,
+    pub minutes_remaining: INT16,
+    pub ansi: BOOL,
+    pub rip: BOOL,
+}
 unsafe extern "C" {
     pub static mut od_control: tODControl;
 }
@@ -686,6 +702,12 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     pub fn od_control_get() -> *mut tODControl;
+}
+unsafe extern "C" {
+    pub fn od_get_exit_info() -> *const tODExitInfo;
+}
+unsafe extern "C" {
+    pub fn od_set_silent(silent: BOOL) -> BOOL;
 }
 unsafe extern "C" {
     pub fn od_local_display_is_tty() -> BOOL;

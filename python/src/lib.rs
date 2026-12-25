@@ -270,6 +270,10 @@ impl Session {
         Err(Unsupported::new_err("SIGHUP requires Unix"))
     }
 
+    fn set_silent(&self, py: Python<'_>, silent: bool) -> PyResult<()> {
+        self.call(py, |d| d.set_silent(silent))
+    }
+
     fn poll(&self, py: Python<'_>) -> PyResult<()> {
         self.call(py, Door::poll)
     }
@@ -1066,6 +1070,20 @@ fn decode(enc: &Value<'_>, data: &[u8]) -> PyResult<String> {
     Encoding::read(enc)?.decode(data).map_err(translate)
 }
 #[pyfunction]
+fn exit_info() -> Option<(u8, i32, bool, i16, bool, bool)> {
+    od::exit_info().map(|info| {
+        (
+            info.reason as u8,
+            info.errorlevel,
+            info.hangup,
+            info.minutes_remaining,
+            info.ansi,
+            info.rip,
+        )
+    })
+}
+
+#[pyfunction]
 fn split_command_line(command: &[u8]) -> PyResult<Vec<Vec<u8>>> {
     od::DoorBuilder::split_command_line(command).map_err(translate)
 }
@@ -1079,6 +1097,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PersonalityContext>()?;
     m.add("HEADER_VERSION", od::HEADER_VERSION)?;
     m.add("USAGE", od::USAGE)?;
+    m.add_function(wrap_pyfunction!(exit_info, m)?)?;
     m.add_function(wrap_pyfunction!(encode, m)?)?;
     m.add_function(wrap_pyfunction!(decode, m)?)?;
     m.add_function(wrap_pyfunction!(split_command_line, m)?)?;

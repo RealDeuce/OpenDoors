@@ -84,6 +84,10 @@ int main(int argc, char** argv)
         auto d = local.program(std::string("Café"), "1").open();
         auto* control = od_control_get();
         CHECK(control->od_noexit && control->od_before_exit);
+        CHECK(!d.exit_info());
+        d.set_silent(false);
+        CHECK(!control->od_silent_mode);
+        d.set_silent(true);
         CHECK(control->od_prog_name == "Caf\x82"sv);
         CHECK(control->user_ansi && control->user_timelimit == 60);
         check_reopen();
@@ -104,6 +108,13 @@ int main(int argc, char** argv)
             expect(errc::session_ended, [&] { d.poll(); });
     }
     check_reopen();
+    auto info = door::exit_info();
+    CHECK(info && info->reason == exit_reason::explicit_exit);
+    CHECK(info->hangup == (scenario == "hangup"));
+    if (scenario == "automatic") {
+        CHECK(info->errorlevel == 23 && info->minutes_remaining == 60);
+        CHECK(info->ansi && !info->rip);
+    }
     CHECK(od_control_get() == nullptr);
     CHECK(od_control.od_error == ERR_GENERALFAILURE);
     std::cout << "completed\n";

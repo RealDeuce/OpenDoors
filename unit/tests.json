@@ -261,6 +261,8 @@
     {"source":"src/ODInEx2.c","function":"ODExitInfoRA2Endian","case":"unit/cases/ODInEx2/ODExitInfoRA2Endian.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODInEx2.c","function":"ODReadExitInfoPrimitive","case":"unit/cases/ODInEx2/ODReadExitInfoPrimitive.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODInEx2.c","function":"ODWriteExitInfoPrimitive","case":"unit/cases/ODInEx2/ODWriteExitInfoPrimitive.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODInEx2.c","function":"od_get_exit_info","case":"unit/cases/ODInEx2/od_get_exit_info.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODInEx2.c","function":"od_set_silent","case":"unit/cases/ODInEx2/od_set_silent.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODInEx2.c","function":"od_exit","case":"unit/cases/ODInEx2/od_exit.c","platforms":["unix","windows","dos16","dos32"],"configurations":[{"name":"release"},{"name":"diagnostics","defines":["OD_DIAGNOSTICS=1"]}]},
     {"source":"src/ODSpawn.c","function":"od_spawn","case":"unit/cases/ODSpawn/od_spawn.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODSpawn.c","function":"od_spawnvpe","case":"unit/cases/ODSpawn/od_spawnvpe_wrapper.c","platforms":["unix","windows","dos16","dos32"]},

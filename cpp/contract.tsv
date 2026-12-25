@@ -8,6 +8,7 @@ compatibility-alias	native	C source compatibility	od_rbbs_node od_registered_to 
 compatibility-alias	native	C source compatibility	ra_emsi_crtdef ra_emsi_protocols ra_emsi_requests ra_emsi_session ra_emsi_software ra_error_free ra_file_area ra_firstcall ra_forward_to ra_hold_attr1
 compatibility-alias	native	C source compatibility	ra_hold_attr2 ra_hold_len ra_language ra_menustack ra_menustackpointer ra_msg_area ra_screenwidth ra_subdate ra_sysop_next ra_userhandle
 compatibility-alias	native	C source compatibility	user_credit
+constant	lifecycle	Shutdown snapshot and runtime silent mode	OD_EXIT_CARRIER_LOST OD_EXIT_EXPLICIT OD_EXIT_HANGUP OD_EXIT_INACTIVITY OD_EXIT_RETURN_TO_BBS OD_EXIT_TIME_EXPIRED
 constant	caller	Builder settings and local defaults	OD_OVERRIDE_BBSNAME OD_OVERRIDE_COLUMNS OD_OVERRIDE_CONNECTION OD_OVERRIDE_DROP OD_OVERRIDE_ENCODING OD_OVERRIDE_GRAPHICS OD_OVERRIDE_LOCAL OD_OVERRIDE_LOCATION OD_OVERRIDE_NODE OD_OVERRIDE_ROWS OD_OVERRIDE_SECURITY OD_OVERRIDE_SILENT OD_OVERRIDE_TIME OD_OVERRIDE_TIMELEFT OD_OVERRIDE_USERNAME DIS_INFOFILE DIS_NAME_PROMPT DIS_SIGHUP
 constant	caller	Caller and terminal snapshots	BBSDEVDRP
 constant	caller	Caller and terminal snapshots	DOORDROPINI
@@ -73,6 +74,7 @@ control-field	native_failure	Callbacks and hotkeys	od_local_input od_no_file_fun
 control-field	native_failure	Connection and carrier transitions	baud
 control-field	services	Bounded notifications	od_cafter_chat od_cbefore_chat od_time_msg_func
 control-field	services	Logging, menus and operator paging	od_logfile_name
+function	lifecycle	Shutdown snapshot and runtime silent mode	od_get_exit_info od_set_silent
 function	caller	Caller and terminal snapshots	od_get_user_id
 function	capabilities	Byte prompts and interactive editors	od_edit_str od_get_answer od_get_key od_input_str od_multiline_edit
 function	capabilities	Character output, color and markup	od_disp_str od_emulate od_printf od_putch od_repeat od_color_config
@@ -104,6 +106,7 @@ global	native	Use the accessor internally	od_control
 personality-function	capabilities	Windows static console SDK	ODScrnDisplayBuffer ODScrnDisplayChar ODScrnDisplayString ODScrnGetText ODScrnPrintf ODScrnPutText ODScrnSetAttribute ODScrnSetCursorPos ODStatAddKey ODStatForceStatusUpdate
 personality-function	capabilities	Windows static console SDK	ODStatGetUserAge ODStatRemoveKey
 personality-global	capabilities	Windows static console SDK	szStatusText
+type	lifecycle	Shutdown snapshot and runtime silent mode	tODExitInfo
 type	capabilities	Native types behind C++ values	OD_COMPONENT OD_PERSONALITY_PROC UINT tODEditMenuResult tODEditOptions tODEditTextFormat
 type	consumer	ABI types used privately by the adapter	BOOL BYTE DWORD INT INT16 WORD tODControl
 type	input	Cooperative deadlines and inactivity	tODMilliSec

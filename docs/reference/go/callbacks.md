@@ -68,7 +68,7 @@ return (od.Config{}).RunWith(setup, func(d *od.Door) error {
 | `BeforeChat(ctx) bool` | Return true to allow [Door.Chat](Door-Chat.md), false to cancel it. |
 | `AfterChat(ctx)` | Called during chat cleanup after the closing message. |
 | `BeforeShell(ctx)`, `AfterShell(ctx)` | Surround the operator’s local command shell. Use [Door.RunProgram](Door-RunProgram.md) to launch a specific program yourself. |
-| `BeforeExit(ctx)` | Runs during native shutdown after time accounting, before supported drop-file rewrites and communications closure. Applies to native-initiated shutdown too. |
+| `BeforeExit(ctx)` | Runs during native shutdown after time accounting, before supported drop-file rewrites and communications closure. Read [`LastExitInfo()`](Door-ExitInfo.md) here, including during automatic shutdown. |
 
 `Help()` and `Configure()` are Windows GUI commands. They run on the frame
 thread and receive no session context. Do not touch the door, native state

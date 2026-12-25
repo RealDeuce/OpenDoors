@@ -96,10 +96,9 @@ static void releases_only_owned_screen_storage(void)
    UT_ASSERT_EQ_UINT(1, ut_free_calls); UT_ASSERT_EQ_PTR(memory, ut_freed[0]);
    UT_ASSERT_EQ_PTR(NULL, pAllocatedBufferMemory); UT_ASSERT_EQ_PTR(NULL, pScrnBuffer);
 #else
-   od_control.od_silent_mode = FALSE; pAllocatedBufferMemory = memory;
+   pAllocatedBufferMemory = NULL;
    utt_ODScrnShutdown(); UT_ASSERT_EQ_UINT(0, ut_free_calls);
-   od_control.od_silent_mode = TRUE; pAllocatedBufferMemory = NULL;
-   utt_ODScrnShutdown(); UT_ASSERT_EQ_UINT(0, ut_free_calls);
+   /* A silent startup allocated a buffer, then the door unmuted. */
    pAllocatedBufferMemory = memory; pScrnBuffer = memory;
    utt_ODScrnShutdown(); UT_ASSERT_EQ_UINT(1, ut_free_calls);
    UT_ASSERT_EQ_PTR(NULL, pAllocatedBufferMemory); UT_ASSERT_EQ_PTR(NULL, pScrnBuffer);

@@ -83,8 +83,8 @@ pub use input::{
 };
 pub use output::{ColorMarkup, ColorWord, Destination, FileDisplay, ListingColors, SendError};
 pub use policy::{
-    ExitLevels, ExitPolicy, Feature, Graphics, PagePolicy, Paging, SessionPolicy, Shutdown,
-    StatusLine,
+    exit_info, ExitInfo, ExitLevels, ExitPolicy, ExitReason, Feature, Graphics, PagePolicy, Paging,
+    SessionPolicy, Shutdown, StatusLine,
 };
 pub use popup::{Border, DisplayStyle, Popup, PopupMenu, PopupResult};
 pub use process::Program;
@@ -126,6 +126,17 @@ impl Door {
     /// Configure a door without entering the native library.
     pub fn builder() -> DoorBuilder {
         DoorBuilder::default()
+    }
+
+    /// Read the saved [exit_info] even after [Error::SessionEnded].
+    pub fn exit_info(&self) -> Option<ExitInfo> {
+        exit_info()
+    }
+
+    /// Change silent mode for subsequent local activity. This does not
+    /// create a display or repeat startup prompts.
+    pub fn set_silent(&mut self, silent: bool) -> Result<()> {
+        self.session.set_silent(silent)
     }
 
     /// Service the cooperative kernel during computation between I/O calls.

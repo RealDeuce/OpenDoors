@@ -22,8 +22,7 @@ Returns `void` on success.
 ## Errors
 
 Carrier loss, a time limit or an operator action can end the session during the call.
-Stop normal work on `errc::session_ended`. A generic shutdown does not identify the
-cause.
+Stop normal work on `errc::session_ended`. Read [`exit_info`](door-exit_info.md) for the cause.
 
 ## Example
 

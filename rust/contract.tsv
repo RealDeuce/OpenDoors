@@ -123,6 +123,12 @@ constant	DIS_INFOFILE	windows,unix,dos16,dos32	adapter	Exit, session and feature
 constant	DIS_LOCAL_INPUT	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs
 constant	DIS_LOCAL_OVERRIDE	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs
 constant	DIS_NAME_PROMPT	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs
+constant	OD_EXIT_CARRIER_LOST	windows,unix,dos16,dos32	adapter	Shutdown snapshot	check_abi.py,policy.rs
+constant	OD_EXIT_EXPLICIT	windows,unix,dos16,dos32	adapter	Shutdown snapshot	check_abi.py,policy.rs
+constant	OD_EXIT_HANGUP	windows,unix,dos16,dos32	adapter	Shutdown snapshot	check_abi.py,policy.rs
+constant	OD_EXIT_INACTIVITY	windows,unix,dos16,dos32	adapter	Shutdown snapshot	check_abi.py,policy.rs
+constant	OD_EXIT_RETURN_TO_BBS	windows,unix,dos16,dos32	adapter	Shutdown snapshot	check_abi.py,policy.rs
+constant	OD_EXIT_TIME_EXPIRED	windows,unix,dos16,dos32	adapter	Shutdown snapshot	check_abi.py,policy.rs
 constant	OD_OVERRIDE_BBSNAME	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
 constant	OD_OVERRIDE_COLUMNS	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,config.rs
 constant	OD_OVERRIDE_CONNECTION	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
@@ -620,6 +626,7 @@ function	od_free_split_cmd_line	windows,unix,dos16,dos32	adapter	Native command 
 function	od_get_answer	windows,unix,dos16,dos32	adapter	Legacy byte queue and choices	check_abi.py,input.rs
 function	od_get_cursor	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
 function	od_get_dropfile_path	windows,unix,dos16,dos32	adapter	Drop file path	check_abi.py,caller.rs
+function	od_get_exit_info	windows,unix,dos16,dos32	adapter	Shutdown snapshot	check_abi.py,policy.rs
 function	od_get_input	windows,unix,dos16,dos32	adapter	Session clock and translated or raw events	check_abi.py,input.rs
 function	od_get_input_until	windows,unix,dos16,dos32	adapter	Session clock and translated or raw events	check_abi.py,input.rs
 function	od_get_key	windows,unix,dos16,dos32	adapter	Legacy byte queue and choices	check_abi.py,input.rs
@@ -676,6 +683,7 @@ function	od_set_input_utf8	windows,unix,dos16,dos32	adapter	Leave decoding to th
 function	od_set_personality	windows,unix,dos16,dos32	adapter	Windows console registration and named selection	check_abi.py,console.rs
 function	od_set_overrides	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
 function	od_set_port	windows,unix,dos16,dos32	adapter	Line settings and DTR	check_abi.py,connection.rs
+function	od_set_silent	windows,unix,dos16,dos32	adapter	Runtime silent mode	check_abi.py,policy.rs
 function	od_set_statusline	windows,unix,dos16,dos32	adapter	Status selection, hidden state and complete redraw	check_abi.py,console.rs
 function	od_set_telnet_binary_fallback	windows,unix	adapter	Telnet binary directions	check_abi.py,transport.rs
 function	od_set_user_8bit	windows,unix,dos16,dos32	adapter	Terminal capabilities and negotiation	check_abi.py,connection.rs
@@ -730,6 +738,7 @@ type	tODControl	windows,unix,dos16,dos32	adapter	Session	check_abi.py,lifecycle.
 type	tODEditMenuResult	windows,unix,dos16,dos32	adapter	Typed field and multiline editors	check_abi.py,editors.rs
 type	tODEditOptions	windows,unix,dos16,dos32	adapter	Typed field and multiline editors	check_abi.py,editors.rs
 type	tODEditTextFormat	windows,unix,dos16,dos32	adapter	Typed field and multiline editors	check_abi.py,editors.rs
+type	tODExitInfo	windows,unix,dos16,dos32	adapter	Shutdown snapshot	check_abi.py,policy.rs
 type	tODInputEvent	windows,unix,dos16,dos32	adapter	InputEvent and line input	check_abi.py,input.rs
 type	tODInputEventType	windows,unix,dos16,dos32	adapter	InputEvent and line input	check_abi.py,input.rs
 type	tODMilliSec	windows,unix,dos16,dos32	adapter	InputEvent and line input	check_abi.py,input.rs

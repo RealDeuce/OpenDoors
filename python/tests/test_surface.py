@@ -6,6 +6,7 @@ import opendoors
 # Rust's backend disposition table in rust/contract.tsv owns the C mapping.
 # Each group names an installed-wheel test and the operations it exercises.
 OWNERS = {
+    "Sessions.test_exit_snapshot": "exit_info set_silent",
     "Sessions.test_local": "from_args user println poll",
     "Sessions.test_thread": "close hangup notify_hangup",
     "Sessions.test_data": "system terminal connection time_remaining inactivity",
@@ -60,7 +61,7 @@ class Surface(unittest.TestCase):
             ColorWord CommMethod Communications ConfigKeyword Connection ConsolePersonality
             CustomLine CustomLogin Destination Disconnected DisplayStyle Door DoorError
             DropFileFormat DropFileInfo EditAction EditedField EditedText Encoding EventStatus
-            ExitLevels ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Graphics GraphicsMode
+            ExitInfo ExitReason exit_info ExitLevels ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Graphics GraphicsMode
             HEADER_VERSION Inactivity InitializationError InputEvent InputMode InputSource Key
             KeyKind LaunchOverrides LaunchSettings LegacySettings LineSettings ListingColors LocalScreen LogMessage
             MenuAction MenuResult MissingFile MouseButtons MultilineOptions NativeError

@@ -8,6 +8,9 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Added a shutdown snapshot and runtime silent-mode control in all five
+  languages. The snapshot records the reason independently of the configured
+  errorlevel and stays available after automatic shutdown.
 - Fixed Unix input polling and output when a legacy drop file supplies a
   zero baud rate for an open stream. Numbered local callers on implicit
   COM0 standard I/O can still receive output after input reaches EOF.

@@ -226,6 +226,10 @@ static void ut_before_exit(void)
 #endif
 {
    UT_FLUSHED();
+   UT_ASSERT(bExitInfoReady);
+   UT_ASSERT_EQ_INT(23, exitInfo.minutes_remaining);
+   UT_ASSERT_EQ_INT(7, exitInfo.errorlevel);
+   UT_ASSERT(!exitInfo.hangup);
    ++ut_before_exit_calls;
    utt_od_exit(99, TRUE);
 }
@@ -239,6 +243,8 @@ static void reset_exit(void)
 {
    unsigned index;
    ut_restored = ut_wildcat_writes = ut_primary_opens = 0;
+   bExitInfoReady = FALSE;
+   btExitReason = 0;
    odWildcat.path = NULL;
    odWildcat.lines = 0;
    bLauncherSession = bLauncherDeadlineSet = FALSE;
@@ -282,7 +288,12 @@ static void defers_nested_noexit_teardown(void)
 {
    reset_exit();
    ut_nested_api = TRUE;
+   btExitReason = OD_EXIT_CARRIER_LOST;
+   od_control.user_ansi = od_control.user_rip = TRUE;
    utt_od_exit(23, FALSE);
+   UT_ASSERT(bExitInfoReady && exitInfo.ansi && exitInfo.rip);
+   UT_ASSERT_EQ_INT(OD_EXIT_CARRIER_LOST, exitInfo.reason);
+   UT_ASSERT_EQ_INT(23, exitInfo.errorlevel);
    UT_ASSERT_EQ_INT(kODLifecycleExitPending, eODLifecycleState);
    UT_ASSERT_EQ_INT(TRUE, bODInitialized);
    UT_ASSERT_EQ_INT(23, nODPendingExitErrorLevel);

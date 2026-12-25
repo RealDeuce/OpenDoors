@@ -61,6 +61,11 @@ drop-file baud value, but before any door-information file is rewritten or
 communications resource is closed. A recursive call to [`od_exit()`](od_exit.md) from that
 callback is ignored.
 
+Use [`od_get_exit_info()`](od_get_exit_info.md) in that callback or after a
+returning shutdown to read the cause, errorlevel, hangup request, restored
+minutes and session graphics flags. The snapshot precedes callback edits
+and restoration of session-only overrides.
+
 Only formats for which OpenDoors has a rewrite implementation are updated. For
 the extended RemoteAccess and QuickBBS `EXITINFO.BBS` variants, the fields
 available in that record are copied back. Several supported text formats are

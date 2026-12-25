@@ -52,8 +52,35 @@ pub(crate) fn notify_hangup() {
 // process-lifetime, cannot unwind and never reaches back into a Rust borrow.
 static EXITING: AtomicBool = AtomicBool::new(false);
 
+static EXIT_INFO: std::sync::OnceLock<crate::ExitInfo> = std::sync::OnceLock::new();
+
+pub(crate) fn exit_info() -> Option<crate::ExitInfo> {
+    EXIT_INFO.get().copied()
+}
+
 unsafe extern "C" fn before_exit() {
     EXITING.store(true, Ordering::Release);
+    use crate::ExitReason;
+    // SAFETY: The owner is inside the native exit hook. This accessor only
+    // reads immutable, process-lifetime storage published before the hook.
+    if let Some(v) = unsafe { sys::od_get_exit_info().as_ref() } {
+        let _ = EXIT_INFO.set(crate::ExitInfo {
+            reason: match u32::from(v.reason) {
+                sys::OD_EXIT_EXPLICIT => ExitReason::Explicit,
+                sys::OD_EXIT_CARRIER_LOST => ExitReason::CarrierLost,
+                sys::OD_EXIT_HANGUP => ExitReason::Hangup,
+                sys::OD_EXIT_TIME_EXPIRED => ExitReason::TimeExpired,
+                sys::OD_EXIT_INACTIVITY => ExitReason::Inactivity,
+                sys::OD_EXIT_RETURN_TO_BBS => ExitReason::ReturnToBbs,
+                _ => ExitReason::Unknown,
+            },
+            errorlevel: v.errorlevel,
+            hangup: v.hangup != 0,
+            minutes_remaining: v.minutes_remaining,
+            ansi: v.ansi != 0,
+            rip: v.rip != 0,
+        });
+    }
     notifications::ending();
     hooks::ending();
 }
@@ -377,6 +404,13 @@ impl Session {
             return Ok(());
         }
         self.unsolicited_output(previous).map(|_| ())
+    }
+
+    pub(crate) fn set_silent(&mut self, silent: bool) -> Result<()> {
+        // SAFETY: boolean enforces exclusive access to an active session.
+        self.boolean("silent mode", || unsafe {
+            sys::od_set_silent(silent.into())
+        })
     }
 
     pub(crate) fn poll(&mut self) -> Result<()> {

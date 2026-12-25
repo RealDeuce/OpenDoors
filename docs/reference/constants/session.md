@@ -76,6 +76,35 @@ Use [`od_open_handle`](../control/connection.md#od_open_handle) and [`od_use_soc
 
 Run locally. The default node is zero. An explicit path may supply a local caller record.
 
+## Shutdown reasons
+
+The `reason` field of [`tODExitInfo`](../types.md#todexitinfo) identifies
+what initiated shutdown. A configured errorlevel can have a different value.
+
+### `OD_EXIT_EXPLICIT`
+
+The application requested shutdown, including normal binding cleanup.
+
+### `OD_EXIT_CARRIER_LOST`
+
+The kernel detected that the caller disconnected.
+
+### `OD_EXIT_HANGUP`
+
+The operator requested a hangup.
+
+### `OD_EXIT_TIME_EXPIRED`
+
+The caller ran out of session time.
+
+### `OD_EXIT_INACTIVITY`
+
+The caller exceeded the inactivity limit.
+
+### `OD_EXIT_RETURN_TO_BBS`
+
+The operator requested a return to the BBS.
+
 ## Door-information formats
 
 [`od_control.od_info_type`](../control/connection.md#od_info_type) is set to one

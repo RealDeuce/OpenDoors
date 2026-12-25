@@ -181,7 +181,14 @@ func (o Setup) apply(policy EncodingErrors) error {
 	}
 	h := o.Hooks
 	hooks := native.Hooks{
-		BeforeExit: bindHook(policy, h.BeforeExit), AfterChat: bindHook(policy, h.AfterChat),
+		BeforeExit: func() {
+			reason, level, hangup, minutes, ansi, rip := native.ExitInfo()
+			savedExit.Store(&ExitInfo{ExitReason(reason), level, hangup, minutes, ansi, rip})
+			if h.BeforeExit != nil {
+				withHook(policy, false, h.BeforeExit)
+			}
+		},
+		AfterChat:   bindHook(policy, h.AfterChat),
 		BeforeShell: bindHook(policy, h.BeforeShell), AfterShell: bindHook(policy, h.AfterShell),
 		Kernel: bindHook(policy, h.Kernel), Help: h.Help, Configure: h.Configure, Usage: h.Usage,
 		HotKeys: map[uint16]func(){},
