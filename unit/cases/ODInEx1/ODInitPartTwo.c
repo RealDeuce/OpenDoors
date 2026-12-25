@@ -972,6 +972,7 @@ static void exercises_forced_local_name_and_bps_decisions(void)
    UT_ASSERT_EQ_INT(TRUE, bPromptForUserName);
 
    reset_part_two_fixture();
+   od_control.od_info_type = NO_DOOR_FILE;
    od_control.baud = 0;
    dwForcedBPS = 4800;
    utt_ODInitPartTwo();
@@ -1204,6 +1205,60 @@ static void rejects_local_screen_initialization_failure(void)
 }
 
 #ifdef ODPLAT_NIX
+static void unix_stream_activity_is_independent_of_serial_rate(void)
+{
+   unsigned mode;
+   reset_part_two_fixture();
+   od_control.baud = 0;
+   od_control.od_info_type = DOOR32SYS;
+   od_control.od_silent_mode = TRUE;
+   od_control.od_open_handle = 7;
+   od_control.od_use_socket = TRUE;
+   ut_com_method = kComMethodSocket;
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_INT(COM_SOCKET, od_control.od_com_method);
+   UT_ASSERT(ut_silent_at_screen_init);
+   UT_ASSERT_EQ_INT(1, od_control.baud);
+   UT_ASSERT_EQ_INT(0, dwFileBPS);
+   UT_ASSERT(!od_control.od_force_local);
+
+   /* Only implicit COM0 stdio represents the local console. Inherited
+    * descriptors, forced ports and launcher transports take precedence. */
+   for(mode = 0; mode < 9; ++mode)
+   {
+      BOOL local = FALSE;
+      unsigned ports = 1;
+      DWORD rate = 1, file_rate = 0;
+      reset_part_two_fixture();
+      od_control.od_info_type = TRIBBSSYS;
+      od_control.port = -1;
+      od_control.baud = 0;
+      ut_display_mode = "off";
+      switch(mode)
+      {
+         case 0: local = TRUE; break;
+         case 1: od_control.od_open_handle = 7; break;
+         case 2: od_control.od_use_socket = TRUE;
+                 ut_com_method = kComMethodSocket; break;
+         case 3: nForcedPort = 2; break;
+         case 4: od_control.od_com_method = COM_STDIO; break;
+         case 5: bLauncherSession = TRUE;
+                 nLauncherComMethod = kComMethodStdIO; break;
+         case 6: od_control.od_force_local = TRUE;
+                 local = TRUE; ports = 0; rate = 0; break;
+         case 7: od_control.baud = 19200;
+                 local = TRUE; rate = file_rate = 19200; break;
+         case 8: od_control.od_info_type = NO_DOOR_FILE;
+                 rate = 0; break;
+      }
+      utt_ODInitPartTwo();
+      UT_ASSERT_EQ_INT(local, od_control.od_force_local);
+      UT_ASSERT_EQ_UINT(ports, ut_alloc_calls);
+      UT_ASSERT_EQ_INT(rate, od_control.baud);
+      UT_ASSERT_EQ_INT(file_rate, dwFileBPS);
+   }
+}
+
 static void exercises_unix_local_account_and_terminal_paths(void)
 {
    reset_part_two_fixture();
@@ -1567,6 +1622,7 @@ static const UTTestCase ut_cases[] = {
    {"kernel and exit registration", handles_kernel_failure_and_exit_registration},
    {"operator display off", environment_off_disables_the_display_for_remote_and_local_sessions}
 #ifdef ODPLAT_NIX
+   ,{"Unix stream activity", unix_stream_activity_is_independent_of_serial_rate}
    ,{"UNIX local account", exercises_unix_local_account_and_terminal_paths}
 #endif
 #ifdef OD_UNIX_LOCAL_DISPLAY

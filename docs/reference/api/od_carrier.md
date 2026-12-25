@@ -13,7 +13,8 @@ BOOL od_carrier(void);
 Returns [`TRUE`](../constants/general.md#true) while the active remote
 communications method reports that the caller is still connected. Returns
 [`FALSE`](../constants/general.md#false) when the connection has been lost or
-OpenDoors is operating in local mode.
+the session has no active caller transport. A local Unix caller can use
+[standard I/O](../control/connection.md#baud) with a nonzero rate.
 
 ## Description
 

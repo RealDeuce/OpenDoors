@@ -3750,6 +3750,20 @@ static void ODInitPartTwo(void)
       }
    }
 
+#ifdef ODPLAT_NIX
+   /* A legacy COM0 caller using implicit stdio is local even on a numbered
+    * node. Preserve the stream when selecting the local display below.
+    * Explicit connections and launcher transports retain their own policy. */
+   if(od_control.od_info_type != NO_DOOR_FILE && od_control.port == -1
+      && nForcedPort == -1 && !od_control.od_force_local
+      && !bLauncherSession && !od_control.od_open_handle
+      && !od_control.od_use_socket && !od_control.od_com_method)
+   {
+      od_control.od_force_local = TRUE;
+      od_control.od_com_method = COM_STDIO;
+   }
+#endif
+
    if(ODReserveSessionInitialize() != kODRCSuccess)
    {
       ODInitError("Unable to initialize shared reservations.");
@@ -3988,6 +4002,12 @@ malloc_error:
             exit(od_control.od_errorlevel[1]);
             break;
       }
+#ifdef ODPLAT_NIX
+      /* Some legacy records give no serial rate for an open stream.
+       * Keep dwFileBPS for writeback and enable kernel I/O for play. */
+      if(od_control.od_info_type != NO_DOOR_FILE && !od_control.baud)
+         od_control.baud = 1;
+#endif
    }
 
 #ifndef ODPLAT_WIN32
@@ -4202,7 +4222,12 @@ no_default:
 
    /* If connect speed has not been set yet, then set it to the */
    /* serial port speed.                                        */
-   if(od_control.od_connect_speed == 0)
+   if(od_control.od_connect_speed == 0
+#ifdef ODPLAT_NIX
+      /* Do not report or write back the stream marker as a peer speed. */
+      && (dwFileBPS != 0 || od_control.baud != 1)
+#endif
+     )
    {
       od_control.od_connect_speed = od_control.baud;
    }

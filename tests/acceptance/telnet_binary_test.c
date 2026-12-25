@@ -1,13 +1,15 @@
+#include <stdlib.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
 #define OD_ACCEPTANCE_NO_LOCAL_CONFIG
 #include "test_support.h"
 
-int main(void)
+int main(int argc, char **argv)
 {
    char *args[] = {"door", "-TELNETBINARY", "TX"};
    int fd[2];
+   int rate = argc == 2 ? atoi(argv[1]) : 38400;
    FILE *drop;
    BOOL rx, tx, reported;
    tODInputEvent event;
@@ -20,8 +22,8 @@ int main(void)
    OD_TEST_CHECK(socketpair(AF_UNIX, SOCK_STREAM, 0, fd) == 0);
    drop = fopen("door32.sys", "w");
    OD_TEST_CHECK(drop != NULL);
-   fprintf(drop, "2\n%d\n38400\nAcceptance\n17\nFixture Caller\nAlias\n42\n60\n1\n3\n",
-      fd[0]);
+   fprintf(drop, "2\n%d\n%d\nAcceptance\n17\nFixture Caller\nAlias\n42\n60\n1\n3\n",
+      fd[0], rate);
    OD_TEST_CHECK(fclose(drop) == 0);
    strcpy(od_control.info_path, "door32.sys");
    od_control.od_disable = DIS_NAME_PROMPT | DIS_CARRIERDETECT |
@@ -42,6 +44,7 @@ int main(void)
 
    OD_TEST_CHECK(write(fd[1], offer, sizeof(offer)) == sizeof(offer));
    OD_TEST_CHECK(od_get_input(&event, 1000, GETIN_RAW) && event.chKeyPress == 'A');
+   OD_TEST_CHECK(!od_control.od_force_local && od_control.baud == (DWORD)(rate ? rate : 1));
    OD_TEST_CHECK(od_get_telnet_binary(&rx, &tx, &reported));
    OD_TEST_CHECK(rx && !tx && !reported);
 

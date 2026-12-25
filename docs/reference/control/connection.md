@@ -240,6 +240,17 @@ and perform disconnect handling. [`od_exit()`](../api/od_exit.md) temporarily
 restores the value originally read from the file when rewriting supported
 formats.
 
+On Unix, when a drop-file session opens a socket or standard I/O stream
+with a zero rate, OpenDoors uses `1` during play to enable input polling
+and output. The original zero is retained for file updates. A zero rate
+alone does not make a socket or inherited descriptor local.
+
+A legacy local port (`COM0` or port number zero) using implicit Unix
+standard I/O sets [`od_force_local`](customization.md#od_force_local)
+even with a positive node number. This lets the door finish sending output
+after [end of input](../api/od_carrier.md). An explicit transport such as
+`COM0:STDIO` or an inherited handle keeps its own connection policy.
+
 When [`DIS_BPS_SETTING`](../constants/session.md#dis_bps_setting) is present
 in [`od_control.od_disable`](customization.md#od_disable), the value continues
 to describe the session but is not applied to the serial hardware.
@@ -254,7 +265,8 @@ DWORD od_control.od_connect_speed;
 speed, as distinct from a locked computer-to-modem `baud` rate. It begins at
 zero. GAP/PCBoard `DOOR.SYS` and `TRIBBS.SYS` can supply a separate value. If
 no parser or application has supplied one by the end of initialization,
-OpenDoors copies `baud` into this field.
+OpenDoors copies `baud` into this field. When Unix substitutes `1` for a
+zero rate on an open stream, the unknown peer speed remains zero.
 
 The library reads the value for status lines and for modem-speed simulation in
 [`od_disp_emu()`](../api/od_disp_emu.md) and the display-file functions. It is

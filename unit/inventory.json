@@ -3291,7 +3291,7 @@
           "name": "ODInitPartTwo",
           "signature_line": 3575,
           "body_line": 3592,
-          "end_line": 4298,
+          "end_line": 4323,
           "platforms": [
             "unix",
             "windows",
@@ -3302,9 +3302,9 @@
         },
         {
           "name": "ODInitError",
-          "signature_line": 4298,
-          "body_line": 4313,
-          "end_line": 4350,
+          "signature_line": 4323,
+          "body_line": 4338,
+          "end_line": 4375,
           "platforms": [
             "unix",
             "windows",
@@ -3315,9 +3315,9 @@
         },
         {
           "name": "ODInitLoginDlgProc",
-          "signature_line": 4350,
-          "body_line": 4371,
-          "end_line": 4430,
+          "signature_line": 4375,
+          "body_line": 4396,
+          "end_line": 4455,
           "platforms": [
             "windows"
           ],

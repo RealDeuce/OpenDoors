@@ -8,6 +8,9 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Fixed Unix input polling and output when a legacy drop file supplies a
+  zero baud rate for an open stream. Numbered local callers on implicit
+  COM0 standard I/O can still receive output after input reaches EOF.
 - Unix standard-I/O sessions now send prompts through a pipe without waiting
   for a newline or an application flush. Host stdout buffering is preserved.
 - Added automatic Wildcat! 3.x `USERINFO.DAT` and 4.x `SYSINFO.DAT`

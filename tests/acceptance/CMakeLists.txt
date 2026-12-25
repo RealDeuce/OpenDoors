@@ -284,11 +284,17 @@ if(UNIX)
             RESOURCE_LOCK opendoors-dropfiles TIMEOUT 5
             ENVIRONMENT "BBSDEV_DRP=${CMAKE_CURRENT_BINARY_DIR}/pipe.drp;OPENDOORS_LOCAL_DISPLAY=off")
     endforeach()
+    opendoors_acceptance_test(stdio_eof_tribbs stdio_eof_test.c tribbs)
+    set_tests_properties(acceptance.stdio_eof_tribbs PROPERTIES
+        RESOURCE_LOCK opendoors-dropfiles TIMEOUT 5
+        ENVIRONMENT "OPENDOORS_LOCAL_DISPLAY=off")
     opendoors_acceptance_test(utf8_input utf8_input_test.c)
     set_tests_properties(acceptance.utf8_input PROPERTIES
         ENVIRONMENT "BBSDEV_DRP=${CMAKE_CURRENT_BINARY_DIR}/utf8.drp;OPENDOORS_LOCAL_DISPLAY=off")
     opendoors_acceptance_test(telnet_binary telnet_binary_test.c)
-    set_tests_properties(acceptance.telnet_binary PROPERTIES
+    add_test(NAME acceptance.telnet_binary.zero_rate COMMAND opendoors_acceptance_telnet_binary 0)
+    set_tests_properties(acceptance.telnet_binary acceptance.telnet_binary.zero_rate PROPERTIES
+        TIMEOUT 10
         RESOURCE_LOCK opendoors-dropfiles
         ENVIRONMENT "OPENDOORS_LOCAL_DISPLAY=off;OPENDOORS_TELNET_BINARY=BOTH")
 

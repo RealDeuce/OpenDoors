@@ -15,17 +15,25 @@ int main(int argc, char **argv)
    tODInputEvent event;
    DWORD seconds;
    WORD ms;
-   BOOL manual;
+   BOOL manual, tribbs;
 
    OD_TEST_CHECK(argc == 2);
+   tribbs = strcmp(argv[1], "tribbs") == 0;
    manual = strcmp(argv[1], "manual") == 0;
    OD_TEST_CHECK(pipe(fd) == 0);
    OD_TEST_CHECK(dup2(fd[0], STDIN_FILENO) == STDIN_FILENO);
    if(fd[0] != STDIN_FILENO) close(fd[0]);
-   drop = fopen("pipe.drp", "w");
+   drop = fopen(tribbs ? "tribbs.sys" : "pipe.drp", "w");
    OD_TEST_CHECK(drop != NULL);
-   fprintf(drop, "1.0\nstdio\n\nCaller\nkey\n80\n25\nY\nN\n1.332\n\n"
-      "IBM437\nen-US\nFixture BBS\nTest Board\nTest Sysop\n90\n1\nN\n");
+   if(tribbs)
+   {
+      fprintf(drop, "17\nFixture Caller\nsecret\n42\nY\nY\n60\n555-1212\nTest Lab\n"
+         "01/02/90\n3\n0\n0\n0\nN\nY\nFixture BBS\nTest Sysop\nAlias\nN\n");
+      strcpy(od_control.info_path, "tribbs.sys");
+   }
+   else
+      fprintf(drop, "1.0\nstdio\n\nCaller\nkey\n80\n25\nY\nN\n1.332\n\n"
+         "IBM437\nen-US\nFixture BBS\nTest Board\nTest Sysop\n90\n1\nN\n");
    OD_TEST_CHECK(fclose(drop) == 0);
    od_control.od_disable = DIS_NAME_PROMPT | DIS_TIMEOUT | DIS_BPS_SETTING
       | DIS_LOCAL_INPUT;
@@ -37,7 +45,8 @@ int main(int argc, char **argv)
    od_control.od_ker_exec = count_poll;
    od_control.od_before_exit = count_exit;
    od_init();
-   OD_TEST_CHECK(od_control.od_info_type == BBSDEVDRP && od_control.od_com_method == COM_STDIO);
+   OD_TEST_CHECK(od_control.od_info_type == (tribbs ? TRIBBSSYS : BBSDEVDRP));
+   OD_TEST_CHECK(od_control.od_com_method == COM_STDIO);
    OD_TEST_CHECK(od_carrier());
    OD_TEST_CHECK(write(fd[1], "\0yX", 3) == 3);
    close(fd[1]);
@@ -48,6 +57,23 @@ int main(int argc, char **argv)
    polls = 0;
    OD_TEST_CHECK(!od_get_input(&event, 100, GETIN_RAW));
    OD_TEST_CHECK(polls < 10);
+   if(tribbs)
+   {
+      char line[80];
+      int i;
+      OD_TEST_CHECK(od_control.od_force_local && od_control.od_node == 3);
+      OD_TEST_CHECK(od_control.baud == 1 && od_control.od_connect_speed == 0);
+      OD_TEST_CHECK(exits == 0);
+      od_exit(0, FALSE);
+      drop = fopen("tribbs.sys", "r");
+      OD_TEST_CHECK(drop != NULL);
+      for(i = 0; i < 14; ++i)
+         OD_TEST_CHECK(fgets(line, sizeof line, drop) != NULL);
+      OD_TEST_CHECK(strcmp(line, "0\n") == 0);
+      fclose(drop);
+      remove("tribbs.sys");
+      return 0;
+   }
    if(manual)
    {
       OD_TEST_CHECK(!od_carrier() && exits == 0);
