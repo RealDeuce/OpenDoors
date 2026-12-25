@@ -385,6 +385,7 @@ DWORD od_control.user_downk;
 ```
 
 This variable contains the total kilobytes of files that the current user has downloaded from the BBS, and is available under systems that produce EXITINFO.BBS, Wildcat style DOOR.SYS or SFDOORS.DAT format door information files.
+The [Wildcat! 3.x companion](../../guides/launcher-options.md#wildcat-companion-files) also supplies this count.
 
 ### `user_downlimit`
 
@@ -401,6 +402,7 @@ DWORD od_control.user_downloads;
 ```
 
 This variable contains the total number of files that the current user has downloaded from the BBS, and is available under systems that produce EXITINFO.BBS, PC-Board/GAP style DOOR.SYS, WildCat style DOOR.SYS or SFDOORS.DAT format door information files.
+The [Wildcat! 3.x companion](../../guides/launcher-options.md#wildcat-companion-files) also supplies this count.
 
 ### `user_echomailentered`
 
@@ -417,7 +419,8 @@ BYTE od_control.user_error_free;
 ```
 
 This flag records whether the BBS reports an error-correcting connection,
-such as a modem link using V.42 or MNP. It can come from `SFDOORS.DAT`,
+such as a modem link using V.42 or MNP. It can come from
+[`USERINFO.DAT` or `SYSINFO.DAT`](../../guides/launcher-options.md#wildcat-companion-files), `SFDOORS.DAT`,
 Wildcat-style `DOOR.SYS`, `TRIBBS.SYS` or an extended RemoteAccess
 `EXITINFO.BBS` record.
 
@@ -445,7 +448,7 @@ The [`od_control.user_flags`](#user_flags) variable is an array of four sysop de
 char od_control.user_handle[36];
 ```
 
-This variable contains the user's alias or handle name, if any. If the user does not have an alias or handle, this variable will be blank. Sources include `CHAIN.TXT`, extended RemoteAccess `EXITINFO.BBS`, Wildcat-style `DOOR.SYS`, `TRIBBS.SYS` and `DOOR32.SYS`.
+This variable contains the user's alias or handle name, if any. If the user does not have an alias or handle, this variable will be blank. Sources include `CHAIN.TXT`, extended RemoteAccess `EXITINFO.BBS`, Wildcat-style `DOOR.SYS`, `USERINFO.DAT`, `TRIBBS.SYS` and `DOOR32.SYS`.
 
 For `BBSDEV.DRP`, this field contains the caller alias and is identical to
 `user_name`.
@@ -603,6 +606,9 @@ among callers. All supported door-information formats provide a caller name.
 The field begins empty when the control structure has static storage and is
 populated during initialization unless the application supplied the session
 information itself.
+
+The [Wildcat! 3.x companion](../../guides/launcher-options.md#wildcat-companion-files)
+supplies the caller name and [alias](#user_handle) after `DOOR.SYS` is read.
 
 If a forced-local login has no caller name, OpenDoors starts with the
 configured sysop name. On Unix, when name prompting is enabled and the
@@ -1023,7 +1029,8 @@ WORD od_control.user_msg_area;
 ```
 
 This is the number of the caller's current message area. OpenDoors can obtain
-it from SFDOORS.DAT and from the extended RemoteAccess 1.x and 2.x
+it from [`USERINFO.DAT` or `SYSINFO.DAT`](../../guides/launcher-options.md#wildcat-companion-files),
+`SFDOORS.DAT` and the extended RemoteAccess 1.x and 2.x
 `EXITINFO.BBS` layouts. It is zero when unavailable. OpenDoors does not use it
 outside door-information input and output; the RemoteAccess 1.x extended
 layout stores only one byte and therefore narrows values above 255.
@@ -1034,10 +1041,9 @@ layout stores only one byte and therefore narrows values above 255.
 WORD od_control.user_file_area;
 ```
 
-This is the number of the caller's current file area. Its sources and
-write-back behavior are the same as [`user_msg_area`](#user_msg_area):
-SFDOORS.DAT and extended RemoteAccess `EXITINFO.BBS`, with a one-byte field in
-the RemoteAccess 1.x extension. OpenDoors otherwise leaves the value for the
+This is the number of the caller's current file area. OpenDoors reads and
+writes it in `SFDOORS.DAT` and extended RemoteAccess `EXITINFO.BBS`. The
+RemoteAccess 1.x extension stores one byte. OpenDoors otherwise leaves the value for the
 application.
 
 ### `user_file_group`

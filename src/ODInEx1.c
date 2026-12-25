@@ -424,6 +424,9 @@ void ODReleaseDropPaths(void)
    free(odOverrides.path);
    free(szDropFilePath);
    free(szExitinfoBBSPath);
+   free(odWildcat.path);
+   odWildcat.path = NULL;
+   odWildcat.lines = 0;
    pszDoorDropPath = odOverrides.path = szDropFilePath = szExitinfoBBSPath = NULL;
    odOverrides.fields &= ~OD_OVERRIDE_DROP;
 }
@@ -2606,6 +2609,8 @@ again:
           }
 finished:
           fclose(pfDropFile);
+          if(!od_control.od_extended_info)
+             ODReadWildcat();
        }
 
        else if(nFound==FOUND_CALLINFO_BBS)

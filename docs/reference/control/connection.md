@@ -102,6 +102,10 @@ read-only. A custom door-information callback is the exception: it sets
 Changing the value after initialization can select the wrong shutdown rewrite
 and corrupt an unrelated file.
 
+A [Wildcat companion file](../../guides/launcher-options.md#wildcat-companion-files)
+leaves `od_info_type` set to the primary format and
+[`od_extended_info`](#od_extended_info) false.
+
 #### DOORDROP.INI sessions
 
 Pass `DOORDROP.INI` to [`-D`](../api/od_parse_cmd_line.md#recognized-options)

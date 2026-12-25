@@ -2,6 +2,12 @@
   "version": 1,
   "source_native_flags": {},
   "tests": [
+    {"source":"src/ODDrop.c","function":"ODWildcatPath","case":"unit/cases/ODDrop/ODWildcatPath.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODDrop.c","function":"ODWildcatLine","case":"unit/cases/ODDrop/ODWildcatLine.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODDrop.c","function":"ODWildcatNumber","case":"unit/cases/ODDrop/ODWildcatNumber.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODDrop.c","function":"ODReadWildcat","case":"unit/cases/ODDrop/ODReadWildcat.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODDrop.c","function":"ODWildcatCopy","case":"unit/cases/ODDrop/ODWildcatCopy.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODDrop.c","function":"ODWriteWildcat","case":"unit/cases/ODDrop/ODWriteWildcat.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODInEx2.c","function":"ODBuildDropPath","case":"unit/cases/ODInEx2/ODBuildDropPath.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODInEx1.c","function":"ODStoreDropPath","case":"unit/cases/ODInEx1/ODStoreDropPath.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODInEx1.c","function":"od_get_dropfile_path","case":"unit/cases/ODInEx1/od_get_dropfile_path.c","platforms":["unix","windows","dos16","dos32"]},

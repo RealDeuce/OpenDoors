@@ -53,6 +53,12 @@ different working directory should accept the information path from the BBS
 launch command or configuration rather than assuming that the BBS directory is
 current.
 
+After reading `DOOR.SYS`, OpenDoors checks the same directory for a
+[Wildcat companion file](../../guides/launcher-options.md#wildcat-companion-files)
+before applying [explicit overrides](od_set_overrides.md) and opening the
+connection. It prefers `SYSINFO.DAT` to `USERINFO.DAT` and skips this check
+when extended caller information is already available.
+
 Select `BBSDEV.DRP` or [DOORDROP.INI](../control/connection.md#doordropini-sessions)
 by its complete filename. Both formats accept absolute and relative paths.
 They are read-only and excluded from directory searches. A malformed

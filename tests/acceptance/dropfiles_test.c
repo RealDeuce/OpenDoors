@@ -142,6 +142,87 @@ static void FillGap(const char **lines, size_t count)
    lines[25] = "17";
 }
 
+static int TestSysInfo(void)
+{
+   const char *primary[31];
+   static const char *const extra[] = {
+      "My Station", "LOCAL", "03", "No", "Yes", "027", "0014", "08",
+      " 9 ", "010", "0091", "65535", "-2", "Y", "", "016", "017", "018"
+   };
+   static const char expected[] =
+      "My Station\r\nLOCAL\r\n03\r\nN\r\nY\r\n28\r\n14\r\n08\r\n 9 \r\n010\r\n"
+      "91\r\n-1\r\n-2\r\nN\r\n\r\n016\r\n017\r\n018\r\n";
+   FILE *file;
+   char data[sizeof(expected)];
+   size_t count;
+   FillGap(primary, 31);
+   if(!WriteLines("door.sys", primary, 31) || !WriteLines("SYSINFO.DAT", extra, 18))
+      return 0;
+   ODTestConfigureLocal();
+   od_control.od_force_local = FALSE;
+   od_control.od_disable &= ~DIS_INFOFILE;
+   strcpy(od_control.info_path, "door.sys");
+   od_control.od_maxtime = 20;
+   od_init();
+   if(!ODTestCheck(od_control.od_info_type == DOORSYS_GAP && !od_control.od_extended_info
+         && !strcmp(od_control.user_name, "Fixture Caller") && od_control.user_security == 42
+         && !strcmp(od_control.system_name, "My Station") && !od_control.user_ansi
+         && od_control.user_error_free && od_control.user_msg_area == 91
+         && od_control.user_timelimit == 20 && od_control.od_maxtime_deduction == 7,
+         __FILE__, __LINE__, "combined DOOR.SYS and SYSINFO caller"))
+      return 0;
+   ++od_control.user_timelimit;
+   od_exit(5, FALSE);
+   file = fopen("SYSINFO.DAT", "rb");
+   if(!file) return 0;
+   count = fread(data, 1, sizeof(data), file);
+   fclose(file);
+   ODTestCheck(count == sizeof(expected) - 1, __FILE__, __LINE__, "18-line SYSINFO replacement");
+   return count == sizeof(expected) - 1 && !memcmp(data, expected, count);
+}
+
+static int TestUserInfo(void)
+{
+   const char *primary[31];
+   static const char *const extra[] = {
+      "Other Caller", "LOCAL", "8", "N", "Y", "14:22 02/22/91", "14:28 02/22/91",
+      "27", "N", "11", "2", "NEWUSER", "60", "1", "TheBoss", "N", "15", "70000"
+   };
+   static const char expected[] =
+      "Other Caller\r\nLOCAL\r\n8\r\nN\r\nY\r\n14:22 02/22/91\r\n14:28 02/22/91\r\n"
+      "28\r\nN\r\n12\r\n2\r\nNEWUSER\r\n60\r\n1\r\nUpdated\r\nY\r\n16\r\n70001\r\n";
+   FILE *file;
+   char data[sizeof(expected)];
+   size_t count;
+   FillGap(primary, 31);
+   if(!WriteLines("door.sys", primary, 31) || !WriteLines("USERINFO.DAT", extra, 18))
+      return 0;
+   ODTestConfigureLocal();
+   od_control.od_force_local = FALSE;
+   od_control.od_disable &= ~DIS_INFOFILE;
+   strcpy(od_control.info_path, "door.sys");
+   od_init();
+   if(!ODTestCheck(od_control.od_info_type == DOORSYS_GAP && !od_control.od_extended_info
+         && !strcmp(od_control.user_name, "Other Caller") && od_control.user_security == 42
+         && !strcmp(od_control.user_handle, "TheBoss") && !od_control.user_ansi
+         && od_control.user_error_free && od_control.user_msg_area == 11
+         && od_control.user_timelimit == 27 && od_control.user_downloads == 15
+         && od_control.user_downk == 70000UL,
+         __FILE__, __LINE__, "combined DOOR.SYS and USERINFO caller"))
+      return 0;
+   ++od_control.user_timelimit;
+   ++od_control.user_msg_area;
+   ++od_control.user_downloads;
+   ++od_control.user_downk;
+   strcpy(od_control.user_handle, "Updated");
+   od_exit(2, TRUE);
+   file = fopen("USERINFO.DAT", "rb");
+   if(!file) return 0;
+   count = fread(data, 1, sizeof(data), file);
+   fclose(file);
+   return count == sizeof(expected) - 1 && !memcmp(data, expected, count);
+}
+
 static int TestGap(void)
 {
    const char *lines[31];
@@ -331,6 +412,8 @@ typedef struct
 
 static void Cleanup(void)
 {
+   remove("SYSINFO.DAT");
+   remove("USERINFO.DAT");
    remove("dorinfo1.def");
    remove("chain.txt");
    remove("sfdoors.dat");
@@ -350,6 +433,8 @@ int main(int argc, char **argv)
       { "bbsdev", TestLocalBBSDev },
 #endif
       { "dorinfo", TestDorinfo },
+      { "sysinfo", TestSysInfo },
+      { "userinfo", TestUserInfo },
       { "chain", TestChain },
       { "sfdoors", TestSfdoors },
       { "doorway", TestDoorway },

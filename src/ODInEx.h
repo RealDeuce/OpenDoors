@@ -426,6 +426,19 @@ BOOL ODStoreDropPath(const char *path, BOOL capture);
 void ODReleaseDropPaths(void);
 char *ODBuildDropPath(const char *directory, const char *name);
 void ODInitError(char *pszErrorText);
+
+/* Wildcat's companion is independent of the primary and EXITINFO.BBS.
+ * A non-NULL path records an opened file, even after a partial read. */
+typedef struct {
+   char *path;
+   BOOL userInfo;      /* USERINFO.DAT (3.x), otherwise SYSINFO.DAT (4.x). */
+   BYTE lines;         /* Zero until a complete record has been read. */
+   DWORD rate;
+   INT16 banked, menu, door;
+} tODWildcat;
+extern tODWildcat odWildcat;
+void ODReadWildcat(void);
+void ODWriteWildcat(BOOL hangup, time_t end);
 #ifdef ODPLAT_NIX
 DWORD ODInitSelectTerminalBaud(speed_t nInputSpeed, speed_t nOutputSpeed);
 void ODInitApplyUserInfo(const struct passwd *pUserInfo);

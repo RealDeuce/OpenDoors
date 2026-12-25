@@ -38,7 +38,7 @@ written, flushed, or closed. Failure to open the file records
 [`ERR_FILEOPEN`](../constants/errors.md#err_fileopen); an output or close
 failure records
 [`ERR_GENERALFAILURE`](../constants/errors.md#err_generalfailure). Because the
-text formats are opened in replacement mode and `EXITINFO.BBS` is updated in
+primary text formats are opened in replacement mode and `EXITINFO.BBS` is updated in
 place, a failed rewrite may leave a truncated or partially updated file.
 On case-sensitive filesystems, use the lowercase name `exitinfo.bbs` for
 the binary file. Both startup and shutdown use this spelling.
@@ -108,6 +108,24 @@ for an orderly shutdown exist. The function normally does not return. It can
 return when [`od_noexit`](../control/customization.md#od_noexit) is set, when a recursive exit is suppressed, when shutdown
 is deferred to an outer API boundary, or when it is running as part of an
 already active process-exit handler.
+
+## Wildcat writeback
+
+When OpenDoors opens a [Wildcat companion file](../../guides/launcher-options.md#wildcat-companion-files)
+at startup, it leaves `DOOR.SYS` unchanged. Only a complete companion
+record enables writeback. OpenDoors preserves the 18-line `USERINFO.DAT`
+layout or the original 18- or 19-line `SYSINFO.DAT` layout.
+
+OpenDoors records the hangup decision from `bTermCall`. It restores
+minutes withheld by a door time limit and adds back whole elapsed minutes
+so the BBS can charge the caller for time spent in the door. For example,
+if 25 minutes remain after two minutes of play, the companion receives 27.
+
+OpenDoors rereads the selected companion to preserve fields maintained by
+the BBS, including timestamps and the Wildcat! 3.x security level name.
+It prepares `USERINFO.NEW` or `SYSINFO.NEW` beside the original. A read
+or write failure abandons the replacement. On DOS, a rename failure after
+removal of the original can leave the caller without a companion file.
 
 ## Examples
 

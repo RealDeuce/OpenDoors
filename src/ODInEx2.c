@@ -326,7 +326,8 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
    tODDropFileWriter TextDropFile;
    tODDropFileWriter BinaryDropFile;
    time_t nMaxTime;
-   time_t nDoorEndTime;
+   /* A nested no-exit request can finish in a later call. */
+   static time_t nDoorEndTime;
    void *pWindow = NULL;
    DWORD dwActiveMinutes;
    static BOOL bExiting = FALSE;
@@ -456,6 +457,8 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
    }
 
    ODRestoreOverrides();
+   if(odWildcat.lines)
+      ODWriteWildcat(bTermCall, nDoorEndTime);
    if(od_control.od_extended_info)     /* Update EXITINFO.BBS, if applicable */
    {
       if(ODDropFileOpen(&BinaryDropFile, szExitinfoBBSPath, "r+b"))
@@ -644,6 +647,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
    {
       case DOORSYS_GAP:
       case DOORSYS_WILDCAT:
+         if(odWildcat.path) break;
          if(!ODDropFileOpen(&TextDropFile, szDropFilePath, "w"))
          {
             break;
@@ -746,6 +750,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
 
 
       case DOORSYS_DRWY:
+         if(odWildcat.path) break;
          if(!ODDropFileOpen(&TextDropFile, szDropFilePath, "w"))
          {
             break;

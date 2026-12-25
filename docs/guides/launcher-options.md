@@ -101,6 +101,31 @@ If a C door needs to insist on a different path, call
 before initialization. The setter alone supplies an ordinary default.
 In the other languages use the drop-file field of the application overrides below.
 
+### Wildcat companion files
+
+Pass `DOOR.SYS` as usual, for example `--drop /bbs/node2/door.sys`.
+OpenDoors looks beside the selected `DOOR.SYS` for a companion, even for
+a COM0 caller. Neither companion can start a session on its own. Other
+primary drop files ignore both companions.
+
+| First readable file | Values it supplies |
+| --- | --- |
+| Wildcat! 4.x `SYSINFO.DAT` (18 or 19 lines) | BBS name, line rate, ANSI and RIP flags, error correction, minutes remaining and current conference |
+| Wildcat! 3.x `USERINFO.DAT` (18 lines) | Caller name and alias, line rate, ANSI flag, error correction, minutes remaining, current conference, files and kilobytes downloaded |
+
+On Unix, OpenDoors tries the uppercase and lowercase spellings of each
+filename in that order. Wildcat! 4.x can generate a compatibility copy of
+`USERINFO.DAT`. When both files are readable, OpenDoors uses only
+`SYSINFO.DAT`. If neither opens, the ordinary `DOOR.SYS` rules apply.
+
+The node, location and numeric security level come from `DOOR.SYS`.
+Explicit overrides apply after the companion is read. All bindings still
+report the primary format.
+
+If a companion is incomplete or invalid, OpenDoors reports the error,
+keeps the fields already read and leaves both files untouched. It does
+not try the other companion. See [Wildcat writeback](../reference/api/od_exit.md#wildcat-writeback).
+
 ## Precedence and lifetime
 
 1. Explicit application overrides take priority regardless of parsing order.

@@ -58,6 +58,16 @@ void utm_ODReleaseDropPaths(void) { szExitinfoBBSPath = NULL; }
 static unsigned ut_restored;
 void utm_ODRestoreOverrides(void) { ++ut_restored; }
 
+#define UT_CUSTOM_MOCK_ODWriteWildcat
+static unsigned ut_wildcat_writes, ut_primary_opens;
+void utm_ODWriteWildcat(BOOL hangup, time_t end)
+{
+   UT_ASSERT_EQ_UINT(1, ut_restored);
+   UT_ASSERT_EQ_UINT(0, ut_primary_opens);
+   UT_ASSERT(hangup);
+   UT_ASSERT_EQ_INT(100, end);
+   ++ut_wildcat_writes;
+}
 static BOOL ut_drop_open;
 static BOOL ut_elapsed_valid;
 static BOOL ut_carrier;
@@ -149,6 +159,7 @@ BOOL ODCALL utm_ODDropFileOpen(tODDropFileWriter *writer, const char *path, cons
 {
    if(!strcmp(mode, "r+b")) UT_ASSERT(!strcmp(path, "node/exitinfo.bbs"));
    else UT_ASSERT_EQ_PTR(szDropFilePath, path);
+   ++ut_primary_opens;
    writer->pFile = (FILE *)&ut_now;
    return ut_drop_open;
 }
@@ -227,7 +238,9 @@ static BOOL ODCALL ut_log_close(INT errorlevel)
 static void reset_exit(void)
 {
    unsigned index;
-   ut_restored = 0;
+   ut_restored = ut_wildcat_writes = ut_primary_opens = 0;
+   odWildcat.path = NULL;
+   odWildcat.lines = 0;
    bLauncherSession = bLauncherDeadlineSet = FALSE;
    memset(&od_control, 0, sizeof(od_control)); bODInitialized = TRUE;
    szExitinfoBBSPath = "node/exitinfo.bbs";
@@ -497,6 +510,16 @@ static void run_text(BYTE type)
 
 static void covers_text_drop_file_formats(void)
 {
+   reset_exit(); od_control.od_info_type = DOORSYS_GAP;
+   odWildcat.path = "SYSINFO.DAT"; odWildcat.lines = 19;
+   utt_od_exit(2, TRUE);
+   UT_ASSERT_EQ_UINT(1, ut_wildcat_writes);
+   UT_ASSERT_EQ_UINT(0, ut_primary_opens);
+   reset_exit(); od_control.od_info_type = DOORSYS_DRWY;
+   odWildcat.path = "SYSINFO.DAT";
+   utt_od_exit(5, FALSE);
+   UT_ASSERT_EQ_UINT(0, ut_wildcat_writes);
+   UT_ASSERT_EQ_UINT(0, ut_primary_opens);
    reset_exit(); od_control.od_info_type = DOORSYS_GAP; od_control.od_noexit = TRUE;
    ut_drop_open = FALSE; utt_od_exit(7, FALSE);
    reset_exit(); od_control.od_info_type = DOORSYS_GAP; od_control.od_noexit = TRUE;

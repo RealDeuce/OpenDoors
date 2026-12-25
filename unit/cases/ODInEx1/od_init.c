@@ -14,6 +14,16 @@
 #define UT_CUSTOM_MOCK_ODInitError
 #define UT_CUSTOM_MOCK_ODApplyOverrides
 static unsigned ut_override_calls;
+static unsigned ut_wildcat_calls;
+#define UT_CUSTOM_MOCK_ODReadWildcat
+void utm_ODReadWildcat(void)
+{
+   UT_ASSERT_EQ_UINT(0, ut_override_calls);
+   UT_ASSERT(szDropFilePath != NULL && !od_control.od_extended_info);
+   UT_ASSERT(od_control.od_info_type == DOORSYS_GAP || od_control.od_info_type == DOORSYS_DRWY
+      || od_control.od_info_type == DOORSYS_WILDCAT);
+   ++ut_wildcat_calls;
+}
 void utm_ODApplyOverrides(void)
 {
    ++ut_override_calls;
@@ -722,6 +732,7 @@ static void reset_init_fixture(void)
    ut_sync_calls = 0;
    ut_platform_calls = 0;
    ut_session_time_calls = 0;
+   ut_wildcat_calls = 0;
    ut_override_calls = ut_part_two_calls = 0;
    ut_error_calls = 0;
    ut_exit_calls = 0;
@@ -1514,6 +1525,7 @@ static void reads_chain_and_each_required_line_failure(void)
    prepare_chain();
    ut_set_line(8, "65535\n");
    utt_od_init();
+   UT_ASSERT_EQ_UINT(0, ut_wildcat_calls);
    UT_ASSERT_EQ_INT(CHAINTXT, od_control.od_info_type);
    UT_ASSERT_EQ_UINT(65535U, od_control.user_screenwidth);
    UT_ASSERT(utm_strcmp("Handle", od_control.user_handle) == 0);
@@ -1878,6 +1890,7 @@ static void reads_exitinfo_and_sf_variants(void)
       utt_od_init();
       UT_ASSERT_EQ_UINT(1, ut_sfdoors_calls);
       UT_ASSERT_EQ_INT(SFDOORSDAT, od_control.od_info_type);
+      UT_ASSERT_EQ_UINT(0, ut_wildcat_calls);
    }
 
    prepare_selected_format(FOUND_SFDOORS_DAT);
@@ -1983,6 +1996,11 @@ static void reads_gap_required_and_optional_lines(void)
    UT_ASSERT(od_control.od_force_local);
    UT_ASSERT_EQ_INT(COM_STDIO, od_control.od_com_method);
 
+   prepare_gap();
+   od_control.od_extended_info = TRUE;
+   utt_od_init();
+   UT_ASSERT_EQ_UINT(0, ut_wildcat_calls);
+
    exercise_open_failure(prepare_gap);
    exercise_required_line_failures(prepare_gap, 31);
 
@@ -1992,11 +2010,13 @@ static void reads_gap_required_and_optional_lines(void)
       ut_line_count = available;
       utt_od_init();
       UT_ASSERT_EQ_INT(DOORSYS_GAP, od_control.od_info_type);
+      UT_ASSERT_EQ_UINT(1, ut_wildcat_calls);
    }
 
    prepare_gap();
    utt_od_init();
    UT_ASSERT_EQ_INT(DOORSYS_WILDCAT, od_control.od_info_type);
+   UT_ASSERT_EQ_UINT(1, ut_wildcat_calls);
    UT_ASSERT(utm_strcmp("Gap User", od_control.user_name) == 0);
    UT_ASSERT_EQ_INT(TRUE, od_control.user_rip);
    UT_ASSERT_EQ_INT(TRUE, od_control.user_ansi);

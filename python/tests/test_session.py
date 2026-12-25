@@ -437,6 +437,137 @@ class Sessions(unittest.TestCase):
             assert p.read_bytes() == data
         """)
 
+    def wildcat_primary(self):
+        node = self.root / ("node" * 20)
+        node.mkdir()
+        gap = ["0"] * 31
+        for i, text in {0:"COM0:STDIO", 2:"8N1", 3:"3", 4:"N", 9:"Fixture Caller",
+                10:"Home", 11:"555-1212", 12:"555-1213", 13:"secret", 14:"42",
+                17:"2460", 18:"41", 19:"NG", 20:"30", 23:"plain protocol",
+                24:"01-02-24", 25:"17"}.items():
+            gap[i] = text
+        (node / "door.sys").write_bytes(("\r\n".join(gap) + "\r\n").encode())
+        return node
+
+    def test_sysinfo_remote(self):
+        node = self.wildcat_primary()
+        userinfo = node / "USERINFO.DAT"
+        old = b"Old Caller\nLOCAL\n8\nY\nY\n\n\n5\nN\n1\n0\nGUEST\n0\n1\nAlias\nN\n0\n0\n"
+        userinfo.write_bytes(old)
+        self.child(r"""
+            from datetime import timedelta
+            from pathlib import Path
+            import socket
+            from opendoors import Door
+            node = Path("node" * 20)
+            primary = node / "door.sys"
+            original = primary.read_bytes()
+            decoy = Path("SYSINFO.DAT")
+            decoy.write_bytes(b"Wrong directory\r\n")
+            companion = node / decoy
+            companion.write_bytes(b"My Station\r\n019200\r\n03\r\nYes\r\ny\r\n027\r\n0014\r\n08\r\n 9 \r\n010\r\n"
+                                  b"0091\r\n65535\r\n-2\r\nY\r\n015\r\n016\r\n017\r\n018\r\n019\r\n020\r\n")
+            stream, peer = socket.socketpair()
+            with peer, Door.from_args(["--silent", "--drop", str(primary), "--socket", str(stream.detach()),
+                                       "--time-left", "20", "--bbs-name", "Temporary", "--graphics", "off"]) as d:
+                assert d.user.name == "Fixture Caller" and d.user.location == "Home"
+                assert d.user.security == 42 and d.system.node == 3 and not d.drop_file_info.extended
+                assert d.system.name == "Temporary" and not d.terminal.ansi
+                assert d.user.message_area == 91 and not d.user.error_free
+                assert d.time_remaining == timedelta(minutes=20)
+                companion.write_bytes(companion.read_bytes().replace(b"015", b" 015a "))
+            assert companion.read_bytes() == (b"My Station\r\n19200\r\n03\r\nY\r\nN\r\n27\r\n14\r\n08\r\n 9 \r\n010\r\n"
+                                               b"91\r\n-1\r\n-2\r\nN\r\n 015a \r\n016\r\n017\r\n018\r\n019\r\n")
+            assert primary.read_bytes() == original
+            assert decoy.read_bytes() == b"Wrong directory\r\n"
+            assert not (node / "SYSINFO.NEW").exists()
+        """)
+        self.assertEqual(userinfo.read_bytes(), old)
+
+    def test_sysinfo_partial_and_missing(self):
+        node = self.wildcat_primary()
+        for case in ("invalid", "short", "missing"):
+            with self.subTest(case=case):
+                record = b"Station\nLOCAL\n\nY\nY\n27\n" + b"0\n"*11
+                if case == "invalid":
+                    record = record.replace(b"\nY\n", b"\ny\n", 1) + b"0\n"
+                companion = node / "SYSINFO.DAT"
+                fallback = node / "USERINFO.DAT"
+                if case == "missing":
+                    (self.root / "SYSINFO.DAT").write_bytes(record)
+                else:
+                    companion.write_bytes(record)
+                    fallback.write_bytes(b"Other Caller\n")
+                result = self.child(r"""
+                    from datetime import timedelta
+                    from pathlib import Path
+                    from opendoors import Door
+                    p = Path("node" * 20) / "door.sys"
+                    with Door.from_args(["--silent", "--drop", str(p)]) as d:
+                        assert d.user.name == "Fixture Caller"
+                        assert (d.system.name == "Station") == (CASE != "missing")
+                        assert d.terminal.ansi == (CASE == "short")
+                        assert d.time_remaining == timedelta(minutes=27 if CASE == "short" else 41)
+                """.replace("CASE", repr(case)))
+                self.assertEqual(b"Error:  Invalid format parsing SYSINFO.DAT!" in result.stderr,
+                                 case != "missing")
+                if case == "missing":
+                    self.assertFalse(companion.exists())
+                else:
+                    self.assertEqual(companion.read_bytes(), record)
+                    self.assertEqual(fallback.read_bytes(), b"Other Caller\n")
+                    companion.unlink()
+                    fallback.unlink()
+                self.assertFalse((node / "SYSINFO.NEW").exists())
+
+    def test_userinfo_overrides(self):
+        node = self.wildcat_primary()
+        primary = (node / "door.sys").read_bytes()
+        companion = node / "userinfo.dat"
+        fields = [b"Original", b"LOCAL", b"8", b"Y", b"Y", b"14:22 02/22/91",
+                  b"14:28 02/22/91", b"27", b"N", b"11", b"2", b"NEWUSER",
+                  b"60", b"1", b"Alias", b"N", b"15", b"70000"]
+        companion.write_bytes(b"\n".join(fields) + b"\n")
+        self.child(r"""
+            from datetime import timedelta
+            from pathlib import Path
+            from opendoors import Door
+            node = Path("node" * 20)
+            with Door.from_args(["--silent", "--drop", str(node / "door.sys"),
+                                 "--username", "Temporary", "--time-left", "15",
+                                 "--graphics", "off"]) as d:
+                assert d.user.name == "Temporary" and d.user.alias == "Alias"
+                assert d.user.security == 42 and d.user.location == "Home"
+                assert d.user.downloads == 15 and d.user.download_kb == 70000
+                assert d.time_remaining == timedelta(minutes=15) and not d.terminal.ansi
+                p = node / "userinfo.dat"
+                p.write_bytes(p.read_bytes().replace(b"NEWUSER", b"MEMBER"))
+                d.hangup()
+        """)
+        fields[11] = b"MEMBER"
+        fields[15] = b"Y"
+        self.assertEqual(companion.read_bytes(), b"\r\n".join(fields) + b"\r\n")
+        self.assertEqual((node / "door.sys").read_bytes(), primary)
+        self.assertFalse((node / "USERINFO.NEW").exists())
+        self.assertFalse((node / "SYSINFO.DAT").exists())
+
+    def test_wildcat_requires_door_sys(self):
+        record = b"Station\nLOCAL\n8\nR\nN\n27\n" + b"0\n"*13
+        for name in ("SYSINFO.DAT", "USERINFO.DAT"):
+            (self.root / name).write_bytes(record)
+        self.child(r"""
+            from datetime import timedelta
+            from pathlib import Path
+            from opendoors import Door
+            p = Path("dorinfo1.def")
+            p.write_bytes(b"Primary\nTest\nSysop\nCOM0\n38400\n8N1\nFixture\nCaller\nHome\n1\n42\n41\n")
+            with Door.from_args(["--silent", "--drop", str(p)]) as d:
+                assert d.system.name == "Primary" and d.user.name == "Fixture Caller"
+                assert not d.terminal.rip and d.time_remaining == timedelta(minutes=41)
+        """)
+        for name in ("SYSINFO.DAT", "USERINFO.DAT"):
+            self.assertEqual((self.root / name).read_bytes(), record)
+
     def test_override_writeback(self):
         self.child(r"""
             from dataclasses import replace

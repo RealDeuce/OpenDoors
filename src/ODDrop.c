@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: LGPL-2.0-or-later
- * Read-only DOORDROP.INI 1.0 launcher records. */
+ * DOORDROP.INI 1.0 launcher records and Wildcat DOOR.SYS companions. */
 #define BUILDING_OPENDOORS
 
 #include <stdio.h>
@@ -352,4 +352,273 @@ BOOL ODInitReadDoorDrop(char *path)
    }
    free(record);
    return valid;
+}
+
+/* Wildcat 3.x and 4.x use different companions to the same DOOR.SYS.
+ * Share the field order between the reader and writer. WC_COPY fields
+ * come from the file as it stands when the door returns to the BBS. */
+tODWildcat odWildcat;
+enum {
+   WC_COPY, WC_BBS, WC_CALLER, WC_RATE, WC_GRAPHICS, WC_MNP, WC_TIME,
+   WC_BANKED, WC_AREA, WC_MENU, WC_DOOR, WC_ALIAS, WC_HANGUP,
+   WC_DOWNLOADS, WC_DOWNK
+};
+static const BYTE userInfoFields[] = {
+   WC_CALLER, WC_RATE, WC_COPY, WC_GRAPHICS, WC_MNP, WC_COPY,
+   WC_COPY, WC_TIME, WC_COPY, WC_AREA, WC_COPY, WC_COPY,
+   WC_COPY, WC_COPY, WC_ALIAS, WC_HANGUP, WC_DOWNLOADS, WC_DOWNK
+};
+static const BYTE sysInfoFields[] = {
+   WC_BBS, WC_RATE, WC_COPY, WC_GRAPHICS, WC_MNP, WC_TIME,
+   WC_BANKED, WC_COPY, WC_COPY, WC_COPY, WC_AREA, WC_MENU,
+   WC_DOOR, WC_HANGUP, WC_COPY, WC_COPY, WC_COPY, WC_COPY,
+   WC_COPY /* Optional trailing field in the 19-line variant. */
+};
+
+/* ODBuildDropPath bounds the primary path by INT_MAX. */
+static char *ODWildcatPath(const char *name)
+{
+   size_t length = strlen(szDropFilePath);
+   char *path;
+   while(length)
+   {
+      char ch = szDropFilePath[length - 1];
+      if(ch == '/') break;
+#ifndef ODPLAT_NIX
+      if(ch == '\\' || ch == ':') break;
+#endif
+      --length;
+   }
+   path = (char *)malloc(length + strlen(name) + 1);
+   if(path)
+   {
+      memcpy(path, szDropFilePath, length);
+      strcpy(path + length, name);
+   }
+   return path;
+}
+
+/* Emulate bounded DOS text reads on all hosts, including a physical
+ * line split between two fields. A copied field retains its terminator
+ * only if one was read. The caller provides room for CRLF and NUL. */
+static BOOL ODWildcatLine(FILE *file, char *line, INT limit, BOOL copy)
+{
+   INT count = 0;
+   while(count < limit)
+   {
+      int ch = fgetc(file);
+      if(ch == EOF || ch == 26)
+      {
+         if(ch == 26) ungetc(ch, file);
+         if(!count || ferror(file)) return FALSE;
+         break;
+      }
+      if(ch == '\r')
+      {
+         int next = fgetc(file);
+         if(next == '\n') ch = '\n';
+         else if(next != EOF) ungetc(next, file);
+      }
+      if(ch == '\n')
+      {
+         if(copy)
+         {
+            line[count++] = '\r';
+            line[count++] = '\n';
+         }
+         break;
+      }
+      line[count++] = (char)ch;
+   }
+   line[count] = 0;
+   return TRUE;
+}
+
+/* Accumulate modulo 2^32, even when the host long has another width. */
+static DWORD ODWildcatNumber(const char *p)
+{
+   DWORD value = 0;
+   BOOL negative;
+   while(*p == ' ' || (*p >= '\t' && *p <= '\r')) ++p;
+   negative = *p == '-';
+   if(negative || *p == '+') ++p;
+   while(*p >= '0' && *p <= '9')
+      value = value * 10U + (*p++ - '0');
+   return negative ? 0U - value : value;
+}
+
+void ODReadWildcat(void)
+{
+   static const char *const names[] = {
+      "SYSINFO.DAT",
+#ifdef ODPLAT_NIX
+      "sysinfo.dat",
+#endif
+      "USERINFO.DAT",
+#ifdef ODPLAT_NIX
+      "userinfo.dat",
+#endif
+   };
+   FILE *file;
+   char line[128];
+   INT i;
+   const BYTE *fields;
+
+   /* Wildcat 4 can generate a compatibility USERINFO.DAT. Never fall
+    * through to it after opening SYSINFO.DAT, even on a format error. */
+   for(i = 0; i < (INT)DIM(names); ++i)
+   {
+      odWildcat.path = ODWildcatPath(names[i]);
+      if(!odWildcat.path) return;
+      file = fopen(odWildcat.path, "rb");
+      if(file) break;
+      free(odWildcat.path);
+      odWildcat.path = NULL;
+   }
+   if(!odWildcat.path) return;
+   odWildcat.userInfo = i >= (INT)DIM(names) / 2;
+   fields = odWildcat.userInfo ? userInfoFields : sysInfoFields;
+
+   /* Apply fields as they arrive. A malformed suffix does not undo
+    * previously decoded data, but must never enable replacement. */
+   for(i = 0; i < 18; ++i)
+   {
+      if(!ODWildcatLine(file, line, fields[i] == WC_BBS ? 38 : 126, FALSE))
+         goto invalid;
+      switch(fields[i])
+      {
+         case WC_BBS: strcpy(od_control.system_name, line); break;
+         case WC_CALLER:
+            if(strlen(line) >= sizeof(od_control.user_name)) goto invalid;
+            strcpy(od_control.user_name, line);
+            break;
+         case WC_ALIAS:
+            if(strlen(line) >= sizeof(od_control.user_handle)) goto invalid;
+            strcpy(od_control.user_handle, line);
+            break;
+         case WC_RATE:
+            odWildcat.rate = ODWildcatNumber(line);
+            od_control.baud = odWildcat.rate;
+            if(!od_control.baud) od_control.od_force_local = TRUE;
+            break;
+         case WC_GRAPHICS:
+            if(line[0] != 'N' && line[0] != 'Y'
+               && (odWildcat.userInfo || line[0] != 'R'))
+               goto invalid;
+            od_control.user_ansi = line[0] != 'N';
+            od_control.user_rip = line[0] == 'R';
+            break;
+         case WC_MNP: od_control.user_error_free = line[0] == 'Y'; break;
+         case WC_TIME: od_control.user_timelimit = (INT16)ODWildcatNumber(line); break;
+         case WC_BANKED: odWildcat.banked = (INT16)ODWildcatNumber(line); break;
+         case WC_AREA: od_control.user_msg_area = (WORD)ODWildcatNumber(line); break;
+         case WC_MENU: odWildcat.menu = (INT16)ODWildcatNumber(line); break;
+         case WC_DOOR: odWildcat.door = (INT16)ODWildcatNumber(line); break;
+         case WC_DOWNLOADS: od_control.user_downloads = ODWildcatNumber(line); break;
+         case WC_DOWNK: od_control.user_downk = ODWildcatNumber(line); break;
+      }
+   }
+   if(!odWildcat.userInfo)
+   {
+      if(ODWildcatLine(file, line, 126, FALSE)) ++i;
+      else if(ferror(file)) goto invalid;
+   }
+   odWildcat.lines = (BYTE)i;
+   fclose(file);
+   return;
+
+invalid:
+   fclose(file);
+   ODInitError(odWildcat.userInfo ? "Error:  Invalid format parsing USERINFO.DAT!" :
+      "Error:  Invalid format parsing SYSINFO.DAT!");
+}
+
+/* Reopen and consume even regenerated fields to detect truncation.
+ * Wildcat charges the elapsed time when it resumes. */
+static BOOL ODWildcatCopy(FILE *input, FILE *output, BOOL hangup, time_t end)
+{
+   char line[128];
+   INT i;
+   const BYTE *fields = odWildcat.userInfo ? userInfoFields : sysInfoFields;
+   long elapsed = (long)(difftime(end, nStartupUnixTime) / 60.0);
+   for(i = 0; i < odWildcat.lines; ++i)
+   {
+      if(!ODWildcatLine(input, line, 126, TRUE)) return FALSE;
+      switch(fields[i])
+      {
+         case WC_BBS: sprintf(line, "%s\r\n", od_control.system_name); break;
+         case WC_CALLER: sprintf(line, "%s\r\n", od_control.user_name); break;
+         case WC_ALIAS: sprintf(line, "%s\r\n", od_control.user_handle); break;
+         case WC_RATE:
+            if(odWildcat.rate) sprintf(line, "%lu\r\n", (unsigned long)odWildcat.rate);
+            else strcpy(line, "LOCAL\r\n");
+            break;
+         case WC_GRAPHICS:
+            sprintf(line, "%c\r\n", !odWildcat.userInfo && od_control.user_rip ? 'R' :
+               (od_control.user_ansi ? 'Y' : 'N'));
+            break;
+         case WC_MNP: sprintf(line, "%c\r\n", od_control.user_error_free ? 'Y' : 'N'); break;
+         case WC_TIME:
+            sprintf(line, "%d\r\n", (int)(INT16)(od_control.user_timelimit + elapsed));
+            break;
+         case WC_BANKED: sprintf(line, "%d\r\n", (int)odWildcat.banked); break;
+         case WC_AREA: sprintf(line, "%d\r\n", (int)(INT16)od_control.user_msg_area); break;
+         case WC_MENU: sprintf(line, "%d\r\n", (int)odWildcat.menu); break;
+         case WC_DOOR: sprintf(line, "%d\r\n", (int)odWildcat.door); break;
+         case WC_HANGUP: sprintf(line, "%c\r\n", hangup ? 'Y' : 'N'); break;
+         case WC_DOWNLOADS: sprintf(line, "%lu\r\n", (unsigned long)od_control.user_downloads); break;
+         case WC_DOWNK: sprintf(line, "%lu\r\n", (unsigned long)od_control.user_downk); break;
+      }
+      if(fputs(line, output) == EOF) return FALSE;
+   }
+   return TRUE;
+}
+
+void ODWriteWildcat(BOOL hangup, time_t end)
+{
+   FILE *input, *output;
+   BOOL ok;
+   char *temp = ODWildcatPath(odWildcat.userInfo ? "USERINFO.NEW" : "SYSINFO.NEW");
+   if(!temp)
+   {
+      od_control.od_error = ERR_MEMORY;
+      return;
+   }
+   input = fopen(odWildcat.path, "rb");
+   if(!input) goto open_error;
+#if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
+   output = fopen(temp, "wb");
+#else
+   output = fopen(temp, "wbx");
+#endif
+   if(!output)
+   {
+      fclose(input);
+      goto open_error;
+   }
+   ok = ODWildcatCopy(input, output, hangup, end);
+   if(fclose(input)) ok = FALSE;
+   if(fclose(output)) ok = FALSE;
+
+   /* Use a single replacement where supported. DOS rename requires
+    * removing the destination first. */
+#ifdef ODPLAT_WIN32
+   if(ok) ok = MoveFileExA(temp, odWildcat.path, MOVEFILE_REPLACE_EXISTING);
+#else
+#ifndef ODPLAT_NIX
+   if(ok) ok = remove(odWildcat.path) == 0;
+#endif
+   if(ok) ok = rename(temp, odWildcat.path) == 0;
+#endif
+   if(!ok)
+   {
+      remove(temp);
+      od_control.od_error = ERR_GENERALFAILURE;
+   }
+   free(temp);
+   return;
+
+open_error:
+   free(temp);
+   od_control.od_error = ERR_FILEOPEN;
 }
