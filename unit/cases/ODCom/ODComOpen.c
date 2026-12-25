@@ -582,6 +582,7 @@ static void opens_stdio_with_and_without_a_terminal(void)
       utt_ODComOpen(ODPTR2HANDLE(&ut_port, tPortInfo)));
    UT_ASSERT(!ut_port.bStdioEOF);
    UT_ASSERT_EQ_UINT(0, ut_tcgetattr_calls);
+   UT_ASSERT_EQ_UINT(0, ut_setvbuf_calls);
    reset_open(); ut_port.Method = kComMethodUnspecified; ut_isatty_result = 1;
    UT_ASSERT_EQ_INT(kODRCSuccess,
       utt_ODComOpen(ODPTR2HANDLE(&ut_port, tPortInfo)));

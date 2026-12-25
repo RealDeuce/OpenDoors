@@ -1134,7 +1134,7 @@
           "name": "ODComSendByte",
           "signature_line": 3698,
           "body_line": 3712,
-          "end_line": 3958,
+          "end_line": 3961,
           "platforms": [
             "unix",
             "windows",
@@ -1145,9 +1145,9 @@
         },
         {
           "name": "ODComGetBuffer",
-          "signature_line": 3958,
-          "body_line": 3981,
-          "end_line": 4206,
+          "signature_line": 3961,
+          "body_line": 3984,
+          "end_line": 4209,
           "platforms": [
             "unix",
             "windows",
@@ -1158,9 +1158,9 @@
         },
         {
           "name": "ODComSendSocket",
-          "signature_line": 4206,
-          "body_line": 4214,
-          "end_line": 4300,
+          "signature_line": 4209,
+          "body_line": 4217,
+          "end_line": 4303,
           "platforms": [
             "unix",
             "windows"
@@ -1169,9 +1169,9 @@
         },
         {
           "name": "ODComSendSome",
-          "signature_line": 4300,
-          "body_line": 4307,
-          "end_line": 4441,
+          "signature_line": 4303,
+          "body_line": 4310,
+          "end_line": 4444,
           "platforms": [
             "unix",
             "windows",
@@ -1182,9 +1182,9 @@
         },
         {
           "name": "ODComSendBuffer",
-          "signature_line": 4441,
-          "body_line": 4461,
-          "end_line": 4916,
+          "signature_line": 4444,
+          "body_line": 4464,
+          "end_line": 4922,
           "platforms": [
             "unix",
             "windows",

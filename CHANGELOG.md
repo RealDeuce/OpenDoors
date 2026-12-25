@@ -8,6 +8,8 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Unix standard-I/O sessions now send prompts through a pipe without waiting
+  for a newline or an application flush. Host stdout buffering is preserved.
 - Added automatic Wildcat! 3.x `USERINFO.DAT` and 4.x `SYSINFO.DAT`
   support alongside `DOOR.SYS` in all five languages. OpenDoors prefers
   `SYSINFO.DAT` when both are present and preserves its 18- or 19-line layout.

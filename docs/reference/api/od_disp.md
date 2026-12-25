@@ -14,6 +14,10 @@ N/A
 
 ## Description
 
+On Unix standard I/O, prompts sent through a pipe reach the caller without
+a newline or an application flush. OpenDoors keeps the host's stdout
+buffering policy and flushes pending stdout bytes before sending its own.
+
 [`od_disp()`](od_disp.md) reads `nSize` bytes beginning at `pachBuffer`.
 The buffer need not end with a null byte and may contain embedded null bytes.
 In a remote session, [character translation](../../guides/terminal-screen.md#character-translation)

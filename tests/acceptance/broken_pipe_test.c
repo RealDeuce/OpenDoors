@@ -1,3 +1,4 @@
+#include <fcntl.h>
 #include <signal.h>
 #include <unistd.h>
 #define OD_ACCEPTANCE_NO_LOCAL_CONFIG
@@ -43,6 +44,12 @@ int main(int argc, char **argv)
    od_init();
    OD_TEST_CHECK(od_carrier());
    OD_TEST_CHECK(fflush(stdout) == 0);
+   /* A prompt without a newline must arrive before the caller can reply. */
+   OD_TEST_CHECK(fcntl(out[0], F_SETFL, O_NONBLOCK) == 0);
+   od_disp("?", 1, FALSE);
+   od_putch('!');
+   OD_TEST_CHECK(read(out[0], recovered, sizeof recovered) == 2);
+   OD_TEST_CHECK(memcmp(recovered, "?!", 2) == 0);
    pending = strcmp(argv[2], "pending") == 0;
    blocked = pending || strcmp(argv[2], "blocked") == 0;
    disposition = strcmp(argv[2], "handler") == 0 ? handler : SIG_DFL;

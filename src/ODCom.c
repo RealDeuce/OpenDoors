@@ -3916,33 +3916,36 @@ keep_going:
 		int descriptor = pPortInfo->bUsingClientsHandle
 		   ? pPortInfo->socket : STDOUT_FILENO;
 
-		while(retval==-1 && loopcount < 10) {
+		while(loopcount < 10) {
 			FD_ZERO(&fdset);
-			FD_SET(descriptor,&fdset);
-
-			tv.tv_sec=1;
-			tv.tv_usec=0;
-
-			retval=select(descriptor+1,NULL,&fdset,NULL,&tv);
-			if(retval!=1) {
-				if(retval==0)  {
-					retval=-1;
-					loopcount++;
-					continue;
-				}
-				if(retval==-1 && errno==EINTR)
-					continue;
-				return(kODRCGeneralFailure);
+			FD_SET(descriptor, &fdset);
+			tv.tv_sec = 1;
+			tv.tv_usec = 0;
+			retval = select(descriptor+1, NULL, &fdset, NULL, &tv);
+			if(retval == 0) {
+				++loopcount;
+				continue;
 			}
+			if(retval == -1 && errno == EINTR)
+				continue;
+			if(retval != 1)
+				return(kODRCGeneralFailure);
+
+			if(pPortInfo->bUsingClientsHandle) {
+				retval = (int)write(descriptor, &btToSend, 1);
+				break;
+			}
+
+			/* A protected write sends prompts immediately. Zero bytes
+			 * means the descriptor needs another readiness check. */
+			if(ODComSendSome(hPort, &btToSend, 1, &retval) != kODRCSuccess)
+				return(kODRCGeneralFailure);
+			if(retval != 0)
+				break;
+			++loopcount;
 		}
-
-	    if(retval != 1)
-		   return(kODRCGeneralFailure);
-
-	    if((pPortInfo->bUsingClientsHandle
-	       ? write(descriptor, &btToSend, 1)
-	       : (ssize_t)fwrite(&btToSend,1,1,stdout)) != 1)
-		   return(kODRCGeneralFailure);
+		if(retval != 1)
+			return(kODRCGeneralFailure);
 		break;
 		}
 #endif
@@ -4880,9 +4883,12 @@ try_again:
 					return(kODRCGeneralFailure);
 				}
 
-				retval=pPortInfo->bUsingClientsHandle
-				   ? (int)write(descriptor, buf+pos, nSize-pos)
-				   : (int)fwrite(buf+pos,1,nSize-pos,stdout);
+				if(pPortInfo->bUsingClientsHandle)
+				   retval = (int)write(descriptor, buf+pos, nSize-pos);
+				else if(ODComSendSome(hPort, buf+pos, nSize-pos, &retval) != kODRCSuccess)
+				   retval = -1;
+				else if(retval == 0 && ++loopcount <= 10)
+				   continue;
 				if(retval <= 0) {
                if(pConvertedBuffer != NULL) free(pConvertedBuffer);
 					return(kODRCGeneralFailure);
