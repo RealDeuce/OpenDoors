@@ -159,7 +159,7 @@ class Sessions(unittest.TestCase):
             import os
             from pathlib import Path
             from opendoors import Door, DropFileFormat
-            p = Path("Node.ini")
+            p = Path("custom.record")
             data = ("[file]\nFILE_TIME=2026-10-31T12:00:00\nFILE_UTF8=1\n"
                     "[system]\nSYS_SOFTWARE=Host\nSYS_NAME=Café\nSYS_OP=Jörg\nSYS_NODE_NUM=3\n"
                     "[comm]\nCOMM_TYPE=local\n[user]\nUSER_REALNAME=Renée\nUSER_ALIAS=猫\n"
@@ -172,6 +172,41 @@ class Sessions(unittest.TestCase):
                 assert d.system.name == "Café"
                 assert d.drop_file_info.format == DropFileFormat.DOOR_DROP
             assert p.read_bytes() == data
+        """)
+
+    def test_explicit_drop(self):
+        self.child(r"""
+            import os
+            from pathlib import Path
+            from opendoors import Door, DropFileFormat
+            p = Path("DoorDrop.Ini")
+            p.write_text("FILE_TIME=2026-10-31T12:00:00\nSYS_SOFTWARE=Host\nSYS_NAME=BBS\n"
+                         "SYS_OP=Operator\nSYS_NODE_NUM=3\nCOMM_TYPE=local\n")
+            os.environ.update(BBSDEV_DRP="ignored", DOORDROP_INI="ignored")
+            with Door.from_args(["--silent", "--drop", str(p)]) as d:
+                assert d.drop_file_info.format == DropFileFormat.DOOR_DROP
+                assert d.system.node == 3
+        """)
+        self.child(r"""
+            from pathlib import Path
+            from opendoors import Door, LaunchOverrides
+            p = Path("BBSDEV.DRP")
+            p.write_text("1.0\nlocal\n\nCaller\n42\n80\n25\nY\nN\n1.332\n\nIBM437\nen-US\nBBS\nHost\nSysop\n42\n7\nN\n")
+            with Door.from_args(["--silent", "--drop", "DoorDrop.Ini"], overrides=LaunchOverrides(drop=p)) as d:
+                assert d.user.name == "Caller" and d.system.node == 7
+        """)
+
+    def test_ini_directory(self):
+        self.child(r"""
+            from pathlib import Path
+            from opendoors import Door
+            directory = Path("other.ini")
+            directory.mkdir()
+            (directory / "door32.sys").write_text("0\n0\n0\nBBS\n17\nCaller\nAlias\n42\n60\n1\n3\n")
+            (directory / "DOORDROP.INI").write_text("stale")
+            (directory / "BBSDEV.DRP").write_text("stale")
+            with Door.from_args(["--silent", "--drop", str(directory)]) as d:
+                assert d.user.name == "Caller" and d.system.node == 3
         """)
 
     def test_launcher_options(self):

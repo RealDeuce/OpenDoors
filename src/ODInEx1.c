@@ -790,6 +790,28 @@ void ODBBSDevCopyText(char *pszDestination, size_t nDestination,
    pszDestination[nCopy] = '\0';
 }
 
+/* Only a complete launcher filename identifies the format of an explicit
+ * path. The environment variables select the format independently. */
+INT ODLauncherFileType(const char *path)
+{
+   const char *name = path;
+#ifndef ODPLAT_NIX
+   if(path[0] && path[1] == ':') name = path + 2;
+#endif
+   while(*path)
+   {
+      if(*path == '/'
+#ifndef ODPLAT_NIX
+         || *path == '\\'
+#endif
+         ) name = path + 1;
+      ++path;
+   }
+   if(stricmp(name, "BBSDEV.DRP") == 0) return BBSDEVDRP;
+   if(stricmp(name, "DOORDROP.INI") == 0) return DOORDROPINI;
+   return NO_DOOR_FILE;
+}
+
 /* ----------------------------------------------------------------------------
  * ODBBSDevAbsolutePath()                            *** PRIVATE FUNCTION ***
  */
@@ -862,7 +884,7 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
       pszLauncherUserID = NULL;
    }
 
-   if(!ODBBSDevAbsolutePath(pszPath))
+   if(!pszPath || !*pszPath)
       return(FALSE);
 #ifdef ODPLAT_NIX
    dwNativeMaximum = (DWORD_PTR)INT_MAX;
@@ -1776,18 +1798,6 @@ malloc_error:
       od_control.od_info_type = NO_DOOR_FILE;
    }
 
-   /* BBSDEV.DRP uses an explicit full path supplied by the launcher. */
-   else if(!od_control.od_force_local && !(odOverrides.fields & OD_OVERRIDE_DROP)
-      && (pointer = getenv("BBSDEV_DRP")) != NULL)
-   {
-      if(!ODInitReadBBSDevDropFile(pointer))
-      {
-         ODInitError("Unable to read or validate BBSDEV.DRP.");
-         exit(od_control.od_errorlevel[1]);
-      }
-      od_control.od_info_type = BBSDEVDRP;
-   }
-
    /* Otherwise, if the local mode override has been explicitly asked for, */
    /* setup od_control for default local mode operation.                   */
    else if(od_control.od_force_local)
@@ -1836,16 +1846,42 @@ force_local:
       }
    }
 
-   /* If drop file reading isn't disable, if a custom format drop file */
-   /* hasn't already been read and automatic local mode hasn't been    */
-   /* specified, then attempt to find and read a standard drop file.   */
-   else if(od_control.od_info_type != CUSTOM)
+   else
    {
+      INT nLauncherType;
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
       /* Legacy records still supply caller data when the launcher has
        * explicitly handed us a different transport. */
       BOOL bInherited = (odOverrides.fields & OD_OVERRIDE_CONNECTION) != 0;
 #endif
+      /* An explicit override bypasses both environment handoffs. Keep
+       * read-only launcher files out of automatic directory searches. */
+      if(!(odOverrides.fields & OD_OVERRIDE_DROP) && (pointer = getenv("BBSDEV_DRP")) != NULL)
+      {
+         if(!ODBBSDevAbsolutePath(pointer)) goto bad_bbsdev;
+         nLauncherType = BBSDEVDRP;
+      }
+      else
+      {
+         if(od_control.od_info_type == CUSTOM) goto drop_ready;
+         pointer = od_control.info_path;
+         if(pszDoorDropPath && !(odOverrides.fields & OD_OVERRIDE_DROP))
+            pointer = pszDoorDropPath;
+         nLauncherType = ODLauncherFileType(pointer);
+      }
+      if(nLauncherType == BBSDEVDRP)
+      {
+         if(!ODInitReadBBSDevDropFile(pointer))
+         {
+bad_bbsdev:
+            ODInitError("Unable to read or validate BBSDEV.DRP.");
+            exit(od_control.od_errorlevel[1]);
+         }
+         od_control.od_info_type = BBSDEVDRP;
+         goto drop_ready;
+      }
+      if(nLauncherType == DOORDROPINI) goto read_doordrop;
+
       /* Generate the name of the dorinfox.def file for this node. */
       if(od_control.od_node > 35)
       {
@@ -1891,17 +1927,14 @@ force_local:
          }
       }
 
-      /* Only an explicit filename or launcher variable selects an INI.
-       * A stale file in a search directory must never select a caller. */
-      pointer = (odOverrides.fields & OD_OVERRIDE_DROP) ? NULL : pszDoorDropPath;
-      if(pointer == NULL && ODStringHasTail(od_control.info_path, ".ini"))
-         pointer = od_control.info_path;
-      if(pointer == NULL && nFound == FOUND_NONE && !(odOverrides.fields & OD_OVERRIDE_DROP))
-         pointer = getenv("DOORDROP_INI");
-      if(pointer != NULL)
+      if(nFound == FOUND_NONE && !(odOverrides.fields & OD_OVERRIDE_DROP)
+         && (pointer = getenv("DOORDROP_INI")) != NULL)
       {
+         if(!ODBBSDevAbsolutePath(pointer)) goto bad_doordrop;
+read_doordrop:
          if(!ODInitReadDoorDrop(pointer))
          {
+bad_doordrop:
             ODInitError("Unable to read or validate DOORDROP.INI.");
             exit(od_control.od_errorlevel[1]);
          }

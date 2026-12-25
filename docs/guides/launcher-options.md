@@ -19,6 +19,25 @@ Pass each value as a separate argument and quote text containing spaces in the s
 | `--socket ID` | `-SOCKET` | Adopt a connected raw socket. OpenDoors closes it at shutdown. |
 | `--cp437-utf8` | `-CP437UTF8` | Select UTF-8 for the terminal. Caller overrides still use CP437 field limits. |
 
+## Selecting a caller file
+
+Pass `--drop /bbs/node3/BBSDEV.DRP` or `--drop /bbs/node3/DOORDROP.INI`
+to select the file directly. The native C spelling is `-D`. Both absolute
+and relative paths work. OpenDoors compares the entire filename without
+regard to case. Supply the actual spelling on case-sensitive filesystems.
+Neither format participates in automatic directory searches.
+
+The extension alone never selects either format. If a launcher uses a name
+such as `node3.ini`, set `DOORDROP_INI` to the absolute path. For a BBSDEV
+record with another name, use `BBSDEV_DRP`. Both records are read-only.
+
+In C, copy the path into [`od_control.info_path`](../reference/control/connection.md#info_path)
+and call [`od_set_overrides(OD_OVERRIDE_DROP)`](../reference/api/od_set_overrides.md)
+before initialization to supersede an inherited path. In the other languages
+use the drop-file field of the application overrides below. Portable paths
+and [`info_path`](../reference/control/connection.md#info_path) hold up to 59 bytes. The native `-D` option and the environment
+variables can supply longer paths for these two formats.
+
 ## Precedence and lifetime
 
 1. Explicit application overrides take priority regardless of parsing order.

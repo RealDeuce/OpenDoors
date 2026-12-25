@@ -34,12 +34,21 @@ The application may assign this field before initialization. The
 command-line options copy their following argument into it, and the
 configuration component's `BBSDir` setting can also assign it. Values supplied
 by either interface are truncated to fit the array, except that the command
-line retains long `.ini` paths separately and leaves the array empty. OpenDoors reads the field
+line retains long `DOORDROP.INI` and `BBSDEV.DRP` paths separately and
+leaves the array empty. OpenDoors reads the field
 during discovery but does not replace it with the path ultimately selected. It
 may therefore remain empty even when a file was found elsewhere.
 
-The launcher can also supply an absolute path in `BBSDEV_DRP` or `DOORDROP_INI`.
-OpenDoors opens that path directly, so the 59-byte limit does not apply.
+For `BBSDEV.DRP` and `DOORDROP.INI`, supply an explicit absolute or relative
+filename. OpenDoors matches the complete filename case-insensitively and
+opens the path as written. A directory search never selects these files.
+For a different filename or a path over 59 bytes, the launcher can supply
+an absolute path in `BBSDEV_DRP` or `DOORDROP_INI`. The variable specifies
+the format regardless of the filename.
+
+Use [`OD_OVERRIDE_DROP`](../constants/session.md#od_override_drop) with
+[`od_set_overrides()`](../api/od_set_overrides.md) to give this field
+priority over the environment and native command line.
 
 ### `od_info_type`
 
@@ -65,7 +74,7 @@ caller and system fields were obtained:
 | [`DOORSYS_WILDCAT`](../constants/session.md#doorsys_wildcat) | Wildcat-style `DOOR.SYS` |
 | [`TRIBBSSYS`](../constants/session.md#tribbssys) | `TRIBBS.SYS` |
 | [`DOOR32SYS`](../constants/session.md#door32sys) | `DOOR32.SYS` |
-| [`BBSDEVDRP`](../constants/session.md#bbsdevdrp) | `BBSDEV.DRP` from `BBSDEV_DRP` |
+| [`BBSDEVDRP`](../constants/session.md#bbsdevdrp) | `BBSDEV.DRP` from an explicit filename or `BBSDEV_DRP` |
 | [`DOORDROPINI`](../constants/session.md#doordropini) | [DOORDROP.INI](#doordropini-sessions) from an explicit filename or `DOORDROP_INI` |
 | [`CUSTOM`](../constants/session.md#custom) | Application/configuration-defined record |
 | [`NO_DOOR_FILE`](../constants/session.md#no_door_file) | No door-information file is in use |
@@ -74,12 +83,10 @@ The uninitialized value is zero, which is numerically equal to [`DORINFO1`](../c
 does not mean that such a file has been found. The field must not be inspected
 as a result until initialization is complete.
 
-When `BBSDEV_DRP` is set and door-information reading is enabled, its value
-must be the full absolute native path of a `BBSDEV.DRP` file. OpenDoors uses
-that file directly instead of the ordinary filename search. An invalid file,
-unsupported communication type, relative path, or communication type not
-available on the current platform is a fatal initialization error; OpenDoors
-does not silently fall back to another drop file.
+Select `BBSDEV.DRP` by filename or set `BBSDEV_DRP` to an absolute native
+path. A malformed record, an unsupported communication type or a relative
+environment path is a fatal initialization error. OpenDoors does not fall
+back to another drop file.
 
 The `socket` communication type is an inherited raw byte-stream socket, not a
 Telnet socket. On Unix, `stdio` uses standard input and output and requires an empty
@@ -96,15 +103,16 @@ and corrupt an unrelated file.
 
 #### DOORDROP.INI sessions
 
-Set `DOORDROP_INI` to the absolute native path of the file, or pass the
-absolute filename to [`-D`](../api/od_parse_cmd_line.md#recognized-options).
-For example, a Unix launcher can run
-`DOORDROP_INI=/bbs/node1/doordrop.ini ./door`. The filename must end in
-`.ini`. OpenDoors never looks for INI files in a directory search.
+Pass `DOORDROP.INI` to [`-D`](../api/od_parse_cmd_line.md#recognized-options)
+or set `DOORDROP_INI` to the absolute native path of the file. For example,
+a Unix launcher can run `DOORDROP_INI=/bbs/node1/caller.ini ./door`.
+Passing `-D /bbs/node1/caller.ini` no longer selects DOORDROP.
 
-[`DIS_INFOFILE`](../constants/session.md#dis_infofile) skips this handoff.
-Otherwise `BBSDEV_DRP` takes priority, followed by forced local mode and
-custom data. An explicitly selected file takes priority over `DOORDROP_INI`,
+An [explicit path override](../api/od_set_overrides.md) bypasses both
+launcher variables. During ordinary discovery, forced local mode and
+[`DIS_INFOFILE`](../constants/session.md#dis_infofile) skip the handoff.
+Otherwise `BBSDEV_DRP` takes priority over custom data and ordinary paths.
+A recognized filename takes priority over `DOORDROP_INI`,
 which precedes the ordinary directory search. A selected INI file that
 cannot be read or used stops initialization. OpenDoors never rewrites it.
 

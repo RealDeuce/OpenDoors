@@ -46,7 +46,7 @@ passes the caller's actual transport to the child.
 
 | Launch | Example |
 | --- | --- |
-| BBSDEV | Have the BBS set `BBSDEV_DRP` to the full record path and run `/doors/env/bin/python /doors/hello.py`. |
+| BBSDEV | Run `/doors/env/bin/python /doors/hello.py --drop /nodes/3/BBSDEV.DRP` or supply the absolute path in `BBSDEV_DRP`. |
 | Legacy | Run `/doors/env/bin/python /doors/hello.py --drop /nodes/3/door.sys` with the configured I/O channel. |
 | DOOR32 | Run `C:\Doors\env\Scripts\python.exe C:\Doors\hello.py -d C:\Node3\door32.sys` with the socket inherited. A file alone cannot transfer the socket. |
 
@@ -55,9 +55,10 @@ for caller overrides, ANSI graphics, UTF-8 and inherited connections.
 For example, `--drop door32.sys --socket 7` uses the inherited raw socket
 and still loads the caller from the file.
 
-For [DOORDROP.INI](../reference/control/connection.md#doordropini-sessions),
-set `DOORDROP_INI` to the absolute path before starting the door. This also
-works for paths longer than 59 bytes. Identity fields use UTF-8 even on
+Use `--drop BBSDEV.DRP` or `--drop DOORDROP.INI` to
+[select a caller file](launcher-options.md#selecting-a-caller-file) by name.
+For other filenames or paths longer than 59 bytes, set `BBSDEV_DRP` or
+`DOORDROP_INI` to the absolute path. Identity fields use UTF-8 even on
 CP437 connections.
 
 Use trusted BBS files and handles. `--local` ignores all drop files.

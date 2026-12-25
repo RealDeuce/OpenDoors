@@ -8,7 +8,6 @@
 #define UT_CUSTOM_MOCK_strcasecmp
 #define UT_CUSTOM_MOCK_strcmp
 #define UT_CUSTOM_MOCK_stricmp
-#define UT_CUSTOM_MOCK_ODBBSDevAbsolutePath
 #define UT_CUSTOM_MOCK_ODBBSDevCopyText
 #define UT_CUSTOM_MOCK_ODBBSDevLanguageTagValid
 #define UT_CUSTOM_MOCK_od_set_user_8bit
@@ -41,7 +40,7 @@ static unsigned ut_free_calls;
 static unsigned ut_user_8bit_calls;
 static BOOL ut_user_8bit;
 static BOOL ut_language_valid;
-static BOOL ut_path_valid;
+static BOOL ut_absolute_path;
 static const char *ut_fields[19];
 
 int utm_strcmp(const char *left, const char *right);
@@ -91,14 +90,9 @@ void utm_ODBBSDevCopyText(char *destination, size_t size,
    destination[index] = '\0';
 }
 
-BOOL utm_ODBBSDevAbsolutePath(const char *path)
-{
-   return ut_path_valid && path != NULL && path[0] != '\0';
-}
-
 FILE *utm_fopen(const char *path, const char *mode)
 {
-   UT_ASSERT(utm_strcmp(UT_BBSDEV_PATH, path) == 0);
+   UT_ASSERT(utm_strcmp(ut_absolute_path ? UT_BBSDEV_PATH : "BBSDEV.DRP", path) == 0);
    UT_ASSERT(utm_strcmp("rb", mode) == 0);
    return ut_open_fails ? NULL : (FILE *)ut_file;
 }
@@ -181,7 +175,7 @@ static void reset_input(void)
    ut_user_8bit_calls = 0;
    ut_user_8bit = FALSE;
    ut_language_valid = TRUE;
-   ut_path_valid = TRUE;
+   ut_absolute_path = TRUE;
    bLauncherDeadlineSet = FALSE;
    bLauncherSession = FALSE;
    nLauncherComMethod = kComMethodUnspecified;
@@ -321,14 +315,9 @@ static void rejects_structure(void)
    set_core("local", "", "");
    UT_ASSERT(!utt_ODInitReadBBSDevDropFile(NULL));
    UT_ASSERT(!utt_ODInitReadBBSDevDropFile(""));
-#ifdef ODPLAT_NIX
-   ut_path_valid = FALSE;
-   UT_ASSERT(!utt_ODInitReadBBSDevDropFile("node/BBSDEV.DRP"));
-#else
-   ut_path_valid = FALSE;
-   UT_ASSERT(!utt_ODInitReadBBSDevDropFile("BBSDEV.DRP"));
-#endif
-   ut_path_valid = TRUE;
+   ut_absolute_path = FALSE;
+   UT_ASSERT(utt_ODInitReadBBSDevDropFile("BBSDEV.DRP"));
+   ut_absolute_path = TRUE;
 
    set_core("local", "", "");
    ut_file_size = 5;

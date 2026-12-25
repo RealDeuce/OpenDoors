@@ -69,7 +69,7 @@ def run(program, case, directory):
         if case == "deadline":
             original = original.replace(b"1.332\n\n", b"1.332\n2099-01-01T00:00:00Z\n")
         record.write_bytes(original)
-        env["BBSDEV_DRP"] = str(record)
+        env["BBSDEV_DRP"] = "ignored" if case == "bbsdev" else str(record)
     if case == "stdio":
         env.pop("OPENDOORS_LOCAL_DISPLAY", None)
     child = subprocess.run([program, case], cwd=directory, env=env, timeout=12,

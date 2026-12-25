@@ -218,7 +218,9 @@ endforeach()
 
 if(UNIX)
     opendoors_acceptance_test(doordrop doordrop_test.c local)
-    set_tests_properties(acceptance.doordrop PROPERTIES ENVIRONMENT "OPENDOORS_LOCAL_DISPLAY=off")
+    add_test(NAME acceptance.bbsdev.long_path COMMAND opendoors_acceptance_doordrop bbsdev)
+    set_tests_properties(acceptance.doordrop acceptance.bbsdev.long_path
+        PROPERTIES ENVIRONMENT "OPENDOORS_LOCAL_DISPLAY=off")
     # First letter selects file encoding, second selects wire encoding.
     # c = CP437, u = UTF-8, t suffix = Telnet framing.
     foreach(mode cc cu uc uu cct)

@@ -1,6 +1,4 @@
 #include "drop_strings.h"
-#define UT_CUSTOM_MOCK_ODBBSDevAbsolutePath
-#define UT_CUSTOM_MOCK_ODStringHasTail
 #define UT_CUSTOM_MOCK_fopen
 #define UT_CUSTOM_MOCK_fclose
 #define UT_CUSTOM_MOCK_malloc
@@ -12,12 +10,6 @@
 static tDoorDrop r;
 static char key[65];
 static unsigned fail_at, applied, closed, released;
-BOOL utm_ODBBSDevAbsolutePath(const char *path) { return fail_at != 1; }
-BOOL utm_ODStringHasTail(char *path, char *tail)
-{
-   UT_ASSERT(utm_strcmp(tail, ".ini") == 0);
-   return fail_at != 2;
-}
 FILE *utm_fopen(const char *path, const char *mode)
 {
    UT_ASSERT(utm_strcmp(mode, "rb") == 0);
@@ -44,12 +36,14 @@ static BOOL utm_ODDropValidate(tDoorDrop *p) { return fail_at != 6; }
 static void utm_ODDropApply(tDoorDrop *p) { ++applied; }
 static void load(void)
 {
-   for(fail_at = 1; fail_at <= 7; ++fail_at)
+   UT_ASSERT(!utt_ODInitReadDoorDrop(NULL));
+   UT_ASSERT(!utt_ODInitReadDoorDrop(""));
+   for(fail_at = 3; fail_at <= 7; ++fail_at)
    {
       UT_ASSERT(!utt_ODInitReadDoorDrop("/node.ini"));
       UT_ASSERT_EQ_UINT(0, applied);
    }
-   UT_ASSERT(utt_ODInitReadDoorDrop("/node.ini"));
+   UT_ASSERT(utt_ODInitReadDoorDrop("DOORDROP.INI"));
    UT_ASSERT_EQ_UINT(1, applied);
    UT_ASSERT_EQ_UINT(5, closed);
    UT_ASSERT_EQ_UINT(5, released);

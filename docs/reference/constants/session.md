@@ -158,8 +158,8 @@ the connection number as a DOS COM port.
 
 ### `BBSDEVDRP`
 
-The selected file is a version 1 `BBSDEV.DRP` record. OpenDoors discovers it
-from the absolute path in the `BBSDEV_DRP` environment variable, validates the
+The selected file is a version 1 `BBSDEV.DRP` record. OpenDoors reads it
+by explicit filename or the absolute path in `BBSDEV_DRP`, validates the
 UTF-8 record, and treats the file as read-only. See the
 [BBSDEV.DRP specification](https://github.com/RealDeuce/bbsdev.drp).
 

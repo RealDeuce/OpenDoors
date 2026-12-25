@@ -8,6 +8,10 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Explicit drop-file paths now recognize `BBSDEV.DRP` and `DOORDROP.INI`
+  by full filename, ignoring case. Launchers that passed a differently
+  named INI file should set `DOORDROP_INI` to its absolute path. The native
+  `-D` option preserves long paths for both formats.
 - Added explicit startup overrides in all five languages. Application overrides
   take priority over portable flags, which take priority over drop-file values,
   including DOORDROP and BBSDEV. Native C connection options retain their

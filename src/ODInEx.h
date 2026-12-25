@@ -478,6 +478,7 @@ extern BOOL bRAStatus;
 extern BOOL bPromptForUserName;
 extern BOOL bParsedCmdLine;
 
+INT ODLauncherFileType(const char *path);
 BOOL ODBBSDevAbsolutePath(const char *pszPath);
 void ODBBSDevCopyText(char *pszDestination, size_t nDestination,
    const char *pszSource);

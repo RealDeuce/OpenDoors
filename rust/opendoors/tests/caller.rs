@@ -83,7 +83,8 @@ fn child() -> Result<()> {
         "door32" => builder.drop_file("door32.sys"),
         "gap" => builder.drop_file("door.sys").max_time(45 * MINUTE),
         "local" => builder.args(["--node", "8", "--local"])?,
-        "bbsdev" | "doordrop" => builder,
+        "bbsdev" => builder.args(["--drop", "BBSDEV.DRP"])?,
+        "doordrop" => builder,
         "deadline" => builder.max_time(2 * MINUTE),
         _ => panic!("unexpected scenario"),
     }
@@ -310,7 +311,7 @@ fn disposable_records() {
     let path = f.0.join("BBSDEV.DRP");
     let text="1.0\nlocal\n\nRenée\n🔑:42\n100\n33\nY\nN\n1.332\n\nIBM437\nen-US\nBBS 1.0\nThe Café\nJörg\n65535\n7\nN\n";
     fs::write(&path, text).unwrap();
-    success(f.command("bbsdev").env("BBSDEV_DRP", &path));
+    success(f.command("bbsdev").env("BBSDEV_DRP", "ignored"));
     assert_eq!(fs::read_to_string(&path).unwrap(), text);
     let deadline = text.replace("1.332\n\n", "1.332\n2099-01-01T00:00:00Z\n");
     fs::write(&path, &deadline).unwrap();

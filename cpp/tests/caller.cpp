@@ -131,6 +131,9 @@ int main(int argc, char** argv)
             launch_overrides policy;
             policy.security = 18;
             cfg.overrides(policy).parse_args(std::size(args), args);
+        } else if (scenario == "bbsdev") {
+            const char* args[] = {"test", "--drop", "BBSDEV.DRP"};
+            cfg.parse_args(std::size(args), args);
         } else if (scenario == "gap") {
             cfg.drop_file("door.sys").max_time(45min);
         } else {

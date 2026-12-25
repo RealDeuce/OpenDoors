@@ -331,7 +331,7 @@ BOOL ODInitReadDoorDrop(char *path)
    tDoorDrop *record;
    FILE *file;
    BOOL valid;
-   if(!ODBBSDevAbsolutePath(path) || !ODStringHasTail(path, ".ini"))
+   if(!path || !*path)
       return FALSE;
    file = fopen(path, "rb");
    if(!file) return FALSE;

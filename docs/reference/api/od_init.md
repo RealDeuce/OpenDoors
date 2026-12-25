@@ -52,15 +52,17 @@ different working directory should accept the information path from the BBS
 launch command or configuration rather than assuming that the BBS directory is
 current.
 
-If the `BBSDEV_DRP` environment variable is set while door-information reading
-is enabled, its value is interpreted as the absolute path of a version 1
-`BBSDEV.DRP` file. This explicit handoff takes precedence over both the
-ordinary drop-file search and the local-mode override. OpenDoors rejects a malformed record or an unsupported
-communication method instead of falling back. The input file is read-only.
+Select `BBSDEV.DRP` or [DOORDROP.INI](../control/connection.md#doordropini-sessions)
+by its complete filename. Both formats accept absolute and relative paths.
+They are read-only and excluded from directory searches. A malformed
+record or unsupported communication method stops initialization.
 
-For [DOORDROP.INI](../control/connection.md#doordropini-sessions), pass an
-absolute `.ini` path or set `DOORDROP_INI`. OpenDoors checks the environment
-after explicit file selection and before searching directories.
+The launcher variables `BBSDEV_DRP` and `DOORDROP_INI` accept absolute paths
+with any filename. During ordinary discovery, `BBSDEV_DRP` takes priority
+over a supplied path. OpenDoors checks `DOORDROP_INI` after recognized
+filenames and before searching directories. Use
+[`OD_OVERRIDE_DROP`](../constants/session.md#od_override_drop) with
+[`od_set_overrides()`](od_set_overrides.md) to bypass both variables.
 
 The bit flags in
 [`od_control.od_disable`](../control/customization.md#od_disable) can suppress

@@ -5,27 +5,29 @@
 #define OD_ACCEPTANCE_NO_LOCAL_CONFIG
 #include "test_support.h"
 
-static char path[4096];
+static char directory[4096], path[4096];
 
 static void cleanup(void)
 {
    remove(path);
+   rmdir(directory);
 }
 
 int main(int argc, char **argv)
 {
    int sockets[2], saved, file_utf8, wire_utf8, telnet;
    char input[1024], after[1024], bytes[3];
-   const char suffix[] = "/an explicit launcher path longer than fifty nine bytes-XXXXXX.ini";
-   int fd;
+   const char suffix[] = "/an explicit launcher path longer than fifty nine bytes-XXXXXX";
+   int bbsdev = argc > 1 && strcmp(argv[1], "bbsdev") == 0;
    FILE *file;
    char *args[3];
-   OD_TEST_CHECK(getcwd(path, sizeof(path) - sizeof(suffix)) != NULL);
-   strcat(path, suffix);
-   fd = mkstemps(path, 4);
-   OD_TEST_CHECK(fd >= 0);
+   OD_TEST_CHECK(getcwd(directory, sizeof(directory) - sizeof(suffix) - sizeof("/DOORDROP.INI")) != NULL);
+   strcat(directory, suffix);
+   OD_TEST_CHECK(mkdtemp(directory) != NULL);
    OD_TEST_CHECK(atexit(cleanup) == 0);
-   file = fdopen(fd, "wb");
+   strcpy(path, directory);
+   strcat(path, bbsdev ? "/BBSDEV.DRP" : "/DoorDrop.Ini");
+   file = fopen(path, "wb");
    OD_TEST_CHECK(file != NULL);
    OD_TEST_CHECK(unsetenv("BBSDEV_DRP") == 0);
    OD_TEST_CHECK(setenv("DOORDROP_INI", path, 1) == 0);
@@ -33,6 +35,22 @@ int main(int argc, char **argv)
    od_control.od_nocopyright = TRUE;
    od_control.od_noexit = TRUE;
    od_control.od_errorlevel[ERRORLEVEL_CRITICAL] = 97;
+
+   if(bbsdev)
+   {
+      fputs("1.0\nlocal\n\nFixture Caller\nID-7\n80\n25\nY\nN\n1.332\n\nIBM437\nen-US\n"
+            "Host\nBBS\nSysop\n42\n7\nN\n", file);
+      OD_TEST_CHECK(fclose(file) == 0);
+      args[0] = "door";
+      args[1] = "-D";
+      args[2] = path;
+      od_parse_cmd_line(3, args);
+      od_init();
+      OD_TEST_CHECK(od_control.od_info_type == BBSDEVDRP);
+      OD_TEST_CHECK(strcmp(od_control.user_name, "Fixture Caller") == 0);
+      od_exit(0, FALSE);
+      return 0;
+   }
 
    if(argc == 1 || strcmp(argv[1], "local") == 0)
    {

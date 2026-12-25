@@ -265,17 +265,18 @@ size_t utm_strlen(const char *text)
    while(text[length] != '\0') ++length;
    return length;
 }
-#define UT_CUSTOM_MOCK_ODStringHasTail
+#define UT_CUSTOM_MOCK_ODLauncherFileType
 #define UT_CUSTOM_MOCK_malloc
 #define UT_CUSTOM_MOCK_free
 #define UT_CUSTOM_MOCK_ODInitError
 static char ut_path[96];
 static BOOL ut_no_mem;
-BOOL utm_ODStringHasTail(char *s, char *tail)
+INT utm_ODLauncherFileType(const char *s)
 {
    size_t n = utm_strlen(s);
-   UT_ASSERT(strcmp(tail, ".ini") == 0);
-   return n >= 4 && ut_casecmp(s + n - 4, tail, 4) == 0;
+   if(n >= 12 && ut_casecmp(s + n - 12, "DOORDROP.INI", 12) == 0) return DOORDROPINI;
+   if(n >= 10 && ut_casecmp(s + n - 10, "BBSDEV.DRP", 10) == 0) return BBSDEVDRP;
+   return NO_DOOR_FILE;
 }
 void *utm_malloc(size_t size)
 {
@@ -510,11 +511,18 @@ static void rejects_a_terminal_session(void)
    UT_ASSERT_EQ_INT(FALSE, bParsedCmdLine);
 }
 
-static void long_ini_path(void)
+static void long_launcher_path(void)
 {
    char *args[] = { "door", "-DROPFILE",
       "/one/two/three/four/five/six/seven/eight/nine/ten/eleven/node7.INI" };
    reset_fixture();
+   invoke_parser(3, args);
+   UT_ASSERT_NULL(pszDoorDropPath);
+   args[2] = "/one/two/three/four/five/six/seven/eight/nine/ten/eleven/BBSDEV.DRP";
+   invoke_parser(3, args);
+   UT_ASSERT(pszDoorDropPath != NULL);
+   if(pszDoorDropPath) UT_ASSERT(strcmp(args[2], pszDoorDropPath) == 0);
+   args[2] = "/one/two/three/four/five/six/seven/eight/nine/ten/eleven/DoorDrop.INI";
    invoke_parser(3, args);
    UT_ASSERT_EQ_INT(0, od_control.info_path[0]);
    UT_ASSERT(strcmp(args[2], pszDoorDropPath) == 0);
@@ -533,7 +541,7 @@ static void long_ini_path(void)
 }
 
 static const UTTestCase ut_cases[] = {
-   {"long INI path", long_ini_path},
+   {"long launcher path", long_launcher_path},
    {"terminal session", rejects_a_terminal_session},
    {"standard options", parses_standard_value_and_flag_options},
    {"option alternatives", covers_port_graphics_handle_and_socket_alternatives},

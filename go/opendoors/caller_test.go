@@ -2,6 +2,7 @@ package opendoors_test
 
 import (
 	"errors"
+	"flag"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -52,6 +53,25 @@ func isolated(t *testing.T, test, scenario string, bbsdev bool, fn func(*testing
 	if _, err := os.Stat(filepath.Join(cmd.Dir, "completed")); err != nil {
 		t.Fatal("helper did not return")
 	}
+}
+
+func TestExplicitDrop(t *testing.T) {
+	isolated(t, "TestExplicitDrop", "override", false, func(t *testing.T) {
+		data := "1.0\nlocal\n\nCaller\n42\n80\n25\nY\nN\n1.332\n\nIBM437\nen-US\nBBS\nHost\nSysop\n42\n7\nN\n"
+		must(t, os.WriteFile("BbsDev.Drp", []byte(data), 0600))
+		cfg := od.ConfigEx{Config: od.Config{Silent: true}, Overrides: od.LaunchOverrides{DropFile: "BbsDev.Drp"}}
+		fs := flag.NewFlagSet("door", flag.ContinueOnError)
+		cfg.RegisterFlags(fs)
+		must(t, fs.Parse([]string{"--drop", "DOORDROP.INI"}))
+		must(t, cfg.Run(func(d *od.Door) error {
+			u, err := d.User()
+			must(t, err)
+			if u.Name != "Caller" {
+				t.Fatal(u.Name)
+			}
+			return nil
+		}))
+	})
 }
 
 func TestCaller(t *testing.T) {
