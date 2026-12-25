@@ -6,6 +6,10 @@ traditional OpenDoors notation.
 
 ## Unreleased
 
+- Fixed a startup failure on Unix and Windows where `/NOFOSSIL` or the
+  equivalent setting could override the selected connection method with
+  direct UART access. DOS and DOS32 behavior is unchanged.
+
 ## 6.4.0 - 2026-12-23
 
 Traditional OpenDoors version 6.40.

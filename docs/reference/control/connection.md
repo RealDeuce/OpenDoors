@@ -373,8 +373,8 @@ of an installed FOSSIL driver and requests the internal UART implementation.
 It defaults to [`FALSE`](../constants/general.md#false) and can be enabled by the `-NOFOSSIL` option or the
 configuration file's `NoFossil` keyword.
 
-Other platforms do not select between these DOS implementations. The field is
-read only while a numbered communications port is opened.
+Unix and Windows accept the setting and expose its value to callers, including
+language bindings. They ignore it when selecting the connection method.
 
 ### `od_com_address`
 

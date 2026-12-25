@@ -123,7 +123,8 @@ These settings depend on the target platform and communications driver.
 - `LockedBPS` supplies the forced rate. A value of 1 leaves the rate alone.
   A local zero rate takes precedence unless [`DIS_LOCAL_OVERRIDE`](../reference/constants/session.md#dis_local_override) is set.
   `SerialPort` selects the zero-based port number (normally 0 for COM1).
-- `NoFossil` disables FOSSIL use. For direct UART access, `PortAddress`
+- On DOS and DOS32, `NoFossil` selects direct UART access. Unix and Windows
+  accept the setting and ignore it. For direct UART access, `PortAddress`
   supplies the hexadecimal base address and `PortIRQ` the interrupt number.
   The parser skips leading non-hexadecimal characters and leaves the address
   unchanged if it finds no hexadecimal digit.

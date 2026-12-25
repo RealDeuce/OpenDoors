@@ -1065,8 +1065,14 @@ static void exercises_serial_configuration_matrix(void)
    od_control.od_com_no_fifo = TRUE;
    nForcedPort = 3;
    utt_ODInitPartTwo();
+   UT_ASSERT_EQ_INT(TRUE, od_control.od_no_fossil);
+#if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
    UT_ASSERT_EQ_UINT(2, ut_preferred_calls);
    UT_ASSERT_EQ_INT(kComMethodUART, ut_preferred_method);
+#else
+   UT_ASSERT_EQ_UINT(1, ut_preferred_calls);
+   UT_ASSERT_EQ_INT(kComMethodSocket, ut_preferred_method);
+#endif
    UT_ASSERT_EQ_INT(3, od_control.port);
    UT_ASSERT_EQ_INT(3, ut_port_number);
    UT_ASSERT_EQ_INT(1016, ut_address);

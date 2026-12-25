@@ -3544,11 +3544,13 @@ malloc_error:
             ODComSetSpeed(hSerialPort, SPEED_UNSPECIFIED);
          }
 
-         /* Set serial I/O method, if specified by user. */
+#if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
+         /* Bypass FOSSIL detection and use the UART directly. */
          if(od_control.od_no_fossil)
          {
             ODComSetPreferredMethod(hSerialPort, kComMethodUART);
          }
+#endif
 
          /* Establish default buffer sizes */
          if(od_control.od_com_rx_buf == 0)
