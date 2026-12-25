@@ -18,7 +18,10 @@ preserving native Unix path bytes. Portable arguments take precedence over
 builder defaults. Use [`overrides`](DoorBuilder-overrides.md) for application
 choices that supersede the arguments. The last local or
 drop option wins. Supply each value as a separate argument. Accepted options and
-ranges appear in the [launcher table](../../guides/rust.md#startup-and-caller-data).
+ranges appear in the [launcher table](../../guides/rust.md#startup-and-caller-data)
+and the [extended options guide](../../guides/launcher-options.md).
+Use [`--columns` and `--rows`](../../guides/launcher-options.md#terminal-dimensions)
+to override either terminal dimension independently.
 Unknown options, missing values and out-of-range numbers are rejected. The parser does
 not call native initialization.
 

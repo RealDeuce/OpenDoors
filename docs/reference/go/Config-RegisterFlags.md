@@ -18,9 +18,10 @@ requests local operation. A positive node is valid in local mode. `-local=false`
 without restoring an earlier drop path. The parser accepts a separate argument or
 `=value` for value flags.
 
-To register caller, encoding and connection flags as well, call
-[`ConfigEx.RegisterFlags`](index.md#configex) once. It also registers all of
-the flags on `Config`.
+For [`--columns` and `--rows`](../../guides/launcher-options.md#terminal-dimensions)
+and the other [extended launcher options](../../guides/launcher-options.md),
+call [`ConfigEx.RegisterFlags`](index.md#configex) once. It also registers
+all the flags on `Config`.
 
 ## Return value
 

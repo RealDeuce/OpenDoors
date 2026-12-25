@@ -25,7 +25,9 @@ settings, including [advanced options](startup.md), are forwarded to the constru
 options](../../guides/python.md#configure-the-launcher) determine local mode, drop
 path, silent mode, node, time and Telnet fallback. The last local or drop option wins.
 The [additional options](../../guides/launcher-options.md) override caller fields,
-encoding and the inherited connection. Pass `overrides=LaunchOverrides(...)`
+[terminal dimensions](../../guides/launcher-options.md#terminal-dimensions)
+(`--columns` and `--rows`), encoding and the inherited connection.
+Pass `overrides=LaunchOverrides(...)`
 to supersede individual flags. Parse application-specific flags first.
 Abbreviations are disabled. Use
 [`USAGE`](types.md#usage) to include the launcher options in your own help.

@@ -30,6 +30,11 @@ then gives it 100×40. OpenDoors applies these values before setting up
 the [session screen](terminal-screen.md). The local display still has
 its own size limits.
 
+Each dimension is also independent on writeback. If `DOOR.SYS` says
+30 rows and the launcher passes `--rows 43`, the door starts with 43 rows.
+OpenDoors writes 30 back unless the application changes the row count
+during the session. Changing only the width leaves that rule intact.
+
 Use the `columns` and `rows` override fields in C++, Rust and Python, or
 `Columns` and `Rows` in Go. The native C parser has no dimension switches.
 To override the width in C while keeping the BBS row count, use the

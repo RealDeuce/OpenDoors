@@ -731,15 +731,21 @@ This variable is a string, containing the reason for which the user wishes to ch
 WORD od_control.user_screen_length;
 ```
 
+This field reports the terminal height in rows. When page pausing is
+enabled, [`od_list_files()`](../api/od_list_files.md) uses it to decide
+when to prompt the caller. If you implement your own paging, reserve a
+line for the prompt.
+
+The usual default is 23 rows. A nonzero value set before
+[`od_init()`](../api/od_init.md) supplies a default that a caller record
+can replace. For example, `BBSDEV.DRP`, `DOORDROP.INI`, `CHAIN.TXT` and
+`DOOR.SYS` can supply the row count. A local `DOORDROP.INI` record that
+omits `TERM_ROWS` supplies 24 rows.
+
 To override the drop file's row count, set this field and pass
 [`OD_OVERRIDE_ROWS`](../constants/session.md#od_override_rows) to
 [`od_set_overrides()`](../api/od_set_overrides.md) before initialization.
-
-This field represents the total number of lines that can be displayed on the user's screen at once, and is usually either 24 or 25. You may wish to make use of this variable to allow your door to pause the display of long pieces of text after every screen length, in order to allow the user to read this information before it passes off of their screen. In this case, you would simply maintain a counter of the total number of lines displayed, and when this value reaches one less than the length of the user screen, display a prompt asking the user to whether or not they wish to continue.
-
-This variable is set to the user's setting within the BBS under systems that produce any of the following door information file formats: CHAIN.TXT, EXITINFO.BBS, PC-Board/GAP and Wildcat style DOOR.SYS and CALLINFO.BBS files.
-
-This variable is used by the OpenDoors function, [`od_list_files()`](../api/od_list_files.md). If this variable contains a valid value, OpenDoors will pause the listing of files after every screen, and give the user the option of continuing, aborting, or disabling the "Continue?" prompt for the rest of the file listing. Thus, if you are using the [`od_list_files()`](../api/od_list_files.md) under a system that does not produce one of the door information files listed above, you may wish to obtain the user's screen length from the user themselves. If the screen length is not available from the particular type of door information file that is found, and you do not set this value yourself, this variable will default to 23. A nonzero value assigned before [`od_init()`](../api/od_init.md) is preserved unless the selected door-information format supplies a replacement.
+The portable equivalent is [`--rows`](../../guides/launcher-options.md#terminal-dimensions).
 
 ### `user_screenwidth`
 
@@ -750,6 +756,7 @@ WORD od_control.user_screenwidth;
 To override the drop file's column count, set this field and pass
 [`OD_OVERRIDE_COLUMNS`](../constants/session.md#od_override_columns) to
 [`od_set_overrides()`](../api/od_set_overrides.md) before initialization.
+The portable equivalent is [`--columns`](../../guides/launcher-options.md#terminal-dimensions).
 
 This is the reported terminal width in columns. `BBSDEV.DRP`, `DOORDROP.INI` and
 `CHAIN.TXT` can supply widths through 65,535. The Windows and Unix
