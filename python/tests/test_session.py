@@ -181,10 +181,12 @@ class Sessions(unittest.TestCase):
             from opendoors import Door, DropFileFormat
             p = Path("DoorDrop.Ini")
             p.write_text("FILE_TIME=2026-10-31T12:00:00\nSYS_SOFTWARE=Host\nSYS_NAME=BBS\n"
-                         "SYS_OP=Operator\nSYS_NODE_NUM=3\nCOMM_TYPE=local\n")
+                         "SYS_OP=Operator\nSYS_NODE_NUM=3\nCOMM_TYPE=local\n"
+                         "TERM_COLS=80\nTERM_ROWS=36\n")
             os.environ.update(BBSDEV_DRP="ignored", DOORDROP_INI="ignored")
-            with Door.from_args(["--silent", "--drop", str(p)]) as d:
+            with Door.from_args(["--silent", "--drop", str(p), "--columns", "100"]) as d:
                 assert d.drop_file_info.format == DropFileFormat.DOOR_DROP
+                assert (d.terminal.columns, d.terminal.rows) == (100, 36)
                 assert d.system.node == 3
         """)
         self.child(r"""
@@ -240,6 +242,17 @@ class Sessions(unittest.TestCase):
             (directory / "BBSDEV.DRP").write_text("stale")
             with Door.from_args(["--silent", "--drop", str(directory)]) as d:
                 assert d.user.name == "Caller" and d.system.node == 3
+        """)
+
+    def test_dimensions(self):
+        from opendoors import LaunchOverrides
+        for invalid in (dict(columns=0), dict(rows=65536)):
+            with self.assertRaises(ValueError):
+                LaunchOverrides(**invalid)
+        self.child("""
+            from opendoors import Door
+            with Door.from_args(["--silent", "--local", "--columns", "132", "--rows", "43"]) as d:
+                assert (d.terminal.columns, d.terminal.rows) == (132, 43)
         """)
 
     def test_graphics_modes(self):
@@ -412,12 +425,13 @@ class Sessions(unittest.TestCase):
             os.environ["BBSDEV_DRP"] = str(p.absolute())
             with Door.from_args(["--silent", "--username", "André", "--time-left", "10",
                                  "--cp437-utf8", "--node", "9", "--bbs-name", "New BBS",
-                                 "--graphics", "rip"],
+                                 "--columns", "120", "--rows", "40", "--graphics", "rip"],
                                 overrides=LaunchOverrides(time_left=timedelta(minutes=5),
-                                                          node=8, graphics=GraphicsMode.OFF)) as d:
+                                                          columns=132, node=8, graphics=GraphicsMode.OFF)) as d:
                 assert d.time_remaining == timedelta(minutes=5)
                 assert d.user.name == "André" and d.user.id == "🔑:42".encode()
                 assert d.system.node == 8 and d.system.name == "New BBS"
+                assert (d.terminal.columns, d.terminal.rows) == (132, 40)
                 assert d.terminal.encoding == Encoding.UTF8 and not d.terminal.ansi
                 assert not d.terminal.avatar and not d.terminal.rip
             assert p.read_bytes() == data
@@ -444,8 +458,11 @@ class Sessions(unittest.TestCase):
             with peer, Door.from_args(["--silent", "--drop", str(p), "--node", "9",
                                  "--socket", str(stream.detach()),
                                  "--time-left", "20", "--security", "0",
-                                 "--graphics", "rip", "--username", "Temporary", "--location", "Away"]) as d:
+                                 "--rows", "43", "--graphics", "rip",
+                                 "--username", "Temporary", "--location", "Away"]) as d:
                 assert d.terminal.ansi and d.terminal.rip and not d.terminal.avatar
+                assert d.terminal.rows == 43
+                assert d.cell(42, 79).character == " "
                 assert d.user.security == 0 and d.system.node == 9
                 assert d.user.name == "Temporary" and d.user.location == "Away"
                 assert d.time_remaining == timedelta(minutes=20)
@@ -454,7 +471,7 @@ class Sessions(unittest.TestCase):
             result = p.read_bytes().decode("cp437").splitlines()
             assert result[9:11] == [gap[9].upper(), "Moved"], result
             assert result[14] == "42" and result[18] == "40", result
-            assert result[19] == "GR", result
+            assert result[19:21] == ["GR", "30"], result
             assert result[0] == gap[0] and result[3] == "3", result
         """)
 
@@ -705,6 +722,7 @@ class Sessions(unittest.TestCase):
         self.child("""
             from opendoors import Door
             for args in (['-n','+2'], ['--time','1_2'], ['-l','-d',''],
+                         ['--columns','0'], ['--rows','0'], ['--columns','65536'], ['--rows','65536'],
                          ['--time-left','32768'], ['--graphics','bad'],
                          ['--graphics','on'], ['--graphics','0'], ['--graphics','1'],
                          ['--graphics','ascii'], ['--graphics','ANSI'], ['--security','65536'],

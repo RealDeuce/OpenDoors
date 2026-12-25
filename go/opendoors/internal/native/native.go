@@ -13,6 +13,8 @@ const (
 	OverrideUsername   = C.OD_OVERRIDE_USERNAME
 	OverrideLocation   = C.OD_OVERRIDE_LOCATION
 	OverrideBbsname    = C.OD_OVERRIDE_BBSNAME
+	OverrideColumns    = C.OD_OVERRIDE_COLUMNS
+	OverrideRows       = C.OD_OVERRIDE_ROWS
 	OverrideSecurity   = C.OD_OVERRIDE_SECURITY
 	OverrideGraphics   = C.OD_OVERRIDE_GRAPHICS
 	OverrideTimeleft   = C.OD_OVERRIDE_TIMELEFT

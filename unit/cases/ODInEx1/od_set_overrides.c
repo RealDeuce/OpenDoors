@@ -26,6 +26,17 @@ static void snapshots(void)
    UT_ASSERT(!utt_od_set_overrides(OD_OVERRIDE_SECURITY));
    bODInitialized = FALSE;
    UT_ASSERT(!utt_od_set_overrides(0x8000));
+   UT_ASSERT(!utt_od_set_overrides(OD_OVERRIDE_COLUMNS));
+   UT_ASSERT(!utt_od_set_overrides(OD_OVERRIDE_ROWS));
+   od_control.user_screenwidth = 132;
+   UT_ASSERT(!utt_od_set_overrides(OD_OVERRIDE_COLUMNS | OD_OVERRIDE_ROWS));
+   UT_ASSERT_EQ_INT(0, odOverrides.fields);
+   UT_ASSERT(utt_od_set_overrides(OD_OVERRIDE_COLUMNS));
+   od_control.user_screen_length = 43;
+   od_control.user_screenwidth = 80;
+   UT_ASSERT(utt_od_set_overrides(OD_OVERRIDE_ROWS));
+   UT_ASSERT_EQ_INT(132, odOverrides.columns);
+   UT_ASSERT_EQ_INT(43, odOverrides.rows);
    UT_ASSERT(utt_od_set_overrides(OD_OVERRIDE_NODE));
    UT_ASSERT(!(odOverrides.fields & OD_OVERRIDE_LOCAL));
    UT_ASSERT_EQ_INT(0, odOverrides.node);

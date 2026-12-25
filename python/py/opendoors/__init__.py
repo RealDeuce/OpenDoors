@@ -1032,6 +1032,8 @@ class LaunchOverrides:
     location: str | None = None
     bbs_name: str | None = None
     security: int | None = None
+    columns: int | None = None
+    rows: int | None = None
     graphics: GraphicsMode | None = None
     time_left: timedelta | None = None
     max_time: timedelta | None = None
@@ -1055,6 +1057,10 @@ class LaunchOverrides:
             raise TypeError("serial_handle must be an open file")
         if self.node is not None:
             _number("node", self.node, 0, 65535)
+        if self.columns is not None:
+            _number("columns", self.columns, 1, 65535)
+        if self.rows is not None:
+            _number("rows", self.rows, 1, 65535)
         if self.security is not None:
             _number("security", self.security, 0, 65535)
         if self.time_left is not None:
@@ -1191,6 +1197,8 @@ class Door:
         parser.add_argument("--location")
         parser.add_argument("--bbs-name")
         parser.add_argument("--security", type=decimal)
+        parser.add_argument("--columns", type=decimal)
+        parser.add_argument("--rows", type=decimal)
         parser.add_argument("--time-left", type=decimal, metavar="MINUTES")
         parser.add_argument("--graphics", choices=tuple(mode.value for mode in GraphicsMode))
         parser.add_argument("--cp437-utf8", action="store_true")
@@ -1204,6 +1212,10 @@ class Door:
             parser.error("node must be 0 through 65535")
         if opts.time is not None and not 0 <= opts.time <= 1440:
             parser.error("time must be 0 through 1440 minutes")
+        if opts.columns is not None and not 1 <= opts.columns <= 65535:
+            parser.error("columns must be 1 through 65535")
+        if opts.rows is not None and not 1 <= opts.rows <= 65535:
+            parser.error("rows must be 1 through 65535")
         if opts.security is not None and opts.security > 65535:
             parser.error("security must be 0 through 65535")
         if opts.time_left is not None and opts.time_left > 32767:
@@ -1227,7 +1239,7 @@ class Door:
             door._launcher_args.append("--cp437-utf8")
         # Keep inherited numeric endpoints separate from Python-owned streams.
         for flag in ("node", "time", "telnet-binary", "username", "location", "bbs-name", "security", "time-left",
-                     "graphics", "socket", "handle"):
+                     "columns", "rows", "graphics", "socket", "handle"):
             value = getattr(opts, flag.replace("-", "_"))
             if value == "":
                 parser.error(f"--{flag} requires a value")

@@ -494,7 +494,7 @@ extern WORD wPreSetInfo;
 /* One session per process. Kept outside the public control record. */
 typedef struct
 {
-   WORD fields, security, node, maximum;
+   WORD fields, security, node, maximum, columns, rows;
    INT16 minutes;
    BYTE ansi, avatar, rip;
    BOOL silent, utf8, socket;

@@ -206,6 +206,14 @@ impl Session {
                 (*ptr).system_name = name;
                 mask |= sys::OD_OVERRIDE_BBSNAME;
             }
+            if let Some(columns) = v.columns {
+                (*ptr).user_screenwidth = columns;
+                mask |= sys::OD_OVERRIDE_COLUMNS;
+            }
+            if let Some(rows) = v.rows {
+                (*ptr).user_screen_length = rows;
+                mask |= sys::OD_OVERRIDE_ROWS;
+            }
             if let Some(level) = v.security {
                 (*ptr).user_security = level;
                 mask |= sys::OD_OVERRIDE_SECURITY;

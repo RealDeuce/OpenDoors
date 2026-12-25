@@ -461,8 +461,10 @@ ODAPIDEF size_t ODCALL od_get_dropfile_path(char *buffer, size_t size)
 ODAPIDEF BOOL ODCALL od_set_overrides(WORD fields)
 {
    if(!ODSyncPublicCallAllowed()) return(FALSE);
-   if(bODInitialized || (fields & ~(OD_OVERRIDE_LOCAL * 2U - 1U)))
+   if(bODInitialized || (fields & ~(OD_OVERRIDE_ROWS * 2U - 1U)))
       goto invalid;
+   if((fields & OD_OVERRIDE_COLUMNS) && !od_control.user_screenwidth) goto invalid;
+   if((fields & OD_OVERRIDE_ROWS) && !od_control.user_screen_length) goto invalid;
    if((fields & OD_OVERRIDE_TIME) && od_control.od_maxtime > 1440) goto invalid;
    if((fields & OD_OVERRIDE_TIMELEFT) && od_control.user_timelimit < 0) goto invalid;
    if((fields & OD_OVERRIDE_DROP) && !ODConfiguredDropPath()[0]) goto invalid;
@@ -501,6 +503,8 @@ ODAPIDEF BOOL ODCALL od_set_overrides(WORD fields)
       ODStringCopy(odOverrides.location, od_control.user_location, sizeof(odOverrides.location));
    if(fields & OD_OVERRIDE_BBSNAME)
       ODStringCopy(odOverrides.system, od_control.system_name, sizeof(odOverrides.system));
+   if(fields & OD_OVERRIDE_COLUMNS) odOverrides.columns = od_control.user_screenwidth;
+   if(fields & OD_OVERRIDE_ROWS) odOverrides.rows = od_control.user_screen_length;
    if(fields & OD_OVERRIDE_SECURITY) odOverrides.security = od_control.user_security;
    if(fields & OD_OVERRIDE_GRAPHICS)
    {
@@ -1566,6 +1570,10 @@ static void ODApplyOverrides(void)
       || od_control.od_info_type == DOORDROPINI;
 
    if(!fields) return;
+   odOriginal.columns = od_control.user_screenwidth;
+   odOriginal.rows = od_control.user_screen_length;
+   if(fields & OD_OVERRIDE_COLUMNS) od_control.user_screenwidth = odOverrides.columns;
+   if(fields & OD_OVERRIDE_ROWS) od_control.user_screen_length = odOverrides.rows;
    odOriginal.security = od_control.user_security;
    odOriginal.node = od_control.od_node;
    if(fields & OD_OVERRIDE_NODE) od_control.od_node = odOverrides.node;

@@ -55,6 +55,8 @@ fn overrides(v: &Value<'_>) -> PyResult<od::LaunchOverrides> {
     o.security = field(v, "security")?;
     o.time_left = field(v, "time_left")?;
     o.max_time = field(v, "max_time")?;
+    o.columns = field(v, "columns")?;
+    o.rows = field(v, "rows")?;
     o.graphics = field(v, "graphics")?;
     o.node = field(v, "node")?;
     o.silent = field(v, "silent")?;

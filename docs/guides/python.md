@@ -51,7 +51,8 @@ passes the caller's actual transport to the child.
 | DOOR32 | Run `C:\Doors\env\Scripts\python.exe C:\Doors\hello.py -d C:\Node3\door32.sys` with the socket inherited. A file alone cannot transfer the socket. |
 
 See the [additional launcher options](launcher-options.md)
-for caller overrides, [graphics modes](launcher-options.md#graphics-modes), UTF-8 and inherited connections.
+for caller overrides, [terminal dimensions](launcher-options.md#terminal-dimensions),
+[graphics modes](launcher-options.md#graphics-modes), UTF-8 and inherited connections.
 For example, `--drop door32.sys --socket 7` uses the inherited raw socket
 and still loads the caller from the file.
 

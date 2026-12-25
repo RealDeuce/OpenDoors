@@ -783,6 +783,8 @@ typedef void(ODFAR OD_PERSONALITY_PROC)(BYTE);
 #define OD_OVERRIDE_CONNECTION     0x0400
 #define OD_OVERRIDE_DROP           0x0800
 #define OD_OVERRIDE_LOCAL          0x1000
+#define OD_OVERRIDE_COLUMNS        0x2000
+#define OD_OVERRIDE_ROWS           0x4000
 
 /* Event status settings. */
 #define ES_DELETED            0

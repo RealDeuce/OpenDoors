@@ -26,6 +26,11 @@ For [`OD_OVERRIDE_DROP`](../constants/session.md#od_override_drop), set the
 file or directory with [`od_set_dropfile_path()`](od_set_dropfile_path.md)
 or assign a short path directly to [`info_path`](../control/connection.md#info_path).
 
+[`OD_OVERRIDE_COLUMNS`](../constants/session.md#od_override_columns) and
+[`OD_OVERRIDE_ROWS`](../constants/session.md#od_override_rows) capture
+the [terminal dimensions](../../guides/launcher-options.md#terminal-dimensions)
+independently. Each selected dimension must be at least 1.
+
 [`OD_OVERRIDE_GRAPHICS`](../constants/session.md#od_override_graphics)
 captures the ANSI, AVATAR and RIP flags together. See
 [graphics modes](../../guides/launcher-options.md#graphics-modes) for the
@@ -51,7 +56,7 @@ Returns [`TRUE`](../constants/general.md#true) on success and
 path failed. The previous selection remains in effect.
 
 [`ERR_PARAMETER`](../constants/errors.md#err_parameter) indicates initialization
-has begun, an unknown flag, a negative balance, a cap above
+has begun, an unknown flag, a zero dimension, a negative balance, a cap above
 1440 minutes, an empty path, an invalid or unsupported endpoint, or
 [`OD_OVERRIDE_LOCAL`](../constants/session.md#od_override_local) combined with
 [`OD_OVERRIDE_CONNECTION`](../constants/session.md#od_override_connection) in the same

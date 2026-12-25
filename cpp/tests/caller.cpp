@@ -19,6 +19,17 @@ void configuration()
         policy.graphics = static_cast<graphics_mode>(42);
         door::builder().overrides(policy).open();
     });
+    expect(errc::invalid_argument, [] {
+        launch_overrides policy;
+        policy.rows = 0;
+        door::builder().overrides(policy).open();
+    });
+    for (auto option : {"--columns", "--rows"}) {
+        for (auto value : {"0", "-1", "65536", "80x25"}) {
+            const char* args[] = {"test", option, value};
+            expect(errc::invalid_argument, [&] { door::builder().parse_args(3, args); });
+        }
+    }
     for (auto mode : {"off", "ansi", "avatar", "rip"}) {
         const char* args[] = {"test", "--graphics", mode};
         door::builder().parse_args(3, args);
@@ -63,6 +74,7 @@ void configuration()
     const char* args[] = {"test", "-d", "invalid", "--local", "--silent", "-n", "0",
                           "-t", "4", "--telnet-binary", "RX", "--username", "Grace Hopper",
                           "--bbs-name", "Café BBS", "--location", "New York", "--security", "65535",
+                          "--columns", "132", "--rows", "43",
                           "--graphics", "off", "--time-left", "20", "--cp437-utf8"};
     std::string program;
     for (int i = 0; i < 39; ++i)
@@ -82,7 +94,7 @@ void configuration()
     CHECK(d.user().security == 65535 && d.system().name == "Café BBS");
     CHECK(!d.terminal().ansi && !d.terminal().rip && !c->user_avatar && c->od_cp437_to_utf8_out);
     CHECK(c->od_maxtime_deduction == 16);
-    CHECK(d.terminal().columns == 80 && d.terminal().rows == 23);
+    CHECK(d.terminal().columns == 132 && d.terminal().rows == 43);
 #ifdef ODPLAT_NIX
     CHECK(c->od_disable & DIS_SIGHUP);
     door::notify_hangup();
@@ -139,9 +151,11 @@ int main(int argc, char** argv)
         if (scenario == "node_zero") {
             cfg.node(0).drop_file("door32.sys");
         } else if (scenario == "door32") {
-            const char* args[] = {"test", "-l", "--drop", "door32.sys", "--graphics", "off", "--security", "0", "--node", "6", "--time-left", "12"};
+            const char* args[] = {"test", "-l", "--drop", "door32.sys", "--graphics", "off", "--security", "0",
+                                  "--columns", "100", "--rows", "40", "--node", "6", "--time-left", "12"};
             launch_overrides policy;
             policy.security = 18;
+            policy.columns = 120;
             policy.graphics = graphics_mode::avatar;
             cfg.overrides(policy).parse_args(std::size(args), args);
         } else if (scenario == "bbsdev") {
@@ -165,6 +179,7 @@ int main(int argc, char** argv)
             CHECK(system.node == 0 && d.connection() == connection::local);
             CHECK(user.name == "Fixture Caller");
         } else if (scenario == "door32") {
+            CHECK(term.columns == 120 && term.rows == 40);
             CHECK(term.ansi && !term.rip && d.get(fields::user_avatar));
             CHECK(user.name == "Fixture Caller" && user.alias == "Fixture Alias");
             CHECK(user.id == "17:Fixture Caller" && user.security == 18);

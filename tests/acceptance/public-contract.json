@@ -3606,6 +3606,19 @@
     },
     {
       "kind": "constant",
+      "name": "OD_OVERRIDE_COLUMNS",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
       "name": "OD_OVERRIDE_CONNECTION",
       "platforms": [
         "windows",
@@ -3685,6 +3698,19 @@
     {
       "kind": "constant",
       "name": "OD_OVERRIDE_NODE",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_OVERRIDE_ROWS",
       "platforms": [
         "windows",
         "unix",

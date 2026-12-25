@@ -28,6 +28,14 @@ Use [`system_name`](../control/caller.md#system_name) as the BBS name.
 
 Use [`user_security`](../control/caller.md#user_security), including level zero.
 
+### `OD_OVERRIDE_COLUMNS`
+
+Use [`user_screenwidth`](../control/caller.md#user_screenwidth) for the terminal width, 1 through 65535 columns.
+
+### `OD_OVERRIDE_ROWS`
+
+Use [`user_screen_length`](../control/caller.md#user_screen_length) for the terminal height, 1 through 65535 rows.
+
 ### `OD_OVERRIDE_GRAPHICS`
 
 Capture [`user_ansi`](../control/caller.md#user_ansi),

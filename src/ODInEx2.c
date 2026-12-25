@@ -281,6 +281,10 @@ static char szDebugWorkString[500] = "";
 static void ODRestoreOverrides(void)
 {
    WORD fields = odOverrides.fields;
+   if((fields & OD_OVERRIDE_COLUMNS) && od_control.user_screenwidth == odOverrides.columns)
+      od_control.user_screenwidth = odOriginal.columns;
+   if((fields & OD_OVERRIDE_ROWS) && od_control.user_screen_length == odOverrides.rows)
+      od_control.user_screen_length = odOriginal.rows;
    if((fields & OD_OVERRIDE_SECURITY) && od_control.user_security == odOverrides.security)
       od_control.user_security = odOriginal.security;
    if((fields & OD_OVERRIDE_NODE) && od_control.od_node == odOverrides.node)

@@ -15,9 +15,12 @@ and drop-file settings. Each call replaces the previous override record.
 Omitted fields inherit the launcher settings.
 
 `launch_overrides` has optional fields `username`, `location`, `bbs_name`,
-`drop`, `node`, `security`, `time_left`, `max_time`, `graphics`, `silent`,
+`drop`, `node`, `security`, `columns`, `rows`, `time_left`, `max_time`, `graphics`, `silent`,
 `charset`, `fallback`, `handle` and `socket`. The `local` flag defaults to
 false. Use `std::chrono::minutes` for time values.
+
+`columns` and `rows` independently set the reported terminal dimensions.
+Each takes an integer from 1 through 65535.
 
 `graphics` takes a `graphics_mode` of `off`, `ansi`, `avatar` or `rip`.
 Each [mode](../../guides/launcher-options.md#graphics-modes) selects all

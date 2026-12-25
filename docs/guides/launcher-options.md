@@ -13,11 +13,33 @@ Pass each value as a separate argument and quote text containing spaces in the s
 | `--time-left MINUTES` | `-TIMELEFT` | Remaining time limit, 0 through 32767 minutes. The separate `--time` cap still applies. |
 | `--security LEVEL` | `-SECURITY` | Caller access level, 0 through 65535. |
 | `--location TEXT` | `-LOCATION` | Caller location, up to 25 CP437 bytes. |
+| `--columns COUNT` | — | Terminal width in columns, 1 through 65535. |
+| `--rows COUNT` | — | Terminal height in rows, 1 through 65535. |
 | `--graphics MODE` | `-GRAPHICS 1\|0` | Portable parsers select a [graphics mode](#graphics-modes). The native C option controls ANSI alone. |
 | `--bbs-name NAME` | `-BBSNAME` | System name, up to 39 CP437 bytes. |
 | `--handle ID` | `-HANDLE` | Borrow an open duplex Unix descriptor or Windows serial handle. |
 | `--socket ID` | `-SOCKET` | Adopt a connected raw socket. OpenDoors closes it at shutdown. |
 | `--cp437-utf8` | `-CP437UTF8` | Select UTF-8 for the terminal. Caller overrides still use CP437 field limits. |
+
+## Terminal dimensions
+
+Use `--columns 132 --rows 43` to report a 132×43 terminal. Each option
+works independently. For example, if the BBS reports 80×25, passing only
+`--columns 100` gives the door 100×25. An application override of 40 rows
+then gives it 100×40. OpenDoors applies these values before setting up
+the [session screen](terminal-screen.md). The local display still has
+its own size limits.
+
+Use the `columns` and `rows` override fields in C++, Rust and Python, or
+`Columns` and `Rows` in Go. The native C parser has no dimension switches.
+To override the width in C while keeping the BBS row count, use the
+following before initialization.
+
+```c
+od_control.user_screenwidth = 132;
+if(!od_set_overrides(OD_OVERRIDE_COLUMNS))
+   return 1;
+```
 
 ## Graphics modes
 

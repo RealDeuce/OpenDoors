@@ -52,11 +52,16 @@ func TestLauncherFlags(t *testing.T) {
 					launcher.Overrides.Graphics = od.GraphicsAvatar
 					args = append(args, "--graphics", "rip")
 				}
+				args = append(args, "--columns", "100", "--rows", "40")
+				launcher.Overrides.Rows = new(uint16(44))
 				launcher.RegisterFlags(fs)
 				must(t, fs.Parse(args))
 				must(t, launcher.Run(func(d *od.Door) error {
 					s, err := d.Settings()
 					must(t, err)
+					if s.Caller.ScreenWidth != 100 || s.Caller.ScreenLength != 44 {
+						t.Fatalf("terminal size %dx%d", s.Caller.ScreenWidth, s.Caller.ScreenLength)
+					}
 					if peer == nil {
 						if s.Connection.Node != 0 || s.Caller.Name != "Grace Hopper" || s.Caller.Location != "New York" ||
 							s.Caller.Security != 65535 || s.Caller.Minutes != 20 || s.Caller.ANSI != 0 ||

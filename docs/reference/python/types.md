@@ -38,6 +38,7 @@ Omitted fields inherit the [launcher settings](../../guides/launcher-options.md)
 | --- | --- |
 | `username`, `location`, `bbs_name` | CP437 text within the native field limits. |
 | `security`, `node` | Integers 0–65535. Node zero requests local mode and becomes 1 for remote connections. |
+| `columns`, `rows` | Terminal width and height, each 1 through 65535. `None` inherits that dimension. |
 | `graphics` | [`GraphicsMode`](#graphicsmode) overrides all three terminal flags. `None` inherits the launcher mode. |
 | `silent` | Optional boolean. False explicitly disables silent presentation. |
 | `time_left`, `max_time` | Whole-minute `timedelta` for the balance limit and door cap. |

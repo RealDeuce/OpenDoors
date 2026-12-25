@@ -59,7 +59,10 @@ int main(int argc, char **argv)
    od_control.user_security = 23;
    od_control.user_ansi = od_control.user_avatar = TRUE;
    od_control.user_rip = FALSE;
-   OD_TEST_CHECK(od_set_overrides(OD_OVERRIDE_SECURITY | OD_OVERRIDE_GRAPHICS));
+   OD_TEST_CHECK(od_set_overrides(OD_OVERRIDE_SECURITY | OD_OVERRIDE_GRAPHICS
+      | OD_OVERRIDE_COLUMNS | OD_OVERRIDE_ROWS));
+   od_control.user_screenwidth = 80;
+   od_control.user_screen_length = 25;
    od_control.user_avatar = FALSE;
    od_control.user_security = 1;
    od_init();

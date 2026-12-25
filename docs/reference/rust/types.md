@@ -746,6 +746,8 @@ Related types · [`Encoding`](#encoding) · [`GraphicsMode`](#graphicsmode) · [
 | `security: Option<u16>` | Numeric access level. |
 | `time_left: Option<Duration>` | Whole-minute restriction on remaining caller time. |
 | `max_time: Option<Duration>` | Door time cap. Zero removes the door cap. |
+| `columns: Option<u16>` | Reported terminal width in columns (1 through 65535). |
+| `rows: Option<u16>` | Reported terminal height in rows (1 through 65535). |
 | `graphics: Option<GraphicsMode>` | Override all three graphics capabilities together. |
 | `encoding: Option<Encoding>` | Select wire encoding. |
 | `telnet_binary: Option<TelnetBinary>` | Inherited Telnet binary fallback. |

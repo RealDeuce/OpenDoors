@@ -19,6 +19,9 @@ The shared release target for the C library and all four bindings is 6.5.0.
   take priority over portable flags, which take priority over drop-file values,
   including DOORDROP and BBSDEV. Native C connection options retain their
   6.4.0 behavior.
+- Portable `--columns` and `--rows` override the reported terminal dimensions
+  independently. C doors can select `OD_OVERRIDE_COLUMNS` and `OD_OVERRIDE_ROWS`
+  with `od_set_overrides()`.
 - Portable `--graphics` selects `off`, `ansi`, `avatar` or `rip` for the
   session. Native `-GRAPHICS` continues to set only the ANSI default.
   OpenDoors recognizes line-terminated `RIP` entries in `DOOR.SYS` and

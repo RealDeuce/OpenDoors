@@ -67,6 +67,7 @@ zero identifiers and unspecified modes inherit the lower-priority choice.
 | `Username`, `Location`, `BBSName` | `string` | Caller and system text. |
 | `Security` | `*uint16` | Caller access level, including zero. |
 | `TimeLeft`, `MaxTime` | `*time.Duration` | Remaining time limit and door cap in whole minutes. |
+| `Columns`, `Rows` | `*uint16` | Terminal width and height, each 1 through 65535. A nil pointer inherits that dimension. |
 | `Graphics` | `GraphicsMode` | Select [`GraphicsOff`, `GraphicsANSI`, `GraphicsAvatar` or `GraphicsRIP`](../../guides/launcher-options.md#graphics-modes). The zero value `GraphicsDefault` inherits the mode. |
 | `Silent` | `*bool` | Select silent presentation. |
 | `Handle`, `Socket` | `uintptr` | One borrowed device handle or one dedicated raw socket. |

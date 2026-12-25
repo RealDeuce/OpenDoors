@@ -37,6 +37,7 @@ type LaunchOverrides struct {
 	_                           struct{}
 	Username, Location, BBSName string
 	Security                    *uint16
+	Columns, Rows               *uint16
 	TimeLeft, MaxTime           *time.Duration
 	Graphics                    GraphicsMode
 	Silent                      *bool
@@ -69,14 +70,24 @@ func (c *ConfigEx) RegisterFlags(fs *flag.FlagSet) {
 			return nil
 		})
 	}
-	fs.Func("security", "caller security level (0-65535)", func(s string) error {
-		n, err := strconv.ParseUint(s, 10, 16)
-		if err != nil {
-			return ErrInvalidParameter
-		}
-		cfg.Security = new(uint16(n))
-		return nil
-	})
+	for _, f := range []struct {
+		name, help string
+		dest       **uint16
+		min        uint64
+	}{
+		{"security", "caller security level (0-65535)", &cfg.Security, 0},
+		{"columns", "terminal columns (1-65535)", &cfg.Columns, 1},
+		{"rows", "terminal rows (1-65535)", &cfg.Rows, 1},
+	} {
+		fs.Func(f.name, f.help, func(s string) error {
+			n, err := strconv.ParseUint(s, 10, 16)
+			if err != nil || n < f.min {
+				return ErrInvalidParameter
+			}
+			*f.dest = new(uint16(n))
+			return nil
+		})
+	}
 	fs.Func("time-left", "remaining minutes before the door time cap", func(s string) error {
 		n, err := strconv.ParseUint(s, 10, 15)
 		if err != nil {
@@ -141,6 +152,9 @@ func (cfg LaunchOverrides) validateConnection() error {
 }
 
 func (v LaunchOverrides) validate() error {
+	if v.Columns != nil && *v.Columns == 0 || v.Rows != nil && *v.Rows == 0 {
+		return ErrInvalidParameter
+	}
 	if v.Graphics > GraphicsRIP || v.Local && (v.Handle != 0 || v.Socket != 0) {
 		return ErrInvalidParameter
 	}
@@ -172,6 +186,8 @@ func (cfg ConfigEx) resolve() (Config, LaunchOverrides, error) {
 	v.Location = cmp.Or(o.Location, v.Location)
 	v.BBSName = cmp.Or(o.BBSName, v.BBSName)
 	v.Security = cmp.Or(o.Security, v.Security)
+	v.Columns = cmp.Or(o.Columns, v.Columns)
+	v.Rows = cmp.Or(o.Rows, v.Rows)
 	v.Graphics = cmp.Or(o.Graphics, v.Graphics)
 	v.TimeLeft = cmp.Or(o.TimeLeft, v.TimeLeft)
 	v.MaxTime = cmp.Or(o.MaxTime, v.MaxTime)
@@ -277,6 +293,14 @@ func (v LaunchOverrides) apply(policy EncodingErrors) error {
 		if v.BBSName != "" {
 			mask |= native.OverrideBbsname
 			s.System.Name = v.BBSName
+		}
+		if v.Columns != nil {
+			mask |= native.OverrideColumns
+			s.Caller.ScreenWidth = *v.Columns
+		}
+		if v.Rows != nil {
+			mask |= native.OverrideRows
+			s.Caller.ScreenLength = *v.Rows
 		}
 		if v.Security != nil {
 			mask |= native.OverrideSecurity

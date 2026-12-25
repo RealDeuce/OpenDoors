@@ -9,7 +9,14 @@ fn command_line_rejects_bad_options_without_exiting() {
     for mode in ["off", "ansi", "avatar", "rip"] {
         assert!(Door::builder().args(["--graphics", mode]).is_ok(), "{mode}");
     }
+    assert!(Door::builder()
+        .args(["--columns", "65535", "--rows", "1"])
+        .is_ok());
     for argv in [
+        vec!["--columns", "0"],
+        vec!["--rows", "0"],
+        vec!["--columns", "65536"],
+        vec!["--rows", "65536"],
         vec!["-d"],
         vec!["--local", "--handle", "3"],
         vec!["--node", "-1"],
@@ -51,7 +58,10 @@ fn command_line_rejects_bad_options_without_exiting() {
 
 #[test]
 fn invalid_settings_do_not_consume_the_session() -> Result<()> {
+    let mut invalid = opendoors::LaunchOverrides::default();
+    invalid.rows = Some(0);
     for builder in [
+        Door::builder().overrides(invalid),
         Door::builder().program("bad\0name", "v"),
         Door::builder().program("x", "v".repeat(40)),
         Door::builder().program("x".repeat(40), ""),
@@ -71,6 +81,7 @@ fn invalid_settings_do_not_consume_the_session() -> Result<()> {
         Err(Error::Encoding)
     ));
     let mut overrides = opendoors::LaunchOverrides::default();
+    overrides.rows = Some(43);
     overrides.graphics = Some(opendoors::GraphicsMode::Avatar);
     let mut door = Door::builder()
         .overrides(overrides)
@@ -102,6 +113,10 @@ fn invalid_settings_do_not_consume_the_session() -> Result<()> {
             "20".into(),
             "--security".into(),
             "65535".into(),
+            "--columns".into(),
+            "132".into(),
+            "--rows".into(),
+            "40".into(),
             "--graphics".into(),
             "off".into(),
             "--cp437-utf8".into(),
@@ -123,6 +138,7 @@ fn invalid_settings_do_not_consume_the_session() -> Result<()> {
     assert_eq!(door.system()?.node, 0);
     assert_eq!(door.terminal()?.encoding, Encoding::Utf8);
     let terminal = door.terminal()?;
+    assert_eq!((terminal.columns, terminal.rows), (132, 43));
     assert!(terminal.ansi && terminal.avatar && !terminal.rip);
     assert_eq!(door.user()?.name, "Grace Hopper");
     assert_eq!(door.user()?.location, "New York");

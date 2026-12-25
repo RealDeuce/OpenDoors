@@ -5,6 +5,7 @@ use std::{ffi::OsString, path::PathBuf, time::Duration};
 pub const USAGE: &str = concat!(
     "[-l|--local] [-d|--drop PATH] [-n|--node NUMBER] [-t|--time MINUTES] [--silent] ",
     "[--username NAME] [--time-left MINUTES] [--security LEVEL] [--location CITY] ",
+    "[--columns COUNT] [--rows COUNT] ",
     "[--graphics off|ansi|avatar|rip] [--bbs-name NAME] [--handle ID | --socket ID] [--cp437-utf8] ",
     "[--telnet-binary none|rx|tx|both] [-h|--help]"
 );
@@ -39,6 +40,10 @@ pub struct LaunchOverrides {
     pub time_left: Option<Duration>,
     /// Door time cap. Zero removes the door cap.
     pub max_time: Option<Duration>,
+    /// Reported terminal width in columns (1 through 65535).
+    pub columns: Option<u16>,
+    /// Reported terminal height in rows (1 through 65535).
+    pub rows: Option<u16>,
     /// Override all three graphics capabilities together.
     pub graphics: Option<GraphicsMode>,
     /// Select wire encoding.
@@ -256,6 +261,11 @@ impl DoorBuilder {
         v.location = o.location.or(v.location.take());
         v.bbs_name = o.bbs_name.or(v.bbs_name.take());
         v.security = o.security.or(v.security);
+        v.columns = o.columns.or(v.columns);
+        v.rows = o.rows.or(v.rows);
+        if v.columns == Some(0) || v.rows == Some(0) {
+            return Err(Error::InvalidParameter("terminal dimensions"));
+        }
         v.graphics = o.graphics.or(v.graphics);
         v.time_left = o.time_left.or(v.time_left);
         v.max_time = o.max_time.or(v.max_time);
@@ -366,6 +376,14 @@ impl DoorBuilder {
                 }
                 Some("--security") => {
                     self.launcher.security = Some(number(value()?, 0, u16::MAX)?);
+                    self
+                }
+                Some("--columns") => {
+                    self.launcher.columns = Some(number(value()?, 1, u16::MAX)?);
+                    self
+                }
+                Some("--rows") => {
+                    self.launcher.rows = Some(number(value()?, 1, u16::MAX)?);
                     self
                 }
                 Some("--graphics") => {

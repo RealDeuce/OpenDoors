@@ -731,7 +731,11 @@ This variable is a string, containing the reason for which the user wishes to ch
 WORD od_control.user_screen_length;
 ```
 
-This value of this variable represents the total number of lines that can be displayed on the user's screen at once, and is usually either 24 or 25. You may wish to make use of this variable to allow your door to pause the display of long pieces of text after every screen length, in order to allow the user to read this information before it passes off of their screen. In this case, you would simply maintain a counter of the total number of lines displayed, and when this value reaches one less than the length of the user screen, display a prompt asking the user to whether or not they wish to continue.
+To override the drop file's row count, set this field and pass
+[`OD_OVERRIDE_ROWS`](../constants/session.md#od_override_rows) to
+[`od_set_overrides()`](../api/od_set_overrides.md) before initialization.
+
+This field represents the total number of lines that can be displayed on the user's screen at once, and is usually either 24 or 25. You may wish to make use of this variable to allow your door to pause the display of long pieces of text after every screen length, in order to allow the user to read this information before it passes off of their screen. In this case, you would simply maintain a counter of the total number of lines displayed, and when this value reaches one less than the length of the user screen, display a prompt asking the user to whether or not they wish to continue.
 
 This variable is set to the user's setting within the BBS under systems that produce any of the following door information file formats: CHAIN.TXT, EXITINFO.BBS, PC-Board/GAP and Wildcat style DOOR.SYS and CALLINFO.BBS files.
 
@@ -743,7 +747,11 @@ This variable is used by the OpenDoors function, [`od_list_files()`](../api/od_l
 WORD od_control.user_screenwidth;
 ```
 
-This is the reported terminal width in columns. `BBSDEV.DRP` and
+To override the drop file's column count, set this field and pass
+[`OD_OVERRIDE_COLUMNS`](../constants/session.md#od_override_columns) to
+[`od_set_overrides()`](../api/od_set_overrides.md) before initialization.
+
+This is the reported terminal width in columns. `BBSDEV.DRP`, `DOORDROP.INI` and
 `CHAIN.TXT` can supply widths through 65,535. The Windows and Unix
 standalone text screens still use at most 255 columns. RemoteAccess
 extended `EXITINFO.BBS` records have a one-byte width, so OpenDoors

@@ -19,6 +19,9 @@ only. They do not modify the remote screen model. This prevents local status or
 operator output from leaking into data later returned or restored by the
 high-level screen APIs.
 
+Launchers can set [`--columns` and `--rows`](launcher-options.md#terminal-dimensions)
+independently to override the size reported by a drop file.
+
 ## Larger local text screens
 
 On Windows and Unix, set

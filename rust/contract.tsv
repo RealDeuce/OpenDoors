@@ -124,6 +124,7 @@ constant	DIS_LOCAL_INPUT	windows,unix,dos16,dos32	adapter	Exit, session and feat
 constant	DIS_LOCAL_OVERRIDE	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs
 constant	DIS_NAME_PROMPT	windows,unix,dos16,dos32	adapter	Exit, session and feature policies	check_abi.py,policy.rs
 constant	OD_OVERRIDE_BBSNAME	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
+constant	OD_OVERRIDE_COLUMNS	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,config.rs
 constant	OD_OVERRIDE_CONNECTION	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
 constant	OD_OVERRIDE_DROP	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
 constant	OD_OVERRIDE_ENCODING	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
@@ -131,6 +132,7 @@ constant	OD_OVERRIDE_GRAPHICS	windows,unix,dos16,dos32	adapter	Explicit launch o
 constant	OD_OVERRIDE_LOCAL	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
 constant	OD_OVERRIDE_LOCATION	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
 constant	OD_OVERRIDE_NODE	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
+constant	OD_OVERRIDE_ROWS	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,config.rs
 constant	OD_OVERRIDE_SECURITY	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
 constant	OD_OVERRIDE_SILENT	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
 constant	OD_OVERRIDE_TIME	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs

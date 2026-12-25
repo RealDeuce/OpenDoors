@@ -253,6 +253,7 @@ struct launch_overrides {
     std::optional<telnet_binary> fallback;
     std::optional<DWORD_PTR> handle, socket;
     bool local{};
+    std::optional<int> columns, rows;
 };
 
 class door_builder {
@@ -260,6 +261,9 @@ class door_builder {
 
     static void validate_source(const launch_overrides& v)
     {
+        if ((v.columns && (*v.columns < 1 || *v.columns > 65535)) ||
+            (v.rows && (*v.rows < 1 || *v.rows > 65535)))
+            throw error(errc::invalid_argument, "terminal dimensions");
         if (v.graphics && (*v.graphics < graphics_mode::off || *v.graphics > graphics_mode::rip))
             throw error(errc::invalid_argument, "graphics");
         if ((v.local && (v.socket || v.handle)) ||
@@ -294,6 +298,8 @@ class door_builder {
         if (o.location) v.location = o.location;
         if (o.bbs_name) v.bbs_name = o.bbs_name;
         if (o.security) v.security = o.security;
+        if (o.columns) v.columns = o.columns;
+        if (o.rows) v.rows = o.rows;
         if (o.time_left) v.time_left = o.time_left;
         if (o.graphics) v.graphics = o.graphics;
         if (o.node) v.node = o.node;
@@ -363,6 +369,8 @@ class door_builder {
         if (v.username) capture(OD_OVERRIDE_USERNAME, fields::user_name, *v.username);
         if (v.location) capture(OD_OVERRIDE_LOCATION, fields::user_location, *v.location);
         if (v.bbs_name) capture(OD_OVERRIDE_BBSNAME, fields::system_name, *v.bbs_name);
+        if (v.columns) capture(OD_OVERRIDE_COLUMNS, fields::user_screenwidth, *v.columns);
+        if (v.rows) capture(OD_OVERRIDE_ROWS, fields::user_screen_length, *v.rows);
         if (v.security) capture(OD_OVERRIDE_SECURITY, fields::user_security, *v.security);
         if (v.graphics) {
             mask |= OD_OVERRIDE_GRAPHICS;
@@ -579,6 +587,10 @@ public:
                 cli_.security = detail::number(value(), 0, 65535);
             else if (option == "--time-left")
                 cli_.time_left = std::chrono::minutes(detail::number(value(), 0, 32767));
+            else if (option == "--columns")
+                cli_.columns = detail::number(value(), 1, 65535);
+            else if (option == "--rows")
+                cli_.rows = detail::number(value(), 1, 65535);
             else if (option == "--graphics") {
                 auto mode = value();
                 if (mode == "off") cli_.graphics = graphics_mode::off;
