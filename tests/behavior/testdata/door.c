@@ -616,6 +616,10 @@ int main(int argc, char **argv)
       assert(od_read_prompt(line, 2, "PQ", &o) == OD_READ_OK && line[0] == 'Q');
       o.cancel = 3;
       assert(od_read_prompt(line, sizeof(line), NULL, &o) == OD_READ_CANCELLED);
+      o.cancel = '\r';
+      assert(od_read_prompt(line, sizeof(line), NULL, &o) == OD_READ_CANCELLED);
+      o.cancel = 0x1f511UL;
+      assert(od_read_prompt(line, sizeof(line), NULL, &o) == OD_READ_CANCELLED);
    }
    if(!strcmp(scenario, "bitmap"))
    {

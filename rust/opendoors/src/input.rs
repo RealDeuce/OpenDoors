@@ -179,7 +179,7 @@ pub struct ReadOptions {
     /// Printable CP437 echo mask. Zero echoes the input itself.
     pub mask: u8,
     /// Character code which cancels the response. Zero disables cancellation.
-    pub cancel: u8,
+    pub cancel: u32,
     /// Absolute deadline in [Door::elapsed] time.
     pub deadline: Option<Duration>,
     pub(crate) after_cr: [bool; 2],

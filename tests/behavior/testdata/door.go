@@ -618,8 +618,10 @@ func main() {
 			if value(d.ReadChar(od.ReadOptions{})) != 'a' || value(d.AnswerWith("PQ", 0, od.ReadOptions{})) != 'Q' {
 				panic("choice")
 			}
-			if _, err := d.ReadLineWith(8, od.ReadOptions{Cancel: 3}); !errors.Is(err, od.ErrCancelled) {
-				panic(err)
+			for _, key := range []rune{3, '\r', '🔑'} {
+				if _, err := d.ReadLineWith(8, od.ReadOptions{Cancel: key}); !errors.Is(err, od.ErrCancelled) {
+					panic(err)
+				}
 			}
 		}
 		if scenario == "bitmap" {

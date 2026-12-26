@@ -106,6 +106,21 @@ static void editing(void)
    UT_ASSERT_EQ_INT(OD_READ_OK,PROMPT(2,NULL));
    UT_ASSERT(abPromptCR[0] && !abPromptCR[1]);
 
+   setup("\r");
+   o.cancel = '\r';
+   UT_ASSERT_EQ_INT(OD_READ_CANCELLED,PROMPT(2,NULL));
+   UT_ASSERT(abPromptCR[1] && !abPromptCR[0]);
+   setup("\002");
+   o.cancel = 0x100;
+   UT_ASSERT_EQ_INT(OD_READ_CANCELLED,PROMPT(2,NULL));
+   setup("");
+   o.cancel = 0xd800;
+   UT_ASSERT_EQ_INT(OD_READ_ERROR,PROMPT(2,NULL));
+   o.cancel = 0xe000;
+   UT_ASSERT_EQ_INT(OD_READ_ERROR,PROMPT(2,NULL));
+   o.cancel = 0x110000UL;
+   UT_ASSERT_EQ_INT(OD_READ_ERROR,PROMPT(2,NULL));
+
    setup("a\002bc\bX\n");
    o.flags = OD_READ_DISCARD | OD_READ_ECHO;
    UT_ASSERT_EQ_INT(OD_READ_OK, PROMPT(3,NULL));

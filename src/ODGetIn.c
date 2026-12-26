@@ -929,6 +929,8 @@ ODAPIDEF INT ODCALL od_read_prompt(char *buffer, WORD size,
    buffer[0] = 0;
    flags = options->flags;
    if(!choices || *choices) flags &= ~(OD_READ_CONTROLS | OD_READ_CP437_ONLY);
+   if(options->cancel > 0x10ffffUL ||
+      (options->cancel >= 0xd800 && options->cancel <= 0xdfff)) goto invalid;
    if(options->mask && (options->mask < 32 || options->mask == 127))
       goto invalid;
    if(choices)
@@ -963,6 +965,11 @@ ODAPIDEF INT ODCALL od_read_prompt(char *buffer, WORD size,
       }
       if(event.EventType != EVENT_CHARACTER) continue;
       c = event.dwCodePoint;
+      if(c == '\r')
+      {
+         int source = event.bFromRemote && !od_control.od_force_local && od_control.baud != 0;
+         abPromptCR[source] = TRUE;
+      }
       if(options->cancel && c == options->cancel)
       {
          status = OD_READ_CANCELLED;
@@ -970,8 +977,6 @@ ODAPIDEF INT ODCALL od_read_prompt(char *buffer, WORD size,
       }
       if(c == '\r' || c == '\n')
       {
-         int source = event.bFromRemote && !od_control.od_force_local && od_control.baud != 0;
-         abPromptCR[source] = c == '\r';
          if(!choices)
          {
             status = excess ? OD_READ_INVALID : OD_READ_OK;

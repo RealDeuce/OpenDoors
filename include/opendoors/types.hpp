@@ -63,7 +63,8 @@ struct literal_run {
 
 struct read_options {
     bool echo{}, newline{}, no_edit{};
-    unsigned char mask{}, cancel{};
+    unsigned char mask{};
+    char32_t cancel{};
     std::optional<std::chrono::milliseconds> deadline;
 };
 

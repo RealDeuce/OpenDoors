@@ -400,7 +400,7 @@ fn cells(values: &Value<'_>) -> PyResult<Vec<od::Cell>> {
     values.try_iter()?.map(|x| od::Cell::read(&x?)).collect()
 }
 fn read_options(
-    display: (bool, bool, bool, u8, u8, bool, bool),
+    display: (bool, bool, bool, u8, u32, bool, bool),
     deadline: Option<Duration>,
 ) -> od::ReadOptions {
     let mut options = od::ReadOptions::default();
@@ -1209,7 +1209,7 @@ impl Session {
         &self,
         py: Python<'_>,
         bounds: (i32, i32),
-        display: (bool, bool, bool, u8, u8, bool, bool),
+        display: (bool, bool, bool, u8, u32, bool, bool),
         default: Option<i32>,
         invalid: Option<&str>,
         deadline: Option<Duration>,
@@ -1228,7 +1228,7 @@ impl Session {
         py: Python<'_>,
         capacity: usize,
         utf8: bool,
-        display: (bool, bool, bool, u8, u8, bool, bool, bool, bool, bool),
+        display: (bool, bool, bool, u8, u32, bool, bool, bool, bool, bool),
         keys: Option<&str>,
         default: Option<char>,
         deadline: Option<Duration>,

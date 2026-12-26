@@ -484,7 +484,7 @@ pub struct tODInputEvent {
 pub struct tODReadOptions {
     pub flags: WORD,
     pub mask: BYTE,
-    pub cancel: BYTE,
+    pub cancel: DWORD,
     pub seconds: DWORD,
     pub milliseconds: WORD,
     pub default_value: INT32,

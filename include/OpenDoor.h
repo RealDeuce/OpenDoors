@@ -628,7 +628,7 @@ typedef struct
 {
    WORD flags;
    BYTE mask;
-   BYTE cancel;
+   DWORD cancel; /* Unicode scalar, zero disables cancellation */
    DWORD seconds;
    WORD milliseconds;
    INT32 default_value;

@@ -400,6 +400,8 @@ with config as door:
         assert door.read_char() == "a"
         assert door.answer("PQ") == "Q"
         assert door.read_line_with(8, cancel=3) is None
+        for key in ("\r", "🔑"):
+            assert door.read_line_with(8, cancel=key) is None
     if scenario == "bitmap":
         with door.bitmap(32, 24, 2) as bitmap:
             bitmap.present(bytes([1]) + bytes(32 * 24 - 1), 32, [(0, 0, 0), (255, 255, 255)])

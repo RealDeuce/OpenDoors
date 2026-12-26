@@ -106,6 +106,17 @@ def _literal_attribute(fg: Color | None, bg: Color) -> int | None:
     return int(fg) | (int(bg) << 4)
 
 
+def _cancel_scalar(cancel: int | str) -> int:
+    if isinstance(cancel, str):
+        if len(cancel) != 1:
+            raise ValueError("cancel must be one Unicode character")
+        cancel = ord(cancel)
+    scalar = _number("cancel", cancel, 0, 0x10FFFF)
+    if 0xD800 <= scalar <= 0xDFFF:
+        raise ValueError("cancel must be a Unicode scalar")
+    return scalar
+
+
 def _number(name: str, value: int, low: int, high: int) -> int:
     if type(value) is not int:
         raise TypeError(f"{name} must be an integer")
@@ -2533,7 +2544,7 @@ class Door:
 
     def _read_prompt(self, capacity: int, utf8: bool, keys: str | None, default: str | None,
                      echo: bool, newline: bool, edit: bool, mask: bytes | None,
-                     cancel: int, deadline: timedelta | None, *, discard: bool = False,
+                     cancel: int | str, deadline: timedelta | None, *, discard: bool = False,
                      controls: bool = False, cp437_only: bool = False) -> bytes | None:
         _number("capacity", capacity, 1, 65534)
         if mask is not None and (not isinstance(mask, bytes) or len(mask) != 1
@@ -2544,7 +2555,7 @@ class Door:
         if deadline is not None and deadline < timedelta():
             raise ValueError("negative deadline")
         display = (echo, newline, not edit, mask[0] if mask else 0,
-                   _number("cancel", cancel, 0, 255),
+                   _cancel_scalar(cancel),
                    InputSource.LOCAL in self._after_cr, InputSource.REMOTE in self._after_cr,
                    discard, controls, cp437_only)
         with self._operation() as session:
@@ -2608,7 +2619,7 @@ class Door:
     def read_int(self, minimum: int, maximum: int, *, default: int | None = None,
                  invalid: str | None = None, invalid_fg: Color | None = None,
                  invalid_bg: Color = Color.BLACK, echo: bool = False, newline: bool = False,
-                 edit: bool = True, cancel: int = 0, deadline: timedelta | None = None) -> int | None:
+                 edit: bool = True, cancel: int | str = 0, deadline: timedelta | None = None) -> int | None:
         """Read a bounded integer. Pass invalid text to retry after a bad response."""
         _number("minimum", minimum, -(2**31), 2**31 - 1)
         _number("maximum", maximum, minimum, 2**31 - 1)
@@ -2618,7 +2629,7 @@ class Door:
             raise TypeError("deadline must be a timedelta")
         if deadline is not None and deadline < timedelta():
             raise ValueError("negative deadline")
-        display = (echo, newline, not edit, 0, _number("cancel", cancel, 0, 255),
+        display = (echo, newline, not edit, 0, _cancel_scalar(cancel),
                    InputSource.LOCAL in self._after_cr, InputSource.REMOTE in self._after_cr)
         with self._operation() as session:
             try:
@@ -2628,7 +2639,7 @@ class Door:
                 self._after_cr.clear()
 
     def read_line_with(self, capacity: int, *, echo: bool = False, newline: bool = False,
-                       edit: bool = True, mask: bytes | None = None, cancel: int = 0,
+                       edit: bool = True, mask: bytes | None = None, cancel: int | str = 0,
                        deadline: timedelta | None = None, discard: bool = False) -> str | None:
         """Read up to capacity UTF-8 bytes. Cancellation returns None."""
         data = self._read_prompt(capacity, True, None, None, echo, newline, edit, mask, cancel, deadline,
@@ -2636,14 +2647,14 @@ class Door:
         return None if data is None else data.decode()
 
     def read_cp437(self, capacity: int, *, echo: bool = False, newline: bool = False,
-                   edit: bool = True, mask: bytes | None = None, cancel: int = 0,
+                   edit: bool = True, mask: bytes | None = None, cancel: int | str = 0,
                    deadline: timedelta | None = None, discard: bool = False) -> bytes | None:
         """Read CP437 bytes. Set discard to skip excess or unmappable characters."""
         return self._read_prompt(capacity, False, None, None, echo, newline, edit, mask, cancel, deadline,
                                  discard=discard)
 
     def read_char(self, *, echo: bool = False, newline: bool = False, mask: bytes | None = None,
-                  cancel: int = 0, deadline: timedelta | None = None, controls: bool = False,
+                  cancel: int | str = 0, deadline: timedelta | None = None, controls: bool = False,
                   cp437_only: bool = False) -> str | None:
         """Skip extended keys, including remote DEL. Set controls to accept nonzero control characters."""
         data = self._read_prompt(4, True, "", None, echo, newline, False, mask, cancel, deadline,

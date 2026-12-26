@@ -257,7 +257,7 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder, policy, serial):
                 if not select.select([peer], [], [], max(0, end - time.monotonic()))[0]:
                     raise TimeoutError("CR should complete the first read")
                 output.extend(peer.recv(1))
-                keys = "\néx\b\n🔑\r\n\x1b[A\r\n\x1b[A🔑🔑é🔑\x7f\x08aq\x03p".encode()
+                keys = "\néx\b\n🔑\r\n\x1b[A\r\n\x1b[A🔑🔑é🔑\x7f\x08aq\x03\r\n🔑p".encode()
             if scenario == "lf":
                 keys = b"a\nb\rp"
             if scenario == "chat":

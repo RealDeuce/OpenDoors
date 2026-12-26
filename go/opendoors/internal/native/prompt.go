@@ -23,7 +23,8 @@ const (
 type PromptOptions struct {
 	Echo, Newline, NoEdit, UTF8  bool
 	Discard, Controls, CP437Only bool
-	Mask, Cancel                 byte
+	Mask                         byte
+	Cancel                       rune
 	Default                      rune
 	AfterCR                      [2]bool
 	End                          Wait
@@ -58,7 +59,7 @@ func (options PromptOptions) native() C.tODReadOptions {
 	if options.AfterCR[1] {
 		o.flags |= C.OD_READ_REMOTE_CR
 	}
-	o.mask, o.cancel = C.BYTE(options.Mask), C.BYTE(options.Cancel)
+	o.mask, o.cancel = C.BYTE(options.Mask), C.DWORD(options.Cancel)
 	if options.Default != 0 {
 		o.flags |= C.OD_READ_DEFAULT
 		o.default_value = C.INT32(options.Default)

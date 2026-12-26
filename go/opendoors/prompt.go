@@ -20,7 +20,8 @@ var ErrInvalidInput = errors.New("opendoors: invalid input")
 // is absolute session time as returned by [Door.Elapsed].
 type ReadOptions struct {
 	Echo, Newline, NoEdit bool
-	Mask, Cancel          byte
+	Mask                  byte
+	Cancel                rune
 	Discard               bool // Ignore excess and unrepresentable line input. Integers stay strict.
 	CP437Only             bool // Skip unmappable characters before echo in ReadChar only.
 	Controls              bool // Allow controls except NUL in ReadChar. Remote DEL is skipped as extended Delete.

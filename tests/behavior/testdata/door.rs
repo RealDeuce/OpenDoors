@@ -601,6 +601,10 @@ fn main() -> Result<()> {
         assert_eq!(d.answer_with("PQ", None, o)?, Some('Q'));
         o.cancel = 3;
         assert_eq!(d.read_line_with(8, o)?, None);
+        for key in ['\r', '🔑'] {
+            o.cancel = key as u32;
+            assert_eq!(d.read_line_with(8, o)?, None);
+        }
     }
     if scenario == "bitmap" {
         let mut bitmap = d.open_bitmap(opendoors::BitmapMode::new(32, 24, 2))?;

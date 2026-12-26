@@ -426,6 +426,10 @@ try {
         assert(d.answer_with("PQ") == 'Q');
         o = {}; o.cancel = 3;
         assert(!d.read_line_with(8, o));
+        for(auto key : {U'\r', U'\U0001f511'}) {
+            o.cancel = key;
+            assert(!d.read_line_with(8, o));
+        }
     }
     if (scenario == "bitmap") {
         auto bitmap = d.open_bitmap({32, 24, 2});
