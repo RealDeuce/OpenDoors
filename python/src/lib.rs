@@ -964,12 +964,18 @@ impl Session {
         py: Python<'_>,
         capacity: usize,
         utf8: bool,
-        display: (bool, bool, bool, u8, u8, bool, bool),
+        display: (bool, bool, bool, u8, u8, bool, bool, bool, bool),
         keys: Option<&str>,
         default: Option<char>,
         deadline: Option<Duration>,
     ) -> PyResult<Option<Vec<u8>>> {
-        let options = read_options(display, deadline);
+        let (echo, newline, no_edit, mask, cancel, local, remote, discard, controls) = display;
+        let mut options = read_options(
+            (echo, newline, no_edit, mask, cancel, local, remote),
+            deadline,
+        );
+        options.discard = discard;
+        options.controls = controls;
         self.call(py, |d| match keys {
             Some("") => Ok(d.read_char(options)?.map(|c| c.to_string().into_bytes())),
             Some(keys) => Ok(d

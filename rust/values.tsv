@@ -76,3 +76,4 @@ type	tODDropSource	od_get_dropfile_source	Source fields before initialization an
 struct-field	tODDropSource.minutes tODDropSource.seconds tODDropSource.deadline tODDropSource.baud tODDropSource.locked_baud tODDropSource.port tODDropSource.security tODDropSource.columns tODDropSource.rows tODDropSource.bbs_name tODDropSource.location tODDropSource.ansi tODDropSource.avatar tODDropSource.rip tODDropSource.local_display	od_get_dropfile_source	Source fields before initialization and overrides.
 constant	DIS_WILDCAT DIS_WRITEBACK DIS_RIP_CLEAR DIS_REMOTE_STDIO	od_disable	Independent startup and writeback switches.
 constant	OD_TIME_ERROR OD_TIME_UNLIMITED OD_TIME_BBS OD_TIME_STARTUP OD_TIME_HOST OD_TIME_DOOR	od_effective_time	Effective time sources.
+constant	OD_READ_DISCARD OD_READ_CONTROLS	od_read_prompt	Prompt overflow and control policy.

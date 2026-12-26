@@ -132,6 +132,10 @@ pub struct ReadOptions {
     pub newline: bool,
     /// Ignore Backspace and DEL instead of removing the last character.
     pub no_edit: bool,
+    /// Discard excess and unrepresentable line input. Integers remain strict.
+    pub discard: bool,
+    /// Accept control characters except NUL in [Door::read_char].
+    pub controls: bool,
     /// Printable CP437 echo mask. Zero echoes the input itself.
     pub mask: u8,
     /// Character code which cancels the response. Zero disables cancellation.
@@ -185,7 +189,7 @@ impl Door {
             .transpose()
     }
 
-    /// Read up to capacity CP437 bytes. Reject an unmappable response.
+    /// Read up to capacity CP437 bytes. Reject an unmappable response by default.
     pub fn read_cp437(&mut self, capacity: usize, options: ReadOptions) -> Result<Option<Vec<u8>>> {
         self.session
             .read_prompt(capacity, None, false, None, options)

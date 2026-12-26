@@ -430,6 +430,20 @@ int main(int argc, char **argv)
       o.flags = 0;
       assert(od_read_integer(&value, -2147483647L-1, 0, NULL, &o) == OD_READ_OK && value == -2147483647L-1);
    }
+   if(strstr(scenario, "-warning"))
+   {
+      tODReadOptions o = {0};
+      char line[5];
+      assert(od_set_door_messages("[warn]",NULL));
+      assert(od_set_door_time_limit(10,9));
+      o.flags = OD_READ_DISCARD;
+      if(strcmp(scenario, "silent-warning")) o.flags |= OD_READ_ECHO;
+      if(!strcmp(scenario,"mask-warning")) o.mask = '*';
+      assert(od_read_prompt(line,3,NULL,&o)==OD_READ_OK && !strcmp(line,"aX"));
+      o.flags = OD_READ_CONTROLS;
+      assert(od_read_prompt(line,5,"",&o)==OD_READ_OK && *line==8);
+      assert(od_read_prompt(line,5,"",&o)==OD_READ_OK && *line==5);
+   }
    if(!strcmp(scenario, "prompt"))
    {
       tODReadOptions o = {0};

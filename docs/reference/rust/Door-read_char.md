@@ -16,6 +16,8 @@ The reader ignores extended keys and reports Enter as CR.
 
 Configure `ReadOptions` starting from `ReadOptions::default()`. The default is silent with no trailing newline. A mask requires echo. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
 
+Set `ReadOptions.controls` to also accept controls including Backspace and DEL. NUL and extended keys are skipped. The cancel key takes precedence.
+
 ## Return value
 
 Returns `Some` with the response or `None` on cancellation.

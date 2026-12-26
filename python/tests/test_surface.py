@@ -128,6 +128,8 @@ class Surface(unittest.TestCase):
         import re
 
         root = Path(__file__).resolve().parents[2]
+        self.assertIn("discard", inspect.signature(opendoors.Door.read_cp437).parameters)
+        self.assertIn("controls", inspect.signature(opendoors.Door.read_char).parameters)
         startup = set(opendoors._Startup.__annotations__)
         self.assertTrue({"wildcat_companions", "drop_file_writeback", "initial_rip_clear", "local_stdio"} <= startup)
         options = startup | set(inspect.signature(opendoors.Door).parameters)
@@ -225,6 +227,8 @@ class Surface(unittest.TestCase):
             elif name == "ReadOptions":
                 # Prompts accept individual keyword arguments with positive edit semantics.
                 actual = set(inspect.signature(opendoors.Door.read_line_with).parameters) - {"self", "capacity"}
+                actual.update(inspect.signature(opendoors.Door.read_char).parameters)
+                actual.discard("self")
                 expected.remove("no_edit")
                 expected.add("edit")
             elif name == "SendError":

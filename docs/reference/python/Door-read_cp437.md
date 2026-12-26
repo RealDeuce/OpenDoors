@@ -5,14 +5,16 @@ Read a line of CP437 bytes.
 ## Synopsis
 
 ```python
-door.read_cp437(capacity: int, *, echo=False, newline=False, edit=True, mask=None, cancel=0, deadline=None) -> bytes | None
+door.read_cp437(capacity: int, *, echo=False, newline=False, edit=True, mask=None, cancel=0, deadline=None, discard=False) -> bytes | None
 ```
 
 ## Description
 
-Capacity is 1 through 65534 CP437 bytes. Overflow or an unmappable character rejects the entire line.
+Capacity is 1 through 65534 CP437 bytes. By default, overflow or an unmappable character rejects the entire line.
 
 Use one printable CP437 byte for `mask` and a `timedelta` for the deadline. The default is silent with no trailing newline. A mask requires echo. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
+
+Set `discard=True` to ignore excess and unrepresentable input. Backspace edits the last accepted character. Integer prompts remain strict.
 
 ## Return value
 

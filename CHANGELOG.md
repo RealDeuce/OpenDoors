@@ -8,6 +8,8 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Added permissive line editing and control-key character reads.
+  Bounded integer prompts still validate the entire response.
 - Added absolute door deadlines, custom warning and expiry text and a
   query for the effective remaining seconds and limiting source.
 - Added independent control of Wildcat companions, exit-file updates,

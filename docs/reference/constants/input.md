@@ -434,6 +434,16 @@ Send CRLF on completion, including an invalid response. Independent of echo.
 
 Ignore Backspace and DEL. Normally these erase one input character.
 
+### `OD_READ_DISCARD`
+
+Ignore excess and unrepresentable line characters. Backspace edits the
+last accepted character. Integer validation always checks the full answer.
+
+### `OD_READ_CONTROLS`
+
+When reading one unrestricted character, return controls including
+Backspace and DEL. Skip NUL and extended keys. Cancellation takes priority.
+
 ### `OD_READ_UTF8`
 
 Return text as UTF-8. Otherwise the result must fit CP437. Neither option changes the wire encoding.

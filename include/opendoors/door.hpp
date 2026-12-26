@@ -96,7 +96,7 @@ class door {
     tODReadOptions prepare_read(read_options options);
     bool completed_read(int status);
     std::optional<std::string> prompt(std::size_t capacity, const char* choices, bool utf8,
-                                      std::optional<char> fallback, read_options options);
+                                      std::optional<char> fallback, read_options options, WORD flags = 0);
     std::optional<byte_event> byte_input(detail::wait limit, input_mode mode);
 
     explicit door(const detail::setup& cfg, const tODCaller* record = nullptr) : native_(cfg, record)
@@ -271,6 +271,9 @@ public:
         std::optional<std::int32_t> fallback = {}, std::optional<std::string_view> invalid = {},
         read_options options = {});
     std::optional<char32_t> read_char(read_options options = {});
+    std::optional<std::string> read_line_with(std::size_t capacity, read_options options, line_policy policy);
+    std::optional<std::string> read_cp437(std::size_t capacity, read_options options, line_policy policy);
+    std::optional<char32_t> read_char(read_options options, char_policy policy);
     std::optional<char> answer_with(std::string_view choices, std::optional<char> fallback = {},
                                     read_options options = {});
     char answer(std::string_view choices);

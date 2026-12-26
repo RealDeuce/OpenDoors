@@ -281,6 +281,13 @@ with config as door:
         assert door.read_int(minimum=5,maximum=20,invalid="!") == 18
         assert door.read_int(minimum=5,maximum=20,default=11) == 11
         assert door.read_int(minimum=-(2**31),maximum=0) == -(2**31)
+    if scenario.endswith("-warning"):
+        door.set_door_messages("[warn]")
+        door.set_door_time_limit(timedelta(seconds=10), timedelta(seconds=9))
+        mask = b"*" if scenario == "mask-warning" else None
+        assert door.read_cp437(2, echo=scenario != "silent-warning", mask=mask, discard=True) == b"aX"
+        assert door.read_char(controls=True) == "\b"
+        assert door.read_char(controls=True) == "\x05"
     if scenario == "prompt":
         try:
             door.read_line_with(8, deadline=timedelta())

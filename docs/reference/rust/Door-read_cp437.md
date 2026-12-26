@@ -12,9 +12,11 @@ Related type · [`ReadOptions`](types.md#readoptions)
 
 ## Description
 
-Capacity is 1 through 65534 CP437 bytes. Overflow or an unmappable character rejects the entire line.
+Capacity is 1 through 65534 CP437 bytes. By default, overflow or an unmappable character rejects the entire line.
 
 Configure `ReadOptions` starting from `ReadOptions::default()`. The default is silent with no trailing newline. A mask requires echo. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
+
+Set `ReadOptions.discard` to ignore excess and unrepresentable input. Backspace edits the last accepted character. Integer prompts remain strict.
 
 ## Return value
 

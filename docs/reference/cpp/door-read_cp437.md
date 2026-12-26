@@ -6,13 +6,16 @@ Read a line of CP437 bytes.
 
 ```cpp
 std::optional<std::string> read_cp437(std::size_t capacity, read_options options = {});
+std::optional<std::string> read_cp437(std::size_t capacity, read_options options, line_policy policy);
 ```
 
 ## Description
 
-Capacity is 1 through 65534 CP437 bytes. Overflow or an unmappable character rejects the entire line.
+Capacity is 1 through 65534 CP437 bytes. By default, overflow or an unmappable character rejects the entire line.
 
 Set `echo`, `newline`, `mask`, `no_edit`, `cancel` and `deadline` in `read_options`. The default is silent with no trailing newline. A mask requires echo. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
+
+Set `line_policy::discard` to ignore excess and unrepresentable input. Backspace edits the last accepted character. Integer prompts remain strict.
 
 ## Return value
 

@@ -24,6 +24,12 @@ Backspace removes excess characters first. At 65535 excess characters the
 line remains invalid through its terminator. This also protects numeric
 prompts from accepting a truncated prefix.
 
+Set [`OD_READ_DISCARD`](../constants/input.md#od_read_discard) to
+skip excess and unmappable characters without echoing them. Backspace
+then removes the last accepted character. Numeric input remains strict.
+With empty choices, [`OD_READ_CONTROLS`](../constants/input.md#od_read_controls)
+also accepts control keys except NUL. Cancellation takes precedence.
+
 CR, LF and CRLF each complete a line. CR returns immediately. A subsequent
 translated read skips a paired LF from the same source. Raw reads retain
 every byte. Extended keys and unrelated controls are ignored. Echo uses

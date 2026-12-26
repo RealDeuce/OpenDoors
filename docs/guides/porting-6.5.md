@@ -78,6 +78,11 @@ removes the runtime limit.
 * Use `ReadCP437` for fixed-size records and `ReadChar` for a printable key
   or Enter. A read deadline uses the session clock. It limits that one prompt.
   A door allowance continues across prompts and native blocking calls.
+* Use `ReadOptions{Discard: true}` for permissive CP437 lines and
+  `ReadOptions{Controls: true}` for Backspace or other control responses.
+  Warnings can arrive during a read. Keep that read active. The prompt
+  preserves the answer, including masked and hidden input. If your
+  message moves the cursor, include any needed cursor restoration.
 * Start a `Pager` with the header's line count. In the continuation handler
   inspect the key returned by `Pause` to choose abort, advance or nonstop.
   Feed pre-wrapped CP437 files or buffers. See the [loop](../reference/go/Door-PageChunk.md).

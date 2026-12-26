@@ -431,6 +431,23 @@ func main() {
 				panic("range")
 			}
 		}
+		if strings.HasSuffix(scenario, "-warning") {
+			text := "[warn]"
+			check(d.SetDoorMessages(&text, nil))
+			check(d.SetDoorTimeLimit(10*time.Second, 9*time.Second))
+			opts := od.ReadOptions{Discard: true, Echo: scenario != "silent-warning"}
+			if scenario == "mask-warning" {
+				opts.Mask = '*'
+			}
+			if string(value(d.ReadCP437(2, opts))) != "aX" {
+				panic("lost answer")
+			}
+			for _, key := range []rune{8, 5} {
+				if value(d.ReadChar(od.ReadOptions{Controls: true})) != key {
+					panic("control")
+				}
+			}
+		}
 		if scenario == "prompt" {
 			var zero time.Duration
 			if _, err := d.ReadLineWith(8, od.ReadOptions{Deadline: &zero}); !errors.Is(err, od.ErrTimeout) {

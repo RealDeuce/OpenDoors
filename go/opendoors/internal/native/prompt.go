@@ -21,6 +21,7 @@ const (
 
 type PromptOptions struct {
 	Echo, Newline, NoEdit, UTF8 bool
+	Discard, Controls           bool
 	Mask, Cancel                byte
 	Default                     rune
 	AfterCR                     [2]bool
@@ -37,6 +38,12 @@ func (options PromptOptions) native() C.tODReadOptions {
 	}
 	if options.NoEdit {
 		o.flags |= C.OD_READ_NO_EDIT
+	}
+	if options.Discard {
+		o.flags |= C.OD_READ_DISCARD
+	}
+	if options.Controls {
+		o.flags |= C.OD_READ_CONTROLS
 	}
 	if options.UTF8 {
 		o.flags |= C.OD_READ_UTF8

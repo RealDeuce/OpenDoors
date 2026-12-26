@@ -814,3 +814,5 @@ constant	OD_TIME_BBS	windows,unix,dos16,dos32	adapter	Effective time sources	che
 constant	OD_TIME_STARTUP	windows,unix,dos16,dos32	adapter	Effective time sources	check_abi.py,policy.rs
 constant	OD_TIME_HOST	windows,unix,dos16,dos32	adapter	Effective time sources	check_abi.py,policy.rs
 constant	OD_TIME_DOOR	windows,unix,dos16,dos32	adapter	Effective time sources	check_abi.py,policy.rs
+constant	OD_READ_DISCARD	windows,unix,dos16,dos32	adapter	Prompt overflow and control policy	check_abi.py,input.rs
+constant	OD_READ_CONTROLS	windows,unix,dos16,dos32	adapter	Prompt overflow and control policy	check_abi.py,input.rs

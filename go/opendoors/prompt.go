@@ -21,6 +21,8 @@ var ErrInvalidInput = errors.New("opendoors: invalid input")
 type ReadOptions struct {
 	Echo, Newline, NoEdit bool
 	Mask, Cancel          byte
+	Discard               bool // Ignore excess and unrepresentable line input. Integers stay strict.
+	Controls              bool // Allow controls except NUL in ReadChar. Extended keys are still ignored.
 	Deadline              *time.Duration
 	_                     struct{}
 }
@@ -111,7 +113,7 @@ func (s *session) prepareRead(o ReadOptions) (native.PromptOptions, error) {
 		return native.PromptOptions{}, ErrUnsupported
 	}
 	opts := native.PromptOptions{Echo: o.Echo, Newline: o.Newline, NoEdit: o.NoEdit, Mask: o.Mask, Cancel: o.Cancel,
-		AfterCR: s.decoder.afterCR}
+		AfterCR: s.decoder.afterCR, Discard: o.Discard, Controls: o.Controls}
 	if o.Deadline != nil {
 		opts.End, err = absolute(*o.Deadline)
 		if err != nil {
@@ -165,12 +167,12 @@ func (d *Door) ReadLineWith(capacity int, o ReadOptions) (string, error) {
 	return string(data), err
 }
 
-// ReadCP437 reads up to capacity CP437 bytes and rejects unmappable input.
+// ReadCP437 reads up to capacity CP437 bytes and rejects unmappable input by default.
 func (d *Door) ReadCP437(capacity int, o ReadOptions) ([]byte, error) {
 	return d.readPrompt(capacity, nil, false, 0, o)
 }
 
-// ReadChar skips extended keys and returns a printable character or CR.
+// ReadChar skips extended keys and returns a printable character or CR by default.
 func (d *Door) ReadChar(o ReadOptions) (rune, error) {
 	keys := ""
 	data, err := d.readPrompt(4, &keys, true, 0, o)

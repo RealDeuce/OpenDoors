@@ -887,6 +887,7 @@ ODAPIDEF INT ODCALL od_read_prompt(char *buffer, WORD size,
    if(!buffer || size < 2 || !options) goto invalid;
    buffer[0] = 0;
    flags = options->flags;
+   if(!choices || *choices) flags &= ~OD_READ_CONTROLS;
    if(options->mask && (options->mask < 32 || options->mask == 127))
       goto invalid;
    if(choices)
@@ -938,6 +939,11 @@ ODAPIDEF INT ODCALL od_read_prompt(char *buffer, WORD size,
          if(*choices && !fallback) continue;
          c = fallback ? fallback : '\r';
       }
+      else if(flags & OD_READ_CONTROLS)
+      {
+         /* A terminated response cannot carry an embedded NUL. */
+         if(!c) continue;
+      }
       else if(c == 8 || c == 127)
       {
          if(!choices && !(flags & OD_READ_NO_EDIT))
@@ -975,7 +981,7 @@ ODAPIDEF INT ODCALL od_read_prompt(char *buffer, WORD size,
             status = OD_READ_INVALID;
             break;
          }
-         excess = ODPromptExcess(excess, FALSE);
+         if(!(flags & OD_READ_DISCARD)) excess = ODPromptExcess(excess, FALSE);
          continue;
       }
       memcpy(buffer + used, bytes, width);
@@ -1024,7 +1030,7 @@ ODAPIDEF INT ODCALL od_read_integer(INT32 *result, INT32 minimum,
    }
 
    line = *options;
-   line.flags &= ~(OD_READ_DEFAULT | OD_READ_UTF8);
+   line.flags &= ~(OD_READ_DEFAULT | OD_READ_UTF8 | OD_READ_DISCARD | OD_READ_CONTROLS);
    for(;;)
    {
       status = od_read_prompt(text, sizeof(text), NULL, &line);

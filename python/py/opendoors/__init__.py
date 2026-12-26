@@ -2365,7 +2365,8 @@ class Door:
 
     def _read_prompt(self, capacity: int, utf8: bool, keys: str | None, default: str | None,
                      echo: bool, newline: bool, edit: bool, mask: bytes | None,
-                     cancel: int, deadline: timedelta | None) -> bytes | None:
+                     cancel: int, deadline: timedelta | None, *, discard: bool = False,
+                     controls: bool = False) -> bytes | None:
         _number("capacity", capacity, 1, 65534)
         if mask is not None and (not isinstance(mask, bytes) or len(mask) != 1
                                  or mask[0] < 32 or mask[0] == 127):
@@ -2376,7 +2377,8 @@ class Door:
             raise ValueError("negative deadline")
         display = (echo, newline, not edit, mask[0] if mask else 0,
                    _number("cancel", cancel, 0, 255),
-                   InputSource.LOCAL in self._after_cr, InputSource.REMOTE in self._after_cr)
+                   InputSource.LOCAL in self._after_cr, InputSource.REMOTE in self._after_cr,
+                   discard, controls)
         with self._operation() as session:
             try:
                 return session.read_prompt(capacity, utf8, display, keys, default, deadline)
@@ -2436,21 +2438,24 @@ class Door:
 
     def read_line_with(self, capacity: int, *, echo: bool = False, newline: bool = False,
                        edit: bool = True, mask: bytes | None = None, cancel: int = 0,
-                       deadline: timedelta | None = None) -> str | None:
+                       deadline: timedelta | None = None, discard: bool = False) -> str | None:
         """Read up to capacity UTF-8 bytes. Cancellation returns None."""
-        data = self._read_prompt(capacity, True, None, None, echo, newline, edit, mask, cancel, deadline)
+        data = self._read_prompt(capacity, True, None, None, echo, newline, edit, mask, cancel, deadline,
+                                 discard=discard)
         return None if data is None else data.decode()
 
     def read_cp437(self, capacity: int, *, echo: bool = False, newline: bool = False,
                    edit: bool = True, mask: bytes | None = None, cancel: int = 0,
-                   deadline: timedelta | None = None) -> bytes | None:
-        """Read a line of CP437 bytes. Reject overflow and unmappable text."""
-        return self._read_prompt(capacity, False, None, None, echo, newline, edit, mask, cancel, deadline)
+                   deadline: timedelta | None = None, discard: bool = False) -> bytes | None:
+        """Read CP437 bytes. Set discard to skip excess or unmappable characters."""
+        return self._read_prompt(capacity, False, None, None, echo, newline, edit, mask, cancel, deadline,
+                                 discard=discard)
 
     def read_char(self, *, echo: bool = False, newline: bool = False, mask: bytes | None = None,
-                  cancel: int = 0, deadline: timedelta | None = None) -> str | None:
-        """Skip extended keys and return one printable character or CR."""
-        data = self._read_prompt(4, True, "", None, echo, newline, False, mask, cancel, deadline)
+                  cancel: int = 0, deadline: timedelta | None = None, controls: bool = False) -> str | None:
+        """Skip extended keys. Set controls to include controls other than NUL."""
+        data = self._read_prompt(4, True, "", None, echo, newline, False, mask, cancel, deadline,
+                                 controls=controls)
         return None if data is None else data.decode()
 
     def answer(self, choices: str, *, default: str | None = None, echo: bool = False,

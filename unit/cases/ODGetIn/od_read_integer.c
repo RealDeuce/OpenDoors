@@ -12,7 +12,7 @@ INT ODCALL utm_od_read_prompt(char *buf, WORD size, const char *choices,
    const tODReadOptions *options)
 {
    UT_ASSERT(!choices && size >= 12);
-   UT_ASSERT(!(options->flags & OD_READ_DEFAULT));
+   UT_ASSERT(!(options->flags & (OD_READ_DEFAULT | OD_READ_DISCARD | OD_READ_CONTROLS)));
    UT_ASSERT_EQ_UINT(o.seconds, options->seconds);
    if(attempts) UT_ASSERT(!(options->flags & (OD_READ_LOCAL_CR | OD_READ_REMOTE_CR)));
    if(attempts++ > 1) return OD_READ_ERROR;
@@ -28,7 +28,7 @@ void ODCALL utm_od_disp_str(const char *text)
 static void setup(const char *input)
 {
    memset(&o,0,sizeof(o));
-   o.flags = OD_READ_DEADLINE | OD_READ_LOCAL_CR | OD_READ_REMOTE_CR;
+   o.flags = OD_READ_DISCARD | OD_READ_CONTROLS | OD_READ_DEADLINE | OD_READ_LOCAL_CR | OD_READ_REMOTE_CR;
    o.seconds = 150;
    attempts = complaints = 0;
    response = input;

@@ -3187,7 +3187,7 @@
           "name": "od_read_prompt",
           "signature_line": 870,
           "body_line": 874,
-          "end_line": 1006,
+          "end_line": 1012,
           "platforms": [
             "unix",
             "windows",
@@ -3198,9 +3198,9 @@
         },
         {
           "name": "od_read_integer",
-          "signature_line": 1006,
-          "body_line": 1010,
-          "end_line": 1067,
+          "signature_line": 1012,
+          "body_line": 1016,
+          "end_line": 1073,
           "platforms": [
             "unix",
             "windows",
@@ -3211,9 +3211,9 @@
         },
         {
           "name": "ODLongestFullCode",
-          "signature_line": 1067,
-          "body_line": 1080,
-          "end_line": 1102,
+          "signature_line": 1073,
+          "body_line": 1086,
+          "end_line": 1108,
           "platforms": [
             "unix",
             "windows",
@@ -3224,9 +3224,9 @@
         },
         {
           "name": "ODHaveStartOfSequence",
-          "signature_line": 1102,
-          "body_line": 1114,
-          "end_line": 1135,
+          "signature_line": 1108,
+          "body_line": 1120,
+          "end_line": 1141,
           "platforms": [
             "unix",
             "windows",
@@ -3237,9 +3237,9 @@
         },
         {
           "name": "ODGetCodeIfLongest",
-          "signature_line": 1135,
-          "body_line": 1148,
-          "end_line": 1179,
+          "signature_line": 1141,
+          "body_line": 1154,
+          "end_line": 1185,
           "platforms": [
             "unix",
             "windows",
@@ -3250,9 +3250,9 @@
         },
         {
           "name": "ODShiftSeq",
-          "signature_line": 1179,
-          "body_line": 1191,
-          "end_line": 1208,
+          "signature_line": 1185,
+          "body_line": 1197,
+          "end_line": 1214,
           "platforms": [
             "unix",
             "windows",
@@ -3263,9 +3263,9 @@
         },
         {
           "name": "od_pause",
-          "signature_line": 1208,
-          "body_line": 1212,
-          "end_line": 1261,
+          "signature_line": 1214,
+          "body_line": 1218,
+          "end_line": 1267,
           "platforms": [
             "unix",
             "windows",
@@ -3276,9 +3276,9 @@
         },
         {
           "name": "od_select",
-          "signature_line": 1261,
-          "body_line": 1265,
-          "end_line": 1319,
+          "signature_line": 1267,
+          "body_line": 1271,
+          "end_line": 1325,
           "platforms": [
             "unix",
             "windows",

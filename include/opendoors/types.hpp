@@ -45,6 +45,9 @@ public:
     std::optional<int> native_code() const noexcept { return native_; }
 };
 
+enum class line_policy { strict, discard };
+enum class char_policy { printable, controls };
+
 struct read_options {
     bool echo{}, newline{}, no_edit{};
     unsigned char mask{}, cancel{};

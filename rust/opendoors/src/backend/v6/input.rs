@@ -164,6 +164,12 @@ impl Session {
         if options.no_edit {
             flags |= sys::OD_READ_NO_EDIT;
         }
+        if options.discard {
+            flags |= sys::OD_READ_DISCARD;
+        }
+        if options.controls {
+            flags |= sys::OD_READ_CONTROLS;
+        }
         if default.is_some() {
             flags |= sys::OD_READ_DEFAULT;
         }

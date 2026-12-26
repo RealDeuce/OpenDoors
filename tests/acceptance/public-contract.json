@@ -4065,6 +4065,19 @@
     },
     {
       "kind": "constant",
+      "name": "OD_READ_CONTROLS",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
       "name": "OD_READ_DEADLINE",
       "platforms": [
         "windows",
@@ -4079,6 +4092,19 @@
     {
       "kind": "constant",
       "name": "OD_READ_DEFAULT",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_READ_DISCARD",
       "platforms": [
         "windows",
         "unix",

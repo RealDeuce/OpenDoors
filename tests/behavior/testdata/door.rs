@@ -436,6 +436,21 @@ fn main() -> Result<()> {
         assert_eq!(d.read_int(5..=20, Some(11), None, o)?, Some(11));
         assert_eq!(d.read_int(i32::MIN..=0, None, None, o)?, Some(i32::MIN));
     }
+    if scenario.ends_with("-warning") {
+        d.set_door_messages(Some("[warn]"), None)?;
+        d.set_door_time_limit(Duration::from_secs(10), Duration::from_secs(9))?;
+        let mut o = opendoors::ReadOptions::default();
+        o.discard = true;
+        o.echo = scenario != "silent-warning";
+        if scenario == "mask-warning" {
+            o.mask = b'*';
+        }
+        assert_eq!(d.read_cp437(2, o)?, Some(b"aX".to_vec()));
+        o = opendoors::ReadOptions::default();
+        o.controls = true;
+        assert_eq!(d.read_char(o)?, Some('\x08'));
+        assert_eq!(d.read_char(o)?, Some('\x05'));
+    }
     if scenario == "prompt" {
         use opendoors::ReadOptions;
         let mut o = ReadOptions::default();

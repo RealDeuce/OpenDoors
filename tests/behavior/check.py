@@ -23,6 +23,9 @@ CASES = [
     ("pager", "off", False, 20, 45),
     ("choices", "off", False, 20, 45),
     ("integer", "off", False, 20, 45),
+    ("edit-warning", "off", True, 20, 45),
+    ("mask-warning", "off", True, 20, 45),
+    ("silent-warning", "off", True, 20, 45),
     ("prompt", "off", True, 20, 45),
     ("primary", "off", False, 20, 45),
     ("readonly", "off", False, 20, 27),
@@ -204,6 +207,16 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder, policy):
                 keys = b"\x1b[Ax\r\nnpn21qp"
             if scenario == "integer":
                 keys = b"0200\r\n9999999999999999\n12x\r19\b8\r\n\r\n-2147483648\np"
+            if scenario.endswith("-warning"):
+                peer.sendall("a🔑bc".encode())
+                while b"[warn]" not in output:
+                    if not select.select([peer], [], [], 3)[0]:
+                        raise TimeoutError("kernel warning during prompt")
+                    chunk = peer.recv(256)
+                    if not chunk:
+                        raise AssertionError(f"closed during warning {output!r}")
+                    output.extend(chunk)
+                keys = b"\bX\r\n\x1b[A\b\x05p"
             if scenario == "prompt":
                 peer.sendall(b"pass\bS\r")
                 # Hold back LF until the first read has actually returned.
@@ -361,6 +374,11 @@ def exercise(language, program, case, root):
               (first + last) * 2 + b"1. One\r\n[Q]uit\r\n")
     elif scenario == "integer":
         equal("whole-number rejection and retry", wire, prompt + b"!!!")
+    elif scenario.endswith("-warning"):
+        before, after = {"edit-warning": (b"ab", b"\b \bX"),
+                         "mask-warning": (b"**", b"\b \b*"),
+                         "silent-warning": (b"", b"")}[scenario]
+        equal("editing through warning", wire, prompt + before + b"[warn]" + after)
     elif scenario == "prompt":
         equal("prompt echo", wire, prompt + b"|**\b \bP\r\n")
     elif scenario == "deadline":

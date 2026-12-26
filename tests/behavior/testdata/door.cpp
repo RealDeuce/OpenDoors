@@ -289,6 +289,16 @@ try {
         assert(d.read_int(5, 20, 11) == 11);
         assert(d.read_int(INT32_MIN, 0) == INT32_MIN);
     }
+    if (scenario.ends_with("-warning")) {
+        d.set_door_messages("[warn]");
+        d.set_door_time_limit(10s, 9s);
+        read_options o;
+        o.echo = scenario != "silent-warning";
+        if (scenario == "mask-warning") o.mask = '*';
+        assert(d.read_cp437(2, o, line_policy::discard) == "aX");
+        assert(d.read_char({}, char_policy::controls) == 8);
+        assert(d.read_char({}, char_policy::controls) == 5);
+    }
     if (scenario == "prompt") {
         read_options o;
         o.deadline = 0ms;

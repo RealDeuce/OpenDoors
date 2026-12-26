@@ -135,9 +135,10 @@ inline std::optional<std::int32_t> door::read_int(std::int32_t minimum, std::int
 }
 
 inline std::optional<std::string> door::prompt(std::size_t capacity, const char* choices, bool utf8,
-                                                std::optional<char> fallback, read_options options)
+                                                std::optional<char> fallback, read_options options, WORD flags)
 {
     auto o = prepare_read(options);
+    o.flags |= flags;
     if (!capacity || capacity > 65534)
         throw error(errc::invalid_argument, "prompt capacity");
     if (utf8) o.flags |= OD_READ_UTF8;
@@ -169,7 +170,22 @@ inline std::optional<std::string> door::read_cp437(std::size_t capacity, read_op
 
 inline std::optional<char32_t> door::read_char(read_options options)
 {
-    auto text = prompt(4, "", true, {}, options);
+    return read_char(options, char_policy::printable);
+}
+
+inline std::optional<std::string> door::read_line_with(std::size_t capacity, read_options options, line_policy policy)
+{
+    return prompt(capacity, nullptr, true, {}, options, policy == line_policy::discard ? OD_READ_DISCARD : 0);
+}
+
+inline std::optional<std::string> door::read_cp437(std::size_t capacity, read_options options, line_policy policy)
+{
+    return prompt(capacity, nullptr, false, {}, options, policy == line_policy::discard ? OD_READ_DISCARD : 0);
+}
+
+inline std::optional<char32_t> door::read_char(read_options options, char_policy policy)
+{
+    auto text = prompt(4, "", true, {}, options, policy == char_policy::controls ? OD_READ_CONTROLS : 0);
     if (!text) return {};
     std::string_view view(*text);
     return detail::next_utf8(view, encoding_errors::strict);

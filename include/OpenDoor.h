@@ -560,6 +560,9 @@ typedef struct
 #define OD_READ_LOCAL_CR      0x40
 #define OD_READ_REMOTE_CR     0x80
 
+#define OD_READ_DISCARD           0x0100
+#define OD_READ_CONTROLS          0x0200
+
 #define OD_READ_ERROR         0
 #define OD_READ_OK            1
 #define OD_READ_TIMEOUT       2

@@ -53,7 +53,7 @@ BOOL utm_ODReadInput(tODInputEvent *ev, tODMilliSec timeout,
    ch = (BYTE)*keys++;
    ev->EventType = ch == 1 ? EVENT_EXTENDED_KEY : EVENT_CHARACTER;
    ev->bFromRemote = *keys != 'l';
-   ev->dwCodePoint = ch == 2 ? 0x100 : ch;
+   ev->dwCodePoint = ch == 2 ? 0x100 : ch == 4 ? 0 : ch;
    ev->chKeyPress = ch == 2 ? 0 : (char)ch;
    return TRUE;
 }
@@ -105,6 +105,28 @@ static void editing(void)
    UT_ASSERT_EQ_INT(OD_READ_OK,PROMPT(2,NULL));
    UT_ASSERT(abPromptCR[0] && !abPromptCR[1]);
 
+   setup("a\002bc\bX\n");
+   o.flags = OD_READ_DISCARD | OD_READ_ECHO;
+   UT_ASSERT_EQ_INT(OD_READ_OK, PROMPT(3,NULL));
+   UT_ASSERT(!strcmp(line,"aX") && !strcmp(echo,"ab\b \bX"));
+   setup("\001\b\005\177\003");
+   o.flags = OD_READ_CONTROLS;
+   UT_ASSERT_EQ_INT(OD_READ_OK,PROMPT(2,""));
+   UT_ASSERT_EQ_INT(8,line[0]);
+   UT_ASSERT_EQ_INT(OD_READ_OK,PROMPT(2,""));
+   UT_ASSERT_EQ_INT(5,line[0]);
+   UT_ASSERT_EQ_INT(OD_READ_OK,PROMPT(2,""));
+   UT_ASSERT_EQ_INT(127,line[0]);
+   o.cancel=3;
+   UT_ASSERT_EQ_INT(OD_READ_CANCELLED,PROMPT(2,""));
+   setup("\004A");
+   o.flags = OD_READ_CONTROLS | OD_READ_UTF8;
+   UT_ASSERT_EQ_INT(OD_READ_OK,PROMPT(2,""));
+   UT_ASSERT_EQ_INT('A',line[0]);
+   setup("\005p");
+   o.flags = OD_READ_CONTROLS;
+   UT_ASSERT_EQ_INT(OD_READ_OK,PROMPT(2,"PQ"));
+   UT_ASSERT_EQ_INT('P',line[0]);
    setup("x\b\201\n");
    UT_ASSERT_EQ_INT(OD_READ_OK,PROMPT(3,NULL));
    UT_ASSERT(!*line && !*echo);
