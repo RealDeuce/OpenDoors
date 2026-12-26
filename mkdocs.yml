@@ -149,6 +149,7 @@ nav:
               - od_finish_page: reference/api/od_finish_page.md
               - od_effective_time: reference/api/od_effective_time.md
               - od_get_launch_info: reference/api/od_get_launch_info.md
+              - od_get_launch_info_ex: reference/api/od_get_launch_info_ex.md
               - od_sample_time: reference/api/od_sample_time.md
               - od_set_door_messages: reference/api/od_set_door_messages.md
               - od_clear_door_deadline: reference/api/od_clear_door_deadline.md

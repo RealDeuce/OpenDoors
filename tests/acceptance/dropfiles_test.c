@@ -87,7 +87,9 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
    if(*padded)
    {
       const char *account;
+      BOOL keyed;
       if(od_get_launch_info(NULL,NULL,&account) != type ||
+         od_get_launch_info_ex(NULL,NULL,NULL,&keyed) != type || keyed ||
          strcmp(account,padded) || od_control.user_num != 17)
       {
          fprintf(stderr,"padded 17 became %u\n",od_control.user_num);

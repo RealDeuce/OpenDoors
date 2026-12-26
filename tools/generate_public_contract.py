@@ -132,6 +132,7 @@ def function_evidence(name: str) -> list[str]:
         "od_get_time": "input.interactive",
         "od_get_user_8bit": "dropfiles.all",
         "od_get_user_id": "dropfiles.all",
+        "od_get_launch_info_ex": "dropfiles.all",
         "od_get_launch_info": "dropfiles.all",
         "od_input_str": "input.interactive",
         "od_key_pending": "input.interactive",

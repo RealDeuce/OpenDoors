@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 # Counted output and C++ formatting cover several C spellings.
 EQUIVALENT = {
+    "od_get_launch_info": "od_get_launch_info_ex",
     "od_inspect_dropfile": "od_inspect_dropfile_detailed",
     "od_inspect_dropfile_ex": "od_inspect_dropfile_detailed",
     "od_disp_str": "od_disp",

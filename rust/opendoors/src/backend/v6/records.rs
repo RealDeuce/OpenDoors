@@ -80,11 +80,12 @@ fn encode_status(value: EventStatus) -> u8 {
 impl Session {
     pub(crate) fn launch_info(&mut self) -> Result<crate::LaunchInfo> {
         let mut local = 0;
+        let mut keyed = 0;
         let mut id = std::ptr::null();
         let mut number = std::ptr::null();
         // SAFETY: The active session owns the strings. Copy both before another call.
         self.call(|_| unsafe {
-            let format = sys::od_get_launch_info(&mut local, &mut id, &mut number);
+            let format = sys::od_get_launch_info_ex(&mut local, &mut id, &mut number, &mut keyed);
             if format < 0 {
                 return Err(Error::InvalidParameter("launch info"));
             }
@@ -99,7 +100,7 @@ impl Session {
                 local: local != 0,
                 source_id: field(id)?,
                 source_number: field(number)?,
-                has_source_key: id != number,
+                has_source_key: keyed != 0,
             })
         })?
     }

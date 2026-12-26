@@ -381,14 +381,14 @@ public:
     }
     opendoors::launch_info launch_info() const
     {
-        BOOL local{};
+        BOOL local{}, keyed{};
         const char *id{}, *number{};
         INT format{};
         native_.checked("launch info", [&] {
-            format = od_get_launch_info(&local, &id, &number);
+            format = od_get_launch_info_ex(&local, &id, &number, &keyed);
             return format >= 0;
         });
-        return {static_cast<drop_format>(format), local != 0, id, number, id != number};
+        return {static_cast<drop_format>(format), local != 0, id, number, keyed != 0};
     }
     std::pair<time_budget, duration> sample_time() const
     {

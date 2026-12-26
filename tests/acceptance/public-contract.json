@@ -9961,6 +9961,20 @@
     },
     {
       "kind": "function",
+      "name": "od_get_launch_info_ex",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "dropfiles.all"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_get_telnet_binary",
       "platforms": [
         "windows",

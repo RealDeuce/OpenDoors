@@ -1619,11 +1619,21 @@ finished:
 ODAPIDEF INT ODCALL od_get_launch_info(BOOL *local, const char **id,
    const char **number)
 {
+   return od_get_launch_info_ex(local, id, number, NULL);
+}
+
+ODAPIDEF INT ODCALL od_get_launch_info_ex(BOOL *local, const char **id,
+   const char **number, BOOL *has_source_key)
+{
+   BOOL keyed;
    if(!ODSyncPublicCallAllowed() || eODLifecycleState != kODLifecycleActive)
       return -1;
    if(local) *local = od_control.od_force_local || !od_control.baud;
    if(number) *number = odSourceNumber;
-   if(id) *id = pszLauncherUserID ? pszLauncherUserID : odSourceNumber;
+   /* DOORDROP reserves key storage even when USER_KEY is absent. */
+   keyed = pszLauncherUserID && *pszLauncherUserID;
+   if(has_source_key) *has_source_key = keyed;
+   if(id) *id = keyed ? pszLauncherUserID : odSourceNumber;
    return od_control.od_info_type;
 }
 

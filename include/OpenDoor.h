@@ -305,7 +305,7 @@ typedef char               BOOL;           /* Boolean value, at least 1 bit. */
 #define OD_HAS_TERMINAL_GEOMETRY 1
 #define OD_HAS_FILE_LOCK 1
 /* Cumulative SDK surface, independent of the release version. */
-#define OD_API_REVISION 3
+#define OD_API_REVISION 4
 
 
 /* ========================================================================= */
@@ -1470,6 +1470,8 @@ ODAPIDEF INT ODCALL    od_sample_time(DWORD *seconds, DWORD *sample_seconds,
                           WORD *sample_milliseconds);
 ODAPIDEF INT ODCALL    od_get_launch_info(BOOL *local, const char **id,
                           const char **number);
+ODAPIDEF INT ODCALL    od_get_launch_info_ex(BOOL *local, const char **id,
+                          const char **number, BOOL *has_source_key);
 ODAPIDEF BOOL ODCALL   od_set_door_time_limit(DWORD seconds, DWORD warningSeconds);
 ODAPIDEF BOOL ODCALL   od_set_silent(BOOL silent);
 ODAPIDEF BOOL ODCALL   od_local_display_is_tty(void);

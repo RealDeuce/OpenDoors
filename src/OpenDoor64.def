@@ -161,3 +161,4 @@ EXPORTS
    od_try_set_cursor @154
    od_set_input_pending @155
    od_inspect_dropfile_detailed @156
+   od_get_launch_info_ex @157

@@ -7,7 +7,7 @@ pub const OD_HAS_DROP_INSPECTION: u32 = 1;
 pub const OD_HAS_INCREMENTAL_INPUT: u32 = 1;
 pub const OD_HAS_TERMINAL_GEOMETRY: u32 = 1;
 pub const OD_HAS_FILE_LOCK: u32 = 1;
-pub const OD_API_REVISION: u32 = 3;
+pub const OD_API_REVISION: u32 = 4;
 pub const OD_BITMAP_MOUSE_LEFT: u32 = 1;
 pub const OD_BITMAP_MOUSE_MIDDLE: u32 = 2;
 pub const OD_BITMAP_MOUSE_RIGHT: u32 = 4;
@@ -927,6 +927,14 @@ unsafe extern "system" {
         local: *mut BOOL,
         id: *mut *const ::std::os::raw::c_char,
         number: *mut *const ::std::os::raw::c_char,
+    ) -> INT;
+}
+unsafe extern "system" {
+    pub fn od_get_launch_info_ex(
+        local: *mut BOOL,
+        id: *mut *const ::std::os::raw::c_char,
+        number: *mut *const ::std::os::raw::c_char,
+        has_source_key: *mut BOOL,
     ) -> INT;
 }
 unsafe extern "system" {

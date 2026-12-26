@@ -44,10 +44,10 @@ const (
 )
 
 func LaunchInfo() (int, bool, string, string, bool) {
-	var local C.BOOL
+	var local, keyed C.BOOL
 	var id, number *C.char
-	format := C.od_get_launch_info(&local, &id, &number)
-	return int(format), local != 0, C.GoString(id), C.GoString(number), id != number
+	format := C.od_get_launch_info_ex(&local, &id, &number, &keyed)
+	return int(format), local != 0, C.GoString(id), C.GoString(number), keyed != 0
 }
 
 func SampleTime() (int, uint32, uint32, uint16, int) {

@@ -35,6 +35,9 @@ checks the cumulative revision and links a [sampled budget query](../api/od_samp
 
 ### `OD_API_REVISION`
 
+Revision 4 adds [explicit source-key provenance](../api/od_get_launch_info_ex.md).
+The C++ binding reports its own revision as `opendoors::api_revision`.
+
 Revision 3 includes the widened Unicode prompt cancellation field,
 [adapter replay state](../api/od_set_input_pending.md) and
 [detailed inspection](../api/od_inspect_dropfile_detailed.md). Rebuild

@@ -264,7 +264,7 @@ can supply both a key and a number. Missing strings are empty. The file
 encoding describes names, independently of the terminal's encoding.
 The original DOOR32 number can reach 2147483647. The historical 16-bit
 number, formatted name and [session ID](../reference/api/od_get_user_id.md)
-remain available after startup. [Active source identity](../reference/api/od_get_launch_info.md)
+remain available after startup. [Active source identity](../reference/api/od_get_launch_info_ex.md)
 also gives the original number without a second read. For example,
 `65578` projects to 42. Keep the existing save key unless migrating data.
 

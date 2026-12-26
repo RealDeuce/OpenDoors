@@ -20,10 +20,9 @@ Keep existing save keys until you plan a migration. For example, DOOR32
 accounts 42 and 65578 with the same name can share a legacy key. Include
 the BBS and format in a new account namespace when appropriate.
 
-For a new door, distinguish an explicit launcher key from an account
-fallback. When requesting both strings, `id != number` (pointer comparison)
-indicates a separate key even if the two strings have identical contents.
-An empty fallback provides no account identity.
+Use [the extended query](od_get_launch_info_ex.md) to determine whether
+the original ID comes from an explicit key. It also works when you
+request only the key flag.
 
 All outputs are optional. Copy borrowed strings before shutdown.
 

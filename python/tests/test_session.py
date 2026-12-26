@@ -32,10 +32,10 @@ class Sessions(unittest.TestCase):
         self.assertEqual(result.returncode, status, result)
         return result
 
-    def test_revision_three(self):
+    def test_revision_four(self):
         self.child("""
             import opendoors as od
-            assert od.API_REVISION >= 3
+            assert od.API_REVISION >= 4
             assert od.Geometry(80,25,23,*([od.SizeSource.ASSUMED]*3)).fits(80,24)
             assert not od.Geometry(80,25,23,*([od.SizeSource.ASSUMED]*3)).fits(0,0)
             page = od.Selection(8, False)
@@ -282,6 +282,31 @@ class Sessions(unittest.TestCase):
                     assert False
             assert isinstance(user.name_bytes, bytes)
         """)
+
+    def test_doordrop_identity(self):
+        for saved in (True, False):
+            for number, key in (("42", ""), ("", ""), ("42", "42"), ("", "Ada")):
+                with self.subTest(saved=saved, number=number, key=key):
+                    fields = ("FILE_TIME=2026-10-31T12:00:00\nSYS_SOFTWARE=Host\n"
+                              "SYS_NAME=BBS\nSYS_OP=Operator\nSYS_NODE_NUM=3\n"
+                              "[comm]\nCOMM_TYPE=local\n[user]\nUSER_REALNAME=Ada\n")
+                    if number:
+                        fields += f"USER_NUMBER={number}\n"
+                    if key:
+                        fields += f"USER_KEY={key}\n"
+                    (self.root / "DOORDROP.INI").write_text(fields)
+                    self.child(f"""
+                        import opendoors as od
+                        import os
+                        os.environ["DOORDROP_INI"] = os.path.abspath("DOORDROP.INI")
+                        record = od.DropRecord.inspect("DOORDROP.INI") if {saved} else None
+                        with od.Door(silent=True, record=record) as d:
+                            info = d.launch_info
+                            assert info.source_number == {number!r}, info
+                            assert info.source_id == {key or number!r}, info
+                            assert info.has_source_key is {bool(key)}, info
+                            assert d.user.id == {key.encode() or None!r}
+                    """)
 
     def test_doordrop(self):
         self.child(r"""

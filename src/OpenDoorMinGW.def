@@ -157,3 +157,4 @@ EXPORTS
    od_try_set_cursor=od_try_set_cursor@8 @152
    od_set_input_pending=od_set_input_pending@4 @153
    od_inspect_dropfile_detailed=od_inspect_dropfile_detailed@36 @154
+   od_get_launch_info_ex=od_get_launch_info_ex@16 @155

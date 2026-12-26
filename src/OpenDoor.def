@@ -311,3 +311,5 @@ EXPORTS
    od_set_input_pending=_od_set_input_pending@4 @305
    _od_inspect_dropfile_detailed@36=_od_inspect_dropfile_detailed@36 @306
    od_inspect_dropfile_detailed=_od_inspect_dropfile_detailed@36 @307
+   _od_get_launch_info_ex@16=_od_get_launch_info_ex@16 @308
+   od_get_launch_info_ex=_od_get_launch_info_ex@16 @309

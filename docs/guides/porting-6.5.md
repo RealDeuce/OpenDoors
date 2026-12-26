@@ -47,7 +47,7 @@ for an executable in any of these languages.
 
 | Task | C | C++ | Go | Rust | Python |
 | --- | --- | --- | --- | --- | --- |
-| Active source account | [od_get_launch_info](../reference/api/od_get_launch_info.md) | [launch_info](../reference/cpp/door-launch_info.md) | [LaunchInfo](../reference/go/Door-LaunchInfo.md) | [launch_info](../reference/rust/Door-launch_info.md) | [launch_info](../reference/python/Door-launch_info.md) |
+| Active source account | [od_get_launch_info_ex](../reference/api/od_get_launch_info_ex.md) | [launch_info](../reference/cpp/door-launch_info.md) | [LaunchInfo](../reference/go/Door-LaunchInfo.md) | [launch_info](../reference/rust/Door-launch_info.md) | [launch_info](../reference/python/Door-launch_info.md) |
 | Declared transport | [od_get_dropfile_transport](../reference/api/od_get_dropfile_transport.md) | [transport](../reference/cpp/drop_record.md) | [Transport](../reference/go/DropRecord-Transport.md) | [transport](../reference/rust/DropRecord-transport.md) | [transport](../reference/python/types.md#droprecord) |
 | Sampled budget | [od_sample_time](../reference/api/od_sample_time.md) | [sample_time](../reference/cpp/door-sample_time.md) | [SampleTime](../reference/go/Door-SampleTime.md) | [sample_time](../reference/rust/Door-sample_time.md) | [sample_time](../reference/python/Door-sample_time.md) |
 | Styled retry | [od_read_integer_styled](../reference/api/od_read_integer_styled.md) | [read_int_styled](../reference/cpp/door-read_int_styled.md) | [ReadIntStyled](../reference/go/Door-ReadIntStyled.md) | [read_int_styled](../reference/rust/Door-read_int_styled.md) | [read_int](../reference/python/Door-read_int.md) |

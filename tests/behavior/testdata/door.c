@@ -306,9 +306,10 @@ int main(int argc, char **argv)
    }
    if(!strcmp(scenario, "identity"))
    {
-      BOOL local;
+      BOOL local, keyed;
       const char *id, *number;
       assert(od_get_launch_info(&local, &id, &number) == DOOR32SYS);
+      assert(od_get_launch_info_ex(NULL, NULL, NULL, &keyed) == DOOR32SYS && !keyed);
       assert(!local && !strcmp(id,"65553") && !strcmp(number,id));
       char utf[]="Rene\314\201e\346\235\216";
       assert(od_fit_utf8(utf,sizeof(utf)-1,6,'?')==6);
