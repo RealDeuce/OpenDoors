@@ -633,12 +633,12 @@ static BOOL ODDescribeLegacy(tODLaunch *launch)
    }
    launch->issue = "time";
    out = r->line[layouts[i].time - 1];
-   while(*out == ' ') ++out;
    if(info->format == CHAINTXT)
    {
       /* Validate the writer's padded seconds without changing the saved
        * field. Only DORINFO needs the scratch buffer for a joined name. */
       char *fraction;
+      while(*out == ' ' || *out == '\t') ++out;
       strcpy(r->name, out);
       out = r->name;
       if(*out == '-')
@@ -654,6 +654,7 @@ static BOOL ODDescribeLegacy(tODLaunch *launch)
          *fraction = 0;
       }
    }
+   else while(*out == ' ') ++out;
    if(!ODParseOpenHandle(out, &n)) return FALSE;
    if(info->format == CHAINTXT)
    {

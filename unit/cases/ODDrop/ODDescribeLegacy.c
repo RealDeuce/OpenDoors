@@ -109,6 +109,9 @@ static void layouts(void)
    UT_ASSERT(!describe(CHAINTXT,30));
    utm_strcpy(r.line[15],"1.0a");
    UT_ASSERT(!describe(CHAINTXT,30));
+   utm_strcpy(r.line[15], "\t +309.75");
+   UT_ASSERT(describe(CHAINTXT,30));
+   UT_ASSERT(!utm_strcmp(r.line[15],"\t +309.75"));
    utm_strcpy(r.line[15], "    2760.00");
    UT_ASSERT(describe(CHAINTXT,30));
    UT_ASSERT(!utm_strcmp(r.line[15],"    2760.00"));

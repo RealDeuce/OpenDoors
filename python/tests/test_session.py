@@ -695,6 +695,8 @@ class Sessions(unittest.TestCase):
         for path, lines, index, expected in (
             (node / "chain.txt", chain, 15, "249.75"),
             (primary, fields, 17, "249"),
+            (node / "chain.txt", chain[:15] + ["\t +309.75"] + chain[16:], 15, "249.75"),
+            (primary, fields[:17] + ["\t309"] + fields[18:], 17, "249"),
         ):
             for saved in (False, True):
                 with self.subTest(file=path.name, saved=saved):
