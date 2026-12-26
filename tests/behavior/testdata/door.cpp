@@ -107,6 +107,51 @@ try {
         assert(!d.key_pending());
     }
     d.print("Renée `%> ");
+    if (scenario == "screen") {
+        d.clear_screen();
+        auto local = d.save_local_screen();
+        d.restore_local_screen(local);
+        d.set_cursor(1, 0);
+        d.print("AB");
+        assert(d.cursor() == (position{1, 2}));
+        auto cells = d.read_cells({0, 1, 1, 1});
+        d.scroll({0, 0, 4, 3}, 1);
+        assert(d.cell(0, 0).character == 'A');
+        {
+            auto w = d.open_window({0, 0, 15, 6}, "Box");
+            assert(d.cell(0, 0).character != 'A');
+        }
+        assert(d.cell(0, 0).character == 'A');
+        d.draw_box({1, 4, 9, 9});
+        d.write_cells({90, 30, 91, 30}, cells);
+        assert(d.screen_snapshot_size() > 4004);
+        auto screen = d.save_screen();
+        d.set_cursor(30, 90);
+        d.clear_line();
+        assert(d.cell(30, 90).character == ' ');
+        d.restore_screen(screen);
+        auto restored = d.read_cells({90, 30, 91, 30});
+        assert(restored.size() == cells.size());
+        for (std::size_t i = 0; i < cells.size(); ++i) {
+            assert(restored[i].character == cells[i].character);
+            assert(restored[i].attribute == cells[i].attribute);
+        }
+    }
+    if (scenario == "render") {
+        auto cp = from_utf8("é雪", encoding::cp437, encoding_errors::replace);
+        assert(cp == "\x82?" && to_utf8(cp, encoding::cp437) == "é?");
+        assert(d.parse_color("bright red on blue") == 0x1c);
+        d.clear_screen();
+        d.print_markup("`bright red on blue`100%");
+        d.repeat(U'é', 2);
+        d.put_byte('X');
+        assert(d.cell(0, 3).character == U'%' && d.cell(0, 3).attribute == 0x1c);
+        assert(d.cell(0, 4).character == U'é' && d.cell(0, 6).character == U'X');
+        d.write_emulated("\x1b[3;");
+        d.emulate_byte('2');
+        d.write_emulated("HYZ");
+        assert(d.cell(2, 1).character == U'Y' && d.cell(2, 2).character == U'Z');
+    }
     if (scenario == "edit") {
         auto result = d.edit_field({2, 0}, "??????", "old",
             {.highlight = 14, .blank = '*', .password = true, .cancel = true});

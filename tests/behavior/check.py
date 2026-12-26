@@ -17,6 +17,8 @@ from build import HERE, ROOT, build
 # Name, graphics, username/UTF-8 override, live minutes, restored minutes.
 CASES = [
     ("telnet", "off", False, 20, 45),
+    ("screen", "ansi", False, 20, 45),
+    ("render", "ansi", False, 20, 45),
     ("edit", "ansi", False, 20, 45),
     ("events", "off", True, 20, 45),
     ("native", "off", False, 6, 45),
@@ -256,6 +258,12 @@ def exercise(language, program, case, root):
     equal("public observations", seen, expected)
     if scenario == "lines":
         equal("line editing and echo", wire, prompt + b"a\b \bB\r\nC\r\n020\r\n")
+    elif scenario == "screen":
+        if not wire.startswith(prompt) or b"Box" not in wire or wire.count(b"AB") < 2:
+            raise AssertionError(f"window and snapshot echo: {wire[:200]!r}")
+    elif scenario == "render":
+        if not wire.startswith(prompt) or b"100%\x82\x82X" not in wire or b"YZ" not in wire:
+            raise AssertionError(f"markup, CP437 and emulation: {wire[:250]!r}")
     elif scenario == "edit":
         if (not wire.startswith(prompt) or b"\x1b[3;5H* " not in wire
                 or b"***" not in wire or b"Yo" not in wire):

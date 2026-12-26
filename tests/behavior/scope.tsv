@@ -17,11 +17,11 @@ legacy idle expired	od_sleep od_reset_inactivity od_enable_unsolicited_output	Yi
 legacy notify	od_carrier od_notify_hangup	Live socket and stdio, retained carrier on socket after a Unix host hangup, stdio shutdown with stdin open.
 telnet	od_get_telnet_binary od_set_telnet_binary_fallback	Fallback, CR, doubled IAC and STATUS changing the reported BINARY mode. No send pressure.
 stdio events	od_set_dtr od_set_port od_autodetect od_get_user_8bit od_set_user_8bit od_local_display_is_tty	Port zero before startup, DTR error on a socket, framing changes and unanswered ANSI and RIP probes over pipes. No physical modem.
-open	od_cp437_to_unicode od_cp437_to_utf8 od_unicode_to_cp437 od_utf8_to_cp437	Standalone codec errors, unrepresentable characters and buffer bounds.
-open	od_disp_emu od_emulate od_color_config od_printf od_putch od_repeat	Emulation, fragmented control sequences, markup and formatting.
+render	od_cp437_to_unicode od_cp437_to_utf8 od_unicode_to_cp437 od_utf8_to_cp437	Exact accents, unsupported character replacement and round trip. C additionally checks short buffer measurement.
+render	od_disp_emu od_emulate od_color_config od_printf od_putch od_repeat	Attribute parsing and markup, literal percent, repetition, single byte and fragmented ANSI.
 plain gap	od_set_attrib od_set_color	Plain terminal error with subsequent literal output and AVATAR foreground bytes. No automatic fallback.
-open	od_get_cursor od_set_cursor od_draw_box od_scroll od_clr_line od_clr_scr	Coordinate origins, cursor position and region changes.
-open	od_gettext od_puttext od_window_create od_window_remove od_restore_screen od_restore_screen_ex od_save_screen od_save_screen_ex od_save_screen_size	Local versus remote cells, window ownership and snapshot validity.
+screen	od_get_cursor od_set_cursor od_draw_box od_scroll od_clr_line od_clr_scr	Coordinate origins, cursor, line erasure, box and upward scroll.
+screen	od_gettext od_puttext od_window_create od_window_remove od_restore_screen od_restore_screen_ex od_save_screen od_save_screen_ex od_save_screen_size	Cell copying, scoped window restoration, local snapshot and extended screen round trip beyond 80 columns.
 open	od_hotkey_menu od_popup_menu od_send_file od_send_file_section od_list_files	File fallback, paging, abort, cancellation and dynamic presentation.
 open	od_page od_chat	Paging schedule boundaries, reason prompt and chat callbacks.
 open	od_reserve_wait_until	Absolute ticket deadline, queue position and retries.

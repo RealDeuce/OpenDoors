@@ -5,7 +5,7 @@ from pathlib import Path
 import os
 import sys
 
-from opendoors import FieldOptions, MultilineOptions, EditAction
+from opendoors import Rect, Encoding, FieldOptions, MultilineOptions, EditAction
 from opendoors import InputSource, KeyKind, NativeError, TelnetBinary
 from opendoors import Color, Connection, Door, Inactivity, LaunchOverrides, OperatorKey, SessionEnded, Unsupported, exit_info, split_command_line
 
@@ -86,6 +86,41 @@ with config as door:
         door.clear_input()
         assert not door.key_pending()
     door.print("Renée `%> ")
+    if scenario == "screen":
+        door.clear_screen()
+        door.restore_local_screen(door.save_local_screen())
+        door.set_cursor(1, 0)
+        door.print("AB")
+        assert door.cursor == (1, 2)
+        cells = door.read_cells(Rect(0, 1, 1, 1))
+        door.scroll(Rect(0, 0, 4, 3), 1)
+        assert door.cell(0, 0).character == "A"
+        with door.window(Rect(0, 0, 15, 6), "Box"):
+            assert door.cell(0, 0).character != "A"
+        assert door.cell(0, 0).character == "A"
+        door.draw_box(Rect(1, 4, 9, 9))
+        area = Rect(90, 30, 91, 30)
+        door.write_cells(area, cells)
+        assert door.screen_snapshot_size > 4004
+        screen = door.save_screen()
+        door.set_cursor(30, 90)
+        door.clear_line()
+        assert door.cell(30, 90).character == " "
+        door.restore_screen(screen)
+        assert door.read_cells(area) == cells
+    if scenario == "render":
+        cp = Encoding.CP437.encode_text("é雪", replacement=b"?")
+        assert cp == b"\x82?" and Encoding.CP437.decode_bytes(cp) == "é?"
+        assert door.parse_color("bright red on blue") == 0x1c
+        door.clear_screen()
+        door.print_colored("`bright red on blue`100%")
+        door.repeat("é", 2)
+        door.write_encoded(b"X")
+        assert door.cell(0, 3).character == "%" and door.cell(0, 3).attribute == 0x1c
+        assert door.cell(0, 4).character == "é" and door.cell(0, 6).character == "X"
+        for fragment in (b"\x1b[3;", b"2", b"HYZ"):
+            door.write_emulated(fragment)
+        assert door.cell(2, 1).character == "Y" and door.cell(2, 2).character == "Z"
     if scenario == "edit":
         opts = FieldOptions(row=2, password=True, blank="*", allow_cancel=True)
         field = door.edit_field("??????", b"old", opts)

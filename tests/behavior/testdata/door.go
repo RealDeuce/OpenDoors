@@ -155,6 +155,70 @@ func main() {
 			}
 		}
 		check(d.Print("Renée `%> "))
+		if scenario == "screen" {
+			check(d.ClearScreen())
+			local := value(d.SaveLocalScreen())
+			check(d.RestoreLocalScreen(local))
+			check(d.SetCursor(1, 0))
+			check(d.Print("AB"))
+			row, col, err := d.Cursor()
+			check(err)
+			if row != 1 || col != 2 {
+				panic("cursor")
+			}
+			cells := value(d.ReadCells(od.Rect{Top: 1, Bottom: 1, Right: 1}))
+			check(d.Scroll(od.Rect{Right: 4, Bottom: 3}, 1))
+			if value(d.Cell(0, 0)).Rune != 'A' {
+				panic("scroll")
+			}
+			check(d.WithWindow(od.Rect{Right: 15, Bottom: 6}, od.WindowStyle{Title: "Box", Border: 13}, func() error {
+				if value(d.Cell(0, 0)).Rune == 'A' {
+					panic("no window")
+				}
+				return nil
+			}))
+			if value(d.Cell(0, 0)).Rune != 'A' {
+				panic("window restore")
+			}
+			check(d.DrawBox(od.Rect{Left: 1, Top: 4, Right: 9, Bottom: 9}))
+			area := od.Rect{Left: 90, Top: 30, Right: 91, Bottom: 30}
+			check(d.WriteCells(area, cells))
+			if value(d.ScreenSnapshotSize()) <= 4004 {
+				panic("screen size")
+			}
+			screen := value(d.SaveScreen())
+			check(d.SetCursor(30, 90))
+			check(d.ClearLine())
+			if value(d.Cell(30, 90)).Rune != ' ' {
+				panic("clear line")
+			}
+			check(d.RestoreScreen(screen))
+			if !slices.Equal(value(d.ReadCells(area)), cells) {
+				panic("restore screen")
+			}
+		}
+		if scenario == "render" {
+			cp := od.EncodeCP437("é雪", '?')
+			if string(cp) != "\x82?" || value(od.CP437.Decode(cp)) != "é?" {
+				panic("CP437")
+			}
+			if value(d.ParseAttribute("bright red on blue")) != 0x1c {
+				panic("color")
+			}
+			check(d.ClearScreen())
+			check(d.PrintMarkup("`bright red on blue`100%"))
+			check(d.Repeat('é', 2))
+			check(d.WriteEncoded([]byte("X"), od.OutputBoth))
+			if c := value(d.Cell(0, 3)); c.Rune != '%' || c.Attribute != 0x1c || value(d.Cell(0, 4)).Rune != 'é' || value(d.Cell(0, 6)).Rune != 'X' {
+				panic("markup")
+			}
+			for _, fragment := range []string{"\x1b[3;", "2", "HYZ"} {
+				check(d.WriteEmulated([]byte(fragment), od.OutputBoth))
+			}
+			if value(d.Cell(2, 1)).Rune != 'Y' || value(d.Cell(2, 2)).Rune != 'Z' {
+				panic("emulation")
+			}
+		}
 		if scenario == "edit" {
 			field, action, err := d.EditField(od.Field{Row: 2, Format: "??????", Value: "old", Normal: 7, Highlight: 14, Blank: '*', Options: od.Password | od.AllowCancel})
 			check(err)

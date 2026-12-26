@@ -185,6 +185,58 @@ int main(int argc, char **argv)
       assert(!od_key_pending());
    }
    od_disp_str("Ren\202e `%> ");
+   if(!strcmp(scenario, "screen"))
+   {
+      INT row, col;
+      BYTE cells[4], original[4], local[4004];
+      DWORD size;
+      void *screen, *window;
+      od_clr_scr();
+      assert(od_save_screen(local) && od_restore_screen(local));
+      od_set_cursor(2, 1);
+      od_disp_str("AB");
+      od_get_cursor(&row, &col);
+      assert(row == 2 && col == 3);
+      assert(od_gettext(1, 2, 2, 2, original));
+      assert(od_scroll(1, 1, 5, 4, 1, SCROLL_NORMAL));
+      assert(od_gettext(1, 1, 2, 1, cells) && !memcmp(cells, original, 4));
+      window = od_window_create(1, 1, 16, 7, "Box", 13, 14, 7, 0);
+      assert(window && od_gettext(1, 1, 2, 1, cells) && cells[0] != 'A');
+      assert(od_window_remove(window));
+      assert(od_gettext(1, 1, 2, 1, cells) && !memcmp(cells, original, 4));
+      assert(od_draw_box(2, 5, 10, 10));
+      assert(od_puttext(91, 31, 92, 31, original));
+      size = od_save_screen_size();
+      screen = malloc(size);
+      assert(screen && size > sizeof(local) && od_save_screen_ex(screen, size));
+      od_set_cursor(31, 91);
+      od_clr_line();
+      assert(od_gettext(91, 31, 92, 31, cells) && cells[0] == ' ');
+      assert(od_restore_screen_ex(screen, size));
+      free(screen);
+      assert(od_gettext(91, 31, 92, 31, cells) && !memcmp(cells, original, 4));
+   }
+   if(!strcmp(scenario, "render"))
+   {
+      char cp[4], utf[6];
+      BYTE cells[16];
+      assert(od_cp437_to_unicode(0x82) == 0xe9 && od_unicode_to_cp437(0xe9) == 0x82);
+      assert(od_unicode_to_cp437(0x96ea) == -1);
+      assert(od_utf8_to_cp437(cp, sizeof(cp), "é雪", '?') == 2 && !strcmp(cp, "\x82?"));
+      assert(od_cp437_to_utf8(utf, 2, cp) == 3 && !*utf);
+      assert(od_cp437_to_utf8(utf, sizeof(utf), cp) == 3 && !strcmp(utf, "é?"));
+      assert(od_color_config("bright red on blue") == 0x1c);
+      od_clr_scr();
+      od_printf("`bright red on blue`%d%%", 100);
+      od_repeat('\x82', 2);
+      od_putch('X');
+      assert(od_gettext(1, 1, 7, 1, cells));
+      assert(cells[6] == '%' && cells[7] == 0x1c && cells[8] == 0x82 && cells[12] == 'X');
+      od_disp_emu("\x1b[3;", TRUE);
+      od_emulate('2');
+      od_disp_emu("HYZ", TRUE);
+      assert(od_gettext(2, 3, 3, 3, cells) && cells[0] == 'Y' && cells[2] == 'Z');
+   }
    if(!strcmp(scenario, "edit"))
    {
       char value[7] = "old";

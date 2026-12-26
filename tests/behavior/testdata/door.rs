@@ -142,6 +142,59 @@ fn main() -> Result<()> {
         assert!(!d.key_pending()?);
     }
     d.print("Renée `%> ")?;
+    if scenario == "screen" {
+        use opendoors::{Rect, WindowStyle};
+        d.clear_screen()?;
+        let local = d.save_local_screen()?;
+        d.restore_local_screen(&local)?;
+        d.set_cursor(1, 0)?;
+        d.print("AB")?;
+        assert_eq!(d.cursor()?, (1, 2));
+        let cells = d.read_cells(Rect::new(0, 1, 1, 1))?;
+        d.scroll(Rect::new(0, 0, 4, 3), 1)?;
+        assert_eq!(d.cell(0, 0)?.character, 'A');
+        d.with_window(Rect::new(0, 0, 15, 6), "Box", WindowStyle::default(), |d| {
+            assert_ne!(d.cell(0, 0)?.character, 'A');
+            Ok(())
+        })?;
+        assert_eq!(d.cell(0, 0)?.character, 'A');
+        d.draw_box(Rect::new(1, 4, 9, 9))?;
+        let area = Rect::new(90, 30, 91, 30);
+        d.write_cells(area, &cells)?;
+        assert!(d.screen_snapshot_size()? > 4004);
+        let screen = d.save_screen()?;
+        d.set_cursor(30, 90)?;
+        d.clear_line()?;
+        assert_eq!(d.cell(30, 90)?.character, ' ');
+        d.restore_screen(&screen)?;
+        assert_eq!(d.read_cells(area)?, cells);
+    }
+    if scenario == "render" {
+        use opendoors::{Destination::Both, Encoding::Cp437};
+        let cp = Cp437.encode_with("é雪", Some(b'?'));
+        assert_eq!(cp, b"\x82?");
+        assert_eq!(Cp437.decode(&cp)?, "é?");
+        assert_eq!(d.parse_color("bright red on blue")?, 0x1c);
+        d.clear_screen()?;
+        d.print_colored("`bright red on blue`100%")?;
+        d.repeat('é', 2)?;
+        d.write_encoded(b"X", Both)?;
+        assert_eq!(
+            (d.cell(0, 3)?.character, d.cell(0, 3)?.attribute),
+            ('%', 0x1c)
+        );
+        assert_eq!(
+            (d.cell(0, 4)?.character, d.cell(0, 6)?.character),
+            ('é', 'X')
+        );
+        for fragment in [b"\x1b[3;".as_slice(), b"2", b"HYZ"] {
+            d.write_emulated(fragment, Both)?;
+        }
+        assert_eq!(
+            (d.cell(2, 1)?.character, d.cell(2, 2)?.character),
+            ('Y', 'Z')
+        );
+    }
     if scenario == "edit" {
         let field = d.edit_field(
             "??????",
