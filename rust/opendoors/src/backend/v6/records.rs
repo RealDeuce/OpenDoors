@@ -350,7 +350,16 @@ impl Drop for SavedCaller {
 }
 
 impl SavedCaller {
-    pub(crate) fn inspect(path: &std::path::Path) -> Result<crate::DropRecord> {
+    pub(crate) fn inspect(
+        path: &std::path::Path,
+        expected: Option<DropFileFormat>,
+    ) -> Result<crate::DropRecord> {
+        let format = match expected {
+            None | Some(DropFileFormat::None) => sys::NO_DOOR_FILE,
+            Some(format) => (0..=sys::DOORDROPINI)
+                .find(|&code| drop_format(code as u8) == format)
+                .ok_or(Error::InvalidParameter("drop file format"))?,
+        };
         let filename = std::ffi::CString::new(text::path_bytes(path)?)
             .map_err(|_| Error::InvalidParameter("path"))?;
         let mut raw = std::ptr::null();
@@ -358,11 +367,7 @@ impl SavedCaller {
         // Errors are static literals. Success owns a record whose terminated
         // fields are copied before the owner can be dropped.
         unsafe {
-            let why = sys::od_inspect_dropfile(
-                filename.as_ptr(),
-                sys::NO_DOOR_FILE as sys::INT,
-                &mut raw,
-            );
+            let why = sys::od_inspect_dropfile(filename.as_ptr(), format as sys::INT, &mut raw);
             if !why.is_null() {
                 return Err(Error::InvalidParameter(
                     CStr::from_ptr(why).to_str().unwrap_or("drop file"),
@@ -382,7 +387,17 @@ impl SavedCaller {
             Ok(crate::DropRecord {
                 format: drop_format(record.format as u8),
                 encoding,
-                path: path.to_owned(),
+                path: {
+                    #[cfg(unix)]
+                    {
+                        use std::os::unix::ffi::OsStringExt;
+                        std::ffi::OsString::from_vec(read(record.path)).into()
+                    }
+                    #[cfg(windows)]
+                    {
+                        token(record.path)?.into()
+                    }
+                },
                 name: encoding.decode(&name_bytes)?,
                 alias: encoding.decode(&alias_bytes)?,
                 name_bytes,

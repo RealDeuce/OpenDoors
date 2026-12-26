@@ -54,7 +54,13 @@ try {
         const char* path = argv[3];
         try { drop_record wrong(path, drop_format::dorinfo); assert(false); }
         catch (const error& e) { assert(e.code() == errc::invalid_argument); }
-        auto& record = source.emplace(path);
+        if (scenario == "identity") {
+            try { drop_record ambiguous("."); assert(false); }
+            catch (const error& e) { assert(e.operation().find("ambiguous") != std::string_view::npos); }
+            source.emplace(".", drop_format::door32);
+            assert(source->path.ends_with("door32.sys"));
+        } else source.emplace(path);
+        auto& record = *source;
         assert(record.node == "7");
         if (scenario == "identity") {
             assert(record.format == drop_format::door32 && record.charset == encoding::cp437);

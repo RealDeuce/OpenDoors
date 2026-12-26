@@ -145,7 +145,14 @@ int main(int argc, char **argv)
    {
       const tODCaller *caller = NULL;
       assert(od_inspect_dropfile(argv[1], DORINFO1, &caller) && !caller);
-      assert(!od_inspect_dropfile(argv[1], NO_DOOR_FILE, &caller));
+      if(!strcmp(scenario, "identity"))
+      {
+         const char *why = od_inspect_dropfile(".", NO_DOOR_FILE, &caller);
+         assert(why && strstr(why, "ambiguous") && !caller);
+         assert(!od_inspect_dropfile(".", DOOR32SYS, &caller));
+         assert(strstr(caller->path, "door32.sys"));
+      }
+      else assert(!od_inspect_dropfile(argv[1], NO_DOOR_FILE, &caller));
       assert(!strcmp(caller->node, "7"));
       if(!strcmp(scenario, "identity"))
       {

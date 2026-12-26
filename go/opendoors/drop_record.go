@@ -16,7 +16,7 @@ type DropRecord struct {
 	record                                                    *native.Record
 }
 
-// InspectDropFile validates an explicit path without initializing OpenDoors.
+// InspectDropFile validates one file or a unique match in a directory before startup.
 // Pass DropNone to accept any recognized format. Set ConfigEx.Record to use it.
 func InspectDropFile(path string, expected DropFormat) (*DropRecord, error) {
 	if err := validatePath(path); err != nil {
@@ -38,7 +38,7 @@ func InspectDropFile(path string, expected DropFormat) (*DropRecord, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &DropRecord{Format: DropFormat(r.Format), Encoding: encoding, Path: path, Name: name, Alias: alias,
+	return &DropRecord{Format: DropFormat(r.Format), Encoding: encoding, Path: r.Path, Name: name, Alias: alias,
 		ID: r.ID, Number: r.Number, Node: r.Node, Connection: r.Connection, Endpoint: r.Endpoint,
 		NameBytes: []byte(r.Name), AliasBytes: []byte(r.Alias), record: r}, nil
 }

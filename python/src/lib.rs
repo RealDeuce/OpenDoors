@@ -116,8 +116,10 @@ struct SavedCaller(od::DropRecord);
 #[pymethods]
 impl SavedCaller {
     #[new]
-    fn new(py: Python<'_>, path: PathBuf) -> PyResult<Self> {
-        py.detach(|| od::DropRecord::inspect(path, None))
+    #[pyo3(signature = (path, expected=None))]
+    fn new(py: Python<'_>, path: PathBuf, expected: Option<&Bound<'_, PyAny>>) -> PyResult<Self> {
+        let format = expected.map(od::DropFileFormat::read).transpose()?;
+        py.detach(|| od::DropRecord::inspect(path, format))
             .map(Self)
             .map_err(translate)
     }
@@ -125,6 +127,7 @@ impl SavedCaller {
     fn fields(&self, py: Python<'_>) -> PyResult<Object> {
         let r = &self.0;
         Ok((
+            r.path.clone(),
             r.format.object(py)?,
             r.encoding.object(py)?,
             &r.name,

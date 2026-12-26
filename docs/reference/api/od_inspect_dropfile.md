@@ -15,8 +15,8 @@ Inspection preserves the original spelling, encoded bytes and account
 identifier before clipping or case changes. The connection and endpoint
 describe the source file before session overrides. See [Inspecting a caller](../../guides/launcher-options.md#inspecting-a-caller).
 
-Pass a complete filename and NO_DOOR_FILE for automatic recognition,
-or specify a required format. The caller owns the result and its strings.
+Pass a complete filename or a directory and NO_DOOR_FILE for automatic recognition,
+or specify a required format. Directories require one unambiguous match. The caller owns the result and its strings.
 Pass the original pointer to [od_init_from](od_init_from.md) and then
 [od_free_dropfile](od_free_dropfile.md).
 

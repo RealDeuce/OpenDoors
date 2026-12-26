@@ -465,6 +465,61 @@ static INT ODLaunchType(const char *path)
    return NO_DOOR_FILE;
 }
 
+/* Selection is deterministic. Never pick a caller by enumeration order,
+ * mtime, or the process environment. Unix ODDirOpen consumes a glob. */
+static const char *ODFindLaunch(const char *dir, INT format, tODCaller *info)
+{
+   size_t size = strlen(dir);
+   tODDirHandle handle;
+   tODDirEntry entry;
+   tODResult status;
+   const char *error = "no matching drop file";
+   char *path, *out;
+   const char *next;
+   INT type;
+   if(size > (INT_MAX - 16) / 2) return "directory path length";
+   size = size * 2 + 16;
+   path = (char *)malloc(size);
+   if(!path) return "allocation";
+   out = path;
+   for(next = dir; *next; ++next)
+   {
+#ifdef ODPLAT_NIX
+      if(strchr("[?*\\", *next)) *out++ = '\\';
+#endif
+      *out++ = *next;
+   }
+   *out++ = DIRSEP;
+   strcpy(out, "*.*");
+   if(ODDirOpen(path, DIR_ATTRIB_ARCH | DIR_ATTRIB_RDONLY, &handle) == kODRCSuccess)
+   {
+      while((status = ODDirRead(handle, &entry)) == kODRCSuccess)
+      {
+         type = ODLaunchType(entry.szFileName);
+         if(type == NO_DOOR_FILE) continue;
+         if(format != NO_DOOR_FILE && type != format) continue;
+         if(!error)
+         {
+            error = "ambiguous drop files";
+            break;
+         }
+         if(ODMakeFilename(path, dir, entry.szFileName, (INT)size) != kODRCSuccess)
+         {
+            error = "directory path length";
+            break;
+         }
+         info->format = type;
+         error = NULL;
+      }
+      if(status != kODRCEndOfFile && status != kODRCSuccess)
+         error = "directory read";
+      ODDirClose(handle);
+   }
+   if(error) free(path);
+   else info->path = path;
+   return error;
+}
+
 ODAPIDEF void ODCALL od_free_dropfile(const tODCaller *caller)
 {
    tODLaunch *launch = (tODLaunch *)caller;
@@ -487,16 +542,31 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile(const char *path,
    *result = NULL;
    if(!path || !*path) return "path";
    type = ODLaunchType(path);
-   if(type == NO_DOOR_FILE) return "unrecognized drop file";
-   if(format != NO_DOOR_FILE && format != type) return "unexpected format";
+   if(type != NO_DOOR_FILE && format != NO_DOOR_FILE && format != type)
+      return "unexpected format";
 
    launch = (tODLaunch *)calloc(1, sizeof(*launch));
    if(!launch) return "allocation";
    launch->issue = "allocation";
-   copy = (char *)malloc(strlen(path) + 1);
-   if(!copy) goto failed;
-   launch->info.path = strcpy(copy, path);
-   launch->info.format = type;
+   if(type == NO_DOOR_FILE)
+   {
+      error = ODFindLaunch(path, format, &launch->info);
+      if(error)
+      {
+         launch->issue = error;
+         goto failed;
+      }
+      type = launch->info.format;
+      copy = (char *)launch->info.path;
+      path = copy;
+   }
+   else
+   {
+      copy = (char *)malloc(strlen(path) + 1);
+      if(!copy) goto failed;
+      launch->info.path = strcpy(copy, path);
+      launch->info.format = type;
+   }
    if(type == BBSDEVDRP)
    {
       launch->issue = "BBSDEV.DRP open";

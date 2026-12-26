@@ -238,6 +238,8 @@ def exercise(language, program, case, root):
             (root / name).write_text(data, encoding="ascii")
     if scenario == "config":
         (root / "door.cfg").write_text("MaximumDoorTime 8\n", encoding="ascii")
+    if scenario == "identity":
+        (root / "BbSdEv.DrP").write_text("invalid", encoding="ascii")
     path.write_text(record, encoding="utf-8")
     prompt = "Renée `%> ".encode("utf-8" if utf8 else "cp437")
     with socket.create_server(("127.0.0.1", 0)) as server, \

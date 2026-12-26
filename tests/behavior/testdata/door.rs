@@ -67,7 +67,16 @@ fn main() -> Result<()> {
         use opendoors::{DropFileFormat, DropRecord, Encoding};
         let path = std::env::args_os().nth(3).unwrap();
         assert!(DropRecord::inspect(&path, Some(DropFileFormat::DorInfo)).is_err());
-        let r = DropRecord::inspect(&path, None)?;
+        let r = if scenario == "identity" {
+            assert!(
+                matches!(DropRecord::inspect(".",None),Err(Error::InvalidParameter(reason)) if reason.contains("ambiguous"))
+            );
+            let r = DropRecord::inspect(".", Some(DropFileFormat::Door32))?;
+            assert!(r.path.ends_with("door32.sys"));
+            r
+        } else {
+            DropRecord::inspect(&path, None)?
+        };
         assert_eq!(r.node, "7");
         if scenario == "identity" {
             assert_eq!(r.format, DropFileFormat::Door32);

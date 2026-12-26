@@ -749,11 +749,8 @@ class DropRecord:
     @classmethod
     def inspect(cls, path: Path, expected: DropFileFormat | None = None) -> Self:
         """Parse without starting a session or adopting a descriptor."""
-        saved = _native.SavedCaller(path)
-        values = saved.fields()
-        if expected is not None and values[0] != expected:
-            raise ValueError("unexpected format")
-        return cls(path, *values, saved)
+        saved = _native.SavedCaller(path, expected)
+        return cls(*saved.fields(), saved)
 
 
 @dataclass(frozen=True, slots=True)

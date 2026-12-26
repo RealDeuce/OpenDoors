@@ -135,10 +135,10 @@ func Start(record *Record) int {
 }
 
 type Record struct {
-	ptr                                                 *C.tODCaller
-	Format                                              byte
-	UTF8                                                bool
-	Name, Alias, ID, Number, Node, Connection, Endpoint string
+	ptr                                                       *C.tODCaller
+	Format                                                    byte
+	UTF8                                                      bool
+	Path, Name, Alias, ID, Number, Node, Connection, Endpoint string
 }
 
 func Inspect(path string, format byte) (*Record, string) {
@@ -148,7 +148,7 @@ func Inspect(path string, format byte) (*Record, string) {
 	if why := C.od_inspect_dropfile(s, C.INT(format), &r); why != nil {
 		return nil, C.GoString(why)
 	}
-	result := &Record{r, byte(r.format), r.utf8 != 0, C.GoString(r.name), C.GoString(r.alias), C.GoString(r.id),
+	result := &Record{r, byte(r.format), r.utf8 != 0, C.GoString(r.path), C.GoString(r.name), C.GoString(r.alias), C.GoString(r.id),
 		C.GoString(r.number), C.GoString(r.node), C.GoString(r.connection), C.GoString(r.endpoint)}
 	runtime.AddCleanup(result, func(p *C.tODCaller) { C.od_free_dropfile(p) }, r)
 	return result, ""

@@ -243,7 +243,8 @@ through `fields::info_type` and the legacy account number through
 The C++ `name_bytes` member has already undergone that normalization.
 The [inspection API](../guides/launcher-options.md#inspecting-a-caller)
 retains all three original fields. The `identity`, `bbsdev` and `doordrop`
-clients first reject a different required type. They inspect the correct
+clients first reject a different required type. The `identity` clients
+reject an ambiguous directory and then select the DOOR32 file by format. They inspect the correct
 record, remove its source and start the session from the saved data.
 The BBSDEV case checks a UTF-8 name longer than 36 bytes and the opaque
 key after releasing the original record in C and C++.

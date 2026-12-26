@@ -403,7 +403,7 @@ Related types · [`DropFileFormat`](#dropfileformat) · [`Encoding`](#encoding)
 | --- | --- |
 | `format: DropFileFormat` | Source format, suitable for namespacing account identifiers. |
 | `encoding: Encoding` | File text encoding, independent of the terminal. |
-| `path: std::path::PathBuf` | Path supplied to inspection. |
+| `path: std::path::PathBuf` | Path of the selected file. |
 | `name: String` | Original name decoded without case conversion. |
 | `alias: String` | Original alias or an empty string. |
 | `name_bytes: Vec<u8>` | Exact name bytes. |

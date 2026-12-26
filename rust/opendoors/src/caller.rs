@@ -99,7 +99,7 @@ pub struct DropRecord {
     pub format: DropFileFormat,
     /// File text encoding, independent of the terminal.
     pub encoding: Encoding,
-    /// Path supplied to inspection.
+    /// Path of the selected file.
     pub path: std::path::PathBuf,
     /// Original name decoded without case conversion.
     pub name: String,
@@ -129,11 +129,7 @@ impl DropRecord {
         path: impl AsRef<std::path::Path>,
         expected: Option<DropFileFormat>,
     ) -> Result<Self> {
-        let record = crate::backend::SavedCaller::inspect(path.as_ref())?;
-        if expected.is_some_and(|format| format != record.format) {
-            return Err(crate::Error::InvalidParameter("unexpected format"));
-        }
-        Ok(record)
+        crate::backend::SavedCaller::inspect(path.as_ref(), expected)
     }
 }
 

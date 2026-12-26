@@ -310,6 +310,7 @@ public:
         if (auto why = od_inspect_dropfile(path.c_str(), static_cast<INT>(expected), &raw))
             throw error(errc::invalid_argument, why);
         record_ = std::shared_ptr<const tODCaller>(raw, od_free_dropfile);
+        path = raw->path;
         format = static_cast<drop_format>(raw->format);
         charset = raw->utf8 ? encoding::utf8 : encoding::cp437;
         name_bytes = raw->name;

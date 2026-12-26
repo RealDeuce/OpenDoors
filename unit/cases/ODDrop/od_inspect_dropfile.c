@@ -1,4 +1,12 @@
 #include "drop_strings.h"
+#define UT_CUSTOM_MOCK_ODFindLaunch
+static const char *utm_ODFindLaunch(const char *dir, INT requested, tODCaller *info)
+{
+   if(requested == NO_DOOR_FILE) return "ambiguous";
+   info->path = "selected";
+   info->format = requested;
+   return NULL;
+}
 #define UT_CUSTOM_MOCK_ODLaunchType
 #define UT_CUSTOM_MOCK_ODInitReadBBSDevDropFile
 #define UT_CUSTOM_MOCK_ODInitReadDoorDrop
@@ -50,6 +58,9 @@ static void inspect(void)
    UT_ASSERT(utt_od_inspect_dropfile("", NO_DOOR_FILE, &p));
    format = NO_DOOR_FILE;
    UT_ASSERT(utt_od_inspect_dropfile("x", NO_DOOR_FILE, &p));
+   UT_ASSERT(!utt_od_inspect_dropfile("dir", DOOR32SYS, &p));
+   UT_ASSERT(p && utm_strcmp(p->path, "selected") == 0);
+   freed = closed = 0;
    format = DOOR32SYS;
    UT_ASSERT(utt_od_inspect_dropfile("x", BBSDEVDRP, &p));
    for(fail = 1; fail <= 6; ++fail)

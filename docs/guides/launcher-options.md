@@ -131,8 +131,13 @@ not try the other companion. See [Wildcat writeback](../reference/api/od_exit.md
 Applications can inspect a launcher record before deciding whether to
 start a session. Pass an explicit path to DOOR32.SYS, BBSDEV.DRP or
 DOORDROP.INI. Recognition uses the entire filename, ignoring ASCII case.
-An optional expected format rejects a mismatch. Inspection does not
-consult the environment or take ownership of any connection.
+An optional expected format rejects a mismatch. Pass a directory to search
+that directory alone. Inspection requires exactly one matching filename.
+For example, when both BBSDEV.DRP and DOOR32.SYS exist, request DOOR32
+to select only that format. Two different spellings of DOOR32.SYS on
+a case-sensitive filesystem still count as two matches. The result gives
+the selected path. Inspection does not consult the environment, use
+modification times or take ownership of any connection.
 
 | Language | Inspect | Start from the result |
 | --- | --- | --- |

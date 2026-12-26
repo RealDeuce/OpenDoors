@@ -9,6 +9,7 @@ import (
 	"image/color"
 	"os"
 	"slices"
+	"strings"
 	"time"
 
 	od "github.com/RealDeuce/OpenDoors/v6/go/opendoors"
@@ -61,7 +62,18 @@ func main() {
 		if _, err := od.InspectDropFile(path, od.DropDORINFO); err == nil {
 			panic("accepted wrong format")
 		}
-		r := value(od.InspectDropFile(path, od.DropNone))
+		var r *od.DropRecord
+		if scenario == "identity" {
+			if _, err := od.InspectDropFile(".", od.DropNone); err == nil || !strings.Contains(err.Error(), "ambiguous") {
+				panic("ambiguity")
+			}
+			r = value(od.InspectDropFile(".", od.DropDoor32))
+			if !strings.HasSuffix(r.Path, "door32.sys") {
+				panic("selected path")
+			}
+		} else {
+			r = value(od.InspectDropFile(path, od.DropNone))
+		}
 		if r.Node != "7" {
 			panic("wrong original node")
 		}

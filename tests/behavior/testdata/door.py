@@ -52,7 +52,17 @@ if scenario in ("identity", "bbsdev", "doordrop"):
         pass
     else:
         raise AssertionError("accepted wrong format")
-    record = DropRecord.inspect(path)
+    if scenario == "identity":
+        try:
+            DropRecord.inspect(".")
+        except ValueError as exc:
+            assert "ambiguous" in str(exc)
+        else:
+            raise AssertionError("ambiguous file")
+        record = DropRecord.inspect(".", DropFileFormat.DOOR32)
+        assert Path(record.path).name == "door32.sys"
+    else:
+        record = DropRecord.inspect(path)
     assert record.node == "7"
     if scenario == "identity":
         assert record.format == DropFileFormat.DOOR32 and record.encoding == Encoding.CP437
