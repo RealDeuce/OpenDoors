@@ -1021,19 +1021,22 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
 #ifdef OD_THREAD_SUPPORT
       nSavedAPILevel = ODSyncAPIRelease();
 #endif
-      ODComSetDTR(hSerialPort, FALSE);
-      nMaxTime = time(NULL) + 5L;
-
-      do
+      /* Borrowed streams have no modem control lines. */
+      if(ODComSetDTR(hSerialPort, FALSE) == kODRCSuccess)
       {
-         ODComCarrier(hSerialPort, &bCarrier);
-#ifdef OD_THREAD_SUPPORT
-         if(bCarrier) ODThreadSleep(10);
-#endif
-      } while(bCarrier && time(NULL) <= nMaxTime);
+         nMaxTime = time(NULL) + 5L;
 
-      /* Raise DTR signal again. */
-      ODComSetDTR(hSerialPort, TRUE);
+         do
+         {
+            ODComCarrier(hSerialPort, &bCarrier);
+#ifdef OD_THREAD_SUPPORT
+            if(bCarrier) ODThreadSleep(10);
+#endif
+         } while(bCarrier && time(NULL) <= nMaxTime);
+
+         /* Raise DTR signal again. */
+         ODComSetDTR(hSerialPort, TRUE);
+      }
 #ifdef OD_THREAD_SUPPORT
       ODSyncAPIReacquire(nSavedAPILevel);
 #endif

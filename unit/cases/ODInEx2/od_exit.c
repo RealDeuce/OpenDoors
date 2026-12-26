@@ -71,7 +71,7 @@ void utm_ODWriteWildcat(BOOL hangup, time_t end)
 }
 static BOOL ut_drop_open;
 static BOOL ut_elapsed_valid;
-static BOOL ut_carrier;
+static BOOL ut_carrier, ut_no_dtr;
 static unsigned ut_port_closes;
 static unsigned ut_port_frees;
 static unsigned ut_dtr_calls;
@@ -218,7 +218,7 @@ void utm_ODReserveSessionShutdown(void) { ++ut_reserve_shutdown_calls; }
 void utm_ODWaitDrain(tODMilliSec maximum) { (void)maximum; UT_ASSERT(hSerialPort != NULL); }
 tODResult utm_ODComCarrier(tPortHandle port, BOOL *carrier)
 { (void)port; *carrier = ut_carrier; ut_carrier = FALSE; return(kODRCSuccess); }
-tODResult utm_ODComSetDTR(tPortHandle port, BOOL high) { UT_ASSERT(port != NULL); (void)high; ++ut_dtr_calls; return(kODRCSuccess); }
+tODResult utm_ODComSetDTR(tPortHandle port, BOOL high) { UT_ASSERT(port != NULL); (void)high; ++ut_dtr_calls; return ut_no_dtr ? kODRCUnsupported : kODRCSuccess; }
 tODResult utm_ODComClose(tPortHandle port)
 { UT_ASSERT(port != NULL); ++ut_port_closes; return(kODRCSuccess); }
 tODResult utm_ODComFree(tPortHandle port)
@@ -681,6 +681,14 @@ static void closes_only_allocated_ports(void)
 
 static void covers_disconnect_and_screen_cleanup(void)
 {
+   reset_exit(); od_control.od_noexit = TRUE; dwFileBPS = 9600;
+   hSerialPort = &ut_carrier;
+   ut_no_dtr = ut_carrier = TRUE;
+   utt_od_exit(7, TRUE);
+   UT_ASSERT(ut_carrier);
+   UT_ASSERT_EQ_UINT(1, ut_dtr_calls);
+   UT_ASSERT_EQ_UINT(1, ut_port_closes);
+   ut_no_dtr = FALSE;
    reset_exit(); od_control.od_noexit = TRUE; dwFileBPS = 9600;
    hSerialPort = &ut_carrier;
    ut_carrier = TRUE; od_control.od_hanging_up = "HANG"; utt_od_exit(7, TRUE);
