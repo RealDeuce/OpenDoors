@@ -24,7 +24,7 @@ try {
     if (scenario == "registry") builder.registry("nodes.syn");
     auto d = builder.parse_args(argc, argv).overrides(overrides).open();
     assert(!d.exit_info() && d.get(fields::silent_mode));
-    assert(!!d.get(fields::use_socket) == (scenario != "stdio" && scenario != "handle"));
+    assert(!!d.get(fields::use_socket) == (scenario != "notify" && scenario != "stdio" && scenario != "handle"));
     d.set_silent(false);
     assert(!d.get(fields::silent_mode));
     d.set_silent(true);
@@ -66,8 +66,38 @@ try {
         }
     }
     if (scenario == "gap") d.set_color(color::yellow, color::black);
+    if (scenario == "legacy") {
+        assert(d.get(fields::info_path) == std::getenv("EXPECT_PATH"));
+        assert(d.connection() == connection::connected);
+        door::notify_hangup();
+        assert(d.connection() == connection::connected);
+        assert(d.set_unsolicited_output(false));
+        assert(!d.set_unsolicited_output(false));
+        d.reset_inactivity();
+        d.sleep(1ms);
+    }
     d.print("Renée `%> ");
-    if (scenario == "lost") {
+    if (scenario == "legacy") assert(!d.set_unsolicited_output(true));
+    if (scenario == "notify") {
+        assert(d.connection() == connection::connected);
+        std::cerr << "@answer " << d.answer("PQ") << '\n';
+        door::notify_hangup();
+    }
+    if (scenario == "idle" || scenario == "expired") {
+        assert(d.set_unsolicited_output(false));
+        if (scenario == "idle") {
+            d.set_inactivity({1s, 0s});
+            d.reset_inactivity();
+        } else {
+            d.set_time_remaining(0min);
+        }
+        try {
+            d.read_key();
+            return 5;
+        } catch (const error& e) {
+            if (e.code() != errc::session_ended) throw;
+        }
+    } else if (scenario == "lost" || scenario == "notify") {
         try {
             for (;;) d.poll();
         } catch (const error& e) {

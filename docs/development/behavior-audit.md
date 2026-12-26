@@ -47,9 +47,9 @@ personality callbacks, windows and bitmap presentation. The checker rejects
 missing, duplicate and stale functions or scenario references. Existing
 per-language and platform tests remain separate evidence.
 
-The initial suite has 12 scenarios in five languages and six invalid
-invocations in four portable parsers. It exercises parts of 21 of 112
-functions. The other 91 need cross-language comparison before claiming
+The suite has 15 scenarios in five languages and six invalid
+invocations in four portable parsers. It exercises parts of 28 of 112
+functions. The other 84 need cross-language comparison before claiming
 equivalence. The suite does not measure complete field or flag coverage,
 async behavior, installed SDKs, Windows or DOS. The Linux job in the Python
 workflow runs the combined check with the locked dependencies already
@@ -62,16 +62,19 @@ values, an explicit zero security level and a 20-minute time limit. Each
 consumer checks the connection type, reads the live caller and terminal,
 changes silent mode twice, prints literal text containing an accent, a
 backtick and a percent sign, and reads the final shutdown snapshot.
-Except on disconnect, the door waits for a choice from the caller. The answer reader skips invalid input and returns the matching uppercase choice without echo.
+Except on disconnect or timeout, the door waits for a choice from the caller. The answer reader skips invalid input and returns the matching uppercase choice without echo.
 
 | Case | Additional observation |
 | --- | --- |
-| `legacy` | A raw socket replaces an unusable type-2 DOOR32 connection. Caller data survives. Node zero becomes one. The 45-minute balance is restored at exit. |
+| `legacy` | A raw socket replaces an unusable type-2 DOOR32 connection. Caller data survives. Node zero becomes one. The 45-minute balance is restored at exit. The full path reads back intact. Unix host hangup leaves socket carrier up. Suppressing unsolicited output leaves the explicit prompt visible. |
 | `handle` | The inherited duplex descriptor is classified as a device handle. The test uses a connected descriptor, so it makes no claim about real serial hardware. |
 | `lost` | Application security 18 wins over argument 0 and file 42. The peer disconnects after RIP setup. Polling ends the session, silent changes fail, and the snapshot retains carrier loss, errorlevel 1, no hangup request, 45 minutes and ANSI plus RIP. |
 | `gap` | DOOR.SYS supplies 45 minutes. The door sees 20 and explicitly reduces it to 15. Writeback is 40 minutes and 2400 seconds. Node, caller, location, security, graphics, port and rows revert. The wire includes the AVATAR yellow attribute. |
 | `bbsdev` | The opaque UTF-8 ID survives a username override. Raw UTF-8 for 雪 followed by normal display of Renée arrives exactly once. The record stays byte-identical. |
 | `doordrop` | A 115-second host budget limits the reported balance to two minutes despite a 20-minute request. The read-only record stays unchanged. |
+| `idle` | With unsolicited output suppressed and no input, a one-second inactivity timer ends a blocking read. The snapshot reports reason and errorlevel 4, hangup requested and 45 minutes left. |
+| `expired` | Setting the active 20-minute balance to zero ends a blocking read despite suppression. Reason and errorlevel are 3, with no hangup and 25 withheld minutes restored. |
+| `notify` | A host hangup after an answer ends a remote stdio session on node seven while stdin remains open. The snapshot reports carrier loss. |
 | `stdio` | Local node zero works over pipes. The caller sees a prompt without a newline or an application flush before supplying input. |
 | `lines` | An expired event deadline returns no input. The next reads exercise backspace, CRLF, CR, echo and overflow. At capacity three, typing `0200` returns `020`. |
 | `lf` | Given `a LF b CR p`, C's byte editor returns `ab`. The four decoded editors return `a`. The subsequent answer is `P` in both paths. |

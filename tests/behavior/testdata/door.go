@@ -48,7 +48,7 @@ func main() {
 		if _, ok := d.ExitInfo(); ok || !value(d.Settings()).Options.SilentMode {
 			panic("unexpected initial state")
 		}
-		if value(d.Settings()).Connection.UseSocket != (scenario != "stdio" && scenario != "handle") {
+		if value(d.Settings()).Connection.UseSocket != (scenario != "notify" && scenario != "stdio" && scenario != "handle") {
 			panic("wrong inherited connection type")
 		}
 		for _, silent := range []bool{false, true} {
@@ -98,8 +98,42 @@ func main() {
 		if scenario == "gap" {
 			check(d.SetColor(od.Yellow, od.Black))
 		}
+		if scenario == "legacy" {
+			if value(d.Settings()).Connection.DropFile != os.Getenv("EXPECT_PATH") || value(d.Connection()) != od.Connected {
+				panic("launcher path or carrier")
+			}
+			od.NotifyHangup()
+			if value(d.Connection()) != od.Connected || !value(d.SetUnsolicitedOutput(false)) || value(d.SetUnsolicitedOutput(false)) {
+				panic("socket hangup or suppression")
+			}
+			check(d.ResetInactivity())
+			check(d.Sleep(time.Millisecond))
+		}
 		check(d.Print("Renée `%> "))
-		if scenario == "lost" {
+		if scenario == "legacy" && value(d.SetUnsolicitedOutput(true)) {
+			panic("suppression lost")
+		}
+		if scenario == "notify" {
+			if value(d.Connection()) != od.Connected {
+				panic("stdio carrier")
+			}
+			fmt.Fprintf(os.Stderr, "@answer %c\n", value(d.Answer("PQ")))
+			od.NotifyHangup()
+		}
+		if scenario == "idle" || scenario == "expired" {
+			if !value(d.SetUnsolicitedOutput(false)) {
+				panic("suppression")
+			}
+			if scenario == "idle" {
+				check(d.SetInactivity(od.Inactivity{Timeout: time.Second}))
+				check(d.ResetInactivity())
+			} else {
+				check(d.SetTimeRemaining(0))
+			}
+			if _, err := d.ReadKey(); !errors.Is(err, od.ErrSessionEnded) {
+				panic(fmt.Sprintf("read after expiry: %v", err))
+			}
+		} else if scenario == "lost" || scenario == "notify" {
 			for {
 				if err := d.Poll(); err != nil {
 					if !errors.Is(err, od.ErrSessionEnded) {

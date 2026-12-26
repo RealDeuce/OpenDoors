@@ -27,6 +27,9 @@ CASES = [
     ("gap", "avatar", True, 20, 40),
     ("bbsdev", "off", True, 20, 32767),
     ("doordrop", "ansi", True, 2, 2),
+    ("idle", "off", False, 20, 45),
+    ("expired", "off", False, 20, 25),
+    ("notify", "off", False, 20, 32767),
     ("stdio", "off", False, 20, 32767),
 ]
 FLAGS = {"ansi": "100", "rip": "101", "avatar": "110", "off": "000"}
@@ -61,7 +64,7 @@ def check_scope():
 
 
 def dropfile(root, scenario):
-    if scenario in ("bbsdev", "stdio"):
+    if scenario in ("bbsdev", "stdio", "notify"):
         return root / "BBSDEV.DRP", (
             "1.0\nstdio\n\nCaller\n🔑:7\n80\n25\nY\nN\n1.332\n\nIBM437\nen-US\n"
             "Host\nOriginal BBS\nOperator\n42\n7\nN\n")
@@ -118,8 +121,8 @@ def ticket_holder(root, scenario):
 
 
 def exchange(cmd, root, scenario, stream, peer, prompt, holder):
-    env = dict(child_env(scenario), BBSDEV_DRP="invalid-relative-path", TASK="9")
-    stdio = scenario == "stdio"
+    env = dict(child_env(scenario), EXPECT_PATH=str(root / "door32.sys"), BBSDEV_DRP="invalid-relative-path", TASK="9")
+    stdio = scenario in ("stdio", "notify")
     child = subprocess.Popen(cmd, cwd=root, env=env, stdin=subprocess.PIPE,
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                              pass_fds=() if stdio else (stream.fileno(),))
@@ -150,7 +153,7 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder):
             elif stdio:
                 child.stdin.write(keys)
                 child.stdin.flush()
-            else:
+            elif scenario not in ("idle", "expired"):
                 peer.sendall(keys)
         # Keep stdin open until the child exits. EOF is a separate disconnect.
         child.wait(timeout=max(0.1, end - time.monotonic()))
@@ -185,7 +188,7 @@ def exercise(language, program, case, root):
         if language == "C":
             args = [path, fd, graphics, str(int(utf8))]
         else:
-            args = ["--silent", "--drop", path, "--node", "0", "--time-left", "20",
+            args = ["--silent", "--drop", path, "--node", ("7" if scenario == "notify" else "0"), "--time-left", "20",
                     "--security", "0",
                     "--location", "Portland", "--bbs-name", "Test BBS", "--graphics", graphics]
             if scenario == "legacy":
@@ -194,7 +197,7 @@ def exercise(language, program, case, root):
                 args.extend(["--time", "7"])
             else:
                 args.extend(["--columns", "100", "--rows", "40"])
-            if scenario != "stdio":
+            if scenario not in ("stdio", "notify"):
                 args.extend(["--handle" if scenario == "handle" else "--socket", fd])
             if utf8:
                 args.extend(["--username", "Guest", "--cp437-utf8"])
@@ -204,7 +207,7 @@ def exercise(language, program, case, root):
     bits = FLAGS[graphics]
     name = "Guest" if utf8 else "Caller"
     lost = scenario == "lost"
-    node = 0 if scenario == "stdio" else 1
+    node = {"stdio": 0, "notify": 7}.get(scenario, 1)
     dimensions = "100|40"
     if scenario == "identity":
         name, dimensions = "Realdeuce", "80|23"
@@ -221,9 +224,10 @@ def exercise(language, program, case, root):
         # od_input_str uses the historical LF filter. Decoded editors accept LF.
         line = "ab" if language == "C" else "a"
         expected.append("@lf " + line)
-    if not lost:
+    if not lost and scenario not in ("idle", "expired"):
         expected.append("@answer P")
-    expected.append(f"@exit {int(lost)}|{int(lost)}|0|{restored}|{bits[0]}{bits[2]}")
+    cause = {"lost": 1, "notify": 1, "expired": 3, "idle": 4}.get(scenario, 0)
+    expected.append(f"@exit {cause}|{cause}|{int(cause == 4)}|{restored}|{bits[0]}{bits[2]}")
     equal("public observations", seen, expected)
     if scenario == "lines":
         equal("line editing and echo", wire, prompt + b"a\b \bB\r\nC\r\n020\r\n")

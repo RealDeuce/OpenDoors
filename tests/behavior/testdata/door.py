@@ -5,7 +5,7 @@ from pathlib import Path
 import os
 import sys
 
-from opendoors import Color, Door, LaunchOverrides, OperatorKey, SessionEnded, Unsupported, exit_info
+from opendoors import Color, Connection, Door, Inactivity, LaunchOverrides, OperatorKey, SessionEnded, Unsupported, exit_info
 
 scenario = os.environ["CASE"]
 overrides = LaunchOverrides(security=18) if scenario == "lost" else LaunchOverrides()
@@ -15,7 +15,7 @@ if scenario == "reject":
     sys.exit(0)
 with config as door:
     assert door.exit_info is None and door.launch_settings.silent
-    assert door.communications.uses_socket == (scenario not in ("stdio", "handle"))
+    assert door.communications.uses_socket == (scenario not in ("stdio", "handle", "notify"))
     door.set_silent(False)
     assert not door.launch_settings.silent
     door.set_silent(True)
@@ -50,8 +50,36 @@ with config as door:
             raise AssertionError("expected a plain terminal")
     if scenario == "gap":
         door.set_color(Color.YELLOW, Color.BLACK)
+    if scenario == "legacy":
+        assert Path(door.launch_settings.drop_file) == Path(os.environ["EXPECT_PATH"])
+        assert door.connection == Connection.CONNECTED
+        Door.notify_hangup()
+        assert door.connection == Connection.CONNECTED
+        assert door.set_unsolicited_output(False)
+        assert not door.set_unsolicited_output(False)
+        door.reset_inactivity()
+        door.sleep(timedelta(milliseconds=1))
     door.print("Renée `%> ")
-    if scenario == "lost":
+    if scenario == "legacy":
+        assert not door.set_unsolicited_output(True)
+    if scenario == "notify":
+        assert door.connection == Connection.CONNECTED
+        print("@answer", door.answer("PQ"), file=sys.stderr)
+        Door.notify_hangup()
+    if scenario in ("idle", "expired"):
+        assert door.set_unsolicited_output(False)
+        if scenario == "idle":
+            door.inactivity = Inactivity(timedelta(seconds=1))
+            door.reset_inactivity()
+        else:
+            door.time_remaining = timedelta()
+        try:
+            door.read_key()
+        except SessionEnded:
+            pass
+        else:
+            raise AssertionError("expected shutdown during read")
+    elif scenario in ("lost", "notify"):
         try:
             while True:
                 door.poll()

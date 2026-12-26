@@ -8,11 +8,11 @@ legacy stdio bbsdev	od_disp_str od_disp	Literal prompt, encoded accent, no newli
 bbsdev	od_send	Remote UTF-8 bytes on a raw socket, then converted output. Telnet retries and local rendering untested here.
 registry	od_reserve_configure od_reserve_request od_reserve_wait od_reserve_end	Immediate contention against a C participant, cancellation and reacquisition after shutdown.
 open	od_parse_cmd_line od_parse_cmd_line_cons od_split_cmd_line od_free_split_cmd_line ODConfigInit	Native parser, quoting and configuration callbacks are separate from portable flag tests.
-open	od_control_get od_get_dropfile_path	Pointer ownership, effective path readback and errors outside the live session.
+legacy	od_control_get od_get_dropfile_path	Active native control and owned long-path readback. Bindings return values rather than a C pointer.
 open	od_get_input od_get_key od_set_input_utf8 od_clear_keybuffer od_key_pending	Compare byte readers, NUL, incomplete characters, mixed sources and timeout recovery.
 open	od_edit_str od_multiline_edit	Field editing, cancellation, capacity and cursor movement.
-open	od_sleep od_reset_inactivity od_enable_unsolicited_output	Idle expiry, suppressed warnings and cooperative progress.
-open	od_carrier od_notify_hangup	Explicit carrier queries and host notifications. Closing the peer only tests automatic shutdown.
+legacy idle expired	od_sleep od_reset_inactivity od_enable_unsolicited_output	Yield, reset, previous suppression state, explicit output and resumed kernel. Inactivity and time exhaustion terminate a blocking read even with output suppressed.
+legacy notify	od_carrier od_notify_hangup	Live socket and stdio, retained carrier on socket after a Unix host hangup, stdio shutdown with stdin open.
 open	od_get_telnet_binary od_set_telnet_binary_fallback	Telnet BINARY negotiation, IAC, STATUS and partial sends.
 open	od_set_dtr od_set_port od_autodetect od_get_user_8bit od_set_user_8bit od_local_display_is_tty	Serial configuration, framing, local display and terminal detection.
 open	od_cp437_to_unicode od_cp437_to_utf8 od_unicode_to_cp437 od_utf8_to_cp437	Standalone codec errors, unrepresentable characters and buffer bounds.

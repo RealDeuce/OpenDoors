@@ -1,4 +1,4 @@
-use opendoors::{Color, Door, Error, LaunchOverrides, Result, TimeRemaining};
+use opendoors::{Color, Connection, Door, Error, LaunchOverrides, Result, TimeRemaining};
 use std::time::Duration;
 
 fn main() -> Result<()> {
@@ -22,7 +22,7 @@ fn main() -> Result<()> {
     assert!(d.exit_info().is_none() && d.launch_settings()?.silent);
     assert_eq!(
         d.communications()?.uses_socket,
-        scenario != "stdio" && scenario != "handle"
+        scenario != "notify" && scenario != "stdio" && scenario != "handle"
     );
     for silent in [false, true] {
         d.set_silent(silent)?;
@@ -90,8 +90,41 @@ fn main() -> Result<()> {
     if scenario == "gap" {
         d.set_color(Color::Yellow, Color::Black)?;
     }
+    if scenario == "legacy" {
+        assert_eq!(
+            d.launch_settings()?.drop_file.unwrap(),
+            std::path::PathBuf::from(std::env::var_os("EXPECT_PATH").unwrap())
+        );
+        assert_eq!(d.connection()?, Connection::Connected);
+        Door::notify_hangup();
+        assert_eq!(d.connection()?, Connection::Connected);
+        assert!(d.set_unsolicited_output(false)?);
+        assert!(!d.set_unsolicited_output(false)?);
+        d.reset_inactivity()?;
+        d.sleep(Duration::from_millis(1))?;
+    }
     d.print("Renée `%> ")?;
-    if scenario == "lost" {
+    if scenario == "legacy" {
+        assert!(!d.set_unsolicited_output(true)?);
+    }
+    if scenario == "notify" {
+        assert_eq!(d.connection()?, Connection::Connected);
+        eprintln!("@answer {}", d.answer("PQ")?);
+        Door::notify_hangup();
+    }
+    if scenario == "idle" || scenario == "expired" {
+        assert!(d.set_unsolicited_output(false)?);
+        if scenario == "idle" {
+            d.set_inactivity(opendoors::Inactivity::new(
+                Duration::from_secs(1),
+                Duration::ZERO,
+            ))?;
+            d.reset_inactivity()?;
+        } else {
+            d.set_time_remaining(Duration::ZERO)?;
+        }
+        assert!(matches!(d.read_key(), Err(Error::SessionEnded)));
+    } else if scenario == "lost" || scenario == "notify" {
         loop {
             match d.poll() {
                 Err(Error::SessionEnded) => break,

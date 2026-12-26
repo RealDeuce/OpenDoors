@@ -32,7 +32,8 @@ int main(int argc, char **argv)
       | OD_OVERRIDE_COLUMNS | OD_OVERRIDE_ROWS | OD_OVERRIDE_BBSNAME
       | OD_OVERRIDE_LOCATION;
    int lost = !strcmp(scenario, "lost");
-   int stream = !strcmp(scenario, "stdio");
+   int notify = !strcmp(scenario, "notify");
+   int stream = !strcmp(scenario, "stdio") || notify;
    char first[4], second[4], number[4];
    char answer;
    int registry = !strcmp(scenario, "registry");
@@ -57,7 +58,7 @@ int main(int argc, char **argv)
    strcpy(od_control.system_name, "Test BBS");
    strcpy(od_control.user_location, "Portland");
    od_control.user_timelimit = 20;
-   od_control.od_node = 0;
+   od_control.od_node = notify ? 7 : 0;
    od_control.user_security = 0;
    if(!strcmp(scenario, "identity"))
    {
@@ -90,6 +91,20 @@ int main(int argc, char **argv)
       (unsigned)od_control.user_screenwidth, (unsigned)od_control.user_screen_length,
       !!od_control.user_ansi, !!od_control.user_avatar,
       !!od_control.user_rip, od_control.user_timelimit);
+   if(!strcmp(scenario, "legacy"))
+   {
+      char path[4096];
+      assert(od_control_get() == &od_control);
+      assert(od_get_dropfile_path(path, sizeof(path)) == strlen(argv[1]) + 1);
+      assert(!strcmp(path, getenv("EXPECT_PATH")));
+      assert(od_carrier());
+      od_notify_hangup();
+      assert(od_carrier());
+      assert(od_enable_unsolicited_output(FALSE));
+      assert(!od_enable_unsolicited_output(FALSE));
+      assert(od_reset_inactivity());
+      od_sleep(1);
+   }
    if(registry)
    {
       assert(od_reserve_request("Players"));
@@ -125,7 +140,29 @@ int main(int argc, char **argv)
       od_control.od_error = ERR_NONE;
    }
    od_disp_str("Ren\202e `%> ");
-   if(lost)
+   if(!strcmp(scenario, "legacy"))
+      assert(!od_enable_unsolicited_output(TRUE));
+   if(notify)
+   {
+      assert(od_carrier());
+      fprintf(stderr, "@answer %c\n", od_get_answer("PQ"));
+      od_notify_hangup();
+   }
+   if(!strcmp(scenario, "idle") || !strcmp(scenario, "expired"))
+   {
+      assert(od_enable_unsolicited_output(FALSE));
+      if(!strcmp(scenario, "idle"))
+      {
+         od_control.od_inactivity = 1;
+         od_control.od_inactive_warning = 0;
+         assert(od_reset_inactivity());
+      }
+      else
+         od_control.user_timelimit = 0;
+      assert(!od_get_key(TRUE));
+      assert(od_get_exit_info());
+   }
+   else if(lost || notify)
    {
       while(!od_get_exit_info()) od_kernel();
       assert(!od_set_silent(FALSE));
