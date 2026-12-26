@@ -76,7 +76,8 @@ Except on disconnect or timeout, the door waits for a choice from the caller. Th
 | `idle` | With unsolicited output suppressed and no input, a one-second inactivity timer ends a blocking read. The snapshot reports reason and errorlevel 4, hangup requested and 45 minutes left. |
 | `expired` | Setting the active 20-minute balance to zero ends a blocking read despite suppression. Reason and errorlevel are 3, with no hangup and 25 withheld minutes restored. |
 | `notify` | A host hangup after an answer ends a remote stdio session on node seven while stdin remains open. The snapshot reports carrier loss. |
-| `stdio` | Local node zero works over pipes. The caller sees a prompt without a newline or an application flush before supplying input. |
+| `events` | Raising DTR on an open socket returns native error 8. Afterward the eight-bit setting can be changed, the queue cleared and queried, and a remote 🔑, Up arrow and raw NUL read in order. |
+| `stdio` | Local node zero works over pipes. The display is not a TTY. With the display disabled and a live Unix stream, autodetection sends ANSI and RIP queries. Neither receives a reply. The caller sees a prompt without a newline or an application flush before supplying input. |
 | `lines` | An expired event deadline returns no input. The next reads exercise backspace, CRLF, CR, echo and overflow. At capacity three, typing `0200` returns `020`. |
 | `lf` | Given `a LF b CR p`, C's byte editor returns `ab`. The four decoded editors return `a`. The subsequent answer is `P` in both paths. |
 | `plain` | A plain terminal reports a color error. An explicit literal print still works and emits no color controls. |

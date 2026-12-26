@@ -28,6 +28,9 @@ fn main() -> Result<()> {
     if scenario == "config" {
         builder = builder.config_file(opendoors::ConfigFile::Required("door.cfg".into()));
     }
+    if scenario == "stdio" {
+        builder = builder.port(0);
+    }
     let mut d = builder.init()?;
     assert!(d.exit_info().is_none() && d.launch_settings()?.silent);
     assert_eq!(
@@ -113,6 +116,9 @@ fn main() -> Result<()> {
         d.reset_inactivity()?;
         d.sleep(Duration::from_millis(1))?;
     }
+    if scenario == "stdio" {
+        assert!(!d.local_display_is_tty()? && !d.autodetect()?.ansi);
+    }
     if scenario == "telnet" {
         let info = d.telnet_binary()?.unwrap();
         assert!(info.mode == opendoors::TelnetBinary::Both && !info.reported);
@@ -123,7 +129,29 @@ fn main() -> Result<()> {
         )
         .unwrap();
     }
+    if scenario == "events" {
+        assert!(matches!(
+            d.set_dtr(true),
+            Err(Error::Native { code: 8, .. })
+        ));
+        for enabled in [false, true] {
+            d.set_eight_bit(enabled)?;
+            assert_eq!(d.terminal()?.eight_bit, enabled);
+        }
+        d.clear_input()?;
+        assert!(!d.key_pending()?);
+    }
     d.print("Renée `%> ")?;
+    if scenario == "events" {
+        let wait = Duration::from_secs(1);
+        let event = d.read_event_timeout(wait)?.unwrap();
+        assert_eq!(event.source, opendoors::InputSource::Remote);
+        assert_eq!(event.key, opendoors::Key::Char('🔑'));
+        assert_eq!(d.read_key()?, opendoors::Key::Up);
+        let mut b = [1];
+        assert_eq!(d.read_raw(&mut b, Some(wait))?, 1);
+        assert_eq!(b, [0]);
+    }
     if scenario == "legacy" {
         assert!(!d.set_unsolicited_output(true)?);
     }

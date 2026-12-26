@@ -28,6 +28,7 @@ try {
         builder.native_command_line("-MAXTIME 6");
     }
     if (scenario == "config") builder.configuration("door.cfg");
+    if (scenario == "stdio") builder.port(0);
     auto d = builder.parse_args(argc, argv).overrides(overrides).open();
     assert(!d.exit_info() && d.get(fields::silent_mode));
     assert(!!d.get(fields::use_socket) == (scenario != "notify" && scenario != "stdio" && scenario != "handle"));
@@ -82,13 +83,37 @@ try {
         d.reset_inactivity();
         d.sleep(1ms);
     }
+    if (scenario == "stdio") {
+        assert(!d.local_display_is_tty() && !d.autodetect().ansi);
+    }
     if (scenario == "telnet") {
         auto info = d.telnet_status();
         assert(info && info->mode == telnet_binary::both && !info->reported);
         std::string_view frame = "\r\xff";
         assert(d.write_raw(std::as_bytes(std::span(frame)), 1s) == 2);
     }
+    if (scenario == "events") {
+        try {
+            d.set_dtr(true);
+            assert(false);
+        } catch (const error& e) {
+            assert(e.native_code() == ERR_GENERALFAILURE);
+        }
+        for (bool enabled : {false, true}) {
+            d.set_eight_bit(enabled);
+            assert(d.eight_bit() == enabled);
+        }
+        d.clear_input();
+        assert(!d.key_pending());
+    }
     d.print("Renée `%> ");
+    if (scenario == "events") {
+        auto e = d.read_event_for(1s);
+        assert(e && e->source == origin::remote && e->value == key(U'🔑'));
+        assert(d.read_key() == key(extended_key::up));
+        std::byte b{1};
+        assert(d.read_raw(std::span(&b, 1), 1s) == 1 && b == std::byte{0});
+    }
     if (scenario == "legacy") assert(!d.set_unsolicited_output(true));
     if (scenario == "notify") {
         assert(d.connection() == connection::connected);

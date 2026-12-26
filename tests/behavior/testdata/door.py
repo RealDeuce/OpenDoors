@@ -5,13 +5,13 @@ from pathlib import Path
 import os
 import sys
 
-from opendoors import TelnetBinary
+from opendoors import InputSource, KeyKind, NativeError, TelnetBinary
 from opendoors import Color, Connection, Door, Inactivity, LaunchOverrides, OperatorKey, SessionEnded, Unsupported, exit_info, split_command_line
 
 scenario = os.environ["CASE"]
 overrides = LaunchOverrides(security=18) if scenario == "lost" else LaunchOverrides()
 registry = Path("nodes.syn") if scenario == "registry" else None
-options = {}
+options = {"port": 0} if scenario == "stdio" else {}
 if scenario == "native":
     assert split_command_line(b'-MAXTIME "two words"') == [b"", b"-MAXTIME", b'"two', b'words"']
     options["native_args"] = ["-MAXTIME", "6"]
@@ -66,11 +66,30 @@ with config as door:
         assert not door.set_unsolicited_output(False)
         door.reset_inactivity()
         door.sleep(timedelta(milliseconds=1))
+    if scenario == "stdio":
+        assert not door.local_display_is_tty and not door.autodetect().ansi
     if scenario == "telnet":
         info = door.telnet_binary
         assert info.mode == TelnetBinary.BOTH and not info.reported
         assert door.write_raw(b"\r\xff", timedelta(seconds=1)) == 2
+    if scenario == "events":
+        try:
+            door.set_dtr(True)
+        except NativeError as exc:
+            assert exc.code == 8
+        else:
+            raise AssertionError("raised DTR on a socket")
+        for enabled in (False, True):
+            door.eight_bit = enabled
+            assert door.eight_bit == enabled
+        door.clear_input()
+        assert not door.key_pending()
     door.print("Renée `%> ")
+    if scenario == "events":
+        event = door.read_event(timedelta(seconds=1))
+        assert event.source == InputSource.REMOTE and event.key.char == "🔑"
+        assert door.read_key().kind == KeyKind.UP
+        assert door.read_raw(1, timedelta(seconds=1)) == b"\0"
     if scenario == "legacy":
         assert not door.set_unsolicited_output(True)
     if scenario == "notify":

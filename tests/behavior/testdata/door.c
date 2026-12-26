@@ -60,6 +60,7 @@ int main(int argc, char **argv)
    od_control.od_noexit = TRUE;
    od_control.od_silent_mode = TRUE;
    assert(od_set_dropfile_path(argv[1]));
+   if(!strcmp(scenario, "stdio")) assert(od_set_port(0));
    if(!strcmp(scenario, "telnet"))
       assert(od_set_telnet_binary_fallback(TRUE, TRUE));
    else if(!stream)
@@ -158,6 +159,12 @@ int main(int argc, char **argv)
       assert(od_control.od_error == (!strcmp(scenario, "plain") ? ERR_NOGRAPHICS : ERR_NONE));
       od_control.od_error = ERR_NONE;
    }
+   if(!strcmp(scenario, "stdio"))
+   {
+      assert(!od_local_display_is_tty());
+      od_autodetect(0);
+      assert(!od_control.user_ansi);
+   }
    if(!strcmp(scenario, "telnet"))
    {
       INT sent;
@@ -165,9 +172,31 @@ int main(int argc, char **argv)
       assert(od_get_telnet_binary(&rx, &tx, &reported) && rx && tx && !reported);
       assert(od_send("\r\xff", 2, &sent, 1000) == OD_SEND_OK && sent == 2);
    }
+   if(!strcmp(scenario, "events"))
+   {
+      od_control.od_error = ERR_NONE;
+      od_set_dtr(TRUE);
+      assert(od_control.od_error == ERR_GENERALFAILURE);
+      od_control.od_error = ERR_NONE;
+      assert(od_set_user_8bit(FALSE) && !od_get_user_8bit());
+      assert(od_set_user_8bit(TRUE) && od_get_user_8bit());
+      od_set_input_utf8(TRUE);
+      od_clear_keybuffer();
+      assert(!od_key_pending());
+   }
    od_disp_str("Ren\202e `%> ");
    if(!strcmp(scenario, "legacy"))
       assert(!od_enable_unsolicited_output(TRUE));
+   if(!strcmp(scenario, "events"))
+   {
+      tODInputEvent event;
+      assert(od_get_input(&event, 1000, GETIN_UNICODE));
+      assert(event.bFromRemote && event.EventType == EVENT_CHARACTER && event.dwCodePoint == 0x1f511);
+      assert(od_get_input(&event, 1000, GETIN_UNICODE));
+      assert(event.EventType == EVENT_EXTENDED_KEY && event.chKeyPress == OD_KEY_UP);
+      assert(od_get_input(&event, 1000, GETIN_RAW));
+      assert(event.EventType == EVENT_CHARACTER && event.chKeyPress == 0);
+   }
    if(notify)
    {
       assert(od_carrier());

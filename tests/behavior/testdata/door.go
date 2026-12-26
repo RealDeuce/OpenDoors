@@ -46,6 +46,9 @@ func main() {
 		cfg.Overrides.Security = &security
 	}
 	var setup od.Setup
+	if scenario == "stdio" {
+		setup.Port = new(uint8)
+	}
 	if scenario == "native" {
 		if !slices.Equal(value(od.SplitCommandLine("-MAXTIME \"two words\"")), []string{"-MAXTIME", "\"two", "words\""}) {
 			panic("unexpected Unix command line splitting")
@@ -120,6 +123,11 @@ func main() {
 			check(d.ResetInactivity())
 			check(d.Sleep(time.Millisecond))
 		}
+		if scenario == "stdio" {
+			if value(d.LocalDisplayIsTTY()) || value(d.DetectTerminal()).ANSI {
+				panic("local terminal")
+			}
+		}
 		if scenario == "telnet" {
 			info, ok, err := d.TelnetBinary()
 			check(err)
@@ -130,7 +138,34 @@ func main() {
 				panic("short write")
 			}
 		}
+		if scenario == "events" {
+			var op *od.OpError
+			if !errors.As(d.SetDTR(true), &op) || op.NativeCode != 8 {
+				panic("socket DTR")
+			}
+			for _, enabled := range []bool{false, true} {
+				check(d.SetEightBit(enabled))
+				if value(d.EightBit()) != enabled {
+					panic("eight bit")
+				}
+			}
+			check(d.ClearInput())
+			if value(d.KeyPending()) {
+				panic("unexpected typeahead")
+			}
+		}
 		check(d.Print("Renée `%> "))
+		if scenario == "events" {
+			event, ok, err := d.ReadEventTimeout(time.Second)
+			check(err)
+			if !ok || event.Source != od.RemoteInput || event.Key.Rune != '🔑' || value(d.ReadKey()).Code != od.KeyUp {
+				panic("events")
+			}
+			b := []byte{1}
+			if value(d.ReadRaw(b, time.Second)) != 1 || b[0] != 0 {
+				panic("raw NUL")
+			}
+		}
 		if scenario == "legacy" && value(d.SetUnsolicitedOutput(true)) {
 			panic("suppression lost")
 		}

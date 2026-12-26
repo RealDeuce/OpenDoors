@@ -17,6 +17,7 @@ from build import HERE, ROOT, build
 # Name, graphics, username/UTF-8 override, live minutes, restored minutes.
 CASES = [
     ("telnet", "off", False, 20, 45),
+    ("events", "off", True, 20, 45),
     ("native", "off", False, 6, 45),
     ("config", "off", False, 8, 45),
     ("identity", "off", False, 7, 45),
@@ -154,6 +155,8 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder):
             keys = b"a\bB\r\nC\r0200\rxp" if scenario == "lines" else b"xp"
             if scenario == "lf":
                 keys = b"a\nb\rp"
+            if scenario == "events":
+                keys = "🔑\x1b[A\x00p".encode()
             if scenario == "telnet":
                 # WILL STATUS, STATUS IS WILL BINARY, WONT STATUS, then user input.
                 keys = bytes([255, 251, 5, 255, 250, 5, 0, 251, 0, 255, 240, 255, 252, 5]) + b"p"
@@ -250,6 +253,8 @@ def exercise(language, program, case, root):
     equal("public observations", seen, expected)
     if scenario == "lines":
         equal("line editing and echo", wire, prompt + b"a\b \bB\r\nC\r\n020\r\n")
+    elif scenario == "stdio":
+        equal("terminal detection over pipes", wire, b"\x1b[6n\r    \r\r\x1b[!\r   \r" + prompt)
     elif scenario == "telnet":
         equal("Telnet framing and STATUS exchange", wire,
               b"\xff\xfd\x05\r\xff\xff" + prompt + b"\xff\xfa\x05\x01\xff\xf0\xff\xfe\x05")
