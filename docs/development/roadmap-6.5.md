@@ -70,7 +70,10 @@ without them.
 | [Iron Ox](behavior-audit.md#phase-3-feedback-from-the-rust-port) (Rust) | Received | Can the game service lock waits with the existing safe API? Which zero-baud Unix callers should be local? |
 | [Potshop](behavior-audit.md#phase-3-feedback-from-the-python-port) (Python) | Received | How should pause colors, selection styling and on-demand pages work? |
 | [Sherlock](behavior-audit.md#phase-3-feedback-from-sherlock) (Go) | Received | Test custom door messages and permissive editing together. Review pause without newline, Telnet CRLF, DOOR32 harness support and inspection of launcher flags. |
-| [BBSGolf32](behavior-audit.md#phase-3-feedback-from-bbsgolf32) (C++) | Initial migration results received | Review original DOOR32 baud, ordered directory selection and existing lock compatibility. Decide separately on retained rendering and standalone terminal access. |
+| [BBSGolf32](behavior-audit.md#phase-3-feedback-from-bbsgolf32) (C++) | Received | Review retained rendering, standalone terminals, inspected baud and display permission, format ordering, native paths and locks, physical size and C++ scalar encoding. |
+
+All four ports have reported. The open questions above still require
+decisions and the resulting changes need verification before release.
 
 For each open item, record the agreed OpenDoors change and its verification
 or explain why it belongs in the application. Check the result with the

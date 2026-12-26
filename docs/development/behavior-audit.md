@@ -430,11 +430,14 @@ account for that divergence. The shared case exercises a raw socket only.
 
 #### Phase 3 feedback from BBSGolf32
 
-Golf's initial C++ migration uses [`drop_record`](../reference/cpp/drop_record.md)
+Golf's C++ migration uses [`drop_record`](../reference/cpp/drop_record.md)
 and [`open_from`](../reference/cpp/door_builder-open_from.md) to keep
 original caller names and full account numbers. It uses geometry for
-layout and queued input arrival times for the swing meter. Typed field
-access and raw UTF-8 output replaced direct control record changes.
+layout and queued input arrival times for the swing meter. The meter
+continues animating while an escape sequence is incomplete. Golf uses
+[`is_stream_socket`](../reference/cpp/is_stream_socket.md) for inherited
+connections and typed fields to release the default aiming keys.
+Raw UTF-8 output works remotely. No direct control record access remains.
 Golf refreshed its bundled sources, removed the Windows queue patch and
 added a CMake option to build against a local OpenDoors checkout.
 
@@ -445,7 +448,16 @@ BBSDEV.DRP, DOOR32.SYS, DOOR.SYS and DORINFO. Windows, Linux and PostgreSQL
 runtime tests remain unverified. The migration left gameplay, artwork and
 saved-game formats unchanged.
 
-##### Remaining compatibility questions
+Golf ranks the remaining work in this order.
+
+1. Retained Unicode and indexed-color rendering.
+2. Standalone local terminal access.
+3. Original launch fields and ordered format selection.
+4. Native paths and compatibility with existing locks.
+5. Physical terminal size independent of reported dimensions.
+6. A public C++ helper for encoding a Unicode scalar.
+
+##### Launch inspection
 
 * **Original baud.** The native inspector parses DOOR32 line 3 but the
   public record omits it. Golf reopens the file to require 1 through
@@ -454,17 +466,50 @@ saved-game formats unchanged.
   of the effective session rate and leave the range to Golf. Test zero,
   4,000,000 and 4,000,001 after removing the source file. Distinguish
   a recorded zero from an absent field.
+* **Local display permission.** Golf should be able to reject a local
+  BBSDEV caller with `N` on line 19 before starting a session. Preserve
+  the distinction between `Y`, `N` and a format without this field. A
+  caller with `Y` can still run silently. Neither the effective silent
+  flag nor the availability of a console recovers the original answer.
 * **Directory selection.** Golf prefers BBSDEV.DRP, then DOOR32.SYS,
   DOOR.SYS and finally a single DORINFO file. It rejects duplicate
   matches at the preferred rank. OpenDoors can require a unique match
   for one format. Review whether callers could supply an ordered list
   without changing the existing ambiguity check or imposing Golf's order.
-* **Existing locks.** Golf uses Unix `flock` and a Windows maintenance
-  lock on a single byte. The [independent locks](../guides/multinode.md#independent-file-locks)
-  use a different protocol. Keep Golf's locks while compatibility with
-  existing nodes is required. Any proposed replacement needs a mixed
-  old and new process test for concurrent play, exclusive maintenance
-  and release after a crash.
+
+##### Paths and locks
+
+The [independent locks](../guides/multinode.md#independent-file-locks)
+provide the required ticket lifetime and shared or exclusive access.
+Golf reports contention between its Unix locks and OpenDoors on FreeBSD.
+Linux interoperability remains unverified.
+
+| Operation | Golf maintenance lock | OpenDoors file lock |
+| --- | --- | --- |
+| Unix lock | `flock` | `fcntl(F_SETLK)` |
+| Unix final path component | `O_NOFOLLOW` | Follows symlinks |
+| Windows path | Wide characters | C++ accepts ASCII only |
+| Windows shared readers | Shared lock on byte zero | Exclusive lock on one of 256 slots |
+
+Review an explicit choice of locking strategy and support for native
+paths. A Windows reader taking slot one could miss a Golf writer holding
+only byte zero. Test both acquisition orders across old and new processes,
+including two readers, an exclusive writer and release after a crash.
+Check non-ASCII Windows paths and Unix symlink handling separately.
+Keep Golf's locking protocol until the replacement passes those checks.
+
+##### Physical size and scalar encoding
+
+* The [session geometry](../reference/cpp/door-geometry.md) removed Golf's
+  23-to-25-row correction. Golf still measures the Unix terminal before
+  startup because a local BBSDEV record can overstate the available space.
+  Try a 132×50 record on an 80×24 terminal. An independent physical query
+  should report 80×24, observe a resize and report when no measurement is
+  available. Leave the supplied size and page length unchanged.
+* Golf's `appendGlyph` encodes individual Unicode scalars. The internal
+  C++ `detail::append_utf8` assumes valid input. A public helper should
+  cover one through four UTF-8 bytes and define what happens for surrogate
+  values and values above U+10FFFF.
 
 ##### Rendering and standalone terminal trials
 

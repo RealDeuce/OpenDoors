@@ -5,6 +5,21 @@ session. It also draws a full screen with an indexed palette and occasional
 Unicode symbols. These are separate design questions. Neither needs to
 change the storage layout of the current [session screen](../guides/terminal-screen.md).
 
+## Shared presentation interface
+
+Golf's [cell output](../reference/cpp/door-write_cells.md) can represent
+one CP437 byte and one classic attribute per cell. Its enhanced 80×24
+frame also has a Unicode scalar and independent foreground and background
+palette indices. The remote raw writer solved double encoding. Golf still
+owns the local Unix and Windows rendering paths.
+
+Prototype a grid that can be populated without opening a terminal or a
+door. Present it explicitly to a session or to a standalone terminal.
+Let the application invalidate a destination after drawing outside the
+grid. Test the same frame on both destinations, including a switch from
+indexed colors to classic attributes. Invalidating the local display
+should leave the remote frame intact.
+
 ## Local editor
 
 An editor needs exclusive keyboard and display ownership for a bounded
