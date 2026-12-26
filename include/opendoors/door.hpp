@@ -855,11 +855,11 @@ public:
     {
         if constexpr (std::is_same_v<Tag, std::remove_const_t<decltype(fields::info_path)>>) {
             std::string path(value);
-            if (!path.empty()) detail::check_path(path);
-            options_.startup.emplace_back([path = std::move(path)](tODControl& c) {
-                if (!od_set_dropfile_path(path.c_str()))
-                    throw error(errc::initialization, "drop file", int(c.od_error));
-            });
+            if (path.empty()) drop_.reset();
+            else {
+                detail::check_path(path);
+                return drop_file(path);
+            }
             return *this;
         }
         auto prepared = detail::replacement(tag, value, encoding::cp437, options_.policy);

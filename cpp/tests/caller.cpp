@@ -137,10 +137,11 @@ int main(int argc, char** argv)
         configuration();
     } else if (scenario == "run_from") {
         auto record = drop_record::detect("door.sys");
-        for (bool saved : {false, true}) {
+        for (int source : {0, 1, 2}) {
             try {
                 auto test = cfg;
-                if (saved) test.open_from(record);
+                if (source == 0) test.open_from(record);
+                else if (source == 1) test.set(fields::info_path, "door.sys").open();
                 else test.drop_file("door.sys").open();
                 CHECK(false);
             } catch (const drop_error& e) {

@@ -350,3 +350,44 @@ func TestStandaloneSetup(t *testing.T) {
 		})
 	})
 }
+
+func TestNativeArgumentCompanions(t *testing.T) {
+	for _, scenario := range []string{"direct", "saved", "optout"} {
+		t.Run(scenario, func(t *testing.T) {
+			isolated(t, "TestNativeArgumentCompanions", scenario, false, func(t *testing.T) {
+				fields := strings.Split(strings.Repeat("0\n", 52), "\n")
+				fields[0], fields[3], fields[9], fields[18], fields[25] = "COM0:STDIO", "2", "Caller", "41", "17"
+				if err := os.WriteFile("DOOR.SYS", []byte(strings.Join(fields, "\n")), 0600); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile("USERINFO.DAT", []byte("short"), 0600); err != nil {
+					t.Fatal(err)
+				}
+				c := od.ConfigEx{Config: od.Config{Silent: true, DropFile: "DOOR.SYS"}}
+				if scenario == "saved" {
+					r, err := od.InspectDropFile("DOOR.SYS", od.DropNone)
+					if err != nil {
+						t.Fatal(err)
+					}
+					c.Record, c.Config.DropFile = r, ""
+				}
+				setup := od.Setup{Arguments: []string{"-N", "4"}}
+				if scenario == "optout" {
+					setup.BeforeInit = func(s *od.Settings) error { s.Options.Disabled |= od.DisableWildcat; return nil }
+				}
+				started := false
+				err := c.RunWith(setup, func(*od.Door) error { started = true; return nil })
+				if scenario == "optout" {
+					if err != nil || !started {
+						t.Fatalf("disabled: %v", err)
+					}
+					return
+				}
+				var de *od.DropError
+				if started || !errors.As(err, &de) || de.Kind != od.DropInvalid || filepath.Base(de.Path) != "USERINFO.DAT" {
+					t.Fatalf("started %t: %v", started, err)
+				}
+			})
+		})
+	}
+}

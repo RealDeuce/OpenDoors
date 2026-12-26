@@ -76,7 +76,9 @@ func (cfg Config) runWith(options Setup, fn func(*Door) error, overrides *Launch
 		return err
 	}
 	explicit := overrides != nil && overrides.DropFile != ""
-	if options.BeforeInit == nil && len(options.Arguments) == 0 {
+	// Native arguments and callbacks may change the default path or disable companions.
+	lateCheck := options.BeforeInit != nil || len(options.Arguments) != 0 || options.GUICommandLine != nil
+	if !lateCheck {
 		if err := checkCompanions(record, setup.DropFile, explicit); err != nil {
 			return err
 		}
@@ -100,7 +102,7 @@ func (cfg Config) runWith(options Setup, fn func(*Door) error, overrides *Launch
 			return initializationError(err)
 		}
 	}
-	if options.BeforeInit != nil {
+	if lateCheck {
 		disabled, _ := native.Lookup("od_disable")
 		if DisableFlags(disabled.Number())&DisableWildcat == 0 {
 			path, _ := native.DropPath()
