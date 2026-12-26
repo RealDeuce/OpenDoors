@@ -5,6 +5,18 @@ Validate a caller file without starting a session or adopting a handle.
 ## Synopsis
 
 ```cpp
+drop_format format() const;
+encoding charset() const;
+const std::string& path() const;
+const std::string& name() const;
+const std::string& alias() const;
+const std::string& id() const;
+const std::string& number() const;
+const std::string& node() const;
+const std::string& connection() const;
+const std::string& endpoint() const;
+const std::string& name_bytes() const;
+const std::string& alias_bytes() const;
 drop_source source() const;
 explicit drop_record(std::string_view filename, drop_format expected = drop_format::none);
 static drop_record detect(std::string_view path, drop_format expected = drop_format::none);
@@ -39,14 +51,16 @@ filename supplies no node.
 
 Inspection preserves the original spelling, encoded bytes and account
 identifier before clipping or case changes. The connection and endpoint
-describe the source file before session overrides. See [Inspecting a caller](../../guides/launcher-options.md#inspecting-a-caller). Use `name_bytes` and `alias_bytes` for the original bytes. The decoded `name` and `alias` are UTF-8.
+describe the source file before session overrides. See [Inspecting a caller](../../guides/launcher-options.md#inspecting-a-caller). Use `name_bytes()` and `alias_bytes()` for the original bytes. The decoded `name()` and `alias()` are UTF-8.
 
 ## Return value
 
 Copies share the saved record. The [transport](../api/od_get_dropfile_transport.md)
 accessors always read this record. Test for a present handle or baud rate
 before using its value. A local placeholder and a COM port both yield
-an empty handle. Public fields are const.
+an empty handle. Copy or move assignment replaces the complete snapshot.
+String references remain valid while at least one record holds that
+snapshot. Copy strings that must survive reassignment or destruction.
 
 `source()` returns an owning `drop_source` with const members and optional values for absent fields.
 

@@ -10,13 +10,10 @@ terminal_info terminal() const;
 
 ## Description
 
-Use `terminal_info::fits(width, height)` for layout decisions.
-Compare a positive rectangle with the configured columns and rows.
-This includes the conventional 80 by 23 fallback. A smaller active
-window can still constrain drawing.
-
-The reported dimensions describe the session screen. A smaller active window can still
-limit drawing. Check ANSI capability before cursor positioning. RIP capability is
+For full-screen layout use [`door.geometry().fits(width, height)`](door-geometry.md).
+The `terminal_info::fits` check uses the configured page length. A DOOR32
+caller can have 23 paging rows on a 25-row display. A smaller active
+window can still limit drawing. Check ANSI capability before cursor positioning. RIP capability is
 independent. The effective encoding includes launcher overrides and governs remote
 text input. Display cells remain CP437. Read a new snapshot to observe changed
 settings.

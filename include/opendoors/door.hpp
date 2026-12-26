@@ -484,21 +484,50 @@ struct drop_source {
 // original bytes and launch settings stay alive across copies.
 class drop_record {
     friend class door_builder;
-    std::shared_ptr<const tODCaller> record_;
+    struct snapshot {
+        std::shared_ptr<const tODCaller> native;
+        const drop_format format;
+        const encoding charset;
+        const std::string path, name, alias, id, number, node, connection, endpoint;
+        const std::string name_bytes, alias_bytes;
+        explicit snapshot(std::shared_ptr<const tODCaller> raw)
+            : native(raw), format(static_cast<drop_format>(raw->format)),
+              charset(raw->utf8 ? encoding::utf8 : encoding::cp437), path(raw->path),
+              name(detail::decode(raw->name, charset, encoding_errors::strict)),
+              alias(detail::decode(raw->alias, charset, encoding_errors::strict)),
+              id(raw->id), number(raw->number), node(raw->node), connection(raw->connection),
+              endpoint(detail::decode(raw->endpoint, charset, encoding_errors::strict)),
+              name_bytes(raw->name), alias_bytes(raw->alias) {}
+    };
+    std::shared_ptr<const snapshot> record_;
+
+    const snapshot& saved() const
+    {
+        if (!record_) throw error(errc::invalid_argument, "empty drop record");
+        return *record_;
+    }
 
     tODTransport original_transport() const
     {
         tODTransport info{};
-        if (!od_get_dropfile_transport(record_.get(), &info))
+        if (!od_get_dropfile_transport(saved().native.get(), &info))
             throw error(errc::invalid_argument, "saved caller");
         return info;
     }
 
 public:
-    const drop_format format;
-    const encoding charset;
-    const std::string path, name, alias, id, number, node, connection, endpoint;
-    const std::string name_bytes, alias_bytes;
+    drop_format format() const { return saved().format; }
+    encoding charset() const { return saved().charset; }
+    const std::string& path() const { return saved().path; }
+    const std::string& name() const { return saved().name; }
+    const std::string& alias() const { return saved().alias; }
+    const std::string& id() const { return saved().id; }
+    const std::string& number() const { return saved().number; }
+    const std::string& node() const { return saved().node; }
+    const std::string& connection() const { return saved().connection; }
+    const std::string& endpoint() const { return saved().endpoint; }
+    const std::string& name_bytes() const { return saved().name_bytes; }
+    const std::string& alias_bytes() const { return saved().alias_bytes; }
 
     explicit drop_record(std::string_view filename, drop_format expected = drop_format::none)
         : drop_record(filename, OD_DROP_DETECT, std::span(&expected, 1), {}) {}
@@ -563,9 +592,9 @@ public:
     drop_source source() const
     {
         tODDropSource s{};
-        if (!od_get_dropfile_source(record_.get(), &s))
+        const auto& r = *saved().native;
+        if (!od_get_dropfile_source(&r, &s))
             throw error(errc::invalid_argument, "missing caller");
-        const auto& r = *record_;
         auto enc = r.utf8 ? encoding::utf8 : encoding::cp437;
         auto decode = [enc](const char* text) { return detail::decode(text, enc, encoding_errors::strict); };
         auto field = [&](const char* text) -> std::optional<std::string> {
@@ -609,13 +638,7 @@ private:
     }
 
     explicit drop_record(std::shared_ptr<const tODCaller> raw)
-        : record_(raw), format(static_cast<drop_format>(raw->format)),
-          charset(raw->utf8 ? encoding::utf8 : encoding::cp437), path(raw->path),
-          name(detail::decode(raw->name, charset, encoding_errors::strict)),
-          alias(detail::decode(raw->alias, charset, encoding_errors::strict)),
-          id(raw->id), number(raw->number), node(raw->node), connection(raw->connection),
-          endpoint(detail::decode(raw->endpoint, charset, encoding_errors::strict)),
-          name_bytes(raw->name), alias_bytes(raw->alias) {}
+        : record_(std::make_shared<const snapshot>(std::move(raw))) {}
 };
 
 class door_builder {
@@ -1005,8 +1028,7 @@ public:
 
     door open_from(const drop_record& caller) const
     {
-        auto record = caller.record_;
-        if (!record) throw error(errc::invalid_argument, "empty drop record");
+        auto record = caller.saved().native;
         auto v = resolved();
         if (v.local) throw error(errc::invalid_argument, "conflicting drop record");
         if (local_stdio_ && !v.handle &&

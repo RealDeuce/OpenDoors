@@ -126,6 +126,7 @@ void configuration()
 
 int main(int argc, char** argv)
 {
+    static_assert(opendoors::api_revision == OD_API_REVISION && OD_API_REVISION >= 4);
     CHECK(argc == 2);
     std::string_view scenario(argv[1]);
     auto cfg = door::builder().silent().node(5);
@@ -133,13 +134,18 @@ int main(int argc, char** argv)
         configuration();
     } else if (scenario == "run_from") {
         auto record = drop_record::detect("door.sys");
-        static_assert(!std::is_assignable_v<decltype((record.name)), std::string>);
+        static_assert(std::is_copy_assignable_v<drop_record>);
+        static_assert(std::is_nothrow_move_assignable_v<drop_record>);
+        static_assert(!std::is_assignable_v<decltype(record.name()), std::string>);
+        std::optional<drop_record> saved;
+        saved = record;
+        record = std::move(*saved);
         auto method = record.transport();
-        static_assert(!std::is_assignable_v<decltype((record.connection)), std::string>);
+        static_assert(!std::is_assignable_v<decltype(record.connection()), std::string>);
         CHECK(record.transport() == method && !record.handle());
         auto name = cfg.run_from(record, [&](door& d) {
             auto info = d.launch_info();
-            CHECK(info.format == record.format && info.source_number == record.number && !info.has_source_key);
+            CHECK(info.format == record.format() && info.source_number == record.number() && !info.has_source_key);
             return d.user().name;
         });
         CHECK(name == "Fixture Caller");

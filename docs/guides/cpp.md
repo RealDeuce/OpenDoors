@@ -51,27 +51,31 @@ if(WIN32)
     set(variant StaticConsole)
 endif()
 find_package(OpenDoors 6.4 CONFIG REQUIRED COMPONENTS ${variant})
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(CheckCXXSourceCompiles)
 include(CMakePushCheckState)
 cmake_push_check_state(RESET)
 set(CMAKE_REQUIRED_LIBRARIES OpenDoors::${variant})
 unset(OPENDOORS_SDK_FEATURES CACHE)
 check_cxx_source_compiles([=[
-    #include <OpenDoor.h>
-    #if !defined(OD_API_REVISION) || OD_API_REVISION < 3
+    #include <opendoors.hpp>
+    #if !defined(OD_API_REVISION) || OD_API_REVISION < 4
     #error Incompatible OpenDoors SDK
     #endif
+    static_assert(opendoors::api_revision == OD_API_REVISION);
+    static_assert(std::is_copy_assignable_v<opendoors::drop_record>);
     int main() {
         DWORD s;
         tODTransport info;
         od_set_input_pending(FALSE);
         return od_get_dropfile_transport(nullptr, &info) + od_sample_time(&s, nullptr, nullptr)
-            + od_try_set_cursor(1, 1);
+            + od_try_set_cursor(1, 1) + od_get_launch_info_ex(nullptr, nullptr, nullptr, nullptr);
     }
 ]=] OPENDOORS_SDK_FEATURES)
 cmake_pop_check_state()
 if(NOT OPENDOORS_SDK_FEATURES)
-    message(FATAL_ERROR "Requires OpenDoors SDK revision 3 or later")
+    message(FATAL_ERROR "Requires matching OpenDoors C++ and C SDK revision 4 or later")
 endif()
 add_executable(hello hello.cpp)
 target_compile_features(hello PRIVATE cxx_std_20)
@@ -80,7 +84,10 @@ target_link_libraries(hello PRIVATE OpenDoors::${variant})
 
 The [SDK revision](../reference/constants/general.md#od_api_revision)
 identifies the development API even while the release number stays at
-6.4.0. The probe compiles and links a C++ program without running it.
+6.4.0. The C++ headers declare `opendoors::api_revision` independently.
+The probe checks it against the C header and links the native revision 4
+query without running the program. Use a clean configuration when changing
+SDKs so that CMake resolves the intended package.
 The exported library keeps the C99 build requirement private.
 
 [Build and install the SDK](building.md), then point CMake at its prefix.

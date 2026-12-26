@@ -13,7 +13,8 @@ void present(canvas& frame, canvas_mode mode, canvas_origin origin);
 
 Use `canvas_origin{.column = 8, .row = 3}` for an eight-column,
 three-row offset. Both values start at zero and can reach 65535.
-Classic cursor positioning takes a one-based row followed by a column.
+C++ cursor methods take a zero-based row followed by a zero-based
+column. Native C cursor functions take one-based coordinates.
 Only the part inside the viewport is painted. A clipped wide glyph
 becomes a blank. Moving the origin repaints the visible cells on this
 destination. The application owns any area left behind. An entirely

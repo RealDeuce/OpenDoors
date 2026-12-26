@@ -14,27 +14,31 @@ endif()
 find_package(OpenDoors 6.4 CONFIG REQUIRED COMPONENTS ${component})
 
 # Unreleased SDKs may report the same package version as the last release.
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(CheckCXXSourceCompiles)
 include(CMakePushCheckState)
 cmake_push_check_state(RESET)
 set(CMAKE_REQUIRED_LIBRARIES OpenDoors::${component})
 unset(OPENDOORS_SDK_FEATURES CACHE)
 check_cxx_source_compiles([=[
-    #include <OpenDoor.h>
-    #if !defined(OD_API_REVISION) || OD_API_REVISION < 3
+    #include <opendoors.hpp>
+    #if !defined(OD_API_REVISION) || OD_API_REVISION < 4
     #error Missing OpenDoors SDK features
     #endif
+    static_assert(opendoors::api_revision == OD_API_REVISION);
+    static_assert(std::is_copy_assignable_v<opendoors::drop_record>);
     int main() {
         DWORD s;
         tODTransport info;
         od_set_input_pending(FALSE);
         return od_get_dropfile_transport(nullptr, &info) + od_sample_time(&s, nullptr, nullptr)
-            + od_try_set_cursor(1, 1);
+            + od_try_set_cursor(1, 1) + od_get_launch_info_ex(nullptr, nullptr, nullptr, nullptr);
     }
 ]=] OPENDOORS_SDK_FEATURES)
 cmake_pop_check_state()
 if(NOT OPENDOORS_SDK_FEATURES)
-    message(FATAL_ERROR "This C++ consumer requires an SDK with OD_API_REVISION >= 3")
+    message(FATAL_ERROR "Requires matching OpenDoors C++ and C SDK revision 4 or later")
 endif()
 
 function(door_program name)

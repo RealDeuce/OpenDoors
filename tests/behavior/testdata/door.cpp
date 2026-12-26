@@ -110,8 +110,8 @@ try {
         catch (const error& e) { assert(e.code() == errc::invalid_argument); }
         if (scenario == "identity") {
             auto blank = drop_record::read("blank.dat", drop_format::door32, {.allow_blank_account = true});
-            assert(blank.id.empty() && blank.source().number.empty());
-            assert(blank.endpoint == "\xc3\xa9" && blank.source().endpoint == blank.endpoint);
+            assert(blank.id().empty() && blank.source().number.empty());
+            assert(blank.endpoint() == "\xc3\xa9" && blank.source().endpoint == blank.endpoint());
             try { drop_record ambiguous("."); assert(false); }
             catch (const error& e) { assert(e.operation().find("ambiguous") != std::string_view::npos); }
             try { (void)drop_record::find(".", {drop_format::bbsdev, drop_format::door32}); assert(false); }
@@ -119,24 +119,24 @@ try {
             try { (void)drop_record::detect("."); assert(false); }
             catch (const drop_error& e) { assert(e.kind() == drop_issue::ambiguous); }
             source.emplace(drop_record::find(".", {drop_format::dorinfo, drop_format::door32, drop_format::bbsdev}));
-            assert(source->path.ends_with("door32.sys"));
+            assert(source->path().ends_with("door32.sys"));
         } else {
             source.emplace(drop_record::read("caller.data", scenario == "bbsdev" ? drop_format::bbsdev : drop_format::doordrop));
             assert(!std::remove("caller.data"));
         }
         auto& record = *source;
-        assert(record.node == "7");
+        assert(record.node() == "7");
         if (scenario == "identity") {
-            assert(record.format == drop_format::door32 && record.charset == encoding::cp437);
-            assert(record.name == "RealDeuce" && record.alias == "MixedCASE");
-            assert(record.number == "65553" && record.connection == "telnet");
+            assert(record.format() == drop_format::door32 && record.charset() == encoding::cp437);
+            assert(record.name() == "RealDeuce" && record.alias() == "MixedCASE");
+            assert(record.number() == "65553" && record.connection() == "telnet");
         } else if (scenario == "bbsdev") {
-            assert(record.name == "Caller with original UTF-8 spelling beyond 36 bytes 🔑");
-            assert(record.id == "🔑:7" && record.charset == encoding::utf8);
-        } else assert(record.id == "ID-7");
+            assert(record.name() == "Caller with original UTF-8 spelling beyond 36 bytes 🔑");
+            assert(record.id() == "🔑:7" && record.charset() == encoding::utf8);
+        } else assert(record.id() == "ID-7");
         assert(!std::remove(path));
-        auto original_name = record.name;
-        static_assert(!std::is_assignable_v<decltype((record.name)), std::string>);
+        auto original_name = record.name();
+        static_assert(!std::is_assignable_v<decltype((record.name())), std::string>);
         auto saved = record.source();
         if (scenario == "identity")
             assert(record.transport() == drop_transport::telnet && record.handle() == 0 && record.baud_rate() == 38400);
@@ -148,7 +148,7 @@ try {
     if (scenario == "dorinfo" || scenario == "gap") {
         bool dor = scenario == "dorinfo";
         auto& r = source.emplace(argv[3], dor ? drop_format::dorinfo : drop_format::gap);
-        assert(r.node == (dor ? "10" : "7") && r.name == (dor ? "CaLLeR" : "Caller"));
+        assert(r.node() == (dor ? "10" : "7") && r.name() == (dor ? "CaLLeR" : "Caller"));
         assert(!std::remove(argv[3]));
     }
     auto d = source ? builder.open_from(*source) : builder.open();
