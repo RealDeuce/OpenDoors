@@ -40,12 +40,68 @@ for an executable in any of these languages.
   `opendoors::exit_info()` inside the existing hook or after an operation
   reports session end. The snapshot includes the restored minutes and the
   graphics flags in effect at exit.
-* Use [set_silent](../reference/rust/Door-set_silent.md) for subsequent local
-  output. Try the Unix zero-baud stream and pipe prompts without changing
-  native communication fields or flushing all C streams.
-* Keep Iron Ox's DOS-compatible byte-range locks. During contention the
-  save loop can accept a closure that borrows the door and services it
-  between attempts. See the [Rust trial](../development/behavior-audit.md#phase-3-feedback-from-the-rust-port).
+* For an existing Unix stdio stream that the game classifies as local,
+  set [local_stdio(true)](../reference/rust/DoorBuilder-local_stdio.md).
+  Compare a numbered COM port with zero baud, COM0 and a remote caller.
+  Check node, reservation identity, EOF and pipe prompt delivery. This
+  choice preserves the stream and caller. Use
+  [set_silent](../reference/rust/Door-set_silent.md) for local display.
+* Compare [original fields](../reference/rust/DropRecord-source.md)
+  before applying the game's freshness and speed rules. Use
+  `DropRecord::read` for a known format under a nonstandard name.
+  Try a DoorWay file with port -1 and mixed-case DORINFO1.DEF beside
+  EXITINFO.BBS.
+* Test `wildcat_companions(false)`, `initial_rip_clear(false)` and
+  `drop_file_writeback(false)` separately. Check the RIP capability,
+  restored exit snapshot and all primary and companion bytes after
+  disconnect. With writeback disabled the game owns any disk updates.
+
+### Service a contended save
+
+Keep DOS byte-range locking in Iron Ox. Pass a closure to the retry
+loop in the save layer. It borrows the active door on its opening thread
+between acquisition attempts. This example takes a nonblocking attempt
+returning a guard on success and uses Escape to cancel.
+
+```rust
+use opendoors::{Destination, Door, Result};
+use std::time::Duration;
+
+fn retry<T>(
+    mut attempt: impl FnMut() -> Result<Option<T>>,
+    mut service: impl FnMut() -> Result<bool>,
+) -> Result<Option<T>> {
+    loop {
+        if let Some(guard) = attempt()? {
+            return Ok(Some(guard));
+        }
+        if !service()? {
+            return Ok(None);
+        }
+    }
+}
+
+fn acquire<T>(door: &mut Door, attempt: impl FnMut() -> Result<Option<T>>)
+    -> Result<Option<T>>
+{
+    let mut first = true;
+    retry(attempt, || {
+        door.poll()?;
+        if first {
+            door.write_encoded(b"Waiting for file...", Destination::Both)?;
+            first = false;
+        }
+        door.sleep(Duration::from_millis(25))?;
+        Ok(door.poll_key_byte()? != Some(27))
+    })
+}
+```
+
+Adapt the error type to propagate file errors. This example consumes
+other keys. Pass them to the game's dispatcher if they matter, or omit
+the key read entirely. Propagate session termination and use the saved
+exit snapshot for cleanup. Never run this closure in an OpenDoors
+callback. See the [Rust trial](../development/behavior-audit.md#phase-3-feedback-from-the-rust-port).
 
 ## Sherlock
 
@@ -70,7 +126,8 @@ return d.SetDoorDeadline(allowance, warning)
 
 Use [EffectiveTime](../reference/go/Door-EffectiveTime.md) to decide
 whether another round will fit. [ClearDoorDeadline](../reference/go/Door-ClearDoorDeadline.md)
-removes the runtime limit.
+removes the runtime limit. Check `Source` before interpreting a zero
+duration. Test a shorter BBSDEV deadline and a DOORDROP limit in seconds.
 
 * Try expiry inside `PageSysop`. Check `LastExitInfo` for `ReasonDoorLimit`.
   After five charged minutes from a 45-minute file with a 20-minute cap,
@@ -84,14 +141,24 @@ removes the runtime limit.
   preserves the answer, including masked and hidden input. If your
   message moves the cursor, include any needed cursor restoration.
 * Start a `Pager` with the header's line count. In the continuation handler
-  inspect the key returned by `Pause` to choose abort, advance or nonstop.
+  use [PauseWith](../reference/go/Door-PauseWith.md) with `newline=false`
+  for an inline prompt. To accept nonzero control keys and skip extended
+  keys, use `ReadChar` with `Controls`. Choose abort, advance or nonstop
+  in the game.
   Feed pre-wrapped CP437 files or buffers and call `FinishPage` at EOF. See the [loop](../reference/go/Door-PageChunk.md).
 * Test a disconnect during an investigation. Protect the post-session rating
   update with a [dedicated lock file](multinode.md#independent-file-locks).
   All cooperating programs need to use the same locking convention.
-  Repeat the [BBSDEV caller trials](../development/behavior-audit.md#scripted-caller-results)
-  alongside the separate DOOR32 tests for Telnet negotiation.
-* Use `ConfigEx.RegisterFlags` on the application's flag set. Probe an
+  Check timeout separately from an OS failure with `errors.As` and
+  `*os.PathError`. Verify a missing parent directory reports the path.
+* Repeat the [BBSDEV caller trials](../development/behavior-audit.md#scripted-caller-results)
+  and [DOOR32 launches](../reference/python/testing.md#type-2-door32)
+  with and without a positional `{handle}`. Compare raw negotiation
+  and every split of CRLF. A final bare CR needs one finish call.
+* Use `ConfigEx.RegisterFlags` on the application's flag set. After parsing,
+  [LauncherFlags](../reference/go/ConfigEx-LauncherFlags.md) preserves
+  explicit values. [LauncherSpecified](../reference/go/LauncherSpecified.md)
+  distinguishes launcher options even when set to false. Probe an
   untyped numeric endpoint only if the launcher guarantees it is a device
   or a connected stream. The probe cannot tell raw data from Telnet.
   `CanPage` includes the opening minute and excludes the closing minute.
@@ -101,42 +168,70 @@ removes the runtime limit.
 ```python
 from opendoors import Color, fit_text
 
-label = fit_text(door.user.display_name, 18) or "Local"
-door.println(label, fg=Color.YELLOW)
+label = fit_text(door.user.display_name, 18, replacement="?") or "Player"
+door.print_batch([("Player ", Color.GREEN), (label, Color.YELLOW)])
+door.println()
 choice = door.answer("PHTQ", default="P", echo=True, newline=True)
 price = door.read_int(5, 20, default=11, invalid="Choose 5 to 20. ")
-door.pause("Already installed. Press any key.")
+door.pause("Already installed. Press any key.", fg=Color.YELLOW)
 ```
 
 Test `0200` at the price prompt, then enter a valid price. Try an accented
-caller name on a plain terminal. For a paged list, pass the labels to
-`select` and use its zero-based result to index the original records.
-Check explicitly for `None` on cancellation. Use `door.supports_color`,
+caller name in both composed and decomposed forms and an unrepresentable
+name. Choose a fallback appropriate to the caller. Python normalizes to NFC.
+Compare [batched artwork](../reference/python/Door-print_batch.md) with
+individual writes on ANSI and plain terminals. Count bytes and attribute
+changes before stripping ANSI. Check that the final color is restored.
+
+Use the [single-page selection loop](../reference/python/Door-select_page.md)
+to fetch eight rows at a time in a stable order. Set label and prompt
+attributes and the P, N and Q legends. On navigation fetch the requested
+offset. On selection use the absolute index and on cancellation expect
+`None`. Test a short last page and an index beyond 65,535.
+
+Give each player an [explicit test account](../reference/python/testing.md#multiplayer-fixtures)
+even if their names differ. Use `result.text(strip_ansi=True)` for text
+assertions and `result.transcript` for protocol checks.
+Use `door.supports_color`,
 `door.supports_cursor` and `door.terminal.fits(78, 22)` for layout decisions.
 Use [one argument parser](../reference/python/Door-from_namespace.md) to
 show help or run maintenance without opening a session.
 
 ## BBSGolf32
 
-Use [drop_record and open_from](launcher-options.md#inspecting-a-caller)
-before assigning account identity. Preserve the source format alongside
-the original number or opaque ID. Check a DOOR32 account above 65535,
-a mixed-case handle and a long UTF-8 BBSDEV name. Keep the format
-preference order and permitted connection types in the game.
+Use the SDK feature checks in `cpp/CMakeLists.txt` when selecting an
+installation. Compile against the headers that accompany the library.
 
-Compare `geometry().rows` with the separate page length and check the
-source of each dimension. Try an arrow split across two animation frames
-using `poll_input()`. Arrival is measured when OpenDoors queues the last
-byte. A raw remote UTF-8 frame can use [write_raw](../reference/cpp/door-write_raw.md).
-It bypasses the virtual screen. See the [shortcut example](../development/behavior-audit.md#bbsgolf32)
-for releasing the default time adjustment keys.
+```cpp
+using namespace opendoors;
+auto caller = drop_record::find(directory, {drop_format::bbsdev, drop_format::door32});
+auto original = caller.source();
+```
 
-The current checkout lacks public APIs for standalone terminal access and
-retained rendering. Use Golf's existing implementations as a baseline for
-the [two open trials](../development/behavior-audit.md#phase-3-feedback-from-bbsgolf32).
-Report the other migration results independently. For the renderer, save
-an example frame and a small update. For the editor, record the console
-state that must survive cancellation and subsequent game startup.
+* Supply Golf's full preference order. Only a missing format advances the
+  search. Catch [drop_error](../reference/cpp/drop_record.md) and check
+  `kind()` for ambiguity, malformed files and I/O failures. For an explicit
+  BBSDEV path use `drop_record::read(path, drop_format::bbsdev)`.
+* Validate `original.baud` before startup. Check `original.local_display`
+  separately from runtime silence. Preserve the source namespace, account
+  above 65535, mixed-case handle and long UTF-8 name. Pass the inspected
+  record to [run_from](../reference/cpp/door_builder-run_from.md) for
+  scoped cleanup. Startup uses the saved data. Apply changes through
+  launch overrides.
+* Measure [physical_size](../reference/cpp/door-physical_size.md) separately
+  from supplied geometry and page length. Try a smaller console. Follow
+  the [shortcut example](../development/behavior-audit.md#bbsgolf32)
+  to release the local arrows. Check [arrival times](../development/behavior-audit.md#frame-timing)
+  during replay, a delayed poll and a delayed suffix. Zero is valid.
+* Try the [standalone editor and retained screen](../development/terminal-services.md)
+  independently. Cancel and reopen the editor before game startup. Compare
+  a complete frame, an unchanged one and a small update on both displays.
+  Exercise resizing, unsolicited output and classic fallback. For existing
+  raw output use [append_utf8](../reference/cpp/append_utf8.md) to encode
+  each scalar once.
+* Test [native locking](../reference/cpp/file_lock.md) against the existing
+  game process in both directions with private data. Check the locked
+  range, filenames and crash recovery on each target before mixing writers.
 
 ## Feedback for phase 3
 

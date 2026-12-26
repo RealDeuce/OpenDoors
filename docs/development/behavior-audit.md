@@ -75,6 +75,11 @@ Except on disconnect or timeout, the door waits for a choice from the caller. Th
 
 | Case | Additional observation |
 | --- | --- |
+| `editor` | A controlling terminal accepts a frame, split Up and an accented key. Close, reopen and start the door with redirected standard input intact. |
+| `canvas` | The DOOR32 transcript shows one indexed UTF-8 frame, no repeat for an unchanged frame, a wide glyph replaced by a narrow glyph and a space, and a switch to classic output. |
+| `batch`, `batch-plain` | A batch preserves literal cells while reducing repeated colors. The `literal` and `fallback` cases check inline pauses with and without color. |
+| `on-demand` | Navigate and cancel with custom AVATAR labels and prompts beyond 65,535 records. The client supplies only the current page. |
+| `page-nvt`, `page-binary`, `page-raw` | Compare every split point and repeated finish with the protocol-specific transcript. |
 | `choices` | Up satisfies an any-key pause. The Enter pause ignores x. An invalid digit on the last page is skipped, navigation preserves the original index, and Q cancels. |
 | `pager` | An in-memory header ends with CR and the file starts with LF. Resume, form feed, nonstop and abort produce an exact transcript. |
 | `native` | Unix tokenization keeps quote marks and splits quoted whitespace. Go omits the executable slot. C, C++, Rust and Python retain an empty slot. A separate native `-MAXTIME 6` limits play to six minutes with 45 restored. |
@@ -176,6 +181,11 @@ For example, Python's `with_reservation` defaults to a poll and C++'s
 
 ## Port findings
 
+The port reports describe the checkout each maintainer tried. The
+[updated migration examples](../guides/porting-6.5.md) and
+[verification results](roadmap-6.5.md#handoff-for-phase-3) cover subsequent
+changes. The application trials remain open.
+
 ### Session-independent file locks
 
 In `lost`, a separate C process admits a shared reader from each language
@@ -223,7 +233,8 @@ Local classification affects both shutdown on input EOF and the
 choice for an existing stdio connection. Compare a numbered-port caller
 with and without that choice and with an explicitly remote connection.
 Verify the transport, node, caller fields, EOF handling, reservation
-identity and writeback.
+identity and writeback. The [Iron Ox checklist](../guides/porting-6.5.md#iron-ox)
+now uses the explicit Unix stdio policy and a compiled retry-loop example.
 
 The follow-up identified a DoorWay round-trip defect. The native writer
 emits `-1` for a zero-baud port. Both startup paths now check for a local
@@ -288,8 +299,8 @@ now handles the inherited socket, drop file, child process and transcript.
 Potshop can simulate disconnects with the same harness. The report does
 not establish that the tests ran on Windows.
 
-The first report identified three follow-ups for review under the
-[6.5.0 release criteria](roadmap-6.5.md#phase-3-release-criteria).
+The first report identified three follow-ups. Try the new pause options
+and [one-page reader](../reference/python/Door-select_page.md) for these cases.
 
 * Let [`pause`](../reference/python/Door-pause.md) use temporary colors so
   Potshop can show its gold prompt and restore the previous attribute.
@@ -323,9 +334,10 @@ four bytes. Recheck the full screens in Potshop with the same keystrokes.
 
 Potshop found that fitting `Renée` preserved the accent while the
 canonically equivalent `Rene\u0301e` became `Renee`. Fitting `李明` produced
-an empty label. The game chooses a fallback label. The harness should
-also demonstrate two distinct account IDs on one node and allow text
-assertions without losing the raw transcript.
+an empty label. Python now applies NFC and supports a replacement
+character. The game chooses a fallback label. See the
+[multiplayer fixtures](../reference/python/testing.md#multiplayer-fixtures)
+for two distinct accounts on one node and decoded transcript assertions.
 
 #### Phase 3 feedback from Sherlock
 
@@ -414,10 +426,10 @@ drive the Go executable with `--node 1` and a BBSDEV caller at security
 | Solve case 1 | 1000 | One 174-byte player record, case 1 marked, bulletin updated |
 | Disconnect at the first investigation prompt | 0 | One 174-byte player record, case 1 marked, bulletin updated |
 
-Retain the separate Go subprocess tests until the harness can launch
-both a type-2 DOOR32 file and the same caller with a positional handle.
-The latter requires passing the actual inherited socket number in the
-game's arguments. Check for the opening `FF FD 05` in the raw transcript.
+Compare the separate Go subprocess tests with the
+[DOOR32 harness](../reference/python/testing.md#type-2-door32). Repeat
+the launch with the positional `{handle}` argument to pass the actual
+inherited socket number. Check for the opening `FF FD 05` in the raw transcript.
 An explicit `--socket` would suppress Telnet and invalidate this test.
 
 ##### Telnet pager reproduction
@@ -519,8 +531,8 @@ Golf ranks the remaining work in this order.
 
 ##### Launch inspection
 
-* **Original baud.** The native inspector parses DOOR32 line 3 but the
-  public record omits it. Golf reopens the file to require 1 through
+* **Original baud.** The [saved source](../reference/cpp/drop_record.md)
+  now exposes DOOR32 line 3. Golf used to reopen the file to require 1 through
   4,000,000 for a Telnet caller. A changed file could make that check
   disagree with the saved record. Expose the original field independently
   of the effective session rate and leave the range to Golf. Test zero,
@@ -533,9 +545,8 @@ Golf ranks the remaining work in this order.
   flag nor the availability of a console recovers the original answer.
 * **Directory selection.** Golf prefers BBSDEV.DRP, then DOOR32.SYS,
   DOOR.SYS and finally a single DORINFO file. It rejects duplicate
-  matches at the preferred rank. OpenDoors can require a unique match
-  for one format. Review whether callers could supply an ordered list
-  without changing the existing ambiguity check or imposing Golf's order.
+  matches at the preferred rank. Try `drop_record::find` with this order.
+  Verify that only an absent format advances the search.
 
 ##### Paths and locks
 
@@ -544,15 +555,15 @@ provide the required ticket lifetime and shared or exclusive access.
 Golf reports contention between its Unix locks and OpenDoors on FreeBSD.
 Linux interoperability remains unverified.
 
-| Operation | Golf maintenance lock | OpenDoors file lock |
+| Operation | Golf maintenance lock | Original OpenDoors file lock |
 | --- | --- | --- |
 | Unix lock | `flock` | `fcntl(F_SETLK)` |
 | Unix final path component | `O_NOFOLLOW` | Follows symlinks |
 | Windows path | Wide characters | C++ accepts ASCII only |
 | Windows shared readers | Shared lock on byte zero | Exclusive lock on one of 256 slots |
 
-Review an explicit choice of locking strategy and support for native
-paths. A Windows reader taking slot one could miss a Golf writer holding
+Use the [native path overload](../reference/cpp/file_lock.md) with
+`lock_strategy::native` to match Golf. A Windows reader taking slot one could miss a Golf writer holding
 only byte zero. Test both acquisition orders across old and new processes,
 including two readers, an exclusive writer and release after a crash.
 Check non-ASCII Windows paths and Unix symlink handling separately.
@@ -567,17 +578,14 @@ Keep Golf's locking protocol until the replacement passes those checks.
   should report 80×24, observe a resize and report when no measurement is
   available. Leave the supplied size and page length unchanged.
 * Golf's `appendGlyph` encodes individual Unicode scalars. The internal
-  C++ `detail::append_utf8` assumes valid input. A public helper should
-  cover one through four UTF-8 bytes and define what happens for surrogate
-  values and values above U+10FFFF.
+  C++ `detail::append_utf8` assumes valid input. The public
+  [append_utf8](../reference/cpp/append_utf8.md) covers one through four
+  bytes and rejects surrogates and values above U+10FFFF.
 
 ##### Rendering and standalone terminal trials
 
-Golf retains its renderer and local editor. Neither proposed API was
-available for the migration.
-
-Review the [terminal proposals](terminal-services.md) separately before
-closing the port review. Golf can supply a representative frame and the
+Golf retained its renderer and editor during the first migration. Both
+[terminal APIs](terminal-services.md) are now available for the next trial. Golf can supply a representative frame and the
 sequence of actions from editor startup to game launch. OpenDoors can
 use those cases to test two independent capabilities.
 

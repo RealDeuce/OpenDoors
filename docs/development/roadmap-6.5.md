@@ -73,18 +73,16 @@ without them.
 
 ## Phase 3 implementation plan
 
-All eight stages below are planned for the next feedback round. The
-[phase 2 results](#handoff-for-phase-3) are the baseline. Work in small
-commits. Start each behavior change with a failing public scenario and
-the affected isolated native tests. Capture the command and failure,
-then verify the fix, example and documentation. Build test fixtures as
-soon as a stage needs them, including the DOOR32 caller for stage 4.
+All eight stages have implementations and local verification for the
+[next feedback round](#handoff-for-phase-3). Each stage records the
+initial failures and the checks that passed. Installation on target
+systems and acceptance in the four applications remain open.
 
 Preserve public layouts, defaults and existing entry points. Prefer
 additive accessors and explicit options. Verify shared behavior through
 C, C++, Go, Rust and Python wherever applicable. For language conveniences
-test the actual consumer idiom. Treat the names below as proposals until
-the public interfaces have been exercised.
+test the actual consumer idiom. Report remaining differences against
+the exact checkout used for the trial.
 
 ### 1. Establish the session clock and input timing
 
@@ -192,6 +190,13 @@ pass on FreeBSD. The focused `deadline`, `limit`, `hostcut` and
 `readonly-limit` run in `tests/behavior/check.py` passed 53 checks
 after adding the missing binding operations. Rust policy and async
 tests and Go settings tests also pass.
+
+The isolated [effective time](../reference/api/od_effective_time.md)
+test also reproduced a distant BBSDEV cutoff wrapping to one second.
+The query caps that duration at the largest unsigned 32-bit value.
+Watcom's header expands `difftime` as a macro. The generator test
+initially missed its explicit mock, so the DOS runs never exercised
+the distant date. The generator now installs the mock after the header.
 
 ### 4. Finish input and pagination semantics
 
@@ -354,7 +359,6 @@ because Unix automatic discovery checks lowercase `door32.sys`.
 All nine FreeBSD cases now pass, including raw DO STATUS on launches
 with and without a positional handle, decoded text and timeout cleanup.
 
-
 * Extend the Python harness to launch type-2 DOOR32 records with the
   actual inherited socket available for positional arguments. Assert
   negotiation and preserve raw bytes. Provide decoded transcript text
@@ -374,9 +378,34 @@ with and without a positional handle, decoded text and timeout cleanup.
 
 ## Handoff for phase 3
 
-The [porting guide](../guides/porting-6.5.md) lists the public entry points
-and trials for Iron Ox, Sherlock, Potshop and BBSGolf32. The results below
-are from the end of phase 2.
+Use the [porting guide](../guides/porting-6.5.md) to try the same revision
+in Iron Ox, Sherlock, Potshop and BBSGolf32. Record the revision, platform,
+which workarounds remain and any changed transcripts or file values.
+Keep all four application reviews open until the maintainers report back.
+
+### Phase 3 library checks
+
+| Check | FreeBSD result |
+| --- | --- |
+| Five public clients | 303/303 headless, including 270 session scenarios. 308/308 with X11 on Xvfb. |
+| Behavior inventory | 136 of 156 native operations have partial shared evidence. The other 20 have separate reviews. |
+| C and installed SDK C++20 | 124/124 and 92/92 CTests passed. |
+| Go and Rust | Go packages and examples passed. Rust tests with async and binding features, doctests, bundled checks and Rustdoc comparison passed. |
+| Python | 126 tests passed using the locally built extension, including C and Rust interoperability. Strict type checking passed. |
+| Native ownership and ABI | 698/698 functions assigned. 764 C and Rust layout and constant checks agreed. |
+| Documentation | Public contract and binding checks, regular and offline strict builds. |
+
+The porting examples were checked separately. The Rust retry closure,
+Go timer setup and C++ editor and launch excerpts compile. The Python
+example passed a signature and normalization check. The shared clients
+exercise the underlying APIs against real subprocesses. No application
+port or production BBS data was used to run these checks.
+
+The child-process timing regression initially lost its simulated
+60-second charge after the clock change. The acceptance fixture now
+advances monotonic time and verifies the same minute balance.
+
+### Phase 2 baseline
 
 The final FreeBSD runs exercised 185 headless sessions, 24 invalid
 invocations, four application help requests and five independent Hello
@@ -395,7 +424,7 @@ release packages have been published.
 
 Selected isolated owners ran on Unix, MinGW under Wine and Open Watcom
 16-bit and 32-bit builds under DOSBox. The Windows handle and lock
-acceptance executables also ran under Wine. Native Windows process and
+acceptance executables also ran under Wine. Native Linux interoperability, native Windows process and
 console behavior, the Windows Python harness, Turbo C, physical serial
 hardware and network filesystem locking need their own environments.
 See the [behavior audit](behavior-audit.md) for scope and limitations.
