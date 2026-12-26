@@ -47,7 +47,7 @@ differences before marking an item complete.
 | 3 | Session-independent reservations, multiple tickets and shared or exclusive access | Verified in `lost` and `acceptance.file_lock` |
 | 4 | Standalone drop-file inspection, original caller metadata and initialization from the inspected record | Verified for primary text files in `identity`, `bbsdev`, `doordrop`, `dorinfo` and `gap` |
 | 5 | Literal colored output, terminal capabilities and safe display text | Verified in `literal`, `fallback` and `identity` |
-| 6 | Terminal geometry with provenance and nonblocking incremental input | Planned |
+| 6 | Terminal geometry with provenance and nonblocking incremental input | Verified in `geometry`, `identity` and `frame` |
 | 7 | Composable pagination, prompts, pause and selection | Planned |
 | 8 | Handle classification, paging queries and application argument integration | Planned |
 | 9 | Reusable scripted caller testing tools | Planned |

@@ -162,6 +162,10 @@ tODKeySequence aKeySequences[] =
 
 /* Size of inbound sequence buffer. */
 #define SEQUENCE_BUFFER_SIZE 10
+#define OD_INCREMENTAL 0x8000U
+static tODInputDeadline sequenceTimes[SEQUENCE_BUFFER_SIZE];
+static tODInputDeadline utf8Times[4], doorwayTime;
+static BOOL doorwayRemote;
 
 /* Current control sequence received state. */
 static char szCurrentSequence[SEQUENCE_BUFFER_SIZE] = "";
@@ -346,6 +350,18 @@ static tODResult ODGetInputWaitUntil(tODInputEvent *pEvent,
 }
 
 /* Common input translation for relative and absolute public waits. */
+/* Use the session clock so a delayed consumer can distinguish a lone
+ * Escape from a prefix that has only just arrived. */
+static BOOL ODSequenceRecent(const tODInputDeadline *start)
+{
+   DWORD seconds;
+   WORD ms;
+   ODSessionTimeGet(&seconds, &ms);
+   seconds -= start->dwSeconds;
+   if(seconds > 1) return FALSE;
+   return seconds * 1000UL + ms < (DWORD)start->wMilliseconds + MAX_CHARACTER_LATENCY;
+}
+
 static BOOL ODGetInputCore(tODInputEvent *pInputEvent,
    tODMilliSec TimeToWait, WORD wFlags,
    const tODInputDeadline *pDeadline, BOOL literal)
@@ -353,6 +369,8 @@ static BOOL ODGetInputCore(tODInputEvent *pInputEvent,
    tODInputEvent LastInputEvent;
    int nSequence;
    int nSequenceLen;
+   BOOL incremental = (wFlags & OD_INCREMENTAL) != 0;
+   tODMilliSec latency = incremental ? 0 : MAX_CHARACTER_LATENCY;
 
    /* Check for parameter validity. */
    if(pInputEvent == NULL)
@@ -380,6 +398,8 @@ static BOOL ODGetInputCore(tODInputEvent *pInputEvent,
 
    if(!bDoorwaySequence && ePendingDoorwayPrefix != kNoDoorwayPrefix
          && !szCurrentSequence[0]) {
+      odInputArrival = doorwayTime;
+      doorwayRemote = ePendingDoorwayPrefix == kRemoteDoorwayPrefix;
       /* A translated read may have buffered a remote NUL before a raw read. */
       if(literal || (ePendingDoorwayPrefix == kRemoteDoorwayPrefix
             && (wFlags & GETIN_RAW))) {
@@ -410,9 +430,13 @@ static BOOL ODGetInputCore(tODInputEvent *pInputEvent,
       }
 
       /* IF the received char is a NULL, this is the start of a doorway char */
-      if(!LastInputEvent.chKeyPress)
+      if(!LastInputEvent.chKeyPress) {
          bDoorwaySequence = TRUE;
+         doorwayTime = odInputArrival;
+         doorwayRemote = LastInputEvent.bFromRemote;
+      }
       else {
+         sequenceTimes[0] = odInputArrival;
          szCurrentSequence[0]=LastInputEvent.chKeyPress;
          szCurrentSequence[1]=0;
       }
@@ -452,7 +476,7 @@ static BOOL ODGetInputCore(tODInputEvent *pInputEvent,
    CALL_KERNEL_IF_NEEDED();
    while((ePendingDoorwayPrefix == kNoDoorwayPrefix)
             && ((pDeadline == NULL
-               ? ODGetInputWait(&LastInputEvent, MAX_CHARACTER_LATENCY)
+               ? ODGetInputWait(&LastInputEvent, latency)
                : ODGetInputWaitUntil(&LastInputEvent, pDeadline,
                   MAX_CHARACTER_LATENCY))
             == kODRCSuccess)) {
@@ -471,6 +495,7 @@ static BOOL ODGetInputCore(tODInputEvent *pInputEvent,
        * until the current sequence buffer is drained!
        */
       if(LastInputEvent.chKeyPress == 0) {
+         doorwayTime = odInputArrival;
          ePendingDoorwayPrefix = LastInputEvent.bFromRemote
             ? kRemoteDoorwayPrefix : kLocalDoorwayPrefix;
          break;
@@ -488,6 +513,7 @@ static BOOL ODGetInputCore(tODInputEvent *pInputEvent,
       }
 
       /* Put this char into the sequence buffer */
+      sequenceTimes[nSequenceLen] = odInputArrival;
       szCurrentSequence[nSequenceLen++]=LastInputEvent.chKeyPress;
       szCurrentSequence[nSequenceLen]=0;
 
@@ -500,14 +526,22 @@ static BOOL ODGetInputCore(tODInputEvent *pInputEvent,
          ODShiftSeq(strlen(aKeySequences[nSequence].pszSequence));
          return(TRUE);
       }
+      /* Stop collecting as soon as no key can start with these bytes. */
+      if(!ODHaveStartOfSequence(wFlags)) goto fallback;
       CALL_KERNEL_IF_NEEDED();
    }
 
+   if(incremental && ePendingDoorwayPrefix == kNoDoorwayPrefix
+      && ODSequenceRecent(bDoorwaySequence ? &doorwayTime : &sequenceTimes[nSequenceLen-1]))
+      return FALSE;
+
+fallback:
    /* If we were looking for a doorway sequence, tough, we didn't get it. */
    if(bDoorwaySequence) {
       pInputEvent->chKeyPress = 0;
       pInputEvent->EventType = EVENT_CHARACTER;
-      pInputEvent->bFromRemote = LastInputEvent.bFromRemote;
+      pInputEvent->bFromRemote = doorwayRemote;
+      odInputArrival = doorwayTime;
       bDoorwaySequence=FALSE;
       return(TRUE);
    }
@@ -577,7 +611,12 @@ BOOL ODReadInput(tODInputEvent *event,
          input.bFromRemote = TRUE;
          input.chKeyPress = (char)abUTF8[0];
          --nUTF8;
-         for(i = 0; i < nUTF8; ++i) abUTF8[i] = abUTF8[i+1];
+         odInputArrival = utf8Times[0];
+         for(i = 0; i < nUTF8; ++i)
+         {
+            abUTF8[i] = abUTF8[i+1];
+            utf8Times[i] = utf8Times[i+1];
+         }
          if(bytes || !bInputUTF8)
          {
             value = bytes ? 0 : od_cp437_to_unicode((BYTE)input.chKeyPress);
@@ -594,7 +633,7 @@ BOOL ODReadInput(tODInputEvent *event,
       }
       else
       {
-         if(!ODGetInputCore(&input, wait, nUTF8 ? GETIN_RAW : flags,
+         if(!ODGetInputCore(&input, wait, nUTF8 ? (WORD)(GETIN_RAW | (flags & OD_INCREMENTAL)) : flags,
                deadline, literal)) return FALSE;
          byte = (BYTE)input.chKeyPress;
          /* Prompt CR completes immediately. Only a paired LF in the same
@@ -625,6 +664,7 @@ BOOL ODReadInput(tODInputEvent *event,
             value = bytes ? 0 : od_cp437_to_unicode((BYTE)byte);
             break;
          }
+         utf8Times[nUTF8] = odInputArrival;
          abUTF8[nUTF8++] = (BYTE)byte;
          decoded = ODDecodeUTF8(abUTF8, nUTF8, &value);
          if(decoded)
@@ -635,14 +675,22 @@ BOOL ODReadInput(tODInputEvent *event,
                 * A byte read from its lookahead just freed this slot. */
                if((unsigned)-decoded < nUTF8)
                {
-                  if(!byte) ePendingDoorwayPrefix = kRemoteDoorwayPrefix;
+                  if(!byte)
+                  {
+                     doorwayTime = odInputArrival;
+                     ePendingDoorwayPrefix = kRemoteDoorwayPrefix;
+                  }
                   else
                   {
                      i = 0;
                      while(szCurrentSequence[i]) ++i;
-                     do { szCurrentSequence[i+1] = szCurrentSequence[i]; }
+                     do {
+                        szCurrentSequence[i+1] = szCurrentSequence[i];
+                        sequenceTimes[i+1] = sequenceTimes[i];
+                     }
                      while(i--);
                      szCurrentSequence[0] = (char)byte;
+                     sequenceTimes[0] = odInputArrival;
                   }
                }
                value = 0xfffdUL;
@@ -670,6 +718,23 @@ BOOL ODReadInput(tODInputEvent *event,
    input.dwCodePoint = value;
    *event = input;
    return TRUE;
+}
+
+ODAPIDEF BOOL ODCALL od_poll_input(tODInputEvent *event, WORD flags,
+   DWORD *seconds, WORD *milliseconds)
+{
+   BOOL result;
+   if(!bODInitialized) od_init();
+   OD_RETURN_IF_SESSION_ENDED(FALSE);
+   OD_API_ENTRY();
+   result = ODReadInput(event, 0, flags | OD_INCREMENTAL, NULL, FALSE);
+   if(result)
+   {
+      if(seconds) *seconds = odInputArrival.dwSeconds;
+      if(milliseconds) *milliseconds = odInputArrival.wMilliseconds;
+   }
+   OD_API_EXIT();
+   return result;
 }
 
 /* ----------------------------------------------------------------------------
@@ -1097,7 +1162,9 @@ static void ODShiftSeq(int chars)
 
    if(in>strchr(szCurrentSequence,0))
       return;
+   odInputArrival = sequenceTimes[chars-1];
    while(*in) {
+      sequenceTimes[out-szCurrentSequence] = sequenceTimes[in-szCurrentSequence];
       *(out++)=*(in++);
    }
    *out=*in;

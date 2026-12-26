@@ -224,6 +224,15 @@ public:
     event read_event();
     key read_key() { return read_event().value; }
     std::optional<event> read_event_for(duration timeout) { return input_.read(native_, timeout); }
+    std::optional<timed_input> poll_input()
+    {
+        detail::wait limit{};
+        std::chrono::milliseconds arrival{};
+        limit.arrival = &arrival;
+        auto e = input_.read(native_, limit);
+        if (!e) return {};
+        return timed_input{*e, arrival};
+    }
     std::optional<event> poll_event() { return read_event_for(duration::zero()); }
     bool key_pending() const;
     void clear_input();

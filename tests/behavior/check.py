@@ -16,6 +16,7 @@ from build import HERE, ROOT, build
 
 # Name, graphics, username/UTF-8 override, live minutes, restored minutes.
 CASES = [
+    ("frame", "off", True, 20, 45),
     ("geometry", "off", False, 20, 45),
     ("literal", "avatar", False, 20, 45),
     ("fallback", "off", False, 20, 45),
@@ -177,6 +178,13 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder):
                 raise ValueError("excessive caller output")
         if prompt in output:
             keys = b"a\bB\r\nC\r0200\rxp" if scenario == "lines" else b"xp"
+            if scenario == "frame":
+                peer.sendall(b"\x1b")
+                # The caller withholds the rest until the door has drawn its next frame.
+                if not select.select([peer], [], [], 1)[0]:
+                    raise TimeoutError("frame on partial Escape")
+                output.extend(peer.recv(1))
+                keys = "[A🔑p".encode()
             if scenario == "integer":
                 keys = b"0200\r\n9999999999999999\n12x\r19\b8\r\n\r\n-2147483648\np"
             if scenario == "prompt":
@@ -303,6 +311,8 @@ def exercise(language, program, case, root):
     equal("public observations", seen, expected)
     if scenario == "lines":
         equal("line editing and echo", wire, prompt + b"a\b \bB\r\nC\r\n020\r\n")
+    elif scenario == "frame":
+        equal("frame before continuation", wire, prompt + b"!")
     elif scenario == "literal":
         equal("temporary color", wire, prompt + b"\x16\x01\x0e" + b"\x16\x01\x04" + b"\x60red\x60%\x82" + b"\x16\x01\x0e!")
     elif scenario == "fallback":

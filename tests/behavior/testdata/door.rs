@@ -280,6 +280,24 @@ fn main() -> Result<()> {
         );
     }
     d.print("Renée `%> ")?;
+    if scenario == "frame" {
+        while !d.key_pending()? {
+            d.sleep(Duration::from_millis(1))?;
+        }
+        assert!(d.poll_input()?.is_none());
+        d.print("!")?;
+        for _ in 0..10 {
+            d.sleep(Duration::from_millis(10))?;
+            d.poll()?;
+        }
+        let e = d.poll_input()?.unwrap();
+        assert_eq!(e.event.key, opendoors::Key::Up);
+        assert!(e.arrival + Duration::from_millis(30) <= d.elapsed()?);
+        assert_eq!(
+            d.poll_input()?.unwrap().event.key,
+            opendoors::Key::Char('🔑')
+        );
+    }
     if scenario == "literal" || scenario == "fallback" {
         let graphics = scenario == "literal";
         assert_eq!(d.supports_color()?, graphics);

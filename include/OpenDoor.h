@@ -1379,6 +1379,8 @@ ODAPIDEF BOOL ODCALL   od_get_telnet_binary(BOOL *receive, BOOL *transmit,
 #endif
 ODAPIDEF BOOL ODCALL   od_get_user_8bit(void);
 ODAPIDEF const char * ODCALL od_get_user_id(void);
+ODAPIDEF BOOL ODCALL   od_poll_input(tODInputEvent *event, WORD flags,
+                          DWORD *seconds, WORD *milliseconds);
 ODAPIDEF BOOL ODCALL   od_get_input(tODInputEvent *pInputEvent,
                           tODMilliSec TimeToWait, WORD wFlags);
 ODAPIDEF BOOL ODCALL   od_get_input_until(tODInputEvent *pInputEvent,

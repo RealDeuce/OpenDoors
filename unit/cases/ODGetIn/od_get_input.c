@@ -10,6 +10,13 @@
 #define UT_CUSTOM_MOCK_ODTimerLeft
 
 #include "common.h"
+#define UT_CUSTOM_MOCK_ODSequenceRecent
+static BOOL recent, incremental;
+static BOOL utm_ODSequenceRecent(const tODInputDeadline *d)
+{
+   UT_ASSERT_NOT_NULL(d);
+   return recent;
+}
 
 #define utt_od_get_input(event, timeout, flags) \
    utt_ODGetInputCore((event), (timeout), (flags), NULL, FALSE)
@@ -56,6 +63,7 @@ static void reset_input_fixture(void)
    ut_last_shift = -1;
    ut_expected_deadline = NULL;
    ut_seen_timeout = 0;
+   incremental = FALSE;
    ut_remaining = 123;
 }
 
@@ -98,7 +106,10 @@ tODResult utm_ODGetInputWait(tODInputEvent *event, tODMilliSec timeout)
 {
    unsigned index = ut_wait_index++;
    UT_ASSERT(index < ut_wait_count);
-   if(index != 0) UT_ASSERT_EQ_UINT(MAX_CHARACTER_LATENCY, timeout);
+   if(incremental) UT_ASSERT_EQ_UINT(0, timeout);
+   else if(index != 0) UT_ASSERT_EQ_UINT(MAX_CHARACTER_LATENCY, timeout);
+   if(ut_wait_results[index] == kODRCSuccess)
+      odInputArrival.dwSeconds = index + 21;
    if(ut_wait_results[index] == kODRCSuccess)
       utm_memcpy(event, &ut_wait_events[index], sizeof(*event));
    return ut_wait_results[index];
@@ -319,6 +330,7 @@ static void unmatched_accumulated_input_falls_back_after_timeout(void)
    ut_code_results[0] = NO_MATCH;
    ut_code_results[1] = NO_MATCH;
    ut_code_count = 2;
+   ut_have_count = 2;
    ut_longest_results[0] = NO_MATCH;
    ut_longest_count = 1;
    queue_input(kODRCSuccess, 'Z', TRUE);
@@ -443,7 +455,69 @@ static void literal_local_nul(void)
    UT_ASSERT_EQ_INT(0, output.chKeyPress);
 }
 
+static void frames(void)
+{
+   tODInputEvent event;
+   reset_input_fixture();
+   incremental = recent = TRUE;
+   ut_have_results[0] = ut_have_results[1] = ut_have_results[2] = TRUE;
+   ut_have_count = 3;
+   ut_code_results[0] = ut_code_results[1] = ut_code_results[2] = NO_MATCH;
+   ut_code_results[3] = 15;
+   ut_code_count = 4;
+   queue_input(kODRCSuccess,27,TRUE);
+   queue_input(kODRCTimeout,0,FALSE);
+   queue_input(kODRCSuccess,'[',TRUE);
+   queue_input(kODRCSuccess,'A',TRUE);
+   UT_ASSERT(!utt_od_get_input(&event,0,OD_INCREMENTAL));
+   UT_ASSERT_EQ_INT(21,sequenceTimes[0].dwSeconds);
+   UT_ASSERT(utt_od_get_input(&event,0,OD_INCREMENTAL));
+   UT_ASSERT_EQ_INT(OD_KEY_UP,event.chKeyPress);
+
+   reset_input_fixture();
+   incremental = TRUE;
+   recent = FALSE;
+   ut_have_results[0] = TRUE;
+   ut_have_count = 1;
+   ut_code_results[0] = NO_MATCH;
+   ut_code_count = 1;
+   ut_longest_results[0] = NO_MATCH;
+   ut_longest_count = 1;
+   queue_input(kODRCSuccess,27,TRUE);
+   queue_input(kODRCTimeout,0,FALSE);
+   UT_ASSERT(utt_od_get_input(&event,0,OD_INCREMENTAL));
+   UT_ASSERT_EQ_INT(27,event.chKeyPress);
+
+   reset_input_fixture();
+   incremental = recent = TRUE;
+   ut_have_results[0] = TRUE;
+   ut_have_count = 1;
+   ut_code_results[0] = NO_MATCH;
+   ut_code_count = 1;
+   ut_longest_results[0] = NO_MATCH;
+   ut_longest_count = 1;
+   queue_input(kODRCSuccess,27,TRUE);
+   queue_input(kODRCSuccess,0,TRUE);
+   UT_ASSERT(utt_od_get_input(&event,0,OD_INCREMENTAL));
+   UT_ASSERT_EQ_INT(27,event.chKeyPress);
+   UT_ASSERT_EQ_INT(kRemoteDoorwayPrefix, ePendingDoorwayPrefix);
+
+   reset_input_fixture();
+   incremental = recent = TRUE;
+   ut_code_results[0] = ut_code_results[1] = NO_MATCH;
+   ut_code_count = 2;
+   queue_input(kODRCSuccess,0,FALSE);
+   queue_input(kODRCTimeout,0,FALSE);
+   queue_input(kODRCTimeout,0,FALSE);
+   UT_ASSERT(!utt_od_get_input(&event,0,OD_INCREMENTAL));
+   recent = FALSE;
+   UT_ASSERT(utt_od_get_input(&event,0,OD_INCREMENTAL));
+   UT_ASSERT(!event.bFromRemote);
+   UT_ASSERT_EQ_INT(0,event.chKeyPress);
+}
+
 static const UTTestCase ut_cases[] = {
+   {"incremental frames", frames},
    {"literal key local NUL", literal_local_nul},
    {"invalid output", rejects_null_output},
    {"initial timeout", initial_wait_can_fail},

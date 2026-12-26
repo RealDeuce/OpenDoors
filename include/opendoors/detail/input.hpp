@@ -25,6 +25,7 @@ struct wait {
     WORD fraction{};
     tODMilliSec relative{};
     bool absolute{};
+    std::chrono::milliseconds* arrival{};
 };
 
 inline wait add_ms(DWORD seconds, WORD fraction, tODMilliSec delta)
@@ -65,6 +66,13 @@ inline std::optional<sample> read_sample(const session& native, wait limit, WORD
     tODInputEvent input{};
     auto [ok, code] = native.call([&](auto& c) {
         c.od_error = 0;
+        if (limit.arrival) {
+            DWORD seconds{};
+            WORD fraction{};
+            auto status = od_poll_input(&input, flags, &seconds, &fraction);
+            *limit.arrival = std::chrono::seconds(seconds) + std::chrono::milliseconds(fraction);
+            return std::pair{status, int(c.od_error)};
+        }
         auto status = limit.absolute
             ? od_get_input_until(&input, limit.seconds, limit.fraction, flags)
             : od_get_input(&input, limit.relative, flags);

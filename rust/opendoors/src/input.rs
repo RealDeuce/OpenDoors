@@ -67,6 +67,15 @@ pub struct InputEvent {
     pub key: Key,
 }
 
+/// A translated event and its time on the session clock.
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub struct TimedInput {
+    /// The decoded input.
+    pub event: InputEvent,
+    /// Time at which the last byte entered the OpenDoors queue.
+    pub arrival: Duration,
+}
+
 /// Character encoding and key translation for a single byte event.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub enum InputMode {
@@ -286,6 +295,10 @@ impl Door {
     /// UTF-8 character survives a timeout. V6 reserves u32::MAX milliseconds.
     pub fn read_event_timeout(&mut self, timeout: Duration) -> Result<Option<InputEvent>> {
         self.session.read(Some(timeout))
+    }
+    /// Translate queued bytes without waiting for a sequence continuation.
+    pub fn poll_input(&mut self) -> Result<Option<TimedInput>> {
+        self.session.poll_input()
     }
     /// Check the queue without an initial wait. V6 can still spend up to
     /// 250 ms between bytes translating an escape sequence. Use a small

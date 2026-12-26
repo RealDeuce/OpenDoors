@@ -10,6 +10,8 @@ door.read_event(timeout: timedelta | None = None) -> InputEvent | None
 
 ## Description
 
+Use [incremental polling](Door-poll_input.md) to avoid waiting for a continuation byte while drawing frames.
+
 `InputEvent.key` holds the key. `InputEvent.source` is `InputSource.LOCAL` or
 `InputSource.REMOTE`. Local keyboard bytes use CP437. Remote character decoding
 follows the connection encoding. A partial remote UTF-8 sequence survives a timeout or

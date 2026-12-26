@@ -38,7 +38,7 @@ __all__ = [
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitInfo", "ExitLevels",
     "ExitReason", "exit_info", "fit_text",
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
-    "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode",
+    "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
     "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
     "ListingColors", "LocalScreen", "LogMessage", "MenuAction", "MenuResult", "MissingFile",
     "MouseButtons", "MultilineOptions", "NativeError", "Notification", "NotificationKind",
@@ -205,6 +205,12 @@ class Key:
 class InputEvent:
     source: InputSource
     key: Key
+
+
+@dataclass(frozen=True, slots=True)
+class TimedInput:
+    event: InputEvent
+    arrival: timedelta
 
 
 def _milliseconds(duration: timedelta) -> int:
@@ -1848,6 +1854,19 @@ class Door:
                        env: Mapping[str, str] | None = None, arg0: str | None = None) -> None:
         """Launch without waiting. The child may outlive this session."""
         self._active.program(path, args, None if env is None else list(env.items()), arg0, False)
+
+    def poll_input(self) -> TimedInput | None:
+        """Translate queued bytes without waiting for a continuation."""
+        with self._operation() as session:
+            while (data := session.poll_input()) is not None:
+                (remote, kind, char, number), arrival = data
+                source = InputSource.REMOTE if remote else InputSource.LOCAL
+                if source in self._after_cr:
+                    self._after_cr.remove(source)
+                    if char == "\n":
+                        continue
+                return TimedInput(InputEvent(source, Key(KeyKind(kind), char, number)), arrival)
+        return None
 
     def read_event_until(self, deadline: timedelta) -> InputEvent | None:
         """Read through an absolute session deadline. Expired deadlines consume nothing."""

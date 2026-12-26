@@ -2902,9 +2902,9 @@
       "functions": [
         {
           "name": "od_set_input_utf8",
-          "signature_line": 185,
-          "body_line": 188,
-          "end_line": 190,
+          "signature_line": 189,
+          "body_line": 192,
+          "end_line": 194,
           "platforms": [
             "unix",
             "windows",
@@ -2915,9 +2915,9 @@
         },
         {
           "name": "ODGetInputBuffered",
-          "signature_line": 190,
-          "body_line": 193,
-          "end_line": 196,
+          "signature_line": 194,
+          "body_line": 197,
+          "end_line": 200,
           "platforms": [
             "unix",
             "windows",
@@ -2928,9 +2928,9 @@
         },
         {
           "name": "ODInputExhausted",
-          "signature_line": 196,
-          "body_line": 201,
-          "end_line": 204,
+          "signature_line": 200,
+          "body_line": 205,
+          "end_line": 208,
           "platforms": [
             "unix"
           ],
@@ -2938,9 +2938,9 @@
         },
         {
           "name": "ODGetInputReset",
-          "signature_line": 220,
-          "body_line": 224,
-          "end_line": 230,
+          "signature_line": 224,
+          "body_line": 228,
+          "end_line": 234,
           "platforms": [
             "unix",
             "windows",
@@ -2951,9 +2951,9 @@
         },
         {
           "name": "ODGetInputWait",
-          "signature_line": 230,
-          "body_line": 234,
-          "end_line": 272,
+          "signature_line": 234,
+          "body_line": 238,
+          "end_line": 276,
           "platforms": [
             "unix",
             "windows",
@@ -2964,9 +2964,9 @@
         },
         {
           "name": "ODGetInputDeadlineSlice",
-          "signature_line": 272,
-          "body_line": 277,
-          "end_line": 300,
+          "signature_line": 276,
+          "body_line": 281,
+          "end_line": 304,
           "platforms": [
             "unix",
             "windows",
@@ -2977,9 +2977,22 @@
         },
         {
           "name": "ODGetInputWaitUntil",
-          "signature_line": 300,
-          "body_line": 305,
-          "end_line": 346,
+          "signature_line": 304,
+          "body_line": 309,
+          "end_line": 350,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODSequenceRecent",
+          "signature_line": 350,
+          "body_line": 356,
+          "end_line": 363,
           "platforms": [
             "unix",
             "windows",
@@ -2990,9 +3003,9 @@
         },
         {
           "name": "ODGetInputCore",
-          "signature_line": 346,
-          "body_line": 352,
-          "end_line": 533,
+          "signature_line": 363,
+          "body_line": 368,
+          "end_line": 567,
           "platforms": [
             "unix",
             "windows",
@@ -3003,9 +3016,22 @@
         },
         {
           "name": "ODReadInput",
-          "signature_line": 533,
-          "body_line": 541,
-          "end_line": 673,
+          "signature_line": 567,
+          "body_line": 575,
+          "end_line": 721,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "od_poll_input",
+          "signature_line": 721,
+          "body_line": 725,
+          "end_line": 738,
           "platforms": [
             "unix",
             "windows",
@@ -3016,9 +3042,9 @@
         },
         {
           "name": "od_get_input",
-          "signature_line": 673,
-          "body_line": 682,
-          "end_line": 692,
+          "signature_line": 738,
+          "body_line": 747,
+          "end_line": 757,
           "platforms": [
             "unix",
             "windows",
@@ -3029,9 +3055,9 @@
         },
         {
           "name": "od_get_input_until",
-          "signature_line": 692,
-          "body_line": 701,
-          "end_line": 727,
+          "signature_line": 757,
+          "body_line": 766,
+          "end_line": 792,
           "platforms": [
             "unix",
             "windows",
@@ -3042,9 +3068,9 @@
         },
         {
           "name": "ODPromptEncode",
-          "signature_line": 727,
-          "body_line": 731,
-          "end_line": 746,
+          "signature_line": 792,
+          "body_line": 796,
+          "end_line": 811,
           "platforms": [
             "unix",
             "windows",
@@ -3055,9 +3081,9 @@
         },
         {
           "name": "ODPromptChoice",
-          "signature_line": 746,
-          "body_line": 750,
-          "end_line": 760,
+          "signature_line": 811,
+          "body_line": 815,
+          "end_line": 825,
           "platforms": [
             "unix",
             "windows",
@@ -3068,9 +3094,9 @@
         },
         {
           "name": "ODPromptExcess",
-          "signature_line": 760,
-          "body_line": 765,
-          "end_line": 768,
+          "signature_line": 825,
+          "body_line": 830,
+          "end_line": 833,
           "platforms": [
             "unix",
             "windows",
@@ -3081,9 +3107,9 @@
         },
         {
           "name": "od_read_prompt",
-          "signature_line": 768,
-          "body_line": 772,
-          "end_line": 904,
+          "signature_line": 833,
+          "body_line": 837,
+          "end_line": 969,
           "platforms": [
             "unix",
             "windows",
@@ -3094,9 +3120,9 @@
         },
         {
           "name": "od_read_integer",
-          "signature_line": 904,
-          "body_line": 908,
-          "end_line": 965,
+          "signature_line": 969,
+          "body_line": 973,
+          "end_line": 1030,
           "platforms": [
             "unix",
             "windows",
@@ -3107,9 +3133,9 @@
         },
         {
           "name": "ODLongestFullCode",
-          "signature_line": 965,
-          "body_line": 978,
-          "end_line": 1000,
+          "signature_line": 1030,
+          "body_line": 1043,
+          "end_line": 1065,
           "platforms": [
             "unix",
             "windows",
@@ -3120,9 +3146,9 @@
         },
         {
           "name": "ODHaveStartOfSequence",
-          "signature_line": 1000,
-          "body_line": 1012,
-          "end_line": 1033,
+          "signature_line": 1065,
+          "body_line": 1077,
+          "end_line": 1098,
           "platforms": [
             "unix",
             "windows",
@@ -3133,9 +3159,9 @@
         },
         {
           "name": "ODGetCodeIfLongest",
-          "signature_line": 1033,
-          "body_line": 1046,
-          "end_line": 1077,
+          "signature_line": 1098,
+          "body_line": 1111,
+          "end_line": 1142,
           "platforms": [
             "unix",
             "windows",
@@ -3146,9 +3172,9 @@
         },
         {
           "name": "ODShiftSeq",
-          "signature_line": 1077,
-          "body_line": 1089,
-          "end_line": 1104,
+          "signature_line": 1142,
+          "body_line": 1154,
+          "end_line": 1171,
           "platforms": [
             "unix",
             "windows",

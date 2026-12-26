@@ -782,6 +782,7 @@ class Sessions(unittest.TestCase):
             from opendoors import Door
             with Door(local=True, silent=True) as d:
                 assert not d.key_pending()
+                assert d.poll_input() is None
                 d.reset_inactivity()
                 d.clear_input()
                 assert d.read_key(timeout=td()) is None

@@ -275,9 +275,18 @@ Telnet framing still applies. Raw output bypasses the local display and
 virtual screen. A door that also draws through the virtual screen must
 account for that divergence. The shared case exercises a raw socket only.
 
-## Open requirements and acceptance criteria
+## Frame timing
 
-These are findings for release planning. They introduce no new public API.
+In `frame`, the simulated caller sends Escape and holds the continuation
+until the door sends a new frame marker. The clients service the kernel
+before consuming Up and a UTF-8 key. They check that at least 30 ms passed
+between queue arrival and consumption. The two-slot native UTF-8 test also
+polls separately after Escape, left bracket and A, then times out a lone
+Escape. Older event reads keep their existing wait semantics.
+
+## Requirements and acceptance criteria
+
+See the [roadmap](roadmap-6.5.md) for implementation and verification status.
 Keep historical behavior available to existing programs. For each change,
 add a failing scenario using the public interfaces before changing the
 implementation. Report unsupported platforms and remaining differences

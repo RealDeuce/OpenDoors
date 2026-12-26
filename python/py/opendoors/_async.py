@@ -12,7 +12,7 @@ from typing import Any, Never, Self, TypeVar, Unpack, overload
 
 from . import (
     Color, Connection, Door, Encoding, ExitInfo, Inactivity, InputEvent, Key, Notification, OwnershipError,
-    Path, SystemInfo, TelnetBinary, Terminal, TimeRemaining, User, _ErrorPolicy, _Line,
+    Path, SystemInfo, TelnetBinary, Terminal, TimeRemaining, TimedInput, User, _ErrorPolicy, _Line,
     _Startup, _milliseconds, _native, _number, exit_info,
 )
 
@@ -334,6 +334,10 @@ class AsyncDoor:
             raise ValueError("deadline out of range")
         async with self._lock:
             return await self._read(deadline)
+
+    async def poll_input(self) -> TimedInput | None:
+        """Translate queued bytes without waiting for a continuation."""
+        return await self.call(Door.poll_input)
 
     async def poll_event(self) -> InputEvent | None:
         """Check for a translated event without an initial wait."""

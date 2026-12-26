@@ -46,6 +46,7 @@ fn child() -> Result<()> {
                 .is_err());
         } else {
             assert_eq!(d.poll_event()?, None);
+            assert_eq!(d.poll_input()?, None);
             d.sleep(Duration::ZERO)?;
             d.sleep(Duration::from_nanos(99))?;
             assert!(d.sleep(Duration::MAX).is_err());

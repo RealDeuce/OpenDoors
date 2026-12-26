@@ -1103,6 +1103,15 @@ impl Session {
         self.call(py, |d| d.sleep(Duration::from_millis(ms)))
     }
 
+    fn poll_input(&self, py: Python<'_>) -> PyResult<Option<(Event, Duration)>> {
+        let Some(input) = self.call(py, Door::poll_input)? else {
+            return Ok(None);
+        };
+        let remote = input.event.source == InputSource::Remote;
+        let (kind, ch, num) = key(input.event.key)?;
+        Ok(Some(((remote, kind.into(), ch, num), input.arrival)))
+    }
+
     fn event(&self, py: Python<'_>, ms: u64, until: Option<Duration>) -> PyResult<Option<Event>> {
         let Some(e) = self.call(py, |d| match until {
             Some(limit) => d.read_event_until(limit),

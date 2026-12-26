@@ -121,6 +121,7 @@ nav:
               - od_get_answer: reference/api/od_get_answer.md
               - od_get_key: reference/api/od_get_key.md
               - od_get_input: reference/api/od_get_input.md
+              - od_poll_input: reference/api/od_poll_input.md
               - od_get_input_until: reference/api/od_get_input_until.md
               - od_set_input_utf8: reference/api/od_set_input_utf8.md
               - od_unicode_to_cp437: reference/api/od_unicode_to_cp437.md
@@ -348,6 +349,7 @@ nav:
                   - door::read_event: reference/cpp/door-read_event.md
                   - door::read_event_for: reference/cpp/door-read_event_for.md
                   - door::poll_event: reference/cpp/door-poll_event.md
+                  - door::poll_input: reference/cpp/door-poll_input.md
                   - door::key_pending: reference/cpp/door-key_pending.md
                   - door::clear_input: reference/cpp/door-clear_input.md
                   - door::elapsed: reference/cpp/door-elapsed.md
@@ -533,6 +535,7 @@ nav:
                   - Door.ReadKeyByte: reference/go/Door-ReadKeyByte.md
                   - Door.PollByte: reference/go/Door-PollByte.md
                   - Door.PollEvent: reference/go/Door-PollEvent.md
+                  - Door.PollInput: reference/go/Door-PollInput.md
                   - Door.KeyPending: reference/go/Door-KeyPending.md
                   - Door.ClearInput: reference/go/Door-ClearInput.md
               - Line editing and choices:
@@ -669,6 +672,7 @@ nav:
               - Keyboard input:
                   - Door.read_key: reference/python/Door-read_key.md
                   - Door.read_event: reference/python/Door-read_event.md
+                  - Door.poll_input: reference/python/Door-poll_input.md
                   - Door.key_pending: reference/python/Door-key_pending.md
                   - Door.clear_input: reference/python/Door-clear_input.md
               - Line editing and choices:
@@ -821,6 +825,7 @@ nav:
                   - AsyncDoor::read_event: reference/rust/AsyncDoor-read_event.md
                   - AsyncDoor::read_key: reference/rust/AsyncDoor-read_key.md
                   - AsyncDoor::poll_event: reference/rust/AsyncDoor-poll_event.md
+                  - AsyncDoor::poll_input: reference/rust/AsyncDoor-poll_input.md
                   - AsyncDoor::read_event_timeout: reference/rust/AsyncDoor-read_event_timeout.md
                   - AsyncDoor::read_event_until: reference/rust/AsyncDoor-read_event_until.md
                   - AsyncDoor::clear_input: reference/rust/AsyncDoor-clear_input.md
@@ -1036,6 +1041,7 @@ nav:
                   - Door::last_key_source: reference/rust/Door-last_key_source.md
                   - Door::answer_byte: reference/rust/Door-answer_byte.md
                   - Door::poll_event: reference/rust/Door-poll_event.md
+                  - Door::poll_input: reference/rust/Door-poll_input.md
                   - Door::key_pending: reference/rust/Door-key_pending.md
                   - Door::clear_input: reference/rust/Door-clear_input.md
               - Line editing and choices:

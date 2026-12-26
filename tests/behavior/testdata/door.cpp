@@ -194,6 +194,16 @@ try {
         assert(g.column_source == g.row_source && g.page_source == g.row_source);
     }
     d.print("Renée `%> ");
+    if (scenario == "frame") {
+        while (!d.key_pending()) d.sleep(1ms);
+        assert(!d.poll_input());
+        d.print("!");
+        for (int i = 0; i < 10; ++i) { d.sleep(10ms); d.poll(); }
+        auto e = d.poll_input();
+        assert(e && e->event.value == key(extended_key::up));
+        assert(e->arrival + 30ms <= d.elapsed());
+        assert(d.poll_input()->event.value == key(U'🔑'));
+    }
     if (scenario == "literal" || scenario == "fallback") {
         bool graphics = scenario == "literal";
         assert(d.supports_color() == graphics && d.supports_cursor() == graphics);

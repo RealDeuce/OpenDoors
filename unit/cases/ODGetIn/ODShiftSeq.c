@@ -17,7 +17,11 @@ static void shift_past_end_does_nothing(void)
 static void shifts_characters_and_the_terminator(void)
 {
    ut_set_sequence("abcd");
+   sequenceTimes[1].dwSeconds = 12;
+   sequenceTimes[2].dwSeconds = 13;
    utt_ODShiftSeq(2);
+   UT_ASSERT_EQ_INT(12, odInputArrival.dwSeconds);
+   UT_ASSERT_EQ_INT(13, sequenceTimes[0].dwSeconds);
    UT_ASSERT_EQ_INT(0, utm_strncmp(szCurrentSequence, "cd", 3));
 
    ut_set_sequence("abcd");

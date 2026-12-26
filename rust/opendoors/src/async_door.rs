@@ -266,6 +266,10 @@ impl AsyncDoor {
     pub async fn poll_event(&mut self) -> Result<Option<InputEvent>> {
         self.next(None, true).await
     }
+    /// Translate queued bytes without waiting for a continuation.
+    pub async fn poll_input(&mut self) -> Result<Option<crate::TimedInput>> {
+        self.call(Door::poll_input).await
+    }
     /// Wait up to one relative timeout. Zero selects [Self::poll_event].
     pub async fn read_event_timeout(&mut self, timeout: Duration) -> Result<Option<InputEvent>> {
         Wait::relative(timeout)?;

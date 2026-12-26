@@ -311,6 +311,22 @@ int main(int argc, char **argv)
       assert(g.column_source == g.row_source && g.page_source == g.row_source);
    }
    od_disp_str("Ren\202e `%> ");
+   if(!strcmp(scenario, "frame"))
+   {
+      tODInputEvent event;
+      DWORD s, now;
+      WORD ms, tick;
+      while(!od_key_pending()) od_sleep(1);
+      assert(!od_poll_input(&event, GETIN_UNICODE, &s, &ms));
+      od_disp("!", 1, TRUE);
+      for(now = 0; now < 10; ++now) { od_sleep(10); od_kernel(); }
+      assert(od_poll_input(&event, GETIN_UNICODE, &s, &ms));
+      assert(event.EventType == EVENT_EXTENDED_KEY && event.chKeyPress == OD_KEY_UP);
+      od_get_time(&now, &tick);
+      assert(now * 1000 + tick >= s * 1000 + ms + 30);
+      assert(od_poll_input(&event, GETIN_UNICODE, &s, &ms));
+      assert(event.dwCodePoint == 0x1f511);
+   }
    if(!strcmp(scenario, "literal") || !strcmp(scenario, "fallback"))
    {
       BOOL graphics = !strcmp(scenario, "literal");

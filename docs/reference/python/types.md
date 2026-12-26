@@ -608,6 +608,11 @@ Whole-second inactivity limit and advance warning. A zero warning is silent.
 
 See [ownership and exceptions](index.md#ownership-and-errors).
 
+## TimedInput
+
+The `event` is a decoded [InputEvent](#inputevent). The `arrival` is a
+`timedelta` measured on the session clock. See [poll_input](Door-poll_input.md).
+
 ## InputEvent
 
 A decoded key with its source.

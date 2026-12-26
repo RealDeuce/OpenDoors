@@ -10,6 +10,8 @@ std::optional<event> poll_event();
 
 ## Description
 
+Use [incremental polling](door-poll_input.md) to avoid waiting for a continuation byte while drawing frames.
+
 A zero timeout checks the queue without an initial wait. V6 can still wait up to 250
 ms between bytes of an escape sequence during a poll. Use a positive remaining time
 for a bounded animation frame. Unlike the pending hint, this call consumes a complete

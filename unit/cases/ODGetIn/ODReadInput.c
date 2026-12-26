@@ -19,6 +19,7 @@ BOOL utm_ODGetInputCore(tODInputEvent *e, tODMilliSec wait, WORD flags,
    const tODInputDeadline *deadline, BOOL literal)
 {
    if(ut_expire_during_read) ut_remaining = 0;
+   odInputArrival.dwSeconds = ut_pos+1;
    ut_seen_flags = flags;
    ut_seen_literal = literal;
    UT_ASSERT(wait <= 50 || wait == OD_NO_TIMEOUT);
@@ -136,6 +137,7 @@ static void fragments(void)
    ut_add(0xc3, TRUE);
    UT_ASSERT(!READ(&ut_event,0,0));
    UT_ASSERT(READ(&ut_event,0,GETIN_RAW));
+   UT_ASSERT_EQ_INT(1,odInputArrival.dwSeconds);
    UT_ASSERT_EQ_UINT(0xc3,(BYTE)ut_event.chKeyPress);
    UT_ASSERT_EQ_UINT(0,ut_event.btFlags);
    ut_add(0xa9,TRUE); ut_add(0xc4,TRUE); ut_add(0xa9,TRUE); ut_add('A',TRUE);
@@ -156,6 +158,7 @@ static void malformed(void)
    UT_ASSERT(ut_event.dwCodePoint == 0xfffdUL);
    UT_ASSERT_EQ_UINT(OD_INPUT_MALFORMED, ut_event.btFlags);
    UT_ASSERT_EQ_INT('A',szCurrentSequence[0]);
+   UT_ASSERT_EQ_INT(2, sequenceTimes[0].dwSeconds);
    UT_ASSERT_EQ_INT('B',szCurrentSequence[1]);
    ut_add(0xc3,TRUE); ut_add(0,TRUE);
    UT_ASSERT(READ(&ut_event,0,GETIN_UNICODE));

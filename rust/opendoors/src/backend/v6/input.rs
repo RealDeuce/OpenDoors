@@ -366,6 +366,14 @@ impl Session {
     }
 
     fn sample(&mut self, wait: Wait, flags: u16) -> Result<Option<Sample>> {
+        self.timed_sample(wait, flags, None)
+    }
+    fn timed_sample(
+        &mut self,
+        wait: Wait,
+        flags: u16,
+        arrival: Option<&mut Duration>,
+    ) -> Result<Option<Sample>> {
         let mut event = sys::tODInputEvent {
             EventType: sys::EVENT_CHARACTER,
             bFromRemote: 0,
@@ -377,6 +385,12 @@ impl Session {
         // The global diagnostic slot remains allocated even after nested exit.
         let (ok, code) = self.call(|ptr| unsafe {
             (*ptr).od_error = 0;
+            if let Some(out) = arrival {
+                let (mut s, mut ms) = (0, 0);
+                let ok = sys::od_poll_input(&mut event, flags, &mut s, &mut ms);
+                *out = Duration::from_secs(s.into()) + Duration::from_millis(ms.into());
+                return (ok, (*ptr).od_error);
+            }
             let ok = match wait {
                 Wait::Until(s, ms) => sys::od_get_input_until(&mut event, s, ms, flags),
                 Wait::Relative(ms) => sys::od_get_input(&mut event, ms, flags),
@@ -417,7 +431,7 @@ impl Session {
             InputWait::Until(end) => Wait::until(end)?,
         };
         if cp437 {
-            return self.decoded(wait, Some(flags), |event| {
+            return self.decoded(wait, Some(flags), None, |event| {
                 let key = match event.key {
                     Key::Char(ch) => ByteKey::Byte(text::cp437_byte(ch)?),
                     key => ByteKey::Extended(key),
@@ -526,11 +540,17 @@ impl Session {
 
     pub(crate) fn read(&mut self, timeout: Option<Duration>) -> Result<Option<InputEvent>> {
         let wait = self.wait(timeout)?;
-        self.decoded(wait, None, Some)
+        self.decoded(wait, None, None, Some)
     }
 
     pub(crate) fn read_until(&mut self, deadline: Duration) -> Result<Option<InputEvent>> {
-        self.decoded(Wait::until(deadline)?, None, Some)
+        self.decoded(Wait::until(deadline)?, None, None, Some)
+    }
+
+    pub(crate) fn poll_input(&mut self) -> Result<Option<crate::TimedInput>> {
+        let mut arrival = Duration::ZERO;
+        let event = self.decoded(Wait::Relative(0), None, Some(&mut arrival), Some)?;
+        Ok(event.map(|event| crate::TimedInput { event, arrival }))
     }
 
     // All skipped characters and continuation bytes share a single deadline.
@@ -539,6 +559,7 @@ impl Session {
         &mut self,
         wait: Wait,
         cp437_flags: Option<u32>,
+        mut arrival: Option<&mut Duration>,
         convert: impl Fn(InputEvent) -> Option<T>,
     ) -> Result<Option<T>> {
         let cp437 = cp437_flags.is_some();
@@ -585,7 +606,7 @@ impl Session {
             }
             let sample = match self.decoder.replay.take() {
                 Some(s) => s,
-                None => match self.sample(wait, flags as u16)? {
+                None => match self.timed_sample(wait, flags as u16, arrival.as_deref_mut())? {
                     Some(s) => s,
                     None => return Ok(None),
                 },

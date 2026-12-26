@@ -94,6 +94,7 @@ int main(int argc, char** argv)
     if (test == "local_input") {
         unit_checks();
         CHECK(!d.poll_event());
+        CHECK(!d.poll_input());
         d.reset_inactivity();
         d.sleep(0ms);
         auto before = clock_type::now();

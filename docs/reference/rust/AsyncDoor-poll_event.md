@@ -10,6 +10,8 @@ Related types · [`AsyncDoor`](types.md#asyncdoor) · [`InputEvent`](types.md#in
 
 ## Description
 
+Use [incremental polling](AsyncDoor-poll_input.md) to avoid waiting for a continuation byte while drawing frames.
+
 Poll using the native escape-sequence translation rules.
 
 See [input and cancellation](../../guides/rust.md#async-sessions) for timing and buffering rules.

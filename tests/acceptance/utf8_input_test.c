@@ -31,6 +31,18 @@ int main(void)
    od_control.od_errorlevel[ERRORLEVEL_CRITICAL] = 97;
    od_init();
    OD_TEST_CHECK(od_control.od_info_type == BBSDEVDRP);
+   SEND("\033");
+   OD_TEST_CHECK(!od_poll_input(&event, GETIN_UNICODE, NULL, NULL));
+   SEND("[");
+   OD_TEST_CHECK(!od_poll_input(&event, GETIN_UNICODE, NULL, NULL));
+   SEND("A");
+   OD_TEST_CHECK(od_poll_input(&event, GETIN_UNICODE, &seconds, &ms));
+   OD_TEST_CHECK(event.EventType == EVENT_EXTENDED_KEY && event.chKeyPress == OD_KEY_UP);
+   SEND("\033");
+   OD_TEST_CHECK(!od_poll_input(&event, GETIN_UNICODE, NULL, NULL));
+   od_sleep(300);
+   OD_TEST_CHECK(od_poll_input(&event, GETIN_UNICODE, NULL, NULL));
+   OD_TEST_CHECK(event.EventType == EVENT_CHARACTER && event.chKeyPress == 27);
    SEND("\xc3\xa9\xf0\x9f\x98\x80\xe2\x95\xac");
    OD_TEST_CHECK((BYTE)od_get_key(TRUE) == 0x82);
    OD_TEST_CHECK(od_get_input(&event, 500, GETIN_NORMAL));

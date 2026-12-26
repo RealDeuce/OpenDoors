@@ -264,6 +264,29 @@ func main() {
 			}
 		}
 		check(d.Print("Renée `%> "))
+		if scenario == "frame" {
+			for !value(d.KeyPending()) {
+				check(d.Sleep(time.Millisecond))
+			}
+			if _, ok, err := d.PollInput(); err != nil || ok {
+				panic("partial")
+			}
+			check(d.Print("!"))
+			for i := 0; i < 10; i++ {
+				check(d.Sleep(10 * time.Millisecond))
+				check(d.Poll())
+			}
+			e, ok, err := d.PollInput()
+			check(err)
+			if !ok || e.Event.Key.Code != od.KeyUp || e.Arrival+30*time.Millisecond > value(d.Elapsed()) {
+				panic("arrival")
+			}
+			e, ok, err = d.PollInput()
+			check(err)
+			if !ok || e.Event.Key.Rune != '🔑' {
+				panic("Unicode")
+			}
+		}
 		if scenario == "literal" || scenario == "fallback" {
 			graphics := scenario == "literal"
 			hasColor, err := d.SupportsColor()

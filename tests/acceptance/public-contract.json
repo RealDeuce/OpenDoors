@@ -9444,6 +9444,20 @@
     },
     {
       "kind": "function",
+      "name": "od_poll_input",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "input.interactive"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_popup_menu",
       "platforms": [
         "windows",

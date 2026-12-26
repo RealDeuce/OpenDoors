@@ -252,6 +252,25 @@ func (d *Door) ReadEventTimeout(timeout time.Duration) (Event, bool, error) {
 	return s.read(ms)
 }
 
+// TimedInput pairs a decoded event with its arrival on the session clock.
+type TimedInput struct {
+	Event   Event
+	Arrival time.Duration
+}
+
+// PollInput translates queued bytes without waiting for a continuation.
+// A split escape sequence or UTF-8 character survives to the next poll.
+func (d *Door) PollInput() (TimedInput, bool, error) {
+	s, err := d.enter()
+	if err != nil {
+		return TimedInput{}, false, err
+	}
+	defer s.mu.Unlock()
+	var ms uint64
+	e, ok, err := s.readUntil(native.Wait{Arrival: &ms})
+	return TimedInput{e, time.Duration(ms) * time.Millisecond}, ok, err
+}
+
 // PollEvent checks for queued input. V6 can wait up to 250 ms between
 // bytes when translating a partial escape sequence during a zero wait.
 func (d *Door) PollEvent() (Event, bool, error) { return d.ReadEventTimeout(0) }

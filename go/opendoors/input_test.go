@@ -57,6 +57,9 @@ func TestInput(t *testing.T) {
 				must(t, cfg.Run(func(d *od.Door) error {
 					switch scenario {
 					case "local":
+						if _, ok, err := d.PollInput(); ok || err != nil {
+							t.Fatal(ok, err)
+						}
 						if _, ok, err := d.PollEvent(); ok || err != nil {
 							t.Fatal(ok, err)
 						}

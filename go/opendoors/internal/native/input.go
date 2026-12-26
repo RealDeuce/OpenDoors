@@ -34,6 +34,7 @@ type Sample struct {
 // Wait uses the native session clock. A finite deadline must be shared
 // by every continuation byte and by V6's escape sequence translator.
 type Wait struct {
+	Arrival  *uint64
 	seconds  C.DWORD
 	fraction C.WORD
 	timed    bool
@@ -83,13 +84,20 @@ func Input(wait Wait, raw bool) (Sample, bool, int) {
 
 func InputMode(wait Wait, mode int) (Sample, bool, int) {
 	flags := [...]C.WORD{C.GETIN_RAWCTRL, C.GETIN_NORMAL, C.GETIN_RAW}[mode]
-	if code := Flush(); code != 0 {
-		return Sample{}, false, code
+	if wait.Arrival == nil {
+		if code := Flush(); code != 0 {
+			return Sample{}, false, code
+		}
 	}
 	var event C.tODInputEvent
 	var ok C.BOOL
 	C.odgo_begin()
-	if wait.timed {
+	if wait.Arrival != nil {
+		var seconds C.DWORD
+		var ms C.WORD
+		ok = C.od_poll_input(&event, flags, &seconds, &ms)
+		*wait.Arrival = uint64(seconds)*1000 + uint64(ms)
+	} else if wait.timed {
 		ok = C.od_get_input_until(&event, wait.seconds, wait.fraction, flags)
 	} else {
 		ok = C.od_get_input(&event, C.tODMilliSec(wait.seconds), flags)

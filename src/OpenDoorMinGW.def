@@ -119,3 +119,4 @@ EXPORTS
    od_display_name=od_display_name@0 @114
    od_terminal_fits=od_terminal_fits@8 @115
    od_get_geometry=od_get_geometry@4 @116
+   od_poll_input=od_poll_input@16 @117

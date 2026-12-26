@@ -235,3 +235,5 @@ EXPORTS
    od_terminal_fits=_od_terminal_fits@8 @229
    _od_get_geometry@4=_od_get_geometry@4 @230
    od_get_geometry=_od_get_geometry@4 @231
+   _od_poll_input@16=_od_poll_input@16 @232
+   od_poll_input=_od_poll_input@16 @233

@@ -80,7 +80,8 @@ pub use hooks::{
     OperatorKeys, TimeMessageHook,
 };
 pub use input::{
-    ByteEvent, ByteKey, Connection, InputEvent, InputMode, InputSource, InputWait, Key, ReadOptions,
+    ByteEvent, ByteKey, Connection, InputEvent, InputMode, InputSource, InputWait, Key,
+    ReadOptions, TimedInput,
 };
 pub use output::{ColorMarkup, ColorWord, Destination, FileDisplay, ListingColors, SendError};
 pub use policy::{

@@ -185,6 +185,18 @@ with config as door:
         assert (g.columns, g.rows, g.row_source) == want
         assert (g.page_length, g.page_source, g.column_source) == (23, want[2], want[2])
     door.print("Renée `%> ")
+    if scenario == "frame":
+        while not door.key_pending():
+            door.sleep(timedelta(milliseconds=1))
+        assert door.poll_input() is None
+        door.print("!")
+        for _ in range(10):
+            door.sleep(timedelta(milliseconds=10))
+            door.poll()
+        e = door.poll_input()
+        assert e.event.key.kind == KeyKind.UP
+        assert e.arrival + timedelta(milliseconds=30) <= door.elapsed
+        assert door.poll_input().event.key.char == "🔑"
     if scenario == "literal" or scenario == "fallback":
         graphics = scenario == "literal"
         assert door.supports_color == door.supports_cursor == graphics

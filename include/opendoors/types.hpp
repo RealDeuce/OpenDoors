@@ -170,5 +170,10 @@ struct event {
     origin source;
 };
 
+struct timed_input {
+    opendoors::event event;
+    std::chrono::milliseconds arrival;
+};
+
 } // namespace opendoors
 #endif
