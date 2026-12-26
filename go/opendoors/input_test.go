@@ -132,7 +132,7 @@ func TestInput(t *testing.T) {
 							}
 						}
 						send(t, peer, "0200\r\n\r\nx2")
-						if _, err := d.ReadInt(5, 20, od.IntOptions{}); !errors.Is(err, od.ErrInvalidInput) {
+						if _, err := d.ReadIntStyled(5, 20, od.IntOptions{}, 14); !errors.Is(err, od.ErrInvalidInput) {
 							t.Fatal(err)
 						}
 						zero := int32(0)

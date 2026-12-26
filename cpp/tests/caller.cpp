@@ -134,7 +134,14 @@ int main(int argc, char** argv)
     } else if (scenario == "run_from") {
         auto record = drop_record::detect("door.sys");
         record.name = "Edited copy";
-        auto name = cfg.run_from(record, [](door& d) { return d.user().name; });
+        auto method = record.transport();
+        record.connection = "telnet";
+        CHECK(record.transport() == method && !record.handle());
+        auto name = cfg.run_from(record, [&](door& d) {
+            auto info = d.launch_info();
+            CHECK(info.format == record.format && info.number == record.number);
+            return d.user().name;
+        });
         CHECK(name == "Fixture Caller");
         CHECK(od_get_exit_info());
     } else if (scenario == "run_from_failure") {

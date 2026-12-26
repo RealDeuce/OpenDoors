@@ -141,6 +141,8 @@ func caller(t *testing.T, scenario string) {
 			return err
 		}
 		saved = u
+		launch, err := d.LaunchInfo()
+		must(t, err)
 		sys, err := d.System()
 		if err != nil {
 			return err
@@ -186,10 +188,16 @@ func caller(t *testing.T, scenario string) {
 				t.Fatal(sys, term, left)
 			}
 		case "door32":
+			if launch.Format != od.DropDoor32 || !launch.Local || launch.ID != "17" || launch.Number != "17" {
+				t.Fatal(launch)
+			}
 			if u.Name != "Fixture Caller" || u.Alias != "Fixture Alias" || u.Security != 42 || sys.Node != 3 || string(u.ID.Bytes()) != "17:Fixture Caller" || left.Duration != time.Hour {
 				t.Fatal(u, sys, left)
 			}
 		case "doordrop":
+			if launch.Format != od.DropDoorDrop || !launch.Local || launch.ID != "Case-42" || launch.Number != "" {
+				t.Fatal(launch)
+			}
 			if u.Name != "Renée" || u.Alias != "猫" || string(u.ID.Bytes()) != "Case-42" || u.Security != 42 || sys.Name != "Café" {
 				t.Fatal(u, sys)
 			}
@@ -208,6 +216,9 @@ func caller(t *testing.T, scenario string) {
 				t.Fatal(updated.Alias)
 			}
 		case "bbsdev":
+			if launch.Format != od.DropBBSDev || !launch.Local || launch.ID != "🔑:42" || launch.Number != "" {
+				t.Fatal(launch)
+			}
 			if u.Name != "Renée" || u.Alias != u.Name || string(u.NameBytes()) != "Renée" || u.Security != 65535 || string(u.ID.Bytes()) != "🔑:42" || sys.Name != "The Café" || sys.Sysop != "Jörg" || sys.Node != 7 || term.Rows != 33 || term.Columns != 100 || term.Encoding != od.CP437 || !left.AtMaximum {
 				t.Fatal(u, sys, term, left)
 			}
@@ -297,6 +308,14 @@ func TestInspectDropFile(t *testing.T) {
 	}
 	if r.Name != "Renée" || string(r.NameBytes) != "Ren\x82e" || r.Number != "2147483647" || r.Alias != "RealDeuce" || r.Connection != "local" {
 		t.Fatal(r)
+	}
+	r.Connection = "telnet"
+	r.Endpoint = "42"
+	if _, ok := r.Handle(); ok || r.Transport() != od.TransportLocal {
+		t.Fatal("local placeholder became an inherited handle")
+	}
+	if n, ok := r.BaudRate(); !ok || n != 0 {
+		t.Fatal("lost zero baud")
 	}
 	saved, err := r.Source()
 	if err != nil || *saved.Baud != "0" || saved.LocalDisplay != nil {

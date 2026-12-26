@@ -14,6 +14,15 @@ func TestSettings(t *testing.T) {
 		isolated(t, "TestSettings", "records", true, func(t *testing.T) {
 			cfg, _ := remote(t, false, "UTF-8", true)
 			must(t, cfg.Run(func(d *od.Door) error {
+				budget, at, err := d.SampleTime()
+				must(t, err)
+				now, err := d.Elapsed()
+				must(t, err)
+				effective, err := d.EffectiveTime()
+				must(t, err)
+				if at > now || budget.Source != effective.Source {
+					t.Fatal(budget, at, now, effective)
+				}
 				original, err := d.Settings()
 				must(t, err)
 				if original.Connection.InfoType != od.DropBBSDev || original.System.Name != "Fixture" {

@@ -7,6 +7,7 @@
 
 using namespace opendoors;
 using namespace std::literals;
+static_assert(std::is_nothrow_move_assignable_v<file_lock>);
 static_assert(!std::is_copy_constructible_v<door> && !std::is_move_constructible_v<door>);
 static_assert(!std::is_copy_assignable_v<door> && !std::is_move_assignable_v<door>);
 static_assert(std::is_nothrow_destructible_v<door>);
@@ -34,6 +35,8 @@ int main(int argc, char** argv)
 #endif
     if (scenario == "handoff") {
         auto d = local.notifications().open();
+        auto [budget, at] = d.sample_time();
+        CHECK(at <= d.elapsed() && budget.source == d.effective_time().source);
         auto w = d.open_window({0, 0, 16, 5});
         std::thread([&] {
             d.poll();
