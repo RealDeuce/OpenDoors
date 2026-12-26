@@ -24,6 +24,30 @@ fn child() -> Result<()> {
         return Ok(());
     };
     let builder = Door::builder().silent();
+    if matches!(case.as_str(), "telnet_fin" | "raw_fin") {
+        let telnet = case == "telnet_fin";
+        let mut peer = socket::pair(telnet, "IBM437", true);
+        let mut d = builder
+            .drop_file(if telnet { "door32.sys" } else { "BBSDEV.DRP" })
+            .init()?;
+        peer.write_all(b"xq")?;
+        peer.shutdown(std::net::Shutdown::Write)?;
+        await_queue(&mut d)?;
+        d.poll()?;
+        assert_eq!(d.read_key()?, Key::Char('x'));
+        d.poll()?;
+        assert_eq!(d.read_key()?, Key::Char('q'));
+        assert!(matches!(
+            d.read_event_timeout(Duration::from_secs(2)),
+            Err(Error::Disconnected | Error::SessionEnded)
+        ));
+        assert_eq!(
+            opendoors::exit_info().unwrap().reason,
+            opendoors::ExitReason::CarrierLost
+        );
+        println!("completed");
+        return Ok(());
+    }
     #[cfg(unix)]
     if case == "stdio_replay" {
         let mut d = builder
@@ -297,6 +321,14 @@ fn child() -> Result<()> {
     d.finish()?;
     println!("completed");
     Ok(())
+}
+
+#[test]
+fn socket_half_close() {
+    for case in ["telnet_fin", "raw_fin"] {
+        let f = Fixture::new(case);
+        success(&mut f.command(case));
+    }
 }
 
 #[test]
