@@ -67,6 +67,7 @@ pub const OD_READ_LOCAL_CR: u32 = 64;
 pub const OD_READ_REMOTE_CR: u32 = 128;
 pub const OD_READ_DISCARD: u32 = 256;
 pub const OD_READ_CONTROLS: u32 = 512;
+pub const OD_READ_CP437_ONLY: u32 = 4096;
 pub const OD_PAUSE_INLINE: u32 = 1024;
 pub const OD_PAUSE_ATTRIBUTE: u32 = 2048;
 pub const OD_READ_ERROR: u32 = 0;

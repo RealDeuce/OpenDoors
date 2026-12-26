@@ -392,6 +392,10 @@ try {
         assert(d.read_line_with(4, o) == "🔑");
         o.echo = o.newline = true;
         assert(d.answer_with("PQ", 'P', o) == 'P');
+        assert(d.read_char() == U'🔑');
+        o = {}; o.echo = true;
+        assert(d.read_char(o, char_policy::cp437) == U'é');
+        assert(d.read_char({}, char_policy::cp437_controls) == 8);
         assert(d.read_char() == U'a');
         assert(d.answer_with("PQ") == 'Q');
         o = {}; o.cancel = 3;

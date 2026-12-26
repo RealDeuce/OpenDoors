@@ -129,6 +129,7 @@ class Surface(unittest.TestCase):
 
         root = Path(__file__).resolve().parents[2]
         self.assertIn("discard", inspect.signature(opendoors.Door.read_cp437).parameters)
+        self.assertIn("cp437_only", inspect.signature(opendoors.Door.read_char).parameters)
         self.assertIn("controls", inspect.signature(opendoors.Door.read_char).parameters)
         startup = set(opendoors._Startup.__annotations__)
         self.assertTrue({"wildcat_companions", "drop_file_writeback", "initial_rip_clear", "local_stdio"} <= startup)

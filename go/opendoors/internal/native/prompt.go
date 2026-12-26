@@ -21,12 +21,12 @@ const (
 )
 
 type PromptOptions struct {
-	Echo, Newline, NoEdit, UTF8 bool
-	Discard, Controls           bool
-	Mask, Cancel                byte
-	Default                     rune
-	AfterCR                     [2]bool
-	End                         Wait
+	Echo, Newline, NoEdit, UTF8  bool
+	Discard, Controls, CP437Only bool
+	Mask, Cancel                 byte
+	Default                      rune
+	AfterCR                      [2]bool
+	End                          Wait
 }
 
 func (options PromptOptions) native() C.tODReadOptions {
@@ -42,6 +42,9 @@ func (options PromptOptions) native() C.tODReadOptions {
 	}
 	if options.Discard {
 		o.flags |= C.OD_READ_DISCARD
+	}
+	if options.CP437Only {
+		o.flags |= C.OD_READ_CP437_ONLY
 	}
 	if options.Controls {
 		o.flags |= C.OD_READ_CONTROLS

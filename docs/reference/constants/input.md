@@ -440,6 +440,11 @@ as an extended Delete key and skipped even when editing is enabled.
 Ignore excess and unrepresentable line characters. Backspace edits the
 last accepted character. Integer validation always checks the full answer.
 
+### `OD_READ_CP437_ONLY`
+
+Skip unmappable characters before echo in unrestricted single-character
+reads. Combine with the controls option to accept Backspace.
+
 ### `OD_READ_CONTROLS`
 
 When reading one unrestricted character, return controls including

@@ -589,6 +589,8 @@ typedef struct
 #define OD_READ_DISCARD           0x0100
 #define OD_READ_CONTROLS          0x0200
 
+#define OD_READ_CP437_ONLY        0x1000
+
 #define OD_PAUSE_INLINE           0x0400
 #define OD_PAUSE_ATTRIBUTE        0x0800
 

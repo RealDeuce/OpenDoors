@@ -22,6 +22,7 @@ type ReadOptions struct {
 	Echo, Newline, NoEdit bool
 	Mask, Cancel          byte
 	Discard               bool // Ignore excess and unrepresentable line input. Integers stay strict.
+	CP437Only             bool // Skip unmappable characters before echo in ReadChar only.
 	Controls              bool // Allow controls except NUL in ReadChar. Remote DEL is skipped as extended Delete.
 	Deadline              *time.Duration
 	_                     struct{}
@@ -163,7 +164,7 @@ func (s *session) prepareRead(o ReadOptions) (native.PromptOptions, error) {
 		return native.PromptOptions{}, ErrUnsupported
 	}
 	opts := native.PromptOptions{Echo: o.Echo, Newline: o.Newline, NoEdit: o.NoEdit, Mask: o.Mask, Cancel: o.Cancel,
-		AfterCR: s.decoder.afterCR, Discard: o.Discard, Controls: o.Controls}
+		AfterCR: s.decoder.afterCR, Discard: o.Discard, Controls: o.Controls, CP437Only: o.CP437Only}
 	if o.Deadline != nil {
 		opts.End, err = absolute(*o.Deadline)
 		if err != nil {

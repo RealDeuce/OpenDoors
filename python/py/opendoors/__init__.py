@@ -2464,7 +2464,7 @@ class Door:
     def _read_prompt(self, capacity: int, utf8: bool, keys: str | None, default: str | None,
                      echo: bool, newline: bool, edit: bool, mask: bytes | None,
                      cancel: int, deadline: timedelta | None, *, discard: bool = False,
-                     controls: bool = False) -> bytes | None:
+                     controls: bool = False, cp437_only: bool = False) -> bytes | None:
         _number("capacity", capacity, 1, 65534)
         if mask is not None and (not isinstance(mask, bytes) or len(mask) != 1
                                  or mask[0] < 32 or mask[0] == 127):
@@ -2476,7 +2476,7 @@ class Door:
         display = (echo, newline, not edit, mask[0] if mask else 0,
                    _number("cancel", cancel, 0, 255),
                    InputSource.LOCAL in self._after_cr, InputSource.REMOTE in self._after_cr,
-                   discard, controls)
+                   discard, controls, cp437_only)
         with self._operation() as session:
             try:
                 return session.read_prompt(capacity, utf8, display, keys, default, deadline)
@@ -2571,10 +2571,11 @@ class Door:
                                  discard=discard)
 
     def read_char(self, *, echo: bool = False, newline: bool = False, mask: bytes | None = None,
-                  cancel: int = 0, deadline: timedelta | None = None, controls: bool = False) -> str | None:
+                  cancel: int = 0, deadline: timedelta | None = None, controls: bool = False,
+                  cp437_only: bool = False) -> str | None:
         """Skip extended keys, including remote DEL. Set controls to accept nonzero control characters."""
         data = self._read_prompt(4, True, "", None, echo, newline, False, mask, cancel, deadline,
-                                 controls=controls)
+                                 controls=controls, cp437_only=cp437_only)
         return None if data is None else data.decode()
 
     def answer(self, choices: str, *, default: str | None = None, echo: bool = False,

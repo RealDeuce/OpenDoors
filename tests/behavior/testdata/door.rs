@@ -568,6 +568,14 @@ fn main() -> Result<()> {
         o.newline = true;
         assert_eq!(d.answer_with("PQ", Some('P'), o)?, Some('P'));
         o = ReadOptions::default();
+        assert_eq!(d.read_char(o)?, Some('🔑'));
+        o.cp437_only = true;
+        o.echo = true;
+        assert_eq!(d.read_char(o)?, Some('é'));
+        o.echo = false;
+        o.controls = true;
+        assert_eq!(d.read_char(o)?, Some('\x08'));
+        o = ReadOptions::default();
         assert_eq!(d.read_char(o)?, Some('a'));
         assert_eq!(d.answer_with("PQ", None, o)?, Some('Q'));
         o.cancel = 3;

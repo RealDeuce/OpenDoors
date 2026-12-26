@@ -238,7 +238,7 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder, policy):
                 if not select.select([peer], [], [], max(0, end - time.monotonic()))[0]:
                     raise TimeoutError("CR should complete the first read")
                 output.extend(peer.recv(1))
-                keys = "\néx\b\n🔑\r\n\x1b[A\r\n\x1b[Aaq\x03p".encode()
+                keys = "\néx\b\n🔑\r\n\x1b[A\r\n\x1b[A🔑🔑é🔑\x7f\x08aq\x03p".encode()
             if scenario == "lf":
                 keys = b"a\nb\rp"
             if scenario == "chat":
@@ -441,7 +441,7 @@ def exercise(language, program, case, root):
                          "silent-warning": (b"", b"")}[scenario]
         equal("editing through warning", wire, prompt + before + b"[warn]" + after)
     elif scenario == "prompt":
-        equal("prompt echo", wire, prompt + b"|**\b \bP\r\n")
+        equal("prompt echo", wire, prompt + b"|**\b \bP\r\n\xc3\xa9")
     elif scenario == "deadline":
         equal("already reached", wire, prompt + b"Done!")
     elif scenario in ("limit", "hostcut"):

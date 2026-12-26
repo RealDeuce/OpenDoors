@@ -174,6 +174,8 @@ pub struct ReadOptions {
     pub discard: bool,
     /// Accept controls except NUL in [Door::read_char]. Remote DEL is extended Delete and is skipped.
     pub controls: bool,
+    /// Skip characters outside CP437 before echo in [Door::read_char] only.
+    pub cp437_only: bool,
     /// Printable CP437 echo mask. Zero echoes the input itself.
     pub mask: u8,
     /// Character code which cancels the response. Zero disables cancellation.

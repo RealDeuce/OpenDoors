@@ -138,6 +138,8 @@ duration. Test a shorter BBSDEV deadline and a DOORDROP limit in seconds.
   A door allowance continues across prompts and native blocking calls.
 * Use `ReadOptions{Discard: true}` for permissive CP437 lines and
   `ReadOptions{Controls: true}` for Backspace or other control responses.
+  Use `d.ReadChar(od.ReadOptions{Controls: true, CP437Only: true})` to
+  skip unmappable characters as well. Remote DEL remains extended Delete.
   Warnings can arrive during a read. Keep that read active. The prompt
   preserves the answer, including masked and hidden input. If your
   message moves the cursor, include any needed cursor restoration.

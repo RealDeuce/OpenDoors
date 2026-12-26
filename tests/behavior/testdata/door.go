@@ -584,6 +584,11 @@ func main() {
 			if value(d.AnswerWith("PQ", 'P', od.ReadOptions{Echo: true, Newline: true})) != 'P' {
 				panic("default")
 			}
+			if value(d.ReadChar(od.ReadOptions{})) != '🔑' ||
+				value(d.ReadChar(od.ReadOptions{CP437Only: true, Echo: true})) != 'é' ||
+				value(d.ReadChar(od.ReadOptions{CP437Only: true, Controls: true})) != 8 {
+				panic("CP437 character filtering")
+			}
 			if value(d.ReadChar(od.ReadOptions{})) != 'a' || value(d.AnswerWith("PQ", 0, od.ReadOptions{})) != 'Q' {
 				panic("choice")
 			}

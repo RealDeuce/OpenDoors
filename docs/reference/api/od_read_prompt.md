@@ -40,6 +40,11 @@ one CP437 cell per character, substituting `?` for unmappable Unicode.
 Use [the session clock](od_get_time.md) for one deadline across the entire
 operation. A deadline that has already passed consumes no input.
 
+Use [`OD_READ_CP437_ONLY`](../constants/input.md#od_read_cp437_only) with empty choices to skip characters outside CP437 before echo or masking.
+Skipped input leaves the absolute deadline unchanged. The filter
+operates independently of control-key acceptance. It leaves line,
+choice and numeric validation unchanged.
+
 ## Return value
 
 Returns [`OD_READ_OK`](../constants/input.md#od_read_ok) with a terminated

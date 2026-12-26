@@ -94,3 +94,4 @@ type	tODGlyph	od_canvas_put	Retained Unicode and indexed VT frames.
 struct-field	tODGlyph.scalar tODGlyph.width tODGlyph.attribute tODGlyph.foreground tODGlyph.background	od_canvas_put	Retained Unicode and indexed VT frames.
 constant	OD_CANVAS_REMOTE OD_CANVAS_UTF8 OD_CANVAS_INDEXED OD_CANVAS_WIDE	od_canvas_present	Retained Unicode and indexed VT frames.
 constant	OD_DROP_ALLOW_BLANK_ACCOUNT	od_inspect_dropfile_ex	Allow an empty DOOR32 account field.
+constant	OD_READ_CP437_ONLY	od_read_prompt	Filter single characters before echo.

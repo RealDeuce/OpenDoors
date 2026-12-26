@@ -380,6 +380,9 @@ with config as door:
         assert door.read_cp437(8, echo=True, mask=b"*") == b"\x82"
         assert door.read_line_with(4) == "🔑"
         assert door.answer("PQ", default="P", echo=True, newline=True) == "P"
+        assert door.read_char() == "🔑"
+        assert door.read_char(cp437_only=True, echo=True) == "é"
+        assert door.read_char(cp437_only=True, controls=True) == "\b"
         assert door.read_char() == "a"
         assert door.answer("PQ") == "Q"
         assert door.read_line_with(8, cancel=3) is None

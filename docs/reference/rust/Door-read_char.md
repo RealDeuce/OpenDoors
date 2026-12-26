@@ -21,6 +21,11 @@ characters. Remote DEL (`0x7F`) decodes to the extended Delete key and
 is skipped, like Up. NUL is skipped. The cancel key takes precedence
 for character events.
 
+Use `ReadOptions.cp437_only` to skip characters outside CP437 before echo or masking.
+Skipped input leaves the absolute deadline unchanged. The filter
+operates independently of control-key acceptance. It leaves line,
+choice and numeric validation unchanged.
+
 ## Return value
 
 Returns `Some` with the response or `None` on cancellation.

@@ -585,6 +585,12 @@ int main(int argc, char **argv)
       o.flags = OD_READ_ECHO | OD_READ_NEWLINE | OD_READ_DEFAULT;
       o.default_value = 'P';
       assert(od_read_prompt(line, 2, "PQ", &o) == OD_READ_OK && line[0] == 'P');
+      o.flags = OD_READ_UTF8;
+      assert(od_read_prompt(line, 5, "", &o) == OD_READ_OK && !strcmp(line, "\360\237\224\221"));
+      o.flags = OD_READ_CP437_ONLY | OD_READ_ECHO;
+      assert(od_read_prompt(line, 2, "", &o) == OD_READ_OK && (BYTE)line[0] == 0x82);
+      o.flags = OD_READ_CP437_ONLY | OD_READ_CONTROLS;
+      assert(od_read_prompt(line, 2, "", &o) == OD_READ_OK && line[0] == 8);
       o.flags = 0;
       assert(od_read_prompt(line, 2, "", &o) == OD_READ_OK && line[0] == 'a');
       assert(od_read_prompt(line, 2, "PQ", &o) == OD_READ_OK && line[0] == 'Q');

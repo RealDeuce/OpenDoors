@@ -102,6 +102,11 @@ Keep the remote DEL interpretation and strict numeric input.
   rejected a twelfth line and the new mode bit. The shared `identity`
   case checks both extension lines and blank accounts. Check that a
   missing account remains distinct from account zero in game records.
+* Character filtering. Before the fix, the owner run for
+  [od_read_prompt](../reference/api/od_read_prompt.md) returned and
+  echoed an unmappable character instead of waiting until the original
+  deadline. The `prompt` scenario checks Unicode, CP437, remote DEL and
+  Backspace in sequence and compares the exact echo.
 
 ## Phase 3 implementation plan
 

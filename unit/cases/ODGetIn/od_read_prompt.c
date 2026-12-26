@@ -44,6 +44,7 @@ BOOL utm_ODReadInput(tODInputEvent *ev, tODMilliSec timeout,
    UT_ASSERT_EQ_INT(GETIN_UNICODE | GETIN_RAWCTRL, flags);
    UT_ASSERT(!literal);
    UT_ASSERT_EQ_INT(1, depth);
+   UT_ASSERT_EQ_INT(!!(o.flags & OD_READ_DEADLINE), !!end);
    if(end)
    {
       UT_ASSERT_EQ_INT(3, end->dwSeconds);
@@ -154,6 +155,24 @@ static void editing(void)
 
 static void choices(void)
 {
+   setup("\002\001A");
+   o.flags = OD_READ_UTF8 | OD_READ_CP437_ONLY | OD_READ_ECHO;
+   UT_ASSERT_EQ_INT(OD_READ_OK, PROMPT(5,""));
+   UT_ASSERT(!strcmp(line,"A") && !strcmp(echo,"A"));
+   setup("\002\b");
+   o.flags = OD_READ_CP437_ONLY | OD_READ_CONTROLS;
+   UT_ASSERT_EQ_INT(OD_READ_OK, PROMPT(2,""));
+   UT_ASSERT_EQ_INT(8, line[0]);
+   setup("\002\002");
+   o.flags = OD_READ_UTF8 | OD_READ_CP437_ONLY | OD_READ_DEADLINE | OD_READ_ECHO;
+   o.seconds = 3;
+   o.milliseconds = 4;
+   UT_ASSERT_EQ_INT(OD_READ_TIMEOUT, PROMPT(5,""));
+   UT_ASSERT(!*echo && !*line);
+   setup("\002\n");
+   o.flags = OD_READ_UTF8 | OD_READ_CP437_ONLY;
+   UT_ASSERT_EQ_INT(OD_READ_OK, PROMPT(5,NULL));
+   UT_ASSERT(!strcmp(line,"\304\200"));
    setup("\002");
    o.flags = OD_READ_UTF8 | OD_READ_NEWLINE;
    UT_ASSERT_EQ_INT(OD_READ_INVALID, PROMPT(2,""));

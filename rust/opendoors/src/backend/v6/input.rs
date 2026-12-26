@@ -167,6 +167,9 @@ impl Session {
         if options.discard {
             flags |= sys::OD_READ_DISCARD;
         }
+        if options.cp437_only {
+            flags |= sys::OD_READ_CP437_ONLY;
+        }
         if options.controls {
             flags |= sys::OD_READ_CONTROLS;
         }

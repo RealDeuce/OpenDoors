@@ -47,7 +47,7 @@ public:
 };
 
 enum class line_policy { strict, discard };
-enum class char_policy { printable, controls };
+enum class char_policy { printable, controls, cp437, cp437_controls };
 
 struct choice_page {
     std::uint32_t first{}, total{};

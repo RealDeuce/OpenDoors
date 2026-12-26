@@ -228,7 +228,12 @@ inline std::optional<std::string> door::read_cp437(std::size_t capacity, read_op
 
 inline std::optional<char32_t> door::read_char(read_options options, char_policy policy)
 {
-    auto text = prompt(4, "", true, {}, options, policy == char_policy::controls ? OD_READ_CONTROLS : 0);
+    WORD flags = 0;
+    if (policy == char_policy::controls || policy == char_policy::cp437_controls)
+        flags |= OD_READ_CONTROLS;
+    if (policy == char_policy::cp437 || policy == char_policy::cp437_controls)
+        flags |= OD_READ_CP437_ONLY;
+    auto text = prompt(4, "", true, {}, options, flags);
     if (!text) return {};
     std::string_view view(*text);
     return detail::next_utf8(view, encoding_errors::strict);
