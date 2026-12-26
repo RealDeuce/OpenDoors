@@ -28,6 +28,11 @@ void utm_free(void *p) { UT_ASSERT_EQ_PTR(p,out); ++released; }
 tODResult utm_ODDirOpen(const char *path, WORD a, tODDirHandle *d)
 {
    UT_ASSERT(strstr(path,"*.*") != NULL);
+#ifdef ODPLAT_NIX
+   UT_ASSERT(a & DIR_ATTRIB_SYSTEM);
+#else
+   UT_ASSERT(!(a & DIR_ATTRIB_SYSTEM));
+#endif
    *d = ODPTR2HANDLE(&token, int);
    reads = 0;
    if(fail == 6) return kODRCGeneralFailure;

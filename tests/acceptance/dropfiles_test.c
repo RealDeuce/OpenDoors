@@ -1,6 +1,9 @@
 #include <stdlib.h>
 
 #include "test_support.h"
+#ifdef ODPLAT_NIX
+#include <sys/stat.h>
+#endif
 
 static int WriteLines(const char *name, const char *const *lines, size_t count)
 {
@@ -438,6 +441,30 @@ static int TestDoor32(void)
       if(!od_inspect_dropfile_ex("absent.dir", OD_DROP_SEARCH, &format, 1,
             &record,&category) || category != OD_DROP_MISSING) return 0;
    }
+#ifdef ODPLAT_NIX
+   {
+      INT order[] = {BBSDEVDRP, DOOR32SYS}, category;
+      FILE *probe;
+      int readable;
+      const char *issue;
+      static const char *const preferred[] = {
+         "1.0", "local", "", "Preferred", "fixture-user", "80", "25",
+         "Y", "N", "1.332", "", "IBM437", "en-US", "Fixture BBS",
+         "Test Board", "Test Sysop", "90", "1", "Y"
+      };
+      if(!WriteLines("BBSDEV.DRP", preferred, 19) || chmod("BBSDEV.DRP", 0))
+         return 0;
+      /* Privileged callers may still have read access. */
+      probe = fopen("BBSDEV.DRP", "r");
+      readable = probe != NULL;
+      if(probe) fclose(probe);
+      issue = od_inspect_dropfile_ex(".", OD_DROP_SEARCH, order, 2, &record, &category);
+      if(remove("BBSDEV.DRP")) return 0;
+      if(readable ? (issue || record->format != BBSDEVDRP) :
+         (!issue || category != OD_DROP_IO)) return 0;
+      if(!issue) od_free_dropfile(record);
+   }
+#endif
    return RunDropFile("door32.sys", DOOR32SYS, "Fixture Caller", FALSE);
 }
 

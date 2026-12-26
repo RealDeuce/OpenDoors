@@ -617,6 +617,12 @@ static BOOL ODDescribeLegacy(tODLaunch *launch)
          port += 3;
       }
    }
+   else
+   {
+      /* These three readers use atoi, unlike the single-digit COM fields.
+       * Keep the original endpoint spelling for the application. */
+      while(*port == '0' && port[1] >= '0' && port[1] <= '9') ++port;
+   }
    if(*port < '0' || *port > '9') return FALSE;
    info->connection = *port == '0' ? "local" : "serial";
    return TRUE;
@@ -694,7 +700,13 @@ static const char *ODFindLaunch(const char *dir, const INT *formats,
    *out++ = DIRSEP;
    strcpy(out, "*.*");
    launch->failure = OD_DROP_MISSING;
-   status = ODDirOpen(path, DIR_ATTRIB_ARCH | DIR_ATTRIB_RDONLY, &handle);
+   /* Unix marks files without owner read permission as system files.
+    * Rank them normally and let opening the winner decide access. */
+   status = ODDirOpen(path, DIR_ATTRIB_ARCH | DIR_ATTRIB_RDONLY
+#ifdef ODPLAT_NIX
+      | DIR_ATTRIB_SYSTEM
+#endif
+      , &handle);
 #ifdef ODPLAT_WIN32
    /* FindFirstFile can report PATH_NOT_FOUND for a regular file. */
    if(status == kODRCNoMatch)

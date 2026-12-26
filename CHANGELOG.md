@@ -8,6 +8,9 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Ranked Unix drop files before checking read access, so a denied
+  preferred file cannot silently select another caller. Inspecting
+  zero-padded TriBBS, CHAIN and SFDOORS ports now agrees with startup.
 - Preserved original account numbers on unchanged GAP and Wildcat DOOR.SYS,
   CHAIN.TXT, SFDOORS.DAT and TRIBBS.SYS writeback.
 - Fixed field alignment at legacy name boundaries. Direct and saved
