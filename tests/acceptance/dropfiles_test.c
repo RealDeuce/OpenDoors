@@ -18,7 +18,7 @@ static int WriteLines(const char *name, const char *const *lines, size_t count)
    return(fclose(file) == 0);
 }
 
-static int inspect, doorway_marker;
+static int inspect, doorway_marker, extended, negative;
 
 static int RunDropFile(const char *name, BYTE type, const char *user,
    BOOL eight_bit)
@@ -79,6 +79,11 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
       od_exit(0, FALSE);
       return(0);
    }
+   if(type == DOORSYS_WILDCAT && (strcmp(od_control.user_handle,"Fixture Alias") ||
+      strcmp(od_control.sysop_name,"Test Sysop") ||
+      strcmp(od_control.user_comment,"Fixture comment") ||
+      od_control.user_messages != 9 || od_control.user_downk != 200 ||
+      od_control.user_upk != 100)) return 0;
    if(type == DOORSYS_DRWY)
    {
       if(od_control.port != -1) return 0;
@@ -109,7 +114,7 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
          return 0;
       }
       if(!od_get_dropfile_source(written, &source) || !source.seconds ||
-         strcmp(source.seconds, "    2760.00")) return 0;
+         strcmp(source.seconds, negative ? "    -180.00" : "    2760.00")) return 0;
       od_free_dropfile(written);
    }
    fprintf(stderr, "%s: shut down\n", name);
@@ -147,7 +152,7 @@ static int TestDorinfo(void)
 
 static int TestChain(void)
 {
-   static const char *const lines[] = {
+   const char *lines[] = {
       "17", "Fixture Alias", "Fixture Caller", "N0CALL", "unused", "M",
       "unused", "01/01/80", "100", "30", "42", "0", "0", "1", "0",
       "2760", "unused", "unused", "unused", "KB", "0", "unused",
@@ -157,6 +162,7 @@ static int TestChain(void)
    FILE *file;
    char line[256];
    int i;
+   if(negative) lines[15] = "    -180.00";
    if(!WriteLines("chain.txt", lines, sizeof(lines) / sizeof(lines[0])) ||
       !RunDropFile("chain.txt", CHAINTXT, "Fixture Caller", TRUE)) return 0;
    file = fopen("chain.txt", "r");
@@ -316,21 +322,37 @@ static int TestGap(void)
 static int TestWildcat(void)
 {
    const char *lines[55];
-   FillGap(lines, sizeof(lines) / sizeof(lines[0]));
-   lines[35] = "extra";
-   lines[36] = "01-02-90";
-   lines[37] = "Test Sysop";
-   lines[38] = "Fixture Alias";
-   lines[39] = "23:30";
-   lines[40] = "Y";
-   lines[46] = "12:34";
-   lines[47] = "11:22";
-   lines[50] = "100";
-   lines[51] = "200";
-   lines[52] = "Fixture comment";
-   lines[54] = "9";
-   return(WriteLines("door.sys", lines, sizeof(lines) / sizeof(lines[0])) &&
-      RunDropFile("door.sys", DOORSYS_WILDCAT, "Fixture Caller", TRUE));
+   static const char *const suffix[] = {
+      "01-02-90","main","gen","Test Sysop","Fixture Alias","23:30","Y","N",
+      "Y","14","-4","07/07/90","12:34","11:22","6","3","100","200",
+      "Fixture comment","8","9","extra","1000","2000"
+   };
+   int count = extended ? 55 : 52;
+   int i;
+   FILE *file;
+   char line[256];
+   FillGap(lines, 31);
+   lines[17] = "3600";
+   memcpy(lines + 31, suffix, sizeof(suffix));
+   if(!WriteLines("door.sys", lines, count) ||
+      !RunDropFile("door.sys", DOORSYS_WILDCAT, "Fixture Caller", TRUE)) return 0;
+   file = fopen("door.sys","r");
+   if(!file) return 0;
+   lines[9] = "FIXTURE CALLER";
+   lines[35] = "FIXTURE ALIAS";
+   for(i = 0; i < count; ++i)
+   {
+      if(!fgets(line,sizeof(line),file)) break;
+      line[strcspn(line,"\r\n")] = 0;
+      if(strcmp(line,lines[i]))
+      {
+         fprintf(stderr,"field %d expected [%s], got [%s]\n",i+1,lines[i],line);
+         break;
+      }
+   }
+   i = i == count && fgetc(file) == EOF;
+   fclose(file);
+   return i;
 }
 
 static int TestCallinfo(void)
@@ -590,6 +612,8 @@ int main(int argc, char **argv)
       { "sysinfo", TestSysInfo },
       { "userinfo", TestUserInfo },
       { "chain", TestChain },
+      { "chain-negative", TestChain },
+      { "wildcat-extra", TestWildcat },
       { "sfdoors", TestSfdoors },
       { "doorway", TestDoorway },
       { "doorway-local", TestDoorwayLocal },
@@ -614,6 +638,8 @@ int main(int argc, char **argv)
       Cleanup();
       return !result;
    }
+   extended = argc > 1 && !strcmp(argv[1],"wildcat-extra");
+   negative = argc > 1 && !strcmp(argv[1],"chain-negative");
    doorway_marker = argc > 1 && !strcmp(argv[1], "doorway-local");
    inspect = argc == 3 && !strcmp(argv[2], "inspect");
    if(argc != 2 && !inspect)

@@ -431,6 +431,7 @@ void ODInitError(char *pszErrorText);
  * A non-NULL path records an opened file, even after a partial read. */
 typedef struct {
    char *path;
+   char *tail;         /* Uninterpreted lines following the 52 standard fields. */
    BOOL userInfo;      /* USERINFO.DAT (3.x), otherwise SYSINFO.DAT (4.x). */
    BYTE lines;         /* Zero until a complete record has been read. */
    DWORD rate;

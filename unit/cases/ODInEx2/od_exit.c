@@ -168,11 +168,17 @@ BOOL ODCALL utm_ODDropFileClose(tODDropFileWriter *writer) { (void)writer; retur
 BOOL ODCALL utm_ODDropFileWrite(tODDropFileWriter *writer, const void *data, size_t size)
 { (void)writer; (void)data; (void)size; return(TRUE); }
 static void utm_ODDropFileRecordWriteFailure(tODDropFileWriter *writer) { writer->nErrorCode = ERR_GENERALFAILURE; }
-static unsigned chain_line;
+static unsigned chain_line, tail_written;
 void utm_ODTextDropFileWrite(tODDropFileWriter *writer, const char *format, ...)
 {
    va_list ap;
    (void)writer;
+   if(odWildcat.tail && !strcmp(format, "%s"))
+   {
+      va_start(ap, format);
+      if(va_arg(ap, char *) == odWildcat.tail) ++tail_written;
+      va_end(ap);
+   }
    if(od_control.od_info_type == CHAINTXT && ++chain_line == 16)
    {
       /* Even 720 minutes in seconds exceeds a 16-bit int. */
@@ -263,6 +269,7 @@ static void reset_exit(void)
    btExitReason = 0;
    odWildcat.path = NULL;
    odWildcat.lines = 0;
+   odWildcat.tail = NULL;
    bLauncherSession = bLauncherDeadlineSet = FALSE;
    memset(&od_control, 0, sizeof(od_control)); bODInitialized = TRUE;
    szExitinfoBBSPath = "node/exitinfo.bbs";
@@ -571,7 +578,10 @@ static void covers_text_drop_file_formats(void)
    reset_exit(); od_control.od_info_type = DOORSYS_WILDCAT; od_control.od_noexit = TRUE;
    szOriginalCommLine[0] = 0;
    ut_drop_open = TRUE; btDoorSYSLock = 2; dwFileBPS = 9600;
+   odWildcat.tail = "extension\n";
+   tail_written = 0;
    od_control.user_error_free = TRUE; utt_od_exit(7, FALSE);
+   UT_ASSERT_EQ_UINT(1,tail_written);
    reset_exit(); od_control.od_info_type = DOORSYS_WILDCAT; od_control.od_noexit = TRUE;
    ut_drop_open = TRUE; dwFileBPS = 9600; od_control.user_error_free = FALSE;
    utt_od_exit(7, FALSE);

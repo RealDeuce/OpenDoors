@@ -545,6 +545,11 @@ static BOOL ODDescribeLegacy(tODLaunch *launch)
       while(*out == ' ') ++out;
       strcpy(r->name, out);
       out = r->name;
+      if(*out == '-')
+      {
+         ++out;
+         if(*out == '+') return FALSE;
+      }
       fraction = strchr(out, '.');
       if(fraction)
       {
@@ -585,7 +590,7 @@ static BOOL ODDescribeLegacy(tODLaunch *launch)
       if(r->count >= 52 + skip)
       {
          info->format = DOORSYS_WILDCAT;
-         info->alias = r->line[38 + skip];
+         info->alias = r->line[35 + skip];
       }
       if(!strncmp(port, "COM0:STDIO", 10))
       {

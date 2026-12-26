@@ -411,6 +411,8 @@ void ODReleaseDropPaths(void)
    free(odOverrides.path);
    free(szDropFilePath);
    free(szExitinfoBBSPath);
+   free(odWildcat.tail);
+   odWildcat.tail = NULL;
    free(odWildcat.path);
    odWildcat.path = NULL;
    odWildcat.lines = 0;
@@ -2636,9 +2638,8 @@ read_dorinfox:
           {                            /* GAP style DOOR.SYS */
              BOOL bComplete;
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
-             if(bInherited)
-                ODStringCopy(szOriginalCommLine, szIFTemp, sizeof(szOriginalCommLine));
-             else
+             ODStringCopy(szOriginalCommLine, szIFTemp, sizeof(szOriginalCommLine));
+             if(!bInherited)
 #endif
              {
                 BOOL bSocket = !strncmp(szIFTemp, "COM0:SOCKET", 11);
@@ -2840,81 +2841,99 @@ again:
              /* Read line 36. */
              if(ODLegacyGets((char *)apszDropFileInfo[14],80,pfDropFile)!=NULL)
              {
-                /* Read line 37. */
+                /* Field 32 */
+                apszDropFileInfo[7][strcspn(apszDropFileInfo[7], "\r\n")] = 0;
                 strncpy(od_control.user_birthday,apszDropFileInfo[7],8);
                 od_control.user_birthday[8]='\0';
 
-                /* Read line 38. */
+                /* Field 35 */
                 strncpy(od_control.sysop_name,apszDropFileInfo[13],39);
                 od_control.sysop_name[39]='\0';
                 ODStringToName(od_control.sysop_name);
 
-                /* Read line 39. */
+                /* Field 36 */
                 strncpy(od_control.user_handle,apszDropFileInfo[14],35);
                 od_control.user_handle[35]='\0';
                 ODStringToName(od_control.user_handle);
 
-                /* Read line 40. */
+                /* Field 37 */
                 if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto finished;
+                szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
                 strncpy(od_control.event_starttime, szIFTemp, 5);
                 od_control.event_starttime[5] = '\0';
 
-                /* Read line 41. */
+                /* Field 38 */
                 if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto finished;
                 if(szIFTemp[0]=='y' || szIFTemp[0]=='Y')
                    od_control.user_error_free=TRUE;
                 else
                    od_control.user_error_free=FALSE;
 
-                /* Read line 42. */
+                /* Field 39 */
                 if(ODLegacyGets((char *)apszDropFileInfo[7],80,pfDropFile)==NULL) goto finished;
-                /* Read line 43. */
+                /* Field 40 */
                 if(ODLegacyGets((char *)apszDropFileInfo[13],80,pfDropFile)==NULL) goto finished;
-                /* Read line 44. */
+                /* Field 41 */
                 if(ODLegacyGets((char *)apszDropFileInfo[14],80,pfDropFile)==NULL) goto finished;
-                /* Read line 45. */
+                /* Field 42 */
                 if(ODLegacyGets((char *)apszDropFileInfo[15],80,pfDropFile)==NULL) goto finished;
-                /* Read line 46. */
+                /* Field 43 */
                 if(ODLegacyGets((char *)apszDropFileInfo[16],80,pfDropFile)==NULL) goto finished;
 
-                /* Read line 47. */
+                /* Field 44 */
                 if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto finished;
+                szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
                 strncpy(od_control.user_logintime,szIFTemp,5);
                 od_control.user_logintime[5]='\0';
 
-                /* Read line 48. */
+                /* Field 45 */
                 if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto finished;
+                szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
                 strncpy(od_control.user_lasttime,szIFTemp,5);
                 od_control.user_lasttime[5]='\0';
 
-                /* Read line 49. */
+                /* Field 46 */
                 if(ODLegacyGets((char *)apszDropFileInfo[18],80,pfDropFile)==NULL) goto finished;
 
-                /* Read line 50. */
+                /* Field 47 */
                 if(ODLegacyGets((char *)apszDropFileInfo[19],80,pfDropFile)==NULL) goto finished;
 
-                /* Read line 51. */
+                /* Field 48 */
                 if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto finished;
                 od_control.user_upk=atoi(szIFTemp);
 
-                /* Read line 52. */
+                /* Field 49 */
                 if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto finished;
                 od_control.user_downk=atoi(szIFTemp);
 
-                /* Read line 53. */
+                /* Field 50 */
                 if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto finished;
                 strncpy(od_control.user_comment,szIFTemp,79);
                 od_control.user_comment[79]='\0';
                 od_control.user_comment[strcspn(od_control.user_comment, "\r\n")] = 0;
 
-                /* Read line 54. */
+                /* Field 51 */
                 if(ODLegacyGets((char *)apszDropFileInfo[20],80,pfDropFile)==NULL) goto finished;
 
-                /* Read line 55. */
+                /* Field 52 */
                 if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto finished;
                 od_control.user_messages=atoi(szIFTemp);
 
 
+                /* Keep extensions separate from the 52 published fields.
+                 * Allow the same twelve extra records as inspection. */
+                if(ODLegacyGets(szIFTemp, sizeof(szIFTemp), pfDropFile))
+                {
+                   unsigned count = 0;
+                   odWildcat.tail = (char *)malloc(12 * sizeof(szIFTemp));
+                   if(!odWildcat.tail) goto DropFileFail;
+                   odWildcat.tail[0] = 0;
+                   do
+                   {
+                      if(count++ == 12) goto DropFileFail;
+                      strcat(odWildcat.tail, szIFTemp);
+                   } while(ODLegacyGets(szIFTemp, sizeof(szIFTemp), pfDropFile));
+                }
                 od_control.od_info_type=DOORSYS_WILDCAT;
              }
           }

@@ -10,6 +10,7 @@ static INT utm_ODLaunchType(const char *s) { return node < 0 ? NO_DOOR_FILE : DO
 static INT utm_ODLaunchNode(const char *s) { return node; }
 BOOL utm_ODParseOpenHandle(const char *s, DWORD_PTR *n)
 {
+   if(*s == '+') ++s;
    if(!*s) return FALSE;
    *n = 0;
    while(*s)
@@ -61,6 +62,17 @@ static void layouts(void)
    utm_strcpy(r.line[15], "    2760.00");
    UT_ASSERT(describe(CHAINTXT,30));
    UT_ASSERT(!utm_strcmp(r.line[15],"    2760.00"));
+   utm_strcpy(r.line[15], "    -180.00");
+   UT_ASSERT(describe(CHAINTXT,30));
+   UT_ASSERT(!utm_strcmp(r.line[15],"    -180.00"));
+   utm_strcpy(r.line[15], "-60");
+   UT_ASSERT(describe(CHAINTXT,30));
+   utm_strcpy(r.line[15], "--60");
+   UT_ASSERT(!describe(CHAINTXT,30));
+   utm_strcpy(r.line[15], "-+1");
+   UT_ASSERT(!describe(CHAINTXT,30));
+   utm_strcpy(r.line[15], "-.00");
+   UT_ASSERT(!describe(CHAINTXT,30));
    utm_strcpy(r.line[15], "3600.00");
    UT_ASSERT(describe(CHAINTXT,30));
    utm_strcpy(r.line[15], " 120");
@@ -72,7 +84,7 @@ static void layouts(void)
    utm_strcpy(r.line[15], "120.50");
    UT_ASSERT(!describe(CHAINTXT,30));
    utm_strcpy(r.line[15], "  -60.00");
-   UT_ASSERT(!describe(CHAINTXT,30));
+   UT_ASSERT(describe(CHAINTXT,30));
    utm_strcpy(r.line[15], "1");
    UT_ASSERT(!describe(TRIBBSSYS,20)); /* Real is not a minute balance. */
    utm_strcpy(r.line[6], "1");
@@ -110,7 +122,7 @@ static void layouts(void)
    UT_ASSERT(describe(DOORSYS_GAP,55));
    UT_ASSERT(utm_strcmp("45",launch.info.endpoint)==0);
    UT_ASSERT_EQ_INT(DOORSYS_WILDCAT,launch.info.format);
-   UT_ASSERT_EQ_PTR(r.line[38],launch.info.alias);
+   UT_ASSERT_EQ_PTR(r.line[35],launch.info.alias);
    utm_strcpy(r.line[0],"COM0:HANDLE7");
    UT_ASSERT(describe(DOORSYS_GAP,31));
    utm_strcpy(r.line[0],"COM0:HANDLE?");

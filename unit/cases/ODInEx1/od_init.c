@@ -118,12 +118,13 @@ static BOOL utm_ODExitCompanion(char *path)
 #define UT_CUSTOM_MOCK_strupr
 #define UT_CUSTOM_MOCK_time
 
-#define UT_INIT_MAX_LINES 64
+#define UT_INIT_MAX_LINES 65
 #define UT_INIT_LINE_SIZE 128
 
 static int ut_queue_token;
 static int ut_file_token;
 static char ut_allocations[25][81];
+static char tail[3072];
 static char ut_lines[UT_INIT_MAX_LINES][UT_INIT_LINE_SIZE];
 static unsigned ut_line_count;
 static unsigned ut_read_count;
@@ -522,6 +523,11 @@ time_t utm_time(time_t *destination)
 void *utm_malloc(size_t size)
 {
    unsigned index = ut_malloc_count++;
+   if(index == 25)
+   {
+      UT_ASSERT(size <= sizeof(tail));
+      return ut_malloc_failure == 25 ? NULL : tail;
+   }
    UT_ASSERT_EQ_UINT(81, size);
    if((int)index == ut_malloc_failure)
       return NULL;
@@ -767,6 +773,7 @@ static void reset_init_fixture(void)
    ut_line_count = 0;
    ut_read_count = 0;
    ut_close_count = 0;
+   odWildcat.tail = NULL;
    ut_malloc_count = 0;
    ut_malloc_failure = -1;
    ut_open_fails = FALSE;
@@ -2138,6 +2145,7 @@ static void reads_gap_required_and_optional_lines(void)
    UT_ASSERT_EQ_INT(0, od_control.od_node);
    UT_ASSERT(od_control.od_force_local);
    UT_ASSERT_EQ_INT(COM_STDIO, od_control.od_com_method);
+   UT_ASSERT(!utm_strcmp("COM0:STDIO\n", szOriginalCommLine));
 
    prepare_gap();
    od_control.od_extended_info = TRUE;
@@ -2171,6 +2179,7 @@ static void reads_gap_required_and_optional_lines(void)
    UT_ASSERT_EQ_INT(TRUE, od_control.user_ansi);
    UT_ASSERT_EQ_INT(TRUE, od_control.user_error_free);
    UT_ASSERT_EQ_INT(12, od_control.user_messages);
+   UT_ASSERT(odWildcat.tail && !utm_strcmp(odWildcat.tail, "1\n1\n1\n"));
    UT_ASSERT_EQ_UINT(1, ut_set_user_8bit_calls);
    UT_ASSERT_EQ_INT(TRUE, ut_set_user_8bit_value);
 
@@ -2302,6 +2311,18 @@ static void distinguishes_gap_from_doorway(void)
 
 static void handles_gap_long_and_repeated_lines(void)
 {
+   prepare_gap();
+   ut_set_line(64, "overflow\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(NO_DOOR_FILE, od_control.od_info_type);
+   prepare_gap();
+   ut_malloc_failure = 25;
+   utt_od_init();
+   UT_ASSERT_EQ_INT(NO_DOOR_FILE, od_control.od_info_type);
+   prepare_gap();
+   ut_line_count = 52;
+   utt_od_init();
+   UT_ASSERT_NULL(odWildcat.tail);
    prepare_gap();
    ut_set_line(23, "skip,this\n");
    utt_od_init();

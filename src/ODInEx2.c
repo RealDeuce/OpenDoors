@@ -776,6 +776,8 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
             ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_comment);
             ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[20]);
             ODTextDropFileWrite(&TextDropFile,"%u\n",od_control.user_messages);
+            if(odWildcat.tail)
+               ODTextDropFileWrite(&TextDropFile,"%s",odWildcat.tail);
          }
 
          (void)ODDropFileClose(&TextDropFile);
