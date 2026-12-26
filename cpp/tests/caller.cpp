@@ -126,7 +126,7 @@ void configuration()
 
 int main(int argc, char** argv)
 {
-    static_assert(opendoors::api_revision == OD_API_REVISION && OD_API_REVISION >= 5);
+    static_assert(opendoors::api_revision == OD_API_REVISION && OD_API_REVISION >= 6);
     static_assert(std::is_same_v<decltype(std::declval<const drop_record&&>().name()), std::string>);
     static_assert(std::is_same_v<decltype(std::declval<drop_record&&>().id()), std::string>);
     CHECK(od_local_stdio_compatible(nullptr, TRUE));
