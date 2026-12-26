@@ -56,6 +56,13 @@ class Sessions(unittest.TestCase):
             assert record.number == "2147483647"
             assert record.name == "Renée" and record.name_bytes == b"Ren\\x82e"
             assert record.alias == "RealDeuce"
+            from dataclasses import replace
+            try:
+                replace(record, number="42")
+            except (TypeError, ValueError):
+                pass
+            else:
+                raise AssertionError("identity differs from the saved record")
         """)
 
     def test_file_lock(self):

@@ -984,6 +984,13 @@ class DropRecord:
     endpoint: str
     _saved: _native.SavedCaller = field(repr=False, compare=False)
 
+    def __post_init__(self) -> None:
+        # A frozen dataclass still permits dataclasses.replace().
+        if (self.path, self.format, self.encoding, self.name, self.alias, self.name_bytes,
+                self.alias_bytes, self.id, self.number, self.node, self.connection,
+                self.endpoint) != self._saved.fields():
+            raise ValueError("use launch overrides to change an inspected caller")
+
     @property
     def transport(self) -> DropTransport:
         """The saved connection before launch overrides."""
