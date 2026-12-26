@@ -235,5 +235,8 @@ class Surface(unittest.TestCase):
 
     def test_usage(self):
         """A launcher can display the portable synopsis without exiting."""
-        for flag in ("--local", "--drop", "--node", "--time", "--silent", "--telnet-binary", "--help"):
-            self.assertIn(flag, opendoors.USAGE)
+        for flag in ("--local", "--drop", "--node", "--time", "--silent", "--telnet-binary",
+                     "--username", "--time-left", "--security", "--location", "--graphics",
+                     "--bbs-name", "--handle", "--socket", "--cp437-utf8", "--columns", "--rows",
+                     "--help"):
+            self.assertRegex(opendoors.USAGE, rf"{flag}(?![a-z-])")

@@ -637,7 +637,7 @@ function	od_get_user_id	windows,unix,dos16,dos32	adapter	User and SystemInfo	che
 function	od_gettext	windows,unix,dos16,dos32	adapter	Door::cell and Door::read_cells	check_abi.py,screen.rs
 function	od_hotkey_menu	windows,unix,dos16,dos32	adapter	Vote services	check_abi.py,services.rs
 function	od_init	windows,unix,dos16,dos32	adapter	Session	check_abi.py,local.rs,lifecycle.rs
-function	od_input_str	windows,unix,dos16,dos32	raw	Equivalent byte editor tracks length including NUL via read_key_byte	check_abi.py,editors.rs
+function	od_input_str	windows,unix,dos16,dos32	raw	Byte editor preserves embedded NUL via read_key_byte, unlike a C string	check_abi.py,editors.rs
 function	od_kernel	windows,unix,dos16,dos32	adapter	Cooperative processing	check_abi.py,input.rs
 function	od_key_pending	windows,unix,dos16,dos32	adapter	InputEvent and line input	check_abi.py,input.rs
 function	od_list_files	windows,unix,dos16,dos32	adapter	Display files and listing policy	check_abi.py,display.rs

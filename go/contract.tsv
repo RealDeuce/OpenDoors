@@ -166,8 +166,8 @@ function	adapter	bridge	SetUnsolicitedOutput and scoped suppression	TestCapabili
 function	adapter	bridge	WriteRaw	TestTransport	od_send
 function	adapter	bridge	WithBitmap and Bitmap	TestBitmapWindow	od_local_bitmap_close od_local_bitmap_open od_local_bitmap_present od_local_bitmap_set_pointer_visible od_local_bitmap_wait
 function	adapter	bridge	SplitCommandLine	TestCapabilities	od_free_split_cmd_line od_split_cmd_line
-function	adapter	bridge	RunWith and launcher options	TestCapabilities	od_parse_cmd_line od_parse_cmd_line_cons
-function	adapter	bridge	RunWith and launcher options	TestCapabilities	ODConfigInit
+function	adapter	bridge	Setup.Arguments and Setup.GUICommandLine (native parser only)	TestCapabilities	od_parse_cmd_line od_parse_cmd_line_cons
+function	adapter	bridge	Setup.ConfigFile and Setup.UseDefaultConfig	TestCapabilities	ODConfigInit
 function	adapter	bridge	SaveLocalScreen and RestoreLocalScreen	TestCapabilities	od_restore_screen od_save_screen
 function	adapter	bridge	EditField and EditText	TestCapabilities	od_edit_str od_multiline_edit
 function	adapter	bridge	Setup.Personalities, DefaultPersonality and DefaultDraw	TestPersonality	od_add_personality pdef_od_onerow pdef_opendoors pdef_pcboard pdef_ra pdef_wildcat ODMPSEnable
@@ -184,8 +184,8 @@ function	raw	go	Encoding.Encode, Encoding.Decode and EncodeCP437	TestRecordEncod
 function	raw	go	WriteEmulated accepts one-byte fragments	TestOutput	od_emulate
 function	adapter	bridge	SendFileSection and ListFiles	TestCapabilities	od_list_files od_send_file_section
 function	adapter	bridge	Popup and ClosePopup	TestCapabilities	od_popup_menu
-function	adapter	bridge	Input byte queue and Choose	TestCapabilities	od_get_answer od_get_key
-function	raw	bridge	ReadLineRange	TestCapabilities	od_input_str
+function	adapter	bridge	ReadKeyByte, PollByte and Choose (native LF filter)	TestCapabilities	od_get_answer od_get_key
+function	raw	bridge	ReadLineRange (CP437 decoded to string, NUL terminates)	TestCapabilities	od_input_str
 function	adapter	bridge	Repeat	TestCapabilities	od_repeat
 function	raw	go	Print and WriteEncoded accept single characters or strings	TestOutput	od_disp_str od_putch
 global	adapter	bridge	Run and private lifecycle	TestLifecycle	od_control

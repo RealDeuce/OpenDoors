@@ -1058,6 +1058,7 @@ nav:
           - Raw C bindings: reference/rust/sys.md
   - Development:
       - Threading and session ownership: development/threading.md
+      - Cross-language behavior audit: development/behavior-audit.md
       - Breaking changes under consideration: development/compatibility-backlog.md
       - V7 API design: development/v7-api-design.md
       - Rust implementation plan: development/rust-implementation-plan.md

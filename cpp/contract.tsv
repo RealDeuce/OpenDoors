@@ -85,7 +85,7 @@ function	caller	Drop file path and readback	od_get_dropfile_path od_set_dropfile
 function	caller	Explicit launch overrides	od_set_overrides
 function	capabilities	Port, framing and terminal capabilities	od_set_dtr od_set_port od_autodetect od_get_user_8bit od_local_display_is_tty od_set_user_8bit
 function	capabilities	Screen cells, windows, popups and local snapshots	od_restore_screen od_save_screen od_popup_menu od_puttext od_window_create od_window_remove
-function	capabilities	Session command line and configuration	od_free_split_cmd_line od_parse_cmd_line od_parse_cmd_line_cons od_split_cmd_line ODConfigInit
+function	capabilities	Native command line and configuration, separate from parse_args	od_free_split_cmd_line od_parse_cmd_line od_parse_cmd_line_cons od_split_cmd_line ODConfigInit
 function	capabilities	Session-aware child processes	od_spawn od_spawnvpe
 function	display	Literal, encoded, emulated and file display	od_disp od_disp_emu od_send_file
 function	display	Screen coordinates, color and snapshots	od_clr_line od_clr_scr od_draw_box od_get_cursor od_gettext od_restore_screen_ex od_save_screen_ex od_save_screen_size od_scroll od_set_attrib

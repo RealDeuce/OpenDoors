@@ -1,0 +1,284 @@
+"""Exercise the same caller scenarios through five independent public consumers."""
+from contextlib import contextmanager
+import csv
+import json
+import os
+from pathlib import Path
+import select
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.dont_write_bytecode = True
+from build import HERE, ROOT, build
+
+# Name, graphics, username/UTF-8 override, live minutes, restored minutes.
+CASES = [
+    ("identity", "off", False, 7, 45),
+    ("legacy", "ansi", False, 20, 45),
+    ("handle", "off", False, 20, 45),
+    ("lost", "rip", False, 20, 45),
+    ("plain", "off", False, 20, 45),
+    ("lines", "off", False, 20, 45),
+    ("lf", "off", False, 20, 45),
+    ("registry", "off", False, 20, 45),
+    ("gap", "avatar", True, 20, 40),
+    ("bbsdev", "off", True, 20, 32767),
+    ("doordrop", "ansi", True, 2, 2),
+    ("stdio", "off", False, 20, 32767),
+]
+FLAGS = {"ansi": "100", "rip": "101", "avatar": "110", "off": "000"}
+
+
+def check_scope():
+    """Keep an explicit boundary even for operations with no shared test yet."""
+    manifest = json.loads((ROOT / "tests/acceptance/public-contract.json").read_text())
+    functions = {row["name"] for row in manifest["coverage"]
+                 if row["kind"] in ("function", "personality-function")}
+    total = len(functions)
+    covered = set()
+    named = set()
+    with (HERE / "scope.tsv").open(encoding="utf-8") as f:
+        rows = csv.reader(f, delimiter="\t")
+        next(rows)
+        for cases, names, boundary in rows:
+            if not cases or not names or not boundary.strip():
+                raise ValueError(f"incomplete scope entry on line {rows.line_num}")
+            for name in names.split():
+                if name not in functions:
+                    raise ValueError(f"unknown or repeated function {name}")
+                functions.remove(name)
+                if cases != "open":
+                    covered.add(name)
+                    named.update(cases.split())
+    if functions:
+        raise ValueError(f"functions without a review disposition: {sorted(functions)}")
+    equal("documented scenarios", named, {case[0] for case in CASES})
+    print(f"Shared scenarios exercise part of {len(covered)}/{total} native operations. "
+          f"{total - len(covered)} await comparison.", flush=True)
+
+
+def dropfile(root, scenario):
+    if scenario in ("bbsdev", "stdio"):
+        return root / "BBSDEV.DRP", (
+            "1.0\nstdio\n\nCaller\n🔑:7\n80\n25\nY\nN\n1.332\n\nIBM437\nen-US\n"
+            "Host\nOriginal BBS\nOperator\n42\n7\nN\n")
+    if scenario == "doordrop":
+        return root / "DOORDROP.INI", (
+            "[file]\nFILE_TIME=2026-10-31T12:00:00\nFILE_UTF8=1\n"
+            "[system]\nSYS_SOFTWARE=Host\nSYS_NAME=Original BBS\nSYS_OP=Op\nSYS_NODE_NUM=7\n"
+            "[session]\nTIME_LEFT=115\n[comm]\nCOMM_TYPE=local\n[user]\nUSER_REALNAME=Caller\n"
+            "USER_KEY=ID-7\n[terminal]\nTERM_TYPE=ansi\n[x-sbbs]\nX_SBBS_LEVEL=42\n")
+    if scenario == "gap":
+        fields = ["0"] * 31
+        for index, value in {0: "COM0:STDIO", 2: "8N1", 3: "7", 4: "N", 9: "Caller",
+                             10: "Home", 11: "555-1212", 12: "555-1213", 13: "unused",
+                             14: "42", 17: "2700", 18: "45", 19: "GR", 20: "30",
+                             23: "plain protocol", 24: "01-02-24", 25: "17"}.items():
+            fields[index] = value
+        return root / "door.sys", "\n".join(fields) + "\n"
+    if scenario == "identity":
+        return root / "door32.sys", "2\n0\n38400\nHost\n65553\nRealDeuce\nMixedCASE\n42\n45\n1\n7\n"
+    # Type 2 would normally select Telnet. Only the explicit connection is usable.
+    return root / "door32.sys", "2\n0\n38400\nHost\n17\nCaller\nAlias\n42\n45\n1\n7\n"
+
+
+def equal(label, actual, expected):
+    if actual != expected:
+        raise AssertionError(f"{label} expected {expected!r}, got {actual!r}")
+
+
+def child_env(scenario):
+    env = dict(os.environ, CASE=scenario, OPENDOORS_LOCAL_DISPLAY="off", PYTHONUTF8="1")
+    for name in ("PYTHONPATH", "PYTHONOPTIMIZE", "DOORDROP_INI", "BBSDEV_DRP", "TASK",
+                 "DOOR", "DORINFO", "RA", "BBS", "SBBSNNUM", "PCBOARD"):
+        env.pop(name, None)
+    return env
+
+
+@contextmanager
+def ticket_holder(root, scenario):
+    if scenario != "registry":
+        yield None
+        return
+    # The remote client polls while a separate local C session owns the ticket.
+    with subprocess.Popen([root.parent / "c"], cwd=root, stdin=subprocess.PIPE,
+                          stderr=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                          env=child_env("holder")) as holder:
+        try:
+            if not select.select([holder.stderr], [], [], 5)[0]:
+                raise TimeoutError("C ticket holder")
+            equal("ticket holder", holder.stderr.readline(), b"ready\n")
+            yield holder
+        finally:
+            if holder.poll() is None:
+                holder.kill()
+
+
+def exchange(cmd, root, scenario, stream, peer, prompt, holder):
+    env = dict(child_env(scenario), BBSDEV_DRP="invalid-relative-path", TASK="9")
+    stdio = scenario == "stdio"
+    child = subprocess.Popen(cmd, cwd=root, env=env, stdin=subprocess.PIPE,
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             pass_fds=() if stdio else (stream.fileno(),))
+    stream.close()
+    output = bytearray()
+    source = child.stdout if stdio else peer
+    end = time.monotonic() + 8
+    try:
+        # No typeahead until a complete prompt has actually reached the caller.
+        while prompt not in output:
+            if not select.select([source], [], [], max(0, end - time.monotonic()))[0]:
+                raise TimeoutError("prompt")
+            part = os.read(source.fileno(), 4096)
+            if not part:
+                break
+            output.extend(part)
+            if len(output) > 16384:
+                raise ValueError("excessive caller output")
+        if prompt in output:
+            keys = b"a\bB\r\nC\r0200\rxp" if scenario == "lines" else b"xp"
+            if scenario == "lf":
+                keys = b"a\nb\rp"
+            if holder:
+                holder.communicate(b"x", timeout=5)
+                equal("holder shutdown", holder.returncode, 0)
+            if scenario == "lost":
+                peer.close()
+            elif stdio:
+                child.stdin.write(keys)
+                child.stdin.flush()
+            else:
+                peer.sendall(keys)
+        # Keep stdin open until the child exits. EOF is a separate disconnect.
+        child.wait(timeout=max(0.1, end - time.monotonic()))
+        stdout, stderr = child.communicate()
+        if stdio:
+            output.extend(stdout)
+        elif scenario != "lost":
+            peer.settimeout(1)
+            while part := peer.recv(4096):
+                output.extend(part)
+    except (OSError, ValueError, AssertionError, subprocess.TimeoutExpired) as exc:
+        child.kill()
+        _, stderr = child.communicate()
+        raise RuntimeError(f"{exc}, wire={output!r}, stderr={stderr[:1200]!r}") from exc
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.wait()
+    if child.returncode or prompt not in output:
+        raise AssertionError(f"exit={child.returncode}, wire={output!r}, stderr={stderr[:1200]!r}")
+    return bytes(output), [s for s in stderr.decode().splitlines() if s.startswith("@")]
+
+
+def exercise(language, program, case, root):
+    scenario, graphics, utf8, live, restored = case
+    path, record = dropfile(root, scenario)
+    path.write_text(record, encoding="utf-8")
+    prompt = "Renée `%> ".encode("utf-8" if utf8 else "cp437")
+    with socket.create_server(("127.0.0.1", 0)) as server, \
+            socket.create_connection(server.getsockname()) as peer, server.accept()[0] as stream:
+        fd = str(stream.fileno())
+        if language == "C":
+            args = [path, fd, graphics, str(int(utf8))]
+        else:
+            args = ["--silent", "--drop", path, "--node", "0", "--time-left", "20",
+                    "--security", "0",
+                    "--location", "Portland", "--bbs-name", "Test BBS", "--graphics", graphics]
+            if scenario == "legacy":
+                args.extend(["--telnet-binary", "both"])
+            if scenario == "identity":
+                args.extend(["--time", "7"])
+            else:
+                args.extend(["--columns", "100", "--rows", "40"])
+            if scenario != "stdio":
+                args.extend(["--handle" if scenario == "handle" else "--socket", fd])
+            if utf8:
+                args.extend(["--username", "Guest", "--cp437-utf8"])
+        with ticket_holder(root, scenario) as holder:
+            wire, seen = exchange(program + args, root, scenario, stream, peer, prompt, holder)
+
+    bits = FLAGS[graphics]
+    name = "Guest" if utf8 else "Caller"
+    lost = scenario == "lost"
+    node = 0 if scenario == "stdio" else 1
+    dimensions = "100|40"
+    if scenario == "identity":
+        name, dimensions = "Realdeuce", "80|23"
+    expected = [f"@open {name}|Portland|Test BBS|{18 if lost else 0}|{node}|{dimensions}|{bits}|{live}"]
+    if scenario == "identity":
+        # Characterize legacy loss, not a guarantee for a future original-record API.
+        expected.append("@identity 17:Realdeuce|Realdeuce|Mixedcase")
+    if scenario == "bbsdev":
+        expected.append("@key 🔑:7")
+        prompt = "雪".encode() + prompt
+    if scenario == "lines":
+        expected.append("@lines B|C|020")
+    if scenario == "lf":
+        # od_input_str uses the historical LF filter. Decoded editors accept LF.
+        line = "ab" if language == "C" else "a"
+        expected.append("@lf " + line)
+    if not lost:
+        expected.append("@answer P")
+    expected.append(f"@exit {int(lost)}|{int(lost)}|0|{restored}|{bits[0]}{bits[2]}")
+    equal("public observations", seen, expected)
+    if scenario == "lines":
+        equal("line editing and echo", wire, prompt + b"a\b \bB\r\nC\r\n020\r\n")
+    elif scenario == "lf":
+        equal("LF termination", wire, prompt + line.encode() + b"\r\n")
+    elif graphics == "avatar":
+        equal("AVATAR yellow foreground", wire, b"\x16\x01\x0e" + prompt)
+    elif graphics == "rip":
+        # od_clr_scr resets the RIP text window and homes the ANSI cursor.
+        equal("RIP startup", wire, b"!|*!|w0000270M12\x1b[2J\x1b[1;1H" + prompt)
+    else:
+        equal("literal prompt and no answer echo", wire, prompt)
+    if scenario == "gap":
+        fields = path.read_text(encoding="cp437").splitlines()
+        equal("DOOR.SYS writeback", [fields[i] for i in (0, 3, 9, 10, 14, 17, 18, 19, 20)],
+              ["COM0:STDIO", "7", "CALLER", "Home", "42", "2400", "40", "GR", "30"])
+    else:
+        equal("unchanged caller record", path.read_bytes(), record.encode())
+
+
+def audit(programs, work):
+    equal("public consumers", set(programs), {"C", "C++", "Go", "Rust", "Python"})
+    failures = []
+    for case in CASES:
+        for language, command in programs.items():
+            with tempfile.TemporaryDirectory(dir=work, prefix="node-" * 14) as node:
+                try:
+                    exercise(language, command, case, Path(node))
+                except Exception as exc:
+                    failures.append(f"{case[0]} / {language}: {exc}")
+                    print(failures[-1], flush=True)
+    count = len(CASES) * len(programs)
+    print(f"{count - len(failures)}/{count} session scenarios passed")
+    for invalid in (["--graphics", "on"], ["--security", "65536"], ["--rows", "0"],
+                    ["--handle", "3", "--socket", "4"], ["--time-left", "32768"],
+                    ["--telnet-binary", "invalid"]):
+        for language, command in programs.items():
+            if language == "C":
+                continue  # C has no portable parser.
+            count += 1
+            result = subprocess.run(command + invalid, cwd=work, capture_output=True,
+                                    env=child_env("reject"), timeout=8)
+            if result.returncode != 2 or b"panic:" in result.stderr:
+                error = f"{language} {invalid}: expected rejection, got {result.returncode} {result.stderr!r}"
+                failures.append(error)
+                print(error)
+    print(f"{count - len(failures)}/{count} total checks passed")
+    if failures:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    check_scope()
+    if os.name != "posix" or not __debug__:
+        sys.exit("Run with a POSIX Python interpreter without -O")
+    with tempfile.TemporaryDirectory(prefix="opendoors-audit-") as directory:
+        work = Path(directory).resolve()
+        audit(build(work), work)

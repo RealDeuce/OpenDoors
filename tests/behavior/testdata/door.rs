@@ -1,0 +1,134 @@
+use opendoors::{Color, Door, Error, LaunchOverrides, Result, TimeRemaining};
+use std::time::Duration;
+
+fn main() -> Result<()> {
+    let scenario = std::env::var("CASE").unwrap();
+    let mut overrides = LaunchOverrides::default();
+    if scenario == "lost" {
+        overrides.security = Some(18);
+    }
+    let parsed = Door::builder().parse_args();
+    if scenario == "reject" {
+        if matches!(parsed, Err(Error::InvalidParameter(_))) {
+            std::process::exit(2);
+        }
+        return Ok(());
+    }
+    let mut builder = parsed?.overrides(overrides);
+    if scenario == "registry" {
+        builder = builder.registry("nodes.syn");
+    }
+    let mut d = builder.init()?;
+    assert!(d.exit_info().is_none() && d.launch_settings()?.silent);
+    assert_eq!(
+        d.communications()?.uses_socket,
+        scenario != "stdio" && scenario != "handle"
+    );
+    for silent in [false, true] {
+        d.set_silent(silent)?;
+        assert_eq!(d.launch_settings()?.silent, silent);
+    }
+    let (u, s, t) = (d.user()?, d.system()?, d.terminal()?);
+    let TimeRemaining::Finite(left) = d.time_remaining()? else {
+        panic!("no time cap")
+    };
+    eprintln!(
+        "@open {}|{}|{}|{}|{}|{}|{}|{}{}{}|{}",
+        u.name,
+        u.location,
+        s.name,
+        u.security,
+        s.node,
+        t.columns,
+        t.rows,
+        t.ansi as u8,
+        t.avatar as u8,
+        t.rip as u8,
+        left.as_secs() / 60
+    );
+    if scenario == "registry" {
+        assert!(matches!(
+            d.with_reservation("Players", Duration::ZERO, || Ok(())),
+            Err(Error::Timeout)
+        ));
+    }
+    if scenario == "lines" {
+        let end = d.elapsed()?;
+        assert!(d.read_event_until(end)?.is_none());
+    }
+    if scenario == "identity" {
+        eprintln!(
+            "@identity {}|{}|{}",
+            std::str::from_utf8(u.id.as_ref().unwrap().as_bytes()).unwrap(),
+            std::str::from_utf8(u.name_bytes()).unwrap(),
+            u.alias
+        );
+        let mut keys = d.operator_keys()?;
+        keys.more_time = opendoors::OperatorKey::DISABLED;
+        keys.less_time = opendoors::OperatorKey::DISABLED;
+        d.set_operator_keys(keys)?;
+        assert_eq!(d.operator_keys()?, keys);
+    }
+    if scenario == "bbsdev" {
+        eprintln!(
+            "@key {}",
+            std::str::from_utf8(u.id.as_ref().unwrap().as_bytes()).unwrap()
+        );
+        d.write_raw(
+            "雪".as_bytes(),
+            opendoors::Destination::Remote,
+            Some(Duration::from_secs(1)),
+        )
+        .unwrap();
+    }
+    if scenario == "plain" {
+        assert!(matches!(
+            d.set_color(Color::Yellow, Color::Black),
+            Err(Error::NoAnsi)
+        ));
+    }
+    if scenario == "gap" {
+        d.set_color(Color::Yellow, Color::Black)?;
+    }
+    d.print("Renée `%> ")?;
+    if scenario == "lost" {
+        loop {
+            match d.poll() {
+                Err(Error::SessionEnded) => break,
+                other => other?,
+            }
+        }
+        assert!(matches!(d.set_silent(false), Err(Error::SessionEnded)));
+    } else {
+        if scenario == "lines" {
+            eprintln!(
+                "@lines {}|{}|{}",
+                d.read_line(3)?,
+                d.read_line(3)?,
+                d.read_line(3)?
+            );
+        }
+        if scenario == "lf" {
+            eprintln!("@lf {}", d.read_line(3)?);
+        }
+        eprintln!("@answer {}", d.answer("PQ")?);
+        if scenario == "registry" {
+            d.with_reservation("Players", Duration::ZERO, || Ok(()))?;
+        }
+        if scenario == "gap" {
+            d.set_time_remaining(Duration::from_secs(15 * 60))?;
+        }
+    }
+    d.finish()?;
+    let x = opendoors::exit_info().unwrap();
+    eprintln!(
+        "@exit {}|{}|{}|{}|{}{}",
+        x.reason as u8,
+        x.errorlevel,
+        x.hangup as u8,
+        x.minutes_remaining,
+        x.ansi as u8,
+        x.rip as u8
+    );
+    Ok(())
+}

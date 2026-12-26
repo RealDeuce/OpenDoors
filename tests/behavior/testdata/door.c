@@ -1,0 +1,163 @@
+/* Standalone C consumer. Use the explicit override API, not the legacy parser. */
+#include <OpenDoor.h>
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* The holder and contenders use different participant slots and processes. */
+static int hold_ticket(void)
+{
+   od_control.od_force_local = TRUE;
+   od_control.od_silent_mode = TRUE;
+   od_control.od_noexit = TRUE;
+   od_control.od_disable = DIS_INFOFILE | DIS_NAME_PROMPT | DIS_LOCAL_INPUT;
+   assert(od_reserve_configure("nodes.syn"));
+   od_init();
+   assert(od_reserve_request("Players"));
+   assert(od_reserve_wait(0) == OD_RESERVE_ACQUIRED);
+   fputs("ready\n", stderr);
+   assert(getchar() == 'x');
+   /* Teardown must release an outstanding ticket. */
+   od_exit(0, FALSE);
+   return 0;
+}
+
+int main(int argc, char **argv)
+{
+   const char *scenario = getenv("CASE");
+   const tODExitInfo *info;
+   WORD fields = OD_OVERRIDE_DROP | OD_OVERRIDE_SILENT | OD_OVERRIDE_TIMELEFT
+      | OD_OVERRIDE_SECURITY | OD_OVERRIDE_NODE | OD_OVERRIDE_GRAPHICS
+      | OD_OVERRIDE_COLUMNS | OD_OVERRIDE_ROWS | OD_OVERRIDE_BBSNAME
+      | OD_OVERRIDE_LOCATION;
+   int lost = !strcmp(scenario, "lost");
+   int stream = !strcmp(scenario, "stdio");
+   char first[4], second[4], number[4];
+   char answer;
+   int registry = !strcmp(scenario, "registry");
+   if(!strcmp(scenario, "holder")) return hold_ticket();
+   if(registry) assert(od_reserve_configure("nodes.syn"));
+   assert(argc == 5 && !od_get_exit_info());
+   od_control.od_noexit = TRUE;
+   od_control.od_silent_mode = TRUE;
+   assert(od_set_dropfile_path(argv[1]));
+   if(!stream)
+   {
+      fields |= OD_OVERRIDE_CONNECTION;
+      od_control.od_open_handle = strtoul(argv[2], NULL, 10);
+      od_control.od_use_socket = strcmp(scenario, "handle") != 0;
+   }
+   if(atoi(argv[4]))
+   {
+      fields |= OD_OVERRIDE_USERNAME | OD_OVERRIDE_ENCODING;
+      strcpy(od_control.user_name, "Guest");
+      od_control.od_cp437_to_utf8_out = TRUE;
+   }
+   strcpy(od_control.system_name, "Test BBS");
+   strcpy(od_control.user_location, "Portland");
+   od_control.user_timelimit = 20;
+   od_control.od_node = 0;
+   od_control.user_security = 0;
+   if(!strcmp(scenario, "identity"))
+   {
+      fields &= ~(OD_OVERRIDE_COLUMNS | OD_OVERRIDE_ROWS);
+      fields |= OD_OVERRIDE_TIME;
+      od_control.od_maxtime = 7;
+   }
+   else
+   {
+      od_control.user_screenwidth = 100;
+      od_control.user_screen_length = 40;
+   }
+   od_control.user_ansi = strcmp(argv[3], "off") != 0;
+   od_control.user_avatar = !strcmp(argv[3], "avatar");
+   od_control.user_rip = !strcmp(argv[3], "rip");
+   assert(od_set_overrides(fields));
+   if(lost)
+   {
+      od_control.user_security = 18;
+      assert(od_set_overrides(OD_OVERRIDE_SECURITY));
+   }
+   od_init();
+   assert(!od_get_exit_info() && od_control.od_silent_mode);
+   assert(!!od_control.od_use_socket == (!stream && strcmp(scenario, "handle") != 0));
+   assert(od_set_silent(FALSE) && !od_control.od_silent_mode);
+   assert(od_set_silent(TRUE) && od_control.od_silent_mode);
+   fprintf(stderr, "@open %s|%s|%s|%u|%u|%u|%u|%d%d%d|%d\n",
+      od_control.user_name, od_control.user_location, od_control.system_name,
+      (unsigned)od_control.user_security, (unsigned)od_control.od_node,
+      (unsigned)od_control.user_screenwidth, (unsigned)od_control.user_screen_length,
+      !!od_control.user_ansi, !!od_control.user_avatar,
+      !!od_control.user_rip, od_control.user_timelimit);
+   if(registry)
+   {
+      assert(od_reserve_request("Players"));
+      assert(od_reserve_wait(0) == OD_RESERVE_PENDING);
+      assert(od_reserve_end());
+   }
+   if(!strcmp(scenario, "lines"))
+   {
+      DWORD seconds;
+      WORD ms;
+      tODInputEvent event;
+      od_get_time(&seconds, &ms);
+      assert(!od_get_input_until(&event, seconds, ms, GETIN_NORMAL));
+   }
+   if(!strcmp(scenario, "identity"))
+   {
+      fprintf(stderr, "@identity %s|%s|%s\n", od_get_user_id(),
+         od_control.user_name, od_control.user_handle);
+      od_control.key_moretime = od_control.key_lesstime = 0;
+      assert(!od_control.key_moretime && !od_control.key_lesstime);
+   }
+   if(!strcmp(scenario, "bbsdev"))
+   {
+      INT sent;
+      fprintf(stderr, "@key %s\n", od_get_user_id());
+      assert(od_send("\xe9\x9b\xaa", 3, &sent, 1000) == OD_SEND_OK && sent == 3);
+   }
+   if(!strcmp(scenario, "plain") || !strcmp(scenario, "gap"))
+   {
+      od_control.od_error = ERR_NONE;
+      od_set_color(L_YELLOW, D_BLACK);
+      assert(od_control.od_error == (!strcmp(scenario, "plain") ? ERR_NOGRAPHICS : ERR_NONE));
+      od_control.od_error = ERR_NONE;
+   }
+   od_disp_str("Ren\202e `%> ");
+   if(lost)
+   {
+      while(!od_get_exit_info()) od_kernel();
+      assert(!od_set_silent(FALSE));
+   }
+   else
+   {
+      if(!strcmp(scenario, "lines"))
+      {
+         od_input_str(first, 3, 32, 255);
+         od_input_str(second, 3, 32, 255);
+         od_input_str(number, 3, 32, 255);
+         fprintf(stderr, "@lines %s|%s|%s\n", first, second, number);
+      }
+      if(!strcmp(scenario, "lf"))
+      {
+         od_input_str(first, 3, 32, 255);
+         fprintf(stderr, "@lf %s\n", first);
+      }
+      answer = od_get_answer("PQ");
+      fprintf(stderr, "@answer %c\n", answer);
+      if(!strcmp(scenario, "gap")) od_control.user_timelimit = 15;
+      if(registry)
+      {
+         assert(od_reserve_request("Players"));
+         assert(od_reserve_wait(0) == OD_RESERVE_ACQUIRED);
+         assert(od_reserve_end());
+      }
+      od_exit(0, FALSE);
+   }
+   info = od_get_exit_info();
+   assert(info);
+   fprintf(stderr, "@exit %d|%d|%d|%d|%d%d\n", info->reason, info->errorlevel,
+      !!info->hangup, info->minutes_remaining, !!info->ansi, !!info->rip);
+   return 0;
+}

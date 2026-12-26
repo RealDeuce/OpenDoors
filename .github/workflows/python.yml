@@ -4,6 +4,10 @@ on:
   push:
     paths: &python_inputs
       - 'python/**'
+      - 'go/opendoors/**'
+      - 'go.mod'
+      - 'sources.go'
+      - 'tests/behavior/**'
       - 'rust/**'
       - 'src/**'
       - 'include/**'
@@ -51,6 +55,9 @@ jobs:
           python -m pip install "maturin>=1.14,<2" mypy -r docs/requirements.txt
           cargo fetch --locked --manifest-path python/Cargo.toml
           cargo fetch --locked --manifest-path rust/Cargo.toml
+      - name: Compare public C, C++, Go, Rust and Python door behavior
+        if: runner.os == 'Linux'
+        run: python tests/behavior/check.py
       - name: Verify source rebuild and installed packages
         if: runner.os != 'Windows'
         run: python python/tools/verify.py --offline

@@ -1,0 +1,138 @@
+// A separate program so the audit uses only the exported Go API.
+package main
+
+import (
+	"errors"
+	"flag"
+	"fmt"
+	"os"
+	"time"
+
+	od "github.com/RealDeuce/OpenDoors/v6/go/opendoors"
+)
+
+func check(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
+
+func value[T any](v T, err error) T {
+	check(err)
+	return v
+}
+
+func bit(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
+}
+
+func main() {
+	scenario := os.Getenv("CASE")
+	var cfg od.ConfigEx
+	cfg.RegisterFlags(flag.CommandLine)
+	flag.Parse()
+	if scenario == "reject" {
+		return
+	}
+	if scenario == "registry" {
+		cfg.Registry = "nodes.syn"
+	}
+	if scenario == "lost" {
+		security := uint16(18)
+		cfg.Overrides.Security = &security
+	}
+	check(cfg.Run(func(d *od.Door) error {
+		if _, ok := d.ExitInfo(); ok || !value(d.Settings()).Options.SilentMode {
+			panic("unexpected initial state")
+		}
+		if value(d.Settings()).Connection.UseSocket != (scenario != "stdio" && scenario != "handle") {
+			panic("wrong inherited connection type")
+		}
+		for _, silent := range []bool{false, true} {
+			check(d.SetSilent(silent))
+			if value(d.Settings()).Options.SilentMode != silent {
+				panic("silent mode")
+			}
+		}
+		u, s, t := value(d.User()), value(d.System()), value(d.Terminal())
+		fmt.Fprintf(os.Stderr, "@open %s|%s|%s|%d|%d|%d|%d|%d%d%d|%d\n",
+			u.Name, u.Location, s.Name, u.Security, s.Node, t.Columns, t.Rows,
+			bit(t.ANSI), bit(value(d.Settings()).Caller.Avatar != 0), bit(t.RIP != 0),
+			value(d.TimeRemaining()).Duration/time.Minute)
+		if scenario == "registry" {
+			err := d.WithReservation("Players", 0, func() error { return nil })
+			if !errors.Is(err, od.ErrTimeout) {
+				panic(fmt.Sprintf("reservation: %v", err))
+			}
+		}
+		if scenario == "lines" {
+			_, ok, err := d.ReadEventUntil(value(d.Elapsed()))
+			check(err)
+			if ok {
+				panic("unexpected input")
+			}
+		}
+		if scenario == "identity" {
+			fmt.Fprintf(os.Stderr, "@identity %s|%s|%s\n", u.ID.Bytes(), u.NameBytes(), u.Alias)
+			check(d.UpdateSettings(func(settings *od.Settings) error {
+				settings.Keys.MoreTime, settings.Keys.LessTime = 0, 0
+				return nil
+			}))
+			k := value(d.Settings()).Keys
+			if k.MoreTime != 0 || k.LessTime != 0 {
+				panic("key mapping")
+			}
+		}
+		if scenario == "bbsdev" {
+			fmt.Fprintf(os.Stderr, "@key %s\n", u.ID.Bytes())
+			if value(d.WriteRaw([]byte("雪"), time.Second)) != 3 {
+				panic("short write")
+			}
+		}
+		if scenario == "plain" && !errors.Is(d.SetColor(od.Yellow, od.Black), od.ErrNoANSI) {
+			panic("plain color")
+		}
+		if scenario == "gap" {
+			check(d.SetColor(od.Yellow, od.Black))
+		}
+		check(d.Print("Renée `%> "))
+		if scenario == "lost" {
+			for {
+				if err := d.Poll(); err != nil {
+					if !errors.Is(err, od.ErrSessionEnded) {
+						return err
+					}
+					break
+				}
+			}
+			if !errors.Is(d.SetSilent(false), od.ErrSessionEnded) {
+				panic("live after shutdown")
+			}
+		} else {
+			if scenario == "lines" {
+				fmt.Fprintf(os.Stderr, "@lines %s|%s|%s\n", value(d.ReadLine(3)),
+					value(d.ReadLine(3)), value(d.ReadLine(3)))
+			}
+			if scenario == "lf" {
+				fmt.Fprintf(os.Stderr, "@lf %s\n", value(d.ReadLine(3)))
+			}
+			fmt.Fprintf(os.Stderr, "@answer %c\n", value(d.Answer("PQ")))
+			if scenario == "registry" {
+				check(d.WithReservation("Players", 0, func() error { return nil }))
+			}
+			if scenario == "gap" {
+				check(d.SetTimeRemaining(15 * time.Minute))
+			}
+		}
+		return nil
+	}))
+	x, ok := od.LastExitInfo()
+	if !ok {
+		panic("no snapshot")
+	}
+	fmt.Fprintf(os.Stderr, "@exit %d|%d|%d|%d|%d%d\n", x.Reason, x.ErrorLevel,
+		bit(x.Hangup), x.MinutesRemaining, bit(x.ANSI), bit(x.RIP))
+}

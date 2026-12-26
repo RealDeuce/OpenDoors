@@ -1,0 +1,202 @@
+# Cross-language behavior audit for 6.5.0
+
+Can a C, C++, Go, Rust or Python door receive the same caller, perform the
+same operation and leave the same state behind? For each claim, specify the
+input, what the door observes, what the caller receives and what persists.
+Some APIs intentionally give different answers.
+
+This audit covers the unreleased 6.5.0 checkout. The starting examples are
+Iron Ox (Rust), Sherlock (Go), Potshop (Python) and BBSGolf32 (C++).
+The fixtures are synthetic. Running them requires neither game sources nor a BBS.
+
+## Evidence and limits
+
+The native acceptance inventory lists symbols, constants, types and fields.
+The C++, Go and Rust contract tables assign operations to adapters and tests.
+Python's surface tests compare its public API with Rust and the manual. Keep
+those checks. A row for a parser cannot establish that a door can inherit a
+socket, just as a row for an input editor cannot establish how it handles LF.
+
+Run the shared checks from a full checkout on a POSIX host.
+
+```sh
+python3 tests/behavior/check.py
+```
+
+Use Python 3.11 or newer, CMake, C99 and C++20 compilers, Go 1.26 or newer
+with cgo, and the Rust toolchain required by the checkout. The Python crate's
+locked Cargo dependencies must already be cached. The build runs offline in
+a temporary directory. The C and C++ programs link a fresh static console
+library. Go builds its bundled backend. Rust links the safe crate built for
+the Python extension. Python imports a private copy of that extension and
+the checkout's Python package.
+
+Each consumer in `tests/behavior/testdata` uses the public API. The runner
+starts a new process for each session, waits for the actual prompt before
+sending input, compares wire bytes and session observations with explicit
+expectations, and inspects the file after shutdown. C uses
+[explicit overrides](../reference/api/od_set_overrides.md). The other four
+use [portable arguments](../guides/launcher-options.md). The historical C
+parser retains its own spelling, precedence and process-exit behavior.
+
+`tests/behavior/scope.tsv` assigns every native function and personality
+function to a review area. A case name identifies **partial evidence** for
+that precise comparison. An `open` row has no shared scenario yet. These
+rows include the native parsers, Telnet negotiation, serial hardware,
+personality callbacks, windows and bitmap presentation. The checker rejects
+missing, duplicate and stale functions or scenario references. Existing
+per-language and platform tests remain separate evidence.
+
+The initial suite has 12 scenarios in five languages and six invalid
+invocations in four portable parsers. It exercises parts of 21 of 112
+functions. The other 91 need cross-language comparison before claiming
+equivalence. The suite does not measure complete field or flag coverage,
+async behavior, installed SDKs, Windows or DOS. The Linux job in the Python
+workflow runs the combined check with the locked dependencies already
+prepared for the extension.
+
+## What the tests establish
+
+All sessions use a path longer than 59 bytes, conflicting launcher environment
+values, an explicit zero security level and a 20-minute time limit. Each
+consumer checks the connection type, reads the live caller and terminal,
+changes silent mode twice, prints literal text containing an accent, a
+backtick and a percent sign, and reads the final shutdown snapshot.
+Except on disconnect, the door waits for a choice from the caller. The answer reader skips invalid input and returns the matching uppercase choice without echo.
+
+| Case | Additional observation |
+| --- | --- |
+| `legacy` | A raw socket replaces an unusable type-2 DOOR32 connection. Caller data survives. Node zero becomes one. The 45-minute balance is restored at exit. |
+| `handle` | The inherited duplex descriptor is classified as a device handle. The test uses a connected descriptor, so it makes no claim about real serial hardware. |
+| `lost` | Application security 18 wins over argument 0 and file 42. The peer disconnects after RIP setup. Polling ends the session, silent changes fail, and the snapshot retains carrier loss, errorlevel 1, no hangup request, 45 minutes and ANSI plus RIP. |
+| `gap` | DOOR.SYS supplies 45 minutes. The door sees 20 and explicitly reduces it to 15. Writeback is 40 minutes and 2400 seconds. Node, caller, location, security, graphics, port and rows revert. The wire includes the AVATAR yellow attribute. |
+| `bbsdev` | The opaque UTF-8 ID survives a username override. Raw UTF-8 for 雪 followed by normal display of Renée arrives exactly once. The record stays byte-identical. |
+| `doordrop` | A 115-second host budget limits the reported balance to two minutes despite a 20-minute request. The read-only record stays unchanged. |
+| `stdio` | Local node zero works over pipes. The caller sees a prompt without a newline or an application flush before supplying input. |
+| `lines` | An expired event deadline returns no input. The next reads exercise backspace, CRLF, CR, echo and overflow. At capacity three, typing `0200` returns `020`. |
+| `lf` | Given `a LF b CR p`, C's byte editor returns `ab`. The four decoded editors return `a`. The subsequent answer is `P` in both paths. |
+| `plain` | A plain terminal reports a color error. An explicit literal print still works and emits no color controls. |
+| `identity` | With no dimension overrides DOOR32 yields 80×23. A seven-minute startup cap wins. The test observes the processed name, alias, ID and raw name field, and clears both time adjustment keys. |
+| `registry` | A second C process holds a named ticket. A zero-time attempt fails, cancellation permits a fresh request, and the same name becomes available after the holder shuts down with its ticket outstanding. |
+
+The portable negative cases reject `--graphics on`, `--security 65536`,
+`--rows 0`, simultaneous `--handle` and `--socket`, `--time-left 32768`
+and an invalid Telnet BINARY mode. The test programs translate C++ and
+Rust parameter errors to status 2. Go and Python use their standard command
+line parsers. No door opens in these negative cases.
+
+## Differences a port must account for
+
+| Operation | C | C++ | Go | Rust | Python |
+| --- | --- | --- | --- | --- | --- |
+| Explicit launch control | [`od_set_overrides`](../reference/api/od_set_overrides.md) | `parse_args` and `overrides` | `ConfigEx.RegisterFlags` and `Overrides` | `parse_args` and `overrides` | `Door.from_args` and `overrides` |
+| AVATAR flag | [`user_avatar`](../reference/control/caller.md#user_avatar) | `get(fields::user_avatar)` | `Settings().Caller.Avatar` | `terminal().avatar` | `terminal.avatar` |
+| Plain color error | [`ERR_NOGRAPHICS`](../reference/constants/errors.md#err_nographics) | `errc::unsupported` | `ErrNoANSI` | `Error::NoAnsi` | `Unsupported` |
+| Input that can accept Enter as a choice | [`od_get_answer`](../reference/api/od_get_answer.md) | `answer_byte` | `Choose` | `answer_byte` | `answer_byte` |
+| Post-session result | [`od_get_exit_info`](../reference/api/od_get_exit_info.md) | `door::exit_info` | `LastExitInfo` | `opendoors::exit_info` | `opendoors.exit_info` |
+| Time adjustment shortcuts | [`key_moretime`](../reference/control/customization.md#key_moretime) and [`key_lesstime`](../reference/control/customization.md#key_lesstime) | Same names under `fields` | `Settings.Keys` via `UpdateSettings` | `operator_keys` and `set_operator_keys` | `operator_keys` property |
+
+The table gives API locations. Only the observations above have a shared
+test. In particular, the byte interfaces differ from the decoded readers.
+[Native key input](../reference/api/od_get_key.md) filters LF.
+[Go's restricted line reader](../reference/go/Door-ReadLineRange.md)
+returns a decoded string and uses a NUL-terminated native buffer. Rust's
+byte editor preserves embedded NUL. A decoded editor's capacity counts wire
+bytes. Never validate a full number from a silently truncated prefix.
+
+The [named reservation](../guides/multinode.md#named-reservations) lifetime
+is tied to the session. Go permits door operations inside
+`WithReservation`. Rust borrows the door for the duration of
+`with_reservation` and Python rejects door reentry in its synchronous
+callback. Python's `reservation` context manager and C++ guards offer a
+different scope. Use explicit acquisition timeouts when comparing them.
+For example, Python's `with_reservation` defaults to a poll and C++'s
+`reserve` defaults to an indefinite wait.
+
+## Port findings
+
+### Iron Ox
+
+Use the [shutdown snapshot](../reference/api/od_get_exit_info.md) after
+automatic termination to distinguish carrier loss from other shutdowns.
+The restored time is available without retaining a control-record pointer.
+Use [runtime silent mode](../reference/api/od_set_silent.md) for subsequent
+local activity. Changing the flag cannot recreate an omitted display.
+The shared tests cover prompt delivery over a pipe. The zero-baud Unix
+stream regressions have separate coverage in `tests/acceptance/stdio_eof_test.c`
+and `telnet_binary_test.c`. Passing a mutable door into nested game-file
+operations remains an application ownership decision.
+
+### Sherlock and Potshop
+
+An input wait deadline controls one call. It cannot impose a new session
+budget while the kernel is servicing a different call. Changing the
+[balance](../reference/go/Door-SetTimeRemaining.md) affects writeback.
+The startup deduction only restores minutes withheld at initialization.
+
+Plain color errors are recoverable, but the examples still implement their
+own fallback. Literal printing leaves control characters active. A printable
+name and a markup-free print operation solve different problems. Keep opaque
+IDs for storage and apply display policy separately.
+
+### BBSGolf32
+
+The bundled revision `01809cee` predates `b55b7da`, which shipped in
+`v6.4.0`. The upstream queue wait checks shutdown before touching the
+queue and after servicing the kernel. The regression tests are
+`ODInQueueGetNextEvent` and `ODInQueueEmpty` in `unit/cases/ODInQue`.
+
+The current [launcher](../guides/launcher-options.md#selecting-a-caller-file)
+accepts a long explicit BBSDEV.DRP path. In C++, the
+[field catalogue](../reference/cpp/fields.md) exposes the source format
+through `fields::info_type` and the legacy account number through
+`fields::user_num`. A test account of 65553 becomes 17, `RealDeuce` becomes
+`Realdeuce`, and `MixedCASE` becomes `Mixedcase`. The resulting
+[legacy ID](../reference/api/od_get_user_id.md) is `17:Realdeuce`.
+The C++ `name_bytes` member has already undergone that normalization.
+A new original-record API would need to preserve the values lost here.
+
+A C++ door can release only the default local Up and Down assignments
+after personality initialization. A subsequent personality change can
+assign them again.
+
+```cpp
+using namespace opendoors;
+if (d.connection() == connection::local) {
+    if (d.get(fields::key_moretime) == (OD_KEY_UP << 8))
+        d.set(fields::key_moretime, 0);
+    if (d.get(fields::key_lesstime) == (OD_KEY_DOWN << 8))
+        d.set(fields::key_lesstime, 0);
+}
+```
+
+For an already encoded remote frame in a `std::string_view frame`, call
+[`d.write_raw(std::as_bytes(std::span(frame)))`](../reference/cpp/door-write_raw.md).
+Telnet framing still applies. Raw output bypasses the local display and
+virtual screen. A door that also draws through the virtual screen must
+account for that divergence. The shared case exercises a raw socket only.
+
+## Open requirements and acceptance criteria
+
+These are findings for release planning. They introduce no new public API.
+Keep historical behavior available to existing programs. For each change,
+add a failing scenario using the public interfaces before changing the
+implementation. Report unsupported platforms and remaining differences
+alongside passing tests.
+
+| Need | Observable acceptance criterion |
+| --- | --- |
+| Runtime door deadline | Install a limit after login with seconds precision. Warn once, expire during native paging, preserve the earlier host cutoff and report a distinct cause. Five minutes spent from a 45-minute balance leave 40 even with a shorter door allowance. |
+| Configurable input | Test bare LF, split CRLF per source, extended keys, masked and invisible input including erasure, optional newline, exact CP437 bytes, capacity, cancellation and an absolute deadline. |
+| Answers, numbers and pause | Enter chooses a configured default. Echo and newline are independent. Reject the whole invalid number including overflow, allow correction and leave the following prompt intact. Distinguish Enter from any key. |
+| Independent locking | Acquire before initialization, after disconnect and from a maintenance process. Verify mutual exclusion, cleanup after crashes, same-process contention and interoperability. Test multiple tickets and shared versus exclusive admission separately. |
+| Caller metadata and parsing | Inspect a record without starting a session or adopting a handle. Preserve original names, encoding, format and full identifier. Reject ambiguous or malformed records with field diagnostics. Initialize from that same record without rereading it. |
+| Literal display and text fitting | Apply optional colors without interpreting markup, restore prior attributes and fall back on plain terminals. Preserve CP437 accents, remove terminal controls and fit visible cells. |
+| Terminal geometry and rendering | Distinguish a supplied 23 rows from an assumed 23, page length and detected size. Compare local and remote frame updates for unchanged cells, Unicode glyphs, indexed colors and classic fallback. |
+| Standalone terminal and input timing | Open and close a local editor before launching a door. Restore the console on error. Poll an incomplete escape sequence without blocking, then complete it on a later frame. Measure arrival times separately from consumption. |
+| Pagination and selection | Start below a header, feed files or incremental text, honor form feeds, and return control for custom prompts, abort, nonstop, selection and cancellation. |
+| Launch and paging helpers | Classify a borrowed device and stream socket without adopting either. Allow application arguments and help without startup. Query overnight paging availability before collecting a reason. |
+| Test support | Let an external project run scripted sessions with bounded waits, capture transcripts and simulate a disconnect on Unix and Windows. The in-tree runner is private. |
+
+Keep game-specific identity policies, format preference order, accounting,
+database locking, scoring, artwork and timing rules in the applications.

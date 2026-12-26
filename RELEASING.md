@@ -96,6 +96,11 @@ and top-level directory. The embedded `VERSION` stays at the base version.
 To check the source commit, use
 `gzip -dc build/source-release/OpenDoors-$version-src.tar.gz | git get-tar-commit-id`.
 
+Run `python3 tests/behavior/check.py` from the candidate checkout on a
+prepared POSIX host with all five toolchains. Review the
+[shared caller scenarios and remaining gaps](docs/development/behavior-audit.md)
+alongside the binding inventories. Record the platform and actual results.
+
 Rehearse each binding included in the candidate with its own tools. Native
 and DOS builds remain independent of these toolchains.
 
