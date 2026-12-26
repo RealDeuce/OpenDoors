@@ -178,7 +178,34 @@ fn main() -> Result<()> {
         d.send_file_section("parts.asc", "TWO")?;
         d.list_files("FILES.BBS")?;
     }
+    if scenario == "operator" {
+        use opendoors::{BitmapMode, Personality, StatusLine};
+        assert!(matches!(
+            d.open_bitmap(BitmapMode::new(32, 24, 2)),
+            Err(Error::Unsupported(_))
+        ));
+        assert!(matches!(
+            d.set_personality(Personality::Standard),
+            Err(Error::Unsupported(_))
+        ));
+        assert!(matches!(
+            d.set_status_line(StatusLine::Normal),
+            Err(Error::Unsupported(_))
+        ));
+    }
+    if scenario == "bitmap" {
+        d.set_silent(false)?;
+    }
     d.print("Renée `%> ")?;
+    if scenario == "bitmap" {
+        let mut bitmap = d.open_bitmap(opendoors::BitmapMode::new(32, 24, 2))?;
+        let mut pixels = [0; 32 * 24];
+        pixels[0] = 1;
+        bitmap.present(&pixels, 32, &[[0, 0, 0], [255, 255, 255]])?;
+        bitmap.set_pointer_visible(false)?;
+        bitmap.set_pointer_visible(true)?;
+        bitmap.wait(opendoors::InputWait::Poll)?;
+    }
     if scenario == "chat" {
         d.page_sysop()?;
         d.chat()?;

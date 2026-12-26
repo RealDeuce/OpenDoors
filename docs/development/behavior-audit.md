@@ -31,6 +31,16 @@ library. Go builds its bundled backend. Rust links the safe crate built for
 the Python extension. Python imports a private copy of that extension and
 the checkout's Python package.
 
+To repeat one case, add `--case edit` or specify `--case` several times.
+Invalid portable arguments are checked on every run. On an X11 host
+with local display build prerequisites, run the following on a private
+display to include a window. This builds and installs a shared SDK in the
+temporary directory for all five clients.
+
+```sh
+python3 tests/behavior/check.py --x11
+```
+
 Each consumer in `tests/behavior/testdata` uses the public API. The runner
 starts a new process for each session, waits for the actual prompt before
 sending input, compares wire bytes and session observations with explicit
@@ -49,7 +59,7 @@ separate evidence.
 
 The suite exercises each session in five languages and six invalid
 invocations in four portable parsers. It does not measure complete field or flag coverage,
-async behavior, installed SDKs, Windows or DOS. The Linux job in the Python
+async behavior, third-party installations, Windows or DOS. The Linux job in the Python
 workflow runs the combined check with the locked dependencies already
 prepared for the extension.
 
@@ -77,6 +87,8 @@ Except on disconnect or timeout, the door waits for a choice from the caller. Th
 | `expired` | Setting the active 20-minute balance to zero ends a blocking read despite suppression. Reason and errorlevel are 3, with no hangup and 25 withheld minutes restored. |
 | `notify` | A host hangup after an answer ends a remote stdio session on node seven while stdin remains open. The snapshot reports carrier loss. |
 | `render` | The accent in `é雪` survives CP437 conversion while the unsupported character becomes a question mark. A literal percent, repeated accent and single byte retain the expected cells. A split ANSI cursor command places `YZ` at row 3, column 2. |
+| `operator` | A disabled Unix display rejects a bitmap, personality selection and status-line changes. Input continues after all three errors. |
+| `bitmap` | With `--x11`, present an indexed 32×24 frame, hide and show the pointer, poll once and close the surface. The remote connection still accepts the next answer. The test does not sample displayed pixels. |
 | `chat` | On a plain terminal an empty reason cancels a page. A separate pre-chat callback declines entry. Cleanup still displays the end message, runs the after-chat callback and leaves the next key available. |
 | `menu` | A plain file supplies an ANSI caller's missing banner variant. Only the requested section appears. The file list includes a missing archive. Lowercase `q` selects uppercase `Q`, then the second popup choice is 2 in C and 1 in each binding. |
 | `services` | A literal log message appears once after shutdown. A shell command writes a file and exits 3 without a launch error. A separate Unix child receives a replacement environment and returns 7. Input works afterward. |
@@ -102,6 +114,29 @@ the console entry point for an argument vector in a console build. Go,
 Rust and Python use it for native argument vectors on Windows. GUI command
 tails take a separate path. The Unix comparison cannot verify Windows
 [quoting rules](../reference/api/od_split_cmd_line.md) or DOS runtime splitting.
+
+### Operator interfaces
+
+The core comparison covers 92 of the original 112 operations when the
+optional X11 client runs. Twenty have narrower evidence. One is the Windows
+console parser. The other 19 concern the [personality SDK](../reference/personality/index.md).
+
+* Enabling the multiple personality system installs the selector. The native
+  registration and selection tests cover unsupported hosts and dispatch.
+  The standard, one-row, PCBoard, RemoteAccess and Wildcat implementations
+  have their own isolated action tests. Unix cannot display them.
+* The static Windows console SDK supplies eight local drawing operations
+  and four status and key helpers. C++ exposes `console` calls directly.
+  Go provides a console during the draw callback. Rust and Python use
+  a personality context. Do not retain borrowed contexts after callbacks.
+  The DLL does not export the static drawing helpers.
+* The native tests for these operations live under `unit/cases/ODMulti`,
+  `ODStand`, `ODPCB`, `ODRA`, `ODWCat`, `ODScrn` and `ODStat`.
+  The binding tests in `cpp/tests/capabilities.cpp`, Go's `TestPersonality`,
+  `rust/opendoors/tests/console.rs` and Python's `test_operator` cover
+  different subsets. An unsupported result on Unix proves neither the
+  Windows rendering nor the lifetime of a Windows callback. Those still
+  need target-specific testing.
 
 ## Differences a port must account for
 

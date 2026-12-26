@@ -5,6 +5,8 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"image"
+	"image/color"
 	"os"
 	"slices"
 	"time"
@@ -178,7 +180,30 @@ func main() {
 			check(d.SendFileSection("parts.asc", "TWO"))
 			check(d.ListFiles("FILES.BBS"))
 		}
+		if scenario == "operator" {
+			mode := od.BitmapMode{Size: image.Pt(32, 24), Colors: 2}
+			for _, err := range []error{d.WithBitmap(mode, func(*od.Bitmap) error { return nil }), d.SetPersonality("STANDARD"), d.SetStatusLine(0)} {
+				if !errors.Is(err, od.ErrUnsupported) {
+					panic(fmt.Sprintf("operator: %v", err))
+				}
+			}
+		}
+		if scenario == "bitmap" {
+			check(d.SetSilent(false))
+		}
 		check(d.Print("Renée `%> "))
+		if scenario == "bitmap" {
+			mode := od.BitmapMode{Size: image.Pt(32, 24), Colors: 2}
+			check(d.WithBitmap(mode, func(b *od.Bitmap) error {
+				frame := image.NewPaletted(image.Rect(0, 0, 32, 24), color.Palette{color.Black, color.White})
+				frame.Pix[0] = 1
+				check(b.Present(frame))
+				check(b.SetPointerVisible(false))
+				check(b.SetPointerVisible(true))
+				_, _, err := b.Wait(0)
+				return err
+			}))
+		}
 		if scenario == "chat" {
 			check(d.PageSysop())
 			check(d.Chat())

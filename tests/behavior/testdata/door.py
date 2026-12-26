@@ -5,9 +5,12 @@ from pathlib import Path
 import os
 import sys
 
-from opendoors import ChatDecision, PopupMenu, Rect, Encoding, FieldOptions, MultilineOptions, EditAction
-from opendoors import InputSource, KeyKind, NativeError, TelnetBinary
-from opendoors import Color, Connection, Door, Inactivity, LaunchOverrides, OperatorKey, SessionEnded, Unsupported, exit_info, split_command_line
+from opendoors import (
+    ChatDecision, Color, Connection, Door, EditAction, Encoding, FieldOptions,
+    Inactivity, InputSource, KeyKind, LaunchOverrides, MultilineOptions, NativeError,
+    OperatorKey, Personality, PopupMenu, Rect, SessionEnded, StatusLine, TelnetBinary,
+    Unsupported, exit_info, split_command_line,
+)
 
 scenario = os.environ["CASE"]
 overrides = LaunchOverrides(security=18) if scenario == "lost" else LaunchOverrides()
@@ -106,7 +109,27 @@ with config as door:
         door.send_file("banner")
         door.send_file_section("parts.asc", "TWO")
         door.list_files("FILES.BBS")
+    if scenario == "operator":
+        def open_bitmap():
+            with door.bitmap(32, 24, 2):
+                raise AssertionError("bitmap opened without a display")
+
+        for op in (open_bitmap, lambda: door.set_personality(Personality.STANDARD),
+                   lambda: setattr(door, "status_line", StatusLine.NORMAL)):
+            try:
+                op()
+            except Unsupported:
+                continue
+            raise AssertionError("unexpected operator display support")
+    if scenario == "bitmap":
+        door.set_silent(False)
     door.print("Renée `%> ")
+    if scenario == "bitmap":
+        with door.bitmap(32, 24, 2) as bitmap:
+            bitmap.present(bytes([1]) + bytes(32 * 24 - 1), 32, [(0, 0, 0), (255, 255, 255)])
+            bitmap.set_pointer_visible(False)
+            bitmap.set_pointer_visible(True)
+            bitmap.wait(timedelta())
     if scenario == "chat":
         door.page_sysop()
         door.chat()

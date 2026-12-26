@@ -8,6 +8,14 @@ the observable requirements and the limits of current evidence.
 
 ## Phase 1. Review existing behavior
 
+The first pass is complete for the 112 operations in the original
+inventory. The [audit](behavior-audit.md#operator-interfaces) distinguishes
+92 with shared client observations (including optional X11) from 20
+reviewed separately. The POSIX run passed 130 sessions and 24 parser
+checks. The X11 run passed another five sessions. Remaining limitations
+include target-specific console callbacks, physical serial hardware,
+complete flag coverage and asynchronous APIs.
+
 The baseline in `7690bba` compared 60 sessions and 24 invalid command
 lines. It left 91 native operations without a shared comparison.
 `tests/behavior/scope.tsv` tracks the remaining work by function. For each

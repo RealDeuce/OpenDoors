@@ -27,7 +27,8 @@ chat	od_page od_chat	Empty reason cancels paging. A pre-chat veto still invokes 
 registry	od_reserve_wait_until	An already expired absolute deadline does not acquire a contended ticket.
 services	ODLogEnable od_log_open od_log_write	Native startup logging versus opening from a binding. One literal entry after exit.
 services	od_spawn od_spawnvpe	Unix shell command with nonzero exit, explicit argument vector and environment, child status and resumed input.
-open	od_local_bitmap_open od_local_bitmap_close od_local_bitmap_present od_local_bitmap_set_pointer_visible od_local_bitmap_wait	Local bitmap presentation, pointer and event behavior on available backends.
-open	ODMPSEnable od_add_personality od_set_personality od_set_statusline pdef_od_onerow pdef_opendoors pdef_pcboard pdef_ra pdef_wildcat	Personality changes, operator shortcuts and callback lifetime.
-open	ODScrnDisplayBuffer ODScrnDisplayChar ODScrnDisplayString ODScrnGetText ODScrnPrintf ODScrnPutText ODScrnSetAttribute ODScrnSetCursorPos	Personality SDK local drawing, including static console restrictions.
-open	ODStatAddKey ODStatForceStatusUpdate ODStatGetUserAge ODStatRemoveKey	Personality SDK status updates, age and key registration.
+operator bitmap	od_local_bitmap_open od_local_bitmap_close od_local_bitmap_present od_local_bitmap_set_pointer_visible od_local_bitmap_wait	Disabled display rejection. Optional X11 run presents pixels, changes pointer visibility, polls events and returns to text.
+operator	od_set_personality od_set_statusline	Unix rejects personality and status selection without losing the session.
+isolated	ODMPSEnable od_add_personality pdef_od_onerow pdef_opendoors pdef_pcboard pdef_ra pdef_wildcat	Registration and built-in dispatch in ODMulti, ODStand, ODPCB, ODWCat native tests. No Unix personality UI.
+isolated	ODScrnDisplayBuffer ODScrnDisplayChar ODScrnDisplayString ODScrnGetText ODScrnPrintf ODScrnPutText ODScrnSetAttribute ODScrnSetCursorPos	Personality SDK local drawing, including static console restrictions.
+isolated	ODStatAddKey ODStatForceStatusUpdate ODStatGetUserAge ODStatRemoveKey	Personality SDK status updates, age and key registration.

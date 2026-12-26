@@ -224,7 +224,39 @@ int main(int argc, char **argv)
       assert(od_send_file_section("parts.asc", "TWO"));
       assert(od_list_files("FILES.BBS"));
    }
+   if(!strcmp(scenario, "operator"))
+   {
+      tODBitmapMode mode = {32, 24, 0, 0, OD_BITMAP_INDEX8, 2};
+      tODBitmap *bitmap;
+      assert(od_local_bitmap_open(&mode, &bitmap) == OD_BITMAP_UNAVAILABLE && !bitmap);
+      assert(!od_set_personality("STANDARD") && od_control.od_error == ERR_UNSUPPORTED);
+      od_control.od_error = ERR_NONE;
+      od_set_statusline(STATUS_NORMAL);
+      assert(od_control.od_error == ERR_UNSUPPORTED);
+      od_control.od_error = ERR_NONE;
+   }
+   if(!strcmp(scenario, "bitmap"))
+   {
+      assert(od_set_silent(FALSE));
+   }
    od_disp_str("Ren\202e `%> ");
+   if(!strcmp(scenario, "bitmap"))
+   {
+      tODBitmapMode mode = {32, 24, 0, 0, OD_BITMAP_INDEX8, 2};
+      BYTE pixels[32 * 24] = {1};
+      tODBitmapColor colors[2] = {{0,0,0}, {255,255,255}};
+      tODBitmapFrame frame = {pixels, sizeof(pixels), 32, colors};
+      tODBitmap *bitmap;
+      tODBitmapEvent event;
+      int result;
+      assert(od_local_bitmap_open(&mode, &bitmap) == OD_BITMAP_OK);
+      assert(od_local_bitmap_present(bitmap, &frame) == OD_BITMAP_OK);
+      assert(od_local_bitmap_set_pointer_visible(bitmap, FALSE) == OD_BITMAP_OK);
+      assert(od_local_bitmap_set_pointer_visible(bitmap, TRUE) == OD_BITMAP_OK);
+      result = od_local_bitmap_wait(bitmap, &event, 0);
+      assert(result == OD_BITMAP_OK || result == OD_BITMAP_TIMEOUT);
+      od_local_bitmap_close(bitmap);
+   }
    if(!strcmp(scenario, "chat"))
    {
       od_page();

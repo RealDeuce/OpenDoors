@@ -17,6 +17,7 @@ from build import HERE, ROOT, build
 # Name, graphics, username/UTF-8 override, live minutes, restored minutes.
 CASES = [
     ("telnet", "off", False, 20, 45),
+    ("operator", "off", False, 20, 45),
     ("chat", "off", False, 20, 45),
     ("menu", "ansi", False, 20, 45),
     ("services", "off", False, 20, 45),
@@ -42,6 +43,7 @@ CASES = [
     ("notify", "off", False, 20, 32767),
     ("stdio", "off", False, 20, 32767),
 ]
+X11 = ("bitmap", "off", False, 20, 45)
 FLAGS = {"ansi": "100", "rip": "101", "avatar": "110", "off": "000"}
 
 
@@ -71,8 +73,8 @@ def check_scope():
                     named.update(cases.split())
     if functions:
         raise ValueError(f"functions without a review disposition: {sorted(functions)}")
-    equal("documented scenarios", named, {case[0] for case in CASES})
-    print(f"Shared scenarios exercise part of {len(covered)}/{total} native operations. "
+    equal("documented scenarios", named, {case[0] for case in [*CASES, X11]})
+    print(f"Shared scenarios including optional X11 exercise part of {len(covered)}/{total} native operations. "
           f"{len(isolated)} reviewed separately. "
           f"{total - len(covered) - len(isolated)} await review.", flush=True)
 
@@ -108,7 +110,7 @@ def equal(label, actual, expected):
 
 
 def child_env(scenario):
-    env = dict(os.environ, CASE=scenario, OPENDOORS_LOCAL_DISPLAY="off", PYTHONUTF8="1")
+    env = dict(os.environ, CASE=scenario, OPENDOORS_LOCAL_DISPLAY="x11" if scenario == "bitmap" else "off", PYTHONUTF8="1")
     for name in ("PYTHONPATH", "PYTHONOPTIMIZE", "DOORDROP_INI", "BBSDEV_DRP", "TASK",
                  "DOOR", "DORINFO", "RA", "BBS", "SBBSNNUM", "PCBOARD"):
         env.pop(name, None)
@@ -344,9 +346,21 @@ def audit(programs, work):
 
 
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--x11", action="store_true", help="also exercise an X11 window on DISPLAY")
+    parser.add_argument("--case", action="append", choices=[case[0] for case in [*CASES, X11]],
+                        help="limit session tests to this case (repeatable)")
+    args = parser.parse_args()
     check_scope()
+    if args.x11:
+        CASES.append(X11)
+    elif args.case and "bitmap" in args.case:
+        parser.error("--case bitmap requires --x11")
+    if args.case:
+        CASES = [case for case in CASES if case[0] in args.case]
     if os.name != "posix" or not __debug__:
         sys.exit("Run with a POSIX Python interpreter without -O")
     with tempfile.TemporaryDirectory(prefix="opendoors-audit-") as directory:
         work = Path(directory).resolve()
-        audit(build(work), work)
+        audit(build(work, x11=args.x11), work)

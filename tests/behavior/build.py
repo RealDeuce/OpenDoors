@@ -11,25 +11,42 @@ ROOT = HERE.parents[1]
 PROBES = HERE / "testdata"
 
 
-def build(work):
+def build(work, *, x11=False):
     env = dict(os.environ, CARGO_NET_OFFLINE="true", GOTOOLCHAIN="local", GOPROXY="off",
                GOWORK="off", GOCACHE=str(work / "go-cache"), PYO3_PYTHON=sys.executable,
                CARGO_TARGET_DIR=str(work / "cargo"))
+
+    # Use the same window-enabled SDK in all clients for the optional X11 test.
+    prefix = work / "install"
+    if x11:
+        env.update(OPENDOORS_PREFIX=str(prefix), OPENDOORS_LINK="shared",
+                   PKG_CONFIG_PATH=str(prefix / "lib/pkgconfig"))
+        paths = [str(prefix / "lib"), os.environ.get("LD_LIBRARY_PATH")]
+        os.environ["LD_LIBRARY_PATH"] = os.pathsep.join(p for p in paths if p)
+    else:
+        for key in ("OPENDOORS_PREFIX", "OPENDOORS_LINK"):
+            env.pop(key, None)
 
     def run(*args, **kwargs):
         return subprocess.run(args, check=True, cwd=ROOT, env=env, **kwargs)
 
     sdk = work / "sdk"
     run("cmake", "-S", ".", "-B", sdk, "-DBUILD_TESTING=OFF",
-        "-DOPENDOORS_BUILD_EXAMPLES=OFF", "-DOPENDOORS_BUILD_SHARED=OFF",
-        "-DOPENDOORS_BUILD_LOCAL_DISPLAY=OFF")
+        "-DOPENDOORS_BUILD_EXAMPLES=OFF", f"-DCMAKE_INSTALL_PREFIX={prefix}",
+        f"-DOPENDOORS_BUILD_SHARED={int(x11)}", f"-DOPENDOORS_BUILD_LOCAL_DISPLAY={int(x11)}")
     run("cmake", "--build", sdk, "--parallel", "4")
-    library, = sdk.rglob("libODoors.a")
+    if x11:
+        run("cmake", "--install", sdk)
+        libraries = ["-L" + str(prefix / "lib"), "-lODoors"]
+    else:
+        library, = sdk.rglob("libODoors.a")
+        libraries = [library]
     for lang, compiler, standard in [("c", "cc", "c99"), ("cpp", "c++", "c++20")]:
         run(compiler, "-std=" + standard, "-Iinclude", PROBES / ("door." + lang),
-            library, "-pthread", "-o", work / lang)
+            *libraries, "-pthread", "-o", work / lang)
 
-    run("go", "build", "-o", work / "go-door", PROBES / "door.go")
+    tags = ["-tags", "opendoors_system"] if x11 else []
+    run("go", "build", *tags, "-o", work / "go-door", PROBES / "door.go")
     # Ask Cargo for actual artifact paths, including the Rust library used by Python.
     result = run("cargo", "build", "--offline", "--locked", "--manifest-path",
                  "python/Cargo.toml", "--message-format=json-render-diagnostics",
@@ -38,7 +55,8 @@ def build(work):
                  for item in map(json.loads, result.stdout.splitlines())
                  if item["reason"] == "compiler-artifact"}
     rust = artifacts["opendoors"]
-    run("rustc", "--edition=2021", "--extern", f"opendoors={rust}",
+    native = ["-L", f"native={prefix / 'lib'}"] if x11 else []
+    run("rustc", "--edition=2021", *native, "--extern", f"opendoors={rust}",
         "-L", f"dependency={artifacts['opendoors_sys'].parent}", PROBES / "door.rs", "-o", work / "rust")
     package = work / "opendoors"
     shutil.copytree(ROOT / "python/py/opendoors", package, ignore=shutil.ignore_patterns(

@@ -130,7 +130,28 @@ try {
         d.send_file_section("parts.asc", "TWO");
         d.list_files("FILES.BBS");
     }
+    if (scenario == "operator") {
+        auto unsupported = [](auto op) {
+            try { op(); assert(false); }
+            catch (const error& e) { assert(e.code() == errc::unsupported); }
+        };
+        unsupported([&] { auto bitmap = d.open_bitmap({32, 24, 2}); });
+        unsupported([&] { d.set_personality("STANDARD"); });
+        unsupported([&] { d.set_status_line(status_line::normal); });
+    }
+    if (scenario == "bitmap") {
+        d.set_silent(false);
+    }
     d.print("Renée `%> ");
+    if (scenario == "bitmap") {
+        auto bitmap = d.open_bitmap({32, 24, 2});
+        std::array<unsigned char, 32 * 24> pixels{1};
+        std::array colors{rgb{0, 0, 0}, rgb{255, 255, 255}};
+        bitmap.present(pixels, colors);
+        bitmap.pointer_visible(false);
+        bitmap.pointer_visible(true);
+        (void)bitmap.wait(0ms);
+    }
     if (scenario == "chat") {
         d.page_sysop();
         d.chat();
