@@ -22,6 +22,12 @@ try {
         return 0;
     }
     if (scenario == "registry") builder.registry("nodes.syn");
+    if (scenario == "native") {
+        assert(split_command_line("-MAXTIME \"two words\"") ==
+               (std::vector<std::string>{"", "-MAXTIME", "\"two", "words\""}));
+        builder.native_command_line("-MAXTIME 6");
+    }
+    if (scenario == "config") builder.configuration("door.cfg");
     auto d = builder.parse_args(argc, argv).overrides(overrides).open();
     assert(!d.exit_info() && d.get(fields::silent_mode));
     assert(!!d.get(fields::use_socket) == (scenario != "notify" && scenario != "stdio" && scenario != "handle"));

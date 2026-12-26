@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"slices"
 	"time"
 
 	od "github.com/RealDeuce/OpenDoors/v6/go/opendoors"
@@ -44,7 +45,17 @@ func main() {
 		security := uint16(18)
 		cfg.Overrides.Security = &security
 	}
-	check(cfg.Run(func(d *od.Door) error {
+	var setup od.Setup
+	if scenario == "native" {
+		if !slices.Equal(value(od.SplitCommandLine("-MAXTIME \"two words\"")), []string{"-MAXTIME", "\"two", "words\""}) {
+			panic("unexpected Unix command line splitting")
+		}
+		setup.Arguments = []string{"-MAXTIME", "6"}
+	}
+	if scenario == "config" {
+		setup.ConfigFile = "door.cfg"
+	}
+	check(cfg.RunWith(setup, func(d *od.Door) error {
 		if _, ok := d.ExitInfo(); ok || !value(d.Settings()).Options.SilentMode {
 			panic("unexpected initial state")
 		}

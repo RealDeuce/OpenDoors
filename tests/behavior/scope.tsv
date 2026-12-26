@@ -7,7 +7,9 @@ lines lf	od_input_str od_get_answer	Compare native line input with decoded reade
 legacy stdio bbsdev	od_disp_str od_disp	Literal prompt, encoded accent, no newline, no markup and no answer echo. No arbitrary control-byte safety claim.
 bbsdev	od_send	Remote UTF-8 bytes on a raw socket, then converted output. Telnet retries and local rendering untested here.
 registry	od_reserve_configure od_reserve_request od_reserve_wait od_reserve_end	Immediate contention against a C participant, cancellation and reacquisition after shutdown.
-open	od_parse_cmd_line od_parse_cmd_line_cons od_split_cmd_line od_free_split_cmd_line ODConfigInit	Native parser, quoting and configuration callbacks are separate from portable flag tests.
+native	od_parse_cmd_line od_split_cmd_line od_free_split_cmd_line	Unix tokenization and native maximum time. No Windows quoting or GUI test here.
+config	ODConfigInit	Required file supplies a time cap before a caller session.
+isolated	od_parse_cmd_line_cons	Windows console dispatch and GUI mismatch in unit/cases/ODCmdLn/od_parse_cmd_line_cons.c. No shared Windows run.
 legacy	od_control_get od_get_dropfile_path	Active native control and owned long-path readback. Bindings return values rather than a C pointer.
 open	od_get_input od_get_key od_set_input_utf8 od_clear_keybuffer od_key_pending	Compare byte readers, NUL, incomplete characters, mixed sources and timeout recovery.
 open	od_edit_str od_multiline_edit	Field editing, cancellation, capacity and cursor movement.

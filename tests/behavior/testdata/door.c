@@ -40,6 +40,23 @@ int main(int argc, char **argv)
    if(!strcmp(scenario, "holder")) return hold_ticket();
    if(registry) assert(od_reserve_configure("nodes.syn"));
    assert(argc == 5 && !od_get_exit_info());
+   if(!strcmp(scenario, "native"))
+   {
+      INT count;
+      char **args = od_split_cmd_line("-MAXTIME \"two words\"", &count);
+      assert(args && count == 4 && !strcmp(args[0], "") && !strcmp(args[1], "-MAXTIME"));
+      assert(!strcmp(args[2], "\"two") && !strcmp(args[3], "words\""));
+      od_free_split_cmd_line(args);
+      args = od_split_cmd_line("-MAXTIME 6", &count);
+      assert(args && count == 3);
+      od_parse_cmd_line(count, args);
+      od_free_split_cmd_line(args);
+   }
+   if(!strcmp(scenario, "config"))
+   {
+      od_control.od_config_file = INCLUDE_CONFIG_FILE;
+      od_control.od_config_filename = "door.cfg";
+   }
    od_control.od_noexit = TRUE;
    od_control.od_silent_mode = TRUE;
    assert(od_set_dropfile_path(argv[1]));

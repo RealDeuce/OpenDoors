@@ -41,16 +41,14 @@ parser retains its own spelling, precedence and process-exit behavior.
 
 `tests/behavior/scope.tsv` assigns every native function and personality
 function to a review area. A case name identifies **partial evidence** for
-that precise comparison. An `open` row has no shared scenario yet. These
-rows include the native parsers, Telnet negotiation, serial hardware,
-personality callbacks, windows and bitmap presentation. The checker rejects
-missing, duplicate and stale functions or scenario references. Existing
-per-language and platform tests remain separate evidence.
+that precise comparison. An `open` row awaits review. An `isolated` row
+records a separate review with narrower evidence. The checker rejects
+missing, duplicate and stale functions or scenario references and reports
+the current counts. Existing per-language and platform tests remain
+separate evidence.
 
-The suite has 15 scenarios in five languages and six invalid
-invocations in four portable parsers. It exercises parts of 28 of 112
-functions. The other 84 need cross-language comparison before claiming
-equivalence. The suite does not measure complete field or flag coverage,
+The suite exercises each session in five languages and six invalid
+invocations in four portable parsers. It does not measure complete field or flag coverage,
 async behavior, installed SDKs, Windows or DOS. The Linux job in the Python
 workflow runs the combined check with the locked dependencies already
 prepared for the extension.
@@ -66,6 +64,8 @@ Except on disconnect or timeout, the door waits for a choice from the caller. Th
 
 | Case | Additional observation |
 | --- | --- |
+| `native` | Unix tokenization keeps quote marks and splits quoted whitespace. Go omits the executable slot. C, C++, Rust and Python retain an empty slot. A separate native `-MAXTIME 6` limits play to six minutes with 45 restored. |
+| `config` | A required file supplies `MaximumDoorTime 8`. Eight minutes are visible during play and 45 after shutdown. |
 | `legacy` | A raw socket replaces an unusable type-2 DOOR32 connection. Caller data survives. Node zero becomes one. The 45-minute balance is restored at exit. The full path reads back intact. Unix host hangup leaves socket carrier up. Suppressing unsolicited output leaves the explicit prompt visible. |
 | `handle` | The inherited duplex descriptor is classified as a device handle. The test uses a connected descriptor, so it makes no claim about real serial hardware. |
 | `lost` | Application security 18 wins over argument 0 and file 42. The peer disconnects after RIP setup. Polling ends the session, silent changes fail, and the snapshot retains carrier loss, errorlevel 1, no hangup request, 45 minutes and ANSI plus RIP. |
@@ -87,6 +87,13 @@ The portable negative cases reject `--graphics on`, `--security 65536`,
 and an invalid Telnet BINARY mode. The test programs translate C++ and
 Rust parameter errors to status 2. Go and Python use their standard command
 line parsers. No door opens in these negative cases.
+
+The [Windows console parser](../reference/api/od_parse_cmd_line_cons.md)
+has separate native tests for dispatch and subsystem mismatch. C++ uses
+the console entry point for an argument vector in a console build. Go,
+Rust and Python use it for native argument vectors on Windows. GUI command
+tails take a separate path. The Unix comparison cannot verify Windows
+[quoting rules](../reference/api/od_split_cmd_line.md) or DOS runtime splitting.
 
 ## Differences a port must account for
 

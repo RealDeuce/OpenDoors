@@ -18,6 +18,16 @@ fn main() -> Result<()> {
     if scenario == "registry" {
         builder = builder.registry("nodes.syn");
     }
+    if scenario == "native" {
+        assert_eq!(
+            opendoors::DoorBuilder::split_command_line(b"-MAXTIME \"two words\"")?,
+            [b"".as_slice(), b"-MAXTIME", b"\"two", b"words\""]
+        );
+        builder = builder.native_args(["-MAXTIME", "6"]);
+    }
+    if scenario == "config" {
+        builder = builder.config_file(opendoors::ConfigFile::Required("door.cfg".into()));
+    }
     let mut d = builder.init()?;
     assert!(d.exit_info().is_none() && d.launch_settings()?.silent);
     assert_eq!(

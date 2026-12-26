@@ -16,6 +16,8 @@ from build import HERE, ROOT, build
 
 # Name, graphics, username/UTF-8 override, live minutes, restored minutes.
 CASES = [
+    ("native", "off", False, 6, 45),
+    ("config", "off", False, 8, 45),
     ("identity", "off", False, 7, 45),
     ("legacy", "ansi", False, 20, 45),
     ("handle", "off", False, 20, 45),
@@ -41,6 +43,7 @@ def check_scope():
     functions = {row["name"] for row in manifest["coverage"]
                  if row["kind"] in ("function", "personality-function")}
     total = len(functions)
+    isolated = set()
     covered = set()
     named = set()
     with (HERE / "scope.tsv").open(encoding="utf-8") as f:
@@ -53,14 +56,17 @@ def check_scope():
                 if name not in functions:
                     raise ValueError(f"unknown or repeated function {name}")
                 functions.remove(name)
-                if cases != "open":
+                if cases == "isolated":
+                    isolated.add(name)
+                elif cases != "open":
                     covered.add(name)
                     named.update(cases.split())
     if functions:
         raise ValueError(f"functions without a review disposition: {sorted(functions)}")
     equal("documented scenarios", named, {case[0] for case in CASES})
     print(f"Shared scenarios exercise part of {len(covered)}/{total} native operations. "
-          f"{total - len(covered)} await comparison.", flush=True)
+          f"{len(isolated)} reviewed separately. "
+          f"{total - len(covered) - len(isolated)} await review.", flush=True)
 
 
 def dropfile(root, scenario):
@@ -180,6 +186,8 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder):
 def exercise(language, program, case, root):
     scenario, graphics, utf8, live, restored = case
     path, record = dropfile(root, scenario)
+    if scenario == "config":
+        (root / "door.cfg").write_text("MaximumDoorTime 8\n", encoding="ascii")
     path.write_text(record, encoding="utf-8")
     prompt = "Renée `%> ".encode("utf-8" if utf8 else "cp437")
     with socket.create_server(("127.0.0.1", 0)) as server, \

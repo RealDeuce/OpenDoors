@@ -5,12 +5,18 @@ from pathlib import Path
 import os
 import sys
 
-from opendoors import Color, Connection, Door, Inactivity, LaunchOverrides, OperatorKey, SessionEnded, Unsupported, exit_info
+from opendoors import Color, Connection, Door, Inactivity, LaunchOverrides, OperatorKey, SessionEnded, Unsupported, exit_info, split_command_line
 
 scenario = os.environ["CASE"]
 overrides = LaunchOverrides(security=18) if scenario == "lost" else LaunchOverrides()
 registry = Path("nodes.syn") if scenario == "registry" else None
-config = Door.from_args(overrides=overrides, registry=registry)
+options = {}
+if scenario == "native":
+    assert split_command_line(b'-MAXTIME "two words"') == [b"", b"-MAXTIME", b'"two', b'words"']
+    options["native_args"] = ["-MAXTIME", "6"]
+if scenario == "config":
+    options["config_file"] = "door.cfg"
+config = Door.from_args(overrides=overrides, registry=registry, **options)
 if scenario == "reject":
     sys.exit(0)
 with config as door:
