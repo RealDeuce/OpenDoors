@@ -39,4 +39,6 @@ if (auto info = opendoors::door::exit_info())
 
 ## See also
 
+[Writeback result](door-writeback_error.md)
+
 [`door::poll`](door-poll.md), [`od_get_exit_info()`](../api/od_get_exit_info.md)

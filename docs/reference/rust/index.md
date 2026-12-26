@@ -94,6 +94,7 @@ diagnostics. [Read](Door-session_policy.md) and
 | [`builder.run(application)`](DoorBuilder-run.md) | `Result<T>`. Call `FnOnce(&mut Door) -> Result<T>` and check shutdown. |
 | [`door.finish()`](Door-finish.md), [`door.hangup()`](Door-hangup.md) | Consume the owner and return `Result<()>`. Return to the BBS or disconnect. |
 | [`door.exit_info()`](Door-exit_info.md), [`opendoors::exit_info()`](Door-exit_info.md) | `Option<ExitInfo>`. Read the shutdown snapshot, including from the exit hook. |
+| [`Door::writeback_error`](Door-writeback_error.md) | Synchronous drop-file result after automatic or explicit shutdown. |
 | [`door.set_silent(true)`](Door-set_silent.md) | `Result<()>`. Change silent mode during the session. |
 | [`door.poll()`](Door-poll.md), [`door.sleep(duration)`](Door-sleep.md) | `Result<()>`. Service the kernel during work or a delay. |
 | [`door.reset_inactivity()`](Door-reset_inactivity.md) | `Result<()>`. Restart the idle timer after meaningful activity. |

@@ -35,7 +35,7 @@ See the [asyncio example](../../guides/python.md#asyncio).
 
 ### Awaitable operations
 
-Await the methods below. Read the synchronous property `door.exit_info`
+Await the methods below. Read the synchronous properties `door.exit_info` and `door.writeback_error`
 directly. Durations are `datetime.timedelta`.
 
 | Method | Result and behavior |
@@ -44,6 +44,7 @@ directly. Durations are `datetime.timedelta`.
 | `connection()`, `time_remaining()`, `inactivity()` | Read the corresponding [caller and clock values](index.md#caller-and-clock). |
 | `elapsed()`, `reset_inactivity()` | Read the session clock or restart its idle timer. |
 | [`exit_info`](Door-exit_info.md) | Synchronous property. Available even after the worker exits. |
+| [`Door.writeback_error`](Door-writeback_error.md) | Synchronous drop-file result after automatic or explicit shutdown. |
 | [`set_silent(silent)`](Door-set_silent.md) | Await to change silent mode. |
 | `poll()`, `sleep(duration)` | Service the kernel now or delay while the worker continues polling. |
 | `drain_notifications()` | Take queued notifications. The application displays intercepted warnings. |

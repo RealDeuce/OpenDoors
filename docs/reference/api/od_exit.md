@@ -8,6 +8,9 @@ The OpenDoors program termination function
 void od_exit(INT nErrorLevel, BOOL bTermCall);
 ```
 
+When shutdown returns to the application, check [od_get_writeback_error](od_get_writeback_error.md)
+for a separate drop-file error, including after carrier loss.
+
 ## Return value
 
 N/A

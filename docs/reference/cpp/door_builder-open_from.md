@@ -20,6 +20,11 @@ A live door.
 
 ## Errors
 
+Inspection validates the primary. When enabled, [Wildcat companion checks](../api/od_check_wildcat.md)
+run before claiming the session. Catch `drop_error` and check `kind()`, `path()`
+and `system_error()`. Native startup checks again and can terminate the
+process if files change after the check.
+
 Normal startup errors apply. A moved-from record gives errc::invalid_argument.
 
 ## Example

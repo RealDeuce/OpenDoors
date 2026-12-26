@@ -108,7 +108,8 @@ values are frozen snapshots. Assign a modified `user` or `system` using
 
 Use [`door.set_silent(True)`](Door-set_silent.md) to suppress local activity.
 After a kernel shutdown, [`door.exit_info`](Door-exit_info.md) records the reason
-even when the exception is `SessionEnded`.
+even when the exception is `SessionEnded`. Check [`door.writeback_error`](Door-writeback_error.md)
+separately for a failed drop-file update.
 
 Call [`poll()`](Door-poll.md) during computation, [`sleep(duration)`](Door-sleep.md) for a finite,
 nonnegative cooperative delay and [`reset_inactivity()`](Door-reset_inactivity.md) after meaningful

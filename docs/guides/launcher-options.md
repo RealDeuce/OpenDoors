@@ -111,6 +111,19 @@ Inspection reads only the primary. A full layout cannot establish which BBS
 wrote it. Disable companion discovery when the launcher places unrelated
 files in the same directory. Neither companion can start a session alone.
 
+**Check save keys before upgrading.** An alias of `Alias` in the primary
+can become `TheBoss` from USERINFO.DAT. Even a case change from `Ada` to
+`ADA` can select a different name-based save. SYSINFO.DAT can change the
+graphics mode. To keep using the primary alone, [disable companion discovery](#startup-policy)
+before opening the door. OpenDoors never migrates application records.
+
+For a named DOOR.SYS or saved record, use [od_check_wildcat](../reference/api/od_check_wildcat.md)
+in C. Binding builders check known files automatically. Errors surface as
+C++ `drop_error`, Go `*DropError`, Rust `Error::DropFile` or Python
+`DropFileError`. Inspect the path and system error. A directory search,
+native configuration or file change can still cause a later fatal startup
+error. A saved record contains the primary alone.
+
 | Companion | Values it supplies |
 | --- | --- |
 | Wildcat! 4.x `SYSINFO.DAT` (18 or 19 lines) | BBS name, line rate, ANSI and RIP flags, error correction, minutes remaining and current conference |

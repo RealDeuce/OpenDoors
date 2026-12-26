@@ -41,4 +41,6 @@ if info, ok := opendoors.LastExitInfo(); ok {
 
 ## See also
 
+[Writeback result](Door-WritebackError.md)
+
 [`Door.Poll`](Door-Poll.md), [`od_get_exit_info()`](../api/od_get_exit_info.md)

@@ -18,6 +18,10 @@ Borrow the original record from [od_inspect_dropfile](od_inspect_dropfile.md)
 for the duration of this call. Keep the launcher's connection open until
 startup. Normal transport ownership begins at initialization.
 
+For Wildcat, [check companions](od_check_wildcat.md) before committing to
+startup. Inspection alone validates only the primary. Companion errors at
+native initialization can terminate the process.
+
 ## Return value
 
 No return value.

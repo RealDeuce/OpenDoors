@@ -35,6 +35,9 @@ checks the cumulative revision and links the [local stream preflight](../api/od_
 
 ### `OD_API_REVISION`
 
+Revision 6 adds [Wildcat companion checks](../api/od_check_wildcat.md)
+and the [writeback result](../api/od_get_writeback_error.md).
+
 Revision 5 adds [local stream preflight](../api/od_local_stdio_compatible.md),
 owning string results on temporary C++ records and scripted socket half-close.
 

@@ -46,6 +46,9 @@ the [console personality SDK](../personality/index.md). For other languages,
 [`od_control_get`](od_control_get.md),
 [`od_set_door_time_limit`](od_set_door_time_limit.md),
 [`od_set_silent`](od_set_silent.md),
+[`od_check_wildcat`](od_check_wildcat.md),
+[`od_local_stdio_compatible`](od_local_stdio_compatible.md),
+[`od_get_writeback_error`](od_get_writeback_error.md),
 [`od_get_exit_info`](od_get_exit_info.md),
 [`od_exit`](od_exit.md)
 

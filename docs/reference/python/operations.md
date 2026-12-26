@@ -32,6 +32,7 @@ All entries below belong to `Door`. Assign new settings to writable properties. 
 | [`page_sysop()`](Door-page_sysop.md) | Prompt the caller for a reason and request an operator page. |
 | [`Door.notify_hangup()`](Door-notify_hangup.md) | Forward a Unix standard I/O hangup from any thread. |
 | [`exit_info`](Door-exit_info.md) | Saved snapshot, also available after shutdown. |
+| [`Door.writeback_error`](Door-writeback_error.md) | Synchronous drop-file result after automatic or explicit shutdown. |
 | [`pause()`](Door-pause.md) | Wait for any key or specifically for Enter. |
 | [`poll_input()`](Door-poll_input.md) | Poll without waiting for the rest of an escape sequence. |
 | [`read_char()`](Door-read_char.md) | Read a printable character or Enter and skip extended keys. |

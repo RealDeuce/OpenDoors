@@ -44,4 +44,6 @@ if let Some(info) = opendoors::exit_info() {
 
 ## See also
 
+[Writeback result](Door-writeback_error.md)
+
 [`Door::poll`](Door-poll.md), [`od_get_exit_info()`](../api/od_get_exit_info.md)

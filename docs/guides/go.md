@@ -148,7 +148,7 @@ to clear a local default, like `--local=false`. Discovery can still select
 a local caller. An explicit node zero by itself still starts standalone.
 Supply a path to load a caller on node zero. A remote endpoint promotes
 node zero to one. To retain the caller and classify a Unix stream
-as local, use `Overrides.LocalStdio`. Call `Validate()` before `Run()`.
+as local, use `Overrides.LocalStdio`. See the [validation rules for Config and ConfigEx](../reference/go/Config-Validate.md).
 
 Use [`ConfigEx`](../reference/go/index.md#configex) to register [additional launcher options](launcher-options.md)
 for caller overrides, [terminal dimensions](launcher-options.md#terminal-dimensions),

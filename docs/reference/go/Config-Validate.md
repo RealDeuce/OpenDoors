@@ -17,6 +17,12 @@ Embedded NULs are invalid. `MaxTime` is zero or whole minutes up to 24 hours.
 `Inactivity` is optional. The check does not read the launcher file, test log
 permissions or acquire registry locks.
 
+The extended `ConfigEx.Validate()` also resolves launcher precedence and
+can read files to check a local stream or [Wildcat companions](../api/od_check_wildcat.md).
+It assumes default companion policy. It cannot run a later `Setup.BeforeInit`
+callback. If that callback disables companions, use `RunWith` to validate
+with those settings. A callback runs after the one initialization claim.
+
 ## Return value
 
 `nil` if the settings can be converted. `Run` repeats validation on its own copy

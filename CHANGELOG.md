@@ -8,6 +8,12 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- SDK revision 6 exposes the host writeback result after automatic shutdown.
+  Report stale Wildcat returns and check known companion files before startup.
+  [Review name-based saves and companion policy](docs/guides/porting-6.5.md#updating-from-sdk-revision-5).
+- Retain sub-minute balances with a leading plus sign. Accept padded legacy
+  ports and negative DOOR32 minutes. Use physical EOF for legacy records.
+- Check the C++ CP437 conversion helpers in the installed SDK probe.
 - SDK revision 5 aligns saved and direct launch validation, encoding and
   local stream selection. Standalone Go overrides clear setup endpoints.
 - Preserve full legacy decimal accounts and consistently project the low

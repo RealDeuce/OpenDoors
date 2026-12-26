@@ -510,6 +510,11 @@ BBS event state. Preserve unknown values on round trips.
 | `ENABLED = 'Enabled'` | The event is scheduled to run. |
 | `DISABLED = 'Disabled'` | The event is defined but inactive. |
 
+## writeback_error
+
+Call [`writeback_error()`](Door-writeback_error.md) for the process-wide
+drop-file result after shutdown. It returns an integer or `None`.
+
 ## exit_info
 
 Call [`exit_info()`](Door-exit_info.md) to get the process's saved snapshot,

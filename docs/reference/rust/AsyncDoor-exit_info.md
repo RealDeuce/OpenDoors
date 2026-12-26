@@ -40,4 +40,6 @@ if let Some(info) = door.exit_info() {
 
 ## See also
 
+[Writeback result](AsyncDoor-writeback_error.md)
+
 [`AsyncDoor::poll`](AsyncDoor-poll.md), [`od_get_exit_info()`](../api/od_get_exit_info.md)

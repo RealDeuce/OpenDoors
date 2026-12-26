@@ -9,6 +9,23 @@ This audit covers the unreleased 6.5.0 checkout. The starting examples are
 Iron Ox (Rust), Sherlock (Go), Potshop (Python) and BBSGolf32 (C++).
 The fixtures are synthetic. Running them requires neither game sources nor a BBS.
 
+## Trials of 007cbf8
+
+The four FreeBSD trials confirmed unchanged gameplay and the corrected
+overflow projection. Golf found that companion discovery could change a
+name-based save key or disable ANSI. It chose primary-only identity.
+Golf also caught fatal companion discovery errors and a stale C++ header
+that passed configuration. Sherlock demonstrated a missed accounting
+failure when a saved primary disappeared before startup. Potshop needed
+the writeback outcome after carrier loss. Its synthetic 0x1A case exposed
+different record boundaries between readers. We have no evidence that a
+host deliberately writes this marker. Iron Ox showed that a leading plus
+sign lost the seconds remainder and that port padding and expired DOOR32
+balances could prevent startup.
+
+[Revision 6](roadmap-6.5.md#sdk-revision-6) covers these findings. Retest
+both primary-only and companion-enabled policies with existing save keys.
+
 ## Trials of 207fc6c
 
 All four consumers reported passing FreeBSD gameplay tests against revision

@@ -64,6 +64,26 @@ implemented, documented and verified across the applicable interfaces.
 This includes small refinements even when the reporting door can ship
 without them.
 
+### SDK revision 6
+
+The [revision 5 trials](behavior-audit.md#trials-of-007cbf8) prompted this
+pass. Repeat the [trial checklist](../guides/porting-6.5.md#updating-from-sdk-revision-5)
+before deciding on stabilization. The table records the original failing
+tests. For each native owner, run
+`python3 unit/tools/run.py --coverage --function NAME --build PRIVATE_BUILD`.
+
+| First failing check | Finding |
+| --- | --- |
+| `ODLegacySeconds`, `ODLegacyPort`, `ODLaunchDoor32` | `+309.75` lost its remaining 975 hundredths. A space after port 01 and a balance of -3 minutes were rejected. |
+| `ODLaunchLines`, `ODHostMatches`, `ODWildcatLine`, `ODMergeReturn` | A byte 0x1A ended a record before physical EOF. |
+| `ODWriteWildcat`, [od_get_writeback_error](../reference/api/od_get_writeback_error.md), [od_exit](../reference/api/od_exit.md) | A missing primary snapshot skipped the failure report. No independent writeback result survived shutdown. |
+| `ODExitCompanion`, `ODWildcatPath`, `ODLoadWildcat`, `ODReadWildcat`, [od_check_wildcat](../reference/api/od_check_wildcat.md) | Errors could lose their path or system code during directory cleanup. Independent routing, validation and diagnostics were missing. |
+| `go test ./go/opendoors -run 'TestOperatorHooks\|TestCompanionPreflight'` | The status query was absent and validation accepted a conflicting companion. |
+| `cargo test --offline --locked --manifest-path rust/Cargo.toml -p opendoors --test policy` and `--test caller companion_preflight` | The writeback query was missing and a malformed companion terminated the process. |
+| `python3 -m unittest discover -s python/tests -k stale_return_after_disconnect` and `-k companion_preflight` | The disconnect hid the return outcome. Bad companions exited before the handler ran. |
+| `python3 cpp/tests/session.py PRIVATE_CALLER run_from` | Companion failure exited with status 1 before the exception handler ran. |
+| `c++ -std=c++20 -Iinclude -fsyntax-only cpp/tests/caller.cpp` and `cmake -S cpp -B PRIVATE_BUILD -DCMAKE_PREFIX_PATH=PRIVATE_PREFIX` | Revision 5 failed the revision 6 assertion. The previous probe accepted an installation with just an outdated `text.hpp`. |
+
 ### SDK revision 5
 
 The [revision 4 trials](behavior-audit.md#trials-of-207fc6c) and the

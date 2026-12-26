@@ -4,10 +4,42 @@ Build the library and bindings from the same checkout. These additions are
 under **Unreleased**. The version files still say 6.4.0. An older installed
 library lacks the new entry points.
 
-For the next trial, use SDK revision 5 and the matching library. Compare
-against `207fc6c1fb3e` with disposable copies of the same caller records.
+For the next trial, use SDK revision 6 and the matching library. Compare
+against `007cbf89dc04` with disposable copies of the same caller records.
 Test normal exit and disconnect. Record unexpected changes to both the
 caller transcript and the returned file.
+
+## Updating from SDK revision 5
+
+**Check historical saves first.** [Wildcat companions](launcher-options.md#wildcat-companion-files)
+can change an alias, caller capitalization and graphics. Disable companions
+if your saves depend on the primary alone. Test against disposable copies
+before changing account policy.
+
+| Consumer | Checks for this revision |
+| --- | --- |
+| Iron Ox | Reduce `+309.75` seconds by one minute and expect `249.75` in CHAIN. Check integral seconds in DOOR.SYS, trailing spaces on ports and an expired DOOR32 caller with `-3` minutes. |
+| Sherlock | Remove or replace a saved Wildcat primary before opening. Change the balance and verify that shutdown reports the refused return without modifying the companion. |
+| BBSGolf32 | Catch ambiguous, inaccessible and malformed companion errors on direct and saved launches. Retry after correction. Try the [SDK probe](cpp.md#build-hello) with an older text.hpp alone. |
+| Potshop | Disconnect after replacing a primary. Check both carrier loss and a nonzero writeback error. Compare direct and inspected startup with identical physical records. |
+
+The [writeback result](../reference/api/od_get_writeback_error.md) is separate
+from the exit reason. It becomes available after accounting, later than the
+exit hook. Zero means no reported failure, including disabled writeback.
+A positive value is a native error code. Preserve both outcomes in logs.
+
+| Language | Query | Pending |
+| --- | --- | --- |
+| C | [`od_get_writeback_error()`](../reference/api/od_get_writeback_error.md) | `-1` |
+| C++ | `door::writeback_error()` | `std::nullopt` |
+| Go | `d.WritebackError()` or `LastWritebackError()` | Second result is false |
+| Rust | `door.writeback_error()` or `opendoors::writeback_error()` | `None` |
+| Python | `door.writeback_error` or `opendoors.writeback_error()` | `None` |
+
+Legacy line-oriented inspection and writeback use physical file boundaries.
+An embedded byte 0x1A is data. The existing DOORDROP.INI reader retains its own end-of-file rules. Keep records within their line limits.
+DOOR32 accepts signed 16-bit minute balances. A nonpositive value follows
+normal timeout policy.
 
 ## Updating from SDK revision 4
 

@@ -48,6 +48,7 @@ Use native path bytes on Unix and ASCII on Windows.
 | [`builder.run(work)`](door_builder-run.md) | Invoke `work(door&)`, check shutdown and return the result by value, or return `void` for a void callable. |
 | [`door.finish()`](door-finish.md), [`door.hangup()`](door-hangup.md) | Return to the BBS or request disconnection. Both return `void`. |
 | [`door::exit_info()`](door-exit_info.md) | Read the shutdown snapshot, including after cleanup. |
+| [`door::writeback_error`](door-writeback_error.md) | Synchronous drop-file result after automatic or explicit shutdown. |
 | [`door.set_silent(enabled)`](door-set_silent.md) | Change silent mode during the session. |
 | [`door.poll()`](door-poll.md), [`door.sleep(duration)`](door-sleep.md) | Service the kernel during computation or a delay. Both return `void`. |
 
