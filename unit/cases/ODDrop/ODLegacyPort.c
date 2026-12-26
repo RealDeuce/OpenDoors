@@ -12,6 +12,9 @@ int utm_strncmp(const char *a,const char *b,size_t n) { while(n && *a && *a==*b)
 static void ports(void)
 {
    UT_ASSERT_EQ_INT(-1,utt_ODLegacyPort("COMA",TRUE));
+   UT_ASSERT_EQ_INT(1,utt_ODLegacyPort("01 ",FALSE));
+   UT_ASSERT_EQ_INT(1,utt_ODLegacyPort(" +01  ",FALSE));
+   UT_ASSERT_EQ_INT(-1,utt_ODLegacyPort("01 2",FALSE));
    UT_ASSERT_EQ_INT(10,utt_ODLegacyPort("com10:", TRUE));
    UT_ASSERT_EQ_INT(0,utt_ODLegacyPort("COM0:STDIO", TRUE));
    UT_ASSERT_EQ_INT(1,utt_ODLegacyPort("COM1", TRUE));

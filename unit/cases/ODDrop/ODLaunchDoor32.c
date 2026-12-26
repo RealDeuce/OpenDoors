@@ -19,6 +19,18 @@ static void records(void)
    utm_strcpy(text.line[4], "2147483647");
    utm_strcpy(text.line[5], "MiXed");
    UT_ASSERT(utt_ODLaunchDoor32(&launch, FALSE));
+   utm_strcpy(text.line[8], "-3");
+   UT_ASSERT(utt_ODLaunchDoor32(&launch, FALSE));
+   UT_ASSERT_EQ_INT(-3,(INT16)text.value[8]);
+   utm_strcpy(text.line[8], "-32768");
+   UT_ASSERT(utt_ODLaunchDoor32(&launch, FALSE));
+   utm_strcpy(text.line[8], "-32769");
+   UT_ASSERT(!utt_ODLaunchDoor32(&launch, FALSE));
+   utm_strcpy(text.line[8], "-+1");
+   UT_ASSERT(!utt_ODLaunchDoor32(&launch, FALSE));
+   utm_strcpy(text.line[8], "-");
+   UT_ASSERT(!utt_ODLaunchDoor32(&launch, FALSE));
+   utm_strcpy(text.line[8], "1");
    text.count = 12;
    UT_ASSERT(utt_ODLaunchDoor32(&launch, FALSE));
    text.count = 11;

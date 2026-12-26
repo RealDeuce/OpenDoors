@@ -1,6 +1,8 @@
 static void seconds(void)
 {
    UT_ASSERT_EQ_INT(0,utt_ODLegacySeconds("0"));
+   UT_ASSERT_EQ_INT(975,utt_ODLegacySeconds("  +309.75"));
+   UT_ASSERT_EQ_INT(900,utt_ODLegacySeconds("+309"));
    UT_ASSERT_EQ_INT(578,utt_ODLegacySeconds("   2225.78"));
    UT_ASSERT_EQ_INT(5900,utt_ODLegacySeconds("1859\n"));
    UT_ASSERT_EQ_INT(-99,utt_ODLegacySeconds("-120.99"));

@@ -453,6 +453,15 @@ static BOOL ODLaunchDoor32(tODLaunch *launch, BOOL allowBlankAccount)
          continue;
       }
       launch->issue = label[i];
+      /* The signed native minute counter expires at zero or below. */
+      if(i == 8 && *r->line[i] == '-')
+      {
+         const char *magnitude = r->line[i] + 1;
+         if(*magnitude == '+' || !ODParseOpenHandle(magnitude, &r->value[i])
+            || r->value[i] > 32768UL) return FALSE;
+         r->value[i] = (DWORD_PTR)(0UL - r->value[i]);
+         continue;
+      }
       if(*r->line[i] == '+') return FALSE;
       if(!ODParseOpenHandle(r->line[i], &r->value[i])) return FALSE;
       if(r->value[i] > maximum[i]) return FALSE;
@@ -506,7 +515,7 @@ INT ODLegacySeconds(const char *text)
    BOOL negative;
    while(*text == ' ') ++text;
    negative = *text == '-';
-   if(negative) ++text;
+   if(negative || *text == '+') ++text;
    while(*text >= '0' && *text <= '9')
       residue = (residue * 10 + *text++ - '0') % 60;
    residue *= 100;
@@ -539,6 +548,7 @@ INT ODLegacyPort(const char *text, BOOL com)
       if(!port && (!strcmp(text,"STDIO") || !strncmp(text,"SOCKET",6)
          || !strncmp(text,"HANDLE",6))) return 0;
    }
+   while(*text == ' ') ++text;
    return *text ? -1 : port;
 }
 
