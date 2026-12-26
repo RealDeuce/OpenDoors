@@ -680,6 +680,38 @@ class Sessions(unittest.TestCase):
         (node / "door.sys").write_bytes(("\r\n".join(gap) + "\r\n").encode())
         return node
 
+    def test_explicit_plus_seconds(self):
+        node = self.wildcat_primary()
+        primary = node / "door.sys"
+        fields = primary.read_text().splitlines()
+        fields[17:19] = ["+309", "5"]
+        chain = [
+            "00017", "Fixture Alias", "Fixture Caller", "N0CALL", "unused", "M",
+            "unused", "01/01/80", "100", "30", "42", "0", "0", "1", "0",
+            "   +309.75", "unused", "unused", "unused", "KB", "0 ", "unused",
+            "secret", "unused", "unused", "unused", "unused", "unused", "unused",
+            "N,8,1",
+        ]
+        for path, lines, index, expected in (
+            (node / "chain.txt", chain, 15, "249.75"),
+            (primary, fields, 17, "249"),
+        ):
+            for saved in (False, True):
+                with self.subTest(file=path.name, saved=saved):
+                    path.write_bytes(("\r\n".join(lines) + "\r\n").encode())
+                    self.child(f"name = {path.name!r}\nsaved = {saved}\n" + textwrap.dedent(r"""
+                        from datetime import timedelta
+                        from pathlib import Path
+                        from opendoors import Door, DropRecord
+                        path = Path("node" * 20) / name
+                        opts = {"record": DropRecord.detect(path)} if saved else {"drop": path}
+                        with Door(silent=True, **opts) as d:
+                            assert d.time_remaining == timedelta(minutes=5)
+                            d.time_remaining = timedelta(minutes=4)
+                        assert d.writeback_error == 0
+                    """))
+                    self.assertEqual(path.read_text().splitlines()[index].strip(), expected)
+
     def test_companion_preflight(self):
         node = self.wildcat_primary()
         first = node / "USERINFO.DAT"

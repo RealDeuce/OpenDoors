@@ -452,7 +452,7 @@ fn companion_preflight() -> Result<()> {
     let record = opendoors::DropRecord::detect(&path, None)?;
     for builder in [
         Door::builder().drop_file(&path),
-        Door::builder().drop_record(record),
+        Door::builder().drop_record(record).wildcat_companions(true),
     ] {
         assert!(
             matches!(builder.init(), Err(Error::DropFile {kind: opendoors::DropIssue::Invalid, path, ..}) if path==bad)
