@@ -128,6 +128,7 @@ nav:
               - od_poll_input: reference/api/od_poll_input.md
               - od_canvas_present: reference/api/od_canvas_present.md
               - od_canvas_present_at: reference/api/od_canvas_present_at.md
+              - od_canvas_capabilities: reference/api/od_canvas_capabilities.md
               - od_canvas_invalidate: reference/api/od_canvas_invalidate.md
               - od_canvas_put: reference/api/od_canvas_put.md
               - od_canvas_free: reference/api/od_canvas_free.md
@@ -440,7 +441,9 @@ nav:
                   - local_terminal::poll: reference/cpp/local_terminal-poll.md
                   - local_terminal: reference/cpp/local_terminal.md
                   - local_terminal::present: reference/cpp/local_terminal-present.md
+                  - local_terminal::capabilities: reference/cpp/local_terminal-capabilities.md
                   - door::present: reference/cpp/door-present.md
+                  - door::capabilities: reference/cpp/door-capabilities.md
                   - canvas::invalidate: reference/cpp/canvas-invalidate.md
                   - canvas::put: reference/cpp/canvas-put.md
                   - canvas: reference/cpp/canvas.md
@@ -674,8 +677,10 @@ nav:
                   - LocalTerminal.Poll: reference/go/LocalTerminal-Poll.md
                   - OpenLocalTerminal: reference/go/OpenLocalTerminal.md
                   - LocalTerminal.Present: reference/go/LocalTerminal-Present.md
+                  - LocalTerminal.CanvasCapabilities: reference/go/LocalTerminal-CanvasCapabilities.md
                   - LocalTerminal.PresentAt: reference/go/LocalTerminal-PresentAt.md
                   - Door.Present: reference/go/Door-Present.md
+                  - Door.CanvasCapabilities: reference/go/Door-CanvasCapabilities.md
                   - Door.PresentAt: reference/go/Door-PresentAt.md
                   - Canvas.Invalidate: reference/go/Canvas-Invalidate.md
                   - Canvas.Put: reference/go/Canvas-Put.md
@@ -754,6 +759,7 @@ nav:
                   - Door.print: reference/python/Door-print.md
                   - Door.print_batch: reference/python/Door-print_batch.md
                   - Door.present: reference/python/Door-present.md
+                  - Door.canvas_capabilities: reference/python/Door-canvas_capabilities.md
                   - Door.page_chunk: reference/python/Door-page_chunk.md
                   - Door.finish_page: reference/python/Door-finish_page.md
                   - Door.supports_cursor: reference/python/Door-supports_cursor.md
@@ -1280,8 +1286,10 @@ nav:
                   - LocalTerminal::poll: reference/rust/LocalTerminal-poll.md
                   - LocalTerminal::open: reference/rust/LocalTerminal-open.md
                   - LocalTerminal::present: reference/rust/LocalTerminal-present.md
+                  - LocalTerminal::canvas_capabilities: reference/rust/LocalTerminal-canvas_capabilities.md
                   - LocalTerminal::present_at: reference/rust/LocalTerminal-present_at.md
                   - Door::present: reference/rust/Door-present.md
+                  - Door::canvas_capabilities: reference/rust/Door-canvas_capabilities.md
                   - Door::present_at: reference/rust/Door-present_at.md
                   - Canvas::invalidate: reference/rust/Canvas-invalidate.md
                   - Canvas::put: reference/rust/Canvas-put.md

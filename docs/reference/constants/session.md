@@ -121,6 +121,16 @@ Run locally. The default node is zero. An explicit path may supply a local calle
 
 ## Canvas destinations and capabilities
 
+### `OD_CANVAS_AVAILABLE`
+
+A successful canvas query sets this bit even for classic CP437 output.
+Use it only in query results.
+
+### `OD_CANVAS_BMP_ONLY`
+
+The classic Windows console can show single-cell Unicode characters in
+the basic multilingual plane. This result bit replaces the UTF-8 bit.
+
 ### `OD_CANVAS_REMOTE`
 
 Target the session caller. See [od_canvas_present](../api/od_canvas_present.md).

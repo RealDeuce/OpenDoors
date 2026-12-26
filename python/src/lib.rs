@@ -215,6 +215,9 @@ impl Canvas {
             .ok_or_else(|| PyValueError::new_err("closed canvas"))
     }
 }
+fn canvas_caps(caps: od::CanvasCapabilities) -> (bool, bool, bool, bool) {
+    (caps.unicode, caps.indexed, caps.wide, caps.bmp_only)
+}
 fn canvas_mode((utf8, indexed, wide): (bool, bool, bool)) -> od::CanvasMode {
     od::CanvasMode {
         utf8,
@@ -268,6 +271,20 @@ impl LocalTerminal {
         Ok(Self(std::sync::Mutex::new(Some(
             od::LocalTerminal::open().map_err(translate)?,
         ))))
+    }
+    fn canvas_capabilities(
+        &mut self,
+        frame: &mut Canvas,
+        mode: (bool, bool, bool),
+    ) -> PyResult<(bool, bool, bool, bool)> {
+        self.0
+            .get_mut()
+            .unwrap_or_else(|e| e.into_inner())
+            .as_mut()
+            .ok_or_else(|| PyValueError::new_err("closed terminal"))?
+            .canvas_capabilities(frame.active()?, canvas_mode(mode))
+            .map(canvas_caps)
+            .map_err(translate)
     }
     fn present(
         &mut self,
@@ -598,6 +615,20 @@ impl Session {
     }
     fn supports_cursor(&self, py: Python<'_>) -> PyResult<bool> {
         self.call(py, Door::supports_cursor)
+    }
+    fn canvas_capabilities(
+        &self,
+        py: Python<'_>,
+        frame: &mut Canvas,
+        target: &str,
+        mode: (bool, bool, bool),
+    ) -> PyResult<(bool, bool, bool, bool)> {
+        let frame = frame.active()?;
+        let target = destination(target)?;
+        self.call(py, |d| {
+            d.canvas_capabilities(frame, target, canvas_mode(mode))
+        })
+        .map(canvas_caps)
     }
     fn present_canvas(
         &self,

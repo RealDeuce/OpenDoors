@@ -209,6 +209,7 @@ const REQUIRED_SYMBOLS: &[&str] = &[
     "od_poll_input",
     "od_canvas_present",
     "od_canvas_present_at",
+    "od_canvas_capabilities",
     "od_canvas_invalidate",
     "od_canvas_put",
     "od_canvas_free",

@@ -151,3 +151,4 @@ mapped	od_canvas_put	Canvas::put	output.rs	Retained Unicode and indexed VT frame
 mapped	od_canvas_invalidate	Canvas::invalidate	output.rs	Retained Unicode and indexed VT frames
 mapped	od_canvas_present	Door::present LocalTerminal::present	output.rs	Retained Unicode and indexed VT frames
 mapped	od_canvas_present_at	Door::present_at LocalTerminal::present_at	output.rs	Place a clipped canvas at a zero-based origin
+mapped	od_canvas_capabilities	Door::canvas_capabilities LocalTerminal::canvas_capabilities	output.rs	Effective canvas rendering capabilities

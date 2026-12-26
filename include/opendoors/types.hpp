@@ -136,6 +136,10 @@ struct glyph {
     unsigned char width{1}, attribute{7}, foreground{7}, background{};
 };
 
+struct canvas_capabilities {
+    bool unicode{}, indexed{}, wide{}, bmp_only{};
+};
+
 struct canvas_mode {
     bool utf8{}, indexed{}, wide{};
 };

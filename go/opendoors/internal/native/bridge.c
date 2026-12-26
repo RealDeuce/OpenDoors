@@ -150,6 +150,7 @@ int odgo_start(const odgo_config *cfg)
     REQUIRE_API(od_poll_input);
     REQUIRE_API(od_canvas_present);
     REQUIRE_API(od_canvas_present_at);
+    REQUIRE_API(od_canvas_capabilities);
     REQUIRE_API(od_canvas_invalidate);
     REQUIRE_API(od_canvas_put);
     REQUIRE_API(od_canvas_free);

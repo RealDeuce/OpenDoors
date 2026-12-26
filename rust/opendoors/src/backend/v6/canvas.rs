@@ -1,5 +1,5 @@
 use super::{failure, sys, Editor, Session};
-use crate::{CanvasMode, Destination, Error, Glyph, Result};
+use crate::{CanvasCapabilities, CanvasMode, Destination, Error, Glyph, Result};
 use std::ptr::NonNull;
 
 pub(crate) struct Grid(NonNull<sys::tODCanvas>);
@@ -45,13 +45,7 @@ impl Grid {
         unsafe { sys::od_canvas_invalidate(self.0.as_ptr(), remote.into()) }
         Ok(())
     }
-    fn render(
-        &mut self,
-        terminal: *mut sys::tODTerminal,
-        remote: bool,
-        mode: CanvasMode,
-        origin: (u16, u16),
-    ) -> Result<()> {
+    fn flags(remote: bool, mode: CanvasMode) -> Result<u16> {
         if mode.wide && !mode.utf8 {
             return Err(Error::InvalidParameter("wide glyphs require UTF-8"));
         }
@@ -68,13 +62,43 @@ impl Grid {
         if mode.wide {
             flags |= sys::OD_CANVAS_WIDE;
         }
+        Ok(flags as u16)
+    }
+    fn capabilities(
+        &mut self,
+        terminal: *mut sys::tODTerminal,
+        remote: bool,
+        mode: CanvasMode,
+    ) -> Result<CanvasCapabilities> {
+        let flags = Self::flags(remote, mode)?;
+        // SAFETY: The canvas and selected terminal are borrowed for this query only.
+        let result =
+            u32::from(unsafe { sys::od_canvas_capabilities(self.0.as_ptr(), terminal, flags) });
+        if result & sys::OD_CANVAS_AVAILABLE == 0 {
+            return Err(Error::Unsupported("canvas destination"));
+        }
+        Ok(CanvasCapabilities {
+            unicode: result & (sys::OD_CANVAS_UTF8 | sys::OD_CANVAS_BMP_ONLY) != 0,
+            indexed: result & sys::OD_CANVAS_INDEXED != 0,
+            wide: result & sys::OD_CANVAS_WIDE != 0,
+            bmp_only: result & sys::OD_CANVAS_BMP_ONLY != 0,
+        })
+    }
+    fn render(
+        &mut self,
+        terminal: *mut sys::tODTerminal,
+        remote: bool,
+        mode: CanvasMode,
+        origin: (u16, u16),
+    ) -> Result<()> {
+        let flags = Self::flags(remote, mode)?;
         // SAFETY: Callers hold a live terminal or enter the active session.
         // The frame is exclusively borrowed for the synchronous operation.
         if unsafe {
             if origin == (0, 0) {
-                sys::od_canvas_present(self.0.as_ptr(), terminal, flags as u16)
+                sys::od_canvas_present(self.0.as_ptr(), terminal, flags)
             } else {
-                sys::od_canvas_present_at(self.0.as_ptr(), terminal, flags as u16, origin.0, origin.1)
+                sys::od_canvas_present_at(self.0.as_ptr(), terminal, flags, origin.0, origin.1)
             }
         } == 0
         {
@@ -90,6 +114,16 @@ impl Drop for Grid {
     }
 }
 impl Session {
+    pub(crate) fn canvas_capabilities(
+        &mut self,
+        g: &mut Grid,
+        target: Destination,
+        mode: CanvasMode,
+    ) -> Result<CanvasCapabilities> {
+        let remote = remote(target)?;
+        self.call(|_| g.capabilities(std::ptr::null_mut(), remote, mode))?
+    }
+
     pub(crate) fn present(
         &mut self,
         g: &mut Grid,
@@ -102,6 +136,14 @@ impl Session {
     }
 }
 impl Editor {
+    pub(crate) fn canvas_capabilities(
+        &mut self,
+        g: &mut Grid,
+        mode: CanvasMode,
+    ) -> Result<CanvasCapabilities> {
+        g.capabilities(self.ptr.as_ptr(), false, mode)
+    }
+
     pub(crate) fn present(
         &mut self,
         g: &mut Grid,

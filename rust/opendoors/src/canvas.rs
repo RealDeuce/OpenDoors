@@ -26,6 +26,20 @@ pub struct CanvasMode {
     pub wide: bool,
 }
 
+/// Effective rendering features for a requested mode and destination.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct CanvasCapabilities {
+    /// Unicode output, including the limited classic Windows fallback.
+    pub unicode: bool,
+    /// Independent 256-color indices.
+    pub indexed: bool,
+    /// Two-cell glyphs.
+    pub wide: bool,
+    /// Only single-cell Unicode in the basic multilingual plane.
+    pub bmp_only: bool,
+}
+
 /// An independently owned grid with separate local and remote frame history.
 pub struct Canvas {
     grid: Grid,
@@ -49,6 +63,17 @@ impl Canvas {
 }
 
 impl Door {
+    /// Query the requested projection before painting one session destination.
+    pub fn canvas_capabilities(
+        &mut self,
+        frame: &mut Canvas,
+        target: Destination,
+        mode: CanvasMode,
+    ) -> Result<CanvasCapabilities> {
+        self.session
+            .canvas_capabilities(&mut frame.grid, target, mode)
+    }
+
     /// Paint changes to a single caller or operator destination.
     pub fn present(
         &mut self,
@@ -72,6 +97,18 @@ impl Door {
 }
 
 impl LocalTerminal {
+    /// Query the requested projection before painting the editor console.
+    pub fn canvas_capabilities(
+        &mut self,
+        frame: &mut Canvas,
+        mode: CanvasMode,
+    ) -> Result<CanvasCapabilities> {
+        self.editor
+            .as_mut()
+            .expect("active editor")
+            .canvas_capabilities(&mut frame.grid, mode)
+    }
+
     /// Present changes on the editor console without starting a session.
     pub fn present(&mut self, frame: &mut Canvas, mode: CanvasMode) -> Result<()> {
         self.present_at(frame, mode, (0, 0))

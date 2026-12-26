@@ -16,6 +16,53 @@ type Glyph struct {
 // CanvasMode opts into capabilities independently. Wide requires UTF8.
 type CanvasMode struct{ UTF8, Indexed, Wide bool }
 
+// CanvasCapabilities reports the effective features of a requested mode.
+// BMPOnly limits Unicode output to a single UTF-16 code unit per cell.
+type CanvasCapabilities struct {
+	Unicode, Indexed, Wide, BMPOnly bool
+	_                               struct{}
+}
+
+func (c *Canvas) capabilities(t native.Editor, target Destination, mode CanvasMode) (CanvasCapabilities, error) {
+	var caps CanvasCapabilities
+	if (target != OutputLocal && target != OutputRemote) || (mode.Wide && !mode.UTF8) {
+		return caps, ErrInvalidParameter
+	}
+	err := c.use(func(grid native.Canvas) error {
+		var ok bool
+		caps.Unicode, caps.Indexed, caps.Wide, caps.BMPOnly, ok = grid.Capabilities(t, target == OutputRemote, mode.UTF8, mode.Indexed, mode.Wide)
+		if !ok {
+			return ErrUnsupported
+		}
+		return nil
+	})
+	return caps, err
+}
+
+// CanvasCapabilities checks a single destination without drawing a frame.
+func (d *Door) CanvasCapabilities(frame *Canvas, target Destination, mode CanvasMode) (CanvasCapabilities, error) {
+	s, err := d.enter()
+	if err != nil {
+		return CanvasCapabilities{}, err
+	}
+	defer s.mu.Unlock()
+	return frame.capabilities(native.Editor{}, target, mode)
+}
+
+// CanvasCapabilities checks the editor backend without painting.
+func (t *LocalTerminal) CanvasCapabilities(frame *Canvas, mode CanvasMode) (CanvasCapabilities, error) {
+	if t == nil || t.state == nil {
+		return CanvasCapabilities{}, ErrInvalidParameter
+	}
+	s := t.state
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.handle.Valid() {
+		return CanvasCapabilities{}, ErrInvalidParameter
+	}
+	return frame.capabilities(s.handle, OutputLocal, mode)
+}
+
 // Canvas retains a frame and a separate baseline for each destination.
 // Copies share ownership. Call Close when finished.
 type Canvas struct{ state *canvasState }

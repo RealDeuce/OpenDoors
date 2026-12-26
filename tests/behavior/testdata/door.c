@@ -64,6 +64,7 @@ int main(int argc, char **argv)
       tODCanvas *frame = od_canvas_create(1,1);
       tODGlyph star = {0x2654,1,14,213,4};
       assert(od_canvas_put(frame,0,0,&star));
+      assert(od_canvas_capabilities(frame,t,OD_CANVAS_UTF8)==(OD_CANVAS_AVAILABLE|OD_CANVAS_UTF8));
       assert(od_canvas_present_at(frame,t,OD_CANVAS_UTF8|OD_CANVAS_INDEXED,4,2));
       od_canvas_free(frame);
       assert(t && od_terminal_size(t,&w,&h) && w==80 && h==24);
@@ -495,6 +496,8 @@ int main(int argc, char **argv)
       tODCanvas *c=od_canvas_create(3,1);
       tODGlyph g={233,1,14,213,4};
       WORD style=OD_CANVAS_REMOTE|OD_CANVAS_UTF8|OD_CANVAS_INDEXED|OD_CANVAS_WIDE;
+      assert(od_canvas_capabilities(c,NULL,style)==(OD_CANVAS_AVAILABLE|(style & ~OD_CANVAS_REMOTE)));
+      assert(!od_canvas_capabilities(c,NULL,0));
       assert(c && od_canvas_put(c,0,0,&g));
       g.scalar=0x4e01;g.width=2;
       assert(od_canvas_put(c,1,0,&g));

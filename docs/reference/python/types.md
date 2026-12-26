@@ -1043,6 +1043,13 @@ requests a full repaint of one destination. Use [Door.present](Door-present.md)
 or `editor.present(frame, mode, origin=(left, top))` on a LocalTerminal.
 The optional zero-based origin defaults to (0, 0).
 
+## CanvasCapabilities
+
+[Door.canvas_capabilities](Door-canvas_capabilities.md) and
+`editor.canvas_capabilities(frame, mode)` return `unicode`, `indexed`,
+`wide` and `bmp_only`. The last flag identifies the single-cell Windows
+fallback when Unicode was requested.
+
 ## CanvasMode
 
 All fields default to false. `utf8` enables Unicode output and `wide`

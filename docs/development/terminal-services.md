@@ -68,6 +68,36 @@ and background. The Windows backend probes VT rendering on an inactive
 buffer. A classic console uses direct cell writes, classic attributes and
 single-cell BMP characters, replacing non-BMP scalars with a question mark.
 
+## Checking the effective mode
+
+Query a requested mode for one destination before painting. This uses
+the presentation backend of the supplied canvas. It sends no frame and
+leaves the last successful projection intact. For a remote ANSI caller
+the mode is the application's declaration. The library cannot detect the
+emulator's color palette, font or glyph widths.
+
+Classic Windows consoles use PC attributes and one cell per glyph.
+With Unicode requested, the fallback handles only the basic multilingual
+plane (BMP). Higher scalars become question marks. The VT backend can
+send full Unicode scalars, wide glyphs and palette indices. Enable wide
+glyphs only with UTF-8.
+
+```cpp
+od::canvas_mode requested{true, true, true};
+auto caps = editor.capabilities(frame, requested);
+if (caps.bmp_only) {
+    frame.put(0, 0, {U'♔', 1, 14, 213, 4});
+}
+editor.present(frame, requested);
+```
+
+Query [C](../reference/api/od_canvas_capabilities.md),
+[C++](../reference/cpp/door-capabilities.md),
+[Go](../reference/go/Door-CanvasCapabilities.md),
+[Rust](../reference/rust/Door-canvas_capabilities.md) or
+[Python](../reference/python/Door-canvas_capabilities.md) before selecting
+artwork. Recheck when the destination or requested mode changes.
+
 ## Positioning a frame
 
 The origin is a zero-based column and row, each from 0 to 65535.

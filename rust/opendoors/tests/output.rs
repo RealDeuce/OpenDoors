@@ -17,6 +17,9 @@ fn screen(d: &mut Door) -> Result<()> {
     assert!(frame.put(2, 0, glyph).is_err());
     frame.put(1, 0, glyph)?;
     frame.invalidate(Remote)?;
+    assert!(d
+        .canvas_capabilities(&mut frame, Both, Default::default())
+        .is_err());
     assert!(d.present(&mut frame, Both, Default::default()).is_err());
     assert!(d
         .present_at(&mut frame, Both, Default::default(), (1, 2))

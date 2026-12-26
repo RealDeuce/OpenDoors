@@ -12,6 +12,8 @@ pub const OD_BITMAP_MOUSE_MIDDLE: u32 = 2;
 pub const OD_BITMAP_MOUSE_RIGHT: u32 = 4;
 pub const OD_BITMAP_MOUSE_X1: u32 = 8;
 pub const OD_BITMAP_MOUSE_X2: u32 = 16;
+pub const OD_CANVAS_AVAILABLE: u32 = 16;
+pub const OD_CANVAS_BMP_ONLY: u32 = 32;
 pub const OD_CANVAS_REMOTE: u32 = 1;
 pub const OD_CANVAS_UTF8: u32 = 2;
 pub const OD_CANVAS_INDEXED: u32 = 4;
@@ -982,6 +984,13 @@ unsafe extern "system" {
         row: WORD,
         glyph: *const tODGlyph,
     ) -> BOOL;
+}
+unsafe extern "system" {
+    pub fn od_canvas_capabilities(
+        canvas: *mut tODCanvas,
+        terminal: *mut tODTerminal,
+        flags: WORD,
+    ) -> WORD;
 }
 unsafe extern "system" {
     pub fn od_canvas_present_at(

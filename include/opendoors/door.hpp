@@ -230,6 +230,7 @@ public:
 
     bool supports_color() const;
     bool supports_cursor() const;
+    canvas_capabilities capabilities(canvas& frame, destination target, canvas_mode mode = {});
     void present(canvas& frame, destination target, canvas_mode mode = {});
     void present(canvas& frame, destination target, canvas_mode mode,
                  std::pair<unsigned, unsigned> origin);

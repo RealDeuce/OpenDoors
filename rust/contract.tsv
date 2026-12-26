@@ -855,3 +855,6 @@ constant	OD_CANVAS_WIDE	windows,unix,dos16,dos32	adapter	Retained Unicode and in
 constant	OD_DROP_ALLOW_BLANK_ACCOUNT	windows,unix,dos16,dos32	adapter	Allow an empty DOOR32 account field	check_abi.py,caller.rs
 constant	OD_READ_CP437_ONLY	windows,unix,dos16,dos32	adapter	Filter single characters before echo	check_abi.py,input.rs
 function	od_canvas_present_at	windows,unix,dos16,dos32	adapter	Place a clipped canvas at a zero-based origin	check_abi.py,output.rs
+function	od_canvas_capabilities	windows,unix,dos16,dos32	adapter	Effective canvas rendering capabilities	check_abi.py,output.rs
+constant	OD_CANVAS_AVAILABLE	windows,unix,dos16,dos32	adapter	Effective canvas output flags	check_abi.py,output.rs
+constant	OD_CANVAS_BMP_ONLY	windows,unix,dos16,dos32	adapter	Effective canvas output flags	check_abi.py,output.rs

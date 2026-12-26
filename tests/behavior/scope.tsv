@@ -77,3 +77,4 @@ canvas editor	od_canvas_put	Retained Unicode and indexed VT frames
 canvas editor	od_canvas_invalidate	Retained Unicode and indexed VT frames
 canvas editor	od_canvas_present	Retained Unicode and indexed VT frames
 canvas editor	od_canvas_present_at	Place a clipped canvas at a zero-based origin
+canvas editor	od_canvas_capabilities	Effective canvas rendering capabilities

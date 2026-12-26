@@ -39,7 +39,7 @@ mod bitmap;
 mod builder;
 mod caller;
 mod canvas;
-pub use canvas::{Canvas, CanvasMode, Glyph};
+pub use canvas::{Canvas, CanvasCapabilities, CanvasMode, Glyph};
 mod communications;
 pub use communications::{CommMethod, Communications, FifoTrigger, FlowControl, SerialOptions};
 mod configuration;

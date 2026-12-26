@@ -13,7 +13,7 @@ int main(int argc, char **argv)
    tODGlyph glyph = {233,1,14,213,4};
    DWORD painted;
    WORD style = OD_CANVAS_UTF8 | OD_CANVAS_WIDE | OD_CANVAS_INDEXED;
-   WORD width, height;
+   WORD width, height, caps;
    DWORD key;
    BOOL extended;
    int i, result;
@@ -73,6 +73,15 @@ int main(int argc, char **argv)
 #endif
    canvas = od_canvas_create(81,1);
    OD_TEST_CHECK(canvas != NULL);
+   painted = od_screen_generation(FALSE);
+   caps = od_canvas_capabilities(canvas,t,style);
+   OD_TEST_CHECK(painted == od_screen_generation(FALSE));
+#ifdef ODPLAT_WIN32
+   OD_TEST_CHECK(caps == (OD_CANVAS_AVAILABLE|OD_CANVAS_BMP_ONLY)
+      || caps == (OD_CANVAS_AVAILABLE|style));
+#else
+   OD_TEST_CHECK(caps == (OD_CANVAS_AVAILABLE|style));
+#endif
    OD_TEST_CHECK(od_canvas_put(canvas,0,0,&glyph));
    glyph.scalar=0x2654;
    OD_TEST_CHECK(od_canvas_put(canvas,1,0,&glyph));
@@ -93,6 +102,12 @@ int main(int argc, char **argv)
    first.X=4; first.Y=2;
    OD_TEST_CHECK(ReadConsoleOutputCharacterW(active, shown, 2, first, &count));
    OD_TEST_CHECK(count==2 && shown[0]==233 && shown[1]==0x2654);
+   if(caps & OD_CANVAS_BMP_ONLY)
+   {
+      WORD attr;
+      OD_TEST_CHECK(ReadConsoleOutputAttribute(active, &attr, 1, first, &count));
+      OD_TEST_CHECK(count == 1 && attr == 14);
+   }
    CloseHandle(active);
 #endif
    glyph.width=1;

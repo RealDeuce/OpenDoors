@@ -255,7 +255,6 @@ static BOOL ODCanvasDraw(tODCanvas *c, tODFrameCache *a, tODTerminal *t, BOOL fu
 #ifdef ODPLAT_WIN32
    if(!(a->flags & OD_CANVAS_REMOTE))
    {
-      if(!a->backend) a->backend = ODCanvasVT() ? 1 : -1;
       if(a->backend < 0) return ODCanvasBuffer(c,a,full);
    }
 #endif
@@ -305,6 +304,50 @@ static BOOL ODCanvasDraw(tODCanvas *c, tODFrameCache *a, tODTerminal *t, BOOL fu
    return !n || ODCanvasFlush(a,t,s,n);
 }
 
+/* Resolve the same viewport and local backend for queries and draws.
+ * Probing the console does not invalidate the last painted frame. */
+static WORD ODCanvasTarget(tODCanvas *c, tODTerminal *t, WORD flags,
+   WORD *width, WORD *height)
+{
+   BOOL remote = (flags & OD_CANVAS_REMOTE) != 0;
+   tODGeometry geometry;
+   if(!c || (flags & ~15U)) return FALSE;
+   if((flags & OD_CANVAS_WIDE) && !(flags & OD_CANVAS_UTF8)) return FALSE;
+   if(t)
+   {
+      if(remote || !od_terminal_size(t, width, height)) return FALSE;
+   }
+   else
+   {
+      if(eODLifecycleState != kODLifecycleActive) return FALSE;
+      if(remote)
+      {
+         if(!od_control.user_ansi || !od_get_geometry(&geometry)) return FALSE;
+         *width = geometry.columns;
+         *height = geometry.rows;
+      }
+      else if(od_control.od_silent_mode || !od_physical_size(width, height))
+         return FALSE;
+   }
+
+#ifdef ODPLAT_WIN32
+   if(!remote)
+   {
+      tODFrameCache *a = &c->last[0];
+      if(!a->backend) a->backend = ODCanvasVT() ? 1 : -1;
+      if(a->backend < 0)
+         return OD_CANVAS_AVAILABLE | ((flags & OD_CANVAS_UTF8) ? OD_CANVAS_BMP_ONLY : 0);
+   }
+#endif
+   return OD_CANVAS_AVAILABLE | (flags & ~OD_CANVAS_REMOTE);
+}
+
+ODAPIDEF WORD ODCALL od_canvas_capabilities(tODCanvas *c, tODTerminal *t, WORD flags)
+{
+   WORD width, height;
+   return ODCanvasTarget(c,t,flags,&width,&height);
+}
+
 ODAPIDEF BOOL ODCALL od_canvas_present(tODCanvas *c, tODTerminal *t, WORD flags)
 {
    return od_canvas_present_at(c,t,flags,0,0);
@@ -316,29 +359,10 @@ ODAPIDEF BOOL ODCALL od_canvas_present_at(tODCanvas *c, tODTerminal *t,
    BOOL remote = (flags & OD_CANVAS_REMOTE) != 0;
    WORD width, height;
    DWORD generation;
-   tODGeometry geometry;
    tODFrameCache *a;
    BOOL full;
 
-   if(!c || (flags & ~15U)) return FALSE;
-   if((flags & OD_CANVAS_WIDE) && !(flags & OD_CANVAS_UTF8)) return FALSE;
-   if(t)
-   {
-      if(remote || !od_terminal_size(t, &width, &height)) return FALSE;
-   }
-   else
-   {
-      if(eODLifecycleState != kODLifecycleActive) return FALSE;
-      if(remote)
-      {
-         if(!od_control.user_ansi || !od_get_geometry(&geometry)) return FALSE;
-         width = geometry.columns;
-         height = geometry.rows;
-      }
-      else if(od_control.od_silent_mode || !od_physical_size(&width, &height))
-         return FALSE;
-   }
-
+   if(!ODCanvasTarget(c,t,flags,&width,&height)) return FALSE;
    generation = od_screen_generation(remote);
    a = &c->last[remote ? 1 : 0];
    width = left < width ? width - left : 0;

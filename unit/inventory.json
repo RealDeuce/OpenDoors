@@ -421,7 +421,33 @@
           "name": "ODCanvasDraw",
           "signature_line": 242,
           "body_line": 246,
-          "end_line": 306,
+          "end_line": 305,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODCanvasTarget",
+          "signature_line": 305,
+          "body_line": 311,
+          "end_line": 343,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "od_canvas_capabilities",
+          "signature_line": 343,
+          "body_line": 346,
+          "end_line": 349,
           "platforms": [
             "unix",
             "windows",
@@ -432,9 +458,9 @@
         },
         {
           "name": "od_canvas_present",
-          "signature_line": 306,
-          "body_line": 309,
-          "end_line": 311,
+          "signature_line": 349,
+          "body_line": 352,
+          "end_line": 354,
           "platforms": [
             "unix",
             "windows",
@@ -445,9 +471,9 @@
         },
         {
           "name": "od_canvas_present_at",
-          "signature_line": 311,
-          "body_line": 315,
-          "end_line": 363,
+          "signature_line": 354,
+          "body_line": 358,
+          "end_line": 387,
           "platforms": [
             "unix",
             "windows",

@@ -51,6 +51,9 @@ func main() {
 		frame := value(od.NewCanvas(1, 1))
 		defer frame.Close()
 		check(frame.Put(0, 0, od.Glyph{'♔', 1, 14, 213, 4}))
+		if !value(t.CanvasCapabilities(frame, od.CanvasMode{Indexed: true})).Indexed {
+			panic("editor palette")
+		}
 		check(t.PresentAt(frame, od.CanvasMode{UTF8: true, Indexed: true}, 4, 2))
 		read := func() od.Key {
 			for {
@@ -490,6 +493,10 @@ func main() {
 			c := value(od.NewCanvas(3, 1))
 			defer c.Close()
 			mode := od.CanvasMode{UTF8: true, Indexed: true, Wide: true}
+			caps := value(d.CanvasCapabilities(c, od.OutputRemote, mode))
+			if !caps.Unicode || !caps.Wide || !caps.Indexed || caps.BMPOnly {
+				panic("canvas capabilities")
+			}
 			check(c.Put(0, 0, od.Glyph{'é', 1, 14, 213, 4}))
 			check(c.Put(1, 0, od.Glyph{'丁', 2, 14, 213, 4}))
 			check(d.Present(c, od.OutputRemote, mode))

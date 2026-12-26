@@ -15,6 +15,16 @@ class canvas {
     friend class door;
     std::unique_ptr<tODCanvas, decltype(&od_canvas_free)> handle_{nullptr,od_canvas_free};
 
+    canvas_capabilities capabilities(tODTerminal* terminal, WORD mode)
+    {
+        auto result = od_canvas_capabilities(handle_.get(), terminal, mode);
+        if (!(result & OD_CANVAS_AVAILABLE))
+            throw error(errc::unsupported, "canvas destination");
+        return {(result & (OD_CANVAS_UTF8 | OD_CANVAS_BMP_ONLY)) != 0,
+                (result & OD_CANVAS_INDEXED) != 0, (result & OD_CANVAS_WIDE) != 0,
+                (result & OD_CANVAS_BMP_ONLY) != 0};
+    }
+
     BOOL paint(tODTerminal* terminal, WORD mode, std::pair<unsigned, unsigned> origin)
     {
         if (origin.first > 65535 || origin.second > 65535)
@@ -60,6 +70,12 @@ public:
     }
 };
 
+inline canvas_capabilities door::capabilities(canvas& frame, destination target, canvas_mode mode)
+{
+    auto flags = canvas::flags(target, mode);
+    return native_.call([&](auto&) { return frame.capabilities(nullptr, flags); });
+}
+
 inline void door::present(canvas& frame, destination target, canvas_mode mode)
 {
     present(frame, target, mode, {0, 0});
@@ -102,6 +118,11 @@ public:
         bool restored = od_terminal_close(std::exchange(handle_, nullptr)) != 0;
         detail::claimed.store(false);
         if (!restored) throw error(errc::native, "restore terminal");
+    }
+    canvas_capabilities capabilities(canvas& frame, canvas_mode mode = {})
+    {
+        if (!handle_) throw error(errc::native, "closed terminal");
+        return frame.capabilities(handle_, canvas::flags(destination::local, mode));
     }
     void present(canvas& frame, canvas_mode mode = {})
     {

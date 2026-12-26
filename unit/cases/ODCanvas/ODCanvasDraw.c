@@ -1,8 +1,5 @@
 #ifdef ODPLAT_WIN32
-#define UT_CUSTOM_MOCK_ODCanvasVT
 #define UT_CUSTOM_MOCK_ODCanvasBuffer
-static BOOL vt;
-BOOL utm_ODCanvasVT(void){return vt;}
 BOOL utm_ODCanvasBuffer(tODCanvas *p,tODFrameCache *a,BOOL full){return FALSE;}
 #endif
 #ifdef __WATCOMC__
@@ -53,13 +50,13 @@ static void draw(void)
    grid[3].width=2;grid[4].width=0;
 #define DRAW(force) utt_ODCanvasDraw(&c,a,NULL,force)
 #ifdef ODPLAT_WIN32
+   a->backend=-1;
    UT_ASSERT(!DRAW(TRUE));
    a->flags=OD_CANVAS_REMOTE;
    UT_ASSERT(DRAW(TRUE));
    calls=0;
    a->flags=0;
-   a->backend=0;
-   vt=TRUE;
+   a->backend=1;
 #endif
    UT_ASSERT(DRAW(TRUE));
    UT_ASSERT(strstr(trace,"aa") && strstr(trace,"[0;93;40m"));

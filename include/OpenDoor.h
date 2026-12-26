@@ -437,6 +437,8 @@ typedef struct
    DWORD code;
 } tODLockError;
 
+#define OD_CANVAS_AVAILABLE       16
+#define OD_CANVAS_BMP_ONLY        32
 #define OD_CANVAS_REMOTE   1
 #define OD_CANVAS_UTF8     2
 #define OD_CANVAS_INDEXED  4
@@ -1471,6 +1473,7 @@ ODAPIDEF tODCanvas * ODCALL od_canvas_create(WORD columns, WORD rows);
 ODAPIDEF void ODCALL od_canvas_free(tODCanvas *canvas);
 ODAPIDEF BOOL ODCALL od_canvas_put(tODCanvas *canvas, WORD column, WORD row,
                                    const tODGlyph *glyph);
+ODAPIDEF WORD ODCALL od_canvas_capabilities(tODCanvas *canvas, tODTerminal *terminal, WORD flags);
 ODAPIDEF BOOL ODCALL od_canvas_present_at(tODCanvas *canvas, tODTerminal *terminal,
                             WORD flags, WORD left, WORD top);
 ODAPIDEF BOOL ODCALL od_canvas_present(tODCanvas *canvas, tODTerminal *terminal, WORD flags);

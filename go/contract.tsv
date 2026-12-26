@@ -267,3 +267,5 @@ constant	adapter	bridge	Retained Unicode and indexed VT frames	TestCanvas	OD_CAN
 constant	adapter	bridge	Allow an empty DOOR32 account field	TestInspectDropFile	OD_DROP_ALLOW_BLANK_ACCOUNT
 constant	adapter	bridge	Filter single characters before echo	TestInput	OD_READ_CP437_ONLY
 function	adapter	bridge	Place a clipped canvas at a zero-based origin	TestCanvas	od_canvas_present_at
+function	adapter	bridge	Effective canvas rendering capabilities	TestCanvas	od_canvas_capabilities
+constant	adapter	bridge	Effective canvas output flags	TestCanvas	OD_CANVAS_AVAILABLE OD_CANVAS_BMP_ONLY

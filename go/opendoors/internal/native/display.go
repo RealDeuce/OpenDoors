@@ -233,7 +233,7 @@ func (c Canvas) Put(x, y int, ch rune, width, attr, fg, bg byte) bool {
 	g := C.tODGlyph{scalar: C.DWORD(ch), width: C.BYTE(width), attribute: C.BYTE(attr), foreground: C.BYTE(fg), background: C.BYTE(bg)}
 	return C.od_canvas_put(c.ptr, C.WORD(x), C.WORD(y), &g) != 0
 }
-func (c Canvas) Present(t Editor, remote, utf8, indexed, wide bool, left, top int) int {
+func canvasFlags(remote, utf8, indexed, wide bool) C.WORD {
 	var flags C.WORD
 	if remote {
 		flags |= C.OD_CANVAS_REMOTE
@@ -247,6 +247,17 @@ func (c Canvas) Present(t Editor, remote, utf8, indexed, wide bool, left, top in
 	if wide {
 		flags |= C.OD_CANVAS_WIDE
 	}
+	return flags
+}
+
+func (c Canvas) Capabilities(t Editor, remote, utf8, indexed, wide bool) (unicode, palette, spans, bmp, ok bool) {
+	f := C.od_canvas_capabilities(c.ptr, t.ptr, canvasFlags(remote, utf8, indexed, wide))
+	return f&(C.OD_CANVAS_UTF8|C.OD_CANVAS_BMP_ONLY) != 0, f&C.OD_CANVAS_INDEXED != 0,
+		f&C.OD_CANVAS_WIDE != 0, f&C.OD_CANVAS_BMP_ONLY != 0, f&C.OD_CANVAS_AVAILABLE != 0
+}
+
+func (c Canvas) Present(t Editor, remote, utf8, indexed, wide bool, left, top int) int {
+	flags := canvasFlags(remote, utf8, indexed, wide)
 	var ok C.BOOL
 	if left == 0 && top == 0 {
 		ok = C.od_canvas_present(c.ptr, t.ptr, flags)

@@ -1414,6 +1414,12 @@ class Sessions(unittest.TestCase):
                 with Canvas(1, 1) as c:
                     c.put(0, 0, Glyph("A"))
                     try:
+                        d.canvas_capabilities(c, Destination.LOCAL)
+                    except Unsupported:
+                        pass
+                    else:
+                        raise AssertionError("silent console reported available")
+                    try:
                         d.present(c, Destination.LOCAL)
                     except DoorError:
                         pass

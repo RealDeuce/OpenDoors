@@ -112,6 +112,10 @@ Keep the remote DEL interpretation and strict numeric input.
   Check a move, an unchanged presentation, right-edge clipping and
   fully offscreen placement. Compare Golf's centered 80 by 24 frame
   at both terminal sizes without transmitting a border of blanks.
+* Capabilities. The same consumers and the native terminal acceptance
+  test lacked a pre-draw query. The `ODCanvasTarget` owner covers both
+  Windows paths. Compare the reported mode and actual glyphs and
+  attributes on a native Windows console during the next trial.
 
 ## Phase 3 implementation plan
 

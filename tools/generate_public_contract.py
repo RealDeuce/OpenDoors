@@ -81,6 +81,7 @@ def function_evidence(name: str) -> list[str]:
         "od_poll_input": "input.interactive",
         "od_canvas_present": "terminal.screen",
         "od_canvas_present_at": "terminal.screen",
+        "od_canvas_capabilities": "terminal.screen",
         "od_canvas_invalidate": "terminal.screen",
         "od_canvas_put": "terminal.screen",
         "od_canvas_free": "terminal.screen",

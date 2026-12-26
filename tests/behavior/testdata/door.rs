@@ -10,6 +10,7 @@ fn main() -> Result<()> {
         assert_eq!(t.size()?,(80,24));
         let mut frame=opendoors::Canvas::new(1,1)?;
         frame.put(0,0,opendoors::Glyph{character:'♔',width:1,attribute:14,foreground:213,background:4})?;
+        assert!(!t.canvas_capabilities(&mut frame, Default::default())?.indexed);
         t.present_at(&mut frame,opendoors::CanvasMode{utf8:true,indexed:true,wide:false},(4,2))?;
         for expected in [Key::Up, Key::Char('é')] {
             loop { if let Some(k)=t.poll()? {assert_eq!(k,expected);break;} }
@@ -491,6 +492,8 @@ fn main() -> Result<()> {
         let mut c=Canvas::new(3,1)?;
         let mode=CanvasMode{utf8:true,indexed:true,wide:true};
         let g=Glyph{character:'é',width:1,attribute:14,foreground:213,background:4};
+        let caps=d.canvas_capabilities(&mut c,Remote,mode)?;
+        assert!(caps.unicode && caps.wide && caps.indexed && !caps.bmp_only);
         c.put(0,0,g)?;
         c.put(1,0,Glyph{character:'丁',width:2,..g})?;
         d.present(&mut c,Remote,mode)?;

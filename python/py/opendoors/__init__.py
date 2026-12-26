@@ -41,7 +41,7 @@ __all__ = [
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
     "ChoicePage", "Pager", "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
     "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
-    "ListingColors", "Canvas", "CanvasMode", "Glyph", "LocalScreen", "LocalTerminal", "LogMessage", "MenuAction", "MenuResult", "MissingFile",
+    "ListingColors", "Canvas", "CanvasCapabilities", "CanvasMode", "Glyph", "LocalScreen", "LocalTerminal", "LogMessage", "MenuAction", "MenuResult", "MissingFile",
     "MouseButtons", "MultilineOptions", "NativeError", "Notification", "NotificationKind",
     "OperatorKey", "OperatorKeys", "OwnershipError", "PageKeys", "PagePolicy", "Paging",
     "Personality", "PersonalityContext", "PersonalityEvent", "Popup", "PopupMenu", "PopupResult",
@@ -195,6 +195,15 @@ class CanvasMode(NamedTuple):
     utf8: bool = False
     indexed: bool = False
     wide: bool = False
+
+
+class CanvasCapabilities(NamedTuple):
+    """Effective palette and glyph support for this presentation."""
+
+    unicode: bool
+    indexed: bool
+    wide: bool
+    bmp_only: bool
 
 
 class Canvas:
@@ -2272,6 +2281,11 @@ class Door:
         """Whether the caller supports cursor positioning."""
         return self._active.supports_cursor()
 
+    def canvas_capabilities(self, frame: Canvas, target: Destination,
+                            mode: CanvasMode = CanvasMode()) -> CanvasCapabilities:
+        """Query a session destination before painting."""
+        return CanvasCapabilities(*self._active.canvas_capabilities(frame._grid, target.value, mode))
+
     def present(self, frame: Canvas, target: Destination, mode: CanvasMode = CanvasMode(), *,
                 origin: tuple[int, int] = (0, 0)) -> None:
         """Draw changed cells on one session destination."""
@@ -2795,6 +2809,10 @@ class LocalTerminal:
     def size(self) -> tuple[int, int]:
         """Measure the current viewport in columns and rows."""
         return self._editor.size()
+
+    def canvas_capabilities(self, frame: Canvas, mode: CanvasMode = CanvasMode()) -> CanvasCapabilities:
+        """Query the editor console before painting."""
+        return CanvasCapabilities(*self._editor.canvas_capabilities(frame._grid, mode))
 
     def present(self, frame: Canvas, mode: CanvasMode = CanvasMode(), *,
                 origin: tuple[int, int] = (0, 0)) -> None:

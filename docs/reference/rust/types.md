@@ -89,6 +89,17 @@ An independently owned grid with separate local and remote frame history.
 
 Methods · [`invalidate`](Canvas-invalidate.md) · [`new`](Canvas-new.md) · [`put`](Canvas-put.md)
 
+## CanvasCapabilities
+
+Effective rendering features for a requested mode and destination. This struct is non-exhaustive.
+
+| Member | Meaning |
+| --- | --- |
+| `unicode: bool` | Unicode output, including the limited classic Windows fallback. |
+| `indexed: bool` | Independent 256-color indices. |
+| `wide: bool` | Two-cell glyphs. |
+| `bmp_only: bool` | Only single-cell Unicode in the basic multilingual plane. |
+
 ## CanvasMode
 
 Explicit presentation capabilities. The default uses CP437 and classic color.
@@ -996,7 +1007,7 @@ A legacy snapshot of the operator's 80-column text window. Restore it with [`Doo
 
 An exclusive console for local editing before door startup.
 
-Methods · [`close`](LocalTerminal-close.md) · [`open`](LocalTerminal-open.md) · [`poll`](LocalTerminal-poll.md) · [`present`](LocalTerminal-present.md) · [`present_at`](LocalTerminal-present_at.md) · [`size`](LocalTerminal-size.md)
+Methods · [`canvas_capabilities`](LocalTerminal-canvas_capabilities.md) · [`close`](LocalTerminal-close.md) · [`open`](LocalTerminal-open.md) · [`poll`](LocalTerminal-poll.md) · [`present`](LocalTerminal-present.md) · [`present_at`](LocalTerminal-present_at.md) · [`size`](LocalTerminal-size.md)
 
 ## LockMode
 

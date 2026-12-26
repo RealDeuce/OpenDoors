@@ -14,6 +14,7 @@ try {
         assert((t.size()==std::pair<unsigned,unsigned>{80,24}));
         canvas frame(1,1);
         frame.put(0,0,{U'♔',1,14,213,4});
+        assert(t.capabilities(frame, {true,true,false}).indexed);
         t.present(frame,{true,true,false},{4,2});
         auto read = [&]() { for (;;) if (auto k=t.poll()) return *k; };
         assert(read()==key(extended_key::up));
@@ -331,6 +332,8 @@ try {
         canvas c(3,1);
         auto remote=destination::remote;
         canvas_mode mode{true,true,true};
+        auto caps=d.capabilities(c,remote,mode);
+        assert(caps.unicode && caps.indexed && caps.wide && !caps.bmp_only);
         c.put(0,0,{U'é',1,14,213,4});
         c.put(1,0,{U'丁',2,14,213,4});
         d.present(c,remote,mode);
