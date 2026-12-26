@@ -245,6 +245,23 @@ of the trailing newline and unchanged default behavior.
   Test chat, warnings, resize, restoration and unsolicited output between
   frames. An unchanged poll must not force a repaint.
 
+#### Display verification
+
+The isolated command from stage 1 initially lacked the batch, UTF-8
+label, one-page selection and geometry operations. An empty batch also
+changed an unknown attribute. The eight affected local and remote output
+owners lacked generation tracking. All 13 owners passed on the four
+stage 1 targets. The focused FreeBSD caller runs passed 53 batch checks,
+38 identity checks, 43 selection checks and 53 geometry and output checks,
+including common probes. Navigation started beyond 65,535 records.
+Chat output, a warning during silent input and a screen restore changed
+the remote generation. Raw output left the local generation alone.
+
+The Python pseudoterminal trials observed a resize and measured 80×24
+with a supplied 120×40 viewport. The independent physical size query
+from stage 7 is available now. The caller geometry still reports the
+supplied dimensions.
+
 ### 6. Integrate locking, launch helpers and feature detection
 
 * Keep portable locking as the default. Add native paths and explicit

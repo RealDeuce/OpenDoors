@@ -825,3 +825,5 @@ function	od_fit_utf8	windows,unix,dos16,dos32	adapter	Fit decomposed UTF-8 label
 type	tODChoicePage	windows,unix,dos16,dos32	adapter	Current selection page and prompts	check_abi.py,input.rs
 function	od_select_page	windows,unix,dos16,dos32	adapter	Select one page of numbered text on demand	check_abi.py,input.rs
 constant	OD_READ_PAGE	windows,unix,dos16,dos32	adapter	Selection navigation	check_abi.py,input.rs
+function	od_physical_size	windows,unix,dos16,dos32	adapter	Query local physical geometry independently	check_abi.py,caller.rs
+function	od_screen_generation	windows,unix,dos16,dos32	adapter	Track output and resize per destination	check_abi.py,caller.rs

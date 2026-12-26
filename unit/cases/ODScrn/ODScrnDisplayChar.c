@@ -66,7 +66,9 @@ static void forwards_during_session_emulation(void)
 static void clamps_the_cursor_and_handles_carriage_return(void)
 {
    reset_display(); btCursorColumn = 20; btCursorRow = 20;
+   dwODLocalGeneration = 21;
    utt_ODScrnDisplayChar('\r');
+   UT_ASSERT(dwODLocalGeneration != 21);
    UT_ASSERT_EQ_UINT(0, btCursorColumn); UT_ASSERT_EQ_UINT(2, btCursorRow);
    UT_ASSERT_EQ_UINT(1, ut_get_calls); UT_ASSERT_EQ_UINT(1, ut_caret_calls);
 }

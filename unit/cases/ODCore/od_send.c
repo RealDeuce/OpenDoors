@@ -91,7 +91,9 @@ static void poll_and_resume(void)
 {
    INT n;
    reset_send(); counts[0] = 2; counts[1] = 2;
+   dwODRemoteGeneration = 21;
    UT_ASSERT_EQ_INT(OD_SEND_TIMEOUT, utt_od_send(ut_data, 4, &n, 0));
+   UT_ASSERT(dwODRemoteGeneration != 21);
    UT_ASSERT_EQ_INT(2, n); UT_ASSERT_EQ_INT(0, sleeps);
    UT_ASSERT_EQ_INT(OD_SEND_OK, utt_od_send(ut_data + n, 4 - n, &n, 0));
    UT_ASSERT_EQ_INT(2, n); UT_ASSERT_EQ_INT(0, depth);

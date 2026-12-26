@@ -1701,6 +1701,7 @@ void ODCALL ODScrnDisplayChar(unsigned char chToOutput)
       return;
    }
    
+   ++dwODLocalGeneration;
    ODScrnGetCursorPos();
 
    if(btCursorColumn > btRightBoundary - btLeftBoundary)
@@ -1936,6 +1937,7 @@ void ODScrnClear(void)
       ODSessionScreenClear();
       return;
    }
+   ++dwODLocalGeneration;
    pDest = (WORD ODFAR *)pScrnBuffer
       + ((btTopBoundary * LOCAL_SCREEN_WIDTH) + btLeftBoundary);
    wBlank = (((WORD)btCurrentAttribute) << 8) | 32;
@@ -2156,6 +2158,7 @@ BOOL ODCALL ODScrnPutText(BYTE btLeft, BYTE btTop, BYTE btRight, BYTE btBottom,
    if(ODSessionScreenIsEmulating())
       return(ODSessionScreenPutText(btLeft, btTop, btRight, btBottom,
          pbtBuffer));
+   ++dwODLocalGeneration;
    pwBuffer = (WORD *)pbtBuffer;
    pDest = (WORD ODFAR *)pScrnBuffer
       + ((((--btTop) + btTopBoundary)
@@ -2258,6 +2261,7 @@ void ODCALL ODScrnDisplayBuffer(const char *pBuffer, INT nCharsToDisplay)
       ODSessionScreenDisplayBuffer(pBuffer, nCharsToDisplay);
       return;
    }
+   if(nCharsToDisplay > 0) ++dwODLocalGeneration;
    pchCurrentChar = pBuffer;
    nCharsLeft = nCharsToDisplay;
    btAttribute = btCurrentAttribute;
@@ -2559,6 +2563,7 @@ void ODScrnClearToEndOfLine(void)
       ODSessionScreenClearToEndOfLine();
       return;
    }
+   ++dwODLocalGeneration;
    btCharsToDelete = btRightBoundary - (btLeftBoundary + btCursorColumn);
    pDest = (BYTE ODFAR *) pScrnBuffer
       + (((btTopBoundary + btCursorRow) * BUFFER_LINE_BYTES)

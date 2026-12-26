@@ -8,6 +8,14 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Added independent physical console sizing and local and remote
+  screen generation counters.
+- Added literal output batches, temporary pause colors, optional inline
+  pauses and on-demand selection with customizable navigation legends.
+- Fit decomposed CP437 accents in display labels and allow replacement
+  of unmappable characters.
+- Fixed split Telnet CRLF in paged output. Call the pager finish
+  operation to flush a final bare carriage return.
 - Added permissive line editing and control-key character reads.
   Bounded integer prompts still validate the entire response.
 - Added absolute door deadlines, custom warning and expiry text and a

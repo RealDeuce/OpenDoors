@@ -272,9 +272,15 @@ int main(int argc, char **argv)
    }
    if(!strcmp(scenario, "bbsdev"))
    {
+      WORD w,h;
+      DWORD local=od_screen_generation(FALSE), remote=od_screen_generation(TRUE);
+      assert(!od_physical_size(&w,&h));
+      od_kernel();
+      assert(od_screen_generation(FALSE)==local && od_screen_generation(TRUE)==remote);
       INT sent;
       fprintf(stderr, "@key %s\n", od_get_user_id());
       assert(od_send("\xe9\x9b\xaa", 3, &sent, 1000) == OD_SEND_OK && sent == 3);
+      assert(od_screen_generation(FALSE)==local && od_screen_generation(TRUE)!=remote);
    }
    if(!strcmp(scenario, "plain") || !strcmp(scenario, "gap"))
    {
@@ -485,12 +491,14 @@ int main(int argc, char **argv)
    {
       tODReadOptions o = {0};
       char line[5];
+      DWORD before = od_screen_generation(TRUE);
       assert(od_set_door_messages("[warn]",NULL));
       assert(od_set_door_time_limit(10,9));
       o.flags = OD_READ_DISCARD;
       if(strcmp(scenario, "silent-warning")) o.flags |= OD_READ_ECHO;
       if(!strcmp(scenario,"mask-warning")) o.mask = '*';
       assert(od_read_prompt(line,3,NULL,&o)==OD_READ_OK && !strcmp(line,"aX"));
+      assert(before != od_screen_generation(TRUE));
       o.flags = OD_READ_CONTROLS;
       assert(od_read_prompt(line,5,"",&o)==OD_READ_OK && *line==8);
       assert(od_read_prompt(line,5,"",&o)==OD_READ_OK && *line==5);
@@ -545,7 +553,11 @@ int main(int argc, char **argv)
       assert(od_can_page());
       od_page();
       assert(!od_control.user_wantchat);
-      od_chat();
+      {
+         DWORD before = od_screen_generation(TRUE);
+         od_chat();
+         assert(before != od_screen_generation(TRUE));
+      }
       assert(chat_steps == 2 && !od_control.od_chat_active);
    }
    if(!strcmp(scenario, "menu"))
@@ -580,7 +592,11 @@ int main(int argc, char **argv)
       od_set_cursor(31, 91);
       od_clr_line();
       assert(od_gettext(91, 31, 92, 31, cells) && cells[0] == ' ');
-      assert(od_restore_screen_ex(screen, size));
+      {
+         DWORD before = od_screen_generation(TRUE);
+         assert(od_restore_screen_ex(screen, size));
+         assert(before != od_screen_generation(TRUE));
+      }
       free(screen);
       assert(od_gettext(91, 31, 92, 31, cells) && !memcmp(cells, original, 4));
    }

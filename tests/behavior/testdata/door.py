@@ -153,8 +153,13 @@ with config as door:
         door.operator_keys = keys
         assert door.operator_keys == keys
     if scenario == "bbsdev":
+        gen = door.screen_generation
+        assert door.physical_size is None
+        door.poll()
+        assert door.screen_generation == gen
         print("@key", u.id.decode(), file=sys.stderr)
         assert door.write_raw("雪".encode(), timedelta(seconds=1)) == 3
+        assert door.screen_generation[0] == gen[0] and door.screen_generation[1] != gen[1]
     if scenario == "plain":
         try:
             door.set_color(Color.YELLOW, Color.BLACK)

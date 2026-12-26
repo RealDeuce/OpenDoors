@@ -686,6 +686,14 @@ impl Door {
     pub fn system(&mut self) -> Result<SystemInfo> {
         self.session.system()
     }
+    /// Physical local columns and rows, when measurable.
+    pub fn physical_size(&mut self) -> Result<Option<(u16, u16)>> {
+        self.session.physical_size()
+    }
+    /// Local and remote display generations. Compare for inequality after painting.
+    pub fn screen_generation(&mut self) -> Result<(u32, u32)> {
+        self.session.screen_generation()
+    }
     /// Estimate terminal dimensions separately from pagination.
     pub fn geometry(&mut self) -> Result<Geometry> {
         self.session.geometry()

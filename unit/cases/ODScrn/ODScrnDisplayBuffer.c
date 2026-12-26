@@ -73,7 +73,9 @@ static void accepts_an_empty_buffer_and_clamps_each_cursor_edge(void)
    UT_ASSERT_EQ_UINT(0, ut_invalidate_calls);
 #endif
    btCursorColumn = 20; btCursorRow = 20;
+   dwODLocalGeneration = 21;
    utt_ODScrnDisplayBuffer("\r", 1);
+   UT_ASSERT(dwODLocalGeneration != 21);
    UT_ASSERT_EQ_UINT(0, btCursorColumn); UT_ASSERT_EQ_UINT(2, btCursorRow);
 }
 

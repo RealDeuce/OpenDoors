@@ -38,8 +38,10 @@ static void forwards_or_copies_interleaved_words(void)
    UT_ASSERT_EQ_INT(FALSE, utt_ODScrnPutText(2, 2, 3, 3, input));
    ut_session_result = TRUE;
    UT_ASSERT_EQ_INT(TRUE, utt_ODScrnPutText(2, 2, 3, 3, input));
+   dwODLocalGeneration = 21;
    ut_emulating = FALSE;
    UT_ASSERT_EQ_INT(TRUE, utt_ODScrnPutText(2, 2, 3, 3, input));
+   UT_ASSERT(dwODLocalGeneration != 21);
    UT_ASSERT_EQ_UINT(0x1111, ut_screen[162]); UT_ASSERT_EQ_UINT(0x2222, ut_screen[163]);
    UT_ASSERT_EQ_UINT(0x3333, ut_screen[242]); UT_ASSERT_EQ_UINT(0x4444, ut_screen[243]);
    UT_ASSERT_EQ_UINT(0x5555, ut_screen[164]);

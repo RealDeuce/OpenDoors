@@ -506,6 +506,12 @@ impl Session {
         new.update(value)?;
         self.call(py, |d| d.edit_system(|v| *v = new))
     }
+    fn physical_size(&self, py: Python<'_>) -> PyResult<Option<(u16, u16)>> {
+        self.call(py, Door::physical_size)
+    }
+    fn screen_generation(&self, py: Python<'_>) -> PyResult<(u32, u32)> {
+        self.call(py, Door::screen_generation)
+    }
     fn geometry(&self, py: Python<'_>) -> PyResult<(u16, u16, u16, u8, u8, u8)> {
         let g = self.call(py, Door::geometry)?;
         Ok((

@@ -929,6 +929,12 @@ unsafe extern "system" {
     pub fn od_is_stream_socket(handle: DWORD_PTR) -> BOOL;
 }
 unsafe extern "system" {
+    pub fn od_physical_size(columns: *mut WORD, rows: *mut WORD) -> BOOL;
+}
+unsafe extern "system" {
+    pub fn od_screen_generation(remote: BOOL) -> DWORD;
+}
+unsafe extern "system" {
     pub fn od_get_geometry(result: *mut tODGeometry) -> BOOL;
 }
 unsafe extern "system" {

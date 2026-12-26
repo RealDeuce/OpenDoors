@@ -126,6 +126,8 @@ nav:
               - od_get_key: reference/api/od_get_key.md
               - od_get_input: reference/api/od_get_input.md
               - od_poll_input: reference/api/od_poll_input.md
+              - od_screen_generation: reference/api/od_screen_generation.md
+              - od_physical_size: reference/api/od_physical_size.md
               - od_select_page: reference/api/od_select_page.md
               - od_fit_utf8: reference/api/od_fit_utf8.md
               - od_print_batch: reference/api/od_print_batch.md
@@ -306,6 +308,8 @@ nav:
                   - door::system: reference/cpp/door-system.md
                   - door::terminal: reference/cpp/door-terminal.md
                   - door::geometry: reference/cpp/door-geometry.md
+                  - door::screen_generation: reference/cpp/door-screen_generation.md
+                  - door::physical_size: reference/cpp/door-physical_size.md
                   - door::connection: reference/cpp/door-connection.md
                   - door::notify_hangup: reference/cpp/door-notify_hangup.md
                   - door::local_display_is_tty: reference/cpp/door-local_display_is_tty.md
@@ -502,6 +506,8 @@ nav:
                   - Door.UpdateSettings: reference/go/Door-UpdateSettings.md
                   - Door.Terminal: reference/go/Door-Terminal.md
                   - Door.Geometry: reference/go/Door-Geometry.md
+                  - Door.ScreenGeneration: reference/go/Door-ScreenGeneration.md
+                  - Door.PhysicalSize: reference/go/Door-PhysicalSize.md
                   - Terminal.Fits: reference/go/Terminal-Fits.md
                   - Door.Connection: reference/go/Door-Connection.md
                   - NotifyHangup: reference/go/NotifyHangup.md
@@ -694,6 +700,8 @@ nav:
                   - Door.system: reference/python/Door-system.md
                   - Door.terminal: reference/python/Door-terminal.md
                   - Door.geometry: reference/python/Door-geometry.md
+                  - Door.screen_generation: reference/python/Door-screen_generation.md
+                  - Door.physical_size: reference/python/Door-physical_size.md
                   - Door.connection: reference/python/Door-connection.md
                   - Door.notify_hangup: reference/python/Door-notify_hangup.md
               - Time limits:
@@ -1017,6 +1025,8 @@ nav:
                   - Door::edit_system: reference/rust/Door-edit_system.md
                   - Door::terminal: reference/rust/Door-terminal.md
                   - Door::geometry: reference/rust/Door-geometry.md
+                  - Door::screen_generation: reference/rust/Door-screen_generation.md
+                  - Door::physical_size: reference/rust/Door-physical_size.md
                   - Terminal::fits: reference/rust/Terminal-fits.md
                   - Terminal::fit_text: reference/rust/Terminal-fit_text.md
                   - Terminal::fit_text_with: reference/rust/Terminal-fit_text_with.md

@@ -138,3 +138,5 @@ mapped	od_finish_page	Door::finish_page	output.rs	Flush a pending carriage retur
 mapped	od_print_batch	Door::print_batch	output.rs	Batch literal text in temporary colors
 mapped	od_fit_utf8	Terminal::fit_text_with	codec.rs	Fit decomposed UTF-8 labels with optional substitution
 mapped	od_select_page	Door::select_page	input.rs	Select one page of numbered text on demand
+mapped	od_physical_size	Door::physical_size	caller.rs	Query local physical geometry independently
+mapped	od_screen_generation	Door::screen_generation	caller.rs	Track output and resize per destination

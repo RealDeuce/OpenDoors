@@ -9910,6 +9910,20 @@
     },
     {
       "kind": "function",
+      "name": "od_physical_size",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "terminal.screen"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_poll_input",
       "platforms": [
         "windows",
@@ -10177,6 +10191,20 @@
     {
       "kind": "function",
       "name": "od_save_screen_size",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "terminal.screen"
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "od_screen_generation",
       "platforms": [
         "windows",
         "unix",

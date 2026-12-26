@@ -77,6 +77,16 @@ func Literal(data []byte, attr byte) int {
 	return int(C.odgo_boolean(1))
 }
 
+func PhysicalSize() (int, int, bool) {
+	var w, h C.WORD
+	ok := C.od_physical_size(&w, &h)
+	return int(w), int(h), ok != 0
+}
+
+func ScreenGeneration() (uint32, uint32) {
+	return uint32(C.od_screen_generation(0)), uint32(C.od_screen_generation(1))
+}
+
 func Geometry() (cols, rows, page int, x, y, p byte, code int) {
 	var g C.tODGeometry
 	ok := C.od_get_geometry(&g)

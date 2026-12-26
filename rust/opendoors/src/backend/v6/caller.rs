@@ -118,6 +118,17 @@ fn intervals(policy: Inactivity) -> Result<(i16, i16)> {
 }
 
 impl Session {
+    pub(crate) fn physical_size(&mut self) -> Result<Option<(u16, u16)>> {
+        let (mut w, mut h) = (0, 0);
+        // SAFETY: The native call borrows both output words synchronously.
+        self.call(|_| unsafe { (sys::od_physical_size(&mut w, &mut h) != 0).then_some((w, h)) })
+    }
+
+    pub(crate) fn screen_generation(&mut self) -> Result<(u32, u32)> {
+        // SAFETY: The session owner serializes both queries.
+        self.call(|_| unsafe { (sys::od_screen_generation(0), sys::od_screen_generation(1)) })
+    }
+
     pub(crate) fn geometry(&mut self) -> Result<crate::Geometry> {
         let source = |value: u8| match u32::from(value) {
             sys::OD_SIZE_SUPPLIED => crate::SizeSource::Supplied,

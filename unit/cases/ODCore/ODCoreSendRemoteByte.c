@@ -47,7 +47,9 @@ static void sends_one_byte_outside_the_api_lock(void)
    ut_reacquire_level = 0;
 #endif
 
+   dwODRemoteGeneration = 21;
    UT_ASSERT_EQ_INT(kODRCGeneralFailure, utt_ODCoreSendRemoteByte(0xa5));
+   UT_ASSERT(dwODRemoteGeneration != 21);
    UT_ASSERT_EQ_UINT(1, ut_send_calls);
    UT_ASSERT_EQ_PTR(hSerialPort, ut_send_port);
    UT_ASSERT_EQ_UINT(0xa5, ut_send_byte);

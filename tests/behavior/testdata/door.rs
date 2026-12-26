@@ -250,6 +250,10 @@ fn main() -> Result<()> {
         assert_eq!(d.operator_keys()?, keys);
     }
     if scenario == "bbsdev" {
+        let baseline = d.screen_generation()?;
+        assert!(d.physical_size()?.is_none());
+        d.poll()?;
+        assert_eq!(d.screen_generation()?, baseline);
         eprintln!(
             "@key {}",
             std::str::from_utf8(u.id.as_ref().unwrap().as_bytes()).unwrap()
@@ -260,6 +264,9 @@ fn main() -> Result<()> {
             Some(Duration::from_secs(1)),
         )
         .unwrap();
+        let updated = d.screen_generation()?;
+        assert_eq!(updated.0, baseline.0);
+        assert_ne!(updated.1, baseline.1);
     }
     if scenario == "plain" {
         assert!(matches!(

@@ -155,9 +155,14 @@ try {
         assert(!d.get(fields::key_moretime) && !d.get(fields::key_lesstime));
     }
     if (scenario == "bbsdev") {
+        auto gen=d.screen_generation();
+        assert(!d.physical_size());
+        d.poll();
+        assert(d.screen_generation()==gen);
         std::cerr << "@key " << u.id.value() << '\n';
         std::string_view frame = "雪";
         assert(d.write_raw(std::as_bytes(std::span(frame)), 1s) == frame.size());
+        assert(d.screen_generation().first==gen.first && d.screen_generation().second!=gen.second);
     }
     if (scenario == "plain") {
         try {

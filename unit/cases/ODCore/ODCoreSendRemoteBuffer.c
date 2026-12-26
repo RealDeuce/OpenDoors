@@ -52,8 +52,10 @@ static void sends_the_complete_buffer_outside_the_api_lock(void)
    ut_reacquire_level = 0;
 #endif
 
+   dwODRemoteGeneration = 21;
    UT_ASSERT_EQ_INT(kODRCGeneralFailure,
       utt_ODCoreSendRemoteBuffer(buffer, sizeof(buffer)));
+   UT_ASSERT(dwODRemoteGeneration != 21);
    UT_ASSERT_EQ_UINT(1, ut_send_calls);
    UT_ASSERT_EQ_PTR(hSerialPort, ut_send_port);
    UT_ASSERT_EQ_PTR(buffer, ut_send_buffer);
@@ -63,6 +65,9 @@ static void sends_the_complete_buffer_outside_the_api_lock(void)
    UT_ASSERT_EQ_UINT(1, ut_reacquire_calls);
    UT_ASSERT_EQ_UINT(9, ut_reacquire_level);
 #endif
+   dwODRemoteGeneration = 7;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, utt_ODCoreSendRemoteBuffer(buffer,0));
+   UT_ASSERT_EQ_UINT(7,dwODRemoteGeneration);
 }
 
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)

@@ -269,3 +269,7 @@ EXPORTS
    od_fit_utf8=_od_fit_utf8@16 @263
    _od_select_page@20=_od_select_page@20 @264
    od_select_page=_od_select_page@20 @265
+   _od_physical_size@8=_od_physical_size@8 @266
+   od_physical_size=_od_physical_size@8 @267
+   _od_screen_generation@4=_od_screen_generation@4 @268
+   od_screen_generation=_od_screen_generation@4 @269

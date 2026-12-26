@@ -487,6 +487,10 @@ class Sessions(unittest.TestCase):
             from opendoors import Door, SizeSource
             with Door(local=True, silent=True) as d:
                 g = d.geometry
+                assert d.physical_size is None
+                generation = d.screen_generation
+                d.print("X")
+                assert d.screen_generation[0] != generation[0] and d.screen_generation[1] == generation[1]
                 assert (g.columns, g.rows, g.page_length) == (80, 25, 23), g
                 assert g.row_source == g.page_source == SizeSource.ASSUMED
         """)
@@ -499,12 +503,30 @@ class Sessions(unittest.TestCase):
             master, slave = os.openpty()
             os.dup2(slave, 1)
             with Door(local=True, silent=True) as d:
+                generation = d.screen_generation
                 for height in (23, 34):
                     termios.tcsetwinsize(slave, (height, 111))
+                    assert d.physical_size == (111, height)
+                    assert d.screen_generation[0] != generation[0]
+                    generation = d.screen_generation
                     g = d.geometry
                     assert (g.columns, g.rows, g.page_length) == (111, height, 23), g
                     assert g.row_source == g.column_source == SizeSource.DETECTED
                     assert g.page_source == SizeSource.ASSUMED
+        """)
+
+    @unittest.skipUnless(os.name == "posix", "Unix pseudoterminal")
+    def test_supplied_physical_size(self):
+        self.child("""
+            import os, termios
+            from opendoors import Door, LaunchOverrides
+            master, slave = os.openpty()
+            os.dup2(slave, 1)
+            termios.tcsetwinsize(slave, (24, 80))
+            with Door(local=True, silent=True,
+                      overrides=LaunchOverrides(columns=120, rows=40)) as d:
+                assert (d.geometry.columns, d.geometry.rows) == (120, 40)
+                assert d.physical_size == (80, 24)
         """)
 
     def test_caller(self):

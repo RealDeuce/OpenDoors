@@ -65,6 +65,8 @@ extern char szODWorkString[OD_GLOBAL_WORK_STRING_SIZE];
 
 /* Global instance of the text information structure for general use. */
 extern tODScrnTextInfo ODTextInfo;
+extern DWORD dwODLocalGeneration;
+extern DWORD dwODRemoteGeneration;
 
 /* Logfile function hooks. */
 extern BOOL (ODCALL *pfLogWrite)(INT);

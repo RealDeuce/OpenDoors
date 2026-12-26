@@ -145,6 +145,10 @@ func caller(t *testing.T, scenario string) {
 		if err != nil {
 			return err
 		}
+		_, _, _, err = d.PhysicalSize()
+		must(t, err)
+		_, _, err = d.ScreenGeneration()
+		must(t, err)
 		geometry, err := d.Geometry()
 		must(t, err)
 		term, err := d.Terminal()

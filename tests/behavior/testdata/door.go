@@ -229,9 +229,21 @@ func main() {
 			}
 		}
 		if scenario == "bbsdev" {
+			local, remote, err := d.ScreenGeneration()
+			check(err)
+			if _, _, ok, err := d.PhysicalSize(); ok || err != nil {
+				panic("redirected")
+			}
+			check(d.Poll())
+			if l, r, err := d.ScreenGeneration(); l != local || r != remote || err != nil {
+				panic("poll invalidated")
+			}
 			fmt.Fprintf(os.Stderr, "@key %s\n", u.ID.Bytes())
 			if value(d.WriteRaw([]byte("雪"), time.Second)) != 3 {
 				panic("short write")
+			}
+			if l, r, err := d.ScreenGeneration(); l != local || r == remote || err != nil {
+				panic("raw generation")
 			}
 		}
 		if scenario == "plain" && !errors.Is(d.SetColor(od.Yellow, od.Black), od.ErrNoANSI) {

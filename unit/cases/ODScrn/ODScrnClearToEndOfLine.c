@@ -27,7 +27,9 @@ static void forwards_or_clears_the_local_line_tail(void)
    ut_session_calls = ut_invalidate_calls = 0; ut_emulating = TRUE;
    utt_ODScrnClearToEndOfLine();
    UT_ASSERT_EQ_UINT(1, ut_session_calls); UT_ASSERT_EQ_UINT(0x55, ut_screen[12]);
+   dwODLocalGeneration = 21;
    ut_emulating = FALSE; utt_ODScrnClearToEndOfLine();
+   UT_ASSERT(dwODLocalGeneration != 21);
    UT_ASSERT_EQ_UINT(' ', ut_screen[4]); UT_ASSERT_EQ_UINT(0x2e, ut_screen[5]);
    UT_ASSERT_EQ_UINT(' ', ut_screen[6]); UT_ASSERT_EQ_UINT(0x2e, ut_screen[7]);
    UT_ASSERT_EQ_UINT(0x55, ut_screen[8]);

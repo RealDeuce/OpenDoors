@@ -119,6 +119,18 @@ public:
 
     user_info user() const { return detail::user(native_); }
     system_info system() const { return detail::system(native_); }
+    std::optional<std::pair<unsigned short, unsigned short>> physical_size() const
+    {
+        WORD w{}, h{};
+        if (!native_.call([&](auto&) { return od_physical_size(&w, &h); })) return {};
+        return std::pair{w, h};
+    }
+    std::pair<std::uint32_t, std::uint32_t> screen_generation() const
+    {
+        return native_.call([](auto&) {
+            return std::pair{od_screen_generation(false), od_screen_generation(true)};
+        });
+    }
     terminal_geometry geometry() const { return detail::geometry(native_); }
     terminal_info terminal() const { return detail::terminal(native_); }
 #ifdef ODPLAT_NIX

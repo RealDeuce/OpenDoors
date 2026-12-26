@@ -134,6 +134,8 @@ char szODWorkString[OD_GLOBAL_WORK_STRING_SIZE];
 
 /* Global instance of the text information structure for general use. */
 tODScrnTextInfo ODTextInfo;
+DWORD dwODLocalGeneration;
+DWORD dwODRemoteGeneration;
 
 /* Logfile function hooks. */
 BOOL (ODCALL *pfLogWrite)(INT) = NULL;
@@ -249,6 +251,7 @@ tODResult ODCoreSendRemoteByte(BYTE btToSend)
    if(od_control.od_com_method == COM_SOCKET)
       return ODCoreSendRemoteBuffer(&btToSend, 1);
 #endif
+   ++dwODRemoteGeneration;
 #ifdef OD_THREAD_SUPPORT
    nSavedAPILevel = ODSyncAPIRelease();
 #endif
@@ -267,6 +270,7 @@ tODResult ODCoreSendRemoteBuffer(const void *pBuffer, INT nSize)
 #ifdef OD_THREAD_SUPPORT
    unsigned nSavedAPILevel;
 #endif
+   if(nSize > 0) ++dwODRemoteGeneration;
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
    if(nODOutputLevel && od_control.od_com_method == COM_SOCKET)
       return ODCoreAppendDrawing(pBuffer, nSize);
@@ -1186,6 +1190,7 @@ ODAPIDEF tODSendResult ODCALL od_send(const void *pBuffer, INT nSize,
       return(OD_SEND_ERROR);
    }
    if(nSize == 0) return(OD_SEND_OK);
+   ++dwODRemoteGeneration;
 
    if(TimeToWait != OD_NO_TIMEOUT && TimeToWait != 0)
       ODTimerStart(&Timer, TimeToWait);

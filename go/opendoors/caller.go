@@ -115,6 +115,30 @@ type Geometry struct {
 	ColumnSource, RowSource, PageSource SizeSource
 }
 
+// PhysicalSize measures the local output independently of caller geometry.
+// The third result is false when no physical size is available.
+func (d *Door) PhysicalSize() (columns, rows int, ok bool, err error) {
+	s, err := d.enter()
+	if err != nil {
+		return 0, 0, false, err
+	}
+	defer s.mu.Unlock()
+	columns, rows, ok = native.PhysicalSize()
+	return columns, rows, ok, nil
+}
+
+// ScreenGeneration reports separate local and remote invalidation counters.
+// Compare for inequality against a snapshot taken after the last repaint.
+func (d *Door) ScreenGeneration() (local, remote uint32, err error) {
+	s, err := d.enter()
+	if err != nil {
+		return 0, 0, err
+	}
+	defer s.mu.Unlock()
+	local, remote = native.ScreenGeneration()
+	return local, remote, nil
+}
+
 // Geometry checks the current local size when an axis was left unspecified.
 func (d *Door) Geometry() (Geometry, error) {
 	s, err := d.enter()

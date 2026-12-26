@@ -243,3 +243,5 @@ function	adapter	bridge	Fit decomposed UTF-8 labels with optional substitution	T
 type	adapter	bridge	Current selection page and prompts	TestInput	tODChoicePage
 function	adapter	bridge	Select one page of numbered text on demand	TestInput	od_select_page
 constant	adapter	bridge	Selection navigation	TestInput	OD_READ_PAGE
+function	adapter	bridge	Query local physical geometry independently	TestCaller	od_physical_size
+function	adapter	bridge	Track output and resize per destination	TestCaller	od_screen_generation

@@ -30,7 +30,9 @@ static void forwards_or_clears_the_fixed_window(void)
    ut_session_calls = ut_caret_calls = ut_invalidate_calls = 0;
    ut_emulating = TRUE; utt_ODScrnClear();
    UT_ASSERT_EQ_UINT(1, ut_session_calls); UT_ASSERT_EQ_UINT(0x5555, ut_screen[81]);
+   dwODLocalGeneration = 21;
    ut_emulating = FALSE; utt_ODScrnClear();
+   UT_ASSERT(dwODLocalGeneration != 21);
    UT_ASSERT_EQ_UINT(0x2e20, ut_screen[81]); UT_ASSERT_EQ_UINT(0x2e20, ut_screen[82]);
    UT_ASSERT_EQ_UINT(0x2e20, ut_screen[161]); UT_ASSERT_EQ_UINT(0x2e20, ut_screen[162]);
    UT_ASSERT_EQ_UINT(0x5555, ut_screen[83]);

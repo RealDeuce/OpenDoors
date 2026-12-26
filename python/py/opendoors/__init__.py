@@ -1618,6 +1618,16 @@ class Door:
         self._active.set_system(value)
 
     @property
+    def physical_size(self) -> tuple[int, int] | None:
+        """Physical local columns and rows, or None when unavailable."""
+        return self._active.physical_size()
+
+    @property
+    def screen_generation(self) -> tuple[int, int]:
+        """Local and remote display generations, in that order."""
+        return self._active.screen_generation()
+
+    @property
     def geometry(self) -> Geometry:
         """Estimate current terminal dimensions separately from pagination."""
         cols, rows, page, x, y, p = self._active.geometry()

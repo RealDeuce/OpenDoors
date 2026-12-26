@@ -2,6 +2,8 @@
   "version": 1,
   "source_native_flags": {},
   "tests": [
+    {"source":"src/ODInEx1.c","function":"od_physical_size","case":"unit/cases/ODInEx1/od_physical_size.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODInEx1.c","function":"od_screen_generation","case":"unit/cases/ODInEx1/od_screen_generation.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODGetIn.c","function":"od_select_page","case":"unit/cases/ODGetIn/od_select_page.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODCom.c","function":"od_fit_utf8","case":"unit/cases/ODCom/od_fit_utf8.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODCore.c","function":"od_print_batch","case":"unit/cases/ODCore/od_print_batch.c","platforms":["unix","windows","dos16","dos32"]},

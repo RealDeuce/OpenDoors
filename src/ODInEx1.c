@@ -1872,6 +1872,42 @@ static BOOL ODDetectGeometry(WORD *columns, WORD *rows)
 }
 #endif
 
+/* Independent of the caller's dimensions and of pagination. */
+ODAPIDEF BOOL ODCALL od_physical_size(WORD *columns, WORD *rows)
+{
+   if(!columns || !rows) return FALSE;
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   if(ODDetectGeometry(columns, rows)) return TRUE;
+#endif
+   *columns = *rows = 0;
+   return FALSE;
+}
+
+/* The application compares for inequality only. Count output attempts
+ * conservatively since a failing send can still have changed the screen. */
+ODAPIDEF DWORD ODCALL od_screen_generation(BOOL remote)
+{
+   static WORD lastWidth[2], lastHeight[2];
+   WORD w, h;
+   int i = remote ? 1 : 0;
+   DWORD *generation = remote ? &dwODRemoteGeneration : &dwODLocalGeneration;
+
+   if(remote)
+   {
+      w = od_control.user_screenwidth;
+      h = od_control.user_screen_length;
+   }
+   else
+      od_physical_size(&w, &h);
+   if(w != lastWidth[i] || h != lastHeight[i])
+   {
+      lastWidth[i] = w;
+      lastHeight[i] = h;
+      ++*generation;
+   }
+   return *generation;
+}
+
 ODAPIDEF BOOL ODCALL od_get_geometry(tODGeometry *result)
 {
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)

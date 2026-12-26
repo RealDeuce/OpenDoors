@@ -140,3 +140,5 @@ EXPORTS
    od_print_batch @133
    od_fit_utf8 @134
    od_select_page @135
+   od_physical_size @136
+   od_screen_generation @137

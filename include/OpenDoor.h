@@ -1431,6 +1431,8 @@ ODAPIDEF size_t ODCALL od_fit_utf8(char *data, size_t length, size_t cells,
 ODAPIDEF size_t ODCALL od_fit_text(char *data, size_t length, size_t cells);
 ODAPIDEF const char * ODCALL od_display_name(void);
 ODAPIDEF BOOL ODCALL   od_is_stream_socket(DWORD_PTR handle);
+ODAPIDEF BOOL ODCALL   od_physical_size(WORD *columns, WORD *rows);
+ODAPIDEF DWORD ODCALL  od_screen_generation(BOOL remote);
 ODAPIDEF BOOL ODCALL   od_get_geometry(tODGeometry *result);
 ODAPIDEF BOOL ODCALL   od_terminal_fits(WORD columns, WORD rows);
 ODAPIDEF BOOL ODCALL   od_supports_cursor(void);

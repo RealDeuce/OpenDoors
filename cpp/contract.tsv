@@ -156,3 +156,5 @@ function	codec	Fit decomposed UTF-8 labels with optional substitution	od_fit_utf
 type	input	Current selection page and prompts	tODChoicePage
 function	input	Select one page of numbered text on demand	od_select_page
 constant	input	Selection navigation	OD_READ_PAGE
+function	caller	Query local physical geometry independently	od_physical_size
+function	caller	Track output and resize per destination	od_screen_generation
