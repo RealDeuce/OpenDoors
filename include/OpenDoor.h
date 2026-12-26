@@ -421,6 +421,14 @@ typedef enum
 /* A successful acquisition owns one reference until od_unlock_file(). */
 typedef struct ODFileLock tODFileLock;
 
+/* Read-only view of an inspected drop file, owned until od_free_dropfile().
+ * All strings are non-NULL. Numeric fields retain the source spelling. */
+typedef struct {
+   INT format;
+   BOOL utf8;
+   const char *path, *name, *alias, *id, *number, *node, *connection, *endpoint;
+} tODCaller;
+
 /* Special value tODMilliSec value for no timeouts. */
 #ifdef ODPLAT_WIN32
 #define OD_NO_TIMEOUT INFINITE
@@ -1372,6 +1380,10 @@ ODAPIDEF BOOL ODCALL   od_gettext(INT nLeft, INT nTop, INT nRight,
 ODAPIDEF char ODCALL   od_hotkey_menu(char *pszFileName, char *pszHotKeys,
                           BOOL bWait);
 ODAPIDEF void ODCALL   od_init(void);
+ODAPIDEF const char * ODCALL od_inspect_dropfile(const char *path,
+                          INT format, const tODCaller **result);
+ODAPIDEF void ODCALL   od_free_dropfile(const tODCaller *caller);
+ODAPIDEF void ODCALL   od_init_from(const tODCaller *caller);
 ODAPIDEF INT ODCALL    od_read_integer(INT32 *result, INT32 minimum,
                           INT32 maximum, const char *invalid,
                           const tODReadOptions *options);

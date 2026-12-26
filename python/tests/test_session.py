@@ -32,6 +32,17 @@ class Sessions(unittest.TestCase):
         self.assertEqual(result.returncode, status, result)
         return result
 
+    def test_inspect_dropfile(self):
+        path = self.root / "DOOR32.SYS"
+        path.write_bytes(b"0\nunused\n0\nBBS\n2147483647\nRen\x82e\nRealDeuce\n42\n50\n1\n7\n")
+        self.child("""
+            from opendoors import DropFileFormat, DropRecord
+            record = DropRecord.inspect("DOOR32.SYS", DropFileFormat.DOOR32)
+            assert record.number == "2147483647"
+            assert record.name == "Renée" and record.name_bytes == b"Ren\\x82e"
+            assert record.alias == "RealDeuce"
+        """)
+
     def test_file_lock(self):
         self.child("""
             from datetime import timedelta

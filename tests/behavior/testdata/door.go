@@ -56,6 +56,32 @@ func main() {
 		security := uint16(18)
 		cfg.Overrides.Security = &security
 	}
+	if scenario == "identity" || scenario == "bbsdev" || scenario == "doordrop" {
+		path := os.Args[3]
+		if _, err := od.InspectDropFile(path, od.DropDORINFO); err == nil {
+			panic("accepted wrong format")
+		}
+		r := value(od.InspectDropFile(path, od.DropNone))
+		if r.Node != "7" {
+			panic("wrong original node")
+		}
+		switch scenario {
+		case "identity":
+			if r.Format != od.DropDoor32 || r.Encoding != od.CP437 || r.Name != "RealDeuce" || r.Alias != "MixedCASE" || r.Number != "65553" || r.Connection != "telnet" {
+				panic("DOOR32")
+			}
+		case "bbsdev":
+			if r.Name != "Caller with original UTF-8 spelling beyond 36 bytes 🔑" || r.ID != "🔑:7" || r.Encoding != od.UTF8 {
+				panic("BBSDEV")
+			}
+		case "doordrop":
+			if r.ID != "ID-7" {
+				panic("DOORDROP")
+			}
+		}
+		check(os.Remove(path))
+		cfg.Record = r
+	}
 	var setup od.Setup
 	var chatEvents string
 	if scenario == "chat" {

@@ -64,3 +64,5 @@ constant	OD_READ_ECHO OD_READ_NEWLINE OD_READ_NO_EDIT OD_READ_UTF8 OD_READ_DEADL
 type	tODReadOptions	od_read_prompt	Configurable line and character input.
 struct-field	tODReadOptions.flags tODReadOptions.mask tODReadOptions.cancel tODReadOptions.seconds tODReadOptions.milliseconds tODReadOptions.default_value	od_read_prompt	Configurable line and character input.
 type	tODFileLock	od_lock_file	Session-independent file reservations.
+type	tODCaller	od_inspect_dropfile	Standalone launch record and original fields.
+struct-field	tODCaller.format tODCaller.utf8 tODCaller.path tODCaller.name tODCaller.alias tODCaller.id tODCaller.number tODCaller.node tODCaller.connection tODCaller.endpoint	od_inspect_dropfile	Standalone launch record and original fields.

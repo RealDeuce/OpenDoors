@@ -502,11 +502,6 @@ void ODBBSDevCopyText(char *pszDestination, size_t nDestination,
 /* A validated caller can be inspected without committing a session.
  * With a launch object, a path reads and a NULL path applies the saved
  * record. Ordinary initialization reads and applies in one call. */
-typedef struct {
-   INT format;
-   BOOL utf8;
-   const char *path, *name, *alias, *id, *number, *node, *connection, *endpoint;
-} tODCaller;
 
 typedef struct {
    char *line[19];
@@ -519,6 +514,12 @@ typedef struct {
    INT16 address, port;
    BYTE irq;
 } tODBBSFields;
+
+typedef struct {
+   char line[64][255];
+   unsigned count;
+   DWORD_PTR value[11];
+} tODTextRecord;
 
 typedef struct {
    tODCaller info;

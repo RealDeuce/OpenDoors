@@ -110,6 +110,39 @@ impl Session {
     }
 }
 
+#[pyclass(module = "opendoors._native", frozen)]
+struct SavedCaller(od::DropRecord);
+
+#[pymethods]
+impl SavedCaller {
+    #[new]
+    fn new(py: Python<'_>, path: PathBuf) -> PyResult<Self> {
+        py.detach(|| od::DropRecord::inspect(path, None))
+            .map(Self)
+            .map_err(translate)
+    }
+
+    fn fields(&self, py: Python<'_>) -> PyResult<Object> {
+        let r = &self.0;
+        Ok((
+            r.format.object(py)?,
+            r.encoding.object(py)?,
+            &r.name,
+            &r.alias,
+            PyBytes::new(py, &r.name_bytes),
+            PyBytes::new(py, &r.alias_bytes),
+            &r.id,
+            &r.number,
+            &r.node,
+            &r.connection,
+            &r.endpoint,
+        )
+            .into_pyobject(py)?
+            .into_any()
+            .unbind())
+    }
+}
+
 #[pyclass(module = "opendoors._native")]
 struct FileLock(std::sync::Mutex<Option<od::FileLock>>);
 
@@ -225,7 +258,7 @@ fn key(key: Key) -> PyResult<(&'static str, Option<char>, Option<u8>)> {
 impl Session {
     #[new]
     #[allow(clippy::too_many_arguments)]
-    #[pyo3(signature=(name, version, args, replace, utf8, log, registry, notifications, options, defaults))]
+    #[pyo3(signature=(name, version, args, replace, utf8, log, registry, notifications, options, defaults, record=None))]
     fn new(
         py: Python<'_>,
         name: String,
@@ -238,7 +271,9 @@ impl Session {
         notifications: bool,
         options: Py<PyDict>,
         defaults: startup::Defaults,
+        record: Option<&SavedCaller>,
     ) -> PyResult<Self> {
+        let inspected = record.map(|r| r.0.clone());
         let token = Self {
             thread: thread::current().id(),
             pid: std::process::id(),
@@ -275,6 +310,10 @@ impl Session {
                 }
                 let b =
                     Python::attach(|py| startup::configure(b, options.bind(py), &token.errors))?;
+                let b = match inspected {
+                    Some(record) => b.drop_record(record),
+                    None => b,
+                };
                 let result = b.init().map_err(translate);
                 token.errors.take()?;
                 *slot = Some(Owner::new(result?));
@@ -1182,6 +1221,7 @@ fn split_command_line(command: &[u8]) -> PyResult<Vec<Vec<u8>>> {
 #[pymodule]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Session>()?;
+    m.add_class::<SavedCaller>()?;
     m.add_class::<FileLock>()?;
     m.add_class::<worker::Worker>()?;
     m.add_class::<LocalScreen>()?;

@@ -364,6 +364,24 @@ Effective source of the session record. Include a wildcard arm when matching.
 | `CUSTOM = 'Custom'` | Fields supplied by a custom reader or configuration mapping. |
 | `NONE = 'None'` | No native door information file was selected. |
 
+## DropRecord
+
+`DropRecord.inspect(path, expected=None)` validates a file without
+initializing a session. Specify a `DropFileFormat` to restrict the source.
+Invalid input raises `ValueError`. Use `record=` on `Door` or
+`Door.from_args` to select the saved caller.
+
+```python
+record = DropRecord.inspect("DOOR32.SYS", DropFileFormat.DOOR32)
+account = (record.format, record.number)
+with Door(record=record) as door:
+    play(door, account)
+```
+
+The frozen snapshot includes `path`, `format`, `encoding`, `name`, `alias`,
+`name_bytes`, `alias_bytes`, `id`, `number`, `node`, `connection` and `endpoint`.
+See [inspecting a caller](../../guides/launcher-options.md#inspecting-a-caller).
+
 ## DropFileInfo
 
 Observed drop-file properties. The library selects writeback from these values, so a

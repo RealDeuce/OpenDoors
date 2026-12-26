@@ -91,6 +91,52 @@ pub enum DropFileFormat {
     Other(u8),
 }
 
+/// Original fields captured before name normalization or session overrides.
+/// Changing a public field does not modify the saved launch record.
+#[derive(Clone, Debug)]
+pub struct DropRecord {
+    /// Source format, suitable for namespacing account identifiers.
+    pub format: DropFileFormat,
+    /// File text encoding, independent of the terminal.
+    pub encoding: Encoding,
+    /// Path supplied to inspection.
+    pub path: std::path::PathBuf,
+    /// Original name decoded without case conversion.
+    pub name: String,
+    /// Original alias or an empty string.
+    pub alias: String,
+    /// Exact name bytes.
+    pub name_bytes: Vec<u8>,
+    /// Exact alias bytes.
+    pub alias_bytes: Vec<u8>,
+    /// Opaque source ID, empty when absent.
+    pub id: String,
+    /// Original account number as written, empty when absent.
+    pub number: String,
+    /// Source node as written.
+    pub node: String,
+    /// Transport specified in the file.
+    pub connection: String,
+    /// Unadopted endpoint text.
+    pub endpoint: String,
+    pub(crate) saved: std::sync::Arc<crate::backend::SavedCaller>,
+}
+
+impl DropRecord {
+    /// Validate a file independently of initialization. An expected format
+    /// restricts the accepted source. Pass None to accept any supported type.
+    pub fn inspect(
+        path: impl AsRef<std::path::Path>,
+        expected: Option<DropFileFormat>,
+    ) -> Result<Self> {
+        let record = crate::backend::SavedCaller::inspect(path.as_ref())?;
+        if expected.is_some_and(|format| format != record.format) {
+            return Err(crate::Error::InvalidParameter("unexpected format"));
+        }
+        Ok(record)
+    }
+}
+
 /// Observed drop-file properties. The library selects writeback from these
 /// values, so a live session cannot change them.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

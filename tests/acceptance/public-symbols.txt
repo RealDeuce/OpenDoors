@@ -82,6 +82,9 @@ od_set_personality
 od_set_overrides
 od_set_port
 od_set_door_time_limit
+od_init_from
+od_free_dropfile
+od_inspect_dropfile
 od_unlock_file
 od_lock_file
 od_read_integer

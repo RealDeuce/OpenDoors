@@ -3,6 +3,7 @@
 
 #include "detail/input.hpp"
 #include <exception>
+#include <memory>
 #include <functional>
 #include <type_traits>
 #include <utility>
@@ -76,7 +77,7 @@ class door {
                                       std::optional<char> fallback, read_options options);
     std::optional<byte_event> byte_input(detail::wait limit, input_mode mode);
 
-    explicit door(const detail::setup& cfg) : native_(cfg)
+    explicit door(const detail::setup& cfg, const tODCaller* record = nullptr) : native_(cfg, record)
     {
         if (cfg.inactivity)
             set_inactivity(*cfg.inactivity);
@@ -287,6 +288,40 @@ struct launch_overrides {
     std::optional<DWORD_PTR> handle, socket;
     bool local{};
     std::optional<int> columns, rows;
+};
+
+// Independent of session ownership. Decoded strings are UTF-8. The
+// original bytes and launch settings stay alive across copies.
+class drop_record {
+    friend class door_builder;
+    std::shared_ptr<const tODCaller> record_;
+
+public:
+    drop_format format;
+    encoding charset;
+    std::string path, name, alias, id, number, node, connection, endpoint;
+    std::string name_bytes, alias_bytes;
+
+    explicit drop_record(std::string_view filename, drop_format expected = drop_format::none)
+        : path(filename)
+    {
+        detail::check_path(path);
+        const tODCaller* raw{};
+        if (auto why = od_inspect_dropfile(path.c_str(), static_cast<INT>(expected), &raw))
+            throw error(errc::invalid_argument, why);
+        record_ = std::shared_ptr<const tODCaller>(raw, od_free_dropfile);
+        format = static_cast<drop_format>(raw->format);
+        charset = raw->utf8 ? encoding::utf8 : encoding::cp437;
+        name_bytes = raw->name;
+        alias_bytes = raw->alias;
+        name = detail::decode(name_bytes, charset, encoding_errors::strict);
+        alias = detail::decode(alias_bytes, charset, encoding_errors::strict);
+        id = raw->id;
+        number = raw->number;
+        node = raw->node;
+        connection = raw->connection;
+        endpoint = raw->endpoint;
+    }
 };
 
 class door_builder {
@@ -659,6 +694,13 @@ public:
     }
 
     door open() const { return door(prepare()); }
+
+    door open_from(const drop_record& caller) const
+    {
+        auto record = caller.record_;
+        if (!record) throw error(errc::invalid_argument, "empty drop record");
+        return door(prepare(), record.get());
+    }
 
     template<class F>
     auto run(F&& work) const

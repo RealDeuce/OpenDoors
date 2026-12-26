@@ -113,3 +113,6 @@ EXPORTS
    od_read_integer @106
    od_lock_file @107
    od_unlock_file @108
+   od_inspect_dropfile @109
+   od_free_dropfile @110
+   od_init_from @111

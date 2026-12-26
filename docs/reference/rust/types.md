@@ -391,6 +391,29 @@ Related types · [`DropFileFormat`](#dropfileformat)
 | `extended: bool` | The BBS provided an EXITINFO.BBS record. |
 | `remote_access: bool` | The extended record uses the RemoteAccess 1.x or 2.x layout. |
 
+## DropRecord
+
+Original fields captured before name normalization or session overrides. Changing a public field does not modify the saved launch record.
+
+Methods · [`inspect`](DropRecord-inspect.md)
+
+Related types · [`DropFileFormat`](#dropfileformat) · [`Encoding`](#encoding)
+
+| Member | Meaning |
+| --- | --- |
+| `format: DropFileFormat` | Source format, suitable for namespacing account identifiers. |
+| `encoding: Encoding` | File text encoding, independent of the terminal. |
+| `path: std::path::PathBuf` | Path supplied to inspection. |
+| `name: String` | Original name decoded without case conversion. |
+| `alias: String` | Original alias or an empty string. |
+| `name_bytes: Vec<u8>` | Exact name bytes. |
+| `alias_bytes: Vec<u8>` | Exact alias bytes. |
+| `id: String` | Opaque source ID, empty when absent. |
+| `number: String` | Original account number as written, empty when absent. |
+| `node: String` | Source node as written. |
+| `connection: String` | Transport specified in the file. |
+| `endpoint: String` | Unadopted endpoint text. |
+
 ## EditAction
 
 How a formatted field finished editing.

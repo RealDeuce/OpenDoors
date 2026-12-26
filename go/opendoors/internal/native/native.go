@@ -7,7 +7,10 @@ package native
 // #include "bridge.h"
 import "C"
 
-import "unsafe"
+import (
+	"runtime"
+	"unsafe"
+)
 
 const (
 	ReasonExplicit    = C.OD_EXIT_EXPLICIT
@@ -121,4 +124,32 @@ func Poll() int { return int(C.odgo_poll()) }
 
 func Close(level int32, hangup bool) int { return int(C.odgo_close(C.int(level), flag(hangup))) }
 
-func Start() int { return int(C.odgo_initialize()) }
+func Start(record *Record) int {
+	var p *C.tODCaller
+	if record != nil {
+		p = record.ptr
+	}
+	status := int(C.odgo_initialize(unsafe.Pointer(p)))
+	runtime.KeepAlive(record)
+	return status
+}
+
+type Record struct {
+	ptr                                                 *C.tODCaller
+	Format                                              byte
+	UTF8                                                bool
+	Name, Alias, ID, Number, Node, Connection, Endpoint string
+}
+
+func Inspect(path string, format byte) (*Record, string) {
+	s := C.CString(path)
+	defer C.free(unsafe.Pointer(s))
+	var r *C.tODCaller
+	if why := C.od_inspect_dropfile(s, C.INT(format), &r); why != nil {
+		return nil, C.GoString(why)
+	}
+	result := &Record{r, byte(r.format), r.utf8 != 0, C.GoString(r.name), C.GoString(r.alias), C.GoString(r.id),
+		C.GoString(r.number), C.GoString(r.node), C.GoString(r.connection), C.GoString(r.endpoint)}
+	runtime.AddCleanup(result, func(p *C.tODCaller) { C.od_free_dropfile(p) }, r)
+	return result, ""
+}

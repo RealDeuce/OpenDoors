@@ -149,7 +149,7 @@ public:
     }
 
 
-    explicit session(const setup& cfg) : policy(cfg.policy), logging(cfg.log_path.has_value() || cfg.component_log)
+    explicit session(const setup& cfg, const tODCaller* record = nullptr) : policy(cfg.policy), logging(cfg.log_path.has_value() || cfg.component_log)
     {
         if (claimed.exchange(true))
             throw error(errc::already_initialized, "session already claimed");
@@ -214,7 +214,8 @@ public:
             cfg.parse(c);
         check_callbacks();
         c.od_error = 0;
-        od_init();
+        if (record) od_init_from(record);
+        else od_init();
         try {
             check_active();
             // The binding decodes remote bytes with its own error policy.

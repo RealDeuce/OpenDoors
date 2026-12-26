@@ -8867,6 +8867,20 @@
     },
     {
       "kind": "function",
+      "name": "od_free_dropfile",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "dropfiles.all"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_free_split_cmd_line",
       "platforms": [
         "windows",
@@ -9075,6 +9089,20 @@
     },
     {
       "kind": "function",
+      "name": "od_init_from",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "dropfiles.all"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_input_str",
       "platforms": [
         "windows",
@@ -9085,6 +9113,20 @@
       "evidence": [
         "symbols.exports",
         "input.interactive"
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "od_inspect_dropfile",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "dropfiles.all"
       ]
     },
     {
@@ -10456,6 +10498,20 @@
     {
       "kind": "type",
       "name": "tODBitmapResult",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.compile",
+        "surface.abi"
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "tODCaller",
       "platforms": [
         "windows",
         "unix",

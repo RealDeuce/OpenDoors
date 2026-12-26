@@ -88,6 +88,8 @@ extern "C" BOOL ODCALL od_log_open()
 extern "C" BOOL ODCALL od_set_dropfile_path(const char*) { return TRUE; }
 extern "C" BOOL ODCALL od_set_overrides(WORD) { return TRUE; }
 
+extern "C" void ODCALL od_init_from(const tODCaller*) { std::abort(); }
+
 extern "C" void ODCALL od_init()
 {
     ++starts;

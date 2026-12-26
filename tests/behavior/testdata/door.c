@@ -141,7 +141,30 @@ int main(int argc, char **argv)
       od_control.user_security = 18;
       assert(od_set_overrides(OD_OVERRIDE_SECURITY));
    }
-   od_init();
+   if(!strcmp(scenario, "identity") || !strcmp(scenario, "bbsdev") || !strcmp(scenario, "doordrop"))
+   {
+      const tODCaller *caller = NULL;
+      assert(od_inspect_dropfile(argv[1], DORINFO1, &caller) && !caller);
+      assert(!od_inspect_dropfile(argv[1], NO_DOOR_FILE, &caller));
+      assert(!strcmp(caller->node, "7"));
+      if(!strcmp(scenario, "identity"))
+      {
+         assert(caller->format == DOOR32SYS && !caller->utf8);
+         assert(!strcmp(caller->name, "RealDeuce") && !strcmp(caller->alias, "MixedCASE"));
+         assert(!strcmp(caller->number, "65553") && !strcmp(caller->connection, "telnet"));
+      }
+      else if(!strcmp(scenario, "bbsdev"))
+      {
+         assert(caller->format == BBSDEVDRP && caller->utf8);
+         assert(!strcmp(caller->name, "Caller with original UTF-8 spelling beyond 36 bytes 🔑"));
+         assert(!strcmp(caller->id, "🔑:7"));
+      }
+      else assert(caller->format == DOORDROPINI && !strcmp(caller->id, "ID-7"));
+      assert(!remove(argv[1]));
+      od_init_from(caller);
+      od_free_dropfile(caller);
+   }
+   else od_init();
    assert(!od_get_exit_info() && od_control.od_silent_mode);
    assert(!!od_control.od_use_socket == (!stream && strcmp(scenario, "handle") != 0));
    assert(od_set_silent(FALSE) && !od_control.od_silent_mode);

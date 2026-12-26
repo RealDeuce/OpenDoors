@@ -9,6 +9,7 @@
 #include <limits.h>
 #include "OpenDoor.h"
 #include "ODGen.h"
+#include "ODStr.h"
 #include "ODCom.h"
 #include "ODInEx.h"
 #include "ODUtil.h"
@@ -372,6 +373,161 @@ apply:
    }
    if(path) free(record);
    return valid;
+}
+
+/* Read complete physical fields. An overlong name must never shift the
+ * interpretation of every following field. Preserve the original bytes. */
+static BOOL ODLaunchLines(FILE *file, tODTextRecord *r)
+{
+   int ch;
+   unsigned length = 0;
+   r->count = 0;
+   for(;;)
+   {
+      ch = fgetc(file);
+      if(ch == 0) return FALSE;
+      if(ch == '\r')
+      {
+         ch = fgetc(file);
+         if(ch != '\n') return FALSE;
+      }
+      if(ch == EOF || ch == 26)
+      {
+         if(length) ++r->count;
+         return !ferror(file);
+      }
+      if(r->count == DIM(r->line)) return FALSE;
+      if(ch == '\n')
+      {
+         r->line[r->count++][length] = 0;
+         length = 0;
+         continue;
+      }
+      if(length == sizeof(r->line[0]) - 1) return FALSE;
+      r->line[r->count][length++] = (char)ch;
+      r->line[r->count][length] = 0;
+   }
+}
+
+static BOOL ODLaunchDoor32(tODLaunch *launch)
+{
+   static const DWORD_PTR maximum[] = {
+      2, (DWORD_PTR)-1, 0xffffffffUL, 0, 2147483647UL, 0, 0,
+      65535UL, 32767, 3, 65535UL
+   };
+   static const char * const label[] = {
+      "connection", "endpoint", "baud", "", "account number", "", "",
+      "security", "minutes", "graphics", "node"
+   };
+   static const char * const methods[] = {"local", "serial", "telnet"};
+   tODTextRecord *r = (tODTextRecord *)launch->storage;
+   unsigned i;
+   launch->issue = "DOOR32.SYS line count";
+   if(r->count != DIM(maximum)) return FALSE;
+   for(i = 0; i < DIM(maximum); ++i)
+   {
+      if(!maximum[i]) continue;
+      if(i == 1 && !r->value[0]) continue;
+      launch->issue = label[i];
+      if(*r->line[i] == '+') return FALSE;
+      if(!ODParseOpenHandle(r->line[i], &r->value[i])) return FALSE;
+      if(r->value[i] > maximum[i]) return FALSE;
+   }
+   launch->issue = "caller name or alias";
+   if(!*r->line[5] && !*r->line[6]) return FALSE;
+   launch->info.id = launch->info.number = r->line[4];
+   launch->info.name = r->line[5];
+   launch->info.alias = r->line[6];
+   launch->info.connection = methods[r->value[0]];
+   launch->info.endpoint = r->line[1];
+   launch->info.node = r->line[10];
+   return TRUE;
+}
+
+static INT ODLaunchType(const char *path)
+{
+   const char *name = path;
+   INT type = ODLauncherFileType(path);
+   if(type != NO_DOOR_FILE) return type;
+#ifndef ODPLAT_NIX
+   if(path[0] && path[1] == ':') name = path + 2;
+#endif
+   while(*path)
+   {
+      if(*path == '/'
+#ifndef ODPLAT_NIX
+         || *path == '\\'
+#endif
+         ) name = path + 1;
+      ++path;
+   }
+   if(stricmp(name, "DOOR32.SYS") == 0) return DOOR32SYS;
+   return NO_DOOR_FILE;
+}
+
+ODAPIDEF void ODCALL od_free_dropfile(const tODCaller *caller)
+{
+   tODLaunch *launch = (tODLaunch *)caller;
+   if(!launch) return;
+   free(launch->storage);
+   free((char *)caller->path);
+   free(launch);
+}
+
+ODAPIDEF const char * ODCALL od_inspect_dropfile(const char *path,
+   INT format, const tODCaller **result)
+{
+   tODLaunch *launch;
+   INT type;
+   FILE *file;
+   const char *error;
+   char *copy;
+   BOOL valid = FALSE;
+   if(!result) return "result";
+   *result = NULL;
+   if(!path || !*path) return "path";
+   type = ODLaunchType(path);
+   if(type == NO_DOOR_FILE) return "unrecognized drop file";
+   if(format != NO_DOOR_FILE && format != type) return "unexpected format";
+
+   launch = (tODLaunch *)calloc(1, sizeof(*launch));
+   if(!launch) return "allocation";
+   launch->issue = "allocation";
+   copy = (char *)malloc(strlen(path) + 1);
+   if(!copy) goto failed;
+   launch->info.path = strcpy(copy, path);
+   launch->info.format = type;
+   if(type == BBSDEVDRP)
+   {
+      launch->issue = "BBSDEV.DRP open";
+      valid = ODInitReadBBSDevDropFile(path, launch);
+   }
+   else if(type == DOORDROPINI)
+   {
+      launch->issue = "DOORDROP.INI fields";
+      valid = ODInitReadDoorDrop(copy, launch);
+   }
+   else
+   {
+      launch->storage = calloc(1, sizeof(tODTextRecord));
+      if(!launch->storage) goto failed;
+      launch->issue = "open";
+      file = fopen(path, "rb");
+      if(!file) goto failed;
+      launch->issue = "physical lines";
+      valid = ODLaunchLines(file, (tODTextRecord *)launch->storage);
+      fclose(file);
+      if(valid) valid = ODLaunchDoor32(launch);
+   }
+   if(valid)
+   {
+      *result = &launch->info;
+      return NULL;
+   }
+failed:
+   error = launch->issue;
+   od_free_dropfile(&launch->info);
+   return error;
 }
 
 /* Wildcat 3.x and 4.x use different companions to the same DOOR.SYS.

@@ -207,3 +207,5 @@ type	adapter	bridge	ReadLineWith, ReadCP437, ReadChar, AnswerWith	TestInput	tODR
 function	adapter	bridge	ReadInt	TestInput	od_read_integer
 function	adapter	bridge	LockFile and FileLock.Close	TestFileLock	od_lock_file od_unlock_file
 type	adapter	bridge	LockFile and FileLock.Close	TestFileLock	tODFileLock
+function	adapter	bridge	InspectDropFile and ConfigEx.Record	TestInspectDropFile	od_inspect_dropfile od_free_dropfile od_init_from
+type	adapter	bridge	InspectDropFile and ConfigEx.Record	TestInspectDropFile	tODCaller

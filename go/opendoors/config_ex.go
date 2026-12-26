@@ -16,7 +16,9 @@ import (
 type ConfigEx struct {
 	Config
 	Overrides LaunchOverrides
-	args      LaunchOverrides
+	// Record supplies an inspected caller in place of drop-file discovery.
+	Record *DropRecord
+	args   LaunchOverrides
 }
 
 // GraphicsMode selects the terminal protocols for a session.
@@ -165,6 +167,9 @@ func (v LaunchOverrides) validate() error {
 }
 
 func (cfg ConfigEx) resolve() (Config, LaunchOverrides, error) {
+	if cfg.Record != nil && cfg.Record.record == nil {
+		return Config{}, LaunchOverrides{}, ErrInvalidParameter
+	}
 	c, v, o := cfg.Config, cfg.args, cfg.Overrides
 	for _, source := range []LaunchOverrides{v, o} {
 		if err := source.validate(); err != nil {
@@ -251,7 +256,11 @@ func (cfg ConfigEx) RunWith(options Setup, fn func(*Door) error) error {
 	if v.DropFile != "" {
 		c.Local = false
 	}
-	return c.runWith(options, fn, &v)
+	var record *native.Record
+	if cfg.Record != nil {
+		record = cfg.Record.record
+	}
+	return c.runWith(options, fn, &v, record)
 }
 
 func (v LaunchOverrides) apply(policy EncodingErrors) error {

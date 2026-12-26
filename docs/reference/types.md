@@ -125,6 +125,20 @@ typedef enum {
 [`od_send()`](api/od_send.md) reports completion, timeout, or failure.
 Use its separate byte count to track progress across calls.
 
+### `tODCaller`
+
+Read-only [inspection](api/od_inspect_dropfile.md) result. All string
+pointers refer to terminated strings. Missing source fields are empty.
+
+| Member | Meaning |
+| --- | --- |
+| `format`, `path` | Native file type and inspected path |
+| `utf8` | True for UTF-8 fields, false for CP437 |
+| `name`, `alias` | Original bytes, before display conversion |
+| `id`, `number` | Source key and decimal account number when supplied |
+| `node` | Original node text |
+| `connection`, `endpoint` | Requested transport and unadopted endpoint text |
+
 ### `tODFileLock`
 
 Opaque ticket returned by [od_lock_file](api/od_lock_file.md). Release each

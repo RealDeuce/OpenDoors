@@ -61,10 +61,10 @@ func (cfg Config) Run(fn func(*Door) error) error {
 // and hooks. Both cfg and options are validated before claiming the process.
 // On Unix the binding forwards SIGHUP unless BeforeInit sets DisableSIGHUP.
 func (cfg Config) RunWith(options Setup, fn func(*Door) error) error {
-	return cfg.runWith(options, fn, nil)
+	return cfg.runWith(options, fn, nil, nil)
 }
 
-func (cfg Config) runWith(options Setup, fn func(*Door) error, overrides *LaunchOverrides) (err error) {
+func (cfg Config) runWith(options Setup, fn func(*Door) error, overrides *LaunchOverrides, record *native.Record) (err error) {
 	if fn == nil {
 		return ErrInvalidParameter
 	}
@@ -109,7 +109,7 @@ func (cfg Config) runWith(options Setup, fn func(*Door) error, overrides *Launch
 	}
 	stopHangup := watchHangup()
 	defer stopHangup()
-	if code := native.Start(); code != 0 {
+	if code := native.Start(record); code != 0 {
 		return initializationError(failure("initialize", code))
 	}
 	s.policy = cfg.EncodingErrors

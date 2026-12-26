@@ -257,3 +257,28 @@ func caller(t *testing.T, scenario string) {
 		}
 	}
 }
+
+func TestInspectDropFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "DOOR32.SYS")
+	save := func(account string) {
+		t.Helper()
+		if err := os.WriteFile(path, []byte("0\nunused\n0\nBBS\n"+account+"\nRen\x82e\nRealDeuce\n42\n50\n1\n7\n"), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	save("2147483648")
+	if _, err := od.InspectDropFile(path, od.DropDoor32); !errors.Is(err, od.ErrInvalidParameter) || !strings.Contains(err.Error(), "account number") {
+		t.Fatal(err)
+	}
+	save("2147483647")
+	r, err := od.InspectDropFile(path, od.DropDoor32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Name != "Renée" || string(r.NameBytes) != "Ren\x82e" || r.Number != "2147483647" || r.Alias != "RealDeuce" || r.Connection != "local" {
+		t.Fatal(r)
+	}
+	if err := (od.ConfigEx{Record: &od.DropRecord{}}).Validate(); !errors.Is(err, od.ErrInvalidParameter) {
+		t.Fatal(err)
+	}
+}

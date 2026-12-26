@@ -84,7 +84,10 @@ def check_scope():
 
 
 def dropfile(root, scenario):
-    if scenario in ("bbsdev", "stdio", "notify"):
+    if scenario == "bbsdev":
+        path, text = dropfile(root, "stdio")
+        return path, text.replace("Caller", "Caller with original UTF-8 spelling beyond 36 bytes 🔑")
+    if scenario in ("stdio", "notify"):
         return root / "BBSDEV.DRP", (
             "1.0\nstdio\n\nCaller\n🔑:7\n80\n25\nY\nN\n1.332\n\nIBM437\nen-US\n"
             "Host\nOriginal BBS\nOperator\n42\n7\nN\n")
@@ -273,7 +276,7 @@ def exercise(language, program, case, root):
         name, dimensions = "Realdeuce", "80|23"
     expected = [f"@open {name}|Portland|Test BBS|{18 if lost else 0}|{node}|{dimensions}|{bits}|{live}"]
     if scenario == "identity":
-        # Characterize legacy loss, not a guarantee for a future original-record API.
+        # Preserving original caller data must leave the legacy ID unchanged.
         expected.append("@identity 17:Realdeuce|Realdeuce|Mixedcase")
     if scenario == "bbsdev":
         expected.append("@key 🔑:7")
@@ -340,6 +343,8 @@ def exercise(language, program, case, root):
         fields = path.read_text(encoding="cp437").splitlines()
         equal("DOOR.SYS writeback", [fields[i] for i in (0, 3, 9, 10, 14, 17, 18, 19, 20)],
               ["COM0:STDIO", "7", "CALLER", "Home", "42", "2400", "40", "GR", "30"])
+    elif scenario in ("identity", "bbsdev", "doordrop"):
+        equal("saved record was used", path.exists(), False)
     else:
         equal("unchanged caller record", path.read_bytes(), record.encode())
 

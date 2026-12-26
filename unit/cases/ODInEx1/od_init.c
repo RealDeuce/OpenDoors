@@ -12,6 +12,15 @@
 #define UT_CUSTOM_MOCK_ODInitReadDoorDrop
 #define UT_CUSTOM_MOCK_ODReleaseDropPaths
 #define UT_CUSTOM_MOCK_ODInitError
+#define UT_CUSTOM_MOCK_ODApplyLaunch
+static BOOL launch_ok;
+static unsigned launch_calls;
+static BOOL utm_ODApplyLaunch(tODLaunch *launch)
+{
+   UT_ASSERT_EQ_PTR(pendingLaunch, launch);
+   ++launch_calls;
+   return launch_ok;
+}
 #define UT_CUSTOM_MOCK_ODApplyOverrides
 static unsigned ut_override_calls;
 static unsigned ut_wildcat_calls;
@@ -1267,6 +1276,23 @@ static void reads_doordrop_environment_path(void)
    UT_ASSERT_EQ_UINT(0, ut_read_count);
 }
 
+static void inspected_record(void)
+{
+   static tODLaunch launch;
+   reset_init_fixture();
+   pendingLaunch = &launch;
+   launch_ok = TRUE;
+   ut_bbsdev_path_value = "/ignore";
+   utt_od_init();
+   UT_ASSERT_EQ_UINT(1, launch_calls);
+   UT_ASSERT_EQ_UINT(0, ut_bbsdev_calls);
+   UT_ASSERT_EQ_UINT(1, ut_override_calls);
+   reset_init_fixture();
+   pendingLaunch = &launch;
+   launch_ok = FALSE;
+   run_expecting_fatal_exit();
+   UT_ASSERT_EQ_UINT(2, launch_calls);
+}
 static void reads_bbsdev_environment_path(void)
 {
    reset_init_fixture();
@@ -2223,6 +2249,7 @@ static const UTTestCase ut_cases[] = {
    {"configuration resume", resumes_after_configuration_callback},
    {"disabled drop files", handles_disabled_drop_files},
    {"DOORDROP discovery", reads_doordrop_environment_path},
+   {"inspected record", inspected_record},
    {"BBSDEV discovery", reads_bbsdev_environment_path},
 #endif
 #if UT_TURBO_SHARD == 0 || UT_TURBO_SHARD == 2

@@ -241,7 +241,12 @@ through `fields::info_type` and the legacy account number through
 `Realdeuce`, and `MixedCASE` becomes `Mixedcase`. The resulting
 [legacy ID](../reference/api/od_get_user_id.md) is `17:Realdeuce`.
 The C++ `name_bytes` member has already undergone that normalization.
-A new original-record API would need to preserve the values lost here.
+The [inspection API](../guides/launcher-options.md#inspecting-a-caller)
+retains all three original fields. The `identity`, `bbsdev` and `doordrop`
+clients first reject a different required type. They inspect the correct
+record, remove its source and start the session from the saved data.
+The BBSDEV case checks a UTF-8 name longer than 36 bytes and the opaque
+key after releasing the original record in C and C++.
 
 A C++ door can release only the default local Up and Down assignments
 after personality initialization. A subsequent personality change can

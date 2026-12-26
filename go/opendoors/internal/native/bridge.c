@@ -142,6 +142,9 @@ int odgo_start(const odgo_config *cfg)
     REQUIRE_API(od_get_exit_info);
     REQUIRE_API(od_set_silent);
     REQUIRE_API(od_set_door_time_limit);
+    REQUIRE_API(od_init_from);
+    REQUIRE_API(od_free_dropfile);
+    REQUIRE_API(od_inspect_dropfile);
     REQUIRE_API(od_unlock_file);
     REQUIRE_API(od_lock_file);
     REQUIRE_API(od_read_integer);
@@ -199,10 +202,11 @@ int odgo_start(const odgo_config *cfg)
     return 0;
 }
 
-int odgo_initialize(void)
+int odgo_initialize(const void *record)
 {
     control->od_error = 0;
-    od_init();
+    if (record) od_init_from(record);
+    else od_init();
     if (ended)
         return OD_GO_ENDED;
     /* Leave the wire bytes for the Go input decoder. */

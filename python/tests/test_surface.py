@@ -60,7 +60,7 @@ class Surface(unittest.TestCase):
             AsyncDoor Bitmap BitmapEvent Border ByteEvent Cell ChatControl ChatDecision Color ColorMarkup
             ColorWord CommMethod Communications ConfigKeyword Connection ConsolePersonality
             CustomLine CustomLogin Destination Disconnected DisplayStyle Door DoorError
-            DropFileFormat DropFileInfo EditAction EditedField EditedText Encoding EventStatus
+            DropFileFormat DropFileInfo DropRecord EditAction EditedField EditedText Encoding EventStatus
             ExitInfo ExitReason exit_info ExitLevels ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Graphics GraphicsMode
             HEADER_VERSION Inactivity InitializationError InputEvent InputMode InputSource Key
             KeyKind LaunchOverrides LaunchSettings LegacySettings LineSettings ListingColors LocalScreen LogMessage
@@ -133,7 +133,7 @@ class Surface(unittest.TestCase):
         keywords = {
             "add_personality": "personalities", "color_name": "color_names",
             "config_keyword": "config_keywords", "custom_line": "custom_lines",
-            "enable": "features", "disable": "features", "drop_file": "drop",
+            "enable": "features", "disable": "features", "drop_file": "drop", "drop_record": "record",
             "encoding_errors": "errors", "inactivity_timeout": "inactivity",
             "program": "name", "prompt": "prompts", "telnet_binary_fallback": "telnet_binary",
         }
@@ -236,6 +236,8 @@ class Surface(unittest.TestCase):
                 expected.add("cp437")
             if name == "FieldOptions":
                 expected.add("unrestricted")
+            if name == "DropRecord":
+                expected.add("_saved")
             if name == "User":
                 expected.add("name_bytes")
             self.assertEqual(expected, actual, name)

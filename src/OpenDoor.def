@@ -215,3 +215,9 @@ EXPORTS
    od_lock_file=_od_lock_file@16 @209
    _od_unlock_file@4=_od_unlock_file@4 @210
    od_unlock_file=_od_unlock_file@4 @211
+   _od_inspect_dropfile@12=_od_inspect_dropfile@12 @212
+   od_inspect_dropfile=_od_inspect_dropfile@12 @213
+   _od_free_dropfile@4=_od_free_dropfile@4 @214
+   od_free_dropfile=_od_free_dropfile@4 @215
+   _od_init_from@4=_od_init_from@4 @216
+   od_init_from=_od_init_from@4 @217

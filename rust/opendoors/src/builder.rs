@@ -69,6 +69,7 @@ pub struct LaunchOverrides {
 #[derive(Default, Debug)]
 #[must_use]
 pub struct DoorBuilder {
+    pub(crate) record: Option<crate::DropRecord>,
     pub(crate) launcher: LaunchOverrides,
     explicit: LaunchOverrides,
     pub(crate) override_endpoint: bool,
@@ -116,6 +117,13 @@ pub struct DoorBuilder {
 }
 
 impl DoorBuilder {
+    /// Initialize from this inspected record instead of discovering a file.
+    /// Session overrides still apply after its original values.
+    pub fn drop_record(mut self, record: crate::DropRecord) -> Self {
+        self.record = Some(record);
+        self
+    }
+
     /// Leave SIGHUP delivery to the host. Set before initialization and report
     /// stdio disconnects through [Door::notify_hangup].
     #[cfg(unix)]

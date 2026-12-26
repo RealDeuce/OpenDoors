@@ -43,6 +43,27 @@ if scenario == "native":
     options["native_args"] = ["-MAXTIME", "6"]
 if scenario == "config":
     options["config_file"] = "door.cfg"
+if scenario in ("identity", "bbsdev", "doordrop"):
+    from opendoors import DropRecord, DropFileFormat
+    path = Path(sys.argv[3])
+    try:
+        DropRecord.inspect(path, DropFileFormat.DOR_INFO)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted wrong format")
+    record = DropRecord.inspect(path)
+    assert record.node == "7"
+    if scenario == "identity":
+        assert record.format == DropFileFormat.DOOR32 and record.encoding == Encoding.CP437
+        assert (record.name, record.alias, record.number, record.connection) == ("RealDeuce", "MixedCASE", "65553", "telnet")
+    elif scenario == "bbsdev":
+        assert record.name == "Caller with original UTF-8 spelling beyond 36 bytes 🔑"
+        assert record.id == "🔑:7" and record.encoding == Encoding.UTF8
+    else:
+        assert record.id == "ID-7"
+    path.unlink()
+    options["record"] = record
 config = Door.from_args(overrides=overrides, registry=registry, **options)
 if scenario == "reject":
     sys.exit(0)

@@ -121,3 +121,5 @@ type	input	Configurable line and character input	tODReadOptions
 function	input	Bounded integer input	od_read_integer
 function	services	Session-independent file reservations	od_lock_file od_unlock_file
 type	services	Session-independent file reservations	tODFileLock
+function	caller	Standalone launch record and original fields	od_inspect_dropfile od_free_dropfile od_init_from
+type	caller	Standalone launch record and original fields	tODCaller

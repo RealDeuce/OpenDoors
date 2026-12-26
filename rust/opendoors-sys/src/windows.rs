@@ -351,6 +351,20 @@ pub struct ODFileLock {
     _unused: [u8; 0],
 }
 pub type tODFileLock = ODFileLock;
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct tODCaller {
+    pub format: INT,
+    pub utf8: BOOL,
+    pub path: *const ::std::os::raw::c_char,
+    pub name: *const ::std::os::raw::c_char,
+    pub alias: *const ::std::os::raw::c_char,
+    pub id: *const ::std::os::raw::c_char,
+    pub number: *const ::std::os::raw::c_char,
+    pub node: *const ::std::os::raw::c_char,
+    pub connection: *const ::std::os::raw::c_char,
+    pub endpoint: *const ::std::os::raw::c_char,
+}
 pub const FORMAT_PARAGRAPH_BREAKS: tODEditTextFormat = 0;
 pub const FORMAT_LINE_BREAKS: tODEditTextFormat = 1;
 pub const FORMAT_FTSC_MESSAGE: tODEditTextFormat = 2;
@@ -918,6 +932,19 @@ unsafe extern "system" {
 }
 unsafe extern "system" {
     pub fn od_init();
+}
+unsafe extern "system" {
+    pub fn od_inspect_dropfile(
+        path: *const ::std::os::raw::c_char,
+        format: INT,
+        result: *mut *const tODCaller,
+    ) -> *const ::std::os::raw::c_char;
+}
+unsafe extern "system" {
+    pub fn od_free_dropfile(caller: *const tODCaller);
+}
+unsafe extern "system" {
+    pub fn od_init_from(caller: *const tODCaller);
 }
 unsafe extern "system" {
     pub fn od_read_integer(

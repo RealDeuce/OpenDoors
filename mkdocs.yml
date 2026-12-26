@@ -65,6 +65,9 @@ nav:
               - od_get_time: reference/api/od_get_time.md
               - od_reset_inactivity: reference/api/od_reset_inactivity.md
               - od_get_user_id: reference/api/od_get_user_id.md
+              - od_init_from: reference/api/od_init_from.md
+              - od_free_dropfile: reference/api/od_free_dropfile.md
+              - od_inspect_dropfile: reference/api/od_inspect_dropfile.md
               - od_control_get: reference/api/od_control_get.md
               - od_get_exit_info: reference/api/od_get_exit_info.md
               - od_set_door_time_limit: reference/api/od_set_door_time_limit.md
@@ -216,6 +219,8 @@ nav:
                   - door_builder::local: reference/cpp/door_builder-local.md
                   - door_builder::silent: reference/cpp/door_builder-silent.md
                   - door_builder::drop_file: reference/cpp/door_builder-drop_file.md
+                  - door_builder::open_from: reference/cpp/door_builder-open_from.md
+                  - drop_record: reference/cpp/drop_record.md
                   - door_builder::overrides: reference/cpp/door_builder-overrides.md
                   - door_builder::node: reference/cpp/door_builder-node.md
                   - door_builder::max_time: reference/cpp/door_builder-max_time.md
@@ -415,6 +420,7 @@ nav:
                   - Config.RegisterFlags: reference/go/Config-RegisterFlags.md
                   - Config.Validate: reference/go/Config-Validate.md
                   - Config.Run: reference/go/Config-Run.md
+                  - InspectDropFile: reference/go/InspectDropFile.md
                   - Config.RunWith: reference/go/Config-RunWith.md
                   - Setup.Validate: reference/go/Setup-Validate.md
                   - SplitCommandLine: reference/go/SplitCommandLine.md
@@ -809,6 +815,8 @@ nav:
                   - DoorBuilder::local: reference/rust/DoorBuilder-local.md
                   - DoorBuilder::silent: reference/rust/DoorBuilder-silent.md
                   - DoorBuilder::drop_file: reference/rust/DoorBuilder-drop_file.md
+                  - DoorBuilder::drop_record: reference/rust/DoorBuilder-drop_record.md
+                  - DropRecord::inspect: reference/rust/DropRecord-inspect.md
                   - DoorBuilder::config_file: reference/rust/DoorBuilder-config_file.md
                   - DoorBuilder::config_keyword: reference/rust/DoorBuilder-config_keyword.md
                   - ConfigKeyword::default_name: reference/rust/ConfigKeyword-default_name.md

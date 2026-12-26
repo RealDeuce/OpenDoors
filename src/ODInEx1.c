@@ -1606,6 +1606,71 @@ finished:
 
 #undef BBSDEV_REJECT
 
+/* Project a validated DOOR32 record onto the historical control layout.
+ * The inspected record retains full-length strings and account number. */
+static void ODApplyDoor32(const tODTextRecord *r)
+{
+   od_control.od_info_type = DOOR32SYS;
+   if(!(odOverrides.fields & OD_OVERRIDE_CONNECTION))
+   {
+      od_control.od_force_local = r->value[0] == 0;
+      od_control.od_open_handle = od_control.od_force_local ? 0 : r->value[1];
+      bTelnetSocket = od_control.od_use_socket = r->value[0] == 2;
+   }
+   od_control.baud = (DWORD)r->value[2];
+   if(od_control.port == -1)
+   {
+#ifdef ODPLAT_NIX
+      od_control.baud = 1;
+#else
+      od_control.baud = 0;
+#endif
+   }
+   od_control.user_num = (WORD)r->value[4];
+   ODStringCopy(od_control.user_name, r->line[5], sizeof(od_control.user_name));
+   ODStringCopy(od_control.user_handle, r->line[6], sizeof(od_control.user_handle));
+   ODStringToName(od_control.user_name);
+   ODStringToName(od_control.user_handle);
+   od_control.user_security = (WORD)r->value[7];
+   od_control.user_timelimit = (INT16)r->value[8];
+   od_control.user_ansi = r->value[9] != 0;
+   od_control.user_avatar = r->value[9] == 2;
+   od_control.user_rip = r->value[9] == 3;
+   od_control.od_node = (WORD)r->value[10];
+}
+
+static tODLaunch *pendingLaunch;
+
+static BOOL ODApplyLaunch(tODLaunch *launch)
+{
+   if(launch->info.format == BBSDEVDRP)
+      return ODInitReadBBSDevDropFile(NULL, launch);
+   if(launch->info.format == DOORDROPINI)
+   {
+      if(!ODInitReadDoorDrop(NULL, launch)) return FALSE;
+      od_control.od_info_type = DOORDROPINI;
+      return TRUE;
+   }
+   ODApplyDoor32((const tODTextRecord *)launch->storage);
+   return TRUE;
+}
+
+/* Borrow the record only through synchronous initialization, including
+ * the recursive od_init call made by configuration processing. */
+ODAPIDEF void ODCALL od_init_from(const tODCaller *caller)
+{
+   if(!caller)
+   {
+      od_control.od_error = ERR_PARAMETER;
+      return;
+   }
+   if(!od_set_dropfile_path(caller->path)) return;
+   if(!od_set_overrides(OD_OVERRIDE_DROP)) return;
+   pendingLaunch = (tODLaunch *)caller;
+   od_init();
+   pendingLaunch = NULL;
+}
+
 /* Amend the resolved record once, before opening the transport. The
  * original caller values are needed only when writing legacy files. */
 static void ODApplyOverrides(void)
@@ -1934,6 +1999,12 @@ malloc_error:
       od_control.od_info_type = NO_DOOR_FILE;
       od_control.od_disable &= ~DIS_INFOFILE;
       od_control.od_force_local = FALSE;
+   }
+
+   if(pendingLaunch)
+   {
+      if(!ODApplyLaunch(pendingLaunch)) goto malloc_error;
+      goto drop_ready;
    }
 
    /* If door information (drop) file reading has been disabled, then */

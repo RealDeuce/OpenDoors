@@ -48,7 +48,26 @@ try {
         h.after_chat = [&] { chat_events += "end"; };
         builder.callbacks(h);
     }
-    auto d = builder.parse_args(argc, argv).overrides(overrides).open();
+    builder.parse_args(argc, argv).overrides(overrides);
+    std::optional<drop_record> source;
+    if (scenario == "identity" || scenario == "bbsdev" || scenario == "doordrop") {
+        const char* path = argv[3];
+        try { drop_record wrong(path, drop_format::dorinfo); assert(false); }
+        catch (const error& e) { assert(e.code() == errc::invalid_argument); }
+        auto& record = source.emplace(path);
+        assert(record.node == "7");
+        if (scenario == "identity") {
+            assert(record.format == drop_format::door32 && record.charset == encoding::cp437);
+            assert(record.name == "RealDeuce" && record.alias == "MixedCASE");
+            assert(record.number == "65553" && record.connection == "telnet");
+        } else if (scenario == "bbsdev") {
+            assert(record.name == "Caller with original UTF-8 spelling beyond 36 bytes 🔑");
+            assert(record.id == "🔑:7" && record.charset == encoding::utf8);
+        } else assert(record.id == "ID-7");
+        assert(!std::remove(path));
+    }
+    auto d = source ? builder.open_from(*source) : builder.open();
+    source.reset();
     assert(!d.exit_info() && d.get(fields::silent_mode));
     assert(!!d.get(fields::use_socket) == (scenario != "notify" && scenario != "stdio" && scenario != "handle"));
     d.set_silent(false);

@@ -765,3 +765,7 @@ function	od_read_integer	windows,unix,dos16,dos32	adapter	Bounded integer input	
 function	od_lock_file	windows,unix,dos16,dos32	adapter	Session-independent file reservations	check_abi.py,services.rs
 function	od_unlock_file	windows,unix,dos16,dos32	adapter	Session-independent file reservations	check_abi.py,services.rs
 type	tODFileLock	windows,unix,dos16,dos32	adapter	Session-independent file reservations	check_abi.py,services.rs
+function	od_inspect_dropfile	windows,unix,dos16,dos32	adapter	Standalone launch record and original fields	check_abi.py,caller.rs
+function	od_free_dropfile	windows,unix,dos16,dos32	adapter	Standalone launch record and original fields	check_abi.py,caller.rs
+function	od_init_from	windows,unix,dos16,dos32	adapter	Standalone launch record and original fields	check_abi.py,caller.rs
+type	tODCaller	windows,unix,dos16,dos32	adapter	Standalone launch record and original fields	check_abi.py,caller.rs

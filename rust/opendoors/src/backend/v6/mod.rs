@@ -23,6 +23,7 @@ mod screen;
 #[cfg(feature = "binding")]
 pub(crate) use screen::WindowHandle;
 mod services;
+pub(crate) use records::SavedCaller;
 pub(crate) use services::FileTicket;
 mod text;
 
@@ -290,7 +291,11 @@ impl Session {
                 configuration.finish();
                 return Err(Error::Initialization);
             }
-            sys::od_init();
+            if let Some(record) = &config.record {
+                sys::od_init_from(record.saved.0);
+            } else {
+                sys::od_init();
+            }
             let config_path = configuration.finish();
             let device = config.endpoint.and_then(|endpoint| {
                 endpoint.after_init(

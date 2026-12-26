@@ -37,3 +37,6 @@ prompt	od_read_prompt	Echo, mask, split CRLF, UTF-8 and CP437, Enter default, ex
 integer	od_read_integer	Full decimal input, overflow, editing, retries, blank default and minimum signed value.
 lost	od_lock_file	Dedicated file lock, shared admission with a C process, multiple exclusive locks, timeout and crash recovery.
 lost	od_unlock_file	Release a shared lock before initialization and independent exclusive locks after disconnect.
+identity	od_inspect_dropfile	Inspect DOOR32 names and number, remove the file, then initialize from the saved caller.
+identity	od_free_dropfile	Inspect DOOR32 names and number, remove the file, then initialize from the saved caller.
+identity	od_init_from	Inspect DOOR32 names and number, remove the file, then initialize from the saved caller.

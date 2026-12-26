@@ -288,8 +288,13 @@ static int TestDoor32(void)
       "0", "0", "0", "Acceptance 1.0", "17", "Fixture Caller",
       "Fixture Alias", "42", "60", "1", "3"
    };
-   return(WriteLines("door32.sys", lines, sizeof(lines) / sizeof(lines[0])) &&
-      RunDropFile("door32.sys", DOOR32SYS, "Fixture Caller", FALSE));
+   const tODCaller *record;
+   if(!WriteLines("door32.sys", lines, sizeof(lines) / sizeof(lines[0]))) return 0;
+   if(od_inspect_dropfile("door32.sys", DOOR32SYS, &record)) return 0;
+   if(strcmp(record->number, "17") || strcmp(record->alias, "Fixture Alias"))
+      return 0;
+   od_free_dropfile(record);
+   return RunDropFile("door32.sys", DOOR32SYS, "Fixture Caller", FALSE);
 }
 
 static int TestCustom(void)

@@ -41,7 +41,7 @@ int odgo_boolean(int ok);
 int odgo_in_callback(void);
 int odgo_is_local(void);
 int odgo_start(const odgo_config *cfg);
-int odgo_initialize(void);
+int odgo_initialize(const void *record);
 void odgo_log_path(const char *path);
 int odgo_log_open(void);
 int odgo_get_user(odgo_user *user);

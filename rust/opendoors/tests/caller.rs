@@ -11,6 +11,15 @@ fn child() -> Result<()> {
         return Ok(());
     };
     let builder = Door::builder().silent().node(5);
+    if case == "inspect" {
+        let record = opendoors::DropRecord::inspect("Door32.Sys", None)?;
+        fs::remove_file(&record.path)?;
+        let mut door = builder.drop_record(record).init()?;
+        assert_eq!(door.user()?.name, "Renée");
+        door.finish()?;
+        println!("completed {case}");
+        return Ok(());
+    }
     if case == "cleanup" || case == "both" {
         // A directory cannot be opened for rewriting as a text record.
         let result = builder.drop_file("door.sys").run(|_| {
@@ -372,4 +381,26 @@ fn binary_records() {
             _ => unreachable!(),
         }
     }
+}
+
+#[test]
+fn inspect_before_init() -> Result<()> {
+    use opendoors::DropRecord;
+    let f = Fixture::new("inspect");
+    let path = f.0.join("Door32.Sys");
+    let text = b"0\nunused\n0\nBBS\n2147483647\nRen\x82e\nRealDeuce\n42\n50\n1\n7\n";
+    fs::write(&path, text)?;
+    let record = DropRecord::inspect(&path, Some(DropFileFormat::Door32))?;
+    assert_eq!(record.name, "Renée");
+    assert_eq!(record.name_bytes, b"Ren\x82e");
+    assert_eq!(record.number, "2147483647");
+    assert_eq!(record.connection, "local");
+    success(&mut f.command("inspect"));
+    fs::write(&path, b"0\nunused\n0\nBBS\n2147483648\nA\nB\n42\n50\n1\n7\n")?;
+    assert!(matches!(
+        DropRecord::inspect(path, None),
+        Err(Error::InvalidParameter("account number"))
+    ));
+    assert_eq!(record.alias, "RealDeuce");
+    Ok(())
 }

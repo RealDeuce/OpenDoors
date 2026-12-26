@@ -126,6 +126,37 @@ If a companion is incomplete or invalid, OpenDoors reports the error,
 keeps the fields already read and leaves both files untouched. It does
 not try the other companion. See [Wildcat writeback](../reference/api/od_exit.md#wildcat-writeback).
 
+## Inspecting a caller
+
+Applications can inspect a launcher record before deciding whether to
+start a session. Pass an explicit path to DOOR32.SYS, BBSDEV.DRP or
+DOORDROP.INI. Recognition uses the entire filename, ignoring ASCII case.
+An optional expected format rejects a mismatch. Inspection does not
+consult the environment or take ownership of any connection.
+
+| Language | Inspect | Start from the result |
+| --- | --- | --- |
+| C | [od_inspect_dropfile](../reference/api/od_inspect_dropfile.md) | [od_init_from](../reference/api/od_init_from.md) |
+| C++ | [drop_record](../reference/cpp/drop_record.md) | [open_from](../reference/cpp/door_builder-open_from.md) |
+| Go | [InspectDropFile](../reference/go/InspectDropFile.md) | `ConfigEx.Record` |
+| Rust | [DropRecord::inspect](../reference/rust/DropRecord-inspect.md) | [drop_record](../reference/rust/DoorBuilder-drop_record.md) |
+| Python | [DropRecord.inspect](../reference/python/types.md#droprecord) | `Door(record=record)` |
+
+Keep the format with the account ID when different BBSes share a database.
+DOOR32 supplies the original decimal account number as both ID and number.
+BBSDEV supplies an opaque UTF-8 ID and a single caller name. DOORDROP
+can supply both a key and a number. Missing strings are empty. The file
+encoding describes names, independently of the terminal's encoding.
+The original DOOR32 number can reach 2147483647. The historical 16-bit
+number, formatted name and [session ID](../reference/api/od_get_user_id.md)
+remain available after startup.
+
+The inspected path wins over other file choices. A saved record retains
+the original fields separately from their public copies. A door may
+override the connection, node or other session values as usual. Keep
+the inherited connection valid until initialization. A successful
+inspection cannot guarantee that the endpoint will still be available.
+
 ## Precedence and lifetime
 
 1. Explicit application overrides take priority regardless of parsing order.

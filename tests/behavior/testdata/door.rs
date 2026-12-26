@@ -63,6 +63,32 @@ fn main() -> Result<()> {
             ..Default::default()
         });
     }
+    if matches!(scenario.as_str(), "identity" | "bbsdev" | "doordrop") {
+        use opendoors::{DropFileFormat, DropRecord, Encoding};
+        let path = std::env::args_os().nth(3).unwrap();
+        assert!(DropRecord::inspect(&path, Some(DropFileFormat::DorInfo)).is_err());
+        let r = DropRecord::inspect(&path, None)?;
+        assert_eq!(r.node, "7");
+        if scenario == "identity" {
+            assert_eq!(r.format, DropFileFormat::Door32);
+            assert_eq!(r.encoding, Encoding::Cp437);
+            assert_eq!(
+                (&*r.name, &*r.alias, &*r.number, &*r.connection),
+                ("RealDeuce", "MixedCASE", "65553", "telnet")
+            );
+        } else if scenario == "bbsdev" {
+            assert_eq!(
+                r.name,
+                "Caller with original UTF-8 spelling beyond 36 bytes 🔑"
+            );
+            assert_eq!(r.id, "🔑:7");
+            assert_eq!(r.encoding, Encoding::Utf8);
+        } else {
+            assert_eq!(r.id, "ID-7");
+        }
+        std::fs::remove_file(path).unwrap();
+        builder = builder.drop_record(r);
+    }
     let mut d = builder.init()?;
     assert!(d.exit_info().is_none() && d.launch_settings()?.silent);
     assert_eq!(

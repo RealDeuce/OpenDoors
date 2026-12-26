@@ -6,7 +6,7 @@ import os
 import sys
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, ContextDecorator, contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import timedelta
 from enum import Enum, IntEnum, StrEnum
 from pathlib import Path as FilePath
@@ -34,7 +34,7 @@ __all__ = [
     "AsyncDoor", "Bitmap", "BitmapEvent", "Border", "ByteEvent", "Cell", "ChatControl", "ChatDecision",
     "Color", "ColorMarkup", "ColorWord", "CommMethod", "Communications", "ConfigKeyword",
     "Connection", "ConsolePersonality", "CustomLine", "CustomLogin", "Destination",
-    "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileFormat", "DropFileInfo",
+    "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileFormat", "DropFileInfo", "DropRecord",
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitInfo", "ExitLevels",
     "ExitReason", "exit_info",
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
@@ -729,6 +729,34 @@ class Terminal:
 
 
 @dataclass(frozen=True, slots=True)
+class DropRecord:
+    """Original source fields and the immutable record used at initialization."""
+
+    path: Path
+    format: DropFileFormat
+    encoding: Encoding
+    name: str
+    alias: str
+    name_bytes: bytes
+    alias_bytes: bytes
+    id: str
+    number: str
+    node: str
+    connection: str
+    endpoint: str
+    _saved: _native.SavedCaller = field(repr=False, compare=False)
+
+    @classmethod
+    def inspect(cls, path: Path, expected: DropFileFormat | None = None) -> Self:
+        """Parse without starting a session or adopting a descriptor."""
+        saved = _native.SavedCaller(path)
+        values = saved.fields()
+        if expected is not None and values[0] != expected:
+            raise ValueError("unexpected format")
+        return cls(path, *values, saved)
+
+
+@dataclass(frozen=True, slots=True)
 class DropFileInfo:
     format: DropFileFormat | int
     extended: bool
@@ -1170,7 +1198,7 @@ class Door:
                  max_time: timedelta = timedelta(), errors: _ErrorPolicy = "strict",
                  encoding: Encoding | None = None, telnet_binary: TelnetBinary | None = None,
                  log_file: Path | None = None, registry: Path | None = None,
-                 notifications: bool = False, **options: Unpack[_Startup]) -> None:
+                 notifications: bool = False, record: DropRecord | None = None, **options: Unpack[_Startup]) -> None:
         for flag, value in (("local", local), ("silent", silent), ("notifications", notifications)):
             if not isinstance(value, bool):
                 raise TypeError(f"{flag} must be a bool")
@@ -1202,7 +1230,8 @@ class Door:
             raise ValueError("choose one native argument source")
         self._launcher_args = args
         self._config = (name, version, args, errors == "replace", utf8,
-                        log_file, registry, notifications, options, defaults)
+                        log_file, registry, notifications, options, defaults,
+                        None if record is None else record._saved)
         self._session: _native.Session | None = None
         self._busy = False
         self._scopes: list[_Scope[Any]] = []
@@ -1214,7 +1243,8 @@ class Door:
     def from_args(cls, argv: Sequence[str] | None = None, *, name: str = "Door",
                   version: str = "", errors: _ErrorPolicy = "strict", registry: Path | None = None,
                   log_file: Path | None = None, notifications: bool = False,
-                  encoding: Encoding | None = None, **options: Unpack[_Startup]) -> Self:
+                  encoding: Encoding | None = None, record: DropRecord | None = None,
+                  **options: Unpack[_Startup]) -> Self:
         """Parse launcher options without invoking the native exiting parser."""
         def decimal(value: str) -> int:
             if not value.isascii() or not value.isdecimal():
@@ -1263,7 +1293,7 @@ class Door:
             if not 1 <= identifier <= maximum:
                 parser.error("invalid communications handle")
         door = cls(name=name, version=version, errors=errors, registry=registry,
-                   log_file=log_file, notifications=notifications, encoding=encoding, **options)
+                   log_file=log_file, notifications=notifications, encoding=encoding, record=record, **options)
         if opts.launch is True:
             door._launcher_args.append("--local")
         elif isinstance(opts.launch, str):

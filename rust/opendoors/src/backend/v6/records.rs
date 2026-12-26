@@ -79,30 +79,9 @@ fn encode_status(value: EventStatus) -> u8 {
 
 impl Session {
     pub(crate) fn drop_file_info(&mut self) -> Result<DropFileInfo> {
-        use DropFileFormat::*;
         // SAFETY: Copy scalar reports from the active control record.
         self.call(|ptr| unsafe {
-            let value = (*ptr).od_info_type;
-            let format = match u32::from(value) {
-                sys::DORINFO1 => DorInfo,
-                sys::EXITINFO => ExitInfo,
-                sys::RA1EXITINFO => RemoteAccess1,
-                sys::RA2EXITINFO => RemoteAccess2,
-                sys::QBBS275EXITINFO => QuickBbs275,
-                sys::CHAINTXT => Chain,
-                sys::SFDOORSDAT => Spitfire,
-                sys::CALLINFO => CallInfo,
-                sys::DOORSYS_GAP => Gap,
-                sys::DOORSYS_DRWY => DoorWay,
-                sys::DOORSYS_WILDCAT => Wildcat,
-                sys::TRIBBSSYS => TriBbs,
-                sys::DOOR32SYS => Door32,
-                sys::BBSDEVDRP => BbsDev,
-                sys::DOORDROPINI => DoorDrop,
-                sys::CUSTOM => Custom,
-                sys::NO_DOOR_FILE => None,
-                _ => Other(value),
-            };
+            let format = drop_format((*ptr).od_info_type);
             DropFileInfo {
                 format,
                 extended: (*ptr).od_extended_info != 0,
@@ -328,3 +307,93 @@ record!(SystemInfo, system, apply_system, ptr, { node: (*ptr).od_node, }, {
     event_force: flag => (*ptr).event_force,
     event_last_run: text => (*ptr).event_last_run,
 });
+
+fn drop_format(value: u8) -> DropFileFormat {
+    use DropFileFormat::*;
+    match u32::from(value) {
+        sys::DORINFO1 => DorInfo,
+        sys::EXITINFO => ExitInfo,
+        sys::RA1EXITINFO => RemoteAccess1,
+        sys::RA2EXITINFO => RemoteAccess2,
+        sys::QBBS275EXITINFO => QuickBbs275,
+        sys::CHAINTXT => Chain,
+        sys::SFDOORSDAT => Spitfire,
+        sys::CALLINFO => CallInfo,
+        sys::DOORSYS_GAP => Gap,
+        sys::DOORSYS_DRWY => DoorWay,
+        sys::DOORSYS_WILDCAT => Wildcat,
+        sys::TRIBBSSYS => TriBbs,
+        sys::DOOR32SYS => Door32,
+        sys::BBSDEVDRP => BbsDev,
+        sys::DOORDROPINI => DoorDrop,
+        sys::CUSTOM => Custom,
+        sys::NO_DOOR_FILE => None,
+        _ => Other(value),
+    }
+}
+
+#[derive(Debug)]
+pub(crate) struct SavedCaller(pub(super) *const sys::tODCaller);
+
+// SAFETY: Inspection creates a separately allocated immutable record. The
+// last Arc frees it and the native release function has no thread affinity.
+unsafe impl Send for SavedCaller {}
+// SAFETY: Initialization only borrows the contents for reading and the
+// one-session claim serializes all changes to the native control record.
+unsafe impl Sync for SavedCaller {}
+
+impl Drop for SavedCaller {
+    fn drop(&mut self) {
+        // SAFETY: The last owner releases the allocation exactly once.
+        unsafe { sys::od_free_dropfile(self.0) }
+    }
+}
+
+impl SavedCaller {
+    pub(crate) fn inspect(path: &std::path::Path) -> Result<crate::DropRecord> {
+        let filename = std::ffi::CString::new(text::path_bytes(path)?)
+            .map_err(|_| Error::InvalidParameter("path"))?;
+        let mut raw = std::ptr::null();
+        // SAFETY: The filename is terminated and the output slot is valid.
+        // Errors are static literals. Success owns a record whose terminated
+        // fields are copied before the owner can be dropped.
+        unsafe {
+            let why = sys::od_inspect_dropfile(
+                filename.as_ptr(),
+                sys::NO_DOOR_FILE as sys::INT,
+                &mut raw,
+            );
+            if !why.is_null() {
+                return Err(Error::InvalidParameter(
+                    CStr::from_ptr(why).to_str().unwrap_or("drop file"),
+                ));
+            }
+            let saved = std::sync::Arc::new(Self(raw));
+            let record = &*raw;
+            let encoding = if record.utf8 != 0 {
+                crate::Encoding::Utf8
+            } else {
+                crate::Encoding::Cp437
+            };
+            let read = |p| CStr::from_ptr(p).to_bytes().to_vec();
+            let token = |p| String::from_utf8(read(p)).map_err(|_| Error::Encoding);
+            let name_bytes = read(record.name);
+            let alias_bytes = read(record.alias);
+            Ok(crate::DropRecord {
+                format: drop_format(record.format as u8),
+                encoding,
+                path: path.to_owned(),
+                name: encoding.decode(&name_bytes)?,
+                alias: encoding.decode(&alias_bytes)?,
+                name_bytes,
+                alias_bytes,
+                id: token(record.id)?,
+                number: token(record.number)?,
+                node: token(record.node)?,
+                connection: token(record.connection)?,
+                endpoint: token(record.endpoint)?,
+                saved,
+            })
+        }
+    }
+}

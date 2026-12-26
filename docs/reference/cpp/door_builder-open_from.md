@@ -1,0 +1,34 @@
+# `door_builder::open_from` (C++20)
+
+Start from an inspected caller.
+
+## Synopsis
+
+```cpp
+door open_from(const drop_record& caller) const;
+```
+
+## Description
+
+Use the inspected caller instead of searching for a drop file. All other
+session overrides still apply. The source file need no longer exist for
+the read-only formats. The usual one-initialization rule applies.
+
+## Return value
+
+A live door.
+
+## Errors
+
+Normal startup errors apply. A moved-from record gives errc::invalid_argument.
+
+## Example
+
+```cpp
+opendoors::drop_record caller("BBSDEV.DRP");
+auto d = opendoors::door::builder().open_from(caller);
+```
+
+## See also
+
+[Inspecting a caller](../../guides/launcher-options.md#inspecting-a-caller), [drop_record](drop_record.md)
