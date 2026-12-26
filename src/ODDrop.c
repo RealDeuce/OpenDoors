@@ -990,6 +990,14 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile(const char *path,
 ODAPIDEF const char * ODCALL od_inspect_dropfile_ex(const char *path, INT mode,
    const INT *formats, WORD count, const tODCaller **result, INT *category)
 {
+   return od_inspect_dropfile_detailed(path,mode,formats,count,result,category,NULL,0,NULL);
+}
+
+ODAPIDEF const char * ODCALL od_inspect_dropfile_detailed(const char *path, INT mode,
+   const INT *formats, WORD count, const tODCaller **result, INT *category,
+   char *failed, size_t capacity, INT *reason)
+{
+   int saved;
    INT unused, format;
    tODLaunch *launch;
    INT type;
@@ -998,6 +1006,8 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile_ex(const char *path, INT mode,
    char *copy;
    BOOL valid = FALSE;
    BOOL allowBlankAccount = (mode & OD_DROP_ALLOW_BLANK_ACCOUNT) != 0;
+   if(failed && capacity) *failed = 0;
+   if(reason) *reason = 0;
    mode &= ~OD_DROP_ALLOW_BLANK_ACCOUNT;
    if(!category) category = &unused;
    *category = OD_DROP_INVALID;
@@ -1029,8 +1039,13 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile_ex(const char *path, INT mode,
    }
 
    *category = OD_DROP_IO;
+   errno = 0;
    launch = (tODLaunch *)calloc(1, sizeof(*launch));
-   if(!launch) return "allocation";
+   if(!launch)
+   {
+      if(reason) *reason = errno;
+      return "allocation";
+   }
    launch->issue = "allocation";
    launch->failure = OD_DROP_IO;
    if(type == NO_DOOR_FILE)
@@ -1077,8 +1092,10 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile_ex(const char *path, INT mode,
       }
       launch->issue = "physical lines";
       valid = ODLaunchLines(file, (tODTextRecord *)launch->storage);
+      saved = errno;
       launch->failure = ferror(file) ? OD_DROP_IO : OD_DROP_INVALID;
       fclose(file);
+      errno = saved;
       if(valid)
       {
          if(type == DOOR32SYS) valid = ODLaunchDoor32(launch, allowBlankAccount);
@@ -1107,9 +1124,14 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile_ex(const char *path, INT mode,
       return NULL;
    }
 failed:
+   saved = errno;
    *category = launch->failure;
+   if(failed && capacity > strlen(path)) strcpy(failed, path);
+   if(reason && (*category == OD_DROP_IO || *category == OD_DROP_MISSING))
+      *reason = saved;
    error = launch->issue;
    od_free_dropfile(&launch->info);
+   errno = saved;
    return error;
 }
 

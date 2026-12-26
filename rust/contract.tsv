@@ -792,6 +792,7 @@ type	tODPager	windows,unix,dos16,dos32	adapter	Incremental CP437 pagination	chec
 function	od_can_page	windows,unix,dos16,dos32	adapter	Live operator paging availability	check_abi.py,services.rs
 function	od_is_stream_socket	windows,unix,dos16,dos32	adapter	Classify an inherited stream socket before startup	check_abi.py,connection.rs
 function	od_get_input_time	windows,unix,dos16,dos32	adapter	Preserve queue arrival through decoded input replay	check_abi.py,input.rs
+function	od_inspect_dropfile_detailed	windows,unix,dos16,dos32	adapter	Read by format or ordered discovery with structured errors	check_abi.py,caller.rs
 function	od_inspect_dropfile_ex	windows,unix,dos16,dos32	adapter	Read by format or ordered discovery with structured errors	check_abi.py,caller.rs
 constant	OD_DROP_DETECT	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
 constant	OD_TRANSPORT_UNKNOWN	windows,unix,dos16,dos32	adapter	Transport codes	check_abi.py,caller.rs

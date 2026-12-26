@@ -126,6 +126,7 @@ od_free_dropfile
 od_inspect_dropfile
 od_get_dropfile_source
 od_get_dropfile_transport
+od_inspect_dropfile_detailed
 od_inspect_dropfile_ex
 od_try_set_cursor
 od_unlock_file

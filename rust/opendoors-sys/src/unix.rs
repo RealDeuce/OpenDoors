@@ -1209,6 +1209,17 @@ unsafe extern "C" {
         result: *mut *const tODCaller,
         category: *mut INT,
     ) -> *const ::std::os::raw::c_char;
+    pub fn od_inspect_dropfile_detailed(
+        path: *const ::std::os::raw::c_char,
+        mode: INT,
+        formats: *const INT,
+        count: WORD,
+        result: *mut *const tODCaller,
+        category: *mut INT,
+        failed: *mut ::std::os::raw::c_char,
+        capacity: usize,
+        reason: *mut INT,
+    ) -> *const ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     pub fn od_get_dropfile_source(caller: *const tODCaller, source: *mut tODDropSource) -> BOOL;

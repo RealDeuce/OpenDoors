@@ -160,3 +160,4 @@ EXPORTS
    od_get_dropfile_transport @153
    od_try_set_cursor @154
    od_set_input_pending @155
+   od_inspect_dropfile_detailed @156

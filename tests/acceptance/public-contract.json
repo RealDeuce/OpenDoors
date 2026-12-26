@@ -10086,6 +10086,20 @@
     },
     {
       "kind": "function",
+      "name": "od_inspect_dropfile_detailed",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "dropfiles.all"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_inspect_dropfile_ex",
       "platforms": [
         "windows",

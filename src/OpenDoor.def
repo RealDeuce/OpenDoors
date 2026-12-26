@@ -309,3 +309,5 @@ EXPORTS
    od_try_set_cursor=_od_try_set_cursor@8 @303
    _od_set_input_pending@4=_od_set_input_pending@4 @304
    od_set_input_pending=_od_set_input_pending@4 @305
+   _od_inspect_dropfile_detailed@36=_od_inspect_dropfile_detailed@36 @306
+   od_inspect_dropfile_detailed=_od_inspect_dropfile_detailed@36 @307

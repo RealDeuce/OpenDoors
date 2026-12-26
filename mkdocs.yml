@@ -72,6 +72,7 @@ nav:
               - od_inspect_dropfile: reference/api/od_inspect_dropfile.md
               - od_get_dropfile_source: reference/api/od_get_dropfile_source.md
               - od_get_dropfile_transport: reference/api/od_get_dropfile_transport.md
+              - od_inspect_dropfile_detailed: reference/api/od_inspect_dropfile_detailed.md
               - od_inspect_dropfile_ex: reference/api/od_inspect_dropfile_ex.md
               - od_control_get: reference/api/od_control_get.md
               - od_get_exit_info: reference/api/od_get_exit_info.md

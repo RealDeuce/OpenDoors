@@ -2323,7 +2323,20 @@
           "name": "od_inspect_dropfile_ex",
           "signature_line": 988,
           "body_line": 992,
-          "end_line": 1114,
+          "end_line": 994,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "od_inspect_dropfile_detailed",
+          "signature_line": 994,
+          "body_line": 999,
+          "end_line": 1136,
           "platforms": [
             "unix",
             "windows",
@@ -2334,9 +2347,9 @@
         },
         {
           "name": "ODWildcatPath",
-          "signature_line": 1135,
-          "body_line": 1139,
-          "end_line": 1158,
+          "signature_line": 1157,
+          "body_line": 1161,
+          "end_line": 1180,
           "platforms": [
             "unix",
             "windows",
@@ -2347,9 +2360,9 @@
         },
         {
           "name": "ODWildcatLine",
-          "signature_line": 1158,
-          "body_line": 1164,
-          "end_line": 1194,
+          "signature_line": 1180,
+          "body_line": 1186,
+          "end_line": 1216,
           "platforms": [
             "unix",
             "windows",
@@ -2360,9 +2373,9 @@
         },
         {
           "name": "ODWildcatNumber",
-          "signature_line": 1194,
-          "body_line": 1198,
-          "end_line": 1207,
+          "signature_line": 1216,
+          "body_line": 1220,
+          "end_line": 1229,
           "platforms": [
             "unix",
             "windows",
@@ -2373,9 +2386,9 @@
         },
         {
           "name": "ODReadWildcat",
-          "signature_line": 1207,
-          "body_line": 1210,
-          "end_line": 1293,
+          "signature_line": 1229,
+          "body_line": 1232,
+          "end_line": 1315,
           "platforms": [
             "unix",
             "windows",
@@ -2386,9 +2399,9 @@
         },
         {
           "name": "ODWildcatCopy",
-          "signature_line": 1293,
-          "body_line": 1298,
-          "end_line": 1334,
+          "signature_line": 1315,
+          "body_line": 1320,
+          "end_line": 1356,
           "platforms": [
             "unix",
             "windows",
@@ -2399,9 +2412,9 @@
         },
         {
           "name": "ODWriteWildcat",
-          "signature_line": 1334,
-          "body_line": 1337,
-          "end_line": 1383,
+          "signature_line": 1356,
+          "body_line": 1359,
+          "end_line": 1405,
           "platforms": [
             "unix",
             "windows",

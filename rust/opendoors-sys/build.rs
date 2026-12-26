@@ -245,6 +245,7 @@ const REQUIRED_SYMBOLS: &[&str] = &[
     "od_get_dropfile_transport",
     "od_set_input_pending",
     "od_try_set_cursor",
+    "od_inspect_dropfile_detailed",
     "od_inspect_dropfile_ex",
     "od_unlock_file",
     "od_lock_file",
