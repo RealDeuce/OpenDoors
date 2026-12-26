@@ -8,6 +8,8 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Added cursor placement that returns false when the requested position
+  no longer fits. SDK revision 2 includes this API and Unix EOF policy.
 - Added opt-in disconnect after Unix stdio EOF, including local inherited
   streams. Pending input is delivered before carrier-loss shutdown.
 - Ranked Unix drop files before checking read access, so a denied

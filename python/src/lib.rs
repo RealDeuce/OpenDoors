@@ -1414,6 +1414,9 @@ impl Session {
     fn set_cursor(&self, py: Python<'_>, row: u16, col: u16) -> PyResult<()> {
         self.call(py, |d| d.set_cursor(row, col))
     }
+    fn try_set_cursor(&self, py: Python<'_>, row: u16, col: u16) -> PyResult<bool> {
+        self.call(py, |d| d.try_set_cursor(row, col))
+    }
 
     fn cell(&self, py: Python<'_>, row: u16, col: u16) -> PyResult<(char, u8)> {
         let cell = self.call(py, |d| d.cell(row, col))?;

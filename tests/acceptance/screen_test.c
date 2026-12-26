@@ -81,7 +81,9 @@ int main(void)
    OD_TEST_CHECK(readback[0] == '%' && readback[1] == 4 &&
       readback[2] == '!' && readback[3] == 14);
 
-   od_set_cursor(5, 100);
+   OD_TEST_CHECK(od_try_set_cursor(5, 100));
+   OD_TEST_CHECK(!od_try_set_cursor(5, 101));
+   OD_TEST_CHECK(od_control.od_error == ERR_NONE);
    od_get_cursor(&row, &column);
    OD_TEST_CHECK(row == 5 && column == 100);
    od_set_color(L_YELLOW, D_BLUE);

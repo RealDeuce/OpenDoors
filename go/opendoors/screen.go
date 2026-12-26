@@ -81,6 +81,21 @@ func (d *Door) SetCursor(row, col int) error {
 	return d.command("set cursor", func() int { return native.SetCursor(row, col) })
 }
 
+// TrySetCursor returns false without an error if the zero-based position
+// no longer fits the active window or the terminal's addressing range.
+func (d *Door) TrySetCursor(row, col int) (bool, error) {
+	if !position(row, col) {
+		return false, ErrInvalidParameter
+	}
+	s, err := d.enter()
+	if err != nil {
+		return false, err
+	}
+	defer s.mu.Unlock()
+	placed, code := native.TrySetCursor(row, col)
+	return placed, s.result("try set cursor", code)
+}
+
 // Cursor returns the zero-based row and column in the active window.
 func (d *Door) Cursor() (row, col int, err error) {
 	s, err := d.enter()

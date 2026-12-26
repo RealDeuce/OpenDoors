@@ -158,3 +158,4 @@ EXPORTS
    od_get_launch_info @151
    od_read_integer_styled @152
    od_get_dropfile_transport @153
+   od_try_set_cursor @154

@@ -271,6 +271,19 @@ ODAPIDEF void ODCALL od_set_cursor(INT nRow, INT nColumn)
 }
 
 
+/* Use the same synchronized bounds check and output operation as the
+ * strict API. A positive position can become unreachable after a resize. */
+ODAPIDEF BOOL ODCALL od_try_set_cursor(INT nRow, INT nColumn)
+{
+   od_control.od_error = ERR_NONE;
+   od_set_cursor(nRow, nColumn);
+   if(od_control.od_error == ERR_NONE) return TRUE;
+   if(od_control.od_error == ERR_PARAMETER && nRow > 0 && nColumn > 0)
+      od_control.od_error = ERR_NONE;
+   return FALSE;
+}
+
+
 /* ----------------------------------------------------------------------------
  * od_get_cursor()
  *

@@ -18,6 +18,8 @@ N/A
 `nColumn` within the active OpenDoors window. ANSI or AVATAR operation
 is required.
 
+For optional placement during resizing, use [od_try_set_cursor()](od_try_set_cursor.md).
+
 When the local text console has been resized, cursor placement synchronizes
 an unrestricted output window with the console before checking coordinates.
 An application subwindow retains its own bounds. Re-query the physical

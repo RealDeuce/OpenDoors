@@ -454,7 +454,8 @@ try {
         d.clear_screen();
         auto local = d.save_local_screen();
         d.restore_local_screen(local);
-        d.set_cursor(1, 0);
+        assert(!d.try_set_cursor(40, 0));
+        assert(d.try_set_cursor(1, 0));
         d.print("AB");
         assert(d.cursor() == (position{1, 2}));
         auto cells = d.read_cells({0, 1, 1, 1});

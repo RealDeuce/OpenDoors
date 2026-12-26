@@ -35,7 +35,9 @@ void screen(door& d)
     CHECK(d.cell(0, 2).character == U'%');
     CHECK(d.cell(0, 3).attribute == 0x1e);
     d.set_attribute(7);
-    d.set_cursor(1, 0);
+    CHECK(!d.try_set_cursor(300, 0));
+    CHECK(d.cursor() == (position{0, 9}));
+    CHECK(d.try_set_cursor(1, 0));
     d.println("é┌─┐");
     CHECK(d.cursor() == (position{2, 0}));
     CHECK(d.cell(1, 0).character == U'é');

@@ -422,7 +422,8 @@ with config as door:
     if scenario == "screen":
         door.clear_screen()
         door.restore_local_screen(door.save_local_screen())
-        door.set_cursor(1, 0)
+        assert not door.try_set_cursor(40, 0)
+        assert door.try_set_cursor(1, 0)
         door.print("AB")
         assert door.cursor == (1, 2)
         cells = door.read_cells(Rect(0, 1, 1, 1))

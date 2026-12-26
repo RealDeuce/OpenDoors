@@ -98,6 +98,7 @@ nav:
               - od_set_color: reference/api/od_set_color.md
               - od_set_attrib: reference/api/od_set_attrib.md
               - od_set_cursor: reference/api/od_set_cursor.md
+              - od_try_set_cursor: reference/api/od_try_set_cursor.md
               - od_get_cursor: reference/api/od_get_cursor.md
               - od_color_config: reference/api/od_color_config.md
           - Screen manipulation:
@@ -382,6 +383,7 @@ nav:
                   - door::clear_screen: reference/cpp/door-clear_screen.md
                   - door::clear_line: reference/cpp/door-clear_line.md
                   - door::set_cursor: reference/cpp/door-set_cursor.md
+                  - door::try_set_cursor: reference/cpp/door-try_set_cursor.md
                   - door::cursor: reference/cpp/door-cursor.md
                   - door::cell: reference/cpp/door-cell.md
                   - door::parse_color: reference/cpp/door-parse_color.md
@@ -606,6 +608,7 @@ nav:
                   - Door.ClearScreen: reference/go/Door-ClearScreen.md
                   - Door.ClearLine: reference/go/Door-ClearLine.md
                   - Door.SetCursor: reference/go/Door-SetCursor.md
+                  - Door.TrySetCursor: reference/go/Door-TrySetCursor.md
                   - Door.Cursor: reference/go/Door-Cursor.md
                   - Door.Cell: reference/go/Door-Cell.md
               - Regions and snapshots:
@@ -793,6 +796,7 @@ nav:
                   - Door.clear_screen: reference/python/Door-clear_screen.md
                   - Door.clear_line: reference/python/Door-clear_line.md
                   - Door.set_cursor: reference/python/Door-set_cursor.md
+                  - Door.try_set_cursor: reference/python/Door-try_set_cursor.md
                   - Door.cursor: reference/python/Door-cursor.md
                   - Door.cell: reference/python/Door-cell.md
               - Regions and snapshots:
@@ -1169,6 +1173,7 @@ nav:
                   - Door::clear_screen: reference/rust/Door-clear_screen.md
                   - Door::clear_line: reference/rust/Door-clear_line.md
                   - Door::set_cursor: reference/rust/Door-set_cursor.md
+                  - Door::try_set_cursor: reference/rust/Door-try_set_cursor.md
                   - Door::cursor: reference/rust/Door-cursor.md
                   - Door::cell: reference/rust/Door-cell.md
               - Regions and snapshots:

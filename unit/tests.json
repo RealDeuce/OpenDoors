@@ -1636,6 +1636,12 @@
     },
     {
       "source": "src/ODGraph.c",
+      "function": "od_try_set_cursor",
+      "case": "unit/cases/ODGraph/od_try_set_cursor.c",
+      "platforms": ["unix", "windows", "dos16", "dos32"]
+    },
+    {
+      "source": "src/ODGraph.c",
       "function": "od_get_cursor",
       "case": "unit/cases/ODGraph/od_get_cursor.c",
       "platforms": ["unix", "windows", "dos16", "dos32"]

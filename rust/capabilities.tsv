@@ -36,7 +36,7 @@ mapped	od_repeat	Door::repeat	screen.rs	Native character repetition
 mapped	od_clr_line od_clr_scr	Door::clear_line Door::clear_screen	output.rs	Clear line or screen
 mapped	od_set_attrib od_set_color	Door::set_attribute Door::set_color	output.rs	Attributes and palette
 mapped	od_color_config od_color_names	DoorBuilder::color_name Door::color_name Door::parse_color	display.rs	Twelve configurable keywords and native color parsing
-mapped	od_get_cursor od_set_cursor	Door::cursor Door::set_cursor	output.rs	Zero-based cursor
+mapped	od_get_cursor od_set_cursor od_try_set_cursor	Door::cursor Door::set_cursor Door::try_set_cursor	output.rs	Zero-based cursor
 mapped	od_gettext od_puttext	Door::read_cells Door::write_cells	screen.rs	Rectangular character and attribute blocks
 mapped	od_draw_box	Door::draw_box	output.rs	Box drawing
 mapped	od_scroll	Door::scroll_with	screen.rs	Clear and overwrite modes

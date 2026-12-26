@@ -52,6 +52,14 @@ impl Session {
             sys::od_set_cursor(native(row), native(column))
         })
     }
+    pub(crate) fn try_set_cursor(&mut self, row: u16, column: u16) -> Result<bool> {
+        let mut placed = false;
+        // SAFETY: Widen before adding one. A miss has no native error.
+        self.command("try set cursor", || unsafe {
+            placed = sys::od_try_set_cursor(native(row), native(column)) != 0;
+        })?;
+        Ok(placed)
+    }
     pub(crate) fn cursor(&mut self) -> Result<(u16, u16)> {
         let (mut y, mut x) = (0, 0);
         // SAFETY: Distinct writable INT slots remain live until return.

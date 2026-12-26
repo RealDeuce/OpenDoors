@@ -142,6 +142,12 @@ func SetCursor(row, col int) int {
 	return int(C.odgo_result())
 }
 
+func TrySetCursor(row, col int) (bool, int) {
+	C.odgo_begin()
+	placed := C.od_try_set_cursor(C.INT(row+1), C.INT(col+1))
+	return placed != 0, int(C.odgo_result())
+}
+
 func Cursor() (row, col, code int) {
 	var r, c C.INT
 	C.odgo_begin()

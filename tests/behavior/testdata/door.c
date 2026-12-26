@@ -663,7 +663,8 @@ int main(int argc, char **argv)
       void *screen, *window;
       od_clr_scr();
       assert(od_save_screen(local) && od_restore_screen(local));
-      od_set_cursor(2, 1);
+      assert(!od_try_set_cursor(41, 1) && od_control.od_error == ERR_NONE);
+      assert(od_try_set_cursor(2, 1));
       od_disp_str("AB");
       od_get_cursor(&row, &col);
       assert(row == 2 && col == 3);

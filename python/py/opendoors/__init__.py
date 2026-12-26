@@ -2420,6 +2420,11 @@ class Door:
         """Move to a zero-based row and column within the active window."""
         self._active.set_cursor(_number("row", row, 0, 65535), _number("column", column, 0, 65535))
 
+    def try_set_cursor(self, row: int, column: int) -> bool:
+        """Move the cursor or return False if the position no longer fits."""
+        return self._active.try_set_cursor(_number("row", row, 0, 65535),
+                                           _number("column", column, 0, 65535))
+
     def cell(self, row: int, column: int) -> Cell:
         """Read a zero-based screen position without moving the cursor."""
         return Cell(*self._active.cell(

@@ -156,7 +156,7 @@ function	adapter	bridge	Poll, Sleep and input processing	TestInput	od_carrier od
 function	adapter	bridge	Run and private lifecycle	TestLifecycle	od_control_get od_init
 function	adapter	bridge	Finish, Hangup and Run cleanup	TestCapabilities	od_exit
 function	adapter	bridge	Screen and Rect	TestOutput	od_clr_line od_clr_scr od_draw_box od_get_cursor od_restore_screen_ex od_save_screen_ex od_save_screen_size od_set_attrib
-function	adapter	bridge	Screen and Rect	TestOutput	od_set_color od_set_cursor
+function	adapter	bridge	Screen and Rect	TestOutput	od_set_color od_set_cursor od_try_set_cursor
 function	adapter	bridge	ReadCells and WriteCells	TestCapabilities	od_gettext od_puttext
 function	adapter	bridge	Scroll and ScrollWithoutClear	TestCapabilities	od_scroll
 function	adapter	bridge	TelnetBinary	TestTransport	od_get_telnet_binary od_set_telnet_binary_fallback

@@ -243,6 +243,7 @@ const REQUIRED_SYMBOLS: &[&str] = &[
     "od_inspect_dropfile",
     "od_get_dropfile_source",
     "od_get_dropfile_transport",
+    "od_try_set_cursor",
     "od_inspect_dropfile_ex",
     "od_unlock_file",
     "od_lock_file",

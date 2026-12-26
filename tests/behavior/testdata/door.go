@@ -667,7 +667,9 @@ func main() {
 			check(d.ClearScreen())
 			local := value(d.SaveLocalScreen())
 			check(d.RestoreLocalScreen(local))
-			check(d.SetCursor(1, 0))
+			if value(d.TrySetCursor(40, 0)) || !value(d.TrySetCursor(1, 0)) {
+				panic("cursor placement")
+			}
 			check(d.Print("AB"))
 			row, col, err := d.Cursor()
 			check(err)

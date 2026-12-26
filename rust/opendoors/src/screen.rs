@@ -127,6 +127,11 @@ impl Door {
     pub fn set_cursor(&mut self, row: u16, column: u16) -> Result<()> {
         self.session.set_cursor(row, column)
     }
+    /// Return false if the zero-based position no longer fits the window
+    /// or the terminal's addressing range. Other errors propagate.
+    pub fn try_set_cursor(&mut self, row: u16, column: u16) -> Result<bool> {
+        self.session.try_set_cursor(row, column)
+    }
     /// Read one zero-based position without moving the cursor.
     pub fn cell(&mut self, row: u16, column: u16) -> Result<Cell> {
         self.session.cell(row, column)

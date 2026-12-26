@@ -268,6 +268,7 @@ public:
     void clear_screen();
     void clear_line();
     void set_cursor(int row, int column);
+    bool try_set_cursor(int row, int column);
     position cursor() const;
     screen_cell cell(int row, int column) const;
     void draw_box(rect area);

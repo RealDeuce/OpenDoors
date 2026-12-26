@@ -35,6 +35,7 @@ return d.SetCursor(0, 0)
 
 ## See also
 
+[Door.TrySetCursor](Door-TrySetCursor.md),
 [`Door.Cursor`](Door-Cursor.md),
 [`Door.Cell`](Door-Cell.md),
 [`Door.Terminal`](Door-Terminal.md),

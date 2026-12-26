@@ -35,6 +35,9 @@ checks the cumulative revision and links a [sampled budget query](../api/od_samp
 
 ### `OD_API_REVISION`
 
+Revision 2 adds [resize-safe cursor placement](../api/od_try_set_cursor.md)
+and [disconnect on Unix EOF](session.md#dis_keep_on_eof).
+
 Revision 1 includes the four features below, positioned canvases, rendering
 capability queries, nonblocking locks, typed transport and active source
 identity. Test for a minimum revision. An undefined macro denotes a header

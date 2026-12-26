@@ -11,6 +11,7 @@ OWNERS = {
     "Sessions.test_application_args": "from_namespace",
     "Sessions.test_local": "from_args user println poll",
     "Sessions.test_thread": "close hangup notify_hangup",
+    "Sessions.test_cursor_resize": "try_set_cursor",
     "Sessions.test_geometry": "geometry physical_size screen_generation",
     "Sessions.test_data": "launch_info sample_time system terminal connection time_remaining inactivity",
     "Sessions.test_screen": "cell clear_line clear_screen cursor draw_box print scroll "

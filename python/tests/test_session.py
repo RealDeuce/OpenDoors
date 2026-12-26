@@ -549,7 +549,11 @@ class Sessions(unittest.TestCase):
                 for height, width in [(30,96), (24,80), (48,160)]:
                     termios.tcsetwinsize(slave, (height, width))
                     assert d.physical_size == (width, height)
-                    d.set_cursor(height - 1, width - 1)
+                    target = (height - 1, width - 1)
+                    termios.tcsetwinsize(slave, (20, 70))
+                    assert not d.try_set_cursor(*target)
+                    termios.tcsetwinsize(slave, (height, width))
+                    assert d.try_set_cursor(*target)
                     assert d.cursor == (height - 1, width - 1), d.cursor
                     try:
                         d.set_cursor(height, width)

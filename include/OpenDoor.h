@@ -305,7 +305,7 @@ typedef char               BOOL;           /* Boolean value, at least 1 bit. */
 #define OD_HAS_TERMINAL_GEOMETRY 1
 #define OD_HAS_FILE_LOCK 1
 /* Cumulative SDK surface, independent of the release version. */
-#define OD_API_REVISION 1
+#define OD_API_REVISION 2
 
 
 /* ========================================================================= */
@@ -1639,6 +1639,7 @@ ODAPIDEF BOOL ODCALL   od_send_file_section(char *pszFileName, char *pszSectionN
 ODAPIDEF void ODCALL   od_set_attrib(INT nColour);
 ODAPIDEF void ODCALL   od_set_color(INT nForeground, INT nBackground);
 ODAPIDEF void ODCALL   od_set_cursor(INT nRow, INT nColumn);
+ODAPIDEF BOOL ODCALL   od_try_set_cursor(INT nRow, INT nColumn);
 ODAPIDEF void ODCALL   od_set_dtr(BOOL bHigh);
 ODAPIDEF BOOL ODCALL   od_set_port(INT nPort);
 ODAPIDEF BOOL ODCALL   od_set_dropfile_path(const char *path);

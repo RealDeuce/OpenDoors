@@ -641,7 +641,8 @@ fn main() -> Result<()> {
         d.clear_screen()?;
         let local = d.save_local_screen()?;
         d.restore_local_screen(&local)?;
-        d.set_cursor(1, 0)?;
+        assert!(!d.try_set_cursor(40, 0)?);
+        assert!(d.try_set_cursor(1, 0)?);
         d.print("AB")?;
         assert_eq!(d.cursor()?, (1, 2));
         let cells = d.read_cells(Rect::new(0, 1, 1, 1))?;

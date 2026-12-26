@@ -679,6 +679,7 @@ function	od_send_file_section	windows,unix,dos16,dos32	adapter	Display files and
 function	od_set_attrib	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
 function	od_set_color	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
 function	od_set_cursor	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
+function	od_try_set_cursor	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
 function	od_set_dropfile_path	windows,unix,dos16,dos32	adapter	Drop file path	check_abi.py,caller.rs
 function	od_set_dtr	windows,unix,dos16,dos32	adapter	Line settings and DTR	check_abi.py,connection.rs
 function	od_set_input_utf8	windows,unix,dos16,dos32	adapter	Leave decoding to the Rust input adapter	check_abi.py,input.rs

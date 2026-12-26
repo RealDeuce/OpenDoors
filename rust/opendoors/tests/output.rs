@@ -51,7 +51,8 @@ fn screen(d: &mut Door) -> Result<()> {
     assert_eq!(d.cell(0, 12)?.attribute, 2);
     assert_eq!(d.attribute()?, Some(0x1e));
     d.set_attribute(7)?;
-    d.set_cursor(1, 0)?;
+    assert!(!d.try_set_cursor(300, 0)?);
+    assert!(d.try_set_cursor(1, 0)?);
     d.println("é┌─┐")?;
     assert_eq!(d.cursor()?, (2, 0));
     assert_eq!(d.cell(1, 0)?.character, 'é');

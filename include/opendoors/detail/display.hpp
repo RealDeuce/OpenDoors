@@ -160,6 +160,15 @@ inline void door::set_cursor(int row, int column)
     native_.checked("set cursor", [&] { od_set_cursor(y, x); });
 }
 
+inline bool door::try_set_cursor(int row, int column)
+{
+    auto y = detail::coordinate(row);
+    auto x = detail::coordinate(column);
+    bool placed{};
+    native_.checked("try set cursor", [&] { placed = od_try_set_cursor(y, x) != 0; });
+    return placed;
+}
+
 inline position door::cursor() const
 {
     INT row{}, column{};

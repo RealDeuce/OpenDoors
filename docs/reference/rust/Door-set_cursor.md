@@ -36,6 +36,7 @@ door.print("Title")?;
 
 ## See also
 
+[Door::try_set_cursor](Door-try_set_cursor.md),
 [`Door::cursor`](Door-cursor.md),
 [`Door::cell`](Door-cell.md),
 [`Door::terminal`](Door-terminal.md),

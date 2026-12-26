@@ -21,18 +21,19 @@ set(CMAKE_REQUIRED_LIBRARIES OpenDoors::${component})
 unset(OPENDOORS_SDK_FEATURES CACHE)
 check_cxx_source_compiles([=[
     #include <OpenDoor.h>
-    #if !defined(OD_API_REVISION) || OD_API_REVISION < 1
+    #if !defined(OD_API_REVISION) || OD_API_REVISION < 2
     #error Missing OpenDoors SDK features
     #endif
     int main() {
         DWORD s;
         tODTransport info;
-        return od_get_dropfile_transport(nullptr, &info) + od_sample_time(&s, nullptr, nullptr);
+        return od_get_dropfile_transport(nullptr, &info) + od_sample_time(&s, nullptr, nullptr)
+            + od_try_set_cursor(1, 1);
     }
 ]=] OPENDOORS_SDK_FEATURES)
 cmake_pop_check_state()
 if(NOT OPENDOORS_SDK_FEATURES)
-    message(FATAL_ERROR "This C++ consumer requires an SDK with OD_API_REVISION >= 1")
+    message(FATAL_ERROR "This C++ consumer requires an SDK with OD_API_REVISION >= 2")
 endif()
 
 function(door_program name)

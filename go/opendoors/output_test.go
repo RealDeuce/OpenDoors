@@ -170,7 +170,13 @@ func testScreen(t *testing.T, d *od.Door) {
 		t.Fatal(c)
 	}
 	must(t, d.SetAttribute(7))
-	must(t, d.SetCursor(1, 0))
+	if moved, err := d.TrySetCursor(300, 0); err != nil || moved {
+		t.Fatalf("outside window: %v, %v", moved, err)
+	}
+	cursor(0, 9)
+	if moved, err := d.TrySetCursor(1, 0); err != nil || !moved {
+		t.Fatalf("inside window: %v, %v", moved, err)
+	}
 	must(t, d.Println("é┌─┐"))
 	cursor(2, 0)
 	if cell(1, 2).Rune != '─' {
