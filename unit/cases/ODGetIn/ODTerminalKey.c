@@ -26,6 +26,11 @@ static void sequences(void)
    UT_ASSERT_EQ_INT(0,KEY("\033[H"));
    UT_ASSERT_EQ_INT(3,KEY("\033[Axx"));
    UT_ASSERT(extended && key==OD_KEY_UP);
+   UT_ASSERT_EQ_INT(0,KEY("\033O"));
+   UT_ASSERT_EQ_INT(3,KEY("\033OF"));
+   UT_ASSERT(extended && key==OD_KEY_END);
+   UT_ASSERT_EQ_INT(4,KEY("\033[3~"));
+   UT_ASSERT(extended && key==OD_KEY_DELETE);
    UT_ASSERT_EQ_INT(7,KEY("\033[H\033[2J"));
    UT_ASSERT(key==OD_KEY_PGDN);
    UT_ASSERT_EQ_INT(1,KEY("\033x"));

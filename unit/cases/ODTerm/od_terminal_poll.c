@@ -11,6 +11,8 @@ int *utm___errno_location(void){return &code;}
 int utm_ODTerminalKey(const BYTE *s,unsigned n,const tODInputDeadline *stamp,DWORD *v,BOOL *ex)
 {
    UT_ASSERT(n && stamp->dwSeconds==42);
+   *v=OD_KEY_DELETE;
+   *ex=TRUE;
    return used;
 }
 void utm_ODSessionTimeGet(DWORD *s,WORD *ms) {*s=42;*ms=15;}
@@ -63,6 +65,13 @@ static void poll_keys(void)
    UT_ASSERT_EQ_INT(1,POLL());
    bytes=used=1;
    UT_ASSERT_EQ_INT(1,POLL());
+   editor.bytes[0]=127;
+   editor.saved.c_cc[VERASE]=8;
+   UT_ASSERT_EQ_INT(1,POLL());
+   UT_ASSERT(ex && key==OD_KEY_DELETE);
+   editor.saved.c_cc[VERASE]=127;
+   UT_ASSERT_EQ_INT(1,POLL());
+   UT_ASSERT(!ex && key==8);
 #else
    UT_ASSERT_EQ_INT(-1,POLL());
    ok=TRUE;

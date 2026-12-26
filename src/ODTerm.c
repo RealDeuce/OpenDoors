@@ -199,6 +199,13 @@ ODAPIDEF INT ODCALL od_terminal_poll(tODTerminal *t, DWORD *key, BOOL *extended)
       used = ODTerminalKey(t->bytes, t->count, &t->stamp, key, extended);
       if(!used) return 0;
    }
+   /* A Unix tty can assign DEL to erase. Only reinterpret the single
+    * byte here, never a forward Delete escape sequence or a BBS key. */
+   if(t->bytes[0] == 127 && t->saved.c_cc[VERASE] == 127)
+   {
+      *key = '\b';
+      *extended = FALSE;
+   }
    t->count -= used;
    memmove(t->bytes, t->bytes + used, t->count);
 #else

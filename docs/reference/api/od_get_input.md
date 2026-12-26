@@ -49,6 +49,9 @@ The translated extended values include:
 | [`OD_KEY_HOME`](../constants/input.md#cursor-and-navigation-keys), [`OD_KEY_END`](../constants/input.md#cursor-and-navigation-keys), [`OD_KEY_PGUP`](../constants/input.md#cursor-and-navigation-keys), [`OD_KEY_PGDN`](../constants/input.md#cursor-and-navigation-keys) | Navigation keys |
 | [`OD_KEY_SHIFTTAB`](../constants/input.md#cursor-and-navigation-keys) | Shift-Tab |
 
+Both CSI End (`ESC [ F`) and SS3 End (`ESC O F`) produce an extended
+End event when escape translation is enabled.
+
 When normal translation is enabled, OpenDoors also recognizes these
 single-byte control-key alternatives:
 

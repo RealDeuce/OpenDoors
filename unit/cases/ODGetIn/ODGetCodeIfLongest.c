@@ -24,6 +24,11 @@ static void exact_sequence_is_returned_when_unambiguous(void)
    match = utt_ODGetCodeIfLongest(0);
    UT_ASSERT(match != NO_MATCH);
    UT_ASSERT_EQ_INT(OD_KEY_UP, aKeySequences[match].chExtendedKey);
+
+   ut_set_sequence("\033OF");
+   match = utt_ODGetCodeIfLongest(0);
+   UT_ASSERT(match != NO_MATCH);
+   if(match != NO_MATCH) UT_ASSERT_EQ_INT(OD_KEY_END, aKeySequences[match].chExtendedKey);
 }
 
 static void nonsequence_has_no_code(void)

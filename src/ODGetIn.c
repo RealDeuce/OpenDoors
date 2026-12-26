@@ -137,6 +137,7 @@ tODKeySequence aKeySequences[] =
    {"\033OD", OD_KEY_LEFT, FALSE},
    {"\033OH", OD_KEY_HOME, FALSE},
    {"\033OK", OD_KEY_END, FALSE},
+   {"\033OF", OD_KEY_END, FALSE},
 
    /* Other standard control sequences. */
    {"\x16\t", OD_KEY_INSERT, TRUE},

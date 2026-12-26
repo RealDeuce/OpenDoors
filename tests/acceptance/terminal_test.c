@@ -96,14 +96,24 @@ int main(int argc, char **argv)
    OD_TEST_CHECK(od_canvas_put(canvas,1,0,&glyph));
    OD_TEST_CHECK(od_canvas_present(canvas,t,style));
    OD_TEST_CHECK(painted != od_screen_generation(FALSE));
+#ifdef ODPLAT_NIX
+   for(i = 0; i < 6; ++i)
+#else
    for(i = 0; i < 2; ++i)
+#endif
    {
       do {
          result = od_terminal_poll(t, &key, &extended);
       } while(result == 0);
       OD_TEST_CHECK(result == 1);
       if(!i) OD_TEST_CHECK(extended && key == OD_KEY_UP);
-      else OD_TEST_CHECK(!extended && key == 233);
+      else if(i == 1) OD_TEST_CHECK(!extended && key == 233);
+#ifdef ODPLAT_NIX
+      else if(i == 2) OD_TEST_CHECK(extended && key == OD_KEY_END);
+      else if(i == 4 || (i == 3 && saved.c_cc[VERASE] == 127))
+         OD_TEST_CHECK(!extended && key == 8);
+      else OD_TEST_CHECK(extended && key == OD_KEY_DELETE);
+#endif
    }
    OD_TEST_CHECK(od_terminal_close(t));
    t = od_terminal_open();

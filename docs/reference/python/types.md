@@ -1054,7 +1054,10 @@ Acquire the controlling console before entering a door session. Use a
 context manager to restore it on cancellation. `size()` returns columns
 and rows. `poll()` returns a Key or None without waiting. `close()`
 reports restoration errors. Ownership conflicts raise OwnershipError.
-Opening without a console raises Unsupported.
+Opening without a console raises Unsupported. Unix recognizes SS3 End
+(`ESC O F`). Ctrl-H is Backspace. DEL is Backspace when configured as
+the terminal erase character, otherwise extended Delete. Forward Delete
+(`ESC [ 3 ~`) is always extended Delete.
 
 ```python
 with LocalTerminal() as editor:

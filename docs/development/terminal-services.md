@@ -24,6 +24,12 @@ key or no complete key yet. Yield between polls in an idle editor.
 
 On Unix the editor uses the controlling terminal, raw mode, UTF-8 input
 and the VT alternate screen. It leaves redirected standard streams alone.
+The editor recognizes SS3 End (`ESC O F`) even across polls. Ctrl-H
+returns Backspace. The original Unix `VERASE` setting determines whether
+DEL also returns Backspace. Otherwise DEL is extended Delete. Forward
+Delete (`ESC [ 3 ~`) is always extended Delete. Remote session keys
+keep their [separate translation rules](../reference/api/od_get_input.md).
+
 On Windows it uses a separate console buffer and restores the previous
 buffer and input mode. An unsuccessful open unwinds setup. A process
 without a console and DOS builds cannot open an editor.
