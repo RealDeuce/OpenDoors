@@ -249,6 +249,12 @@ record, remove its source and start the session from the saved data.
 The BBSDEV case checks a UTF-8 name longer than 36 bytes and the opaque
 key after releasing the original record in C and C++.
 
+The `dorinfo` clients read a mixed-case name from DorInfoA.Def, remove
+the file and start on node 10. The `gap` clients verify the saved DOOR.SYS
+record and write back to the selected path. The native
+`acceptance.dropfiles.inspect-*` tests remove each legacy primary text
+file before initialization.
+
 A C++ door can release only the default local Up and Down assignments
 after personality initialization. A subsequent personality change can
 assign them again.

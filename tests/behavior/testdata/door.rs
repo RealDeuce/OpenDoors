@@ -98,6 +98,18 @@ fn main() -> Result<()> {
         std::fs::remove_file(path).unwrap();
         builder = builder.drop_record(r);
     }
+    if matches!(scenario.as_str(), "dorinfo" | "gap") {
+        use opendoors::{DropFileFormat, DropRecord};
+        let (format, node, name) = if scenario == "dorinfo" {
+            (DropFileFormat::DorInfo, "10", "CaLLeR")
+        } else {
+            (DropFileFormat::Gap, "7", "Caller")
+        };
+        let r = DropRecord::inspect(std::env::args_os().nth(3).unwrap(), Some(format))?;
+        assert_eq!((&*r.node, &*r.name), (node, name));
+        std::fs::remove_file(&r.path).unwrap();
+        builder = builder.drop_record(r);
+    }
     let mut d = builder.init()?;
     assert!(d.exit_info().is_none() && d.launch_settings()?.silent);
     assert_eq!(

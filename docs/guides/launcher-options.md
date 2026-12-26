@@ -129,8 +129,9 @@ not try the other companion. See [Wildcat writeback](../reference/api/od_exit.md
 ## Inspecting a caller
 
 Applications can inspect a launcher record before deciding whether to
-start a session. Pass an explicit path to DOOR32.SYS, BBSDEV.DRP or
-DOORDROP.INI. Recognition uses the entire filename, ignoring ASCII case.
+start a session. Pass an explicit path to DOOR32.SYS, BBSDEV.DRP,
+DOORDROP.INI, DORINFOx.DEF, CHAIN.TXT, SFDOORS.DAT (including SFMAIN,
+SFFILE, SFMESS and SFSYSOP), CALLINFO.BBS, TRIBBS.SYS or DOOR.SYS. Recognition uses the entire filename, ignoring ASCII case.
 An optional expected format rejects a mismatch. Pass a directory to search
 that directory alone. Inspection requires exactly one matching filename.
 For example, when both BBSDEV.DRP and DOOR32.SYS exist, request DOOR32
@@ -161,6 +162,16 @@ the original fields separately from their public copies. A door may
 override the connection, node or other session values as usual. Keep
 the inherited connection valid until initialization. A successful
 inspection cannot guarantee that the endpoint will still be available.
+
+DORINFO suffixes 0 through 9 and A through Z indicate nodes 0 through 35.
+DOOR.SYS contents distinguish DoorWay, GAP and Wildcat layouts. The older
+text readers accept at most 64 lines of 254 bytes each for inspection.
+They validate the layout and caller, connection and numeric fields used
+for identification and admission. They do not validate every optional
+field. Inspection uses only the selected primary file. Use ordinary
+startup for binary EXITINFO.BBS, custom formats and Wildcat companion
+data. Normal writeback rules still apply to the selected path, even if
+the file changes after inspection.
 
 ## Precedence and lifetime
 

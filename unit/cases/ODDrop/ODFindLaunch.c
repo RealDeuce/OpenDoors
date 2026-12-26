@@ -5,6 +5,11 @@ size_t utm_strlen(const char *s) { return *s == '!' ? INT_MAX : length_of(s); }
 #define UT_CUSTOM_MOCK_ODDirOpen
 #define UT_CUSTOM_MOCK_ODDirRead
 #define UT_CUSTOM_MOCK_ODDirClose
+#define UT_CUSTOM_MOCK_ODLaunchMatch
+static BOOL utm_ODLaunchMatch(INT type, INT expected)
+{
+   return expected == NO_DOOR_FILE || expected == type || (expected == DOORSYS_DRWY && type == DOORSYS_GAP);
+}
 #define UT_CUSTOM_MOCK_ODLaunchType
 #define UT_CUSTOM_MOCK_ODMakeFilename
 #define UT_CUSTOM_MOCK_malloc
@@ -38,6 +43,7 @@ tODResult utm_ODMakeFilename(char *o, const char *dir, const char *base, INT n)
 }
 static INT utm_ODLaunchType(const char *s)
 {
+   if(*s == 'c') return DOORSYS_GAP;
    return *s == 'a' ? BBSDEVDRP : *s == 'b' ? DOOR32SYS : NO_DOOR_FILE;
 }
 static void search(void)
@@ -62,5 +68,8 @@ static void search(void)
    for(fail = 2; fail <= 5; ++fail)
       UT_ASSERT(utt_ODFindLaunch("dir", NO_DOOR_FILE, &r));
    UT_ASSERT_EQ_INT(6, released);
+   fail = 0;
+   entries[0] = "c";
+   UT_ASSERT(!utt_ODFindLaunch("dir", DOORSYS_DRWY, &r));
 }
 static const UTTestCase ut_cases[] = {{"unambiguous directory", search}};

@@ -18,6 +18,8 @@ static int WriteLines(const char *name, const char *const *lines, size_t count)
    return(fclose(file) == 0);
 }
 
+static int inspect;
+
 static int RunDropFile(const char *name, BYTE type, const char *user,
    BOOL eight_bit)
 {
@@ -30,7 +32,23 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
    od_control.od_noexit = TRUE;
    od_control.od_errorlevel[ERRORLEVEL_CRITICAL] = 97;
    fprintf(stderr, "%s: initializing\n", name);
-   od_init();
+   if(inspect)
+   {
+      const tODCaller *record;
+      const char *issue = od_inspect_dropfile(name, type, &record);
+      if(issue)
+      {
+         fprintf(stderr, "%s: inspection failed on %s\n", name, issue);
+         return 0;
+      }
+      if(record->format != type || strcmp(record->name, user) ||
+         (type == DOORSYS_WILDCAT && strcmp(record->alias, "Fixture Alias")) ||
+         remove(name))
+         return 0;
+      od_init_from(record);
+      od_free_dropfile(record);
+   }
+   else od_init();
    fprintf(stderr, "%s: initialized\n", name);
    if(od_control.od_info_type != type ||
       od_get_user_8bit() != eight_bit ||
@@ -457,7 +475,8 @@ int main(int argc, char **argv)
    size_t index;
    int result;
 
-   if(argc != 2)
+   inspect = argc == 3 && !strcmp(argv[2], "inspect");
+   if(argc != 2 && !inspect)
       return(2);
    Cleanup();
    for(index = 0; index < sizeof(cases) / sizeof(cases[0]); ++index)

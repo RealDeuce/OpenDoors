@@ -217,6 +217,13 @@ foreach(format IN ITEMS dorinfo sysinfo userinfo chain sfdoors doorway gap wildc
     set_tests_properties("acceptance.dropfiles.${format}" PROPERTIES
         TIMEOUT 20 RESOURCE_LOCK opendoors-dropfiles)
     opendoors_acceptance_library_path("acceptance.dropfiles.${format}")
+    if(format MATCHES "^(dorinfo|chain|sfdoors|doorway|gap|wildcat|callinfo|tribbs|door32)$")
+        add_test(NAME "acceptance.dropfiles.inspect-${format}"
+            COMMAND opendoors_acceptance_dropfiles "${format}" inspect)
+        set_tests_properties("acceptance.dropfiles.inspect-${format}" PROPERTIES
+            TIMEOUT 20 RESOURCE_LOCK opendoors-dropfiles)
+        opendoors_acceptance_library_path("acceptance.dropfiles.inspect-${format}")
+    endif()
 endforeach()
 
 if(UNIX)

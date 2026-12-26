@@ -7,17 +7,28 @@ static const char *utm_ODFindLaunch(const char *dir, INT requested, tODCaller *i
    info->format = requested;
    return NULL;
 }
+#define UT_CUSTOM_MOCK_ODLaunchMatch
+static BOOL utm_ODLaunchMatch(INT type, INT expected)
+{
+   return expected == NO_DOOR_FILE || expected == type;
+}
 #define UT_CUSTOM_MOCK_ODLaunchType
 #define UT_CUSTOM_MOCK_ODInitReadBBSDevDropFile
 #define UT_CUSTOM_MOCK_ODInitReadDoorDrop
 #define UT_CUSTOM_MOCK_ODLaunchLines
+static unsigned fail, freed, closed;
+#define UT_CUSTOM_MOCK_ODDescribeLegacy
+static BOOL utm_ODDescribeLegacy(tODLaunch *l)
+{
+   l->info.format = DOORSYS_DRWY;
+   return fail != 7;
+}
 #define UT_CUSTOM_MOCK_ODLaunchDoor32
 #define UT_CUSTOM_MOCK_calloc
 #define UT_CUSTOM_MOCK_malloc
 #define UT_CUSTOM_MOCK_fopen
 #define UT_CUSTOM_MOCK_fclose
 #define UT_CUSTOM_MOCK_od_free_dropfile
-static unsigned fail, freed, closed;
 static tODLaunch r;
 static tODTextRecord text;
 static char copy[64];
@@ -73,6 +84,11 @@ static void inspect(void)
    UT_ASSERT_EQ_UINT(3, closed);
    UT_ASSERT_EQ_PTR(p, &r.info);
    UT_ASSERT_EQ_PTR(p->path, copy);
+   format = DOORSYS_GAP;
+   UT_ASSERT(utt_od_inspect_dropfile("x", NO_DOOR_FILE, &p));
+   fail = 0;
+   UT_ASSERT(utt_od_inspect_dropfile("x", DOORSYS_GAP, &p));
+   UT_ASSERT(!utt_od_inspect_dropfile("x", NO_DOOR_FILE, &p));
    format = BBSDEVDRP;
    fail = 5;
    UT_ASSERT(utt_od_inspect_dropfile("x", NO_DOOR_FILE, &p));

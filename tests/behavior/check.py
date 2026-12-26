@@ -31,6 +31,7 @@ CASES = [
     ("events", "off", True, 20, 45),
     ("native", "off", False, 6, 45),
     ("config", "off", False, 8, 45),
+    ("dorinfo", "off", False, 20, 45),
     ("identity", "off", False, 7, 45),
     ("legacy", "ansi", False, 20, 45),
     ("handle", "off", False, 20, 45),
@@ -84,6 +85,8 @@ def check_scope():
 
 
 def dropfile(root, scenario):
+    if scenario == "dorinfo":
+        return root / "DorInfoA.Def", "Board\nSys\nOp\nCOM0\n38400\n8N1\nCaLLeR\n\nCity\n1\n42\n45\n"
     if scenario == "bbsdev":
         path, text = dropfile(root, "stdio")
         return path, text.replace("Caller", "Caller with original UTF-8 spelling beyond 36 bytes 🔑")
@@ -345,7 +348,7 @@ def exercise(language, program, case, root):
         fields = path.read_text(encoding="cp437").splitlines()
         equal("DOOR.SYS writeback", [fields[i] for i in (0, 3, 9, 10, 14, 17, 18, 19, 20)],
               ["COM0:STDIO", "7", "CALLER", "Home", "42", "2400", "40", "GR", "30"])
-    elif scenario in ("identity", "bbsdev", "doordrop"):
+    elif scenario in ("identity", "bbsdev", "doordrop", "dorinfo"):
         equal("saved record was used", path.exists(), False)
     else:
         equal("unchanged caller record", path.read_bytes(), record.encode())

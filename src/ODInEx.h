@@ -519,10 +519,28 @@ typedef struct {
    char line[64][255];
    unsigned count;
    DWORD_PTR value[11];
+   char name[510], node[3];
 } tODTextRecord;
+
+/* Indices into apszDropFileNames in ODInEx1.c. */
+enum {
+   FOUND_EXITINFO_BBS,
+   FOUND_DORINFO1_DEF,
+   FOUND_CHAIN_TXT,
+   FOUND_SFDOORS_DAT,
+   FOUND_DOOR_SYS,
+   FOUND_CALLINFO_BBS,
+   FOUND_SFMAIN_DAT,
+   FOUND_SFFILE_DAT,
+   FOUND_SFMESS_DAT,
+   FOUND_SFSYSOP_DAT,
+   FOUND_TRIBBS_SYS,
+   FOUND_DOOR32_SYS,
+};
 
 typedef struct {
    tODCaller info;
+   INT legacy; /* Nonzero selects the corresponding primary text reader. */
    const char *issue;
    void *storage;
    tODBBSFields bbs;

@@ -11,6 +11,20 @@
 
 #include "text_drop_file_fixture.h"
 
+#define UT_CUSTOM_MOCK_ODLegacyOpen
+#define UT_CUSTOM_MOCK_ODLegacyGets
+#define UT_CUSTOM_MOCK_ODLegacyClose
+static tODLegacyStream *utm_ODLegacyOpen(tODLegacyStream *s, const char *p)
+{
+   s->file = utm_fopen(p, "r");
+   return s->file ? s : NULL;
+}
+static char *utm_ODLegacyGets(char *d, int n, tODLegacyStream *s)
+{
+   return utm_fgets(d, n, s->file);
+}
+static void utm_ODLegacyClose(tODLegacyStream *s) { utm_fclose(s->file); }
+
 static char ut_drop_storage[25][81];
 
 static void reset_sfdoors_fixture(void)

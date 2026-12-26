@@ -8,8 +8,8 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
-- Added standalone inspection and startup from saved DOOR32, BBSDEV and
-  DOORDROP callers, preserving original names and identifiers.
+- Added standalone inspection and startup from saved primary text
+  drop files, preserving original names and identifiers.
 - Added independent file locks for shared readers and exclusive writers.
   Multiple tickets can survive disconnect and session shutdown.
 - Added bounded decimal input with an optional Enter default and retry

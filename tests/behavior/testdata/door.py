@@ -74,6 +74,14 @@ if scenario in ("identity", "bbsdev", "doordrop"):
         assert record.id == "ID-7"
     path.unlink()
     options["record"] = record
+if scenario in ("dorinfo", "gap"):
+    from opendoors import DropRecord, DropFileFormat
+    dor = scenario == "dorinfo"
+    path = Path(sys.argv[3])
+    record = DropRecord.inspect(path, DropFileFormat.DOR_INFO if dor else DropFileFormat.GAP)
+    assert (record.node, record.name) == (("10", "CaLLeR") if dor else ("7", "Caller"))
+    path.unlink()
+    options["record"] = record
 config = Door.from_args(overrides=overrides, registry=registry, **options)
 if scenario == "reject":
     sys.exit(0)

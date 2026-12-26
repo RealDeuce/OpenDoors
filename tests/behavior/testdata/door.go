@@ -94,6 +94,18 @@ func main() {
 		check(os.Remove(path))
 		cfg.Record = r
 	}
+	if scenario == "dorinfo" || scenario == "gap" {
+		format, node, name := od.DropDORINFO, "10", "CaLLeR"
+		if scenario == "gap" {
+			format, node, name = od.DropGAP, "7", "Caller"
+		}
+		r := value(od.InspectDropFile(os.Args[3], format))
+		if r.Node != node || r.Name != name {
+			panic("legacy source")
+		}
+		check(os.Remove(r.Path))
+		cfg.Record = r
+	}
 	var setup od.Setup
 	var chatEvents string
 	if scenario == "chat" {

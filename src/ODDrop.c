@@ -444,6 +444,133 @@ static BOOL ODLaunchDoor32(tODLaunch *launch)
    return TRUE;
 }
 
+static INT ODLaunchNode(const char *path)
+{
+   size_t length = strlen(path);
+   char ch;
+   if(length < 12) return -1;
+   ch = path[length - 5];
+   if(ch >= '0' && ch <= '9') return ch - '0';
+   if(ch >= 'a' && ch <= 'z') return ch - 'a' + 10;
+   if(ch >= 'A' && ch <= 'Z') return ch - 'A' + 10;
+   return -1;
+}
+
+/* Physical line numbers are one-based. Zero denotes an absent field. */
+static BOOL ODDescribeLegacy(tODLaunch *launch)
+{
+   static const struct {
+      BYTE format, reader, minimum, name, alias, number, node, port, level, time;
+   } layouts[] = {
+      {DORINFO1, FOUND_DORINFO1_DEF, 12, 7, 0, 0, 0, 4, 11, 12},
+      {CHAINTXT, FOUND_CHAIN_TXT, 30, 3, 2, 1, 0, 21, 11, 16},
+      {SFDOORSDAT, FOUND_SFDOORS_DAT, 32, 2, 0, 1, 24, 6, 11, 7},
+      {CALLINFO, FOUND_CALLINFO_BBS, 31, 1, 0, 0, 0, 29, 4, 5},
+      {TRIBBSSYS, FOUND_TRIBBS_SYS, 20, 2, 19, 1, 11, 12, 4, 7},
+      {DOORSYS_DRWY, FOUND_DOOR_SYS, 5, 1, 0, 0, 0, 2, 0, 4},
+      {DOORSYS_GAP, FOUND_DOOR_SYS, 31, 10, 0, 26, 4, 1, 15, 19}
+   };
+   tODTextRecord *r = (tODTextRecord *)launch->storage;
+   tODCaller *info = &launch->info;
+   unsigned i, skip = 0;
+   int node;
+   const char *port;
+   DWORD_PTR n;
+   char *out;
+   launch->issue = "line count";
+   if(info->format == DOORSYS_GAP)
+   {
+      if(strncmp(r->line[0], "COM", 3) || r->line[0][4] != ':')
+         info->format = DOORSYS_DRWY;
+      else
+      {
+         while(23 + skip < r->count && strchr(r->line[23 + skip], ','))
+            ++skip;
+      }
+   }
+   for(i = 0; i < DIM(layouts); ++i)
+      if(layouts[i].format == info->format) break;
+   if(i == DIM(layouts) || r->count < layouts[i].minimum + skip) return FALSE;
+   launch->legacy = layouts[i].reader;
+   info->name = r->line[layouts[i].name - 1];
+   info->alias = layouts[i].alias ? r->line[layouts[i].alias - 1] : "";
+   info->number = info->id = "";
+   info->node = "";
+   launch->issue = "caller name";
+   if(!*info->name) return FALSE;
+   if(layouts[i].number)
+   {
+      info->id = info->number = r->line[layouts[i].number - 1 + skip];
+      launch->issue = "account number";
+      if(!ODParseOpenHandle(info->number, &n)) return FALSE;
+   }
+   if(layouts[i].node)
+   {
+      info->node = r->line[layouts[i].node - 1];
+      launch->issue = "node";
+      if(!ODParseOpenHandle(info->node, &n) || n > 65535UL) return FALSE;
+   }
+   launch->issue = "security";
+   if(layouts[i].level && !ODParseOpenHandle(r->line[layouts[i].level - 1], &n))
+      return FALSE;
+   launch->issue = "time";
+   if(!ODParseOpenHandle(r->line[layouts[i].time - 1], &n)) return FALSE;
+   if(info->format == DORINFO1)
+   {
+      launch->issue = "system name";
+      if(!*r->line[0]) return FALSE;
+      out = r->name;
+      strcpy(out, info->name);
+      if(*r->line[7])
+      {
+         out += strlen(out);
+         *out++ = ' ';
+         strcpy(out, r->line[7]);
+      }
+      info->name = r->name;
+      node = ODLaunchNode(info->path);
+      out = r->node;
+      if(node >= 10) *out++ = (char)('0' + node / 10);
+      *out++ = (char)('0' + node % 10);
+      *out = 0;
+      info->node = r->node;
+   }
+
+   launch->issue = "connection";
+   port = r->line[layouts[i].port - 1];
+   info->endpoint = port;
+   if(info->format == DOORSYS_GAP)
+   {
+      if(r->count >= 52 + skip)
+      {
+         info->format = DOORSYS_WILDCAT;
+         info->alias = r->line[38 + skip];
+      }
+      if(!strncmp(port, "COM0:STDIO", 10))
+      {
+         info->connection = "stdio";
+         return TRUE;
+      }
+      if(!strncmp(port, "COM0:HANDLE", 11) || !strncmp(port, "COM0:SOCKET", 11))
+      {
+         info->connection = port[5] == 'S' ? "socket" : "handle";
+         info->endpoint = port + 11;
+         return ODParseOpenHandle(info->endpoint, &n);
+      }
+   }
+   if(info->format == DORINFO1 || info->format == CALLINFO || launch->legacy == FOUND_DOOR_SYS)
+   {
+      if(info->format != DOORSYS_DRWY)
+      {
+         if(strncmp(port, "COM", 3)) return FALSE;
+         port += 3;
+      }
+   }
+   if(*port < '0' || *port > '9') return FALSE;
+   info->connection = *port == '0' ? "local" : "serial";
+   return TRUE;
+}
+
 static INT ODLaunchType(const char *path)
 {
    const char *name = path;
@@ -462,7 +589,27 @@ static INT ODLaunchType(const char *path)
       ++path;
    }
    if(stricmp(name, "DOOR32.SYS") == 0) return DOOR32SYS;
+   if(stricmp(name, "CHAIN.TXT") == 0) return CHAINTXT;
+   if(stricmp(name, "DOOR.SYS") == 0) return DOORSYS_GAP;
+   if(stricmp(name, "CALLINFO.BBS") == 0) return CALLINFO;
+   if(stricmp(name, "TRIBBS.SYS") == 0) return TRIBBSSYS;
+   if(stricmp(name, "SFDOORS.DAT") == 0) return SFDOORSDAT;
+   if(stricmp(name, "SFMAIN.DAT") == 0) return SFDOORSDAT;
+   if(stricmp(name, "SFFILE.DAT") == 0) return SFDOORSDAT;
+   if(stricmp(name, "SFMESS.DAT") == 0) return SFDOORSDAT;
+   if(stricmp(name, "SFSYSOP.DAT") == 0) return SFDOORSDAT;
+   if(strlen(name) == 12 && !strnicmp(name, "DORINFO", 7))
+      if(!stricmp(name + 8, ".DEF") && ODLaunchNode(name) >= 0)
+         return DORINFO1;
    return NO_DOOR_FILE;
+}
+
+/* DOOR.SYS identifies the family. Only the contents select a layout. */
+static BOOL ODLaunchMatch(INT type, INT format)
+{
+   if(format == NO_DOOR_FILE || format == type) return TRUE;
+   if(type != DOORSYS_GAP) return FALSE;
+   return format == DOORSYS_DRWY || format == DOORSYS_WILDCAT;
 }
 
 /* Selection is deterministic. Never pick a caller by enumeration order,
@@ -497,7 +644,7 @@ static const char *ODFindLaunch(const char *dir, INT format, tODCaller *info)
       {
          type = ODLaunchType(entry.szFileName);
          if(type == NO_DOOR_FILE) continue;
-         if(format != NO_DOOR_FILE && type != format) continue;
+         if(!ODLaunchMatch(type, format)) continue;
          if(!error)
          {
             error = "ambiguous drop files";
@@ -542,7 +689,7 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile(const char *path,
    *result = NULL;
    if(!path || !*path) return "path";
    type = ODLaunchType(path);
-   if(type != NO_DOOR_FILE && format != NO_DOOR_FILE && format != type)
+   if(type != NO_DOOR_FILE && !ODLaunchMatch(type, format))
       return "unexpected format";
 
    launch = (tODLaunch *)calloc(1, sizeof(*launch));
@@ -587,7 +734,16 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile(const char *path,
       launch->issue = "physical lines";
       valid = ODLaunchLines(file, (tODTextRecord *)launch->storage);
       fclose(file);
-      if(valid) valid = ODLaunchDoor32(launch);
+      if(valid)
+      {
+         if(type == DOOR32SYS) valid = ODLaunchDoor32(launch);
+         else valid = ODDescribeLegacy(launch);
+      }
+      if(valid && format != NO_DOOR_FILE && format != launch->info.format)
+      {
+         launch->issue = "unexpected format";
+         goto failed;
+      }
    }
    if(valid)
    {

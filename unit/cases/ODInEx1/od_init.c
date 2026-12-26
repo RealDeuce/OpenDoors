@@ -604,6 +604,20 @@ int utm_fclose(FILE *stream)
    return 0;
 }
 
+#define UT_CUSTOM_MOCK_ODLegacyOpen
+#define UT_CUSTOM_MOCK_ODLegacyGets
+#define UT_CUSTOM_MOCK_ODLegacyClose
+static tODLegacyStream *utm_ODLegacyOpen(tODLegacyStream *s, const char *p)
+{
+   s->file = utm_fopen(p, "r");
+   return s->file ? s : NULL;
+}
+static char *utm_ODLegacyGets(char *d, int n, tODLegacyStream *s)
+{
+   return utm_fgets(d, n, s->file);
+}
+static void utm_ODLegacyClose(tODLegacyStream *s) { utm_fclose(s->file); }
+
 void utm_ODInitReadExitInfo(void)
 {
    ++ut_exitinfo_calls;
@@ -1990,6 +2004,25 @@ static void prepare_gap(void)
    ut_set_line(51, "12\n");
 }
 
+static void reads_inspected_gap(void)
+{
+   static tODLaunch launch;
+   prepare_gap();
+   launch.info.path = "previous/door.sys";
+   launch.legacy = FOUND_DOOR_SYS;
+   pendingLaunch = &launch;
+   utt_od_init();
+   UT_ASSERT(utm_strcmp("previous/door.sys", szDropFilePath) == 0);
+   UT_ASSERT_EQ_UINT(0, ut_wildcat_calls);
+   UT_ASSERT_EQ_INT(DOORSYS_WILDCAT, od_control.od_info_type);
+   prepare_dorinfo();
+   launch.info.path = "dorinfoA.def";
+   launch.info.node = "10";
+   launch.legacy = FOUND_DORINFO1_DEF;
+   pendingLaunch = &launch;
+   utt_od_init();
+   UT_ASSERT_EQ_INT(10, od_control.od_node);
+}
 static void reads_gap_required_and_optional_lines(void)
 {
    unsigned available;
@@ -2266,6 +2299,7 @@ static const UTTestCase ut_cases[] = {
 #endif
 #if UT_TURBO_SHARD == 0 || UT_TURBO_SHARD == 4
    {"GAP lines", reads_gap_required_and_optional_lines},
+   {"inspected GAP", reads_inspected_gap},
    {"GAP communication", reads_gap_communication_modes},
    {"GAP discriminator", distinguishes_gap_from_doorway},
    {"GAP long lines", handles_gap_long_and_repeated_lines},

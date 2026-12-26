@@ -141,7 +141,18 @@ int main(int argc, char **argv)
       od_control.user_security = 18;
       assert(od_set_overrides(OD_OVERRIDE_SECURITY));
    }
-   if(!strcmp(scenario, "identity") || !strcmp(scenario, "bbsdev") || !strcmp(scenario, "doordrop"))
+   if(!strcmp(scenario, "dorinfo") || !strcmp(scenario, "gap"))
+   {
+      const tODCaller *r = NULL;
+      int dor = !strcmp(scenario, "dorinfo");
+      assert(!od_inspect_dropfile(argv[1], dor ? DORINFO1 : DOORSYS_GAP, &r));
+      assert(!strcmp(r->node, dor ? "10" : "7"));
+      assert(!strcmp(r->name, dor ? "CaLLeR" : "Caller"));
+      assert(!remove(argv[1]));
+      od_init_from(r);
+      od_free_dropfile(r);
+   }
+   else if(!strcmp(scenario, "identity") || !strcmp(scenario, "bbsdev") || !strcmp(scenario, "doordrop"))
    {
       const tODCaller *caller = NULL;
       assert(od_inspect_dropfile(argv[1], DORINFO1, &caller) && !caller);
