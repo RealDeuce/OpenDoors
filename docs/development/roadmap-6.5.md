@@ -213,6 +213,18 @@ tests and Go settings tests also pass.
   color. Keep Sherlock's header counting and closing-second rules in
   the game.
 
+#### Input and pagination verification
+
+The isolated command in stage 1 initially found missing flags in
+[`od_read_prompt`](../reference/api/od_read_prompt.md), [`od_read_integer`](../reference/api/od_read_integer.md) and [`od_pause`](../reference/api/od_pause.md). The pager emitted a
+trailing CR immediately and split CRLF across display calls. The finish
+owner was missing. All five owners passed on the four stage 1 targets.
+The FreeBSD caller passed 58 focused editor checks, 53 pager checks and
+53 pause and display checks, each including the common startup probes.
+The split-point trials compare raw, NVT and Telnet binary transcripts.
+The pause cases check attribute restoration, plain fallback, suppression
+of the trailing newline and unchanged default behavior.
+
 ### 5. Reduce output overhead and expose invalidation
 
 * Measure [Potshop's color trials](behavior-audit.md#temporary-color-and-text-trials).

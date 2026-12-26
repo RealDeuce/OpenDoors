@@ -3278,7 +3278,7 @@
           "name": "od_pause",
           "signature_line": 1214,
           "body_line": 1218,
-          "end_line": 1267,
+          "end_line": 1273,
           "platforms": [
             "unix",
             "windows",
@@ -3289,9 +3289,9 @@
         },
         {
           "name": "od_select",
-          "signature_line": 1267,
-          "body_line": 1271,
-          "end_line": 1325,
+          "signature_line": 1273,
+          "body_line": 1277,
+          "end_line": 1331,
           "platforms": [
             "unix",
             "windows",

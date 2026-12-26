@@ -71,7 +71,18 @@ inline bool door::completed_read(int status)
 
 inline char32_t door::pause(std::string_view message, bool enter_only, read_options options)
 {
+    return pause(message, enter_only, options, true);
+}
+
+inline char32_t door::pause(std::string_view message, bool enter_only, read_options options,
+    bool newline, std::optional<unsigned char> attribute)
+{
     auto o = prepare_read(options);
+    if (!newline) o.flags |= OD_PAUSE_INLINE;
+    if (attribute) {
+        o.flags |= OD_PAUSE_ATTRIBUTE;
+        o.mask = *attribute;
+    }
     auto prompt = detail::encode(message, native_.policy);
     if (prompt.find('\0') != std::string::npos)
         throw error(errc::invalid_argument, "pause prompt");

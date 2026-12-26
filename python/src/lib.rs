@@ -925,7 +925,7 @@ impl Session {
     fn last_key_source(&self, py: Python<'_>) -> PyResult<Object> {
         source(py, self.call(py, Door::last_key_source)?)
     }
-    #[pyo3(signature = (message, enter_only, after, deadline))]
+    #[pyo3(signature = (message, enter_only, after, deadline, style))]
     fn pause(
         &self,
         py: Python<'_>,
@@ -933,9 +933,10 @@ impl Session {
         enter_only: bool,
         after: (bool, bool),
         deadline: Option<Duration>,
+        style: (bool, Option<u8>),
     ) -> PyResult<char> {
         let options = read_options((false, false, false, 0, 0, after.0, after.1), deadline);
-        self.call(py, |d| d.pause(message, enter_only, options))
+        self.call(py, |d| d.pause_with(message, enter_only, options, style.0, style.1))
     }
     #[pyo3(signature = (items, page_size, after, deadline))]
     fn select(

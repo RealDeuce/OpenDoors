@@ -1,3 +1,6 @@
+#define UT_CUSTOM_MOCK_strlen
+size_t utm_strlen(const char *s) {size_t n=0; while(s[n]) ++n; return n;}
+#define UT_CUSTOM_MOCK_od_write_literal
 #define UT_CUSTOM_MOCK_ODReadInput
 #define UT_CUSTOM_MOCK_od_disp_str
 #define UT_CUSTOM_MOCK_ODSyncAPIEntry
@@ -12,6 +15,13 @@ void ODCALL utm_od_disp_str(const char *msg)
    UT_ASSERT_EQ_INT(1,depth);
    strcat(output,msg);
    if(*msg == '!') eODLifecycleState = kODLifecycleExitPending;
+}
+void ODCALL utm_od_write_literal(const char *s, INT n, INT attribute)
+{
+   UT_ASSERT_EQ_INT(14,attribute);
+   UT_ASSERT_EQ_INT(3,n);
+   UT_ASSERT_EQ_INT(1,depth);
+   strncat(output,s,n);
 }
 BOOL utm_ODReadInput(tODInputEvent *ev, tODMilliSec timeout,
    WORD flags, const tODInputDeadline *end, BOOL literal)
@@ -53,6 +63,13 @@ static void pause_keys(void)
    UT_ASSERT_EQ_INT(OD_READ_OK,utt_od_pause(&key,"",FALSE,&o));
    UT_ASSERT(key == 'Y');
    UT_ASSERT_EQ_INT(OD_READ_ERROR,utt_od_pause(&key,"",FALSE,&o));
+   *output=0; keys="YY";
+   o.flags=OD_PAUSE_INLINE|OD_PAUSE_ATTRIBUTE; o.mask=14;
+   UT_ASSERT_EQ_INT(OD_READ_OK,utt_od_pause(&key,"Ok?",FALSE,&o));
+   UT_ASSERT(!strcmp(output,"Ok?"));
+   o.flags=OD_PAUSE_ATTRIBUTE;
+   UT_ASSERT_EQ_INT(OD_READ_OK,utt_od_pause(&key,"Ok?",FALSE,&o));
+   UT_ASSERT(!strcmp(output,"Ok?Ok?\r\n"));
    o.flags = OD_READ_LOCAL_CR | OD_READ_REMOTE_CR | OD_READ_DEADLINE;
    o.seconds = 12; o.milliseconds = 90;
    UT_ASSERT_EQ_INT(OD_READ_TIMEOUT,utt_od_pause(&key,"",FALSE,&o));

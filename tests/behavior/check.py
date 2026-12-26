@@ -204,6 +204,8 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder, policy):
                     raise TimeoutError("late suffix")
                 output.extend(peer.recv(1))
                 keys = b"[A\xc3Xp"
+            if scenario in ("literal","fallback"):
+                keys = b"xp"
             if scenario == "pager":
                 keys = b"x=qp"
             if scenario == "choices":
@@ -365,9 +367,9 @@ def exercise(language, program, case, root):
     elif scenario == "frame":
         equal("frame before continuation", wire, prompt + b"!?")
     elif scenario == "literal":
-        equal("temporary color", wire, prompt + b"\x16\x01\x0e" + b"\x16\x01\x04" + b"\x60red\x60%\x82" + b"\x16\x01\x0e!")
+        equal("temporary color", wire, prompt + b"\x16\x01\x0e" + b"\x16\x01\x04" + b"\x60red\x60%\x82" + b"\x16\x01\x0e\x16\x01\x04Go?\x16\x01\x0e!")
     elif scenario == "fallback":
-        equal("literal fallback", wire, prompt + b"\x60red\x60%\x82!")
+        equal("literal fallback", wire, prompt + b"\x60red\x60%\x82Go?!")
     elif scenario.startswith("page-"):
         bare = b"\r\0" if scenario == "page-nvt" else b"\r"
         prefix = b"" if scenario == "page-raw" else b"\xff\xfd\x05"

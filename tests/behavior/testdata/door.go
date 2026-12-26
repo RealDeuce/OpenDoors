@@ -430,6 +430,10 @@ func main() {
 				check(d.SetAttribute(14))
 			}
 			check(d.PrintLiteral("\x60red\x60%é", od.Red, od.Black))
+			attr := byte(4)
+			if value(d.PauseWith("Go?", false, od.ReadOptions{}, false, &attr)) != 'x' {
+				panic("pause")
+			}
 			check(d.Print("!"))
 		}
 		if scenario == "integer" {

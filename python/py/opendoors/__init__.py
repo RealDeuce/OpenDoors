@@ -94,6 +94,17 @@ class TelnetBinary(StrEnum):
     BOTH = "both"
 
 
+def _literal_attribute(fg: Color | None, bg: Color) -> int | None:
+    if fg is None:
+        if bg != Color.BLACK:
+            raise ValueError("a background requires a foreground")
+        return None
+    for name, value in (("fg", fg), ("bg", bg)):
+        if not isinstance(value, Color):
+            _number(name, value, 0, 15)
+    return int(fg) | (int(bg) << 4)
+
+
 def _number(name: str, value: int, low: int, high: int) -> int:
     if type(value) is not int:
         raise TypeError(f"{name} must be an integer")
@@ -2188,15 +2199,11 @@ class Door:
 
     def print(self, text: str, *, fg: Color | None = None, bg: Color = Color.BLACK) -> None:
         """Display literal text on both screens."""
-        if fg is None:
-            if bg != Color.BLACK:
-                raise ValueError("a background requires a foreground")
+        attribute = _literal_attribute(fg, bg)
+        if attribute is None:
             self._active.display(text)
-            return
-        for name, value in (("fg", fg), ("bg", bg)):
-            if not isinstance(value, Color):
-                _number(name, value, 0, 15)
-        self._active.literal(text, int(fg) | (int(bg) << 4))
+        else:
+            self._active.literal(text, attribute)
 
     def println(self, text: str = "", *, fg: Color | None = None, bg: Color = Color.BLACK) -> None:
         """Display literal text followed by CR LF."""
@@ -2399,12 +2406,14 @@ class Door:
         return InputSource.LOCAL in self._after_cr, InputSource.REMOTE in self._after_cr
 
     def pause(self, message: str = "", *, enter_only: bool = False,
-              deadline: timedelta | None = None) -> str:
+              deadline: timedelta | None = None, newline: bool = True,
+              fg: Color | None = None, bg: Color = Color.BLACK) -> str:
         """Wait for a key or Enter. Extended keys return a NUL character."""
+        attribute = _literal_attribute(fg, bg)
         after = self._prompt_sources(deadline)
         with self._operation() as session:
             try:
-                return session.pause(message, enter_only, after, deadline)
+                return session.pause(message, enter_only, after, deadline, (newline, attribute))
             finally:
                 self._after_cr.clear()
 

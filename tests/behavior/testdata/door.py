@@ -285,6 +285,7 @@ with config as door:
         if graphics:
             door.set_attribute(14)
         door.print("\x60red\x60%é", fg=Color.RED)
+        assert door.pause("Go?", newline=False, fg=Color.RED) == "x"
         door.print("!")
     if scenario == "integer":
         assert door.read_int(minimum=5,maximum=20,invalid="!") == 18

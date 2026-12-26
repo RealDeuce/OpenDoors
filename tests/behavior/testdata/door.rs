@@ -439,6 +439,7 @@ fn main() -> Result<()> {
             d.set_attribute(14)?;
         }
         d.print_literal("\x60red\x60%é", 4)?;
+        assert_eq!(d.pause_with("Go?", false, Default::default(), false, Some(4))?, 'x');
         d.print("!")?;
     }
     if scenario == "integer" {

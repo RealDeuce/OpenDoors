@@ -15,8 +15,12 @@ Print the literal message, wait and finish with CRLF. Pass NULL to
 use the built-in prompt. Enter-only mode uses the configured press-key
 message by default. A CR, LF or CRLF counts as one Enter.
 
-Only the absolute session deadline and pending CRLF state apply from
-the read options. Input is silent. The kernel continues servicing the session.
+The pause honors an absolute session deadline and pending CRLF state. Input is silent. The kernel continues servicing the session.
+
+Set [`OD_PAUSE_INLINE`](../constants/input.md#od_pause_inline) to omit
+the final CRLF. Set [`OD_PAUSE_ATTRIBUTE`](../constants/input.md#od_pause_attribute)
+and store the temporary PC attribute in `options->mask` to color the prompt.
+The old attribute is restored before waiting. Plain output stays literal.
 
 ## Return value
 

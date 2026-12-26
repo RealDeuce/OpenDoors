@@ -41,6 +41,12 @@ type IntOptions struct {
 // Empty text selects the built-in prompt. Extended keys return zero.
 // Only the deadline in o applies.
 func (d *Door) Pause(message string, enterOnly bool, o ReadOptions) (rune, error) {
+	return d.PauseWith(message, enterOnly, o, true, nil)
+}
+
+// PauseWith lets a pause omit CRLF and temporarily set the prompt attribute.
+// A nil attribute uses the current colors. Plain terminals ignore colors.
+func (d *Door) PauseWith(message string, enterOnly bool, o ReadOptions, newline bool, attribute *byte) (rune, error) {
 	s, err := d.enter()
 	if err != nil {
 		return 0, err
@@ -54,7 +60,7 @@ func (d *Door) Pause(message string, enterOnly bool, o ReadOptions) (rune, error
 	if err != nil {
 		return 0, err
 	}
-	key, status, code := native.Pause(text, enterOnly, opts)
+	key, status, code := native.Pause(text, enterOnly, opts, newline, attribute)
 	return key, s.promptResult(status, code)
 }
 

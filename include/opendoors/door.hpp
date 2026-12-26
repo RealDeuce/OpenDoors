@@ -265,6 +265,8 @@ public:
     std::string read_line(std::size_t capacity);
     std::optional<std::string> read_line_with(std::size_t capacity, read_options options = {});
     std::optional<std::string> read_cp437(std::size_t capacity, read_options options = {});
+    char32_t pause(std::string_view message, bool enter_only, read_options options,
+        bool newline, std::optional<unsigned char> attribute = {});
     char32_t pause(std::string_view message = {}, bool enter_only = false, read_options options = {});
     std::optional<std::size_t> select(std::span<const std::string_view> items,
         std::size_t page_size = 9, read_options options = {});

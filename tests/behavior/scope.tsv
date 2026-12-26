@@ -48,7 +48,7 @@ identity	od_display_name	Alias preference, CP437 control removal and configured 
 identity	od_terminal_fits	Alias preference, CP437 control removal and configured viewport
 geometry identity	od_get_geometry	Distinguish an explicit 23 rows from default 23-line paging
 frame	od_poll_input	Split Escape sequence across frames and report enqueue time
-choices	od_pause	Any key including Up, Enter only, trailing CRLF
+choices literal fallback	od_pause	Any key including Up, Enter only, trailing CRLF
 choices	od_select	Numbered navigation, original index and cancellation
 pager page-raw page-nvt page-binary	od_page_chunk	Header, split CRLF, form feed, custom prompts, abort and nonstop
 chat	od_can_page	Check disabled and all-day hours before prompting

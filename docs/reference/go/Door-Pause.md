@@ -17,6 +17,8 @@ message by default. A CR, LF or CRLF counts as one Enter.
 Only the absolute session deadline and pending CRLF state apply from
 the read options. Input is silent. The kernel continues servicing the session.
 
+See [PauseWith](Door-PauseWith.md) for inline and colored prompts.
+
 ## Return value
 
 Returns the key as a Unicode character. Enter returns CR. Extended keys return NUL.

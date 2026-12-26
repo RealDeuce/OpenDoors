@@ -66,8 +66,15 @@ func (options PromptOptions) native() C.tODReadOptions {
 	return o
 }
 
-func Pause(text string, enterOnly bool, options PromptOptions) (rune, int, int) {
+func Pause(text string, enterOnly bool, options PromptOptions, newline bool, attribute *byte) (rune, int, int) {
 	o := options.native()
+	if !newline {
+		o.flags |= C.OD_PAUSE_INLINE
+	}
+	if attribute != nil {
+		o.flags |= C.OD_PAUSE_ATTRIBUTE
+		o.mask = C.BYTE(*attribute)
+	}
 	var key C.DWORD
 	var msg *C.char
 	if text != "" {

@@ -4052,6 +4052,32 @@
     },
     {
       "kind": "constant",
+      "name": "OD_PAUSE_ATTRIBUTE",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_PAUSE_INLINE",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
       "name": "OD_READ_CANCELLED",
       "platforms": [
         "windows",

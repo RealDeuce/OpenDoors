@@ -149,7 +149,20 @@ impl Door {
     /// Wait for any key (extended keys return NUL) or just Enter.
     /// An empty message selects the built-in prompt. Only the deadline applies.
     pub fn pause(&mut self, message: &str, enter_only: bool, options: ReadOptions) -> Result<char> {
-        self.session.pause(message, enter_only, options)
+        self.pause_with(message, enter_only, options, true, None)
+    }
+
+    /// Like [Self::pause], with optional CRLF and a temporary prompt attribute.
+    pub fn pause_with(
+        &mut self,
+        message: &str,
+        enter_only: bool,
+        options: ReadOptions,
+        newline: bool,
+        attribute: Option<u8>,
+    ) -> Result<char> {
+        self.session
+            .pause(message, enter_only, options, newline, attribute)
     }
 
     /// Choose from numbered pages of one to nine labels. Return the original

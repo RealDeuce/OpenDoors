@@ -1239,7 +1239,13 @@ ODAPIDEF INT ODCALL od_pause(DWORD *key, const char *message,
    if(options->flags & OD_READ_REMOTE_CR) abPromptCR[1] = TRUE;
    if(!message)
       message = enter_only ? od_control.od_press_key : "Press any key to continue";
-   if(message && *message) od_disp_str(message);
+   if(message && *message)
+   {
+      if(options->flags & OD_PAUSE_ATTRIBUTE)
+         od_write_literal(message, (INT)strlen(message), options->mask);
+      else
+         od_disp_str(message);
+   }
    while(eODLifecycleState == kODLifecycleActive)
    {
       if(!ODReadInput(&event, OD_NO_TIMEOUT, GETIN_UNICODE | GETIN_RAWCTRL,
@@ -1256,7 +1262,7 @@ ODAPIDEF INT ODCALL od_pause(DWORD *key, const char *message,
          c = '\r';
       }
       else if(enter_only) continue;
-      od_disp_str("\r\n");
+      if(!(options->flags & OD_PAUSE_INLINE)) od_disp_str("\r\n");
       status = OD_READ_OK;
       break;
    }

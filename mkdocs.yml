@@ -477,6 +477,7 @@ nav:
                   - Door.ReadInt: reference/go/Door-ReadInt.md
                   - Door.Select: reference/go/Door-Select.md
                   - Door.Pause: reference/go/Door-Pause.md
+                  - Door.PauseWith: reference/go/Door-PauseWith.md
                   - Door.AnswerWith: reference/go/Door-AnswerWith.md
                   - Door.ReadChar: reference/go/Door-ReadChar.md
                   - Door.ReadCP437: reference/go/Door-ReadCP437.md
@@ -977,6 +978,7 @@ nav:
                   - Door::read_int: reference/rust/Door-read_int.md
                   - Door::select: reference/rust/Door-select.md
                   - Door::pause: reference/rust/Door-pause.md
+                  - Door::pause_with: reference/rust/Door-pause_with.md
                   - Door::answer_with: reference/rust/Door-answer_with.md
                   - Door::read_char: reference/rust/Door-read_char.md
                   - Door::read_cp437: reference/rust/Door-read_cp437.md

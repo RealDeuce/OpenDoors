@@ -464,6 +464,15 @@ A different line reader already consumed a local CR. Pair it with an immediately
 
 A different line reader already consumed a remote CR. Pair it with an immediately following remote LF.
 
+### `OD_PAUSE_INLINE`
+
+Omit the CRLF after accepting a pause key.
+
+### `OD_PAUSE_ATTRIBUTE`
+
+Use the `mask` byte as a temporary PC color attribute for the pause prompt.
+Plain terminals ignore it. A value of zero selects black on black.
+
 ### `OD_READ_ERROR`
 
 Invalid arguments, failed input or session shutdown.

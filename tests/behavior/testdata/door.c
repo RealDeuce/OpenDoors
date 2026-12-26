@@ -432,6 +432,13 @@ int main(int argc, char **argv)
       assert(!!od_supports_color() == graphics && !!od_supports_cursor() == graphics);
       if(graphics) od_set_attrib(14);
       od_write_literal("\140red\140%\202", 7, 4);
+      {
+         tODReadOptions o={0};
+         DWORD k;
+         o.flags=OD_PAUSE_INLINE|OD_PAUSE_ATTRIBUTE;
+         o.mask=4;
+         assert(od_pause(&k,"Go?",FALSE,&o)==OD_READ_OK && k=='x');
+      }
       od_disp("!", 1, TRUE);
    }
    if(!strcmp(scenario, "integer"))

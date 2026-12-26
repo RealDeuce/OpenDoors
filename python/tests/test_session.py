@@ -867,7 +867,7 @@ class Sessions(unittest.TestCase):
         env = environment()
         del env["OPENDOORS_LOCAL_DISPLAY"]
         result = subprocess.run([sys.executable, "-I", "-c", textwrap.dedent("""
-            from opendoors import Door
+            from opendoors import Door, Color
             with Door(local=True,silent=True) as d:
                 assert d.read_line(2) == "ab"
                 assert d.answer("YN") == "Y"
@@ -884,7 +884,7 @@ class Sessions(unittest.TestCase):
                 else:
                     raise AssertionError("accepted truncated number")
                 assert d.read_int(0,20,default=0) == 0
-                assert d.pause() == "x"
+                assert d.pause(newline=False, fg=Color.RED) == "x"
                 assert d.select(["a", "b"]) == 1
         """)], input=b"ac\x08bd\rya\r\nb\r\nc\r\nd\r\nx\r0200\r\n\r\nx2", capture_output=True,
             env=env, cwd=self.root, timeout=5)

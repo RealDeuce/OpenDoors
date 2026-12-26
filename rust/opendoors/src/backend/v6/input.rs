@@ -215,8 +215,17 @@ impl Session {
         message: &str,
         enter_only: bool,
         options: crate::ReadOptions,
+        newline: bool,
+        attribute: Option<u8>,
     ) -> Result<char> {
-        let o = self.prepare_read(options, false, None)?;
+        let mut o = self.prepare_read(options, false, None)?;
+        if !newline {
+            o.flags |= sys::OD_PAUSE_INLINE as u16;
+        }
+        if let Some(attr) = attribute {
+            o.flags |= sys::OD_PAUSE_ATTRIBUTE as u16;
+            o.mask = attr;
+        }
         let prompt = std::ffi::CString::new(text::encode(message, self.errors)?)
             .map_err(|_| Error::InvalidParameter("pause message"))?;
         let mut key = 0;

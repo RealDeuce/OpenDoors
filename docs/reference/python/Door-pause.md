@@ -6,7 +6,8 @@ Pause for any key or wait specifically for Enter.
 
 ```python
 door.pause(message: str = "", *, enter_only: bool = False,
-           deadline: timedelta | None = None) -> str
+           deadline: timedelta | None = None, newline: bool = True,
+           fg: Color | None = None, bg: Color = Color.BLACK) -> str
 ```
 
 ## Description
@@ -16,6 +17,10 @@ use the built-in prompt. Enter-only mode uses the configured press-key
 message by default. A CR, LF or CRLF counts as one Enter.
 
 The optional deadline is absolute session time. The kernel continues servicing the session.
+
+Use `door.pause("Continue?", newline=False, fg=Color.YELLOW)` to
+stay on the current line. Temporary colors follow the literal print
+rules. The previous color is restored before waiting for input.
 
 ## Return value
 

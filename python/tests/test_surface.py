@@ -147,6 +147,7 @@ class Surface(unittest.TestCase):
             "PersonalityContext.set_status_text": "PersonalityContext.status_text",
             "AsyncDoor.print_literal": "AsyncDoor.print",
             "Door.print_literal": "Door.print",
+            "Door.pause_with": "Door.pause",
             "Door.answer_with": "Door.answer",
             "Door.builder": "Door", "Door.finish": "Door.close",
             "Door.with_window": "Door.window", "Door.with_popup": "Door.popup",

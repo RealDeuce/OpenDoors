@@ -292,6 +292,7 @@ try {
         assert(d.supports_color() == graphics && d.supports_cursor() == graphics);
         if (graphics) d.set_attribute(14);
         d.print_literal("\140red\140%é", color::red);
+        assert(d.pause("Go?",false,{},false,4)==U'x');
         d.print("!");
     }
     if (scenario == "integer") {

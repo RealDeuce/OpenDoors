@@ -7,6 +7,8 @@ Pause for any key or wait specifically for Enter.
 ```cpp
 char32_t pause(std::string_view message = {}, bool enter_only = false,
     read_options options = {});
+char32_t pause(std::string_view message, bool enter_only, read_options options,
+    bool newline, std::optional<unsigned char> attribute = {});
 ```
 
 ## Description
@@ -17,6 +19,9 @@ message by default. A CR, LF or CRLF counts as one Enter.
 
 Only the absolute session deadline and pending CRLF state apply from
 the read options. Input is silent. The kernel continues servicing the session.
+
+Pass `false` for `newline` to stay on the current line. An optional
+PC attribute colors just the prompt. Plain terminals ignore it.
 
 ## Return value
 
