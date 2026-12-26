@@ -47,6 +47,22 @@ func PageChunk(rows, lines uint16, after bool, data []byte) (int, uint16, bool, 
 	return int(n), uint16(p.lines), p.after_cr != 0, int(C.odgo_boolean(flag(n >= 0)))
 }
 
+func PrintBatch(data [][]byte, colors []byte) int {
+	runs := make([]C.tODLiteralRun, len(data))
+	for i, b := range data {
+		if len(b) > 0 {
+			runs[i].data = (*C.char)(C.CBytes(b))
+			runs[i].size = C.INT(len(b))
+			runs[i].attribute = C.BYTE(colors[i])
+		}
+	}
+	ok := C.od_print_batch(unsafe.SliceData(runs), C.INT(len(runs)))
+	for _, run := range runs {
+		C.free(unsafe.Pointer(run.data))
+	}
+	return int(C.odgo_boolean(C.int(ok)))
+}
+
 func Literal(data []byte, attr byte) int {
 	if len(data) > 0 {
 		C.od_write_literal((*C.char)(unsafe.Pointer(&data[0])), C.INT(len(data)), C.INT(attr))

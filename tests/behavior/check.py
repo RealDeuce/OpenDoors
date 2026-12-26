@@ -4,6 +4,7 @@ import csv
 import json
 import os
 from pathlib import Path
+import re
 import select
 import socket
 import subprocess
@@ -18,6 +19,8 @@ from build import HERE, ROOT, build
 CASES = [
     ("frame", "off", True, 20, 45),
     ("geometry", "off", False, 20, 45),
+    ("batch", "ansi", False, 20, 45),
+    ("batch-plain", "off", False, 20, 45),
     ("literal", "avatar", False, 20, 45),
     ("fallback", "off", False, 20, 45),
     ("page-nvt", "off", False, 20, 45),
@@ -366,6 +369,27 @@ def exercise(language, program, case, root):
         equal("line editing and echo", wire, prompt + b"a\b \bB\r\nC\r\n020\r\n")
     elif scenario == "frame":
         equal("frame before continuation", wire, prompt + b"!?")
+    elif scenario in ("batch","batch-plain"):
+        initial, separate, batched = wire.removeprefix(prompt).split(b"|")
+        equal("batch literal", re.sub(rb"\x1b\[[0-9;]*m",b"",batched), b"A%B!")
+        if scenario == "batch-plain":
+            equal("batch fallback", initial+separate, batched)
+        else:
+            def colors(stream):
+                attr = 7
+                result = []
+                for chunk in re.finditer(rb"\x1b\[([0-9;]*)m|(.)",stream):
+                    if chunk[1] is None:
+                        result.append((chunk[2],attr))
+                        continue
+                    for code in map(int,chunk[1].split(b";")):
+                        if code == 0: attr = 7
+                        elif 30 <= code <= 37: attr = code-30
+                return result
+            equal("batch cells", colors(batched), [(b"A",1),(b"%",1),(b"B",2),(b"!",7)])
+            equal("same cells", colors(separate), colors(batched))
+            equal("transitions", (separate.count(b"\x1b["),batched.count(b"\x1b[")),(6,3))
+            assert len(batched) < len(separate)
     elif scenario == "literal":
         equal("temporary color", wire, prompt + b"\x16\x01\x0e" + b"\x16\x01\x04" + b"\x60red\x60%\x82" + b"\x16\x01\x0e\x16\x01\x04Go?\x16\x01\x0e!")
     elif scenario == "fallback":

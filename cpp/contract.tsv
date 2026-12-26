@@ -150,3 +150,5 @@ constant	lifecycle	Effective time sources	OD_TIME_ERROR OD_TIME_UNLIMITED OD_TIM
 constant	input	Prompt overflow and control policy	OD_READ_DISCARD OD_READ_CONTROLS
 function	display	Flush a pending carriage return	od_finish_page
 constant	input	Pause newline and attribute policy	OD_PAUSE_INLINE OD_PAUSE_ATTRIBUTE
+type	display	Counted literal display runs	tODLiteralRun
+function	display	Batch literal text in temporary colors	od_print_batch

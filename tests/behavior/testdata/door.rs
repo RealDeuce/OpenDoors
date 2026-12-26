@@ -431,6 +431,19 @@ fn main() -> Result<()> {
         assert_eq!(e.event.key, opendoors::Key::Char('X'));
         assert!(e.arrival >= Duration::from_millis(250));
     }
+    if scenario == "batch" || scenario == "batch-plain" {
+        if d.supports_color()? {
+            d.set_attribute(7)?;
+        }
+        d.print("|")?;
+        let runs = [("A", 4), ("%", 4), ("B", 2)];
+        for (text, attr) in runs {
+            d.print_literal(text, attr)?;
+        }
+        d.print("!|")?;
+        d.print_batch(&runs)?;
+        d.print("!")?;
+    }
     if scenario == "literal" || scenario == "fallback" {
         let graphics = scenario == "literal";
         assert_eq!(d.supports_color()?, graphics);

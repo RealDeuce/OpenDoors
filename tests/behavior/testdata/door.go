@@ -417,6 +417,19 @@ func main() {
 				panic("replay timestamp")
 			}
 		}
+		if scenario == "batch" || scenario == "batch-plain" {
+			if value(d.SupportsColor()) {
+				check(d.SetAttribute(7))
+			}
+			check(d.Print("|"))
+			runs := []od.LiteralRun{{Text: "A", Attribute: 4}, {Text: "%", Attribute: 4}, {Text: "B", Attribute: 2}}
+			for _, r := range runs {
+				check(d.PrintLiteral(r.Text, od.Color(r.Attribute), od.Black))
+			}
+			check(d.Print("!|"))
+			check(d.PrintBatch(runs))
+			check(d.Print("!"))
+		}
 		if scenario == "literal" || scenario == "fallback" {
 			graphics := scenario == "literal"
 			hasColor, err := d.SupportsColor()

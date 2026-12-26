@@ -279,6 +279,16 @@ with config as door:
             pass
         e = door.poll_input()
         assert e.event.key.char == "X" and e.arrival >= timedelta(milliseconds=250)
+    if scenario in ("batch","batch-plain"):
+        if door.supports_color:
+            door.set_attribute(7)
+        door.print("|")
+        runs = [("A", Color.RED), ("%", Color.RED), ("B", Color.GREEN)]
+        for text, fg in runs:
+            door.print(text, fg=fg)
+        door.print("!|")
+        door.print_batch(runs)
+        door.print("!")
     if scenario == "literal" or scenario == "fallback":
         graphics = scenario == "literal"
         assert door.supports_color == door.supports_cursor == graphics

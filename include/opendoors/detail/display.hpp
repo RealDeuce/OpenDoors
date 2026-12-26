@@ -43,6 +43,21 @@ inline bool door::supports_cursor() const
     return native_.call([](auto&) { return od_supports_cursor() != 0; });
 }
 
+inline void door::print_batch(std::span<const literal_run> runs)
+{
+    native_.check_active();
+    auto count = detail::byte_count(runs.size());
+    std::vector<std::string> bytes;
+    std::vector<tODLiteralRun> batch;
+    bytes.reserve(runs.size());
+    batch.reserve(runs.size());
+    for (auto run : runs) {
+        auto& data = bytes.emplace_back(detail::encode(run.text, native_.policy));
+        batch.push_back({data.data(), detail::byte_count(data.size()), run.attribute});
+    }
+    native_.checked("literal batch", [&] { return od_print_batch(batch.data(), count); });
+}
+
 inline void door::print_literal(std::string_view text, color foreground, color background)
 {
     native_.check_active();

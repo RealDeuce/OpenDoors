@@ -9911,6 +9911,20 @@
     },
     {
       "kind": "function",
+      "name": "od_print_batch",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "terminal.screen"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_printf",
       "platforms": [
         "windows",
@@ -11284,6 +11298,20 @@
     {
       "kind": "type",
       "name": "tODInputEventType",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.compile",
+        "surface.abi"
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "tODLiteralRun",
       "platforms": [
         "windows",
         "unix",

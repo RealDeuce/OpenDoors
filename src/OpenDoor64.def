@@ -137,3 +137,4 @@ EXPORTS
    od_set_door_messages @130
    od_effective_time @131
    od_finish_page @132
+   od_print_batch @133

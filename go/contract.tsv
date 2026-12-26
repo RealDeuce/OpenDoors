@@ -237,3 +237,5 @@ constant	adapter	bridge	Effective time sources	TestSettings	OD_TIME_ERROR OD_TIM
 constant	adapter	bridge	Prompt overflow and control policy	TestInput	OD_READ_DISCARD OD_READ_CONTROLS
 function	adapter	bridge	Flush a pending carriage return	TestOutput	od_finish_page
 constant	adapter	bridge	Pause newline and attribute policy	TestInput	OD_PAUSE_INLINE OD_PAUSE_ATTRIBUTE
+type	adapter	bridge	Counted literal display runs	TestOutput	tODLiteralRun
+function	adapter	bridge	Batch literal text in temporary colors	TestOutput	od_print_batch

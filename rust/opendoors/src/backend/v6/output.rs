@@ -189,6 +189,26 @@ impl Session {
         Ok(consumed)
     }
 
+    pub(crate) fn print_batch(&mut self, runs: &[(&str, u8)]) -> Result<()> {
+        let len = i32::try_from(runs.len()).map_err(|_| Error::InvalidParameter("batch length"))?;
+        let mut bytes = Vec::with_capacity(runs.len());
+        let mut batch = Vec::with_capacity(runs.len());
+        for &(text, attribute) in runs {
+            let data = text::encode(text, self.errors)?;
+            batch.push(sys::tODLiteralRun {
+                data: data.as_ptr().cast(),
+                size: count(&data)?,
+                attribute,
+            });
+            bytes.push(data);
+        }
+        // SAFETY: Both the descriptors and their encoded buffers outlive this call.
+        if self.call(|_| unsafe { sys::od_print_batch(batch.as_ptr(), len) })? == 0 {
+            return Err(Error::SessionEnded);
+        }
+        Ok(())
+    }
+
     pub(crate) fn print_literal(&mut self, value: &str, attribute: u8) -> Result<()> {
         let bytes = text::encode(value, self.errors)?;
         let size = count(&bytes)?;

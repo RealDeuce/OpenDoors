@@ -126,6 +126,7 @@ nav:
               - od_get_key: reference/api/od_get_key.md
               - od_get_input: reference/api/od_get_input.md
               - od_poll_input: reference/api/od_poll_input.md
+              - od_print_batch: reference/api/od_print_batch.md
               - od_finish_page: reference/api/od_finish_page.md
               - od_effective_time: reference/api/od_effective_time.md
               - od_set_door_messages: reference/api/od_set_door_messages.md
@@ -326,6 +327,7 @@ nav:
               - Text and encoding:
                   - door::print: reference/cpp/door-print.md
                   - door::print_literal: reference/cpp/door-print_literal.md
+                  - door::print_batch: reference/cpp/door-print_batch.md
                   - door::page_chunk: reference/cpp/door-page_chunk.md
                   - door::finish_page: reference/cpp/door-finish_page.md
                   - door::supports_cursor: reference/cpp/door-supports_cursor.md
@@ -519,6 +521,7 @@ nav:
               - Text and encoding:
                   - Door.Print: reference/go/Door-Print.md
                   - Door.PrintLiteral: reference/go/Door-PrintLiteral.md
+                  - Door.PrintBatch: reference/go/Door-PrintBatch.md
                   - Door.PageChunk: reference/go/Door-PageChunk.md
                   - Door.FinishPage: reference/go/Door-FinishPage.md
                   - Door.SupportsCursor: reference/go/Door-SupportsCursor.md
@@ -695,6 +698,7 @@ nav:
               - Overview: reference/python/terminal.md
               - Text and encoding:
                   - Door.print: reference/python/Door-print.md
+                  - Door.print_batch: reference/python/Door-print_batch.md
                   - Door.page_chunk: reference/python/Door-page_chunk.md
                   - Door.finish_page: reference/python/Door-finish_page.md
                   - Door.supports_cursor: reference/python/Door-supports_cursor.md
@@ -1040,6 +1044,7 @@ nav:
               - Text and encoding:
                   - Door::print: reference/rust/Door-print.md
                   - Door::print_literal: reference/rust/Door-print_literal.md
+                  - Door::print_batch: reference/rust/Door-print_batch.md
                   - Door::page_chunk: reference/rust/Door-page_chunk.md
                   - Door::finish_page: reference/rust/Door-finish_page.md
                   - Door::supports_cursor: reference/rust/Door-supports_cursor.md

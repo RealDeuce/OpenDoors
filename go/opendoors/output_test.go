@@ -142,6 +142,7 @@ func testScreen(t *testing.T, d *od.Door) {
 	if !graphics || !cursorKeys {
 		t.Fatal("local graphics")
 	}
+	must(t, d.PrintBatch(nil))
 	must(t, d.FinishPage(&od.Pager{Rows: 1, Lines: 1}))
 	if n, err := d.PageChunk(&od.Pager{Rows: 1, Lines: 1}, []byte("held")); err != nil || n != 0 {
 		t.Fatal(n, err)

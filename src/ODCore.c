@@ -1035,6 +1035,43 @@ ODAPIDEF BOOL ODCALL od_finish_page(tODPager *page)
    return eODLifecycleState == kODLifecycleActive;
 }
 
+/* Validate the entire batch before changing either display. Keep one
+ * restoration point, even when adjacent fragments use the same color. */
+ODAPIDEF BOOL ODCALL od_print_batch(const tODLiteralRun *runs, INT count)
+{
+   INT i, saved;
+   BOOL color;
+   if(!ODSyncPublicCallAllowed()) return FALSE;
+   if(eODLifecycleState != kODLifecycleActive) return FALSE;
+   if(count < 0 || (count && !runs)) goto invalid;
+   for(i = 0; i < count; ++i)
+      if(runs[i].size < 0 || (runs[i].size && !runs[i].data)) goto invalid;
+
+   OD_API_ENTRY();
+   color = od_supports_color();
+   saved = od_control.od_cur_attrib;
+   for(i = 0; i < count; ++i)
+   {
+      if(!runs[i].size) continue;
+      if(color && od_control.od_cur_attrib != runs[i].attribute)
+         od_set_attrib(runs[i].attribute);
+      od_disp(runs[i].data, runs[i].size, TRUE);
+      if(eODLifecycleState != kODLifecycleActive) break;
+   }
+   if(color && od_control.od_cur_attrib != saved)
+   {
+      if(saved < 0) saved = 7;
+      if(eODLifecycleState == kODLifecycleActive) od_set_attrib(saved);
+      else od_control.od_cur_attrib = saved;
+   }
+   OD_API_EXIT();
+   return eODLifecycleState == kODLifecycleActive;
+
+invalid:
+   od_control.od_error = ERR_PARAMETER;
+   return FALSE;
+}
+
 /* The counted display path interprets neither printf nor color markup. */
 ODAPIDEF void ODCALL od_write_literal(const char *data, INT size, INT attribute)
 {

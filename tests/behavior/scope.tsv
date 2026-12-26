@@ -61,3 +61,4 @@ deadline limit hostcut	od_clear_door_deadline	Remove a runtime deadline
 deadline limit hostcut	od_set_door_messages	Copy custom door warning and expiry messages
 deadline limit hostcut	od_effective_time	Query the effective time and limiting source
 page-raw page-nvt page-binary	od_finish_page	Flush a pending carriage return
+batch batch-plain	od_print_batch	Batch literal text in temporary colors

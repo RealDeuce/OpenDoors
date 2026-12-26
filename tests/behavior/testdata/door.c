@@ -426,6 +426,17 @@ int main(int argc, char **argv)
       od_get_input_time(&now, &tick);
       assert(s == now && ms == tick);
    }
+   if(!strcmp(scenario,"batch") || !strcmp(scenario,"batch-plain"))
+   {
+      static tODLiteralRun runs[]={{"A",1,4},{"%",1,4},{"B",1,2}};
+      int i;
+      if(od_supports_color()) od_set_attrib(7);
+      od_disp("|",1,TRUE);
+      for(i=0;i<3;++i) od_write_literal(runs[i].data,1,runs[i].attribute);
+      od_disp("!|",2,TRUE);
+      assert(od_print_batch(runs,3));
+      od_disp("!",1,TRUE);
+   }
    if(!strcmp(scenario, "literal") || !strcmp(scenario, "fallback"))
    {
       BOOL graphics = !strcmp(scenario, "literal");

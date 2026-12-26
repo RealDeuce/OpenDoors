@@ -287,6 +287,15 @@ try {
         e = d.poll_input();
         assert(e && e->event.value == key(U'X') && e->arrival >= 250ms);
     }
+    if (scenario == "batch" || scenario == "batch-plain") {
+        if (d.supports_color()) d.set_attribute(7);
+        d.print("|");
+        literal_run runs[]={{"A",4},{"%",4},{"B",2}};
+        for (auto& r : runs) d.print_literal(r.text, color(r.attribute));
+        d.print("!|");
+        d.print_batch(runs);
+        d.print("!");
+    }
     if (scenario == "literal" || scenario == "fallback") {
         bool graphics = scenario == "literal";
         assert(d.supports_color() == graphics && d.supports_cursor() == graphics);

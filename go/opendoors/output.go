@@ -105,6 +105,39 @@ func (d *Door) SupportsCursor() (bool, error) {
 	return native.SupportsCursor(), nil
 }
 
+// LiteralRun pairs literal text with a packed PC color attribute.
+type LiteralRun struct {
+	Text      string
+	Attribute byte
+}
+
+// PrintBatch encodes the entire batch before output. It changes colors only
+// between different attributes and restores the original colors once.
+func (d *Door) PrintBatch(runs []LiteralRun) error {
+	s, err := d.enter()
+	if err != nil {
+		return err
+	}
+	defer s.mu.Unlock()
+	if len(runs) > math.MaxInt32 {
+		return ErrInvalidParameter
+	}
+	data := make([][]byte, len(runs))
+	colors := make([]byte, len(runs))
+	for i, r := range runs {
+		encoded, err := encode437(r.Text, s.policy)
+		if err != nil {
+			return err
+		}
+		data[i] = normalizeLines(encoded, false)
+		if len(data[i]) > math.MaxInt32 {
+			return ErrInvalidParameter
+		}
+		colors[i] = r.Attribute
+	}
+	return s.result("print batch", native.PrintBatch(data, colors))
+}
+
 // PrintLiteral displays text in temporary colors where supported.
 func (d *Door) PrintLiteral(text string, fg, bg Color) error {
 	s, err := d.enter()
@@ -128,6 +161,17 @@ func (s *session) displayText(text string, previousCR bool, attr *byte) error {
 	if err != nil {
 		return err
 	}
+	data := normalizeLines(encoded, previousCR)
+	if len(data) > math.MaxInt32 {
+		return ErrInvalidParameter
+	}
+	if attr != nil {
+		return s.result("print literal", native.Literal(data, *attr))
+	}
+	return s.result("print", native.Display(data, true))
+}
+
+func normalizeLines(encoded string, previousCR bool) []byte {
 	data := make([]byte, 0, len(encoded))
 	for i := 0; i < len(encoded); i++ {
 		if encoded[i] == '\n' && !previousCR {
@@ -136,13 +180,7 @@ func (s *session) displayText(text string, previousCR bool, attr *byte) error {
 		data = append(data, encoded[i])
 		previousCR = encoded[i] == '\r'
 	}
-	if len(data) > math.MaxInt32 {
-		return ErrInvalidParameter
-	}
-	if attr != nil {
-		return s.result("print literal", native.Literal(data, *attr))
-	}
-	return s.result("print", native.Display(data, true))
+	return data
 }
 
 // TextWriter returns a UTF-8 stream for use with fmt and text/template.

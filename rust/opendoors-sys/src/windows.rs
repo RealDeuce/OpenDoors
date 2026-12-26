@@ -792,6 +792,13 @@ pub struct tODGeometry {
 }
 #[repr(C)]
 #[derive(Copy, Clone)]
+pub struct tODLiteralRun {
+    pub data: *const ::std::os::raw::c_char,
+    pub size: INT,
+    pub attribute: BYTE,
+}
+#[repr(C)]
+#[derive(Copy, Clone)]
 pub struct tODPager {
     pub rows: WORD,
     pub lines: WORD,
@@ -1070,6 +1077,9 @@ unsafe extern "system" {
 }
 unsafe extern "system" {
     pub fn od_init_from(caller: *const tODCaller);
+}
+unsafe extern "system" {
+    pub fn od_print_batch(runs: *const tODLiteralRun, count: INT) -> BOOL;
 }
 unsafe extern "system" {
     pub fn od_finish_page(page: *mut tODPager) -> BOOL;

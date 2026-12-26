@@ -819,3 +819,5 @@ constant	OD_READ_CONTROLS	windows,unix,dos16,dos32	adapter	Prompt overflow and c
 function	od_finish_page	windows,unix,dos16,dos32	adapter	Flush a pending carriage return	check_abi.py,output.rs
 constant	OD_PAUSE_INLINE	windows,unix,dos16,dos32	adapter	Pause newline and attribute policy	check_abi.py,input.rs
 constant	OD_PAUSE_ATTRIBUTE	windows,unix,dos16,dos32	adapter	Pause newline and attribute policy	check_abi.py,input.rs
+type	tODLiteralRun	windows,unix,dos16,dos32	adapter	Counted literal display runs	check_abi.py,output.rs
+function	od_print_batch	windows,unix,dos16,dos32	adapter	Batch literal text in temporary colors	check_abi.py,output.rs

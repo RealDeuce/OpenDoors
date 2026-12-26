@@ -1244,6 +1244,14 @@ typedef struct
    BYTE column_source, row_source, page_source;
 } tODGeometry;
 
+/* Counted CP437 bytes borrowed for a single call. */
+typedef struct
+{
+   const char *data;
+   INT size;
+   BYTE attribute;
+} tODLiteralRun;
+
 /* Caller-owned logical page. Zero rows selects nonstop display. */
 typedef struct
 {
@@ -1321,6 +1329,7 @@ od_control;
  *    od_get_key()            - Inputs a key, optionally waiting for next key
  *    od_get_input()          - Obtains next input, with translation
  *    od_get_input_until()    - Obtains input before a session-time deadline
+ *    od_print_batch()      - Displays literal runs in temporary colors
  *    od_finish_page()      - Flushes a pending carriage return
  *    od_page_chunk()       - Outputs CP437 up to a page boundary
  *    od_pause()             - Waits for a key or Enter
@@ -1466,6 +1475,7 @@ ODAPIDEF BOOL ODCALL   od_get_dropfile_source(const tODCaller *caller,
                           tODDropSource *source);
 ODAPIDEF void ODCALL   od_free_dropfile(const tODCaller *caller);
 ODAPIDEF void ODCALL   od_init_from(const tODCaller *caller);
+ODAPIDEF BOOL ODCALL   od_print_batch(const tODLiteralRun *runs, INT count);
 ODAPIDEF BOOL ODCALL   od_finish_page(tODPager *page);
 ODAPIDEF INT ODCALL    od_page_chunk(tODPager *page, const char *data, INT size);
 ODAPIDEF INT ODCALL    od_pause(DWORD *key, const char *message,

@@ -240,6 +240,11 @@ impl Door {
     pub fn supports_cursor(&mut self) -> Result<bool> {
         self.session.supports_cursor()
     }
+    /// Display literal runs, restoring the previous PC attribute once.
+    pub fn print_batch(&mut self, runs: &[(&str, u8)]) -> Result<()> {
+        self.session.print_batch(runs)
+    }
+
     /// Display literal text in a temporary PC attribute when supported.
     pub fn print_literal(&mut self, text: impl fmt::Display, attribute: u8) -> Result<()> {
         self.session.print_literal(&text.to_string(), attribute)

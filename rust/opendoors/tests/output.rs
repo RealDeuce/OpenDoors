@@ -24,6 +24,14 @@ fn screen(d: &mut Door) -> Result<()> {
     d.print("!")?;
     assert_eq!(d.cell(0, 9)?.attribute, 4);
     assert_eq!(d.cell(0, 10)?.attribute, 0x1e);
+    assert!(matches!(
+        d.print_batch(&[("bad", 4), ("☃", 1)]),
+        Err(Error::Encoding)
+    ));
+    d.print_batch(&[("A", 4), ("B", 2)])?;
+    assert_eq!(d.cell(0, 11)?.attribute, 4);
+    assert_eq!(d.cell(0, 12)?.attribute, 2);
+    assert_eq!(d.attribute()?, Some(0x1e));
     d.set_attribute(7)?;
     d.set_cursor(1, 0)?;
     d.println("é┌─┐")?;

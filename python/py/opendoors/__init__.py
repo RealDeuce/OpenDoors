@@ -2197,6 +2197,12 @@ class Door:
         """Whether the caller supports cursor positioning."""
         return self._active.supports_cursor()
 
+    def print_batch(self, runs: Sequence[tuple[str, int]]) -> None:
+        """Display literal (text, PC attribute) pairs and restore color once."""
+        batch = [(text, int(attr) if isinstance(attr, Color)
+                  else _number("attribute", attr, 0, 255)) for text, attr in runs]
+        self._active.print_batch(batch)
+
     def print(self, text: str, *, fg: Color | None = None, bg: Color = Color.BLACK) -> None:
         """Display literal text on both screens."""
         attribute = _literal_attribute(fg, bg)

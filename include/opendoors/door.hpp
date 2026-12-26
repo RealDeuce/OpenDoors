@@ -211,6 +211,7 @@ public:
 
     bool supports_color() const;
     bool supports_cursor() const;
+    void print_batch(std::span<const literal_run> runs);
     void print_literal(std::string_view text, color foreground, color background = color::black);
     void print(std::string_view text);
     void println(std::string_view text = {});

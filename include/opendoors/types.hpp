@@ -48,6 +48,11 @@ public:
 enum class line_policy { strict, discard };
 enum class char_policy { printable, controls };
 
+struct literal_run {
+    std::string_view text;
+    unsigned char attribute;
+};
+
 struct read_options {
     bool echo{}, newline{}, no_edit{};
     unsigned char mask{}, cancel{};

@@ -125,6 +125,12 @@ typedef enum {
 [`od_send()`](api/od_send.md) reports completion, timeout, or failure.
 Use its separate byte count to track progress across calls.
 
+### `tODLiteralRun`
+
+[Batch display](api/od_print_batch.md) borrows `data` for the duration
+of one call. `size` counts CP437 bytes and `attribute` holds a packed PC
+color byte. Empty runs have no effect.
+
 ### `tODPager`
 
 Caller-owned state for [incremental pagination](api/od_page_chunk.md).

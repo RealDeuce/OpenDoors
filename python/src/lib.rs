@@ -470,6 +470,13 @@ impl Session {
     fn supports_cursor(&self, py: Python<'_>) -> PyResult<bool> {
         self.call(py, Door::supports_cursor)
     }
+    fn print_batch(&self, py: Python<'_>, runs: Vec<(String, u8)>) -> PyResult<()> {
+        let batch: Vec<_> = runs
+            .iter()
+            .map(|(text, attr)| (text.as_str(), *attr))
+            .collect();
+        self.call(py, |d| d.print_batch(&batch))
+    }
     fn literal(&self, py: Python<'_>, text: String, attribute: u8) -> PyResult<()> {
         self.call(py, |d| d.print_literal(text, attribute))
     }
@@ -936,7 +943,9 @@ impl Session {
         style: (bool, Option<u8>),
     ) -> PyResult<char> {
         let options = read_options((false, false, false, 0, 0, after.0, after.1), deadline);
-        self.call(py, |d| d.pause_with(message, enter_only, options, style.0, style.1))
+        self.call(py, |d| {
+            d.pause_with(message, enter_only, options, style.0, style.1)
+        })
     }
     #[pyo3(signature = (items, page_size, after, deadline))]
     fn select(
