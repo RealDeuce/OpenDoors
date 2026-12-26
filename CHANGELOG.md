@@ -8,6 +8,8 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Added C++ `hooks::set_chat_filter` so a door can decline an operator
+  chat request and still receive the cleanup callback.
 - Fixed password fields so Delete and Backspace keep shifted characters
   masked during redraw in all five languages.
 - Fixed a startup issue in C++, Go, Rust and Python where node zero

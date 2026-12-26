@@ -114,7 +114,16 @@ inline void install_hooks(tODControl& c, const hooks& h, bool notify)
     if (notify || h.before_chat)
         c.od_cbefore_chat = [] {
             notices.push(notification_kind::chat_started);
-            dispatch(handlers.before_chat);
+            if (auto filter = handlers.before_chat.target<chat_filter>()) {
+                try {
+                    if (!(*filter)()) callback_control->od_chat_active = false;
+                } catch (...) {
+                    callback_control->od_chat_active = false;
+                    capture_failure();
+                }
+            } else {
+                dispatch(handlers.before_chat);
+            }
         };
     if (notify || h.after_chat)
         c.od_cafter_chat = [] {

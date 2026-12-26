@@ -4,6 +4,7 @@
 #include "types.hpp"
 #include <array>
 #include <functional>
+#include <utility>
 #include <cstdint>
 
 namespace opendoors {
@@ -85,6 +86,15 @@ using personality_handler = std::function<void(personality_action)>;
 class startup_fields;
 class exit_fields;
 
+namespace detail {
+// Retain the predicate in the existing void callback slot. Only an
+// explicitly installed filter can veto a chat request.
+struct chat_filter {
+    std::function<bool()> allow;
+    bool operator()() const { return allow(); }
+};
+} // namespace detail
+
 struct hooks {
     std::function<void(exit_fields&)> before_exit;
     std::function<void()> before_chat, after_chat, before_shell,
@@ -94,6 +104,14 @@ struct hooks {
     std::function<void(std::string_view)> time_message;
     std::function<void(std::string_view, std::string_view)> config, command;
     std::function<bool(std::string_view)> command_flag;
+
+    void set_chat_filter(std::function<bool()> allow)
+    {
+        if (allow)
+            before_chat = detail::chat_filter{std::move(allow)};
+        else
+            before_chat = {};
+    }
 };
 
 } // namespace opendoors

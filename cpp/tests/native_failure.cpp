@@ -198,6 +198,7 @@ void graphics(door& d)
 
 extern "C" void ODCALL od_chat()
 {
+    control.od_chat_active = TRUE;
     control.od_cbefore_chat();
     control.od_cafter_chat();
 }
@@ -242,6 +243,22 @@ int main(int argc, char** argv)
         auto d = cfg.open();
         graphics(d);
         CHECK(closed == 1);
+    } else if (scenario == "chat_filter") {
+        int requests = 0, completions = 0;
+        hooks h;
+        h.set_chat_filter([&] {
+            if (++requests == 3) throw 42;
+            return requests == 1;
+        });
+        h.after_chat = [&] { ++completions; };
+        auto d = cfg.callbacks(h).open();
+        d.chat();
+        CHECK(control.od_chat_active);
+        d.chat();
+        CHECK(!control.od_chat_active);
+        try { d.chat(); CHECK(false); }
+        catch (int value) { CHECK(value == 42); }
+        CHECK(!control.od_chat_active && completions == 3);
     } else if (scenario == "callbacks") {
         int count = 0;
         hooks h;

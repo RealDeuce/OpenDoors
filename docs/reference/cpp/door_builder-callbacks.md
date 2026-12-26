@@ -10,7 +10,7 @@ door_builder& callbacks(hooks value);
 
 ## Description
 
-Supply a `hooks` value. Each member is a `std::function` with the signature below.
+Supply a `hooks` value. Each callback field is a `std::function` with the signature below.
 Leave unused members empty. Another call replaces the whole set. Keep referenced
 captures alive through shutdown. Copy any byte views you need after a callback
 returns.
@@ -28,6 +28,12 @@ returns.
 | `local_input` | `void(int)` | Observe an operator key code. |
 | `time_message` | `void(std::string_view)` | Handle a CP437 warning in place of the normal display. |
 | `configure`, `help` | `void()` | Signal work from the Windows frame thread. |
+
+Use `h.set_chat_filter([] { return false; })` to decline a chat request.
+The predicate replaces `before_chat`. Return true to enter chat. Returning
+false or throwing skips the conversation. Native cleanup still runs the
+`after_chat` hook. Pass an empty function to clear the filter. Assigning
+`before_chat` directly replaces the filter with an ordinary observer.
 
 Avoid reentering the session. In particular, never touch the door or native state
 from the frame thread. The startup and exit references are valid only during their
