@@ -886,7 +886,9 @@ class Sessions(unittest.TestCase):
                 assert d.read_int(0,20,default=0) == 0
                 assert d.pause(newline=False, fg=Color.RED) == "x"
                 assert d.select(["a", "b"]) == 1
-        """)], input=b"ac\x08bd\rya\r\nb\r\nc\r\nd\r\nx\r0200\r\n\r\nx2", capture_output=True,
+                from opendoors import ChoicePage
+                assert d.select_page(["a"], ChoicePage(total=1)) == (0, True)
+        """)], input=b"ac\x08bd\rya\r\nb\r\nc\r\nd\r\nx\r0200\r\n\r\nx21", capture_output=True,
             env=env, cwd=self.root, timeout=5)
         self.assertEqual(result.returncode, 0, result)
 

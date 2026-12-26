@@ -126,6 +126,7 @@ nav:
               - od_get_key: reference/api/od_get_key.md
               - od_get_input: reference/api/od_get_input.md
               - od_poll_input: reference/api/od_poll_input.md
+              - od_select_page: reference/api/od_select_page.md
               - od_fit_utf8: reference/api/od_fit_utf8.md
               - od_print_batch: reference/api/od_print_batch.md
               - od_finish_page: reference/api/od_finish_page.md
@@ -291,6 +292,7 @@ nav:
                   - door::set_door_deadline: reference/cpp/door-set_door_deadline.md
                   - door::read_int: reference/cpp/door-read_int.md
                   - door::select: reference/cpp/door-select.md
+                  - door::select_page: reference/cpp/door-select_page.md
                   - door::pause: reference/cpp/door-pause.md
                   - door::answer_with: reference/cpp/door-answer_with.md
                   - door::read_char: reference/cpp/door-read_char.md
@@ -479,6 +481,7 @@ nav:
                   - Door.SetDoorDeadline: reference/go/Door-SetDoorDeadline.md
                   - Door.ReadInt: reference/go/Door-ReadInt.md
                   - Door.Select: reference/go/Door-Select.md
+                  - Door.SelectPage: reference/go/Door-SelectPage.md
                   - Door.Pause: reference/go/Door-Pause.md
                   - Door.PauseWith: reference/go/Door-PauseWith.md
                   - Door.AnswerWith: reference/go/Door-AnswerWith.md
@@ -678,6 +681,7 @@ nav:
                   - Door.set_door_deadline: reference/python/Door-set_door_deadline.md
                   - Door.read_int: reference/python/Door-read_int.md
                   - Door.select: reference/python/Door-select.md
+                  - Door.select_page: reference/python/Door-select_page.md
                   - Door.pause: reference/python/Door-pause.md
                   - Door.read_char: reference/python/Door-read_char.md
                   - Door.read_cp437: reference/python/Door-read_cp437.md
@@ -983,6 +987,7 @@ nav:
                   - Door::set_door_deadline: reference/rust/Door-set_door_deadline.md
                   - Door::read_int: reference/rust/Door-read_int.md
                   - Door::select: reference/rust/Door-select.md
+                  - Door::select_page: reference/rust/Door-select_page.md
                   - Door::pause: reference/rust/Door-pause.md
                   - Door::pause_with: reference/rust/Door-pause_with.md
                   - Door::answer_with: reference/rust/Door-answer_with.md
@@ -1093,6 +1098,7 @@ nav:
                   - Popup::choose: reference/rust/Popup-choose.md
                   - Popup::door: reference/rust/Popup-door.md
                   - BitmapMode::new: reference/rust/BitmapMode-new.md
+                  - ChoicePage::new: reference/rust/ChoicePage-new.md
                   - BitmapMode::aspect: reference/rust/BitmapMode-aspect.md
                   - Door::open_bitmap: reference/rust/Door-open_bitmap.md
                   - Bitmap::present: reference/rust/Bitmap-present.md

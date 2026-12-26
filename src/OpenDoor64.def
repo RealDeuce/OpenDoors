@@ -139,3 +139,4 @@ EXPORTS
    od_finish_page @132
    od_print_batch @133
    od_fit_utf8 @134
+   od_select_page @135

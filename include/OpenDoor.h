@@ -571,6 +571,7 @@ typedef struct
 #define OD_READ_TIMEOUT       2
 #define OD_READ_CANCELLED     3
 #define OD_READ_INVALID       4
+#define OD_READ_PAGE              5
 
 typedef struct
 {
@@ -1252,6 +1253,15 @@ typedef struct
    BYTE attribute;
 } tODLiteralRun;
 
+/* Supply exactly one page of labels and an absolute first record. */
+typedef struct
+{
+   DWORD first, total;
+   WORD size;
+   BYTE label_attribute, prompt_attribute;
+   const char *previous, *next, *quit;
+} tODChoicePage;
+
 /* Caller-owned logical page. Zero rows selects nonstop display. */
 typedef struct
 {
@@ -1333,6 +1343,7 @@ od_control;
  *    od_finish_page()      - Flushes a pending carriage return
  *    od_page_chunk()       - Outputs CP437 up to a page boundary
  *    od_pause()             - Waits for a key or Enter
+ *    od_select_page()       - Chooses from a single page of labels
  *    od_select()            - Chooses from numbered text pages
  *    od_read_integer()      - Reads a bounded signed decimal integer
  *    od_read_prompt()       - Reads an editable line, character or answer
@@ -1482,6 +1493,9 @@ ODAPIDEF BOOL ODCALL   od_finish_page(tODPager *page);
 ODAPIDEF INT ODCALL    od_page_chunk(tODPager *page, const char *data, INT size);
 ODAPIDEF INT ODCALL    od_pause(DWORD *key, const char *message,
                           BOOL enter_only, const tODReadOptions *options);
+ODAPIDEF INT ODCALL    od_select_page(DWORD *index, const char *const *items,
+                          WORD count, const tODChoicePage *page,
+                          const tODReadOptions *options);
 ODAPIDEF INT ODCALL    od_select(WORD *index, const char *const *items,
                           WORD count, WORD page_size, const tODReadOptions *options);
 ODAPIDEF INT ODCALL    od_read_integer(INT32 *result, INT32 minimum,

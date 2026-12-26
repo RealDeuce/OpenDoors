@@ -2,6 +2,7 @@
 #define OPENDOORS_TYPES_HPP
 
 #include <chrono>
+#include <cstdint>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -47,6 +48,13 @@ public:
 
 enum class line_policy { strict, discard };
 enum class char_policy { printable, controls };
+
+struct choice_page {
+    std::uint32_t first{}, total{};
+    unsigned short size{9};
+    unsigned char label_attribute{7}, prompt_attribute{7};
+    std::string_view previous{"[P]rev "}, next{"[N]ext "}, quit{"[Q]uit"};
+};
 
 struct literal_run {
     std::string_view text;

@@ -153,3 +153,6 @@ constant	input	Pause newline and attribute policy	OD_PAUSE_INLINE OD_PAUSE_ATTRI
 type	display	Counted literal display runs	tODLiteralRun
 function	display	Batch literal text in temporary colors	od_print_batch
 function	codec	Fit decomposed UTF-8 labels with optional substitution	od_fit_utf8
+type	input	Current selection page and prompts	tODChoicePage
+function	input	Select one page of numbered text on demand	od_select_page
+constant	input	Selection navigation	OD_READ_PAGE

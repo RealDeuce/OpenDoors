@@ -27,6 +27,7 @@ CASES = [
     ("page-binary", "off", False, 20, 45),
     ("page-raw", "off", False, 20, 45),
     ("pager", "off", False, 20, 45),
+    ("on-demand", "avatar", False, 20, 45),
     ("choices", "off", False, 20, 45),
     ("integer", "off", False, 20, 45),
     ("edit-warning", "off", True, 20, 45),
@@ -211,6 +212,8 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder, policy):
                 keys = b"xp"
             if scenario == "pager":
                 keys = b"x=qp"
+            if scenario == "on-demand":
+                keys = b"npn1qp"
             if scenario == "choices":
                 keys = b"\x1b[Ax\r\nnpn21qp"
             if scenario == "integer":
@@ -402,6 +405,11 @@ def exercise(language, program, case, root):
               prefix + prompt + expected_page * (len(b"A\r\nB\nC\r\nD\rE\n\fF\r")+1))
     elif scenario == "pager":
         equal("pager boundaries", wire, prompt + b"A\r\nMore?\r\nBMore?\r\nC\r\nD\r\n!E\r\nEnd?\r\n")
+    elif scenario == "on-demand":
+        color = b"\x16\x01"
+        first = color+b"\x04"+b"1. A\r\n2. B\r\n"+color+b"\x02< > Q\r\n"+color+b"\x07"
+        last = color+b"\x04"+b"1. C\r\n"+color+b"\x02< Q\r\n"+color+b"\x07"
+        equal("dynamic selection", wire, prompt+color+b"\x07"+(first+last)*2+last)
     elif scenario == "choices":
         first = b"1. One\r\n2. Two\r\n[N]ext [Q]uit\r\n"
         last = b"1. Three\r\n[P]rev [Q]uit\r\n"

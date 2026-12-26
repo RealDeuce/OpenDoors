@@ -267,3 +267,5 @@ EXPORTS
    od_print_batch=_od_print_batch@8 @261
    _od_fit_utf8@16=_od_fit_utf8@16 @262
    od_fit_utf8=_od_fit_utf8@16 @263
+   _od_select_page@20=_od_select_page@20 @264
+   od_select_page=_od_select_page@20 @265

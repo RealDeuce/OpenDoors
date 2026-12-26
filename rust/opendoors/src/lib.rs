@@ -80,7 +80,7 @@ pub use hooks::{
     OperatorKeys, TimeMessageHook,
 };
 pub use input::{
-    ByteEvent, ByteKey, Connection, InputEvent, InputMode, InputSource, InputWait, Key,
+    ByteEvent, ByteKey, ChoicePage, Connection, InputEvent, InputMode, InputSource, InputWait, Key,
     ReadOptions, TimedInput,
 };
 pub use output::{

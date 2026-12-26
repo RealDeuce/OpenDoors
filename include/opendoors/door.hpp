@@ -269,6 +269,8 @@ public:
     char32_t pause(std::string_view message, bool enter_only, read_options options,
         bool newline, std::optional<unsigned char> attribute = {});
     char32_t pause(std::string_view message = {}, bool enter_only = false, read_options options = {});
+    std::optional<std::pair<std::uint32_t, bool>> select_page(
+        std::span<const std::string_view> items, const choice_page& page, read_options options = {});
     std::optional<std::size_t> select(std::span<const std::string_view> items,
         std::size_t page_size = 9, read_options options = {});
     std::optional<std::int32_t> read_int(std::int32_t minimum, std::int32_t maximum,

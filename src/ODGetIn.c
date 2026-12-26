@@ -1272,6 +1272,76 @@ ODAPIDEF INT ODCALL od_pause(DWORD *key, const char *message,
    return status;
 }
 
+ODAPIDEF INT ODCALL od_select_page(DWORD *index, const char *const *items,
+   WORD count, const tODChoicePage *page, const tODReadOptions *options)
+{
+   static const char numbers[] = "1. 2. 3. 4. 5. 6. 7. 8. 9. ";
+   tODLiteralRun runs[31];
+   tODReadOptions o;
+   char keys[13], answer[2];
+   INT status, j = 0;
+   WORD i;
+   DWORD left;
+
+   if(!index || !items || !page || !options) goto invalid;
+   if(!page->size || page->size > 9 || page->first >= page->total
+      || page->first % page->size) goto invalid;
+   left = page->total - page->first;
+   if(count != (left < page->size ? left : page->size)) goto invalid;
+   for(i = 0; i < count; ++i)
+   {
+      if(!items[i]) goto invalid;
+      keys[i] = (char)('1' + i);
+      runs[j].data = numbers + 3*i;
+      runs[j].size = 3;
+      runs[j++].attribute = page->label_attribute;
+      runs[j].data = items[i];
+      runs[j].size = (INT)strlen(items[i]);
+      runs[j++].attribute = page->label_attribute;
+      runs[j].data = "\r\n";
+      runs[j].size = 2;
+      runs[j++].attribute = page->label_attribute;
+   }
+   if(page->first)
+   {
+      keys[i++] = 'P';
+      runs[j++].data = page->previous ? page->previous : "[P]rev ";
+   }
+   if(left > count)
+   {
+      keys[i++] = 'N';
+      runs[j++].data = page->next ? page->next : "[N]ext ";
+   }
+   keys[i++] = 'Q';
+   keys[i] = 0;
+   runs[j++].data = page->quit ? page->quit : "[Q]uit";
+   runs[j++].data = "\r\n";
+   for(i = count * 3; i < j; ++i)
+   {
+      runs[i].size = (INT)strlen(runs[i].data);
+      runs[i].attribute = page->prompt_attribute;
+   }
+   if(!od_print_batch(runs, j)) return OD_READ_ERROR;
+   o = *options;
+   o.flags &= OD_READ_DEADLINE | OD_READ_LOCAL_CR | OD_READ_REMOTE_CR;
+   o.mask = 0;
+   o.cancel = 27;
+   status = od_read_prompt(answer, sizeof(answer), keys, &o);
+   if(status != OD_READ_OK) return status;
+   if(*answer == 'Q') return OD_READ_CANCELLED;
+   if(*answer == 'P') *index = page->first - page->size;
+   else if(*answer == 'N') *index = page->first + count;
+   else
+   {
+      *index = page->first + (*answer - '1');
+      return OD_READ_OK;
+   }
+   return OD_READ_PAGE;
+invalid:
+   od_control.od_error = ERR_PARAMETER;
+   return OD_READ_ERROR;
+}
+
 ODAPIDEF INT ODCALL od_select(WORD *index, const char *const *items,
    WORD count, WORD page_size, const tODReadOptions *options)
 {

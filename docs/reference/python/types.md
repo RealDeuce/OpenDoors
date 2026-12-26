@@ -1200,6 +1200,13 @@ label = fit_text(door.user.display_name, 18, replacement="?") or "Guest"
 door.println(label, fg=Color.YELLOW)
 ```
 
+## ChoicePage
+
+Pass `total` and optionally `size` (default 9) and `first` (default 0).
+The [selection](Door-select_page.md) uses `label_attribute` and
+`prompt_attribute` for temporary PC colors. Both default to 7.
+Change `previous`, `next` and `quit` to replace the P, N and Q legends.
+
 ## Pager
 
 Pass `rows` and optionally `lines` to account for a header. Reuse this

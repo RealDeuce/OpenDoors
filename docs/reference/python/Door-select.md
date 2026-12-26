@@ -18,6 +18,8 @@ available. Unavailable choices are ignored. Q and Escape cancel.
 
 The optional deadline is absolute session time. The kernel continues servicing the session.
 
+Use [one page at a time](Door-select_page.md) for larger collections or custom navigation text and colors.
+
 ## Return value
 
 Returns the zero-based index in the original sequence. Cancellation returns None.

@@ -39,7 +39,7 @@ __all__ = [
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitInfo", "ExitLevels",
     "ExitReason", "TimeSource", "TimeBudget", "exit_info", "add_arguments", "fit_text", "is_stream_socket",
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
-    "Pager", "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
+    "ChoicePage", "Pager", "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
     "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
     "ListingColors", "LocalScreen", "LogMessage", "MenuAction", "MenuResult", "MissingFile",
     "MouseButtons", "MultilineOptions", "NativeError", "Notification", "NotificationKind",
@@ -754,6 +754,19 @@ class SystemInfo:
     event_days: int = 0
     event_force: bool = False
     event_last_run: str = ""
+
+
+@dataclass(slots=True)
+class ChoicePage:
+    """Numbered page of choices with absolute indices and PC attributes."""
+    total: int
+    size: int = 9
+    first: int = 0
+    label_attribute: int = 7
+    prompt_attribute: int = 7
+    previous: str = "[P]rev "
+    next: str = "[N]ext "
+    quit: str = "[Q]uit"
 
 
 @dataclass(slots=True)
@@ -2427,6 +2440,25 @@ class Door:
         with self._operation() as session:
             try:
                 return session.pause(message, enter_only, after, deadline, (newline, attribute))
+            finally:
+                self._after_cr.clear()
+
+    def select_page(self, items: Sequence[str], page: ChoicePage, *,
+                    deadline: timedelta | None = None) -> tuple[int, bool] | None:
+        """Return (index, selected), or None on Q or Escape.
+
+        When selected is false, fetch a new page starting at index.
+        """
+        if isinstance(items, str):
+            raise TypeError("expected a sequence of labels")
+        _number("count", len(items), 1, 9)
+        after = self._prompt_sources(deadline)
+        with self._operation() as session:
+            try:
+                return session.select_page(items, (page.total, page.size, page.first),
+                                           (page.previous, page.next, page.quit),
+                                           (page.label_attribute, page.prompt_attribute),
+                                           after, deadline)
             finally:
                 self._after_cr.clear()
 

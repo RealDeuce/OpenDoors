@@ -4234,6 +4234,19 @@
     },
     {
       "kind": "constant",
+      "name": "OD_READ_PAGE",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
       "name": "OD_READ_REMOTE_CR",
       "platforms": [
         "windows",
@@ -10205,6 +10218,20 @@
     },
     {
       "kind": "function",
+      "name": "od_select_page",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "input.interactive"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_send",
       "platforms": [
         "windows",
@@ -11172,6 +11199,20 @@
     {
       "kind": "type",
       "name": "tODCaller",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.compile",
+        "surface.abi"
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "tODChoicePage",
       "platforms": [
         "windows",
         "unix",

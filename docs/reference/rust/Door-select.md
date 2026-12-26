@@ -21,6 +21,8 @@ available. Unavailable choices are ignored. Q and Escape cancel.
 Only the absolute session deadline and pending CRLF state apply from
 the read options. Input is silent. The kernel continues servicing the session.
 
+Use [one page at a time](Door-select_page.md) for larger collections or custom navigation text and colors.
+
 ## Return value
 
 Returns the zero-based index in the original sequence. Cancellation returns None.

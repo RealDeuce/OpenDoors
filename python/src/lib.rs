@@ -947,6 +947,26 @@ impl Session {
             d.pause_with(message, enter_only, options, style.0, style.1)
         })
     }
+    #[allow(clippy::too_many_arguments)]
+    #[pyo3(signature = (items, bounds, legends, colors, after, deadline))]
+    fn select_page(
+        &self,
+        py: Python<'_>,
+        items: Vec<String>,
+        bounds: (u32, u16, u32),
+        legends: (String, String, String),
+        colors: (u8, u8),
+        after: (bool, bool),
+        deadline: Option<Duration>,
+    ) -> PyResult<Option<(u32, bool)>> {
+        let mut page = od::ChoicePage::new(bounds.0, bounds.1);
+        page.first = bounds.2;
+        (page.previous, page.next, page.quit) = legends;
+        (page.label_attribute, page.prompt_attribute) = colors;
+        let labels = items.iter().map(String::as_str).collect::<Vec<_>>();
+        let options = read_options((false, false, false, 0, 0, after.0, after.1), deadline);
+        self.call(py, |d| d.select_page(&labels, &page, options))
+    }
     #[pyo3(signature = (items, page_size, after, deadline))]
     fn select(
         &self,

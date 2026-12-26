@@ -485,6 +485,10 @@ The result is available.
 
 The absolute deadline passed. Already consumed characters are discarded.
 
+### `OD_READ_PAGE`
+
+The caller chose another page. The output index is its first record.
+
 ### `OD_READ_CANCELLED`
 
 The configured cancel key interrupted the prompt.

@@ -279,6 +279,7 @@ def reference_symbols(
         "tODPager",
         "tODGeometry",
         "tODCaller",
+        "tODChoicePage",
         "tODLiteralRun",
         "tODDropSource",
         "tODFileLock",

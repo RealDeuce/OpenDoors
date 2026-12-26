@@ -63,6 +63,7 @@ pub const OD_READ_OK: u32 = 1;
 pub const OD_READ_TIMEOUT: u32 = 2;
 pub const OD_READ_CANCELLED: u32 = 3;
 pub const OD_READ_INVALID: u32 = 4;
+pub const OD_READ_PAGE: u32 = 5;
 pub const OD_SIZE_DEFAULT: u32 = 0;
 pub const OD_SIZE_SUPPLIED: u32 = 1;
 pub const OD_SIZE_DETECTED: u32 = 2;
@@ -773,6 +774,18 @@ pub struct tODLiteralRun {
 }
 #[repr(C)]
 #[derive(Copy, Clone)]
+pub struct tODChoicePage {
+    pub first: DWORD,
+    pub total: DWORD,
+    pub size: WORD,
+    pub label_attribute: BYTE,
+    pub prompt_attribute: BYTE,
+    pub previous: *const ::std::os::raw::c_char,
+    pub next: *const ::std::os::raw::c_char,
+    pub quit: *const ::std::os::raw::c_char,
+}
+#[repr(C)]
+#[derive(Copy, Clone)]
 pub struct tODPager {
     pub rows: WORD,
     pub lines: WORD,
@@ -1080,6 +1093,15 @@ unsafe extern "C" {
         key: *mut DWORD,
         message: *const ::std::os::raw::c_char,
         enter_only: BOOL,
+        options: *const tODReadOptions,
+    ) -> INT;
+}
+unsafe extern "C" {
+    pub fn od_select_page(
+        index: *mut DWORD,
+        items: *const *const ::std::os::raw::c_char,
+        count: WORD,
+        page: *const tODChoicePage,
         options: *const tODReadOptions,
     ) -> INT;
 }

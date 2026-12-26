@@ -122,6 +122,44 @@ pub struct ByteEvent {
     pub key: ByteKey,
 }
 
+/// One page of a numbered selection, with packed PC attributes.
+#[derive(Debug, Clone)]
+#[non_exhaustive]
+pub struct ChoicePage {
+    /// Absolute zero-based start, divisible by the page size.
+    pub first: u32,
+    /// Record count across all pages.
+    pub total: u32,
+    /// Maximum labels per page, one through nine.
+    pub size: u16,
+    /// Number and label color.
+    pub label_attribute: u8,
+    /// Navigation color.
+    pub prompt_attribute: u8,
+    /// Previous page legend, including any separator.
+    pub previous: String,
+    /// Next page legend, including any separator.
+    pub next: String,
+    /// Cancellation legend.
+    pub quit: String,
+}
+
+impl ChoicePage {
+    /// Start at record zero with standard navigation legends.
+    pub fn new(total: u32, size: u16) -> Self {
+        Self {
+            first: 0,
+            total,
+            size,
+            label_attribute: 7,
+            prompt_attribute: 7,
+            previous: "[P]rev ".into(),
+            next: "[N]ext ".into(),
+            quit: "[Q]uit".into(),
+        }
+    }
+}
+
 /// Editing and display policy for an individual prompt. The default is silent.
 #[derive(Debug, Default, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
@@ -163,6 +201,18 @@ impl Door {
     ) -> Result<char> {
         self.session
             .pause(message, enter_only, options, newline, attribute)
+    }
+
+    /// Show just the supplied page. Returns (absolute index, selected).
+    /// When selected is false, fetch the page starting at that index.
+    /// Q or Escape returns None.
+    pub fn select_page(
+        &mut self,
+        items: &[&str],
+        page: &ChoicePage,
+        options: ReadOptions,
+    ) -> Result<Option<(u32, bool)>> {
+        self.session.select_page(items, page, options)
     }
 
     /// Choose from numbered pages of one to nine labels. Return the original

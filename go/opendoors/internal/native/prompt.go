@@ -13,6 +13,7 @@ import (
 )
 
 const (
+	ReadPage      = C.OD_READ_PAGE
 	ReadOK        = C.OD_READ_OK
 	ReadInvalid   = C.OD_READ_INVALID
 	ReadTimeout   = C.OD_READ_TIMEOUT
@@ -90,6 +91,31 @@ func Pause(text string, enterOnly bool, options PromptOptions, newline bool, att
 	status := C.od_pause(&key, msg, C.BOOL(flag(enterOnly)), &o)
 	C.od_set_input_utf8(0)
 	return rune(key), int(status), int(C.odgo_boolean(flag(status != C.OD_READ_ERROR)))
+}
+
+func SelectPage(text []string, first, total uint32, size uint16, label, prompt byte, options PromptOptions) (uint32, int, int) {
+	o := options.native()
+	n := len(text) - 3
+	ptrs := make([]*C.char, len(text))
+	for i, v := range text {
+		if i < n || v != "" {
+			ptrs[i] = C.CString(v)
+			defer C.free(unsafe.Pointer(ptrs[i]))
+		}
+	}
+	page := C.tODChoicePage{first: C.DWORD(first), total: C.DWORD(total), size: C.WORD(size),
+		label_attribute: C.BYTE(label), prompt_attribute: C.BYTE(prompt),
+		previous: ptrs[n], next: ptrs[n+1], quit: ptrs[n+2]}
+	var index C.DWORD
+	if code := Flush(); code != 0 {
+		return 0, 0, code
+	}
+	_, _, _, _, utf := Terminal()
+	C.odgo_begin()
+	C.od_set_input_utf8(C.BOOL(flag(utf)))
+	status := C.od_select_page(&index, &ptrs[0], C.WORD(n), &page, &o)
+	C.od_set_input_utf8(0)
+	return uint32(index), int(status), int(C.odgo_boolean(flag(status != C.OD_READ_ERROR)))
 }
 
 func Select(labels []string, pageSize int, options PromptOptions) (int, int, int) {

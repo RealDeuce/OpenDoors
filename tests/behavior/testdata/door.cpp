@@ -263,6 +263,19 @@ try {
         assert(d.page_chunk(page,"E\nskip")==2);
         assert(d.pause("End?")=='q');
     }
+    if (scenario == "on-demand") {
+        choice_page page{65536,65539,2,4,2,"< ","> ","Q"};
+        std::string_view labels[]{"A","B","C"};
+        d.set_attribute(7);
+        for (;;) {
+            auto items = page.first==65536 ? std::span(labels).first(2) : std::span(labels).last(1);
+            auto result = d.select_page(items,page);
+            assert(result);
+            page.first = result->first;
+            if (result->second) break;
+        }
+        assert(page.first==65538 && !d.select_page(std::span(labels).last(1),page));
+    }
     if (scenario == "choices") {
         std::string_view items[]{"One","Two","Three"};
         assert(d.pause("Any?") == 0);

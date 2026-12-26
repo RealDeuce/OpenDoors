@@ -248,6 +248,17 @@ with config as door:
         assert not rest and not page.rows
         assert door.page_chunk(Pager(1), b"E\nskip") == 2
         assert door.pause("End?") == "q"
+    if scenario == "on-demand":
+        from opendoors import ChoicePage
+        page = ChoicePage(total=65539, size=2, first=65536, previous="< ", next="> ", quit="Q",
+                          label_attribute=4, prompt_attribute=2)
+        door.set_attribute(7)
+        while True:
+            labels = ["A","B"] if page.first == 65536 else ["C"]
+            page.first, selected = door.select_page(labels, page)
+            if selected:
+                break
+        assert page.first == 65538 and door.select_page(["C"], page) is None
     if scenario == "choices":
         assert door.pause("Any?") == "\0"
         assert door.pause("Enter?", enter_only=True) == "\r"

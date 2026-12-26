@@ -107,6 +107,23 @@ Decision returned by the before-chat callback.
 | `Enter` | Enter the native chat loop. |
 | `Cancel` | Skip the input loop. The after-chat callback still runs. |
 
+## ChoicePage
+
+One page of a numbered selection, with packed PC attributes. This struct is non-exhaustive.
+
+Methods · [`new`](ChoicePage-new.md)
+
+| Member | Meaning |
+| --- | --- |
+| `first: u32` | Absolute zero-based start, divisible by the page size. |
+| `total: u32` | Record count across all pages. |
+| `size: u16` | Maximum labels per page, one through nine. |
+| `label_attribute: u8` | Number and label color. |
+| `prompt_attribute: u8` | Navigation color. |
+| `previous: String` | Previous page legend, including any separator. |
+| `next: String` | Next page legend, including any separator. |
+| `quit: String` | Cancellation legend. |
+
 ## Color
 
 IBM PC palette. A bright background can blink on legacy terminals.

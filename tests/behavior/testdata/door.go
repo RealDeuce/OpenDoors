@@ -360,6 +360,25 @@ func main() {
 				panic("abort")
 			}
 		}
+		if scenario == "on-demand" {
+			p := od.ChoicePage{First: 65536, Total: 65539, Size: 2, LabelAttribute: 4, PromptAttribute: 2, Previous: "< ", Next: "> ", Quit: "Q"}
+			check(d.SetAttribute(7))
+			for {
+				items := []string{"C"}
+				if p.First == 65536 {
+					items = []string{"A", "B"}
+				}
+				index, selected, err := d.SelectPage(items, p, od.ReadOptions{})
+				check(err)
+				p.First = index
+				if selected {
+					break
+				}
+			}
+			if _, _, err := d.SelectPage([]string{"C"}, p, od.ReadOptions{}); p.First != 65538 || err != od.ErrCancelled {
+				panic("page")
+			}
+		}
 		if scenario == "choices" {
 			items := []string{"One", "Two", "Three"}
 			o := od.ReadOptions{}

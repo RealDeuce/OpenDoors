@@ -397,6 +397,24 @@ fn main() -> Result<()> {
         assert_eq!(d.page_chunk(&mut page, b"E\nskip")?, 2);
         assert_eq!(d.pause("End?", false, o)?, 'q');
     }
+    if scenario == "on-demand" {
+        let mut p = opendoors::ChoicePage::new(65539, 2);
+        p.first = 65536;
+        p.label_attribute = 4;
+        p.prompt_attribute = 2;
+        p.previous = "< ".into();
+        p.next = "> ".into();
+        p.quit = "Q".into();
+        d.set_attribute(7)?;
+        loop {
+            let labels: &[&str] = if p.first == 65536 { &["A","B"] } else { &["C"] };
+            let (index, selected) = d.select_page(labels, &p, Default::default())?.unwrap();
+            p.first = index;
+            if selected { break; }
+        }
+        assert_eq!(p.first, 65538);
+        assert!(d.select_page(&["C"], &p, Default::default())?.is_none());
+    }
     if scenario == "choices" {
         let items = ["One", "Two", "Three"];
         let o = opendoors::ReadOptions::default();

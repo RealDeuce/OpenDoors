@@ -189,6 +189,8 @@ fn child() -> Result<()> {
             ));
             assert_eq!(d.read_int(0..=20, Some(0), None, o)?, Some(0));
             assert!(d.pause_with("\0", false, o, false, Some(4)).is_err());
+            let p = opendoors::ChoicePage::new(2, 2);
+            assert!(d.select_page(&["short"], &p, o).is_err());
             assert_eq!(d.pause("?", false, o)?, 'x');
             assert_eq!(d.select(&["a", "b"], 2, o)?, Some(1));
         }

@@ -19,6 +19,8 @@ available. Unavailable choices are ignored. Q and Escape cancel.
 Only the absolute session deadline and pending CRLF state apply from
 the read options. Input is silent. The kernel continues servicing the session.
 
+Use [one page at a time](od_select_page.md) for larger collections or custom navigation text and colors.
+
 ## Return value
 
 On OD_READ_OK the output pointer receives the zero-based index in the original sequence. Cancellation returns OD_READ_CANCELLED.

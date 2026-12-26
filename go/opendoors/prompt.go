@@ -64,6 +64,50 @@ func (d *Door) PauseWith(message string, enterOnly bool, o ReadOptions, newline 
 	return key, s.promptResult(status, code)
 }
 
+// ChoicePage describes one aligned page of up to nine records.
+// Empty navigation strings use the default P, N and Q legends.
+type ChoicePage struct {
+	First, Total                    uint32
+	Size                            uint16
+	LabelAttribute, PromptAttribute byte
+	Previous, Next, Quit            string
+	_                               struct{}
+}
+
+// SelectPage returns an absolute index and true for a selection.
+// False with no error requests the page starting at the returned index.
+// Q or Escape returns ErrCancelled.
+func (d *Door) SelectPage(items []string, p ChoicePage, o ReadOptions) (uint32, bool, error) {
+	if len(items) < 1 || len(items) > 9 {
+		return 0, false, ErrInvalidParameter
+	}
+	s, err := d.enter()
+	if err != nil {
+		return 0, false, err
+	}
+	defer s.mu.Unlock()
+	opts, err := s.prepareRead(o)
+	if err != nil {
+		return 0, false, err
+	}
+	labels := make([]string, len(items)+3)
+	copy(labels, items)
+	copy(labels[len(items):], []string{p.Previous, p.Next, p.Quit})
+	for i, text := range labels {
+		labels[i], err = s.encoded(text)
+		if err != nil {
+			return 0, false, err
+		}
+	}
+	index, status, code := native.SelectPage(labels, p.First, p.Total, p.Size, p.LabelAttribute, p.PromptAttribute, opts)
+	nav := status == native.ReadPage
+	if nav {
+		status = native.ReadOK
+	}
+	err = s.promptResult(status, code)
+	return index, !nav && err == nil, err
+}
+
 // Select shows one to nine labels per page and returns the original
 // zero-based index. Q or Escape returns ErrCancelled. Only the deadline applies.
 func (d *Door) Select(items []string, pageSize int, o ReadOptions) (int, error) {

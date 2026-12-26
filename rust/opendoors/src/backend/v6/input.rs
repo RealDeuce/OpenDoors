@@ -250,6 +250,56 @@ impl Session {
         char::from_u32(key).ok_or(Error::Encoding)
     }
 
+    pub(crate) fn select_page(
+        &mut self,
+        items: &[&str],
+        page: &crate::ChoicePage,
+        options: crate::ReadOptions,
+    ) -> Result<Option<(u32, bool)>> {
+        if !(1..=9).contains(&items.len()) {
+            return Err(Error::InvalidParameter("page count"));
+        }
+        let o = self.prepare_read(options, false, None)?;
+        let encode = |s: &str| {
+            std::ffi::CString::new(text::encode(s, self.errors)?)
+                .map_err(|_| Error::InvalidParameter("selection text"))
+        };
+        let labels = items
+            .iter()
+            .copied()
+            .map(encode)
+            .collect::<Result<Vec<_>>>()?;
+        let pointers = labels.iter().map(|s| s.as_ptr()).collect::<Vec<_>>();
+        let previous = encode(&page.previous)?;
+        let next = encode(&page.next)?;
+        let quit = encode(&page.quit)?;
+        let p = sys::tODChoicePage {
+            first: page.first,
+            total: page.total,
+            size: page.size,
+            label_attribute: page.label_attribute,
+            prompt_attribute: page.prompt_attribute,
+            previous: previous.as_ptr(),
+            next: next.as_ptr(),
+            quit: quit.as_ptr(),
+        };
+        let mut index = 0;
+        // SAFETY: The labels, legends and exclusive index live through this call.
+        let (status, code) = self.call(|ptr| unsafe {
+            (*ptr).od_error = 0;
+            sys::od_set_input_utf8((*ptr).od_cp437_to_utf8_out);
+            let rc =
+                sys::od_select_page(&mut index, pointers.as_ptr(), pointers.len() as u16, &p, &o);
+            sys::od_set_input_utf8(0);
+            (rc as u32, (*ptr).od_error)
+        })?;
+        let selected = status != sys::OD_READ_PAGE;
+        let result = if selected { status } else { sys::OD_READ_OK };
+        Ok(self
+            .completed_read(result, code)?
+            .then_some((index, selected)))
+    }
+
     pub(crate) fn select(
         &mut self,
         items: &[&str],

@@ -822,3 +822,6 @@ constant	OD_PAUSE_ATTRIBUTE	windows,unix,dos16,dos32	adapter	Pause newline and a
 type	tODLiteralRun	windows,unix,dos16,dos32	adapter	Counted literal display runs	check_abi.py,output.rs
 function	od_print_batch	windows,unix,dos16,dos32	adapter	Batch literal text in temporary colors	check_abi.py,output.rs
 function	od_fit_utf8	windows,unix,dos16,dos32	adapter	Fit decomposed UTF-8 labels with optional substitution	check_abi.py,codec.rs
+type	tODChoicePage	windows,unix,dos16,dos32	adapter	Current selection page and prompts	check_abi.py,input.rs
+function	od_select_page	windows,unix,dos16,dos32	adapter	Select one page of numbered text on demand	check_abi.py,input.rs
+constant	OD_READ_PAGE	windows,unix,dos16,dos32	adapter	Selection navigation	check_abi.py,input.rs

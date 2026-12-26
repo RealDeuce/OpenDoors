@@ -388,6 +388,21 @@ int main(int argc, char **argv)
       assert(od_page_chunk(&page,"E\nskip",6)==2);
       assert(od_pause(&k,"End?",FALSE,&o)==OD_READ_OK && k=='q');
    }
+   if(!strcmp(scenario,"on-demand"))
+   {
+      tODChoicePage p={65536,65539,2,4,2,"< ","> ","Q"};
+      tODReadOptions o={0};
+      const char *first[]={"A","B"}, *last[]={"C"};
+      DWORD index=0;
+      int rc;
+      od_set_attrib(7);
+      do {
+         rc=od_select_page(&index,p.first==65536?first:last,p.first==65536?2:1,&p,&o);
+         p.first=index;
+      } while(rc==OD_READ_PAGE);
+      assert(rc==OD_READ_OK && index==65538);
+      assert(od_select_page(&index,last,1,&p,&o)==OD_READ_CANCELLED);
+   }
    if(!strcmp(scenario, "choices"))
    {
       tODReadOptions o = {0};

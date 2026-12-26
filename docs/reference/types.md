@@ -131,6 +131,15 @@ Use its separate byte count to track progress across calls.
 of one call. `size` counts CP437 bytes and `attribute` holds a packed PC
 color byte. Empty runs have no effect.
 
+### `tODChoicePage`
+
+For [one page of choices](api/od_select_page.md), `total` and `first`
+are the 32-bit record count and page offset. `size` is the maximum number
+of labels from one through nine. `label_attribute` and `prompt_attribute`
+are packed PC colors. Use 7 for light gray on black. The borrowed CP437
+strings `previous`, `next` and `quit` replace the P, N and Q legends.
+A null pointer keeps the built-in text.
+
 ### `tODPager`
 
 Caller-owned state for [incremental pagination](api/od_page_chunk.md).

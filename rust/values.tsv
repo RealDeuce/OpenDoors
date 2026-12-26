@@ -80,3 +80,6 @@ constant	OD_READ_DISCARD OD_READ_CONTROLS	od_read_prompt	Prompt overflow and con
 constant	OD_PAUSE_INLINE OD_PAUSE_ATTRIBUTE	od_pause	Pause newline and attribute policy.
 type	tODLiteralRun	od_print_batch	Counted literal display runs.
 struct-field	tODLiteralRun.data tODLiteralRun.size tODLiteralRun.attribute	od_print_batch	Counted literal display runs.
+type	tODChoicePage	od_select_page	Current selection page and prompts.
+struct-field	tODChoicePage.first tODChoicePage.total tODChoicePage.size tODChoicePage.label_attribute tODChoicePage.prompt_attribute tODChoicePage.previous tODChoicePage.next tODChoicePage.quit	od_select_page	Current selection page and prompts.
+constant	OD_READ_PAGE	od_select_page	Selection navigation.

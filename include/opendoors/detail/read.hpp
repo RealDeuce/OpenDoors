@@ -96,6 +96,38 @@ inline char32_t door::pause(std::string_view message, bool enter_only, read_opti
     return key;
 }
 
+inline std::optional<std::pair<std::uint32_t, bool>> door::select_page(
+    std::span<const std::string_view> items, const choice_page& page, read_options options)
+{
+    if (items.empty() || items.size() > 9)
+        throw error(errc::invalid_argument, "page count");
+    auto o = prepare_read(options);
+    auto encode = [&](std::string_view text) {
+        auto bytes = detail::encode(text, native_.policy);
+        if (bytes.find('\0') != std::string::npos)
+            throw error(errc::invalid_argument, "page text");
+        return bytes;
+    };
+    auto prev = encode(page.previous), next = encode(page.next), quit = encode(page.quit);
+    tODChoicePage p{page.first, page.total, page.size, page.label_attribute,
+        page.prompt_attribute, prev.c_str(), next.c_str(), quit.c_str()};
+    std::string labels[9];
+    const char* pointers[9];
+    for (std::size_t i = 0; i < items.size(); ++i) {
+        labels[i] = encode(items[i]);
+        pointers[i] = labels[i].c_str();
+    }
+    DWORD index{};
+    auto status = native_.call([&](auto& c) {
+        od_set_input_utf8(c.od_cp437_to_utf8_out);
+        auto rc = od_select_page(&index, pointers, static_cast<WORD>(items.size()), &p, &o);
+        od_set_input_utf8(false);
+        return rc;
+    });
+    if (!completed_read(status)) return {};
+    return std::pair{std::uint32_t(index), status == OD_READ_OK};
+}
+
 inline std::optional<std::size_t> door::select(std::span<const std::string_view> items,
     std::size_t page_size, read_options options)
 {

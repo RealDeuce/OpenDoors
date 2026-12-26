@@ -1,0 +1,47 @@
+# `od_select_page()`
+
+Choose from a single page of a larger result set.
+
+## Synopsis
+
+```c
+INT od_select_page(DWORD *index, const char *const *items, WORD count,
+    const tODChoicePage *page, const tODReadOptions *options);
+```
+
+## Description
+
+Fetch one page in a stable order. Supply exactly the smaller of the
+page size and the number of records remaining. The total fits an unsigned
+32-bit count. The first index starts at zero or another multiple of the
+page size (1 to 9). A final page can be short. Fit each label to one line.
+
+Use packed PC colors for labels and navigation. The previous attribute
+returns before the wait. Plain terminals omit color changes. The previous,
+next and quit legends are literal. Include spaces between legends. Their
+keys remain P, N and Q. Escape also cancels. Keep the same absolute
+deadline when fetching and showing another page. Fetch between calls
+so database code needs no access to an active library callback.
+
+## Return value
+
+[`OD_READ_OK`](../constants/input.md#od_read_ok) stores the absolute selected index. [`OD_READ_PAGE`](../constants/input.md#od_read_page) stores the new starting index. Cancellation returns [`OD_READ_CANCELLED`](../constants/input.md#od_read_cancelled).
+
+## Errors
+
+The function requires an active session. Invalid arguments set the parameter error.
+
+## Example
+
+```c
+tODChoicePage p = {65536, 65538, 2, 7, 14, "< P ", NULL, "Q"};
+tODReadOptions options = {0};
+const char *items[] = {"Ada", "Jim"};
+DWORD index;
+int rc = od_select_page(&index, items, 2, &p, &options);
+if(rc == OD_READ_PAGE) p.first = index;
+```
+
+## See also
+
+[Porting guide](../../guides/porting-6.5.md)

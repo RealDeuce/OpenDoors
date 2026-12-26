@@ -240,3 +240,6 @@ constant	adapter	bridge	Pause newline and attribute policy	TestInput	OD_PAUSE_IN
 type	adapter	bridge	Counted literal display runs	TestOutput	tODLiteralRun
 function	adapter	bridge	Batch literal text in temporary colors	TestOutput	od_print_batch
 function	adapter	bridge	Fit decomposed UTF-8 labels with optional substitution	TestRecordEncoding	od_fit_utf8
+type	adapter	bridge	Current selection page and prompts	TestInput	tODChoicePage
+function	adapter	bridge	Select one page of numbered text on demand	TestInput	od_select_page
+constant	adapter	bridge	Selection navigation	TestInput	OD_READ_PAGE

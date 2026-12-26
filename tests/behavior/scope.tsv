@@ -63,3 +63,4 @@ deadline limit hostcut	od_effective_time	Query the effective time and limiting s
 page-raw page-nvt page-binary	od_finish_page	Flush a pending carriage return
 batch batch-plain	od_print_batch	Batch literal text in temporary colors
 identity	od_fit_utf8	Fit decomposed UTF-8 labels with optional substitution
+on-demand	od_select_page	Select one page of numbered text on demand
