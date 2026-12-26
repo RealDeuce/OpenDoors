@@ -10,6 +10,9 @@ std::optional<std::pair<unsigned short, unsigned short>> door::physical_size() c
 
 ## Description
 
+The free function `opendoors::physical_size()` also works before startup.
+It returns the same optional column and row pair.
+
 Read columns and rows from the current standard output terminal, even
 during a remote session or when a drop file supplied larger dimensions.
 This leaves the caller geometry, overrides and page length unchanged.

@@ -7,6 +7,14 @@
 
 namespace opendoors {
 
+// Validate before appending so invalid input leaves the frame intact.
+inline void append_utf8(std::string& text, char32_t scalar)
+{
+    if (scalar > 0x10ffff || (scalar >= 0xd800 && scalar <= 0xdfff))
+        throw error(errc::encoding, "Unicode scalar");
+    detail::append_utf8(text, scalar);
+}
+
 // Convert counted text for legacy files without changing the display state.
 inline std::string to_utf8(std::string_view bytes, encoding source,
                            encoding_errors policy = encoding_errors::strict)

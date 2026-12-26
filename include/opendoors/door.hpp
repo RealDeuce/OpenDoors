@@ -16,6 +16,14 @@
 
 namespace opendoors {
 
+// Available before session startup, including during launcher inspection.
+inline std::optional<std::pair<unsigned short, unsigned short>> physical_size()
+{
+    WORD w{}, h{};
+    if (!od_physical_size(&w, &h)) return {};
+    return std::pair{w, h};
+}
+
 // Embed in application help without starting or configuring a session.
 inline constexpr std::string_view launcher_usage =
     "[-l|--local] [-d|--drop PATH] [-n|--node NUMBER] [-t|--time MINUTES] [--silent] "
@@ -121,9 +129,8 @@ public:
     system_info system() const { return detail::system(native_); }
     std::optional<std::pair<unsigned short, unsigned short>> physical_size() const
     {
-        WORD w{}, h{};
-        if (!native_.call([&](auto&) { return od_physical_size(&w, &h); })) return {};
-        return std::pair{w, h};
+        native_.check_active();
+        return opendoors::physical_size();
     }
     std::pair<std::uint32_t, std::uint32_t> screen_generation() const
     {
@@ -887,6 +894,14 @@ public:
         auto record = caller.record_;
         if (!record) throw error(errc::invalid_argument, "empty drop record");
         return door(prepare(), record.get());
+    }
+
+    template<class F>
+    auto run_from(const drop_record& caller, F&& work) const
+    {
+        auto d = open_from(caller);
+        return detail::scoped([&] { return std::invoke(std::forward<F>(work), d); },
+                              [&] { d.finish(); });
     }
 
     template<class F>

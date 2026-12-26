@@ -65,7 +65,7 @@ if(BUILD_TESTING)
     door_tests(session native_failure startup shutdown both stale disconnect carrier_error lost partial interrupted log_open bitmap callbacks chat_filter interleaved window_late window_callback)
 
     door_program(caller tests/caller.cpp)
-    door_tests(session caller config door32 node_zero gap bbsdev doordrop deadline cleanup double_failure)
+    door_tests(session caller config door32 node_zero gap bbsdev doordrop deadline cleanup double_failure run_from run_from_failure)
 
     door_program(capabilities tests/capabilities.cpp)
     door_tests(session capabilities extended startup)

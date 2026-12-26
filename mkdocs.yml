@@ -247,6 +247,7 @@ nav:
                   - door_builder::silent: reference/cpp/door_builder-silent.md
                   - door_builder::drop_file: reference/cpp/door_builder-drop_file.md
                   - door_builder::open_from: reference/cpp/door_builder-open_from.md
+                  - door_builder::run_from: reference/cpp/door_builder-run_from.md
                   - drop_record: reference/cpp/drop_record.md
                   - door_builder::overrides: reference/cpp/door_builder-overrides.md
                   - door_builder::node: reference/cpp/door_builder-node.md
@@ -343,6 +344,7 @@ nav:
                   - from_utf8: reference/cpp/from_utf8.md
                   - encode_cp437: reference/cpp/encode_cp437.md
                   - fit_text: reference/cpp/fit_text.md
+                  - opendoors::append_utf8: reference/cpp/append_utf8.md
                   - is_stream_socket: reference/cpp/is_stream_socket.md
                   - to_utf8: reference/cpp/to_utf8.md
               - Display streams and files:

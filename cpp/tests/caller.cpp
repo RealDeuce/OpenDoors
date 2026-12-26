@@ -131,6 +131,27 @@ int main(int argc, char** argv)
     auto cfg = door::builder().silent().node(5);
     if (scenario == "config") {
         configuration();
+    } else if (scenario == "run_from") {
+        auto record = drop_record::detect("door.sys");
+        record.name = "Edited copy";
+        auto name = cfg.run_from(record, [](door& d) { return d.user().name; });
+        CHECK(name == "Fixture Caller");
+        CHECK(od_get_exit_info());
+    } else if (scenario == "run_from_failure") {
+        auto record = drop_record::detect("door.sys");
+        try {
+            cfg.run_from(record, [](door&) {
+                std::filesystem::remove("door.sys");
+                std::filesystem::create_directory("door.sys");
+                throw 23;
+            });
+            CHECK(false);
+        } catch (const cleanup_error& e) {
+            try { std::rethrow_exception(e.application()); }
+            catch (int n) { CHECK(n == 23); }
+            auto failure = expect(errc::native, [&] { std::rethrow_exception(e.cleanup()); });
+            CHECK(failure.native_code() == ERR_FILEOPEN);
+        }
     } else if (scenario == "cleanup" || scenario == "double_failure") {
         try {
             cfg.drop_file("door.sys").run([&](door&) {

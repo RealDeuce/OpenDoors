@@ -41,7 +41,7 @@ def run(program, case, directory):
         env["BBSDEV_DRP"] = "invalid-relative-path"
     if case == "config":
         env["BBSDEV_DRP"] = "ignored-relative-path"
-    elif case in ("gap", "cleanup", "double_failure"):
+    elif case in ("gap", "cleanup", "double_failure", "run_from", "run_from_failure"):
         fields = ["0"] * 31
         for index, value in {0: "COM0:STDIO", 2: "8N1", 3: "3", 4: "N",
                              9: "Fixture Caller", 10: "Café", 11: "555-1212",

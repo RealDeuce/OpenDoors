@@ -7,6 +7,15 @@ using namespace std::literals;
 
 int main()
 {
+    std::string glyphs;
+    for (auto ch : {U'A', U'é', U'雪', U'🔑'}) opendoors::append_utf8(glyphs, ch);
+    CHECK(glyphs == "Aé雪🔑");
+    for (char32_t ch : {0xd800, 0xdfff, 0x110000})
+        expect(errc::encoding, [&] { opendoors::append_utf8(glyphs, ch); });
+    CHECK(glyphs == "Aé雪🔑");
+    opendoors::append_utf8(glyphs, 0x10ffff);
+    CHECK(glyphs.ends_with("\xf4\x8f\xbf\xbf"));
+    (void)opendoors::physical_size();
     CHECK(opendoors::fit_text(" Rene\u0301e李", 6, '?') == "Renée?");
     CHECK(opendoors::fit_text(" A\0BC "sv, 2) == "AB");
     CHECK(opendoors::fit_text(" é🔑\0Z"sv, 2) == "éZ");
