@@ -311,6 +311,34 @@ int main(int argc, char **argv)
       assert(g.column_source == g.row_source && g.page_source == g.row_source);
    }
    od_disp_str("Ren\202e `%> ");
+   if(!strcmp(scenario, "pager"))
+   {
+      tODPager page = {2,1,0};
+      tODReadOptions o = {0};
+      DWORD k;
+      char text[32];
+      FILE *fp = fopen("ref.txt","rb");
+      int n, at = 0, length;
+      assert(fp);
+      length = (int)fread(text,1,sizeof(text),fp);
+      fclose(fp);
+      assert(od_page_chunk(&page,"A\r",2)==2);
+      while(at < length) {
+         n = od_page_chunk(&page,text+at,length-at);
+         assert(n>=0);
+         if(!n) {
+            assert(od_pause(&k,"More?",FALSE,&o)==OD_READ_OK);
+            if(k=='q') break;
+            if(k=='=') page.rows=0;
+            page.lines=0;
+         }
+         at+=n;
+      }
+      assert(at==length && !page.rows);
+      page.rows=1; page.lines=0;
+      assert(od_page_chunk(&page,"E\nskip",6)==2);
+      assert(od_pause(&k,"End?",FALSE,&o)==OD_READ_OK && k=='q');
+   }
    if(!strcmp(scenario, "choices"))
    {
       tODReadOptions o = {0};

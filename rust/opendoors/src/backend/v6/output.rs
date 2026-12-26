@@ -159,6 +159,22 @@ impl Session {
         // SAFETY: Read-only inquiry within an active session.
         self.call(|_| unsafe { sys::od_supports_cursor() != 0 })
     }
+    pub(crate) fn page_chunk(&mut self, page: &mut crate::Pager, bytes: &[u8]) -> Result<usize> {
+        let len = count(bytes)?;
+        let mut state = sys::tODPager {
+            rows: page.rows,
+            lines: page.lines,
+            after_cr: page.after_cr.into(),
+        };
+        // SAFETY: The counted slice and writable state live through the call.
+        let n =
+            self.call(|_| unsafe { sys::od_page_chunk(&mut state, bytes.as_ptr().cast(), len) })?;
+        let consumed = usize::try_from(n).map_err(|_| Error::SessionEnded)?;
+        page.lines = state.lines;
+        page.after_cr = state.after_cr != 0;
+        Ok(consumed)
+    }
+
     pub(crate) fn print_literal(&mut self, value: &str, attribute: u8) -> Result<()> {
         let bytes = text::encode(value, self.errors)?;
         let size = count(&bytes)?;

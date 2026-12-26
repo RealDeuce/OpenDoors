@@ -783,3 +783,5 @@ type	tODGeometry	windows,unix,dos16,dos32	adapter	Geometry and source of each di
 function	od_poll_input	windows,unix,dos16,dos32	adapter	Incremental translated events with arrival times	check_abi.py,input.rs
 function	od_pause	windows,unix,dos16,dos32	adapter	Any-key and Enter pauses and paged selection	check_abi.py,input.rs
 function	od_select	windows,unix,dos16,dos32	adapter	Any-key and Enter pauses and paged selection	check_abi.py,input.rs
+function	od_page_chunk	windows,unix,dos16,dos32	adapter	Incremental CP437 pagination	check_abi.py,output.rs
+type	tODPager	windows,unix,dos16,dos32	adapter	Incremental CP437 pagination	check_abi.py,output.rs

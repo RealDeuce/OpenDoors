@@ -185,6 +185,24 @@ with config as door:
         assert (g.columns, g.rows, g.row_source) == want
         assert (g.page_length, g.page_source, g.column_source) == (23, want[2], want[2])
     door.print("Renée `%> ")
+    if scenario == "pager":
+        from opendoors import Pager
+        page = Pager(2, 1)
+        assert door.page_chunk(page, b"A\r") == 2
+        rest = Path("ref.txt").read_bytes()
+        while rest:
+            n = door.page_chunk(page, rest)
+            if not n:
+                k = door.pause("More?")
+                if k == 'q':
+                    break
+                if k == '=':
+                    page.rows = 0
+                page.lines = 0
+            rest = rest[n:]
+        assert not rest and not page.rows
+        assert door.page_chunk(Pager(1), b"E\nskip") == 2
+        assert door.pause("End?") == "q"
     if scenario == "choices":
         assert door.pause("Any?") == "\0"
         assert door.pause("Enter?", enter_only=True) == "\r"

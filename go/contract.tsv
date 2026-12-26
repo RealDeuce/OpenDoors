@@ -218,3 +218,5 @@ constant	adapter	bridge	Geometry and source of each dimension	TestCaller	OD_SIZE
 type	adapter	bridge	Geometry and source of each dimension	TestCaller	tODGeometry
 function	adapter	bridge	Incremental translated events with arrival times	TestInput	od_poll_input
 function	adapter	bridge	Any-key and Enter pauses and paged selection	TestInput	od_pause od_select
+function	adapter	bridge	Incremental CP437 pagination	TestOutput	od_page_chunk
+type	adapter	bridge	Incremental CP437 pagination	TestOutput	tODPager

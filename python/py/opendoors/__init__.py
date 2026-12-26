@@ -38,7 +38,7 @@ __all__ = [
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitInfo", "ExitLevels",
     "ExitReason", "exit_info", "fit_text",
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
-    "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
+    "Pager", "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
     "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
     "ListingColors", "LocalScreen", "LogMessage", "MenuAction", "MenuResult", "MissingFile",
     "MouseButtons", "MultilineOptions", "NativeError", "Notification", "NotificationKind",
@@ -725,6 +725,14 @@ class SystemInfo:
     event_days: int = 0
     event_force: bool = False
     event_last_run: str = ""
+
+
+@dataclass(slots=True)
+class Pager:
+    """Count logical lines of CP437 text, including split CRLF."""
+    rows: int
+    lines: int = 0
+    after_cr: bool = False
 
 
 class SizeSource(IntEnum):
@@ -2013,6 +2021,14 @@ class Door:
             if not ticket.wait(timeout):
                 raise TimeoutError("reservation timed out")
             yield
+
+    def page_chunk(self, page: Pager, data: bytes) -> int:
+        """Display CP437 up to a boundary. Zero on nonempty input means pause."""
+        state = (_number("rows", page.rows, 0, 65535),
+                 _number("lines", page.lines, 0, 65535), page.after_cr)
+        with self._operation() as session:
+            n, page.lines, page.after_cr = session.page_chunk(state, data)
+            return n
 
     @property
     def supports_color(self) -> bool:

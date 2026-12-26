@@ -1057,6 +1057,16 @@ When a caller may page the operator.
 | `Always` | Permit pages at any time. |
 | `Hours` | Permit pages inside the configured local time window. |
 
+## Pager
+
+Logical line counter retained between CP437 chunks.
+
+| Member | Meaning |
+| --- | --- |
+| `rows: u16` | Page height, or zero for nonstop. |
+| `lines: u16` | Rows occupied by a header or preceding output. |
+| `after_cr: bool` | Preserve this flag across chunks for split CRLF. |
+
 ## Paging
 
 Operator paging schedule, audible alert and optional status display.

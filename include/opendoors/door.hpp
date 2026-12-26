@@ -15,6 +15,11 @@
 
 namespace opendoors {
 
+struct pager {
+    std::uint16_t rows{}, lines{};
+    bool after_cr{};
+};
+
 class cleanup_error : public error {
     std::exception_ptr application_, cleanup_;
 
@@ -206,6 +211,7 @@ public:
         println(std::format(fmt, std::forward<Args>(args)...));
     }
 #endif
+    std::size_t page_chunk(pager& page, std::string_view bytes);
     void write_encoded(std::string_view bytes, destination to = destination::both);
     void write_emulated(std::string_view bytes, destination to = destination::both);
     void send_file(std::string_view path);

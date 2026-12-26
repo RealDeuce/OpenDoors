@@ -34,7 +34,7 @@ the contract, retain a failing regression before correcting the implementation.
 
 ## Phase 2. Add shared capabilities
 
-Use the [port acceptance criteria](behavior-audit.md#open-requirements-and-acceptance-criteria)
+Use the [port acceptance criteria](behavior-audit.md#requirements-and-acceptance-criteria)
 for the details. Add public consumer tests, native isolated tests where
 applicable, examples and documentation with each change. Use the repository
 test workflow on each affected platform. Record results and unresolved
@@ -48,7 +48,7 @@ differences before marking an item complete.
 | 4 | Standalone drop-file inspection, original caller metadata and initialization from the inspected record | Verified for primary text files in `identity`, `bbsdev`, `doordrop`, `dorinfo` and `gap` |
 | 5 | Literal colored output, terminal capabilities and safe display text | Verified in `literal`, `fallback` and `identity` |
 | 6 | Terminal geometry with provenance and nonblocking incremental input | Verified in `geometry`, `identity` and `frame` |
-| 7 | Composable pagination, prompts, pause and selection | Planned |
+| 7 | Composable pagination, prompts, pause and selection | Verified in `choices` and `pager` |
 | 8 | Handle classification, paging queries and application argument integration | Planned |
 | 9 | Reusable scripted caller testing tools | Planned |
 

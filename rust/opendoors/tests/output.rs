@@ -13,6 +13,12 @@ fn screen(d: &mut Door) -> Result<()> {
     assert_eq!(d.cell(0, 2)?.character, '%');
     assert_eq!(d.cell(0, 3)?.attribute, 0x1e);
     assert!(d.supports_color()? && d.supports_cursor()?);
+    let mut p = opendoors::Pager {
+        rows: 1,
+        lines: 1,
+        ..Default::default()
+    };
+    assert_eq!(d.page_chunk(&mut p, b"held")?, 0);
     d.print_literal("%", 4)?;
     d.print("!")?;
     assert_eq!(d.cell(0, 9)?.attribute, 4);

@@ -264,6 +264,35 @@ func main() {
 			}
 		}
 		check(d.Print("Renée `%> "))
+		if scenario == "pager" {
+			page := od.Pager{Rows: 2, Lines: 1}
+			o := od.ReadOptions{}
+			rest := value(os.ReadFile("ref.txt"))
+			if value(d.PageChunk(&page, []byte("A\r"))) != 2 {
+				panic("header")
+			}
+			for len(rest) > 0 {
+				n := value(d.PageChunk(&page, rest))
+				if n == 0 {
+					k := value(d.Pause("More?", false, o))
+					if k == 'q' {
+						break
+					}
+					if k == '=' {
+						page.Rows = 0
+					}
+					page.Lines = 0
+				}
+				rest = rest[n:]
+			}
+			if len(rest) > 0 || page.Rows != 0 {
+				panic("nonstop")
+			}
+			page = od.Pager{Rows: 1}
+			if value(d.PageChunk(&page, []byte("E\nskip"))) != 2 || value(d.Pause("End?", false, o)) != 'q' {
+				panic("abort")
+			}
+		}
 		if scenario == "choices" {
 			items := []string{"One", "Two", "Three"}
 			o := od.ReadOptions{}

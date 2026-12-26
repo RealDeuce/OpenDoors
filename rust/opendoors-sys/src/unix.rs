@@ -722,6 +722,13 @@ pub struct tODGeometry {
     pub row_source: BYTE,
     pub page_source: BYTE,
 }
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct tODPager {
+    pub rows: WORD,
+    pub lines: WORD,
+    pub after_cr: BYTE,
+}
 unsafe extern "C" {
     pub static mut od_control: tODControl;
 }
@@ -963,6 +970,13 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     pub fn od_init_from(caller: *const tODCaller);
+}
+unsafe extern "C" {
+    pub fn od_page_chunk(
+        page: *mut tODPager,
+        data: *const ::std::os::raw::c_char,
+        size: INT,
+    ) -> INT;
 }
 unsafe extern "C" {
     pub fn od_pause(

@@ -1339,6 +1339,7 @@ class Sessions(unittest.TestCase):
             with Door(local=True, silent=True, **opts) as d:
                 d.ansi = True
                 assert d.supports_color and d.supports_cursor
+                assert d.page_chunk(Pager(1, 1), b"held") == 0
                 d.set_attribute(14)
                 d.println("%", fg=Color.RED)
                 d.print("!")

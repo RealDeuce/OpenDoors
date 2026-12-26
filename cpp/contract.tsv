@@ -132,3 +132,5 @@ constant	caller	Geometry and source of each dimension	OD_SIZE_DEFAULT OD_SIZE_SU
 type	caller	Geometry and source of each dimension	tODGeometry
 function	input	Incremental translated events with arrival times	od_poll_input
 function	input	Any-key and Enter pauses and paged selection	od_pause od_select
+function	display	Incremental CP437 pagination	od_page_chunk
+type	display	Incremental CP437 pagination	tODPager

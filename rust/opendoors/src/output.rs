@@ -1,6 +1,26 @@
 use crate::{Door, DoorBuilder, Error, Result};
 use std::{fmt, path::Path, time::Duration};
 
+/// Logical line counter retained between CP437 chunks.
+#[derive(Default, Clone, Copy, Debug)]
+pub struct Pager {
+    /// Page height, or zero for nonstop.
+    pub rows: u16,
+    /// Rows occupied by a header or preceding output.
+    pub lines: u16,
+    /// Preserve this flag across chunks for split CRLF.
+    pub after_cr: bool,
+}
+
+impl Door {
+    /// Display through the next boundary. Zero consumed from nonempty input
+    /// means the page is full. Reset lines before resuming, set rows to zero
+    /// for nonstop or discard the remainder to abort.
+    pub fn page_chunk(&mut self, page: &mut Pager, bytes: &[u8]) -> Result<usize> {
+        self.session.page_chunk(page, bytes)
+    }
+}
+
 /// Keywords in native color descriptions, including synonyms and modifiers.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ColorWord {

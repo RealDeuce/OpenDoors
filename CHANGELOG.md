@@ -8,6 +8,8 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Added incremental pagination of CP437 files and buffers. Doors control
+  prompts, cancellation and nonstop mode between chunks.
 - Added any-key and Enter pauses and numbered selection menus with page
   navigation and cancellation on plain terminals.
 - Added incremental key polling with queue arrival times. Split escape

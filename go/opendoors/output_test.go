@@ -142,6 +142,9 @@ func testScreen(t *testing.T, d *od.Door) {
 	if !graphics || !cursorKeys {
 		t.Fatal("local graphics")
 	}
+	if n, err := d.PageChunk(&od.Pager{Rows: 1, Lines: 1}, []byte("held")); err != nil || n != 0 {
+		t.Fatal(n, err)
+	}
 	must(t, d.PrintLiteral("%", od.Yellow, od.Blue))
 	if !errors.Is(d.PrintLiteral("", 16, 0), od.ErrInvalidParameter) {
 		t.Fatal("invalid foreground")

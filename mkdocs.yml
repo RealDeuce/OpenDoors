@@ -79,6 +79,7 @@ nav:
               - od_disp_str: reference/api/od_disp_str.md
               - od_disp: reference/api/od_disp.md
               - od_write_literal: reference/api/od_write_literal.md
+              - od_page_chunk: reference/api/od_page_chunk.md
               - od_supports_cursor: reference/api/od_supports_cursor.md
               - od_terminal_fits: reference/api/od_terminal_fits.md
               - od_get_geometry: reference/api/od_get_geometry.md
@@ -310,6 +311,7 @@ nav:
               - Text and encoding:
                   - door::print: reference/cpp/door-print.md
                   - door::print_literal: reference/cpp/door-print_literal.md
+                  - door::page_chunk: reference/cpp/door-page_chunk.md
                   - door::supports_cursor: reference/cpp/door-supports_cursor.md
                   - door::supports_color: reference/cpp/door-supports_color.md
                   - door::println: reference/cpp/door-println.md
@@ -491,6 +493,7 @@ nav:
               - Text and encoding:
                   - Door.Print: reference/go/Door-Print.md
                   - Door.PrintLiteral: reference/go/Door-PrintLiteral.md
+                  - Door.PageChunk: reference/go/Door-PageChunk.md
                   - Door.SupportsCursor: reference/go/Door-SupportsCursor.md
                   - Door.SupportsColor: reference/go/Door-SupportsColor.md
                   - Door.Println: reference/go/Door-Println.md
@@ -657,6 +660,7 @@ nav:
               - Overview: reference/python/terminal.md
               - Text and encoding:
                   - Door.print: reference/python/Door-print.md
+                  - Door.page_chunk: reference/python/Door-page_chunk.md
                   - Door.supports_cursor: reference/python/Door-supports_cursor.md
                   - Door.supports_color: reference/python/Door-supports_color.md
                   - Door.println: reference/python/Door-println.md
@@ -981,6 +985,7 @@ nav:
               - Text and encoding:
                   - Door::print: reference/rust/Door-print.md
                   - Door::print_literal: reference/rust/Door-print_literal.md
+                  - Door::page_chunk: reference/rust/Door-page_chunk.md
                   - Door::supports_cursor: reference/rust/Door-supports_cursor.md
                   - Door::supports_color: reference/rust/Door-supports_color.md
                   - Door::println: reference/rust/Door-println.md

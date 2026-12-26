@@ -9419,6 +9419,20 @@
     },
     {
       "kind": "function",
+      "name": "od_page_chunk",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "terminal.screen"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_parse_cmd_line",
       "platforms": [
         "windows",
@@ -10831,6 +10845,20 @@
     {
       "kind": "type",
       "name": "tODMilliSec",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.compile",
+        "surface.abi"
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "tODPager",
       "platforms": [
         "windows",
         "unix",

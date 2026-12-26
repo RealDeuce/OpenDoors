@@ -20,6 +20,7 @@ CASES = [
     ("geometry", "off", False, 20, 45),
     ("literal", "avatar", False, 20, 45),
     ("fallback", "off", False, 20, 45),
+    ("pager", "off", False, 20, 45),
     ("choices", "off", False, 20, 45),
     ("integer", "off", False, 20, 45),
     ("prompt", "off", True, 20, 45),
@@ -186,6 +187,8 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder):
                     raise TimeoutError("frame on partial Escape")
                 output.extend(peer.recv(1))
                 keys = "[A🔑p".encode()
+            if scenario == "pager":
+                keys = b"x=qp"
             if scenario == "choices":
                 keys = b"\x1b[Ax\r\nnpn21qp"
             if scenario == "integer":
@@ -257,6 +260,8 @@ def exercise(language, program, case, root):
         (root / "door.cfg").write_text("MaximumDoorTime 8\n", encoding="ascii")
     if scenario == "identity":
         (root / "BbSdEv.DrP").write_text("invalid", encoding="ascii")
+    if scenario == "pager":
+        (root / "ref.txt").write_bytes(b"\nB\fC\nD\n!\f")
     path.write_text(record, encoding="utf-8")
     prompt = "Renée `%> ".encode("utf-8" if utf8 else "cp437")
     with socket.create_server(("127.0.0.1", 0)) as server, \
@@ -320,6 +325,8 @@ def exercise(language, program, case, root):
         equal("temporary color", wire, prompt + b"\x16\x01\x0e" + b"\x16\x01\x04" + b"\x60red\x60%\x82" + b"\x16\x01\x0e!")
     elif scenario == "fallback":
         equal("literal fallback", wire, prompt + b"\x60red\x60%\x82!")
+    elif scenario == "pager":
+        equal("pager boundaries", wire, prompt + b"A\r\nMore?\r\nBMore?\r\nC\r\nD\r\n!E\r\nEnd?\r\n")
     elif scenario == "choices":
         first = b"1. One\r\n2. Two\r\n[N]ext [Q]uit\r\n"
         last = b"1. Three\r\n[P]rev [Q]uit\r\n"

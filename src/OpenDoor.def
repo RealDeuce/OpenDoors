@@ -241,3 +241,5 @@ EXPORTS
    od_pause=_od_pause@16 @235
    _od_select@20=_od_select@20 @236
    od_select=_od_select@20 @237
+   _od_page_chunk@12=_od_page_chunk@12 @238
+   od_page_chunk=_od_page_chunk@12 @239

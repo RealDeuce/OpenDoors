@@ -1158,6 +1158,12 @@ label = fit_text(door.user.display_name, 18) or "Local"
 door.println(label, fg=Color.YELLOW)
 ```
 
+## Pager
+
+Pass `rows` and optionally `lines` to account for a header. Reuse this
+object across [chunks](Door-page_chunk.md). Zero rows means nonstop.
+Leave the split CRLF flag `after_cr` to the library.
+
 ## Geometry
 
 `columns` and `rows` estimate the display dimensions. `page_length` is the

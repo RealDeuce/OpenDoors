@@ -2,6 +2,7 @@
 #include <cassert>
 #include <cstdlib>
 #include <iostream>
+#include <fstream>
 
 int main(int argc, char** argv)
 try {
@@ -194,6 +195,27 @@ try {
         assert(g.column_source == g.row_source && g.page_source == g.row_source);
     }
     d.print("Renée `%> ");
+    if (scenario == "pager") {
+        pager page{2,1};
+        std::ifstream file("ref.txt", std::ios::binary);
+        std::string data{std::istreambuf_iterator<char>(file), {}};
+        std::string_view rest(data);
+        assert(d.page_chunk(page,"A\r")==2);
+        while (!rest.empty()) {
+            auto n=d.page_chunk(page,rest);
+            if (!n) {
+                auto k=d.pause("More?");
+                if (k=='q') break;
+                if (k=='=') page.rows=0;
+                page.lines=0;
+            }
+            rest.remove_prefix(n);
+        }
+        assert(rest.empty() && !page.rows);
+        page=pager{1};
+        assert(d.page_chunk(page,"E\nskip")==2);
+        assert(d.pause("End?")=='q');
+    }
     if (scenario == "choices") {
         std::string_view items[]{"One","Two","Three"};
         assert(d.pause("Any?") == 0);

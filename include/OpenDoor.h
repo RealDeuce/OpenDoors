@@ -1205,6 +1205,13 @@ typedef struct
    BYTE column_source, row_source, page_source;
 } tODGeometry;
 
+/* Caller-owned logical page. Zero rows selects nonstop display. */
+typedef struct
+{
+   WORD rows, lines;
+   BYTE after_cr;
+} tODPager;
+
 /* The od_control external variable. */
 #ifdef __cplusplus
 extern "C" {
@@ -1275,6 +1282,7 @@ od_control;
  *    od_get_key()            - Inputs a key, optionally waiting for next key
  *    od_get_input()          - Obtains next input, with translation
  *    od_get_input_until()    - Obtains input before a session-time deadline
+ *    od_page_chunk()       - Outputs CP437 up to a page boundary
  *    od_pause()             - Waits for a key or Enter
  *    od_select()            - Chooses from numbered text pages
  *    od_read_integer()      - Reads a bounded signed decimal integer
@@ -1405,6 +1413,7 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile(const char *path,
                           INT format, const tODCaller **result);
 ODAPIDEF void ODCALL   od_free_dropfile(const tODCaller *caller);
 ODAPIDEF void ODCALL   od_init_from(const tODCaller *caller);
+ODAPIDEF INT ODCALL    od_page_chunk(tODPager *page, const char *data, INT size);
 ODAPIDEF INT ODCALL    od_pause(DWORD *key, const char *message,
                           BOOL enter_only, const tODReadOptions *options);
 ODAPIDEF INT ODCALL    od_select(WORD *index, const char *const *items,

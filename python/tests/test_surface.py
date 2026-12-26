@@ -27,7 +27,7 @@ OWNERS = {
     "Sessions.test_operator": "chat_control chat check_callbacks chat_active operator_keys bind_key "
                               "hotkeys last_hotkey unbind_key set_personality status_line "
                               "request_status_redraw force_status_update status_redraw_pending",
-    "Sessions.test_display": "supports_color supports_cursor prompt set_prompt suppress_prompt page_keys display_style color_name "
+    "Sessions.test_display": "page_chunk supports_color supports_cursor prompt set_prompt suppress_prompt page_keys display_style color_name "
                              "parse_color color_markup print_colored attribute repeat write_colored "
                              "read_cells write_cells screen_snapshot_size save_local_screen "
                              "restore_local_screen window file_display send_file_section list_files bitmap",
@@ -67,7 +67,7 @@ class Surface(unittest.TestCase):
             KeyKind LaunchOverrides LaunchSettings LegacySettings LineSettings ListingColors LocalScreen LogMessage
             MenuAction MenuResult MissingFile MouseButtons MultilineOptions NativeError
             Notification NotificationKind OperatorKey OperatorKeys OwnershipError PageKeys
-            PagePolicy Paging Personality PersonalityContext PersonalityEvent Popup PopupMenu
+            Pager PagePolicy Paging Personality PersonalityContext PersonalityEvent Popup PopupMenu
             PopupResult ProgramInfo Prompt Rect FileLock Reservation SavedScreen Secret SectionNotFound
             SendError SerialOptions SessionEnded SessionPolicy StatusLine SystemInfo TelnetBinary
             TelnetStatus Terminal TimedInput TextFormat TimeExpired TimeRemaining Unsupported USAGE User WindowIcon

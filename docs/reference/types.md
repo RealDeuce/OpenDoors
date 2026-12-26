@@ -125,6 +125,12 @@ typedef enum {
 [`od_send()`](api/od_send.md) reports completion, timeout, or failure.
 Use its separate byte count to track progress across calls.
 
+### `tODPager`
+
+Caller-owned state for [incremental pagination](api/od_page_chunk.md).
+The words `rows` and `lines` hold page capacity and current usage.
+Initialize the byte `after_cr` to zero and leave it to the library.
+
 ### `tODGeometry`
 
 [od_get_geometry](api/od_get_geometry.md) returns `columns`, `rows` and

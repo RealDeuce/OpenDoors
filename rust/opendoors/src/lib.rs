@@ -83,7 +83,7 @@ pub use input::{
     ByteEvent, ByteKey, Connection, InputEvent, InputMode, InputSource, InputWait, Key,
     ReadOptions, TimedInput,
 };
-pub use output::{ColorMarkup, ColorWord, Destination, FileDisplay, ListingColors, SendError};
+pub use output::{ColorMarkup, ColorWord, Destination, FileDisplay, ListingColors, Pager, SendError};
 pub use policy::{
     exit_info, ExitInfo, ExitLevels, ExitPolicy, ExitReason, Feature, Graphics, PagePolicy, Paging,
     SessionPolicy, Shutdown, StatusLine,

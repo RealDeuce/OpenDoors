@@ -374,6 +374,20 @@ impl Session {
         self.call(py, Door::poll)
     }
 
+    fn page_chunk(
+        &self,
+        py: Python<'_>,
+        state: (u16, u16, bool),
+        data: &[u8],
+    ) -> PyResult<(usize, u16, bool)> {
+        let mut page = od::Pager {
+            rows: state.0,
+            lines: state.1,
+            after_cr: state.2,
+        };
+        let n = self.call(py, |d| d.page_chunk(&mut page, data))?;
+        Ok((n, page.lines, page.after_cr))
+    }
     fn supports_color(&self, py: Python<'_>) -> PyResult<bool> {
         self.call(py, Door::supports_color)
     }

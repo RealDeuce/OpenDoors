@@ -69,3 +69,5 @@ struct-field	tODCaller.format tODCaller.utf8 tODCaller.path tODCaller.name tODCa
 constant	OD_SIZE_DEFAULT OD_SIZE_SUPPLIED OD_SIZE_DETECTED	od_get_geometry	Geometry and source of each dimension.
 type	tODGeometry	od_get_geometry	Geometry and source of each dimension.
 struct-field	tODGeometry.columns tODGeometry.rows tODGeometry.page_length tODGeometry.column_source tODGeometry.row_source tODGeometry.page_source	od_get_geometry	Geometry and source of each dimension.
+type	tODPager	od_page_chunk	Incremental CP437 pagination.
+struct-field	tODPager.rows tODPager.lines tODPager.after_cr	od_page_chunk	Incremental CP437 pagination.

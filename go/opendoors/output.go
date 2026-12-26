@@ -11,6 +11,33 @@ import (
 	"github.com/RealDeuce/OpenDoors/v6/go/opendoors/internal/native"
 )
 
+// Pager tracks logical lines across CP437 chunks, including split CRLF.
+// Rows zero enables nonstop output. Set Lines to account for a header.
+type Pager struct {
+	Rows, Lines uint16
+	afterCR     bool
+}
+
+// PageChunk displays through the next page boundary. For nonempty input,
+// zero consumed bytes asks the application to prompt. Reset Lines before
+// retrying the remaining bytes, set Rows to zero for nonstop or stop here.
+func (d *Door) PageChunk(page *Pager, data []byte) (int, error) {
+	if page == nil || len(data) > math.MaxInt32 {
+		return 0, ErrInvalidParameter
+	}
+	s, err := d.enter()
+	if err != nil {
+		return 0, err
+	}
+	defer s.mu.Unlock()
+	n, lines, after, code := native.PageChunk(page.Rows, page.Lines, page.afterCR, data)
+	if err := s.result("page chunk", code); err != nil {
+		return 0, err
+	}
+	page.Lines, page.afterCR = lines, after
+	return n, nil
+}
+
 // Destination selects where to send a counted or emulated display stream.
 type Destination uint8
 

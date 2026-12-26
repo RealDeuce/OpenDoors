@@ -122,3 +122,4 @@ EXPORTS
    od_poll_input=od_poll_input@16 @117
    od_pause=od_pause@16 @118
    od_select=od_select@20 @119
+   od_page_chunk=od_page_chunk@12 @120

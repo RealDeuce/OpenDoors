@@ -998,6 +998,42 @@ ODAPIDEF BOOL ODCALL od_supports_color(void)
    return !bDoorDropMono && (od_control.user_ansi || od_control.user_avatar);
 }
 
+/* Leave a full page pending until another byte arrives. This allows an
+ * application to finish a file on a page boundary without a final prompt. */
+ODAPIDEF INT ODCALL od_page_chunk(tODPager *page, const char *data, INT size)
+{
+   INT i = 0, start;
+   if(!page || size < 0 || (size && !data))
+   {
+      od_control.od_error = ERR_PARAMETER;
+      return -1;
+   }
+   while(i < size)
+   {
+      if(eODLifecycleState != kODLifecycleActive) return -1;
+      if(page->rows && page->lines >= page->rows) break;
+      start = i;
+      while(i < size && data[i] != '\n' && data[i] != '\f') ++i;
+      if(i > start)
+      {
+         od_disp(data + start, i - start, TRUE);
+         page->after_cr = data[i-1] == '\r';
+         if(eODLifecycleState != kODLifecycleActive) return -1;
+      }
+      if(i == size) break;
+      if(data[i++] == '\f')
+         page->lines = page->rows;
+      else
+      {
+         if(page->after_cr) od_disp("\n", 1, TRUE);
+         else od_disp("\r\n", 2, TRUE);
+         if(page->rows) ++page->lines;
+      }
+      page->after_cr = FALSE;
+   }
+   return eODLifecycleState == kODLifecycleActive ? i : -1;
+}
+
 /* The counted display path interprets neither printf nor color markup. */
 ODAPIDEF void ODCALL od_write_literal(const char *data, INT size, INT attribute)
 {

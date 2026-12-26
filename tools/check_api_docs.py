@@ -276,6 +276,7 @@ def reference_symbols(
         "tODBitmapColor", "tODBitmapFrame", "tODBitmapEventType", "tODBitmapEvent",
         "tODInputEventType",
         "tODInputEvent",
+        "tODPager",
         "tODGeometry",
         "tODCaller",
         "tODFileLock",

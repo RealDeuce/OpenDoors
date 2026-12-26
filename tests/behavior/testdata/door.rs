@@ -280,6 +280,37 @@ fn main() -> Result<()> {
         );
     }
     d.print("Renée `%> ")?;
+    if scenario == "pager" {
+        use opendoors::Pager;
+        let o = opendoors::ReadOptions::default();
+        let mut page = Pager {
+            rows: 2,
+            lines: 1,
+            ..Default::default()
+        };
+        let data = std::fs::read("ref.txt").unwrap();
+        let mut rest = &data[..];
+        assert_eq!(d.page_chunk(&mut page, b"A\r")?, 2);
+        while !rest.is_empty() {
+            let n = d.page_chunk(&mut page, rest)?;
+            if n == 0 {
+                match d.pause("More?", false, o)? {
+                    'q' => break,
+                    '=' => page.rows = 0,
+                    _ => {}
+                }
+                page.lines = 0;
+            }
+            rest = &rest[n..];
+        }
+        assert!(rest.is_empty() && page.rows == 0);
+        page = Pager {
+            rows: 1,
+            ..Default::default()
+        };
+        assert_eq!(d.page_chunk(&mut page, b"E\nskip")?, 2);
+        assert_eq!(d.pause("End?", false, o)?, 'q');
+    }
     if scenario == "choices" {
         let items = ["One", "Two", "Three"];
         let o = opendoors::ReadOptions::default();
