@@ -44,9 +44,9 @@ differences before marking an item complete.
 | 8 | Handle classification, paging queries and application argument integration | Planned |
 | 9 | Reusable scripted caller testing tools | Planned |
 
-Evaluate a standalone local terminal and a retained Unicode canvas separately.
-Record ownership, restoration, capability fallback and transport implications
-before deciding whether to expose either interface.
+The [terminal services design](terminal-services.md) evaluates the standalone
+local editor and retained Unicode canvas separately. Both need target-specific
+prototypes before a public API decision.
 
 ## Handoff
 

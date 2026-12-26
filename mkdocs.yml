@@ -1059,6 +1059,7 @@ nav:
   - Development:
       - Threading and session ownership: development/threading.md
       - 6.5.0 roadmap: development/roadmap-6.5.md
+      - Terminal services design: development/terminal-services.md
       - Cross-language behavior audit: development/behavior-audit.md
       - Breaking changes under consideration: development/compatibility-backlog.md
       - V7 API design: development/v7-api-design.md
