@@ -41,6 +41,7 @@ CASES = [
     ("readonly-lost", "rip", False, 20, 27),
     ("readonly-limit", "off", False, 20, 22),
     ("local-stream", "off", False, 20, 45),
+    ("local-raw", "off", False, 20, 45),
     ("local-serial", "off", False, 20, 45),
     ("limit", "off", False, 20, 40),
     ("deadline", "off", False, 20, 45),
@@ -279,7 +280,7 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder, policy, serial):
             if scenario == "lost":
                 peer.close()
             elif serial:
-                peer.write(keys)
+                os.write(peer.fileno(), keys)
             elif stdio:
                 child.stdin.write(keys)
                 child.stdin.flush()
@@ -293,7 +294,7 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder, policy, serial):
         elif serial:
             equal("no fallback to stdout", stdout, b"")
             while select.select([peer], [], [], 0)[0]:
-                output.extend(peer.read(4096))
+                output.extend(os.read(peer.fileno(), 4096))
         elif scenario != "lost":
             peer.settimeout(1)
             while part := peer.recv(4096):
@@ -321,7 +322,8 @@ def exercise(language, program, case, root):
         assert trace.count(b"38;5;213;48;5;4m\xe2\x99\x94") == 1, trace
         return
     policy = scenario if scenario in ("primary", "readonly", "readonly-lost", "readonly-limit", "local-stream") else ""
-    serial = scenario == "local-serial"
+    serial = scenario in ("local-serial", "local-raw")
+    raw = scenario == "local-raw"
     if serial:
         scenario, policy = "stdio", "local-stream"
         path, record = dropfile(root, "legacy")
@@ -351,7 +353,7 @@ def exercise(language, program, case, root):
         (root / "caller.data").write_text(record, encoding="utf-8")
     path.write_text(record, encoding="utf-8")
     prompt = "Renée `%> ".encode("utf-8" if utf8 else "cp437")
-    with channel(serial) as (stream, peer):
+    with channel(serial and not raw) as (stream, peer):
         fd = str(stream.fileno())
         if serial:
             record = record.replace("2\n0\n38400\n", f"1\n{fd}\n0\n")

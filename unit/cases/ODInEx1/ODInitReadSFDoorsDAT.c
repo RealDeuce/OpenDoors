@@ -5,6 +5,14 @@
 #define UT_CUSTOM_MOCK_fgets
 #define UT_CUSTOM_MOCK_fopen
 #define UT_CUSTOM_MOCK_sprintf
+#define UT_CUSTOM_MOCK_strcspn
+size_t utm_strcspn(const char *s, const char *set)
+{
+   size_t n=0;
+   (void)set;
+   while(s[n] && s[n]!='\r' && s[n]!='\n') ++n;
+   return n;
+}
 #define UT_CUSTOM_MOCK_strcpy
 #define UT_CUSTOM_MOCK_strupr
 #define UT_CUSTOM_MOCK_od_strupr
@@ -110,6 +118,7 @@ static void imports_a_complete_record(void)
    UT_ASSERT_EQ_UINT(39, ut_text_read_count);
    UT_ASSERT_EQ_UINT(1, ut_text_close_count);
    UT_ASSERT_EQ_INT(42, od_control.user_num);
+   UT_ASSERT(!strcmp(odSourceNumber,"42"));
    UT_ASSERT(strcmp("Sample User", od_control.user_name) == 0);
    UT_ASSERT(strcmp("secret", od_control.user_password) == 0);
    UT_ASSERT_EQ_INT(57600, od_control.baud);

@@ -161,6 +161,7 @@ function	adapter	bridge	ReadCells and WriteCells	TestCapabilities	od_gettext od_
 function	adapter	bridge	Scroll and ScrollWithoutClear	TestCapabilities	od_scroll
 function	adapter	bridge	TelnetBinary	TestTransport	od_get_telnet_binary od_set_telnet_binary_fallback
 function	adapter	bridge	User, System and Terminal	TestCaller	od_get_user_id
+function	adapter	bridge	LaunchInfo	TestCaller	od_get_launch_info
 function	adapter	bridge	WithReservation	TestReservation	od_reserve_configure
 function	adapter	bridge	RequestReservation and WithReservation	TestCapabilities	od_reserve_end od_reserve_request od_reserve_wait od_reserve_wait_until
 function	adapter	bridge	SetUnsolicitedOutput and scoped suppression	TestCapabilities	od_enable_unsolicited_output
@@ -205,6 +206,7 @@ function	adapter	bridge	ReadLineWith, ReadCP437, ReadChar, AnswerWith	TestInput	
 constant	adapter	bridge	ReadLineWith, ReadCP437, ReadChar, AnswerWith	TestInput	OD_READ_ECHO OD_READ_NEWLINE OD_READ_NO_EDIT OD_READ_UTF8 OD_READ_DEADLINE OD_READ_DEFAULT OD_READ_ERROR OD_READ_OK OD_READ_TIMEOUT OD_READ_CANCELLED OD_READ_INVALID OD_READ_LOCAL_CR OD_READ_REMOTE_CR
 type	adapter	bridge	ReadLineWith, ReadCP437, ReadChar, AnswerWith	TestInput	tODReadOptions
 function	adapter	bridge	ReadInt	TestInput	od_read_integer
+function	adapter	bridge	ReadIntStyled	TestInput	od_read_integer_styled
 function	adapter	bridge	LockFile and FileLock.Close	TestFileLock	od_unlock_file
 function	adapter	go	LockFile and FileLock.Close	TestFileLock	od_lock_file
 type	adapter	bridge	LockFile and FileLock.Close	TestFileLock	tODFileLock
@@ -234,6 +236,7 @@ function	adapter	bridge	Set an absolute door deadline	TestSettings	od_set_door_d
 function	adapter	bridge	Remove a runtime deadline	TestSettings	od_clear_door_deadline
 function	adapter	bridge	Copy custom door warning and expiry messages	TestSettings	od_set_door_messages
 function	adapter	bridge	Query the effective time and limiting source	TestSettings	od_effective_time
+function	adapter	bridge	Sample time with the effective budget	TestSettings	od_sample_time
 constant	adapter	bridge	Effective time sources	TestSettings	OD_TIME_ERROR OD_TIME_UNLIMITED OD_TIME_BBS OD_TIME_STARTUP OD_TIME_HOST OD_TIME_DOOR
 constant	adapter	bridge	Prompt overflow and control policy	TestInput	OD_READ_DISCARD OD_READ_CONTROLS
 function	adapter	bridge	Flush a pending carriage return	TestOutput	od_finish_page
@@ -246,7 +249,7 @@ function	adapter	bridge	Select one page of numbered text on demand	TestInput	od_
 constant	adapter	bridge	Selection navigation	TestInput	OD_READ_PAGE
 function	adapter	bridge	Query local physical geometry independently	TestCaller	od_physical_size
 function	adapter	bridge	Track output and resize per destination	TestCaller	od_screen_generation
-constant	native	native	C header feature detection	native	OD_HAS_DROP_INSPECTION OD_HAS_INCREMENTAL_INPUT OD_HAS_TERMINAL_GEOMETRY OD_HAS_FILE_LOCK
+constant	native	native	C header feature detection	native	OD_HAS_DROP_INSPECTION OD_HAS_INCREMENTAL_INPUT OD_HAS_TERMINAL_GEOMETRY OD_HAS_FILE_LOCK OD_API_REVISION
 function	adapter	bridge	Native lock strategy and operating system failures	TestFileLock	od_lock_file_ex
 type	adapter	bridge	Native lock paths and failure information	TestFileLock	tODPathChar
 type	adapter	bridge	Native lock paths and failure information	TestFileLock	tODLockError

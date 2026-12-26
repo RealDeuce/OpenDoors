@@ -480,6 +480,8 @@ extern INT nLauncherComMethod;
 extern BOOL bLauncherOpenHandleSet;
 extern char *pszLauncherStorage;
 extern char *pszLauncherUserID;
+extern char odSourceNumber[256];
+extern DWORD dwTimeLeft;
 extern BOOL bSysopNameSet;
 extern char szForcedSysopName[40];
 extern BOOL bSystemNameSet;

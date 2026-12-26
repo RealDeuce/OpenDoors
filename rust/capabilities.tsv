@@ -65,6 +65,7 @@ mapped	od_reserve_configure	DoorBuilder::registry	services.rs	Shared registry pa
 mapped	od_reserve_request od_reserve_wait od_reserve_wait_until od_reserve_end	Door::with_reservation Door::request_reservation Reservation::poll Reservation::wait Reservation::wait_timeout Reservation::wait_until Reservation::door Reservation::end	services.rs	Borrowed ticket retains queue position on timeout, explicit cancellation and automatic release
 mapped	od_control od_control_get	Door::user Door::system Door::terminal	caller.rs	Exclusive session access through typed operations tracked per control field
 mapped	od_get_user_id	Door::user	caller.rs	Opaque caller identifier
+mapped	od_get_launch_info	Door::launch_info	caller.rs	Original account and launch classification
 mapped	user_password user_logonpassword user_pwd_crc user_logon_pwd_crc	Door::user Door::edit_user Secret::new Secret::expose	caller.rs	Explicit private password bytes and signed CRC fields, redacted diagnostics
 mapped	user_name user_location user_dataphone user_homephone user_lasttime user_lastdate user_attribute user_flags user_net_credit user_account_credit	Door::user Door::edit_user	caller.rs	Owned caller snapshot and validated changes, persistence depends on drop file
 mapped	user_handle user_comment user_firstcall user_combinedrecord user_birthday user_subdate user_screenwidth user_language user_date_format user_forward_to	Door::user Door::edit_user	caller.rs	Owned caller snapshot and validated changes, persistence depends on drop file
@@ -115,6 +116,7 @@ mapped	od_com_address od_com_fifo_trigger od_com_flow_control od_com_irq od_com_
 mapped	od_com_method od_open_handle od_use_socket	DoorBuilder::socket DoorBuilder::serial_handle Door::communications	communications.rs	Owned connections with automatic shutdown and transport reporting
 mapped	od_read_prompt	Door::read_line_with Door::read_cp437 Door::read_char Door::answer_with	input.rs	Configurable line and character input
 mapped	od_read_integer	Door::read_int	input.rs	Bounded integer input
+mapped	od_read_integer_styled	Door::read_int_styled	input.rs	Styled numeric retries
 mapped	od_lock_file od_unlock_file	FileLock::acquire FileLock::release	services.rs	Session-independent file reservations
 mapped	od_inspect_dropfile od_free_dropfile od_init_from	DropRecord::inspect DoorBuilder::drop_record	caller.rs	Standalone launch record and original fields
 mapped	od_supports_color od_supports_cursor od_write_literal	Door::supports_color Door::supports_cursor Door::print_literal	output.rs	Literal display and terminal capabilities
@@ -134,6 +136,7 @@ mapped	od_set_door_deadline	Door::set_door_deadline	policy.rs	Set an absolute do
 mapped	od_clear_door_deadline	Door::clear_door_deadline	policy.rs	Remove a runtime deadline
 mapped	od_set_door_messages	Door::set_door_messages	policy.rs	Copy custom door warning and expiry messages
 mapped	od_effective_time	Door::effective_time	policy.rs	Query the effective time and limiting source
+mapped	od_sample_time	Door::sample_time	policy.rs	Sample time with the effective budget
 mapped	od_finish_page	Door::finish_page	output.rs	Flush a pending carriage return
 mapped	od_print_batch	Door::print_batch	output.rs	Batch literal text in temporary colors
 mapped	od_fit_utf8	Terminal::fit_text_with	codec.rs	Fit decomposed UTF-8 labels with optional substitution

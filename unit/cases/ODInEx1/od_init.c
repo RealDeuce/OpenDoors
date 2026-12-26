@@ -1709,6 +1709,7 @@ static void reads_tribbs_and_each_required_line_failure(void)
    prepare_tribbs();
    utt_od_init();
    UT_ASSERT_EQ_INT(TRIBBSSYS, od_control.od_info_type);
+   UT_ASSERT(!utm_strcmp(odSourceNumber,"1"));
    UT_ASSERT(!utm_strcmp("password",od_control.user_password));
    UT_ASSERT_EQ_INT(TRUE, od_control.user_expert);
    UT_ASSERT_EQ_INT(TRUE, od_control.user_ansi);

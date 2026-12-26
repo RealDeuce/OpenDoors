@@ -635,6 +635,7 @@ function	od_get_telnet_binary	windows,unix	adapter	Telnet binary directions	chec
 function	od_get_time	windows,unix,dos16,dos32	adapter	Session clock and translated or raw events	check_abi.py,input.rs
 function	od_get_user_8bit	windows,unix,dos16,dos32	adapter	Terminal capabilities and negotiation	check_abi.py,connection.rs
 function	od_get_user_id	windows,unix,dos16,dos32	adapter	User and SystemInfo	check_abi.py,caller.rs
+function	od_get_launch_info	windows,unix,dos16,dos32	adapter	LaunchInfo	check_abi.py,caller.rs
 function	od_gettext	windows,unix,dos16,dos32	adapter	Door::cell and Door::read_cells	check_abi.py,screen.rs
 function	od_hotkey_menu	windows,unix,dos16,dos32	adapter	Vote services	check_abi.py,services.rs
 function	od_init	windows,unix,dos16,dos32	adapter	Session	check_abi.py,local.rs,lifecycle.rs
@@ -762,6 +763,7 @@ constant	OD_READ_LOCAL_CR	windows,unix,dos16,dos32	adapter	Configurable line and
 constant	OD_READ_REMOTE_CR	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
 type	tODReadOptions	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
 function	od_read_integer	windows,unix,dos16,dos32	adapter	Bounded integer input	check_abi.py,input.rs
+function	od_read_integer_styled	windows,unix,dos16,dos32	adapter	Styled numeric retries	check_abi.py,input.rs
 function	od_lock_file	windows,unix,dos16,dos32	adapter	Session-independent file reservations	check_abi.py,services.rs
 function	od_unlock_file	windows,unix,dos16,dos32	adapter	Session-independent file reservations	check_abi.py,services.rs
 type	tODFileLock	windows,unix,dos16,dos32	adapter	Session-independent file reservations	check_abi.py,services.rs
@@ -808,6 +810,7 @@ function	od_set_door_deadline	windows,unix,dos16,dos32	adapter	Set an absolute d
 function	od_clear_door_deadline	windows,unix,dos16,dos32	adapter	Remove a runtime deadline	check_abi.py,policy.rs
 function	od_set_door_messages	windows,unix,dos16,dos32	adapter	Copy custom door warning and expiry messages	check_abi.py,policy.rs
 function	od_effective_time	windows,unix,dos16,dos32	adapter	Query the effective time and limiting source	check_abi.py,policy.rs
+function	od_sample_time	windows,unix,dos16,dos32	adapter	Sample time with the effective budget	check_abi.py,policy.rs
 constant	OD_TIME_ERROR	windows,unix,dos16,dos32	adapter	Effective time sources	check_abi.py,policy.rs
 constant	OD_TIME_UNLIMITED	windows,unix,dos16,dos32	adapter	Effective time sources	check_abi.py,policy.rs
 constant	OD_TIME_BBS	windows,unix,dos16,dos32	adapter	Effective time sources	check_abi.py,policy.rs
@@ -831,6 +834,7 @@ constant	OD_HAS_DROP_INSPECTION	windows,unix,dos16,dos32	native	Native header fe
 constant	OD_HAS_INCREMENTAL_INPUT	windows,unix,dos16,dos32	native	Native header feature detection	surface.constants
 constant	OD_HAS_TERMINAL_GEOMETRY	windows,unix,dos16,dos32	native	Native header feature detection	surface.constants
 constant	OD_HAS_FILE_LOCK	windows,unix,dos16,dos32	native	Native header feature detection	surface.constants
+constant	OD_API_REVISION	windows,unix,dos16,dos32	native	Native header feature detection	surface.constants
 function	od_lock_file_ex	windows,unix,dos16,dos32	adapter	Native lock strategy and operating system failures	check_abi.py,services.rs
 type	tODPathChar	windows,unix,dos16,dos32	adapter	Native lock paths and failure information	check_abi.py,services.rs
 type	tODLockError	windows,unix,dos16,dos32	adapter	Native lock paths and failure information	check_abi.py,services.rs

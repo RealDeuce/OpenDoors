@@ -297,3 +297,9 @@ EXPORTS
    od_canvas_present_at=_od_canvas_present_at@20 @291
    _od_canvas_capabilities@12=_od_canvas_capabilities@12 @292
    od_canvas_capabilities=_od_canvas_capabilities@12 @293
+   _od_sample_time@12=_od_sample_time@12 @294
+   od_sample_time=_od_sample_time@12 @295
+   _od_get_launch_info@12=_od_get_launch_info@12 @296
+   od_get_launch_info=_od_get_launch_info@12 @297
+   _od_read_integer_styled@24=_od_read_integer_styled@24 @298
+   od_read_integer_styled=_od_read_integer_styled@24 @299

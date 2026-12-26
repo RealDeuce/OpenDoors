@@ -1,3 +1,10 @@
+#define UT_CUSTOM_MOCK_strcpy
+char *utm_strcpy(char *d,const char *s)
+{
+   char *p=d;
+   while((*p++=*s++) != 0) {}
+   return d;
+}
 #define UT_CUSTOM_MOCK_ODStringCopy
 #define UT_CUSTOM_MOCK_ODStringToName
 static unsigned normalized;
@@ -11,6 +18,7 @@ static void apply(void)
 {
    static tODTextRecord r;
    unsigned i;
+   utm_strcpy(r.line[4],"65553");
    r.value[4] = 65553L;
    r.value[1] = 19;
    r.value[2] = 19200;
@@ -30,6 +38,7 @@ static void apply(void)
       utt_ODApplyDoor32(&r);
       UT_ASSERT_EQ_INT(DOOR32SYS, od_control.od_info_type);
       UT_ASSERT_EQ_UINT(17, od_control.user_num);
+      UT_ASSERT(!strcmp(odSourceNumber,"65553"));
       UT_ASSERT_EQ_UINT(9, od_control.od_node);
       UT_ASSERT_EQ_UINT(14, od_control.user_timelimit);
       UT_ASSERT_EQ_INT(i != 0, !!od_control.user_ansi);

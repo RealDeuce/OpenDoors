@@ -2,6 +2,9 @@
   "version": 1,
   "source_native_flags": {},
   "tests": [
+    {"source":"src/ODInEx1.c","function":"od_get_launch_info","case":"unit/cases/ODInEx1/od_get_launch_info.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODGetIn.c","function":"od_read_integer_styled","case":"unit/cases/ODGetIn/od_read_integer_styled.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODKrnl.c","function":"od_sample_time","case":"unit/cases/ODKrnl/od_sample_time.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODCanvas.c","function":"od_canvas_capabilities","case":"unit/cases/ODCanvas/od_canvas_capabilities.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODCanvas.c","function":"ODCanvasTarget","case":"unit/cases/ODCanvas/ODCanvasTarget.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODCanvas.c","function":"od_canvas_present_at","case":"unit/cases/ODCanvas/od_canvas_present_at.c","platforms":["unix","windows","dos16","dos32"]},

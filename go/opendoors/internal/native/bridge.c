@@ -167,6 +167,7 @@ int odgo_start(const odgo_config *cfg)
     REQUIRE_API(od_print_batch);
     REQUIRE_API(od_finish_page);
     REQUIRE_API(od_effective_time);
+    REQUIRE_API(od_sample_time);
     REQUIRE_API(od_set_door_messages);
     REQUIRE_API(od_clear_door_deadline);
     REQUIRE_API(od_set_door_deadline);
@@ -186,6 +187,7 @@ int odgo_start(const odgo_config *cfg)
     REQUIRE_API(od_unlock_file);
     REQUIRE_API(od_lock_file);
     REQUIRE_API(od_read_integer);
+    REQUIRE_API(od_read_integer_styled);
     REQUIRE_API(od_read_prompt);
     REQUIRE_API(od_send);
     REQUIRE_API(od_reset_inactivity);

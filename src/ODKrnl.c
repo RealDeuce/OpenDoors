@@ -1085,6 +1085,12 @@ ODAPIDEF BOOL ODCALL od_set_door_messages(const char *warning, const char *expir
  * balance. Resolve whole-second ties in kernel order, host first. */
 ODAPIDEF INT ODCALL od_effective_time(DWORD *seconds)
 {
+   return od_sample_time(seconds, NULL, NULL);
+}
+
+ODAPIDEF INT ODCALL od_sample_time(DWORD *seconds, DWORD *sample_seconds,
+   WORD *sample_milliseconds)
+{
    DWORD now, left = 0, candidate;
    WORD ms;
    INT source = OD_TIME_UNLIMITED;
@@ -1102,6 +1108,8 @@ ODAPIDEF INT ODCALL od_effective_time(DWORD *seconds)
       return OD_TIME_ERROR;
    }
    ODSessionTimeGet(&now, &ms);
+   if(sample_seconds) *sample_seconds = now;
+   if(sample_milliseconds) *sample_milliseconds = ms;
    if(!(od_control.od_disable & DIS_TIMEOUT) &&
       (!bLauncherSession || bLauncherDeadlineSet ||
        od_control.user_timelimit != OD_TIMELIMIT_MAX))
@@ -1114,7 +1122,7 @@ ODAPIDEF INT ODCALL od_effective_time(DWORD *seconds)
    if(bLauncherDeadlineSet)
    {
       if(od_control.od_info_type == DOORDROPINI)
-         candidate = ODDropRemaining();
+         candidate = now < dwTimeLeft ? dwTimeLeft - now : 0;
       else
       {
          double delta = difftime(nBBSDevDeadline, time(NULL));

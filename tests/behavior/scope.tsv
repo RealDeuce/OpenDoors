@@ -1,6 +1,6 @@
 cases	native functions	Boundary of shared evidence or missing comparison
-primary readonly readonly-lost readonly-limit local-stream local-serial legacy handle identity gap bbsdev doordrop stdio lost	od_set_dropfile_path od_set_overrides od_init	Explicit long paths, connection, node, caller, time and graphics. C supplies the equivalent settings in code.
-identity bbsdev	od_get_user_id	Lossy legacy ID versus opaque launcher ID despite a display override.
+primary readonly readonly-lost readonly-limit local-stream local-serial local-raw legacy handle identity gap bbsdev doordrop stdio lost	od_set_dropfile_path od_set_overrides od_init	Explicit long paths, connection, node, caller, time and graphics. C supplies the equivalent settings in code.
+identity bbsdev	od_get_user_id od_get_launch_info	Lossy legacy ID versus opaque launcher ID despite a display override.
 limit hostcut	od_set_door_time_limit	A warning, expiry in paging, restored minutes and an earlier host cutoff.
 legacy lost gap	od_get_exit_info od_exit od_kernel od_set_silent	Returning explicit exit, carrier loss, silent state, restored time and final graphics. Excludes terminating exit and callback order.
 lines	od_get_time od_get_input_until	Expired deadline with an empty queue followed by successful input. No fragmented escape timing claim.
@@ -34,7 +34,7 @@ isolated	ODMPSEnable od_add_personality pdef_od_onerow pdef_opendoors pdef_pcboa
 isolated	ODScrnDisplayBuffer ODScrnDisplayChar ODScrnDisplayString ODScrnGetText ODScrnPrintf ODScrnPutText ODScrnSetAttribute ODScrnSetCursorPos	Personality SDK local drawing, including static console restrictions.
 isolated	ODStatAddKey ODStatForceStatusUpdate ODStatGetUserAge ODStatRemoveKey	Personality SDK status updates, age and key registration.
 edit-warning mask-warning silent-warning prompt	od_read_prompt	Echo, mask, split CRLF, UTF-8 and CP437, Enter default, extended keys, deadline and cancellation.
-integer	od_read_integer	Full decimal input, overflow, editing, retries, blank default and minimum signed value.
+integer	od_read_integer od_read_integer_styled	Full decimal input, overflow, editing, retries, blank default and minimum signed value.
 lost	od_lock_file	Dedicated file lock, shared admission with a C process, multiple exclusive locks, timeout and crash recovery.
 lost	od_unlock_file	Release a shared lock before initialization and independent exclusive locks after disconnect.
 identity dorinfo gap	od_inspect_dropfile	Inspect DOOR32 names and number, remove the file, then initialize from the saved caller.
@@ -59,7 +59,7 @@ identity bbsdev doordrop	od_get_dropfile_source	Source fields before initializat
 deadline limit hostcut	od_set_door_deadline	Set an absolute door deadline
 deadline limit hostcut	od_clear_door_deadline	Remove a runtime deadline
 deadline limit hostcut	od_set_door_messages	Copy custom door warning and expiry messages
-deadline limit hostcut	od_effective_time	Query the effective time and limiting source
+deadline limit hostcut	od_effective_time od_sample_time	Query the effective time and limiting source
 page-raw page-nvt page-binary	od_finish_page	Flush a pending carriage return
 batch batch-plain	od_print_batch	Batch literal text in temporary colors
 identity	od_fit_utf8	Fit decomposed UTF-8 labels with optional substitution

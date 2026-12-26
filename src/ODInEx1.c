@@ -316,6 +316,8 @@ INT nLauncherComMethod;
 BOOL bLauncherOpenHandleSet;
 char *pszLauncherStorage;
 char *pszLauncherUserID;
+char odSourceNumber[256];
+static BOOL bDoor32Raw;
 BOOL bSysopNameSet = FALSE;
 char szForcedSysopName[40];
 BOOL bSystemNameSet = FALSE;
@@ -1610,6 +1612,19 @@ finished:
 
 #undef BBSDEV_REJECT
 
+/* The active legacy ID still uses the projected WORD. Return the
+ * independent spelling captured before normalization or caller edits. */
+ODAPIDEF INT ODCALL od_get_launch_info(BOOL *local, const char **id,
+   const char **number)
+{
+   if(!ODSyncPublicCallAllowed() || eODLifecycleState != kODLifecycleActive)
+      return -1;
+   if(local) *local = od_control.od_force_local || !od_control.baud;
+   if(number) *number = odSourceNumber;
+   if(id) *id = pszLauncherUserID ? pszLauncherUserID : odSourceNumber;
+   return od_control.od_info_type;
+}
+
 /* Project a validated DOOR32 record onto the historical control layout.
  * The inspected record retains full-length strings and account number. */
 static void ODApplyDoor32(const tODTextRecord *r)
@@ -1617,6 +1632,7 @@ static void ODApplyDoor32(const tODTextRecord *r)
    od_control.od_info_type = DOOR32SYS;
    if(!(odOverrides.fields & OD_OVERRIDE_CONNECTION))
    {
+      bDoor32Raw = r->value[0] == 1;
       od_control.od_force_local = r->value[0] == 0;
       od_control.od_open_handle = od_control.od_force_local ? 0 : r->value[1];
       bTelnetSocket = od_control.od_use_socket = r->value[0] == 2;
@@ -1630,6 +1646,7 @@ static void ODApplyDoor32(const tODTextRecord *r)
       od_control.baud = 0;
 #endif
    }
+   strcpy(odSourceNumber, r->line[4]);
    od_control.user_num = (WORD)r->value[4];
    ODStringCopy(od_control.user_name, r->line[5], sizeof(od_control.user_name));
    ODStringCopy(od_control.user_handle, r->line[6], sizeof(od_control.user_handle));
@@ -2519,6 +2536,8 @@ read_dorinfox:
           od_control.od_info_type=CHAINTXT;
 
           if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
+          strcpy(odSourceNumber, szIFTemp);
           od_control.user_num=atoi(szIFTemp);
 
           if(ODLegacyGets(szIFTemp, sizeof(szIFTemp), pfDropFile) == NULL)
@@ -2804,6 +2823,8 @@ again:
 
              /* Read line 26. */
              if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
+             strcpy(odSourceNumber, szIFTemp);
              od_control.user_num=atoi(szIFTemp);
 
              /* Read line 27. */
@@ -3083,6 +3104,8 @@ finished:
 
           /* Read line 1: User's number. */
           if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
+          strcpy(odSourceNumber, szIFTemp);
           od_control.user_num = atoi(szIFTemp);
 
           /* Read line 2: User's name. */
@@ -3219,6 +3242,7 @@ finished:
              {
                 if(!ODParseOpenHandle(szIFTemp, &od_control.od_open_handle))
                    goto DropFileFail;
+                bDoor32Raw = nCommType == 1;
                 if(nCommType == 2)
                 {
                    od_control.od_use_socket = TRUE;
@@ -3240,6 +3264,8 @@ finished:
 
           /* Read line 5: User's number. */
           if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
+          strcpy(odSourceNumber, szIFTemp);
           od_control.user_num = atoi(szIFTemp);
 
           /* Read line 6: User's real name. */
@@ -3402,6 +3428,8 @@ static BOOL ODInitReadSFDoorsDAT(void)
 
    /* Line 1: User number. */
    if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
+   strcpy(odSourceNumber, szIFTemp);
    od_control.user_num=atoi(szIFTemp);
 
    /* Line 2: User name. */
@@ -4154,7 +4182,8 @@ static void ODInitPartTwo(void)
       {
          invalid = od_control.od_open_handle > (DWORD_PTR)INT_MAX
             || fstat((int)od_control.od_open_handle, &info) != 0
-            || S_ISSOCK(info.st_mode);
+            || (S_ISSOCK(info.st_mode) && (!bDoor32Raw ||
+               !od_is_stream_socket(od_control.od_open_handle)));
       }
       if(invalid || od_control.od_use_socket || nForcedPort != -1
          || (bLauncherSession && nLauncherComMethod != kComMethodStdIO)

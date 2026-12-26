@@ -7,6 +7,7 @@ pub const OD_HAS_DROP_INSPECTION: u32 = 1;
 pub const OD_HAS_INCREMENTAL_INPUT: u32 = 1;
 pub const OD_HAS_TERMINAL_GEOMETRY: u32 = 1;
 pub const OD_HAS_FILE_LOCK: u32 = 1;
+pub const OD_API_REVISION: u32 = 1;
 pub const OD_BITMAP_MOUSE_LEFT: u32 = 1;
 pub const OD_BITMAP_MOUSE_MIDDLE: u32 = 2;
 pub const OD_BITMAP_MOUSE_RIGHT: u32 = 4;
@@ -869,6 +870,20 @@ unsafe extern "C" {
     pub fn od_effective_time(seconds: *mut DWORD) -> INT;
 }
 unsafe extern "C" {
+    pub fn od_sample_time(
+        seconds: *mut DWORD,
+        sample_seconds: *mut DWORD,
+        sample_milliseconds: *mut WORD,
+    ) -> INT;
+}
+unsafe extern "C" {
+    pub fn od_get_launch_info(
+        local: *mut BOOL,
+        id: *mut *const ::std::os::raw::c_char,
+        number: *mut *const ::std::os::raw::c_char,
+    ) -> INT;
+}
+unsafe extern "C" {
     pub fn od_set_door_time_limit(seconds: DWORD, warningSeconds: DWORD) -> BOOL;
 }
 unsafe extern "C" {
@@ -1220,6 +1235,16 @@ unsafe extern "C" {
         count: WORD,
         page_size: WORD,
         options: *const tODReadOptions,
+    ) -> INT;
+}
+unsafe extern "C" {
+    pub fn od_read_integer_styled(
+        result: *mut INT32,
+        minimum: INT32,
+        maximum: INT32,
+        invalid: *const ::std::os::raw::c_char,
+        options: *const tODReadOptions,
+        attribute: INT,
     ) -> INT;
 }
 unsafe extern "C" {

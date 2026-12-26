@@ -25,9 +25,11 @@ static void apply(void)
 {
    utm_strcpy(r.value[Comm], "local");
    utm_strcpy(r.value[Sysop], "Operator");
+   utm_strcpy(r.value[Number],"65536");
    r.number[Number] = 65536UL;
    r.number[Idle] = 32768UL;
    utt_ODDropApply(&r);
+   UT_ASSERT(!utm_strcmp(odSourceNumber,"65536"));
    UT_ASSERT(!bDoorDropColumns && !bDoorDropRows);
    r.seen[Columns] = r.seen[Rows] = TRUE;
    UT_ASSERT(od_control.od_force_local && od_control.od_page_pausing);

@@ -150,3 +150,6 @@ EXPORTS
    od_canvas_present=od_canvas_present@12 @145
    od_canvas_present_at=od_canvas_present_at@20 @146
    od_canvas_capabilities=od_canvas_capabilities@12 @147
+   od_sample_time=od_sample_time@12 @148
+   od_get_launch_info=od_get_launch_info@12 @149
+   od_read_integer_styled=od_read_integer_styled@24 @150

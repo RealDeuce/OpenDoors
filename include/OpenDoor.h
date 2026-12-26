@@ -304,6 +304,8 @@ typedef char               BOOL;           /* Boolean value, at least 1 bit. */
 #define OD_HAS_INCREMENTAL_INPUT 1
 #define OD_HAS_TERMINAL_GEOMETRY 1
 #define OD_HAS_FILE_LOCK 1
+/* Cumulative SDK surface, independent of the release version. */
+#define OD_API_REVISION 1
 
 
 /* ========================================================================= */
@@ -1443,6 +1445,10 @@ ODAPIDEF BOOL ODCALL   od_set_door_deadline(DWORD seconds, WORD millis, DWORD wa
 ODAPIDEF BOOL ODCALL   od_clear_door_deadline(void);
 ODAPIDEF BOOL ODCALL   od_set_door_messages(const char *warning, const char *expiry);
 ODAPIDEF INT ODCALL    od_effective_time(DWORD *seconds);
+ODAPIDEF INT ODCALL    od_sample_time(DWORD *seconds, DWORD *sample_seconds,
+                          WORD *sample_milliseconds);
+ODAPIDEF INT ODCALL    od_get_launch_info(BOOL *local, const char **id,
+                          const char **number);
 ODAPIDEF BOOL ODCALL   od_set_door_time_limit(DWORD seconds, DWORD warningSeconds);
 ODAPIDEF BOOL ODCALL   od_set_silent(BOOL silent);
 ODAPIDEF BOOL ODCALL   od_local_display_is_tty(void);
@@ -1551,6 +1557,9 @@ ODAPIDEF INT ODCALL    od_select_page(DWORD *index, const char *const *items,
                           const tODReadOptions *options);
 ODAPIDEF INT ODCALL    od_select(WORD *index, const char *const *items,
                           WORD count, WORD page_size, const tODReadOptions *options);
+ODAPIDEF INT ODCALL    od_read_integer_styled(INT32 *result, INT32 minimum,
+                          INT32 maximum, const char *invalid,
+                          const tODReadOptions *options, INT attribute);
 ODAPIDEF INT ODCALL    od_read_integer(INT32 *result, INT32 minimum,
                           INT32 maximum, const char *invalid,
                           const tODReadOptions *options);

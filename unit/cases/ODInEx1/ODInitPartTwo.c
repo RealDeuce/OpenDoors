@@ -1,4 +1,9 @@
 #include <setjmp.h>
+#ifdef ODPLAT_NIX
+#define UT_CUSTOM_MOCK_od_is_stream_socket
+static BOOL stream;
+BOOL ODCALL utm_od_is_stream_socket(DWORD_PTR h) { UT_ASSERT(h==8); return stream; }
+#endif
 
 int strcmp(const char *left, const char *right);
 
@@ -980,7 +985,7 @@ static void local_stdio_policy(void)
 {
 #ifdef ODPLAT_NIX
    int mode;
-   for(mode = 0; mode < 13; ++mode)
+   for(mode = 0; mode < 16; ++mode)
    {
       reset_part_two_fixture();
       od_control.od_disable |= DIS_REMOTE_STDIO;
@@ -1001,8 +1006,16 @@ static void local_stdio_policy(void)
          case 10: od_control.od_open_handle = 8; break;
          case 11: od_control.od_open_handle = 9; break;
          case 12: od_control.od_open_handle = (DWORD_PTR)-1; break;
+         case 13:
+         case 14:
+         case 15:
+            od_control.od_info_type = DOOR32SYS;
+            od_control.od_open_handle = 8;
+            bDoor32Raw = mode != 14;
+            stream = mode == 13;
+            break;
       }
-      if(mode == 4 || (mode >= 6 && mode < 9) || mode >= 10)
+      if(mode == 4 || (mode >= 6 && mode < 9) || (mode >= 10 && mode != 13))
       {
          run_expecting_fatal_exit();
          UT_ASSERT_EQ_UINT(0, ut_reserve_calls);
@@ -1013,7 +1026,7 @@ static void local_stdio_policy(void)
       UT_ASSERT_EQ_UINT(1,ut_alloc_calls);
       UT_ASSERT_EQ_INT(COM_STDIO,od_control.od_com_method);
       UT_ASSERT_EQ_INT(3,od_control.od_node);
-      UT_ASSERT_EQ_UINT(mode == 3 || mode == 5, ut_existing_calls);
+      UT_ASSERT_EQ_UINT(mode == 3 || mode == 5 || mode == 13, ut_existing_calls);
       UT_ASSERT_EQ_UINT(mode == 9 ? 38400 : 1,od_control.baud);
    }
 #else

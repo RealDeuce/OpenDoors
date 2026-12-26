@@ -21,14 +21,14 @@ set(CMAKE_REQUIRED_LIBRARIES OpenDoors::${component})
 unset(OPENDOORS_SDK_FEATURES CACHE)
 check_cxx_source_compiles([=[
     #include <OpenDoor.h>
-    #if !OD_HAS_DROP_INSPECTION || !OD_HAS_INCREMENTAL_INPUT || !OD_HAS_TERMINAL_GEOMETRY || !OD_HAS_FILE_LOCK
+    #if !defined(OD_API_REVISION) || OD_API_REVISION < 1
     #error Missing OpenDoors SDK features
     #endif
-    int main() { tODGeometry g; return od_get_geometry(&g); }
+    int main() { DWORD s; return od_sample_time(&s, nullptr, nullptr); }
 ]=] OPENDOORS_SDK_FEATURES)
 cmake_pop_check_state()
 if(NOT OPENDOORS_SDK_FEATURES)
-    message(FATAL_ERROR "This C++ consumer requires an SDK with drop inspection, incremental input, terminal geometry and independent file locks")
+    message(FATAL_ERROR "This C++ consumer requires an SDK with OD_API_REVISION >= 1")
 endif()
 
 function(door_program name)

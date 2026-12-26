@@ -104,7 +104,7 @@ function(opendoors_configure_library target)
             $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
             $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
         PRIVATE "${PROJECT_SOURCE_DIR}")
-    target_compile_features(${target} PUBLIC c_std_99)
+    target_compile_features(${target} PRIVATE c_std_99)
     if(OPENDOORS_HAVE_INTTYPES_H)
         target_compile_definitions(${target} PRIVATE HAS_INTTYPES_H)
     endif()

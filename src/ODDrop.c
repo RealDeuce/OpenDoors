@@ -20,7 +20,7 @@ BOOL bDoorDropMute;
 BOOL bDoorDropMono;
 BOOL bDoorDropColumns, bDoorDropRows;
 WORD wDoorDropIdle;
-static DWORD dwTimeLeft;
+DWORD dwTimeLeft;
 
 /* Names are unique across sections. Keep the required groups contiguous. */
 enum {
@@ -279,6 +279,7 @@ static void ODDropApply(tDoorDrop *r)
    }
 
    od_control.od_node = (WORD)r->number[Node];
+   strcpy(odSourceNumber, r->value[Number]);
    od_control.user_num = r->number[Number] > 65535UL ? 0 : (WORD)r->number[Number];
    od_control.user_security = (WORD)r->number[Level];
    bIsSysop = strcmp(r->value[Role], "sysop") == 0;

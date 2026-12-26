@@ -76,6 +76,7 @@ control-field	services	Bounded notifications	od_cafter_chat od_cbefore_chat od_t
 control-field	services	Logging, menus and operator paging	od_logfile_name
 function	lifecycle	Shutdown snapshot, door allowance and silent mode	od_get_exit_info od_set_door_time_limit od_set_silent
 function	caller	Caller and terminal snapshots	od_get_user_id
+function	caller	Caller and terminal snapshots	od_get_launch_info
 function	capabilities	Byte prompts and interactive editors	od_edit_str od_get_answer od_get_key od_input_str od_multiline_edit
 function	capabilities	Character output, color and markup	od_disp_str od_emulate od_printf od_putch od_repeat od_color_config
 function	capabilities	Component logging	ODLogEnable
@@ -119,6 +120,7 @@ function	input	Configurable line and character input	od_read_prompt
 constant	input	Configurable line and character input	OD_READ_ECHO OD_READ_NEWLINE OD_READ_NO_EDIT OD_READ_UTF8 OD_READ_DEADLINE OD_READ_DEFAULT OD_READ_ERROR OD_READ_OK OD_READ_TIMEOUT OD_READ_CANCELLED OD_READ_INVALID OD_READ_LOCAL_CR OD_READ_REMOTE_CR
 type	input	Configurable line and character input	tODReadOptions
 function	input	Bounded integer input	od_read_integer
+function	input	Styled numeric retries	od_read_integer_styled
 function	services	Session-independent file reservations	od_lock_file od_unlock_file
 type	services	Session-independent file reservations	tODFileLock
 function	caller	Standalone launch record and original fields	od_inspect_dropfile od_free_dropfile od_init_from
@@ -146,6 +148,7 @@ function	lifecycle	Set an absolute door deadline	od_set_door_deadline
 function	lifecycle	Remove a runtime deadline	od_clear_door_deadline
 function	lifecycle	Copy custom door warning and expiry messages	od_set_door_messages
 function	lifecycle	Query the effective time and limiting source	od_effective_time
+function	lifecycle	Sample time with the effective budget	od_sample_time
 constant	lifecycle	Effective time sources	OD_TIME_ERROR OD_TIME_UNLIMITED OD_TIME_BBS OD_TIME_STARTUP OD_TIME_HOST OD_TIME_DOOR
 constant	input	Prompt overflow and control policy	OD_READ_DISCARD OD_READ_CONTROLS
 function	display	Flush a pending carriage return	od_finish_page
@@ -158,7 +161,7 @@ function	input	Select one page of numbered text on demand	od_select_page
 constant	input	Selection navigation	OD_READ_PAGE
 function	caller	Query local physical geometry independently	od_physical_size
 function	caller	Track output and resize per destination	od_screen_generation
-constant	native	CMake SDK feature checks	OD_HAS_DROP_INSPECTION OD_HAS_INCREMENTAL_INPUT OD_HAS_TERMINAL_GEOMETRY OD_HAS_FILE_LOCK
+constant	native	CMake SDK feature checks	OD_HAS_DROP_INSPECTION OD_HAS_INCREMENTAL_INPUT OD_HAS_TERMINAL_GEOMETRY OD_HAS_FILE_LOCK OD_API_REVISION
 function	services	Native lock strategy and operating system failures	od_lock_file_ex
 type	services	Native lock paths and failure information	tODPathChar
 type	services	Native lock paths and failure information	tODLockError

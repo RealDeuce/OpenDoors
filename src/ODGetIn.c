@@ -1056,6 +1056,12 @@ invalid:
 ODAPIDEF INT ODCALL od_read_integer(INT32 *result, INT32 minimum,
    INT32 maximum, const char *invalid, const tODReadOptions *options)
 {
+   return od_read_integer_styled(result, minimum, maximum, invalid, options, -1);
+}
+
+ODAPIDEF INT ODCALL od_read_integer_styled(INT32 *result, INT32 minimum,
+   INT32 maximum, const char *invalid, const tODReadOptions *options, INT attribute)
+{
    tODReadOptions line;
    char text[12], *p;
    INT status;
@@ -1063,7 +1069,7 @@ ODAPIDEF INT ODCALL od_read_integer(INT32 *result, INT32 minimum,
    INT32 value;
    DWORD magnitude, limit;
 
-   if(!result || !options || minimum > maximum ||
+   if(!result || !options || minimum > maximum || attribute < -1 || attribute > 255 ||
       ((options->flags & OD_READ_DEFAULT)
        && (options->default_value < minimum || options->default_value > maximum)))
    {
@@ -1109,7 +1115,11 @@ ODAPIDEF INT ODCALL od_read_integer(INT32 *result, INT32 minimum,
 
 retry:
       if(!invalid) return OD_READ_INVALID;
-      if(*invalid) od_disp_str(invalid);
+      if(*invalid)
+      {
+         if(attribute < 0) od_disp_str(invalid);
+         else od_write_literal(invalid, (INT)strlen(invalid), attribute);
+      }
       if(eODLifecycleState != kODLifecycleActive) return OD_READ_ERROR;
    }
 }
