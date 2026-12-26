@@ -214,14 +214,14 @@ set_target_properties(opendoors_acceptance_dropfiles PROPERTIES
     C_STANDARD 90
     C_STANDARD_REQUIRED TRUE
     C_EXTENSIONS TRUE)
-foreach(format IN ITEMS dorinfo sysinfo userinfo chain sfdoors doorway gap wildcat callinfo
+foreach(format IN ITEMS dorinfo sysinfo userinfo chain sfdoors doorway doorway-local gap wildcat callinfo
         tribbs door32 custom exitinfo qbbs275 ra1 ra2)
     add_test(NAME "acceptance.dropfiles.${format}"
         COMMAND opendoors_acceptance_dropfiles "${format}")
     set_tests_properties("acceptance.dropfiles.${format}" PROPERTIES
         TIMEOUT 20 RESOURCE_LOCK opendoors-dropfiles)
     opendoors_acceptance_library_path("acceptance.dropfiles.${format}")
-    if(format MATCHES "^(dorinfo|chain|sfdoors|doorway|gap|wildcat|callinfo|tribbs|door32)$")
+    if(format MATCHES "^(dorinfo|chain|sfdoors|doorway|doorway-local|gap|wildcat|callinfo|tribbs|door32)$")
         add_test(NAME "acceptance.dropfiles.inspect-${format}"
             COMMAND opendoors_acceptance_dropfiles "${format}" inspect)
         set_tests_properties("acceptance.dropfiles.inspect-${format}" PROPERTIES

@@ -563,7 +563,11 @@ static BOOL ODDescribeLegacy(tODLaunch *launch)
    }
    if(info->format == DORINFO1 || info->format == CALLINFO || launch->legacy == FOUND_DOOR_SYS)
    {
-      if(info->format != DOORSYS_DRWY)
+      if(info->format == DOORSYS_DRWY)
+      {
+         if(!strcmp(port, "-1")) port = "0";
+      }
+      else
       {
          if(strncmp(port, "COM", 3)) return FALSE;
          port += 3;

@@ -164,7 +164,9 @@ the inherited connection valid until initialization. A successful
 inspection cannot guarantee that the endpoint will still be available.
 
 DORINFO suffixes 0 through 9 and A through Z indicate nodes 0 through 35.
-DOOR.SYS contents distinguish DoorWay, GAP and Wildcat layouts. The older
+DOOR.SYS contents distinguish DoorWay, GAP and Wildcat layouts. DoorWay
+ports `0` and `-1` both designate local callers. The zero-baud writer
+emits `-1` and inspection preserves that spelling in the endpoint. The older
 text readers accept at most 64 lines of 254 bytes each for inspection.
 They validate the layout and caller, connection and numeric fields used
 for identification and admission. They do not validate every optional

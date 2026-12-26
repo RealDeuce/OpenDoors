@@ -1618,6 +1618,17 @@ static void reads_doorway_and_each_required_line_failure(void)
    UT_ASSERT_EQ_INT(TRUE, od_control.user_ansi);
 
    prepare_doorway();
+   ut_set_line(1, "-1\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(-1, od_control.port);
+   UT_ASSERT_EQ_INT(0, od_control.baud);
+
+   prepare_doorway();
+   ut_set_line(1, "-1\r\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(-1, od_control.port);
+
+   prepare_doorway();
    ut_set_line(1, "0\n");
    ut_set_line(4, "T\n");
    utt_od_init();

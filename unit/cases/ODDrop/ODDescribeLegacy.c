@@ -66,6 +66,12 @@ static void layouts(void)
    UT_ASSERT(!describe(CALLINFO,31));
    UT_ASSERT(describe(DOORSYS_GAP,5));
    UT_ASSERT_EQ_INT(DOORSYS_DRWY,launch.info.format);
+   utm_strcpy(r.line[1],"-1");
+   UT_ASSERT(describe(DOORSYS_GAP,5));
+   UT_ASSERT(utm_strcmp("local",launch.info.connection)==0);
+   utm_strcpy(r.line[1],"-10");
+   UT_ASSERT(!describe(DOORSYS_GAP,5));
+   utm_strcpy(r.line[1],"0");
    utm_strcpy(r.line[0],"COMER");
    UT_ASSERT(describe(DOORSYS_GAP,5));
    utm_strcpy(r.line[1],"A");

@@ -18,7 +18,7 @@ static int WriteLines(const char *name, const char *const *lines, size_t count)
    return(fclose(file) == 0);
 }
 
-static int inspect;
+static int inspect, doorway_marker;
 
 static int RunDropFile(const char *name, BYTE type, const char *user,
    BOOL eight_bit)
@@ -42,6 +42,7 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
          return 0;
       }
       if(record->format != type || strcmp(record->name, user) ||
+         (type == DOORSYS_DRWY && strcmp(record->connection, "local")) ||
          (type == DOORSYS_WILDCAT && strcmp(record->alias, "Fixture Alias")) ||
          remove(name))
          return 0;
@@ -63,10 +64,25 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
       od_exit(0, FALSE);
       return(0);
    }
+   if(type == DOORSYS_DRWY)
+   {
+      if(od_control.port != -1) return 0;
+#ifdef ODPLAT_NIX
+      if(!od_control.od_force_local) return 0;
+#endif
+   }
    if(od_control.od_extended_info)
       od_control.system_calls++;
    fprintf(stderr, "%s: shutting down\n", name);
    od_exit(0, FALSE);
+   if(type == DOORSYS_DRWY)
+   {
+      const tODCaller *written;
+      if(od_inspect_dropfile(name, type, &written)) return 0;
+      if(strcmp(written->connection, "local") ||
+         (doorway_marker && strcmp(written->endpoint, "-1"))) return 0;
+      od_free_dropfile(written);
+   }
    fprintf(stderr, "%s: shut down\n", name);
    return(1);
 }
@@ -131,6 +147,15 @@ static int TestDoorway(void)
 {
    static const char *const lines[] = {
       "Fixture Caller", "0", "0", "60", "G"
+   };
+   return(WriteLines("door.sys", lines, sizeof(lines) / sizeof(lines[0])) &&
+      RunDropFile("door.sys", DOORSYS_DRWY, "Fixture Caller", FALSE));
+}
+
+static int TestDoorwayLocal(void)
+{
+   static const char *const lines[] = {
+      "Fixture Caller", "-1", "0", "60", "G"
    };
    return(WriteLines("door.sys", lines, sizeof(lines) / sizeof(lines[0])) &&
       RunDropFile("door.sys", DOORSYS_DRWY, "Fixture Caller", FALSE));
@@ -461,6 +486,7 @@ int main(int argc, char **argv)
       { "chain", TestChain },
       { "sfdoors", TestSfdoors },
       { "doorway", TestDoorway },
+      { "doorway-local", TestDoorwayLocal },
       { "gap", TestGap },
       { "wildcat", TestWildcat },
       { "callinfo", TestCallinfo },
@@ -475,6 +501,7 @@ int main(int argc, char **argv)
    size_t index;
    int result;
 
+   doorway_marker = argc > 1 && !strcmp(argv[1], "doorway-local");
    inspect = argc == 3 && !strcmp(argv[2], "inspect");
    if(argc != 2 && !inspect)
       return(2);

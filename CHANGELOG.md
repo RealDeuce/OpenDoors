@@ -8,6 +8,8 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Fixed DoorWay DOOR.SYS inspection and startup for the local port
+  marker `-1` written by OpenDoors.
 - Switched the session clock on Unix and Windows to monotonic time for
   input timestamps, inactivity, animation and session deadlines. Absolute BBS timestamps
   still use civil time.

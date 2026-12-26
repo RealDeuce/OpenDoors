@@ -2819,6 +2819,7 @@ again:
 
           else                            /* DoorWay style DOOR.SYS */
           {
+             BOOL complete, localMarker;
              od_control.od_info_type=DOORSYS_DRWY;
 
              szIFTemp[35]='\0';
@@ -2826,10 +2827,15 @@ again:
              strcpy(od_control.user_name,szIFTemp);
 
              if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-             od_control.port=szIFTemp[0]-'1';
+             ODStringNormalizeLine(szIFTemp, &complete);
+             localMarker = strcmp(szIFTemp, "-1") == 0;
+             od_control.port = localMarker ? -1 : szIFTemp[0]-'1';
 
              if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-             if(od_control.port==-1)
+             /* Retain the native writer's zero rate for the next exit. */
+             if(localMarker)
+                od_control.baud = 0L;
+             else if(od_control.port==-1)
              {
 #ifdef ODPLAT_NIX
                 od_control.baud=1L;
