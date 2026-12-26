@@ -115,6 +115,14 @@ type Geometry struct {
 	ColumnSource, RowSource, PageSource SizeSource
 }
 
+// APIRevision identifies the cumulative native interface used by this binding.
+const APIRevision = native.APIRevision
+
+// Fits checks a positive rectangle against the terminal, independent of paging.
+func (g Geometry) Fits(columns, rows int) bool {
+	return columns > 0 && rows > 0 && columns <= g.Columns && rows <= g.Rows
+}
+
 // PhysicalSize measures the local output independently of caller geometry.
 // The third result is false when no physical size is available.
 func (d *Door) PhysicalSize() (columns, rows int, ok bool, err error) {
@@ -283,11 +291,12 @@ type TimeBudget struct {
 }
 
 // LaunchInfo reports the active format, locality and original account fields.
-// Empty strings mean absent. ID does not replace the existing User.ID save key.
+// Empty strings mean absent. SourceID does not replace the existing User.ID save key.
 type LaunchInfo struct {
-	Format     DropFormat
-	Local      bool
-	ID, Number string
+	Format                 DropFormat
+	Local                  bool
+	SourceID, SourceNumber string
+	HasSourceKey           bool
 }
 
 // LaunchInfo reads only the launch classification and source identity.
@@ -297,11 +306,11 @@ func (d *Door) LaunchInfo() (LaunchInfo, error) {
 		return LaunchInfo{}, err
 	}
 	defer s.mu.Unlock()
-	format, local, id, number := native.LaunchInfo()
+	format, local, id, number, keyed := native.LaunchInfo()
 	if format < 0 {
 		return LaunchInfo{}, ErrNative
 	}
-	return LaunchInfo{DropFormat(format), local, id, number}, nil
+	return LaunchInfo{DropFormat(format), local, id, number, keyed}, nil
 }
 
 // SampleTime returns the effective budget and the elapsed session time used to compute it.

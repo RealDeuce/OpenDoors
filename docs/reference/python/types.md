@@ -386,7 +386,19 @@ Optional [source fields](../types.md#toddropsource) use `None` for absence.
 ## LaunchInfo
 
 [Active launch data](Door-launch_info.md) includes `format`, `local`,
-the original `id` and the account `number` as text.
+the original `source_id` and the account `source_number` as text.
+`has_source_key` distinguishes a launcher key from an account fallback.
+
+## Selection
+
+A pair of `index` and `selected`. Navigation returns a false-valued pair
+with the requested next offset. Cancellation returns `None`. Check for
+`None` before testing `selected` or unpacking the result.
+
+## API_REVISION
+
+Cumulative SDK revision used to build this binding. Revision 3 includes
+source identity and Unicode cancellation.
 
 ## InvalidInput
 

@@ -230,7 +230,7 @@ func (cfg ConfigEx) resolve() (Config, LaunchOverrides, error) {
 			return c, v, ErrInvalidParameter
 		}
 	}
-	if cfg.Record != nil && (v.Local || v.DropFile != "") {
+	if cfg.Record != nil && v.Local {
 		return c, v, ErrInvalidParameter
 	}
 	if v.Node != nil && *v.Node == 0 && (v.Socket != 0 || v.Handle != 0) {

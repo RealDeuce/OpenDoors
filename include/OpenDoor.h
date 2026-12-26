@@ -305,7 +305,7 @@ typedef char               BOOL;           /* Boolean value, at least 1 bit. */
 #define OD_HAS_TERMINAL_GEOMETRY 1
 #define OD_HAS_FILE_LOCK 1
 /* Cumulative SDK surface, independent of the release version. */
-#define OD_API_REVISION 2
+#define OD_API_REVISION 3
 
 
 /* ========================================================================= */

@@ -24,7 +24,7 @@ from . import _native
 from ._native import (
     SavedScreen as SavedScreen, LocalScreen as LocalScreen,
     ChatControl as ChatControl, SectionNotFound as SectionNotFound,
-    HEADER_VERSION as HEADER_VERSION, USAGE as USAGE, PersonalityContext as PersonalityContext,
+    API_REVISION as API_REVISION, HEADER_VERSION as HEADER_VERSION, USAGE as USAGE, PersonalityContext as PersonalityContext,
     InvalidInput as InvalidInput, DoorError as DoorError, OwnershipError as OwnershipError,
     InitializationError as InitializationError, SessionEnded as SessionEnded,
     Disconnected as Disconnected, TimeExpired as TimeExpired,
@@ -39,7 +39,7 @@ __all__ = [
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitInfo", "ExitLevels",
     "ExitReason", "TimeSource", "TimeBudget", "exit_info", "add_arguments", "fit_text", "is_stream_socket",
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
-    "ChoicePage", "Pager", "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
+    "ChoicePage", "Pager", "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "API_REVISION", "Selection", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
     "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
     "ListingColors", "Canvas", "CanvasCapabilities", "CanvasMode", "Glyph", "LocalScreen", "LocalTerminal", "LogMessage", "MenuAction", "MenuResult", "MissingFile",
     "MouseButtons", "MultilineOptions", "NativeError", "Notification", "NotificationKind",
@@ -381,7 +381,8 @@ class DropIssue(StrEnum):
 class DropFileError(ValueError):
     """Inspection failed before startup."""
 
-    def __init__(self, kind: str, detail: str) -> None:
+    def __init__(self, kind: str, detail: str, path: FilePath | None = None, errno: int | None = None) -> None:
+        self.path, self.errno = path, errno
         self.kind = DropIssue(kind)
         self.detail = detail
         super().__init__(detail)
@@ -857,6 +858,10 @@ class Geometry:
     row_source: SizeSource
     page_source: SizeSource
 
+    def fits(self, columns: int, rows: int) -> bool:
+        """Test a positive rectangle against the terminal, independent of page length."""
+        return 0 < columns <= self.columns and 0 < rows <= self.rows
+
 
 def is_stream_socket(handle: int) -> bool:
     """Probe a borrowed numeric handle before startup without adopting it."""
@@ -897,8 +902,19 @@ class LaunchInfo:
 
     format: DropFileFormat
     local: bool
-    id: str
-    number: str
+    source_id: str
+    source_number: str
+    has_source_key: bool
+
+
+class Selection(NamedTuple):
+    """An absolute record selection or a request for the page starting at index."""
+
+    index: int  # type: ignore[assignment]  # shadows tuple.index
+    selected: bool
+
+    def __bool__(self) -> bool:
+        return self.selected
 
 
 class DropTransport(StrEnum):
@@ -1621,8 +1637,8 @@ class Door:
     def __enter__(self) -> Self:
         if self._owner is not None:
             raise OwnershipError("door already entered")
-        self._owner = (os.getpid(), get_ident())
         self._session = _native.Session(*self._config)
+        self._owner = (os.getpid(), get_ident())
         return self
 
     def __exit__(self, typ: type[BaseException] | None, exc: BaseException | None,
@@ -1656,7 +1672,7 @@ class Door:
     @property
     def exit_info(self) -> ExitInfo | None:
         """The saved shutdown snapshot, or None before shutdown starts."""
-        return exit_info()
+        return exit_info() if self._owner is not None and self._owner[0] == os.getpid() else None
 
     def set_door_time_limit(self, limit: timedelta, warning: timedelta = timedelta()) -> None:
         """Start an independent allowance. Zero clears the limit or disables the warning."""
@@ -1687,8 +1703,8 @@ class Door:
     @property
     def launch_info(self) -> LaunchInfo:
         """Read active classification and original account fields."""
-        fmt, local, ident, number = self._active.launch_info()
-        return LaunchInfo(DropFileFormat(fmt), local, ident, number)
+        fmt, local, ident, number, keyed = self._active.launch_info()
+        return LaunchInfo(DropFileFormat(fmt), local, ident, number, keyed)
 
     def sample_time(self) -> tuple[TimeBudget, timedelta]:
         """Return the budget and the session time used to calculate it."""
@@ -2584,7 +2600,7 @@ class Door:
                 self._after_cr.clear()
 
     def select_page(self, items: Sequence[str], page: ChoicePage, *,
-                    deadline: timedelta | None = None) -> tuple[int, bool] | None:
+                    deadline: timedelta | None = None) -> Selection | None:
         """Return (index, selected), or None on Q or Escape.
 
         When selected is false, fetch a new page starting at index.
@@ -2595,10 +2611,11 @@ class Door:
         after = self._prompt_sources(deadline)
         with self._operation() as session:
             try:
-                return session.select_page(items, (page.total, page.size, page.first),
+                result = session.select_page(items, (page.total, page.size, page.first),
                                            (page.previous, page.next, page.quit),
                                            (page.label_attribute, page.prompt_attribute),
                                            after, deadline)
+                return None if result is None else Selection(*result)
             finally:
                 self._after_cr.clear()
 

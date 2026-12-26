@@ -111,9 +111,9 @@ fn main() -> Result<()> {
         use opendoors::{DropFileFormat, DropRecord, Encoding};
         let path = std::env::args_os().nth(3).unwrap();
         assert!(DropRecord::inspect(&path, Some(DropFileFormat::DorInfo)).is_err());
-        let mut r = if scenario == "identity" {
+        let r = if scenario == "identity" {
             assert!(
-                matches!(DropRecord::inspect(".",None),Err(Error::InvalidParameter(reason)) if reason.contains("ambiguous"))
+                matches!(DropRecord::inspect(".",None),Err(Error::DropFile{kind:opendoors::DropIssue::Ambiguous,..}))
             );
             let blank = opendoors::DropOptions::default()
                 .allow_blank_account(true)
@@ -176,7 +176,7 @@ fn main() -> Result<()> {
             assert_eq!(r.id, "ID-7");
         }
         std::fs::remove_file(path).unwrap();
-        let original = std::mem::take(&mut r.name);
+        let original = r.name.clone();
         let saved = r.source()?;
         if scenario == "identity" {
             assert_eq!(r.transport(), opendoors::DropTransport::Telnet);
@@ -258,7 +258,7 @@ fn main() -> Result<()> {
     if scenario == "identity" {
         let info = d.launch_info()?;
         assert_eq!(info.format, opendoors::DropFileFormat::Door32);
-        assert!(!info.local && info.number == "65553" && info.id == info.number);
+        assert!(!info.local && !info.has_source_key && info.source_number == "65553" && info.source_id == info.source_number);
         assert_eq!(
             opendoors::Terminal::fit_text_with("Rene\u{301}e李", 6, Some(b'?')),
             "Renée?"
@@ -386,6 +386,8 @@ fn main() -> Result<()> {
     if scenario == "geometry" || scenario == "identity" {
         use opendoors::SizeSource;
         let g = d.geometry()?;
+        assert!(g.fits(g.columns,g.rows) && !g.fits(0,1));
+        assert!(opendoors::API_REVISION >= 3);
         let want = if scenario == "geometry" {
             (100, 23, SizeSource::Supplied)
         } else {

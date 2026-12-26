@@ -25,14 +25,14 @@ class canvas {
                 (result & OD_CANVAS_BMP_ONLY) != 0};
     }
 
-    BOOL paint(tODTerminal* terminal, WORD mode, std::pair<unsigned, unsigned> origin)
+    BOOL paint(tODTerminal* terminal, WORD mode, canvas_origin origin)
     {
-        if (origin.first > 65535 || origin.second > 65535)
+        if (origin.column > 65535 || origin.row > 65535)
             throw error(errc::invalid_argument, "canvas origin");
-        if (origin.first == 0 && origin.second == 0)
+        if (origin.column == 0 && origin.row == 0)
             return od_canvas_present(handle_.get(), terminal, mode);
         return od_canvas_present_at(handle_.get(), terminal, mode,
-            static_cast<WORD>(origin.first), static_cast<WORD>(origin.second));
+            static_cast<WORD>(origin.column), static_cast<WORD>(origin.row));
     }
 
     static WORD flags(destination target, canvas_mode mode)
@@ -82,7 +82,7 @@ inline void door::present(canvas& frame, destination target, canvas_mode mode)
 }
 
 inline void door::present(canvas& frame, destination target, canvas_mode mode,
-                          std::pair<unsigned, unsigned> origin)
+                          canvas_origin origin)
 {
     auto flags = canvas::flags(target, mode);
     native_.checked("present canvas", [&] {
@@ -128,7 +128,7 @@ public:
     {
         present(frame, mode, {0, 0});
     }
-    void present(canvas& frame, canvas_mode mode, std::pair<unsigned, unsigned> origin)
+    void present(canvas& frame, canvas_mode mode, canvas_origin origin)
     {
         if (!handle_ || !frame.paint(handle_, canvas::flags(destination::local, mode), origin))
             throw error(errc::native, "present editor canvas");

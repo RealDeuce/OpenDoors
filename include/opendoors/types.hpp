@@ -104,9 +104,17 @@ struct system_info {
 
 enum class size_source { assumed, supplied, detected };
 
+struct canvas_origin {
+    unsigned column{}, row{};
+};
+
 struct terminal_geometry {
     unsigned columns, rows, page_length;
     size_source column_source, row_source, page_source;
+    bool fits(unsigned width, unsigned height) const noexcept
+    {
+        return width && height && width <= columns && height <= rows;
+    }
 };
 
 struct terminal_info {

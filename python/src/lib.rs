@@ -144,9 +144,17 @@ impl SavedCaller {
             _ => Err(Error::InvalidParameter("inspection mode")),
         }) {
             Ok(record) => Ok(Self(record)),
-            Err(Error::DropFile { kind, detail }) => Err(PyErr::from_value(
-                class(py, "DropFileError")?.call1((format!("{kind:?}"), detail))?,
-            )),
+            Err(Error::DropFile {
+                kind,
+                detail,
+                path,
+                source,
+            }) => Err(PyErr::from_value(class(py, "DropFileError")?.call1((
+                format!("{kind:?}"),
+                detail,
+                path,
+                source.and_then(|e| e.raw_os_error()),
+            ))?)),
             Err(e) => Err(translate(e)),
         }
     }
@@ -604,13 +612,14 @@ impl Session {
             d.set_door_messages(warning.as_deref(), expiry.as_deref())
         })
     }
-    fn launch_info(&self, py: Python<'_>) -> PyResult<(String, bool, String, String)> {
+    fn launch_info(&self, py: Python<'_>) -> PyResult<(String, bool, String, String, bool)> {
         let info = self.call(py, Door::launch_info)?;
         Ok((
             format!("{:?}", info.format),
             info.local,
-            info.id,
-            info.number,
+            info.source_id,
+            info.source_number,
+            info.has_source_key,
         ))
     }
 
@@ -1656,6 +1665,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<LocalScreen>()?;
     m.add_class::<ChatControl>()?;
     m.add_class::<PersonalityContext>()?;
+    m.add("API_REVISION", od::API_REVISION)?;
     m.add("HEADER_VERSION", od::HEADER_VERSION)?;
     m.add("USAGE", od::USAGE)?;
     m.add_function(wrap_pyfunction!(exit_info, m)?)?;

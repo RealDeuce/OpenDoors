@@ -54,19 +54,20 @@ set(CMAKE_REQUIRED_LIBRARIES OpenDoors::${variant})
 unset(OPENDOORS_SDK_FEATURES CACHE)
 check_cxx_source_compiles([=[
     #include <OpenDoor.h>
-    #if !defined(OD_API_REVISION) || OD_API_REVISION < 2
+    #if !defined(OD_API_REVISION) || OD_API_REVISION < 3
     #error Incompatible OpenDoors SDK
     #endif
     int main() {
         DWORD s;
         tODTransport info;
+        od_set_input_pending(FALSE);
         return od_get_dropfile_transport(nullptr, &info) + od_sample_time(&s, nullptr, nullptr)
             + od_try_set_cursor(1, 1);
     }
 ]=] OPENDOORS_SDK_FEATURES)
 cmake_pop_check_state()
 if(NOT OPENDOORS_SDK_FEATURES)
-    message(FATAL_ERROR "Requires OpenDoors SDK revision 2 or later")
+    message(FATAL_ERROR "Requires OpenDoors SDK revision 3 or later")
 endif()
 add_executable(hello hello.cpp)
 target_compile_features(hello PRIVATE cxx_std_20)

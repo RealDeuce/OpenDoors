@@ -67,9 +67,9 @@ mod transport;
 pub use bitmap::{Bitmap, BitmapEvent, BitmapMode, MouseAction, MouseButtons};
 pub use builder::{DoorBuilder, GraphicsMode, LaunchOverrides, USAGE};
 pub use caller::{
-    DropFileFormat, DropFileInfo, DropIssue, DropOptions, DropRecord, DropSource, DropTransport,
-    Encoding, EncodingErrors, EventStatus, Geometry, Inactivity, LaunchInfo, LineSettings, Secret,
-    SizeSource, SystemInfo, Terminal, TimeRemaining, User, UserId,
+    DropFields, DropFileFormat, DropFileInfo, DropIssue, DropOptions, DropRecord, DropSource,
+    DropTransport, Encoding, EncodingErrors, EventStatus, Geometry, Inactivity, LaunchInfo,
+    LineSettings, Secret, SizeSource, SystemInfo, Terminal, TimeRemaining, User, UserId,
 };
 pub use console::{Personality, PersonalityContext, PersonalityEvent};
 pub use editor::{
@@ -104,6 +104,9 @@ pub use transport::{SuppressedDoor, TelnetBinary, TelnetStatus};
 /// Major, minor and patch of the OpenDoors header used by this binding.
 /// This compile-time value does not query the library loaded at runtime.
 pub const HEADER_VERSION: (u8, u8, u8) = backend::HEADER_VERSION;
+
+/// Cumulative OpenDoors interface revision, independent of the release version.
+pub const API_REVISION: u32 = opendoors_sys::OD_API_REVISION;
 
 /// Exclusive ownership of the process's single OpenDoors session.
 ///

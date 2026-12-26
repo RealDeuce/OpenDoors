@@ -66,7 +66,7 @@ class Surface(unittest.TestCase):
             CustomLine CustomLogin Destination Disconnected DisplayStyle Door DoorError
             DropFileError DropIssue DropFileFormat DropFileInfo DropRecord DropSource DropTransport LaunchInfo InvalidInput EditAction EditedField EditedText Encoding EventStatus
             ExitInfo ExitReason TimeSource TimeBudget exit_info add_arguments fit_text is_stream_socket ExitLevels ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Geometry SizeSource Graphics GraphicsMode
-            HEADER_VERSION Inactivity InitializationError InputEvent InputMode InputSource Key
+            HEADER_VERSION API_REVISION Selection Inactivity InitializationError InputEvent InputMode InputSource Key
             KeyKind LaunchOverrides LaunchSettings LegacySettings LineSettings ListingColors LocalScreen LocalTerminal LogMessage
             MenuAction MenuResult MissingFile MouseButtons MultilineOptions NativeError
             Notification NotificationKind OperatorKey OperatorKeys OwnershipError PageKeys
@@ -227,6 +227,8 @@ class Surface(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         declarations = runpy.run_path(str(root / "rust/tools/manual.py"))["declarations"]()
         for name, (_, rows) in declarations.items():
+            if name == "DropFields":
+                name = "DropRecord"
             record = getattr(opendoors, name, None)
             if record in (opendoors.ConfigKeyword, opendoors.CustomLine):
                 words = [match[1] for _, text in rows

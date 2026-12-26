@@ -227,7 +227,7 @@ type	adapter	bridge	Incremental CP437 pagination	TestOutput	tODPager
 function	adapter	bridge	Live operator paging availability	TestServices	od_can_page
 function	adapter	bridge	Classify an inherited stream socket before startup	TestLaunchFlags	od_is_stream_socket
 function	adapter	bridge	Preserve queue arrival through decoded input replay	TestInput	od_get_input_time
-function	adapter	bridge	Read by format or ordered discovery with structured errors	TestInspectDropFile	od_inspect_dropfile_detailed od_inspect_dropfile_ex
+function	adapter	bridge	Read by format or ordered discovery with structured errors	TestInspectDropFile	od_inspect_dropfile_detailed
 constant	adapter	bridge	Inspection modes and failure categories	TestInspectDropFile	OD_DROP_DETECT OD_DROP_READ OD_DROP_SEARCH OD_DROP_OK OD_DROP_MISSING OD_DROP_AMBIGUOUS OD_DROP_MISMATCH OD_DROP_INVALID OD_DROP_IO
 constant	adapter	bridge	Transport codes	TestInspectDropFile	OD_TRANSPORT_UNKNOWN OD_TRANSPORT_LOCAL OD_TRANSPORT_STDIO OD_TRANSPORT_SERIAL OD_TRANSPORT_WINSERIAL OD_TRANSPORT_SOCKET OD_TRANSPORT_TELNET OD_TRANSPORT_HANDLE OD_TRANSPORT_UART OD_TRANSPORT_FOSSIL
 function	adapter	bridge	Source fields before initialization and overrides	TestInspectDropFile	od_get_dropfile_source
@@ -275,3 +275,4 @@ constant	adapter	bridge	Filter single characters before echo	TestInput	OD_READ_C
 function	adapter	bridge	Place a clipped canvas at a zero-based origin	TestCanvas	od_canvas_present_at
 function	adapter	bridge	Effective canvas rendering capabilities	TestCanvas	od_canvas_capabilities
 constant	adapter	bridge	Effective canvas output flags	TestCanvas	OD_CANVAS_AVAILABLE OD_CANVAS_BMP_ONLY
+function	adapter	go	Equivalent inspection through the detailed entry point	TestInspectDropFile	od_inspect_dropfile_ex

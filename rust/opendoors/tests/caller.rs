@@ -424,7 +424,11 @@ fn inspect_before_init() -> Result<()> {
     )?;
     assert!(matches!(
         DropRecord::inspect(path, None),
-        Err(Error::InvalidParameter("account number"))
+        Err(Error::DropFile {
+            kind: opendoors::DropIssue::Invalid,
+            detail: "account number",
+            ..
+        })
     ));
     assert_eq!(record.alias, "RealDeuce");
     Ok(())

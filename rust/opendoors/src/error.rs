@@ -14,6 +14,10 @@ pub enum Error {
         kind: crate::DropIssue,
         /// Field or operation that failed.
         detail: &'static str,
+        /// Selected candidate or original request.
+        path: std::path::PathBuf,
+        /// Runtime errno, when available.
+        source: Option<io::Error>,
     },
     /// The portable argument parser encountered a help flag. Display [crate::USAGE].
     HelpRequested,
@@ -74,7 +78,18 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::DropFile { kind, detail } => write!(f, "drop file {kind:?}: {detail}"),
+            Self::DropFile {
+                kind,
+                detail,
+                path,
+                source,
+            } => {
+                write!(f, "drop file {kind:?} {}: {detail}", path.display())?;
+                if let Some(error) = source {
+                    write!(f, " ({error})")?;
+                }
+                Ok(())
+            }
             Self::HelpRequested => f.write_str(crate::USAGE),
             Self::CallbackPanicked => f.write_str("an application callback panicked"),
             Self::AlreadyInitialized => f.write_str("OpenDoors initialization already attempted"),
@@ -109,7 +124,12 @@ impl fmt::Display for Error {
 impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
-            Self::Io(error) | Self::FileLock { source: error, .. } => Some(error),
+            Self::DropFile {
+                source: Some(error),
+                ..
+            }
+            | Self::Io(error)
+            | Self::FileLock { source: error, .. } => Some(error),
             Self::Cleanup { application, .. } => Some(application.as_ref()),
             _ => None,
         }

@@ -97,8 +97,9 @@ impl Session {
             Ok(crate::LaunchInfo {
                 format: drop_format(format as u8),
                 local: local != 0,
-                id: field(id)?,
-                number: field(number)?,
+                source_id: field(id)?,
+                source_number: field(number)?,
+                has_source_key: id != number,
             })
         })?
     }
@@ -497,13 +498,18 @@ impl SavedCaller {
         // fields are copied before the owner can be dropped.
         unsafe {
             let mut code = 0;
-            let why = sys::od_inspect_dropfile_ex(
+            let mut failed = vec![0; filename.as_bytes().len() + 16];
+            let mut reason = 0;
+            let why = sys::od_inspect_dropfile_detailed(
                 filename.as_ptr(),
                 mode as sys::INT,
                 formats.as_ptr(),
                 count,
                 &mut raw,
                 &mut code,
+                failed.as_mut_ptr(),
+                failed.len(),
+                &mut reason,
             );
             if !why.is_null() {
                 let kind = match code as u32 {
@@ -513,8 +519,22 @@ impl SavedCaller {
                     sys::OD_DROP_IO => DropIssue::Io,
                     _ => DropIssue::Invalid,
                 };
+                let bytes = CStr::from_ptr(failed.as_ptr()).to_bytes();
+                #[cfg(unix)]
+                let selected = {
+                    use std::os::unix::ffi::OsStrExt;
+                    std::path::Path::new(std::ffi::OsStr::from_bytes(bytes))
+                };
+                #[cfg(windows)]
+                let selected = std::path::Path::new(std::str::from_utf8(bytes).unwrap_or(""));
                 return Err(Error::DropFile {
                     kind,
+                    path: if bytes.is_empty() {
+                        path.to_owned()
+                    } else {
+                        selected.to_owned()
+                    },
+                    source: (reason != 0).then(|| std::io::Error::from_raw_os_error(reason)),
                     detail: CStr::from_ptr(why).to_str().unwrap_or("drop file"),
                 });
             }
@@ -530,28 +550,30 @@ impl SavedCaller {
             let name_bytes = read(record.name);
             let alias_bytes = read(record.alias);
             Ok(crate::DropRecord {
-                format: drop_format(record.format as u8),
-                encoding,
-                path: {
-                    #[cfg(unix)]
-                    {
-                        use std::os::unix::ffi::OsStringExt;
-                        std::ffi::OsString::from_vec(read(record.path)).into()
-                    }
-                    #[cfg(windows)]
-                    {
-                        token(record.path)?.into()
-                    }
+                fields: crate::DropFields {
+                    format: drop_format(record.format as u8),
+                    encoding,
+                    path: {
+                        #[cfg(unix)]
+                        {
+                            use std::os::unix::ffi::OsStringExt;
+                            std::ffi::OsString::from_vec(read(record.path)).into()
+                        }
+                        #[cfg(windows)]
+                        {
+                            token(record.path)?.into()
+                        }
+                    },
+                    name: encoding.decode(&name_bytes)?,
+                    alias: encoding.decode(&alias_bytes)?,
+                    name_bytes,
+                    alias_bytes,
+                    id: token(record.id)?,
+                    number: token(record.number)?,
+                    node: token(record.node)?,
+                    connection: token(record.connection)?,
+                    endpoint: encoding.decode(&read(record.endpoint))?,
                 },
-                name: encoding.decode(&name_bytes)?,
-                alias: encoding.decode(&alias_bytes)?,
-                name_bytes,
-                alias_bytes,
-                id: token(record.id)?,
-                number: token(record.number)?,
-                node: token(record.node)?,
-                connection: token(record.connection)?,
-                endpoint: encoding.decode(&read(record.endpoint))?,
                 saved,
             })
         }

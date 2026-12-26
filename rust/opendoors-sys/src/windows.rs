@@ -7,7 +7,7 @@ pub const OD_HAS_DROP_INSPECTION: u32 = 1;
 pub const OD_HAS_INCREMENTAL_INPUT: u32 = 1;
 pub const OD_HAS_TERMINAL_GEOMETRY: u32 = 1;
 pub const OD_HAS_FILE_LOCK: u32 = 1;
-pub const OD_API_REVISION: u32 = 2;
+pub const OD_API_REVISION: u32 = 3;
 pub const OD_BITMAP_MOUSE_LEFT: u32 = 1;
 pub const OD_BITMAP_MOUSE_MIDDLE: u32 = 2;
 pub const OD_BITMAP_MOUSE_RIGHT: u32 = 4;
@@ -1170,6 +1170,8 @@ unsafe extern "system" {
 }
 unsafe extern "system" {
     pub fn od_set_input_pending(pending: BOOL);
+}
+unsafe extern "system" {
     pub fn od_set_input_utf8(enabled: BOOL);
 }
 unsafe extern "system" {
@@ -1234,6 +1236,8 @@ unsafe extern "system" {
         result: *mut *const tODCaller,
         category: *mut INT,
     ) -> *const ::std::os::raw::c_char;
+}
+unsafe extern "system" {
     pub fn od_inspect_dropfile_detailed(
         path: *const ::std::os::raw::c_char,
         mode: INT,

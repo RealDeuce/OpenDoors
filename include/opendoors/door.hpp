@@ -3,6 +3,7 @@
 
 #include "detail/input.hpp"
 #include <exception>
+#include <system_error>
 #include <memory>
 #include <functional>
 #include <initializer_list>
@@ -38,7 +39,8 @@ enum class time_source {
 struct launch_info {
     drop_format format;
     bool local;
-    std::string id, number;
+    std::string source_id, source_number;
+    bool has_source_key;
 };
 
 struct time_budget {
@@ -239,7 +241,7 @@ public:
     canvas_capabilities capabilities(canvas& frame, destination target, canvas_mode mode = {});
     void present(canvas& frame, destination target, canvas_mode mode = {});
     void present(canvas& frame, destination target, canvas_mode mode,
-                 std::pair<unsigned, unsigned> origin);
+                 canvas_origin origin);
     void print_batch(std::span<const literal_run> runs);
     void print_literal(std::string_view text, color foreground, color background = color::black);
     void print(std::string_view text);
@@ -386,7 +388,7 @@ public:
             format = od_get_launch_info(&local, &id, &number);
             return format >= 0;
         });
-        return {static_cast<drop_format>(format), local != 0, id, number};
+        return {static_cast<drop_format>(format), local != 0, id, number, id != number};
     }
     std::pair<time_budget, duration> sample_time() const
     {
@@ -439,10 +441,16 @@ enum class drop_issue {
 
 class drop_error : public error {
     drop_issue issue_;
+    std::string path_;
+    std::error_code system_;
 public:
-    drop_error(drop_issue issue, std::string_view detail)
-        : error(errc::invalid_argument, detail), issue_(issue) {}
+    drop_error(drop_issue issue, std::string_view detail, std::string path = {}, int reason = 0)
+        : error(issue == drop_issue::io || issue == drop_issue::missing
+                    ? errc::native : errc::invalid_argument, detail),
+          issue_(issue), path_(std::move(path)), system_(reason, std::generic_category()) {}
     drop_issue kind() const noexcept { return issue_; }
+    const std::string& path() const noexcept { return path_; }
+    std::error_code system_error() const noexcept { return system_; }
 };
 
 // Optional fields retain zero and empty strings separately from absence.
@@ -487,20 +495,13 @@ class drop_record {
     }
 
 public:
-    drop_format format;
-    encoding charset;
-    std::string path, name, alias, id, number, node, connection, endpoint;
-    std::string name_bytes, alias_bytes;
+    const drop_format format;
+    const encoding charset;
+    const std::string path, name, alias, id, number, node, connection, endpoint;
+    const std::string name_bytes, alias_bytes;
 
     explicit drop_record(std::string_view filename, drop_format expected = drop_format::none)
-        : path(filename)
-    {
-        detail::check_path(path);
-        const tODCaller* raw{};
-        if (auto why = od_inspect_dropfile(path.c_str(), static_cast<INT>(expected), &raw))
-            throw error(errc::invalid_argument, why);
-        adopt(raw);
-    }
+        : drop_record(filename, OD_DROP_DETECT, std::span(&expected, 1), {}) {}
 
     static drop_record detect(std::string_view path, drop_format expected = drop_format::none)
     {
@@ -585,38 +586,36 @@ public:
 private:
     drop_record(std::string_view filename, INT mode, std::span<const drop_format> order,
                 drop_options options)
-        : path(filename)
+        : drop_record(inspect(filename, mode, order, options)) {}
+
+    static std::shared_ptr<const tODCaller> inspect(std::string_view filename, INT mode,
+            std::span<const drop_format> order, drop_options options)
     {
-        detail::check_path(path);
+        std::string path(filename);
+        try { detail::check_path(path); }
+        catch (const error&) { throw drop_error(drop_issue::invalid, "path", path); }
         if (order.empty() || order.size() > 65535)
-            throw drop_error(drop_issue::invalid, "format count");
+            throw drop_error(drop_issue::invalid, "format count", path);
         std::vector<INT> formats;
         for (auto item : order) formats.push_back(static_cast<INT>(item));
+        std::vector<char> failed(path.size()+16);
         const tODCaller* raw{};
-        INT code{};
+        INT code{}, reason{};
         if (options.allow_blank_account) mode |= OD_DROP_ALLOW_BLANK_ACCOUNT;
-        if (auto why = od_inspect_dropfile_ex(path.c_str(), mode, formats.data(),
-                                               static_cast<WORD>(formats.size()), &raw, &code))
-            throw drop_error(static_cast<drop_issue>(code), why);
-        adopt(raw);
+        if (auto why = od_inspect_dropfile_detailed(path.c_str(), mode, formats.data(),
+                static_cast<WORD>(formats.size()), &raw, &code, failed.data(), failed.size(), &reason))
+            throw drop_error(static_cast<drop_issue>(code), why, failed[0] ? failed.data() : path, reason);
+        return std::shared_ptr<const tODCaller>(raw, od_free_dropfile);
     }
 
-    void adopt(const tODCaller* raw)
-    {
-        record_ = std::shared_ptr<const tODCaller>(raw, od_free_dropfile);
-        path = raw->path;
-        format = static_cast<drop_format>(raw->format);
-        charset = raw->utf8 ? encoding::utf8 : encoding::cp437;
-        name_bytes = raw->name;
-        alias_bytes = raw->alias;
-        name = detail::decode(name_bytes, charset, encoding_errors::strict);
-        alias = detail::decode(alias_bytes, charset, encoding_errors::strict);
-        id = raw->id;
-        number = raw->number;
-        node = raw->node;
-        connection = raw->connection;
-        endpoint = detail::decode(raw->endpoint, charset, encoding_errors::strict);
-    }
+    explicit drop_record(std::shared_ptr<const tODCaller> raw)
+        : record_(raw), format(static_cast<drop_format>(raw->format)),
+          charset(raw->utf8 ? encoding::utf8 : encoding::cp437), path(raw->path),
+          name(detail::decode(raw->name, charset, encoding_errors::strict)),
+          alias(detail::decode(raw->alias, charset, encoding_errors::strict)),
+          id(raw->id), number(raw->number), node(raw->node), connection(raw->connection),
+          endpoint(detail::decode(raw->endpoint, charset, encoding_errors::strict)),
+          name_bytes(raw->name), alias_bytes(raw->alias) {}
 };
 
 class door_builder {
@@ -1000,7 +999,7 @@ public:
         auto record = caller.record_;
         if (!record) throw error(errc::invalid_argument, "empty drop record");
         auto v = resolved();
-        if (v.local || v.drop) throw error(errc::invalid_argument, "conflicting drop record");
+        if (v.local) throw error(errc::invalid_argument, "conflicting drop record");
         if (local_stdio_ && !v.handle &&
             (caller.transport() == drop_transport::telnet || caller.transport() == drop_transport::socket))
             throw error(errc::invalid_argument, "local stdio with socket transport");

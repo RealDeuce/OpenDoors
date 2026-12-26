@@ -118,10 +118,10 @@ try {
             catch (const drop_error& e) { assert(e.kind() == drop_issue::invalid); }
             try { (void)drop_record::detect("."); assert(false); }
             catch (const drop_error& e) { assert(e.kind() == drop_issue::ambiguous); }
-            source = drop_record::find(".", {drop_format::dorinfo, drop_format::door32, drop_format::bbsdev});
+            source.emplace(drop_record::find(".", {drop_format::dorinfo, drop_format::door32, drop_format::bbsdev}));
             assert(source->path.ends_with("door32.sys"));
         } else {
-            source = drop_record::read("caller.data", scenario == "bbsdev" ? drop_format::bbsdev : drop_format::doordrop);
+            source.emplace(drop_record::read("caller.data", scenario == "bbsdev" ? drop_format::bbsdev : drop_format::doordrop));
             assert(!std::remove("caller.data"));
         }
         auto& record = *source;
@@ -136,7 +136,7 @@ try {
         } else assert(record.id == "ID-7");
         assert(!std::remove(path));
         auto original_name = record.name;
-        record.name = "Edited copy";
+        static_assert(!std::is_assignable_v<decltype((record.name)), std::string>);
         auto saved = record.source();
         if (scenario == "identity")
             assert(record.transport() == drop_transport::telnet && record.handle() == 0 && record.baud_rate() == 38400);
@@ -187,7 +187,7 @@ try {
         assert(t.fits(80, 23) && !t.fits(80, 24));
         std::cerr << "@identity " << u.id.value() << '|' << u.name_bytes << '|' << u.alias << '\n';
         auto info = d.launch_info();
-        assert(info.format == drop_format::door32 && !info.local && info.number == "65553" && info.id == info.number);
+        assert(info.format == drop_format::door32 && !info.local && info.source_number == "65553" && !info.has_source_key && info.source_id == info.source_number);
         assert(d.get(fields::info_type) == drop_format::door32);
         d.set(fields::key_moretime, 0);
         d.set(fields::key_lesstime, 0);
@@ -270,6 +270,10 @@ try {
     }
     if (scenario == "geometry" || scenario == "identity") {
         auto g = d.geometry();
+        assert(g.fits(g.columns, g.rows) && !g.fits(0, 1));
+        static_assert(OD_API_REVISION >= 3);
+        constexpr canvas_origin corner{.column=4, .row=2};
+        static_assert(corner.column == 4);
         bool supplied = scenario == "geometry";
         assert(g.columns == (supplied ? 100 : 80) && g.rows == (supplied ? 23 : 25));
         assert(g.page_length == 23 && g.row_source == (supplied ? size_source::supplied : size_source::assumed));

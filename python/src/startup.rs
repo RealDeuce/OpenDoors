@@ -117,7 +117,9 @@ pub fn configure(
         }
         #[cfg(not(unix))]
         if enabled {
-            return Err(crate::Unsupported::new_err("disconnect_on_eof requires Unix"));
+            return Err(crate::Unsupported::new_err(
+                "disconnect_on_eof requires Unix",
+            ));
         }
     }
     if let Some(v) = opts.get_item("host_managed_sighup")? {

@@ -1,4 +1,4 @@
-use crate::{Door, Error, Result};
+use crate::{Door, Result};
 use std::time::Duration;
 
 /// Persistent caller key supplied or synthesized by the BBS. The bytes
@@ -164,9 +164,24 @@ pub struct DropSource {
 }
 
 /// Original fields captured before name normalization or session overrides.
-/// Changing a public field does not modify the saved launch record.
+/// The immutable fields and the native record are captured together.
 #[derive(Clone, Debug)]
 pub struct DropRecord {
+    pub(crate) fields: DropFields,
+    pub(crate) saved: std::sync::Arc<crate::backend::SavedCaller>,
+}
+
+impl std::ops::Deref for DropRecord {
+    type Target = DropFields;
+    fn deref(&self) -> &DropFields {
+        &self.fields
+    }
+}
+
+/// Read-only fields of an inspected [DropRecord].
+#[derive(Clone, Debug)]
+#[non_exhaustive]
+pub struct DropFields {
     /// Source format, suitable for namespacing account identifiers.
     pub format: DropFileFormat,
     /// File text encoding, independent of the terminal.
@@ -191,7 +206,6 @@ pub struct DropRecord {
     pub connection: String,
     /// Unadopted endpoint text.
     pub endpoint: String,
-    pub(crate) saved: std::sync::Arc<crate::backend::SavedCaller>,
 }
 
 /// Active classification and original account fields, independent of User.id.
@@ -202,9 +216,11 @@ pub struct LaunchInfo {
     /// Effective local caller classification.
     pub local: bool,
     /// Launcher key or original account number, empty if absent.
-    pub id: String,
+    pub source_id: String,
     /// Original account spelling, empty if absent.
-    pub number: String,
+    pub source_number: String,
+    /// True for an explicit launcher key, including one equal to the number.
+    pub has_source_key: bool,
 }
 
 /// Declared method of an inspected caller before overrides.
@@ -258,10 +274,7 @@ impl DropRecord {
         path: impl AsRef<std::path::Path>,
         expected: Option<DropFileFormat>,
     ) -> Result<Self> {
-        Self::detect(path, expected).map_err(|err| match err {
-            Error::DropFile { detail, .. } => Error::InvalidParameter(detail),
-            other => other,
-        })
+        Self::detect(path, expected)
     }
 
     /// Detect by filename with an optional filter and structured failures.
@@ -614,6 +627,13 @@ pub struct Geometry {
     pub row_source: SizeSource,
     /// Origin of the page length.
     pub page_source: SizeSource,
+}
+
+impl Geometry {
+    /// Test a positive rectangle against terminal size, independent of page length.
+    pub fn fits(&self, columns: u16, rows: u16) -> bool {
+        columns > 0 && rows > 0 && columns <= self.columns && rows <= self.rows
+    }
 }
 
 /// BBS-reported terminal capabilities. A local window can be smaller.

@@ -133,13 +133,13 @@ int main(int argc, char** argv)
         configuration();
     } else if (scenario == "run_from") {
         auto record = drop_record::detect("door.sys");
-        record.name = "Edited copy";
+        static_assert(!std::is_assignable_v<decltype((record.name)), std::string>);
         auto method = record.transport();
-        record.connection = "telnet";
+        static_assert(!std::is_assignable_v<decltype((record.connection)), std::string>);
         CHECK(record.transport() == method && !record.handle());
         auto name = cfg.run_from(record, [&](door& d) {
             auto info = d.launch_info();
-            CHECK(info.format == record.format && info.number == record.number);
+            CHECK(info.format == record.format && info.source_number == record.number && !info.has_source_key);
             return d.user().name;
         });
         CHECK(name == "Fixture Caller");

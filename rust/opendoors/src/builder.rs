@@ -332,7 +332,7 @@ impl DoorBuilder {
             }
             v.node = self.node;
         }
-        if self.record.is_some() && (v.local || v.drop_file.is_some()) {
+        if self.record.is_some() && v.local {
             return Err(Error::InvalidParameter("conflicting drop record"));
         }
         #[cfg(unix)]

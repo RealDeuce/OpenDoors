@@ -9,10 +9,12 @@ import "C"
 
 import (
 	"runtime"
+	"syscall"
 	"unsafe"
 )
 
 const (
+	APIRevision       = C.OD_API_REVISION
 	ReasonExplicit    = C.OD_EXIT_EXPLICIT
 	ReasonCarrierLost = C.OD_EXIT_CARRIER_LOST
 	ReasonHangup      = C.OD_EXIT_HANGUP
@@ -41,11 +43,11 @@ const (
 	TimeDoor      = C.OD_TIME_DOOR
 )
 
-func LaunchInfo() (int, bool, string, string) {
+func LaunchInfo() (int, bool, string, string, bool) {
 	var local C.BOOL
 	var id, number *C.char
 	format := C.od_get_launch_info(&local, &id, &number)
-	return int(format), local != 0, C.GoString(id), C.GoString(number)
+	return int(format), local != 0, C.GoString(id), C.GoString(number), id != number
 }
 
 func SampleTime() (int, uint32, uint32, uint16, int) {
@@ -199,9 +201,9 @@ const (
 	DropIO                = C.OD_DROP_IO
 )
 
-func Inspect(path string, mode int, formats []byte) (*Record, int, string) {
+func Inspect(path string, mode int, formats []byte) (*Record, int, string, string, error) {
 	if len(formats) == 0 || len(formats) > 65535 {
-		return nil, DropInvalid, "format count"
+		return nil, DropInvalid, "format count", path, nil
 	}
 	list := make([]C.INT, len(formats))
 	for i, format := range formats {
@@ -211,13 +213,22 @@ func Inspect(path string, mode int, formats []byte) (*Record, int, string) {
 	defer C.free(unsafe.Pointer(s))
 	var r *C.tODCaller
 	var code C.INT
-	if why := C.od_inspect_dropfile_ex(s, C.INT(mode), &list[0], C.WORD(len(list)), &r, &code); why != nil {
-		return nil, int(code), C.GoString(why)
+	var reason C.INT
+	failed := make([]C.char, len(path)+16)
+	if why := C.od_inspect_dropfile_detailed(s, C.INT(mode), &list[0], C.WORD(len(list)), &r, &code, &failed[0], C.size_t(len(failed)), &reason); why != nil {
+		var cause error
+		if reason != 0 {
+			cause = syscall.Errno(reason)
+		}
+		if failed[0] != 0 {
+			path = C.GoString(&failed[0])
+		}
+		return nil, int(code), C.GoString(why), path, cause
 	}
 	result := &Record{r, byte(r.format), r.utf8 != 0, C.GoString(r.path), C.GoString(r.name), C.GoString(r.alias), C.GoString(r.id),
 		C.GoString(r.number), C.GoString(r.node), C.GoString(r.connection), C.GoString(r.endpoint)}
 	runtime.AddCleanup(result, func(p *C.tODCaller) { C.od_free_dropfile(p) }, r)
-	return result, 0, ""
+	return result, 0, "", "", nil
 }
 
 type Transport struct {

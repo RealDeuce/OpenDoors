@@ -115,7 +115,7 @@ func main() {
 				panic("ambiguity")
 			}
 			blank := value(od.DropOptions{AllowBlankAccount: true}.Read("blank.dat", od.DropDoor32))
-			if blank.ID != "" || blank.Number != "" || blank.Endpoint != "é" || value(blank.Source()).Endpoint != "é" {
+			if blank.ID() != "" || blank.Number() != "" || blank.Endpoint() != "é" || value(blank.Source()).Endpoint != "é" {
 				panic("missing account")
 			}
 			var issue *od.DropError
@@ -123,7 +123,7 @@ func main() {
 				panic("preferred record")
 			}
 			r = value(od.FindDropFile(".", od.DropDORINFO, od.DropDoor32, od.DropBBSDev))
-			if !strings.HasSuffix(r.Path, "door32.sys") {
+			if !strings.HasSuffix(r.Path(), "door32.sys") {
 				panic("selected path")
 			}
 		} else {
@@ -134,26 +134,26 @@ func main() {
 			r = value(od.ReadDropFile("caller.data", format))
 			check(os.Remove("caller.data"))
 		}
-		if r.Node != "7" {
+		if r.Node() != "7" {
 			panic("wrong original node")
 		}
 		switch scenario {
 		case "identity":
-			if r.Format != od.DropDoor32 || r.Encoding != od.CP437 || r.Name != "RealDeuce" || r.Alias != "MixedCASE" || r.Number != "65553" || r.Connection != "telnet" {
+			if r.Format() != od.DropDoor32 || r.Encoding() != od.CP437 || r.Name() != "RealDeuce" || r.Alias() != "MixedCASE" || r.Number() != "65553" || r.Connection() != "telnet" {
 				panic("DOOR32")
 			}
 		case "bbsdev":
-			if r.Name != "Caller with original UTF-8 spelling beyond 36 bytes 🔑" || r.ID != "🔑:7" || r.Encoding != od.UTF8 {
+			if r.Name() != "Caller with original UTF-8 spelling beyond 36 bytes 🔑" || r.ID() != "🔑:7" || r.Encoding() != od.UTF8 {
 				panic("BBSDEV")
 			}
 		case "doordrop":
-			if r.ID != "ID-7" {
+			if r.ID() != "ID-7" {
 				panic("DOORDROP")
 			}
 		}
 		check(os.Remove(path))
-		originalName := r.Name
-		r.Name = "Edited copy"
+		originalName := r.Name()
+		r.NameBytes()[0] = 0
 		saved := value(r.Source())
 		if saved.Name != originalName || *saved.Security != "42" || !*saved.ANSI {
 			panic("source")
@@ -185,10 +185,10 @@ func main() {
 			format, node, name = od.DropGAP, "7", "Caller"
 		}
 		r := value(od.InspectDropFile(os.Args[3], format))
-		if r.Node != node || r.Name != name {
+		if r.Node() != node || r.Name() != name {
 			panic("legacy source")
 		}
-		check(os.Remove(r.Path))
+		check(os.Remove(r.Path()))
 		cfg.Record = r
 	}
 	var setup od.Setup
@@ -267,7 +267,7 @@ func main() {
 				panic("text")
 			}
 			info := value(d.LaunchInfo())
-			if info.Format != od.DropDoor32 || info.Local || info.Number != "65553" || info.ID != info.Number {
+			if info.Format != od.DropDoor32 || info.Local || info.HasSourceKey || info.SourceNumber != "65553" || info.SourceID != info.SourceNumber {
 				panic("launch")
 			}
 			fmt.Fprintf(os.Stderr, "@identity %s|%s|%s\n", u.ID.Bytes(), u.NameBytes(), u.Alias)

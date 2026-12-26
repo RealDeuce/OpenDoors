@@ -32,6 +32,21 @@ class Sessions(unittest.TestCase):
         self.assertEqual(result.returncode, status, result)
         return result
 
+    def test_revision_three(self):
+        self.child("""
+            import opendoors as od
+            assert od.API_REVISION >= 3
+            assert od.Geometry(80,25,23,*([od.SizeSource.ASSUMED]*3)).fits(80,24)
+            assert not od.Geometry(80,25,23,*([od.SizeSource.ASSUMED]*3)).fits(0,0)
+            page = od.Selection(8, False)
+            assert not page and page.index == 8 and tuple(page) == (8, False)
+            with od.Door(local=True,silent=True) as d:
+                assert not d.launch_info.has_source_key
+                assert not d.launch_info.source_number
+            assert d.exit_info == od.exit_info() and d.exit_info is not None
+            assert od.Door().exit_info is None
+        """)
+
     def test_inspect_dropfile(self):
         path = self.root / "DOOR32.SYS"
         path.write_bytes(b"0\nunused\n0\nBBS\n2147483647\nRen\x82e\nRealDeuce\n42\n50\n1\n7\n")

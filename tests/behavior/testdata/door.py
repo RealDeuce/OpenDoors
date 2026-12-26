@@ -177,7 +177,7 @@ with config as door:
         assert u.display_name == "Mixedcase"
         assert t.fits(80, 23) and not t.fits(80, 24)
         info = door.launch_info
-        assert info.format == DropFileFormat.DOOR32 and not info.local and info.number == info.id == "65553"
+        assert info.format == DropFileFormat.DOOR32 and not info.local and not info.has_source_key and info.source_number == info.source_id == "65553"
         print(f"@identity {u.id.decode()}|{u.name_bytes.decode()}|{u.alias}", file=sys.stderr)
         keys = replace(door.operator_keys, more_time=OperatorKey(), less_time=OperatorKey())
         door.operator_keys = keys
