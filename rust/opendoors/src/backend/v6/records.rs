@@ -78,6 +78,31 @@ fn encode_status(value: EventStatus) -> u8 {
 }
 
 impl Session {
+    pub(crate) fn launch_info(&mut self) -> Result<crate::LaunchInfo> {
+        let mut local = 0;
+        let mut id = std::ptr::null();
+        let mut number = std::ptr::null();
+        // SAFETY: The active session owns the strings. Copy both before another call.
+        self.call(|_| unsafe {
+            let format = sys::od_get_launch_info(&mut local, &mut id, &mut number);
+            if format < 0 {
+                return Err(Error::InvalidParameter("launch info"));
+            }
+            let field = |p| {
+                CStr::from_ptr(p)
+                    .to_str()
+                    .map(str::to_owned)
+                    .map_err(|_| Error::Encoding)
+            };
+            Ok(crate::LaunchInfo {
+                format: drop_format(format as u8),
+                local: local != 0,
+                id: field(id)?,
+                number: field(number)?,
+            })
+        })?
+    }
+
     pub(crate) fn drop_file_info(&mut self) -> Result<DropFileInfo> {
         // SAFETY: Copy scalar reports from the active control record.
         self.call(|ptr| unsafe {
@@ -350,6 +375,35 @@ impl Drop for SavedCaller {
 }
 
 impl SavedCaller {
+    pub(crate) fn transport(&self) -> (crate::DropTransport, Option<usize>, Option<u32>) {
+        use crate::DropTransport;
+        let mut out = std::mem::MaybeUninit::uninit();
+        // SAFETY: The borrowed record remains live and success initializes every field.
+        let t = unsafe {
+            if sys::od_get_dropfile_transport(self.0, out.as_mut_ptr()) == 0 {
+                return (DropTransport::Unknown, None, None);
+            }
+            out.assume_init()
+        };
+        let kind = match t.method as u32 {
+            sys::OD_TRANSPORT_LOCAL => DropTransport::Local,
+            sys::OD_TRANSPORT_STDIO => DropTransport::Stdio,
+            sys::OD_TRANSPORT_SERIAL => DropTransport::Serial,
+            sys::OD_TRANSPORT_WINSERIAL => DropTransport::WinSerial,
+            sys::OD_TRANSPORT_SOCKET => DropTransport::Socket,
+            sys::OD_TRANSPORT_TELNET => DropTransport::Telnet,
+            sys::OD_TRANSPORT_HANDLE => DropTransport::Handle,
+            sys::OD_TRANSPORT_UART => DropTransport::Uart,
+            sys::OD_TRANSPORT_FOSSIL => DropTransport::Fossil,
+            _ => DropTransport::Unknown,
+        };
+        (
+            kind,
+            (t.has_handle != 0).then_some(t.handle),
+            (t.has_baud != 0).then_some(t.baud),
+        )
+    }
+
     pub(crate) fn source(&self) -> Result<crate::DropSource> {
         let mut source = std::mem::MaybeUninit::uninit();
         // SAFETY: The record stays alive under this borrow. Success fills

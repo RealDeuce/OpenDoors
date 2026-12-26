@@ -190,6 +190,9 @@ fn child() -> Result<()> {
         .is_err());
     door.set_door_messages(None, None)?;
     door.set_door_deadline(Duration::from_secs(301), Duration::from_secs(300))?;
+    let (budget, at) = door.sample_time()?;
+    assert!(at <= door.elapsed()?);
+    assert_eq!(budget.source, opendoors::TimeSource::Door);
     assert_eq!(door.effective_time()?.source, opendoors::TimeSource::Door);
     door.clear_door_deadline()?;
     door.set_silent(false)?;

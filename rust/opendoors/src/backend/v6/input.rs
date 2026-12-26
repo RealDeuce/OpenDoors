@@ -346,6 +346,7 @@ impl Session {
         default: Option<i32>,
         invalid: Option<&str>,
         options: crate::ReadOptions,
+        attribute: Option<u8>,
     ) -> Result<Option<i32>> {
         let o = self.prepare_read(options, false, default)?;
         let message = invalid
@@ -360,13 +361,14 @@ impl Session {
         let (status, code) = self.call(|ptr| unsafe {
             (*ptr).od_error = 0;
             sys::od_set_input_utf8((*ptr).od_cp437_to_utf8_out);
-            let result = sys::od_read_integer(
-                &mut value,
-                *range.start(),
-                *range.end(),
-                message.as_ref().map_or(std::ptr::null(), |s| s.as_ptr()),
-                &o,
-            );
+            let msg = message.as_ref().map_or(std::ptr::null(), |s| s.as_ptr());
+            let (min, max) = (*range.start(), *range.end());
+            let result = match attribute {
+                Some(attr) => {
+                    sys::od_read_integer_styled(&mut value, min, max, msg, &o, attr.into())
+                }
+                None => sys::od_read_integer(&mut value, min, max, msg, &o),
+            };
             sys::od_set_input_utf8(0);
             (result as u32, (*ptr).od_error)
         })?;

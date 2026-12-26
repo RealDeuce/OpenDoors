@@ -387,6 +387,10 @@ impl Door {
     pub fn effective_time(&mut self) -> Result<TimeBudget> {
         self.session.effective_time()
     }
+    /// Return the budget and the elapsed session time used to compute it.
+    pub fn sample_time(&mut self) -> Result<(TimeBudget, Duration)> {
+        self.session.sample_time()
+    }
     /// Time withheld by the startup cap. V6 restores this on exit.
     pub fn withheld_time(&mut self) -> Result<Duration> {
         self.session.withheld_time()

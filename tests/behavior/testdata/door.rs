@@ -118,6 +118,7 @@ fn main() -> Result<()> {
                 .unwrap();
             assert!(blank.id.is_empty() && blank.number.is_empty());
             assert_eq!(blank.endpoint, "é");
+            assert_eq!(blank.handle(), None);
             use opendoors::DropIssue;
             assert!(matches!(
                 DropRecord::detect(".", None),
@@ -174,6 +175,10 @@ fn main() -> Result<()> {
         std::fs::remove_file(path).unwrap();
         let original = std::mem::take(&mut r.name);
         let saved = r.source()?;
+        if scenario == "identity" {
+            assert_eq!(r.transport(), opendoors::DropTransport::Telnet);
+            assert_eq!((r.handle(), r.baud_rate()), (Some(0), Some(38400)));
+        }
         assert_eq!(saved.name, original);
         assert_eq!(saved.security.as_deref(), Some("42"));
         assert_eq!(saved.ansi, Some(true));
@@ -248,6 +253,9 @@ fn main() -> Result<()> {
         assert!(d.read_event_until(end)?.is_none());
     }
     if scenario == "identity" {
+        let info = d.launch_info()?;
+        assert_eq!(info.format, opendoors::DropFileFormat::Door32);
+        assert!(!info.local && info.number == "65553" && info.id == info.number);
         assert_eq!(
             opendoors::Terminal::fit_text_with("Rene\u{301}e李", 6, Some(b'?')),
             "Renée?"
@@ -542,7 +550,7 @@ fn main() -> Result<()> {
     }
     if scenario == "integer" {
         let o = opendoors::ReadOptions::default();
-        assert_eq!(d.read_int(5..=20, None, Some("!"), o)?, Some(18));
+        assert_eq!(d.read_int_styled(5..=20, None, Some("!"), 14, o)?, Some(18));
         assert_eq!(d.read_int(5..=20, Some(11), None, o)?, Some(11));
         assert_eq!(d.read_int(i32::MIN..=0, None, None, o)?, Some(i32::MIN));
     }
@@ -748,7 +756,8 @@ fn main() -> Result<()> {
                 Duration::from_secs(1),
             )?;
         }
-        let budget = d.effective_time()?;
+        let (budget, at) = d.sample_time()?;
+        assert!(at <= d.elapsed()?);
         assert_eq!(
             budget.source,
             if limit {

@@ -130,10 +130,23 @@ impl Session {
         })
     }
     pub(crate) fn effective_time(&mut self) -> Result<crate::TimeBudget> {
-        use crate::TimeSource;
         let mut seconds = 0;
         // SAFETY: Native code only writes seconds during this call.
         let kind = self.call(|_| unsafe { sys::od_effective_time(&mut seconds) })?;
+        Self::budget(kind, seconds)
+    }
+    pub(crate) fn sample_time(&mut self) -> Result<(crate::TimeBudget, Duration)> {
+        let (mut seconds, mut at, mut ms) = (0, 0, 0);
+        // SAFETY: All three outputs are live for this synchronous call.
+        let kind = self.call(|_| unsafe { sys::od_sample_time(&mut seconds, &mut at, &mut ms) })?;
+        Ok((
+            Self::budget(kind, seconds)?,
+            Duration::from_secs(at.into()) + Duration::from_millis(ms.into()),
+        ))
+    }
+
+    fn budget(kind: i32, seconds: u32) -> Result<crate::TimeBudget> {
+        use crate::TimeSource;
         let source = match kind as u32 {
             sys::OD_TIME_UNLIMITED => TimeSource::Unlimited,
             sys::OD_TIME_BBS => TimeSource::Bbs,
@@ -188,9 +201,28 @@ impl Session {
     pub(crate) fn exit_policy(&mut self) -> Result<ExitPolicy> {
         // SAFETY: Read by value. No borrowed control data escapes.
         self.call(|ptr| unsafe {
-            let [enabled,critical,carrier_lost,hangup,time_expired,inactivity,return_to_bbs,normal]=(*ptr).od_errorlevel;
-            ExitPolicy{levels:(enabled!=0).then_some(ExitLevels{critical,carrier_lost,hangup,time_expired,inactivity,return_to_bbs,normal}),
-                terminate_on_automatic_exit:(*ptr).od_noexit==0}
+            let [
+                enabled,
+                critical,
+                carrier_lost,
+                hangup,
+                time_expired,
+                inactivity,
+                return_to_bbs,
+                normal,
+            ] = (*ptr).od_errorlevel;
+            ExitPolicy {
+                levels: (enabled != 0).then_some(ExitLevels {
+                    critical,
+                    carrier_lost,
+                    hangup,
+                    time_expired,
+                    inactivity,
+                    return_to_bbs,
+                    normal,
+                }),
+                terminate_on_automatic_exit: (*ptr).od_noexit == 0,
+            }
         })
     }
     pub(crate) fn set_exit_policy(&mut self, policy: ExitPolicy) -> Result<()> {

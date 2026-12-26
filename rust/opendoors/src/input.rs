@@ -238,7 +238,20 @@ impl Door {
         invalid: Option<&str>,
         options: ReadOptions,
     ) -> Result<Option<i32>> {
-        self.session.read_int(range, default, invalid, options)
+        self.session
+            .read_int(range, default, invalid, options, None)
+    }
+    /// Use a temporary PC attribute for numeric retry messages.
+    pub fn read_int_styled(
+        &mut self,
+        range: std::ops::RangeInclusive<i32>,
+        default: Option<i32>,
+        invalid: Option<&str>,
+        attribute: u8,
+        options: ReadOptions,
+    ) -> Result<Option<i32>> {
+        self.session
+            .read_int(range, default, invalid, options, Some(attribute))
     }
 
     /// Read up to capacity UTF-8 bytes. Cancellation yields None, expiration

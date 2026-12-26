@@ -194,7 +194,59 @@ pub struct DropRecord {
     pub(crate) saved: std::sync::Arc<crate::backend::SavedCaller>,
 }
 
+/// Active classification and original account fields, independent of User.id.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LaunchInfo {
+    /// Detected drop file.
+    pub format: DropFileFormat,
+    /// Effective local caller classification.
+    pub local: bool,
+    /// Launcher key or original account number, empty if absent.
+    pub id: String,
+    /// Original account spelling, empty if absent.
+    pub number: String,
+}
+
+/// Declared method of an inspected caller before overrides.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum DropTransport {
+    /// No recognized token.
+    Unknown,
+    /// Local session.
+    Local,
+    /// Standard streams.
+    Stdio,
+    /// Serial descriptor or port.
+    Serial,
+    /// Windows serial handle.
+    WinSerial,
+    /// Raw socket.
+    Socket,
+    /// Socket requiring Telnet.
+    Telnet,
+    /// Inherited handle.
+    Handle,
+    /// UART.
+    Uart,
+    /// FOSSIL driver.
+    Fossil,
+}
+
 impl DropRecord {
+    /// Classify the original connection without probing it.
+    pub fn transport(&self) -> DropTransport {
+        self.saved.transport().0
+    }
+    /// A numeric inherited endpoint. Excludes port numbers and local placeholders.
+    pub fn handle(&self) -> Option<usize> {
+        self.saved.transport().1
+    }
+    /// Connection rate, distinguishing missing or nonnumeric text from zero.
+    pub fn baud_rate(&self) -> Option<u32> {
+        self.saved.transport().2
+    }
+
     /// Read the saved source fields independently of edits to public copies.
     pub fn source(&self) -> Result<DropSource> {
         self.saved.source()
@@ -681,6 +733,11 @@ impl Door {
     /// automatic carrier detection first if processing must continue.
     pub fn set_dtr(&mut self, high: bool) -> Result<()> {
         self.session.set_dtr(high)
+    }
+
+    /// Read original account fields and active classification without a settings snapshot.
+    pub fn launch_info(&mut self) -> Result<LaunchInfo> {
+        self.session.launch_info()
     }
 
     /// Read the format and extension flags selected during startup.

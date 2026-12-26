@@ -61,6 +61,7 @@ fn child() -> Result<()> {
         let mut door = builder.drop_file(&path).init()?;
         assert_eq!(door.launch_settings()?.drop_file, Some(path));
         let info = door.drop_file_info()?;
+        assert_eq!(door.launch_info()?.format, info.format);
         assert!(info.extended);
         assert_eq!(info.remote_access, case == "ra2");
         let user = door.user()?;
@@ -399,6 +400,8 @@ fn inspect_before_init() -> Result<()> {
     let renamed = f.0.join("alternate.data");
     fs::write(&renamed, text)?;
     let explicit = DropRecord::read(&renamed, DropFileFormat::Door32)?;
+    assert_eq!(explicit.transport(), opendoors::DropTransport::Local);
+    assert_eq!((explicit.handle(), explicit.baud_rate()), (None, Some(0)));
     assert_eq!(explicit.number, "2147483647");
     assert_eq!(explicit.source()?.baud.as_deref(), Some("0"));
     assert_eq!(DropRecord::find(&f.0, &order)?.path, path);
