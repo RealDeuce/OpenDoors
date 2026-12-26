@@ -197,6 +197,59 @@ impl SavedCaller {
 }
 
 #[pyclass(module = "opendoors._native")]
+struct Canvas(std::sync::Mutex<Option<od::Canvas>>);
+
+impl Canvas {
+    fn active(&mut self) -> PyResult<&mut od::Canvas> {
+        self.0
+            .get_mut()
+            .unwrap_or_else(|e| e.into_inner())
+            .as_mut()
+            .ok_or_else(|| PyValueError::new_err("closed canvas"))
+    }
+}
+fn canvas_mode((utf8, indexed, wide): (bool, bool, bool)) -> od::CanvasMode {
+    od::CanvasMode {
+        utf8,
+        indexed,
+        wide,
+    }
+}
+#[pymethods]
+impl Canvas {
+    #[new]
+    fn new(columns: u16, rows: u16) -> PyResult<Self> {
+        Ok(Self(std::sync::Mutex::new(Some(
+            od::Canvas::new(columns, rows).map_err(translate)?,
+        ))))
+    }
+    fn put(&mut self, column: u16, row: u16, cell: (char, u8, u8, u8, u8)) -> PyResult<()> {
+        let (character, width, attribute, foreground, background) = cell;
+        self.active()?
+            .put(
+                column,
+                row,
+                od::Glyph {
+                    character,
+                    width,
+                    attribute,
+                    foreground,
+                    background,
+                },
+            )
+            .map_err(translate)
+    }
+    fn invalidate(&mut self, target: &str) -> PyResult<()> {
+        self.active()?
+            .invalidate(destination(target)?)
+            .map_err(translate)
+    }
+    fn close(&mut self) {
+        self.0.get_mut().unwrap_or_else(|e| e.into_inner()).take();
+    }
+}
+
+#[pyclass(module = "opendoors._native")]
 struct LocalTerminal(std::sync::Mutex<Option<od::LocalTerminal>>);
 
 type ConsoleKey = (&'static str, Option<char>, Option<u8>);
@@ -208,6 +261,15 @@ impl LocalTerminal {
         Ok(Self(std::sync::Mutex::new(Some(
             od::LocalTerminal::open().map_err(translate)?,
         ))))
+    }
+    fn present(&mut self, frame: &mut Canvas, mode: (bool, bool, bool)) -> PyResult<()> {
+        self.0
+            .get_mut()
+            .unwrap_or_else(|e| e.into_inner())
+            .as_mut()
+            .ok_or_else(|| PyValueError::new_err("closed terminal"))?
+            .present(frame.active()?, canvas_mode(mode))
+            .map_err(translate)
     }
     fn size(&mut self) -> PyResult<(u16, u16)> {
         self.0
@@ -524,6 +586,17 @@ impl Session {
     }
     fn supports_cursor(&self, py: Python<'_>) -> PyResult<bool> {
         self.call(py, Door::supports_cursor)
+    }
+    fn present_canvas(
+        &self,
+        py: Python<'_>,
+        frame: &mut Canvas,
+        target: &str,
+        mode: (bool, bool, bool),
+    ) -> PyResult<()> {
+        let frame = frame.active()?;
+        let target = destination(target)?;
+        self.call(py, |d| d.present(frame, target, canvas_mode(mode)))
     }
     fn print_batch(&self, py: Python<'_>, runs: Vec<(String, u8)>) -> PyResult<()> {
         let batch: Vec<_> = runs
@@ -1479,6 +1552,7 @@ fn split_command_line(command: &[u8]) -> PyResult<Vec<Vec<u8>>> {
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Session>()?;
     m.add_class::<SavedCaller>()?;
+    m.add_class::<Canvas>()?;
     m.add_class::<LocalTerminal>()?;
     m.add_class::<FileLock>()?;
     m.add_class::<worker::Worker>()?;

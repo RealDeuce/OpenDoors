@@ -6,6 +6,18 @@ use std::{fs, io::Read, time::Duration};
 use support::{success, Fixture};
 
 fn screen(d: &mut Door) -> Result<()> {
+    let mut frame = opendoors::Canvas::new(3, 1)?;
+    let glyph = opendoors::Glyph {
+        character: '丁',
+        width: 2,
+        attribute: 7,
+        foreground: 7,
+        background: 0,
+    };
+    assert!(frame.put(2, 0, glyph).is_err());
+    frame.put(1, 0, glyph)?;
+    frame.invalidate(Remote)?;
+    assert!(d.present(&mut frame, Both, Default::default()).is_err());
     d.clear_screen()?;
     d.set_color(Color::Yellow, Color::Blue)?;
     d.print(format_args!("{}% `red`", 42))?;

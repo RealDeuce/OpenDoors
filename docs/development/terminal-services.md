@@ -1,81 +1,97 @@
 # Standalone terminals and retained screens
 
-BBSGolf32 opens a local editor before deciding whether to start a caller
-session. It also draws a full screen with an indexed palette and occasional
-Unicode symbols. These are separate design questions. Neither needs to
-change the storage layout of the current [session screen](../guides/terminal-screen.md).
+A door can run a local editor, restore the console and start a caller
+session in the same process. It can also build a grid in memory and
+present it to several destinations. These APIs are available for the
+[6.5.0 port trials](roadmap-6.5.md#phase-3-release-criteria).
+The existing [session screen](../guides/terminal-screen.md) keeps its
+CP437 and PC attribute layout.
 
-## Shared presentation interface
-
-Golf's [cell output](../reference/cpp/door-write_cells.md) can represent
-one CP437 byte and one classic attribute per cell. Its enhanced 80×24
-frame also has a Unicode scalar and independent foreground and background
-palette indices. The remote raw writer solved double encoding. Golf still
-owns the local Unix and Windows rendering paths.
-
-Prototype a grid that can be populated without opening a terminal or a
-door. Present it explicitly to a session or to a standalone terminal.
-Let the application invalidate a destination after drawing outside the
-grid. Test the same frame on both destinations, including a switch from
-indexed colors to classic attributes. Invalidating the local display
-should leave the remote frame intact.
+| Language | Open a local editor | Allocate a canvas | Present to a session |
+| --- | --- | --- | --- |
+| C | [od_terminal_open](../reference/api/od_terminal_open.md) | [od_canvas_create](../reference/api/od_canvas_create.md) | [od_canvas_present](../reference/api/od_canvas_present.md) |
+| C++ | [local_terminal](../reference/cpp/local_terminal.md) | [canvas](../reference/cpp/canvas.md) | [present](../reference/cpp/door-present.md) |
+| Go | [OpenLocalTerminal](../reference/go/OpenLocalTerminal.md) | [NewCanvas](../reference/go/NewCanvas.md) | [Present](../reference/go/Door-Present.md) |
+| Rust | [LocalTerminal::open](../reference/rust/LocalTerminal-open.md) | [Canvas::new](../reference/rust/Canvas-new.md) | [present](../reference/rust/Door-present.md) |
+| Python | [LocalTerminal](../reference/python/types.md#localterminal) | [Canvas](../reference/python/types.md#canvas) | [present](../reference/python/Door-present.md) |
 
 ## Local editor
 
-An editor needs exclusive keyboard and display ownership for a bounded
-period. It has no caller, connection, accounting timer or drop file.
-A separate object should own the original input mode, output mode, active
-screen buffer, cursor visibility and decoder state. Opening and closing it
-must leave the one permitted door initialization available.
+Open the editor before the first door initialization. It has exclusive
+use of the console. There is no caller, operator shortcut handling, drop
+file or accounting timer. Poll returns a Unicode character, an extended
+key or no complete key yet. Yield between polls in an idle editor.
 
-* Refuse concurrent access to the same console, including an overlapping
-  caller session. A failed open must undo each completed setup step.
-* On Unix use a controlling terminal explicitly and leave redirected stdio
-  alone. On Windows save the original input and output handles and modes,
-  select the editor buffer and restore the original buffer before closing
-  owned handles. Do not adopt the BBS socket.
-* Use the same key decoding and display cell rules as a session. Operator
-  hotkeys, logging and time adjustments belong to the door session.
-* A C handle needs an explicit close operation. C++ and Rust can own it in
-  a scope. Go can defer close and Python can use a context manager. All
-  five must surface restoration failures on explicit close.
+On Unix the editor uses the controlling terminal, raw mode, UTF-8 input
+and the VT alternate screen. It leaves redirected standard streams alone.
+On Windows it uses a separate console buffer and restores the previous
+buffer and input mode. An unsuccessful open unwinds setup. A process
+without a console and DOS builds cannot open an editor.
 
-Before offering this API, demonstrate open, cancellation, failed setup,
-close, reopen and subsequent normal door startup in a pseudoterminal and
-a Windows console. Check the exact restored settings and handle ownership.
-The existing single-session guard should stay in place.
+Close explicitly to check restoration errors before handing off. C++
+and Rust also provide scoped cleanup, Python a context manager. In Go
+ensure a deferred close runs before session startup. After closing, a new
+editor can open. Once a door has started the process cannot open another
+editor or start a second door.
+
+```cpp
+namespace od = opendoors;
+od::canvas frame(80, 24);
+frame.put(0, 0, {U'♔', 1, 14, 213, 4});
+{
+    od::local_terminal editor;
+    editor.present(frame, {true, true, false});
+    // Run the editor's event loop here.
+    editor.close();
+}
+```
 
 ## Retained character cells
 
-An application-owned grid could contain Unicode text, cell width and
-foreground and background colors. Keep separate last-presented grids for
-each destination. The same logical frame can require different bytes at
-the two ends of a call.
+Each glyph has a Unicode scalar, a width of one or two cells, a classic
+attribute and foreground and background indices. Coordinates start at
+zero. The application chooses widths and handles grapheme layout.
+Replacing either half of a wide glyph clears the other half. A wide glyph
+clipped at the right edge becomes a blank.
 
-1. Measure the destination and select representable glyphs and colors.
-   For classic output, use the CP437 mapping and the 16-color attribute
-   model. Negotiate richer capabilities explicitly. A UTF-8 transport
-   alone does not imply indexed color or reliable wide-character support.
-2. Compare the projected cells with the last successful frame. Coalesce
-   adjacent changes with compatible attributes. Include both halves of a
-   wide character when either changes. Clip only at cell boundaries.
-3. Send runs through the destination's encoder once. Retain Telnet framing
-   even when a remote run is already UTF-8. Track accepted bytes on partial
-   writes and invalidate the affected area after failure.
-4. Repaint after resize, palette or encoding changes, console replacement,
-   or unrelated direct output. Protect the last column against unintended
-   wrapping. Define whether the renderer or application owns the cursor.
+Select UTF-8, indexed color and wide output separately according to the
+terminal. Wide output requires UTF-8. Without wide support, a two-cell
+glyph becomes a question mark and a space. The default uses CP437 with a
+question mark for missing characters and PC colors with bright foreground
+and background. The Windows backend probes VT rendering on an inactive
+buffer. A classic console uses direct cell writes, classic attributes and
+single-cell BMP characters, replacing non-BMP scalars with a question mark.
 
-Test an unchanged frame, a one-cell edit, a removed wide character, clipping,
-palette changes, interruption and resumption. Compare local and remote
-results independently, including a CP437-only operator watching a UTF-8
-caller. A trace of intended bytes cannot establish Windows console behavior.
+## Shared presentation interface
+
+For an ANSI caller with UTF-8 and indexed color and a visible CP437
+operator console, the same frame can be used twice.
+
+```cpp
+d.present(frame, od::destination::remote, {true, true, false});
+d.present(frame, od::destination::local);
+```
+
+Choose only the destinations actually available. The session local
+display must be enabled and measurable. Use UTF-8 on a UTF-8 console.
+DOS supports the remote ANSI destination. Remote packets retain Telnet
+framing. VT packets save and restore the cursor and rendition, suppress
+wrapping during painting and leave autowrap enabled. Account for this
+when mixing drawing with other cursor controls. Canvas output bypasses
+the classic screen buffer and its snapshot operations.
+
+Each destination remembers its own last successful projection. An
+unchanged frame sends nothing. Adjacent changes form runs. Size, mode
+and [screen generation](../reference/api/od_screen_generation.md) changes
+trigger repaint. After a failed write the next presentation repaints
+the affected destination. For output outside OpenDoors use
+`frame.invalidate(od::destination::local)` or its remote equivalent.
 
 ## Port review
 
-Both proposals remain open for the [6.5.0 review](roadmap-6.5.md#phase-3-release-criteria).
-Use the [Golf scenarios](behavior-audit.md#phase-3-feedback-from-bbsgolf32)
-to evaluate target-specific prototypes before choosing public types.
-The renderer can be tried in a caller session independently of the local
-terminal. The terminal can be tested for safe handoff to a caller session
-without implementing a full editor.
+The five public clients in `tests/behavior/testdata` exercise the
+`editor` and `canvas` cases. The native terminal acceptance test also
+checks console restoration, Windows cell readback and a Unix socket
+caller alongside a pseudoterminal. Repeat the
+[Golf trials](behavior-audit.md#rendering-and-standalone-terminal-trials)
+with the game's own frame, console, editor cancellation and launch path.

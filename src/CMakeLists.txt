@@ -2,6 +2,7 @@ set(OPENDOORS_SOURCES
     ODAuto.c
     ODBitmap.c
     ODBlock.c
+    ODCanvas.c
     ODCFile.c
     ODCmdLn.c
     ODCom.c

@@ -279,6 +279,8 @@ def reference_symbols(
         "tODPager",
         "tODGeometry",
         "tODCaller",
+        "tODGlyph",
+        "tODCanvas",
         "tODTerminal",
         "tODLockError",
         "tODPathChar",

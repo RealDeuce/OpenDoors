@@ -1,5 +1,6 @@
 #include "test_support.h"
 #ifdef ODPLAT_NIX
+#include <sys/socket.h>
 #include <termios.h>
 #include <fcntl.h>
 #include <unistd.h>
@@ -8,14 +9,20 @@
 int main(int argc, char **argv)
 {
    tODTerminal *t;
+   tODCanvas *canvas;
+   tODGlyph glyph = {233,1,14,213,4};
+   DWORD painted;
+   WORD style = OD_CANVAS_UTF8 | OD_CANVAS_WIDE | OD_CANVAS_INDEXED;
    WORD width, height;
    DWORD key;
    BOOL extended;
    int i, result;
 #ifdef ODPLAT_NIX
    struct termios saved, now;
-   int fd;
-   if(argc > 1)
+   int fd, pair[2];
+   DWORD remote;
+   BOOL both = argc > 1 && !strcmp(argv[1], "both");
+   if(argc > 1 && !both)
    {
       OD_TEST_CHECK(!od_terminal_open());
       return 0;
@@ -24,7 +31,9 @@ int main(int argc, char **argv)
    OD_TEST_CHECK(fd >= 0 && tcgetattr(fd, &saved) == 0);
 #else
    DWORD original, current, count, mode;
-   HANDLE input, output;
+   HANDLE input, output, active;
+   WCHAR shown[2];
+   COORD first = {0,0};
    INPUT_RECORD records[2];
    CONSOLE_CURSOR_INFO before, after;
    FreeConsole();
@@ -62,6 +71,31 @@ int main(int argc, char **argv)
    records[1].Event.KeyEvent.uChar.UnicodeChar = 233;
    OD_TEST_CHECK(WriteConsoleInputW(input, records, 2, &count) && count == 2);
 #endif
+   canvas = od_canvas_create(81,1);
+   OD_TEST_CHECK(canvas != NULL);
+   OD_TEST_CHECK(od_canvas_put(canvas,0,0,&glyph));
+   glyph.scalar=0x2654;
+   OD_TEST_CHECK(od_canvas_put(canvas,1,0,&glyph));
+   glyph.width=2;
+   glyph.scalar=0x4e01;
+   OD_TEST_CHECK(od_canvas_put(canvas,79,0,&glyph));
+   OD_TEST_CHECK(od_canvas_present(canvas,t,style));
+   painted = od_screen_generation(FALSE);
+   OD_TEST_CHECK(od_canvas_present(canvas,t,style));
+   OD_TEST_CHECK(painted == od_screen_generation(FALSE));
+#ifdef ODPLAT_WIN32
+   active = CreateFileA("CONOUT$", GENERIC_READ | GENERIC_WRITE,
+      FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+   OD_TEST_CHECK(ReadConsoleOutputCharacterW(active, shown, 2, first, &count));
+   fprintf(stderr,"console readback %lu U+%04x U+%04x\n",(unsigned long)count,shown[0],shown[1]);
+   OD_TEST_CHECK(count==2 && shown[0]==233 && shown[1]==0x2654);
+   CloseHandle(active);
+#endif
+   glyph.width=1;
+   glyph.scalar='Z';
+   OD_TEST_CHECK(od_canvas_put(canvas,1,0,&glyph));
+   OD_TEST_CHECK(od_canvas_present(canvas,t,style));
+   OD_TEST_CHECK(painted != od_screen_generation(FALSE));
    for(i = 0; i < 2; ++i)
    {
       do {
@@ -73,7 +107,9 @@ int main(int argc, char **argv)
    }
    OD_TEST_CHECK(od_terminal_close(t));
    t = od_terminal_open();
-   OD_TEST_CHECK(t && od_terminal_close(t));
+   OD_TEST_CHECK(t && od_canvas_present(canvas,t,style));
+   OD_TEST_CHECK(od_terminal_close(t));
+
 #ifdef ODPLAT_NIX
    OD_TEST_CHECK(tcgetattr(fd, &now) == 0);
    OD_TEST_CHECK(now.c_lflag == saved.c_lflag && now.c_iflag == saved.c_iflag &&
@@ -95,9 +131,48 @@ int main(int argc, char **argv)
    od_control.od_info_type = CUSTOM;
 #ifdef ODPLAT_NIX
    od_control.baud = 1;
+   if(both)
+   {
+      fd = open("/dev/tty", O_RDWR);
+      OD_TEST_CHECK(fd >= 0 && dup2(fd, STDOUT_FILENO) == STDOUT_FILENO);
+      close(fd);
+      OD_TEST_CHECK(isatty(STDOUT_FILENO));
+      OD_TEST_CHECK(socketpair(AF_UNIX, SOCK_STREAM, 0, pair) == 0);
+      od_control.od_force_local = FALSE;
+      od_control.od_silent_mode = FALSE;
+      od_control.od_use_socket = TRUE;
+      od_control.od_open_handle = (DWORD_PTR)pair[0];
+      od_control.baud = 38400;
+      od_control.user_ansi = TRUE;
+   }
 #endif
    od_init();
    OD_TEST_CHECK(!od_terminal_open());
+#ifdef ODPLAT_NIX
+   if(both)
+   {
+      char wire[2048];
+      ssize_t n;
+      OD_TEST_CHECK(od_canvas_present(canvas,NULL,style | OD_CANVAS_REMOTE));
+      remote = od_screen_generation(TRUE);
+      OD_TEST_CHECK(od_canvas_present(canvas,NULL,0));
+      painted = od_screen_generation(FALSE);
+      OD_TEST_CHECK(od_canvas_present(canvas,NULL,0));
+      OD_TEST_CHECK(painted == od_screen_generation(FALSE));
+      od_canvas_invalidate(canvas,FALSE);
+      OD_TEST_CHECK(od_canvas_present(canvas,NULL,0));
+      OD_TEST_CHECK(painted != od_screen_generation(FALSE));
+      OD_TEST_CHECK(od_canvas_present(canvas,NULL,style | OD_CANVAS_REMOTE));
+      OD_TEST_CHECK(remote == od_screen_generation(TRUE));
+      n = recv(pair[1],wire,sizeof(wire)-1,MSG_DONTWAIT);
+      OD_TEST_CHECK(n > 0);
+      wire[n] = '\0';
+      OD_TEST_CHECK(strstr(wire,"\303\251Z") != NULL);
+      OD_TEST_CHECK(getchar() == 'Y');
+      close(pair[1]);
+   }
+#endif
+   od_canvas_free(canvas);
    od_exit(0,FALSE);
    OD_TEST_CHECK(od_get_exit_info() != NULL);
    return 0;

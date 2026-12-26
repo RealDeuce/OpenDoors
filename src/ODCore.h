@@ -50,6 +50,7 @@
 extern BOOL bODInitialized;
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
 BOOL ODTerminalClaim(BOOL acquire);
+BOOL ODTerminalOutput(tODTerminal *terminal, const char *data, INT length, BOOL utf8);
 #ifdef ODPLAT_NIX
 int ODTerminalKey(const BYTE *data, unsigned count,
    const tODInputDeadline *stamp, DWORD *key, BOOL *extended);

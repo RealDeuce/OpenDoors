@@ -208,6 +208,16 @@ Use `wchar_t` on Windows and `char` elsewhere.
 The `operation` field points to a static string or is null. `code` holds
 the OS error number or zero when unavailable. See [od_lock_file_ex](api/od_lock_file_ex.md).
 
+### `tODCanvas`
+
+Opaque grid and per-destination frame history. See [od_canvas_create](api/od_canvas_create.md).
+
+### `tODGlyph`
+
+`scalar` is a printable Unicode scalar. `width` is one or two cells.
+`attribute` supplies PC colors. `foreground` and `background` supply
+independent palette indices for indexed presentation. See [od_canvas_put](api/od_canvas_put.md).
+
 ### `tODTerminal`
 
 Opaque exclusive editor console. Acquire with [od_terminal_open](api/od_terminal_open.md)

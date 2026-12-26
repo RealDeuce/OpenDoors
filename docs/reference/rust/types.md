@@ -83,6 +83,22 @@ Related types · [`Key`](#key)
 | `Byte(u8)` | One input byte, including zero in raw mode. |
 | `Extended(Key)` | A named key or [`Key::Extended`](#key). Never contains [`Key::Char`](#key). |
 
+## Canvas
+
+An independently owned grid with separate local and remote frame history.
+
+Methods · [`invalidate`](Canvas-invalidate.md) · [`new`](Canvas-new.md) · [`put`](Canvas-put.md)
+
+## CanvasMode
+
+Explicit presentation capabilities. The default uses CP437 and classic color.
+
+| Member | Meaning |
+| --- | --- |
+| `utf8: bool` | Send Unicode text in UTF-8. |
+| `indexed: bool` | Use independent 256-color palette indices. |
+| `wide: bool` | Permit double-width glyphs. Requires UTF-8. |
+
 ## Cell
 
 A cell in the active session screen.
@@ -748,6 +764,18 @@ Related types · [`SizeSource`](#sizesource)
 | `row_source: SizeSource` | Origin of the height. |
 | `page_source: SizeSource` | Origin of the page length. |
 
+## Glyph
+
+One display glyph with a classic fallback and explicit palette colors.
+
+| Member | Meaning |
+| --- | --- |
+| `character: char` | A printable Unicode scalar. |
+| `width: u8` | The application's chosen cell count, one or two. |
+| `attribute: u8` | PC foreground and background attribute. |
+| `foreground: u8` | ANSI foreground palette index. |
+| `background: u8` | ANSI background palette index. |
+
 ## Graphics
 
 Defaults for a session without a launcher-supplied graphics mode.
@@ -962,7 +990,7 @@ A legacy snapshot of the operator's 80-column text window. Restore it with [`Doo
 
 An exclusive console for local editing before door startup.
 
-Methods · [`close`](LocalTerminal-close.md) · [`open`](LocalTerminal-open.md) · [`poll`](LocalTerminal-poll.md) · [`size`](LocalTerminal-size.md)
+Methods · [`close`](LocalTerminal-close.md) · [`open`](LocalTerminal-open.md) · [`poll`](LocalTerminal-poll.md) · [`present`](LocalTerminal-present.md) · [`size`](LocalTerminal-size.md)
 
 ## LockMode
 

@@ -1026,6 +1026,26 @@ Inclusive zero-based window coordinates. Operations validate the bounds.
 | `right: int` | Last column included. Range 0 to 65,535. |
 | `bottom: int` | Last row included. Range 0 to 65,535. |
 
+## Canvas
+
+`Canvas(columns, rows)` creates a blank retained grid. Use a context
+manager or call `close()`. `put(column, row, glyph)` uses zero-based
+coordinates and clears overlapping wide glyphs. `invalidate(target)`
+requests a full repaint of one destination. Use [Door.present](Door-present.md)
+or `editor.present(frame, mode)` on a LocalTerminal.
+
+## CanvasMode
+
+All fields default to false. `utf8` enables Unicode output and `wide`
+allows two-cell characters with UTF-8. `indexed` selects ANSI palette
+indices. See [terminal services](../../development/terminal-services.md).
+
+## Glyph
+
+Use one printable scalar as `character`. Choose `width` 1 or 2 and
+supply a classic PC `attribute`. `foreground` and `background` are
+the independent 256-color indices used in indexed mode.
+
 ## LocalTerminal
 
 Acquire the controlling console before entering a door session. Use a

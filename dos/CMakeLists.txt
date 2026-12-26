@@ -61,6 +61,7 @@ set(OPENDOORS_DOS_SOURCES
     ODAuto.c
     ODBitmap.c
     ODBlock.c
+    ODCanvas.c
     ODCFile.c
     ODCmdLn.c
     ODCom.c

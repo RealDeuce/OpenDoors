@@ -22,7 +22,7 @@ PUBLIC_TYPES = {
     "tODBitmap", "tODBitmapResult", "tODBitmapPixelFormat", "tODBitmapMode",
     "tODBitmapColor", "tODBitmapFrame", "tODBitmapEventType", "tODBitmapEvent",
     "tODEditMenuResult", "tODEditOptions", "tODInputEventType",
-    "tODInputEvent", "tODPager", "tODGeometry", "tODCaller", "tODTerminal", "tODLockError", "tODPathChar", "tODChoicePage", "tODLiteralRun", "tODDropSource", "tODFileLock", "tODReadOptions", "tODExitInfo", "OD_COMPONENT", "OD_PERSONALITY_PROC", "tODControl",
+    "tODInputEvent", "tODPager", "tODGeometry", "tODCaller", "tODGlyph", "tODCanvas", "tODTerminal", "tODLockError", "tODPathChar", "tODChoicePage", "tODLiteralRun", "tODDropSource", "tODFileLock", "tODReadOptions", "tODExitInfo", "OD_COMPONENT", "OD_PERSONALITY_PROC", "tODControl",
 }
 
 

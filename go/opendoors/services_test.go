@@ -313,3 +313,26 @@ func TestFileLock(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestCanvas(t *testing.T) {
+	c, err := od.NewCanvas(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	g := od.Glyph{Character: '丁', Width: 2}
+	if err = c.Put(0, 0, g); err != nil {
+		t.Fatal(err)
+	}
+	if err = c.Put(1, 0, g); !errors.Is(err, od.ErrInvalidParameter) {
+		t.Fatal(err)
+	}
+	if err = c.Invalidate(od.OutputRemote); err != nil {
+		t.Fatal(err)
+	}
+	alias := *c
+	alias.Close()
+	if err = c.Put(0, 0, g); err == nil {
+		t.Fatal("used closed frame")
+	}
+}

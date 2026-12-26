@@ -283,3 +283,13 @@ EXPORTS
    od_terminal_size=_od_terminal_size@12 @277
    _od_terminal_poll@12=_od_terminal_poll@12 @278
    od_terminal_poll=_od_terminal_poll@12 @279
+   _od_canvas_create@8=_od_canvas_create@8 @280
+   od_canvas_create=_od_canvas_create@8 @281
+   _od_canvas_free@4=_od_canvas_free@4 @282
+   od_canvas_free=_od_canvas_free@4 @283
+   _od_canvas_put@16=_od_canvas_put@16 @284
+   od_canvas_put=_od_canvas_put@16 @285
+   _od_canvas_invalidate@8=_od_canvas_invalidate@8 @286
+   od_canvas_invalidate=_od_canvas_invalidate@8 @287
+   _od_canvas_present@12=_od_canvas_present@12 @288
+   od_canvas_present=_od_canvas_present@12 @289

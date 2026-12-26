@@ -48,6 +48,10 @@ func main() {
 		if e != nil || w != 80 || h != 24 {
 			panic("size")
 		}
+		frame := value(od.NewCanvas(1, 1))
+		defer frame.Close()
+		check(frame.Put(0, 0, od.Glyph{'♔', 1, 14, 213, 4}))
+		check(t.Present(frame, od.CanvasMode{UTF8: true, Indexed: true}))
 		read := func() od.Key {
 			for {
 				k, ready, e := t.Poll()
@@ -477,6 +481,25 @@ func main() {
 			if !ok || e.Event.Key.Rune != 'X' || e.Arrival < 250*time.Millisecond {
 				panic("replay timestamp")
 			}
+		}
+		if scenario == "canvas" {
+			c := value(od.NewCanvas(3, 1))
+			defer c.Close()
+			mode := od.CanvasMode{UTF8: true, Indexed: true, Wide: true}
+			check(c.Put(0, 0, od.Glyph{'é', 1, 14, 213, 4}))
+			check(c.Put(1, 0, od.Glyph{'丁', 2, 14, 213, 4}))
+			check(d.Present(c, od.OutputRemote, mode))
+			check(d.Present(c, od.OutputRemote, mode))
+			check(c.Put(1, 0, od.Glyph{'X', 1, 14, 213, 4}))
+			check(d.Present(c, od.OutputRemote, mode))
+			check(c.Put(0, 0, od.Glyph{160, 1, 14, 213, 4}))
+			check(d.Present(c, od.OutputRemote, od.CanvasMode{}))
+			check(c.Invalidate(od.OutputLocal))
+			check(d.Present(c, od.OutputRemote, od.CanvasMode{}))
+			check(c.Invalidate(od.OutputRemote))
+			check(d.Present(c, od.OutputRemote, od.CanvasMode{}))
+			check(d.Print("!"))
+			check(d.Present(c, od.OutputRemote, od.CanvasMode{}))
 		}
 		if scenario == "batch" || scenario == "batch-plain" {
 			if value(d.SupportsColor()) {

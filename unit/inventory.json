@@ -298,6 +298,154 @@
       ]
     },
     {
+      "path": "src/ODCanvas.c",
+      "platforms": [
+        "unix",
+        "windows",
+        "dos16",
+        "dos32"
+      ],
+      "functions": [
+        {
+          "name": "od_canvas_create",
+          "signature_line": 29,
+          "body_line": 32,
+          "end_line": 56,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "od_canvas_free",
+          "signature_line": 56,
+          "body_line": 59,
+          "end_line": 63,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "od_canvas_invalidate",
+          "signature_line": 63,
+          "body_line": 66,
+          "end_line": 68,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "od_canvas_put",
+          "signature_line": 68,
+          "body_line": 72,
+          "end_line": 92,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODCanvasProject",
+          "signature_line": 92,
+          "body_line": 95,
+          "end_line": 115,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODCanvasEncode",
+          "signature_line": 115,
+          "body_line": 118,
+          "end_line": 142,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODCanvasFlush",
+          "signature_line": 142,
+          "body_line": 147,
+          "end_line": 164,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODCanvasVT",
+          "signature_line": 164,
+          "body_line": 170,
+          "end_line": 184,
+          "platforms": [
+            "windows"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODCanvasBuffer",
+          "signature_line": 184,
+          "body_line": 189,
+          "end_line": 242,
+          "platforms": [
+            "windows"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODCanvasDraw",
+          "signature_line": 242,
+          "body_line": 246,
+          "end_line": 306,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "od_canvas_present",
+          "signature_line": 306,
+          "body_line": 309,
+          "end_line": 352,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        }
+      ]
+    },
+    {
       "path": "src/ODCFile.c",
       "platforms": [
         "unix",
@@ -7535,9 +7683,9 @@
       "functions": [
         {
           "name": "ODTerminalClaim",
-          "signature_line": 37,
-          "body_line": 41,
-          "end_line": 55,
+          "signature_line": 38,
+          "body_line": 42,
+          "end_line": 56,
           "platforms": [
             "unix",
             "windows"
@@ -7546,9 +7694,9 @@
         },
         {
           "name": "ODTerminalWrite",
-          "signature_line": 55,
-          "body_line": 60,
-          "end_line": 71,
+          "signature_line": 56,
+          "body_line": 61,
+          "end_line": 72,
           "platforms": [
             "unix"
           ],
@@ -7556,9 +7704,9 @@
         },
         {
           "name": "od_terminal_open",
-          "signature_line": 71,
-          "body_line": 75,
-          "end_line": 119,
+          "signature_line": 72,
+          "body_line": 76,
+          "end_line": 120,
           "platforms": [
             "unix",
             "windows",
@@ -7569,9 +7717,9 @@
         },
         {
           "name": "od_terminal_close",
-          "signature_line": 119,
-          "body_line": 122,
-          "end_line": 148,
+          "signature_line": 120,
+          "body_line": 123,
+          "end_line": 149,
           "platforms": [
             "unix",
             "windows",
@@ -7582,9 +7730,9 @@
         },
         {
           "name": "od_terminal_size",
-          "signature_line": 148,
-          "body_line": 151,
-          "end_line": 173,
+          "signature_line": 149,
+          "body_line": 152,
+          "end_line": 174,
           "platforms": [
             "unix",
             "windows",
@@ -7595,14 +7743,25 @@
         },
         {
           "name": "od_terminal_poll",
-          "signature_line": 173,
-          "body_line": 176,
-          "end_line": 240,
+          "signature_line": 174,
+          "body_line": 177,
+          "end_line": 241,
           "platforms": [
             "unix",
             "windows",
             "dos16",
             "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODTerminalOutput",
+          "signature_line": 241,
+          "body_line": 247,
+          "end_line": 284,
+          "platforms": [
+            "unix",
+            "windows"
           ],
           "test": null
         }

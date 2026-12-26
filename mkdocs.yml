@@ -126,6 +126,11 @@ nav:
               - od_get_key: reference/api/od_get_key.md
               - od_get_input: reference/api/od_get_input.md
               - od_poll_input: reference/api/od_poll_input.md
+              - od_canvas_present: reference/api/od_canvas_present.md
+              - od_canvas_invalidate: reference/api/od_canvas_invalidate.md
+              - od_canvas_put: reference/api/od_canvas_put.md
+              - od_canvas_free: reference/api/od_canvas_free.md
+              - od_canvas_create: reference/api/od_canvas_create.md
               - od_terminal_poll: reference/api/od_terminal_poll.md
               - od_terminal_size: reference/api/od_terminal_size.md
               - od_terminal_close: reference/api/od_terminal_close.md
@@ -433,6 +438,11 @@ nav:
                   - local_terminal::size: reference/cpp/local_terminal-size.md
                   - local_terminal::poll: reference/cpp/local_terminal-poll.md
                   - local_terminal: reference/cpp/local_terminal.md
+                  - local_terminal::present: reference/cpp/local_terminal-present.md
+                  - door::present: reference/cpp/door-present.md
+                  - canvas::invalidate: reference/cpp/canvas-invalidate.md
+                  - canvas::put: reference/cpp/canvas-put.md
+                  - canvas: reference/cpp/canvas.md
                   - door::open_log: reference/cpp/door-open_log.md
                   - door::request_reservation: reference/cpp/door-request_reservation.md
                   - reservation::wait: reference/cpp/reservation-wait.md
@@ -654,10 +664,16 @@ nav:
                   - Reservation.Close: reference/go/Reservation-Close.md
                   - FileLock.Close: reference/go/FileLock-Close.md
                   - LockFile: reference/go/LockFile.md
+                  - Canvas.Close: reference/go/Canvas-Close.md
                   - LocalTerminal.Close: reference/go/LocalTerminal-Close.md
                   - LocalTerminal.Size: reference/go/LocalTerminal-Size.md
                   - LocalTerminal.Poll: reference/go/LocalTerminal-Poll.md
                   - OpenLocalTerminal: reference/go/OpenLocalTerminal.md
+                  - LocalTerminal.Present: reference/go/LocalTerminal-Present.md
+                  - Door.Present: reference/go/Door-Present.md
+                  - Canvas.Invalidate: reference/go/Canvas-Invalidate.md
+                  - Canvas.Put: reference/go/Canvas-Put.md
+                  - NewCanvas: reference/go/NewCanvas.md
                   - LockFileWith: reference/go/LockFileWith.md
               - Child programs:
                   - Door.RunProgram: reference/go/Door-RunProgram.md
@@ -731,6 +747,7 @@ nav:
               - Text and encoding:
                   - Door.print: reference/python/Door-print.md
                   - Door.print_batch: reference/python/Door-print_batch.md
+                  - Door.present: reference/python/Door-present.md
                   - Door.page_chunk: reference/python/Door-page_chunk.md
                   - Door.finish_page: reference/python/Door-finish_page.md
                   - Door.supports_cursor: reference/python/Door-supports_cursor.md
@@ -1252,6 +1269,11 @@ nav:
                   - LocalTerminal::size: reference/rust/LocalTerminal-size.md
                   - LocalTerminal::poll: reference/rust/LocalTerminal-poll.md
                   - LocalTerminal::open: reference/rust/LocalTerminal-open.md
+                  - LocalTerminal::present: reference/rust/LocalTerminal-present.md
+                  - Door::present: reference/rust/Door-present.md
+                  - Canvas::invalidate: reference/rust/Canvas-invalidate.md
+                  - Canvas::put: reference/rust/Canvas-put.md
+                  - Canvas::new: reference/rust/Canvas-new.md
                   - FileLock::acquire_with: reference/rust/FileLock-acquire_with.md
           - Raw C bindings: reference/rust/sys.md
   - Development:

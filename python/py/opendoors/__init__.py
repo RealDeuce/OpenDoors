@@ -41,7 +41,7 @@ __all__ = [
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
     "ChoicePage", "Pager", "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
     "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
-    "ListingColors", "LocalScreen", "LocalTerminal", "LogMessage", "MenuAction", "MenuResult", "MissingFile",
+    "ListingColors", "Canvas", "CanvasMode", "Glyph", "LocalScreen", "LocalTerminal", "LogMessage", "MenuAction", "MenuResult", "MissingFile",
     "MouseButtons", "MultilineOptions", "NativeError", "Notification", "NotificationKind",
     "OperatorKey", "OperatorKeys", "OwnershipError", "PageKeys", "PagePolicy", "Paging",
     "Personality", "PersonalityContext", "PersonalityEvent", "Popup", "PopupMenu", "PopupResult",
@@ -177,6 +177,51 @@ def _checked_rect(rect: Rect) -> Rect:
     for name, edge in zip(Rect._fields, rect):
         _number(name, edge, 0, 65535)
     return rect
+
+
+class Glyph(NamedTuple):
+    """One printable character with a classic fallback and palette indices."""
+
+    character: str
+    width: int = 1
+    attribute: int = 7
+    foreground: int = 7
+    background: int = 0
+
+
+class CanvasMode(NamedTuple):
+    """Opt into Unicode, palette colors and wide glyphs independently."""
+
+    utf8: bool = False
+    indexed: bool = False
+    wide: bool = False
+
+
+class Canvas:
+    """An independently allocated grid. Use as a context manager or call close."""
+
+    def __init__(self, columns: int, rows: int) -> None:
+        self._grid = _native.Canvas(_number("columns", columns, 1, 65535),
+                                    _number("rows", rows, 1, 65535))
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
+
+    def close(self) -> None:
+        """Release the grid and both destination caches."""
+        self._grid.close()
+
+    def put(self, column: int, row: int, glyph: Glyph) -> None:
+        """Set one glyph at zero-based coordinates."""
+        self._grid.put(_number("column", column, 0, 65534),
+                       _number("row", row, 0, 65534), glyph)
+
+    def invalidate(self, target: Destination) -> None:
+        """Force the next presentation to repaint one destination."""
+        self._grid.invalidate(target.value)
 
 
 class Cell(NamedTuple):
@@ -2227,6 +2272,10 @@ class Door:
         """Whether the caller supports cursor positioning."""
         return self._active.supports_cursor()
 
+    def present(self, frame: Canvas, target: Destination, mode: CanvasMode = CanvasMode()) -> None:
+        """Draw changed cells on one session destination."""
+        self._active.present_canvas(frame._grid, target.value, mode)
+
     def print_batch(self, runs: Sequence[tuple[str, int]]) -> None:
         """Display literal (text, PC attribute) pairs and restore color once."""
         batch = [(text, int(attr) if isinstance(attr, Color)
@@ -2744,6 +2793,10 @@ class LocalTerminal:
     def size(self) -> tuple[int, int]:
         """Measure the current viewport in columns and rows."""
         return self._editor.size()
+
+    def present(self, frame: Canvas, mode: CanvasMode = CanvasMode()) -> None:
+        """Paint the editor viewport independently of any caller session."""
+        self._editor.present(frame._grid, mode)
 
     def poll(self) -> Key | None:
         """Return a complete key or None without blocking."""

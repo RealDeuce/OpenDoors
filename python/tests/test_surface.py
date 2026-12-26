@@ -29,7 +29,7 @@ OWNERS = {
     "Sessions.test_operator": "chat_control chat check_callbacks chat_active operator_keys bind_key "
                               "hotkeys last_hotkey unbind_key set_personality status_line "
                               "request_status_redraw force_status_update status_redraw_pending",
-    "Sessions.test_display": "page_chunk finish_page print_batch supports_color supports_cursor prompt set_prompt suppress_prompt page_keys display_style color_name "
+    "Sessions.test_display": "page_chunk finish_page present print_batch supports_color supports_cursor prompt set_prompt suppress_prompt page_keys display_style color_name "
                              "parse_color color_markup print_colored attribute repeat write_colored "
                              "read_cells write_cells screen_snapshot_size save_local_screen "
                              "restore_local_screen window file_display send_file_section list_files bitmap",
@@ -60,7 +60,7 @@ class Surface(unittest.TestCase):
 
     def test_exports(self):
         expected = set("""
-            AsyncDoor Bitmap BitmapEvent Border ByteEvent Cell ChatControl ChatDecision Color ColorMarkup
+            AsyncDoor Bitmap BitmapEvent Canvas CanvasMode Glyph Border ByteEvent Cell ChatControl ChatDecision Color ColorMarkup
             ColorWord CommMethod Communications ConfigKeyword Connection ConsolePersonality
             CustomLine CustomLogin Destination Disconnected DisplayStyle Door DoorError
             DropFileError DropIssue DropFileFormat DropFileInfo DropRecord DropSource EditAction EditedField EditedText Encoding EventStatus

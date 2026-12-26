@@ -8,6 +8,9 @@ fn main() -> Result<()> {
         use opendoors::{LocalTerminal,Key};
         let mut t=LocalTerminal::open()?;
         assert_eq!(t.size()?,(80,24));
+        let mut frame=opendoors::Canvas::new(1,1)?;
+        frame.put(0,0,opendoors::Glyph{character:'♔',width:1,attribute:14,foreground:213,background:4})?;
+        t.present(&mut frame,opendoors::CanvasMode{utf8:true,indexed:true,wide:false})?;
         for expected in [Key::Up, Key::Char('é')] {
             loop { if let Some(k)=t.poll()? {assert_eq!(k,expected);break;} }
         }
@@ -477,6 +480,26 @@ fn main() -> Result<()> {
         let e = d.poll_input()?.unwrap();
         assert_eq!(e.event.key, opendoors::Key::Char('X'));
         assert!(e.arrival >= Duration::from_millis(250));
+    }
+    if scenario=="canvas" {
+        use opendoors::{Canvas,CanvasMode,Glyph,Destination::*};
+        let mut c=Canvas::new(3,1)?;
+        let mode=CanvasMode{utf8:true,indexed:true,wide:true};
+        let g=Glyph{character:'é',width:1,attribute:14,foreground:213,background:4};
+        c.put(0,0,g)?;
+        c.put(1,0,Glyph{character:'丁',width:2,..g})?;
+        d.present(&mut c,Remote,mode)?;
+        d.present(&mut c,Remote,mode)?;
+        c.put(1,0,Glyph{character:'X',..g})?;
+        d.present(&mut c,Remote,mode)?;
+        c.put(0,0,Glyph{character:'\u{a0}',..g})?;
+        d.present(&mut c,Remote,CanvasMode::default())?;
+        c.invalidate(Local)?;
+        d.present(&mut c,Remote,CanvasMode::default())?;
+        c.invalidate(Remote)?;
+        d.present(&mut c,Remote,CanvasMode::default())?;
+        d.print("!")?;
+        d.present(&mut c,Remote,CanvasMode::default())?;
     }
     if scenario == "batch" || scenario == "batch-plain" {
         if d.supports_color()? {

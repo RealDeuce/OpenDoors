@@ -20,6 +20,7 @@ CASES = [
     ("editor", "off", False, 0, 0),
     ("frame", "off", True, 20, 45),
     ("geometry", "off", False, 20, 45),
+    ("canvas", "ansi", False, 20, 45),
     ("batch", "ansi", False, 20, 45),
     ("batch-plain", "off", False, 20, 45),
     ("literal", "avatar", False, 20, 45),
@@ -290,7 +291,8 @@ def exercise(language, program, case, root):
     if scenario == "editor":
         import runpy
         terminal = runpy.run_path(str(HERE.parent / "acceptance/terminal.py"))
-        terminal["exercise"](program, cwd=root, env=child_env(scenario))
+        trace = terminal["exercise"](program, cwd=root, env=child_env(scenario))
+        assert trace.count(b"38;5;213;48;5;4m\xe2\x99\x94") == 1, trace
         return
     policy = scenario if scenario in ("primary", "readonly", "readonly-lost", "readonly-limit", "local-stream") else ""
     if policy:
@@ -322,7 +324,7 @@ def exercise(language, program, case, root):
     with socket.create_server(("127.0.0.1", 0)) as server, \
             socket.create_connection(server.getsockname()) as peer, server.accept()[0] as stream:
         fd = str(stream.fileno())
-        if scenario in ("telnet", "page-nvt", "page-binary"):
+        if scenario in ("canvas", "telnet", "page-nvt", "page-binary"):
             record = record.replace("2\n0\n", f"2\n{fd}\n")
             path.write_text(record, encoding="ascii")
         if language == "C":
@@ -337,7 +339,7 @@ def exercise(language, program, case, root):
                 args.extend(["--time", "7"])
             else:
                 args.extend(["--columns", "100", "--rows", "23" if scenario == "geometry" else "40"])
-            if scenario not in ("stdio", "notify", "telnet", "page-binary", "page-nvt"):
+            if scenario not in ("stdio", "notify", "telnet", "page-binary", "page-nvt", "canvas"):
                 args.extend(["--handle" if scenario == "handle" else "--socket", fd])
             if utf8:
                 args.extend(["--username", "Guest", "--cp437-utf8"])
@@ -378,6 +380,14 @@ def exercise(language, program, case, root):
         equal("line editing and echo", wire, prompt + b"a\b \bB\r\nC\r\n020\r\n")
     elif scenario == "frame":
         equal("frame before continuation", wire, prompt + b"!?")
+    elif scenario == "canvas":
+        def packet(column, payload):
+            return b"\x1b7\x1b[?7l\x1b[1;" + str(column).encode() + b"H" + payload + b"\x1b[?7h\x1b8"
+        style = b"\x1b[0;38;5;213;48;5;4m"
+        original = packet(1, style + "é丁".encode())
+        classic = packet(1, b"\x1b[0;93;40m\xff\xffX\x1b[0;37;40m ")
+        equal("retained Telnet frames", wire, b"\xff\xfd\x05" + prompt + original +
+              packet(2, style + b"X\x1b[0;38;5;7;48;5;0m ") + classic + classic + b"!" + classic)
     elif scenario in ("batch","batch-plain"):
         initial, separate, batched = wire.removeprefix(prompt).split(b"|")
         equal("batch literal", re.sub(rb"\x1b\[[0-9;]*m",b"",batched), b"A%B!")

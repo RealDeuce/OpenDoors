@@ -168,3 +168,11 @@ function	services	Independent local terminal close	od_terminal_close
 function	services	Independent local terminal size	od_terminal_size
 function	services	Independent local terminal poll	od_terminal_poll
 type	services	Exclusive pre-session console	tODTerminal
+function	display	Retained Unicode and indexed VT frames	od_canvas_create
+function	display	Retained Unicode and indexed VT frames	od_canvas_free
+function	display	Retained Unicode and indexed VT frames	od_canvas_put
+function	display	Retained Unicode and indexed VT frames	od_canvas_invalidate
+function	display	Retained Unicode and indexed VT frames	od_canvas_present
+type	display	Retained Unicode and indexed VT frames	tODCanvas
+type	display	Retained Unicode and indexed VT frames	tODGlyph
+constant	display	Retained Unicode and indexed VT frames	OD_CANVAS_REMOTE OD_CANVAS_UTF8 OD_CANVAS_INDEXED OD_CANVAS_WIDE

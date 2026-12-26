@@ -2,6 +2,7 @@
  * standard streams or borrow a handle owned by the launching BBS. */
 #define BUILDING_OPENDOORS
 #include <stdarg.h>
+#include <stdio.h>
 #include <string.h>
 #include "OpenDoor.h"
 #include "ODCore.h"
@@ -238,3 +239,47 @@ ODAPIDEF INT ODCALL od_terminal_poll(tODTerminal *t, DWORD *key, BOOL *extended)
    return -1;
 #endif
 }
+
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+/* Canvas packets end on complete characters and are at most 512 bytes.
+ * A null editor denotes the active session's local console. */
+BOOL ODTerminalOutput(tODTerminal *t, const char *data, INT length, BOOL utf8)
+{
+#ifdef ODPLAT_NIX
+   tODTerminal local;
+   (void)utf8;
+   if(!t)
+   {
+      if(fflush(stdout) != 0) return FALSE;
+      local.fd = STDOUT_FILENO;
+      t = &local;
+   }
+   return ODTerminalWrite(t, data, length);
+#else
+   WCHAR buffer[512];
+   DWORD mode, n, pos = 0;
+   int count;
+   BOOL ok = FALSE;
+   HANDLE h = t ? t->out : CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE,
+      FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+   if(h == INVALID_HANDLE_VALUE) return FALSE;
+   if(!GetConsoleMode(h, &mode)) goto done;
+   /* 0x0004 is ENABLE_VIRTUAL_TERMINAL_PROCESSING on newer SDKs. */
+   if(!SetConsoleMode(h, mode | ENABLE_PROCESSED_OUTPUT | 4)) goto done;
+   count = MultiByteToWideChar(utf8 ? CP_UTF8 : 437, 0, data, length, buffer, 512);
+   if(count)
+   {
+      while(pos < (DWORD)count)
+      {
+         if(!WriteConsoleW(h, buffer + pos, count - pos, &n, NULL) || !n) break;
+         pos += n;
+      }
+      ok = pos == (DWORD)count;
+   }
+   if(!SetConsoleMode(h, mode)) ok = FALSE;
+done:
+   if(!t && !CloseHandle(h)) ok = FALSE;
+   return ok;
+#endif
+}
+#endif

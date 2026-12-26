@@ -256,3 +256,11 @@ function	adapter	bridge	Independent local terminal close	TestServices	od_termina
 function	adapter	bridge	Independent local terminal size	TestServices	od_terminal_size
 function	adapter	bridge	Independent local terminal poll	TestServices	od_terminal_poll
 type	adapter	bridge	Exclusive pre-session console	TestServices	tODTerminal
+function	adapter	bridge	Retained Unicode and indexed VT frames	TestCanvas	od_canvas_create
+function	adapter	bridge	Retained Unicode and indexed VT frames	TestCanvas	od_canvas_free
+function	adapter	bridge	Retained Unicode and indexed VT frames	TestCanvas	od_canvas_put
+function	adapter	bridge	Retained Unicode and indexed VT frames	TestCanvas	od_canvas_invalidate
+function	adapter	bridge	Retained Unicode and indexed VT frames	TestCanvas	od_canvas_present
+type	adapter	bridge	Retained Unicode and indexed VT frames	TestCanvas	tODCanvas
+type	adapter	bridge	Retained Unicode and indexed VT frames	TestCanvas	tODGlyph
+constant	adapter	bridge	Retained Unicode and indexed VT frames	TestCanvas	OD_CANVAS_REMOTE OD_CANVAS_UTF8 OD_CANVAS_INDEXED OD_CANVAS_WIDE

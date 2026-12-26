@@ -12,6 +12,10 @@ pub const OD_BITMAP_MOUSE_MIDDLE: u32 = 2;
 pub const OD_BITMAP_MOUSE_RIGHT: u32 = 4;
 pub const OD_BITMAP_MOUSE_X1: u32 = 8;
 pub const OD_BITMAP_MOUSE_X2: u32 = 16;
+pub const OD_CANVAS_REMOTE: u32 = 1;
+pub const OD_CANVAS_UTF8: u32 = 2;
+pub const OD_CANVAS_INDEXED: u32 = 4;
+pub const OD_CANVAS_WIDE: u32 = 8;
 pub const OD_LOCK_PORTABLE: u32 = 0;
 pub const OD_LOCK_NATIVE: u32 = 1;
 pub const OD_DROP_DETECT: u32 = 0;
@@ -923,6 +927,45 @@ pub struct ODTerminal {
     _unused: [u8; 0],
 }
 pub type tODTerminal = ODTerminal;
+#[repr(C)]
+#[derive(Debug)]
+pub struct ODCanvas {
+    _unused: [u8; 0],
+}
+pub type tODCanvas = ODCanvas;
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct tODGlyph {
+    pub scalar: DWORD,
+    pub width: BYTE,
+    pub attribute: BYTE,
+    pub foreground: BYTE,
+    pub background: BYTE,
+}
+unsafe extern "C" {
+    pub fn od_canvas_create(columns: WORD, rows: WORD) -> *mut tODCanvas;
+}
+unsafe extern "C" {
+    pub fn od_canvas_free(canvas: *mut tODCanvas);
+}
+unsafe extern "C" {
+    pub fn od_canvas_put(
+        canvas: *mut tODCanvas,
+        column: WORD,
+        row: WORD,
+        glyph: *const tODGlyph,
+    ) -> BOOL;
+}
+unsafe extern "C" {
+    pub fn od_canvas_present(
+        canvas: *mut tODCanvas,
+        terminal: *mut tODTerminal,
+        flags: WORD,
+    ) -> BOOL;
+}
+unsafe extern "C" {
+    pub fn od_canvas_invalidate(canvas: *mut tODCanvas, remote: BOOL);
+}
 unsafe extern "C" {
     pub fn od_terminal_open() -> *mut tODTerminal;
 }

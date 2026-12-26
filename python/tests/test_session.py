@@ -1403,6 +1403,14 @@ class Sessions(unittest.TestCase):
                 assert d.supports_color and d.supports_cursor
                 assert d.page_chunk(Pager(1, 1), b"held") == 0
                 d.finish_page(Pager(1, 1))
+                with Canvas(1, 1) as c:
+                    c.put(0, 0, Glyph("A"))
+                    try:
+                        d.present(c, Destination.LOCAL)
+                    except DoorError:
+                        pass
+                    else:
+                        raise AssertionError("silent session exposed local frame")
                 d.print_batch([])
                 try:
                     d.print_batch([("x", 2), ("!", 256)])

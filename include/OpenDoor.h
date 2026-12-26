@@ -437,6 +437,11 @@ typedef struct
    DWORD code;
 } tODLockError;
 
+#define OD_CANVAS_REMOTE   1
+#define OD_CANVAS_UTF8     2
+#define OD_CANVAS_INDEXED  4
+#define OD_CANVAS_WIDE     8
+
 #define OD_LOCK_PORTABLE          0
 #define OD_LOCK_NATIVE            1
 
@@ -1453,6 +1458,18 @@ ODAPIDEF size_t ODCALL od_fit_text(char *data, size_t length, size_t cells);
 ODAPIDEF const char * ODCALL od_display_name(void);
 ODAPIDEF BOOL ODCALL   od_is_stream_socket(DWORD_PTR handle);
 typedef struct ODTerminal tODTerminal;
+typedef struct ODCanvas tODCanvas;
+typedef struct
+{
+   DWORD scalar;
+   BYTE width, attribute, foreground, background;
+} tODGlyph;
+ODAPIDEF tODCanvas * ODCALL od_canvas_create(WORD columns, WORD rows);
+ODAPIDEF void ODCALL od_canvas_free(tODCanvas *canvas);
+ODAPIDEF BOOL ODCALL od_canvas_put(tODCanvas *canvas, WORD column, WORD row,
+                                   const tODGlyph *glyph);
+ODAPIDEF BOOL ODCALL od_canvas_present(tODCanvas *canvas, tODTerminal *terminal, WORD flags);
+ODAPIDEF void ODCALL od_canvas_invalidate(tODCanvas *canvas, BOOL remote);
 ODAPIDEF tODTerminal * ODCALL od_terminal_open(void);
 ODAPIDEF INT ODCALL    od_terminal_poll(tODTerminal *terminal, DWORD *key, BOOL *extended);
 ODAPIDEF BOOL ODCALL   od_terminal_close(tODTerminal *terminal);

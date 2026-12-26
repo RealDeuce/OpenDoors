@@ -89,3 +89,7 @@ type	tODLockError	od_lock_file_ex	Native lock paths and failure information.
 struct-field	tODLockError.operation tODLockError.code	od_lock_file_ex	Native lock paths and failure information.
 constant	OD_LOCK_PORTABLE OD_LOCK_NATIVE	od_lock_file_ex	File locking strategy.
 type	tODTerminal	od_terminal_open	Exclusive pre-session console.
+type	tODCanvas	od_canvas_put	Retained Unicode and indexed VT frames.
+type	tODGlyph	od_canvas_put	Retained Unicode and indexed VT frames.
+struct-field	tODGlyph.scalar tODGlyph.width tODGlyph.attribute tODGlyph.foreground tODGlyph.background	od_canvas_put	Retained Unicode and indexed VT frames.
+constant	OD_CANVAS_REMOTE OD_CANVAS_UTF8 OD_CANVAS_INDEXED OD_CANVAS_WIDE	od_canvas_present	Retained Unicode and indexed VT frames.

@@ -9,7 +9,7 @@ import termios
 import time
 
 
-def exercise(command, **kwargs):
+def exercise(command, both=False, **kwargs):
     master, slave = pty.openpty()
     termios.tcsetwinsize(slave, (24, 80))
 
@@ -33,7 +33,13 @@ def exercise(command, **kwargs):
                     if not chunk:
                         break
                     wire += chunk
-                out, err = child.communicate(b"X", timeout=5)
+                if both:
+                    assert child.stdin is not None
+                    child.stdin.write(b"X")
+                    child.stdin.flush()
+                    while wire.count(b"\x82Z") < 2 and select.select([master], [], [], 5)[0]:
+                        wire += os.read(master, 4096)
+                out, err = child.communicate(b"Y" if both else b"X", timeout=5)
                 assert child.returncode == 0, (child.returncode, out, err)
                 assert wire.count(b"\x1b[?1049l") == 2, wire
                 assert b"\x1b[?1049" not in out + err
@@ -48,4 +54,11 @@ def exercise(command, **kwargs):
 
 if __name__ == "__main__":
     subprocess.run([sys.argv[1], "detached"], check=True, start_new_session=True)
-    exercise(sys.argv[1:])
+    trace = exercise(sys.argv[1:])
+    assert trace.count(b"\xc3\xa9") == 2, trace
+    assert trace.count(b"\xe2\x99\x94") == 1, trace
+    assert trace.count(b"\x1b[1;2H\x1b[0;38;5;213;48;5;4mZ") == 1, trace
+    assert trace.count(b"\xc3\xa9Z") == 1, trace
+    assert b"\xe4\xb8\x81" not in trace, trace
+    trace = exercise([sys.argv[1], "both"], both=True)
+    assert trace.count(b"\x82Z") == 2, trace

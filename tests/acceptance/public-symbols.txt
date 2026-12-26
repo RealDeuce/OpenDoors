@@ -88,6 +88,11 @@ od_page_chunk
 od_select
 od_pause
 od_poll_input
+od_canvas_present
+od_canvas_invalidate
+od_canvas_put
+od_canvas_free
+od_canvas_create
 od_terminal_poll
 od_terminal_size
 od_terminal_close

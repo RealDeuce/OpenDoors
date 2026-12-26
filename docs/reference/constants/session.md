@@ -119,6 +119,22 @@ Run locally. The default node is zero. An explicit path may supply a local calle
 [Compare active time limits](../api/od_effective_time.md) before deciding
 whether to start another round.
 
+### `OD_CANVAS_REMOTE`
+
+Target the session caller. See [od_canvas_present](../api/od_canvas_present.md).
+
+### `OD_CANVAS_UTF8`
+
+Send Unicode scalars in UTF-8. See [od_canvas_present](../api/od_canvas_present.md).
+
+### `OD_CANVAS_WIDE`
+
+Allow two-cell characters with UTF-8. See [od_canvas_present](../api/od_canvas_present.md).
+
+### `OD_CANVAS_INDEXED`
+
+Use 256-color foreground and background indices. See [od_canvas_present](../api/od_canvas_present.md).
+
 ### `OD_LOCK_PORTABLE`
 
 Select the historical OpenDoors byte ranges in [od_lock_file_ex](../api/od_lock_file_ex.md).

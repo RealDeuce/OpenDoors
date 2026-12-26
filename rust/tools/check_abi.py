@@ -88,7 +88,7 @@ def probe_sources(platform, *, static=False):
         rust.append("std::hint::black_box(status);")
 
     for name in sorted(names("type")):
-        if name in ("tODBitmap", "tODFileLock", "tODTerminal"):  # opaque
+        if name in ("tODBitmap", "tODFileLock", "tODTerminal", "tODCanvas"):  # opaque
             continue
         native = name + " *" if name in ("OD_COMPONENT", "OD_PERSONALITY_PROC") else name
         compare(f"sizeof.{name}", f"sizeof({native})", f"size_of::<{name}>()")

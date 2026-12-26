@@ -12,6 +12,9 @@ try {
     if (scenario=="editor") {
         local_terminal t;
         assert((t.size()==std::pair<unsigned,unsigned>{80,24}));
+        canvas frame(1,1);
+        frame.put(0,0,{U'♔',1,14,213,4});
+        t.present(frame,{true,true,false});
         auto read = [&]() { for (;;) if (auto k=t.poll()) return *k; };
         assert(read()==key(extended_key::up));
         assert(read()==key(U'é'));
@@ -321,6 +324,25 @@ try {
         catch (const error& ex) { assert(ex.code() == errc::encoding); }
         e = d.poll_input();
         assert(e && e->event.value == key(U'X') && e->arrival >= 250ms);
+    }
+    if (scenario == "canvas") {
+        canvas c(3,1);
+        auto remote=destination::remote;
+        canvas_mode mode{true,true,true};
+        c.put(0,0,{U'é',1,14,213,4});
+        c.put(1,0,{U'丁',2,14,213,4});
+        d.present(c,remote,mode);
+        d.present(c,remote,mode);
+        c.put(1,0,{U'X',1,14,213,4});
+        d.present(c,remote,mode);
+        c.put(0,0,{160,1,14,213,4});
+        d.present(c,remote);
+        c.invalidate(destination::local);
+        d.present(c,remote);
+        c.invalidate(remote);
+        d.present(c,remote);
+        d.print("!");
+        d.present(c,remote);
     }
     if (scenario == "batch" || scenario == "batch-plain") {
         if (d.supports_color()) d.set_attribute(7);

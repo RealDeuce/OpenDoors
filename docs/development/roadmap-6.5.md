@@ -52,9 +52,8 @@ differences before marking an item complete.
 | 8 | Handle classification, paging queries and application argument integration | Verified in `handle`, `chat` and combined help checks |
 | 9 | Reusable scripted caller testing tools | Verified with the five Hello examples and [caller tests](../reference/python/testing.md) |
 
-The [terminal services design](terminal-services.md) evaluates the standalone
-local editor and retained Unicode canvas separately. Both need target-specific
-prototypes before a public API decision.
+Phase 3 adds [standalone terminal access and retained rendering](terminal-services.md).
+Both are available for application trials in all five languages.
 
 ## Phase 3. Release criteria
 
@@ -318,7 +317,7 @@ and passed with the new headers and library at the same version.
 
 #### Terminal verification
 
-The isolated `od_init` test initially entered session setup while an
+The isolated [od_init](../reference/api/od_init.md) test initially entered session setup while an
 editor held the console. The stage 1 command also found no owners for
 acquisition, cleanup, measurement or input. The affected owners passed
 on FreeBSD, MinGW64 under Wine and both DOS targets where applicable.
@@ -331,6 +330,21 @@ exit because FreeBSD can discard unread pseudoterminal output at exit.
 The isolated tests inject failure at each acquisition step. All five
 FreeBSD consumers decoded a split Up sequence and UTF-8 accent, closed,
 reopened, and started a door in the same process. Repeat on native Windows.
+
+The stage 1 command first failed on missing canvas definitions. The
+MinGW64 run of `ODCanvasDraw` then lacked a console backend. The 12 new
+owners passed on the applicable stage 1 targets. The C++ syntax check,
+Go build, Rust metadata build of the public probes and Python
+`test_surface.py` initially lacked canvas support. The focused `editor`
+and `canvas` run passed 43 checks, including a byte comparison on a
+DOOR32 connection. The Unix acceptance test also painted a CP437
+operator display and UTF-8 socket caller from the same grid. Repainting
+the local display left the caller's frame intact.
+
+Under Wine, `ctest -R acceptance.terminal` read back the literal escape
+prefix despite successful VT mode selection. The renderer now probes
+an inactive console buffer and falls back to direct Windows cell output.
+The same test read back both Unicode characters after the fix.
 
 ### 8. Complete caller testing and handoff
 

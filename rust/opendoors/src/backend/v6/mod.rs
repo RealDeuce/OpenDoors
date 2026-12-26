@@ -1,6 +1,8 @@
 mod bitmap;
 pub(crate) use bitmap::BitmapHandle;
 mod caller;
+mod canvas;
+pub(crate) use canvas::Grid;
 mod communications;
 mod configuration;
 mod console;

@@ -841,3 +841,14 @@ function	od_terminal_close	windows,unix,dos16,dos32	adapter	Independent local te
 function	od_terminal_size	windows,unix,dos16,dos32	adapter	Independent local terminal size	check_abi.py,services.rs
 function	od_terminal_poll	windows,unix,dos16,dos32	adapter	Independent local terminal poll	check_abi.py,services.rs
 type	tODTerminal	windows,unix,dos16,dos32	adapter	Exclusive pre-session console	check_abi.py,services.rs
+function	od_canvas_create	windows,unix,dos16,dos32	adapter	Retained Unicode and indexed VT frames	check_abi.py,output.rs
+function	od_canvas_free	windows,unix,dos16,dos32	adapter	Retained Unicode and indexed VT frames	check_abi.py,output.rs
+function	od_canvas_put	windows,unix,dos16,dos32	adapter	Retained Unicode and indexed VT frames	check_abi.py,output.rs
+function	od_canvas_invalidate	windows,unix,dos16,dos32	adapter	Retained Unicode and indexed VT frames	check_abi.py,output.rs
+function	od_canvas_present	windows,unix,dos16,dos32	adapter	Retained Unicode and indexed VT frames	check_abi.py,output.rs
+type	tODCanvas	windows,unix,dos16,dos32	adapter	Retained Unicode and indexed VT frames	check_abi.py,output.rs
+type	tODGlyph	windows,unix,dos16,dos32	adapter	Retained Unicode and indexed VT frames	check_abi.py,output.rs
+constant	OD_CANVAS_REMOTE	windows,unix,dos16,dos32	adapter	Retained Unicode and indexed VT frames	check_abi.py,output.rs
+constant	OD_CANVAS_UTF8	windows,unix,dos16,dos32	adapter	Retained Unicode and indexed VT frames	check_abi.py,output.rs
+constant	OD_CANVAS_INDEXED	windows,unix,dos16,dos32	adapter	Retained Unicode and indexed VT frames	check_abi.py,output.rs
+constant	OD_CANVAS_WIDE	windows,unix,dos16,dos32	adapter	Retained Unicode and indexed VT frames	check_abi.py,output.rs

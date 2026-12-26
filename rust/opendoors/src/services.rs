@@ -338,7 +338,7 @@ impl Drop for FileLock {
 /// An exclusive console for local editing before door startup.
 #[must_use]
 pub struct LocalTerminal {
-    editor: Option<crate::backend::Editor>,
+    pub(crate) editor: Option<crate::backend::Editor>,
 }
 
 impl LocalTerminal {

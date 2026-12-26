@@ -61,6 +61,11 @@ int main(int argc, char **argv)
       BOOL ex;
       DWORD key;
       int i,rc;
+      tODCanvas *frame = od_canvas_create(1,1);
+      tODGlyph star = {0x2654,1,14,213,4};
+      assert(od_canvas_put(frame,0,0,&star));
+      assert(od_canvas_present(frame,t,OD_CANVAS_UTF8|OD_CANVAS_INDEXED));
+      od_canvas_free(frame);
       assert(t && od_terminal_size(t,&w,&h) && w==80 && h==24);
       for(i=0;i<2;++i)
       {
@@ -142,7 +147,7 @@ int main(int argc, char **argv)
    else if(!strcmp(scenario, "stdio")) assert(od_set_port(0));
    if(!strcmp(scenario, "telnet") || !strcmp(scenario,"page-binary"))
       assert(od_set_telnet_binary_fallback(TRUE, TRUE));
-   else if(!strcmp(scenario,"page-nvt"))
+   else if(!strcmp(scenario,"page-nvt") || !strcmp(scenario,"canvas"))
       assert(od_set_telnet_binary_fallback(FALSE, FALSE));
    else if(!stream)
    {
@@ -478,6 +483,30 @@ int main(int argc, char **argv)
       assert(event.chKeyPress == 'X' && s * 1000 + ms >= 250);
       od_get_input_time(&now, &tick);
       assert(s == now && ms == tick);
+   }
+   if(!strcmp(scenario,"canvas"))
+   {
+      tODCanvas *c=od_canvas_create(3,1);
+      tODGlyph g={233,1,14,213,4};
+      WORD style=OD_CANVAS_REMOTE|OD_CANVAS_UTF8|OD_CANVAS_INDEXED|OD_CANVAS_WIDE;
+      assert(c && od_canvas_put(c,0,0,&g));
+      g.scalar=0x4e01;g.width=2;
+      assert(od_canvas_put(c,1,0,&g));
+      assert(od_canvas_present(c,NULL,style));
+      assert(od_canvas_present(c,NULL,style));
+      g.scalar='X';g.width=1;
+      assert(od_canvas_put(c,1,0,&g));
+      assert(od_canvas_present(c,NULL,style));
+      g.scalar=160;
+      assert(od_canvas_put(c,0,0,&g));
+      assert(od_canvas_present(c,NULL,OD_CANVAS_REMOTE));
+      od_canvas_invalidate(c,FALSE);
+      assert(od_canvas_present(c,NULL,OD_CANVAS_REMOTE));
+      od_canvas_invalidate(c,TRUE);
+      assert(od_canvas_present(c,NULL,OD_CANVAS_REMOTE));
+      od_disp("!",1,TRUE);
+      assert(od_canvas_present(c,NULL,OD_CANVAS_REMOTE));
+      od_canvas_free(c);
    }
    if(!strcmp(scenario,"batch") || !strcmp(scenario,"batch-plain"))
    {

@@ -17,6 +17,10 @@ if scenario == "editor":
     from opendoors import LocalTerminal
     with LocalTerminal() as t:
         assert t.size() == (80, 24)
+        from opendoors import Canvas, CanvasMode, Glyph
+        with Canvas(1, 1) as frame:
+            frame.put(0, 0, Glyph("♔", 1, 14, 213, 4))
+            t.present(frame, CanvasMode(utf8=True, indexed=True))
         def read():
             while (k := t.poll()) is None:
                 pass
@@ -314,6 +318,25 @@ with config as door:
             pass
         e = door.poll_input()
         assert e.event.key.char == "X" and e.arrival >= timedelta(milliseconds=250)
+    if scenario == "canvas":
+        from opendoors import Canvas, CanvasMode, Glyph, Destination
+        remote = Destination.REMOTE
+        mode = CanvasMode(utf8=True, indexed=True, wide=True)
+        with Canvas(3, 1) as c:
+            c.put(0, 0, Glyph("é", 1, 14, 213, 4))
+            c.put(1, 0, Glyph("丁", 2, 14, 213, 4))
+            door.present(c, remote, mode)
+            door.present(c, remote, mode)
+            c.put(1, 0, Glyph("X", 1, 14, 213, 4))
+            door.present(c, remote, mode)
+            c.put(0, 0, Glyph("\xa0", 1, 14, 213, 4))
+            door.present(c, remote)
+            c.invalidate(Destination.LOCAL)
+            door.present(c, remote)
+            c.invalidate(remote)
+            door.present(c, remote)
+            door.print("!")
+            door.present(c, remote)
     if scenario in ("batch","batch-plain"):
         if door.supports_color:
             door.set_attribute(7)

@@ -38,6 +38,8 @@ pub use async_door::AsyncDoor;
 mod bitmap;
 mod builder;
 mod caller;
+mod canvas;
+pub use canvas::{Canvas, CanvasMode, Glyph};
 mod communications;
 pub use communications::{CommMethod, Communications, FifoTrigger, FlowControl, SerialOptions};
 mod configuration;

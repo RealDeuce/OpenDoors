@@ -130,6 +130,17 @@ struct inactivity_policy {
 };
 
 enum class destination { both, local, remote };
+
+struct glyph {
+    char32_t character{U' '};
+    unsigned char width{1}, attribute{7}, foreground{7}, background{};
+};
+
+struct canvas_mode {
+    bool utf8{}, indexed{}, wide{};
+};
+
+class canvas;
 enum class color : unsigned char {
     black, blue, green, cyan, red, magenta, brown, light_gray,
     dark_gray, light_blue, light_green, light_cyan, light_red, light_magenta,

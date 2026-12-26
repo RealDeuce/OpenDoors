@@ -8,6 +8,9 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Added a retained Unicode canvas for local editors, operator consoles
+  and ANSI callers. Each destination tracks its own changes and can
+  use classic or indexed color.
 - Added exclusive local terminal access before a session. Editors can
   poll Unicode and navigation keys, measure the viewport and restore the
   console before starting a door.

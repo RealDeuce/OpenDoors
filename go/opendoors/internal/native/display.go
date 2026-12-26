@@ -222,3 +222,37 @@ func RestoreScreen(saved Snapshot) int {
 	ok := C.od_restore_screen_ex(unsafe.Pointer(&saved.data[0]), C.DWORD(n))
 	return int(C.odgo_boolean(C.int(ok)))
 }
+
+type Canvas struct{ ptr *C.tODCanvas }
+
+func NewCanvas(w, h int) Canvas         { return Canvas{C.od_canvas_create(C.WORD(w), C.WORD(h))} }
+func (c Canvas) Valid() bool            { return c.ptr != nil }
+func (c Canvas) Close()                 { C.od_canvas_free(c.ptr) }
+func (c Canvas) Invalidate(remote bool) { C.od_canvas_invalidate(c.ptr, C.BOOL(flag(remote))) }
+func (c Canvas) Put(x, y int, ch rune, width, attr, fg, bg byte) bool {
+	g := C.tODGlyph{scalar: C.DWORD(ch), width: C.BYTE(width), attribute: C.BYTE(attr), foreground: C.BYTE(fg), background: C.BYTE(bg)}
+	return C.od_canvas_put(c.ptr, C.WORD(x), C.WORD(y), &g) != 0
+}
+func (c Canvas) Present(t Editor, remote, utf8, indexed, wide bool) int {
+	var flags C.WORD
+	if remote {
+		flags |= C.OD_CANVAS_REMOTE
+	}
+	if utf8 {
+		flags |= C.OD_CANVAS_UTF8
+	}
+	if indexed {
+		flags |= C.OD_CANVAS_INDEXED
+	}
+	if wide {
+		flags |= C.OD_CANVAS_WIDE
+	}
+	ok := C.od_canvas_present(c.ptr, t.ptr, flags)
+	if t.Valid() {
+		if ok == 0 {
+			return Unsupported
+		}
+		return 0
+	}
+	return int(C.odgo_boolean(C.int(ok)))
+}

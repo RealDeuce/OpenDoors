@@ -145,3 +145,8 @@ mapped	od_terminal_open	LocalTerminal::open	services.rs	Independent local termin
 mapped	od_terminal_close	LocalTerminal::close	services.rs	Independent local terminal close
 mapped	od_terminal_size	LocalTerminal::size	services.rs	Independent local terminal size
 mapped	od_terminal_poll	LocalTerminal::poll	services.rs	Independent local terminal poll
+mapped	od_canvas_create	Canvas::new	output.rs	Retained Unicode and indexed VT frames
+mapped	od_canvas_free	Canvas::new	output.rs	Retained Unicode and indexed VT frames
+mapped	od_canvas_put	Canvas::put	output.rs	Retained Unicode and indexed VT frames
+mapped	od_canvas_invalidate	Canvas::invalidate	output.rs	Retained Unicode and indexed VT frames
+mapped	od_canvas_present	Door::present LocalTerminal::present	output.rs	Retained Unicode and indexed VT frames

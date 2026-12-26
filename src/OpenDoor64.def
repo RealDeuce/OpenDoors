@@ -147,3 +147,8 @@ EXPORTS
    od_terminal_close @140
    od_terminal_size @141
    od_terminal_poll @142
+   od_canvas_create @143
+   od_canvas_free @144
+   od_canvas_put @145
+   od_canvas_invalidate @146
+   od_canvas_present @147

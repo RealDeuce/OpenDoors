@@ -71,3 +71,8 @@ editor	od_terminal_open	Independent local terminal open
 editor	od_terminal_close	Independent local terminal close
 editor	od_terminal_size	Independent local terminal size
 editor	od_terminal_poll	Independent local terminal poll
+canvas editor	od_canvas_create	Retained Unicode and indexed VT frames
+canvas editor	od_canvas_free	Retained Unicode and indexed VT frames
+canvas editor	od_canvas_put	Retained Unicode and indexed VT frames
+canvas editor	od_canvas_invalidate	Retained Unicode and indexed VT frames
+canvas editor	od_canvas_present	Retained Unicode and indexed VT frames

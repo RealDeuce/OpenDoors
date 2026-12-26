@@ -258,7 +258,7 @@ impl FileTicket {
 }
 
 pub(crate) struct Editor {
-    ptr: std::ptr::NonNull<sys::tODTerminal>,
+    pub(super) ptr: std::ptr::NonNull<sys::tODTerminal>,
     _claim: sys::PreinitGuard,
 }
 

@@ -10,6 +10,54 @@ inline bool is_stream_socket(std::uintptr_t handle)
     return od_is_stream_socket(handle) != 0;
 }
 
+class canvas {
+    friend class local_terminal;
+    friend class door;
+    std::unique_ptr<tODCanvas, decltype(&od_canvas_free)> handle_{nullptr,od_canvas_free};
+
+    static WORD flags(destination target, canvas_mode mode)
+    {
+        if ((target != destination::remote && target != destination::local) ||
+            (mode.wide && !mode.utf8))
+            throw error(errc::invalid_argument, "canvas mode");
+        return (target == destination::remote ? OD_CANVAS_REMOTE : 0) |
+            (mode.utf8 ? OD_CANVAS_UTF8 : 0) | (mode.indexed ? OD_CANVAS_INDEXED : 0) |
+            (mode.wide ? OD_CANVAS_WIDE : 0);
+    }
+
+public:
+    canvas(unsigned columns, unsigned rows)
+    {
+        if (!columns || !rows || columns > 65535 || rows > 65535 ||
+            columns > 1048576u / rows)
+            throw error(errc::invalid_argument, "canvas size");
+        handle_.reset(od_canvas_create(static_cast<WORD>(columns), static_cast<WORD>(rows)));
+        if (!handle_) throw error(errc::native, "allocate canvas");
+    }
+    void put(unsigned column, unsigned row, glyph cell)
+    {
+        tODGlyph value{static_cast<DWORD>(cell.character), cell.width, cell.attribute,
+                       cell.foreground, cell.background};
+        if (column > 65535 || row > 65535 || !od_canvas_put(handle_.get(),
+            static_cast<WORD>(column), static_cast<WORD>(row), &value))
+            throw error(errc::invalid_argument, "canvas glyph");
+    }
+    void invalidate(destination target)
+    {
+        if (target != destination::local && target != destination::remote)
+            throw error(errc::invalid_argument, "canvas destination");
+        od_canvas_invalidate(handle_.get(), target == destination::remote);
+    }
+};
+
+inline void door::present(canvas& frame, destination target, canvas_mode mode)
+{
+    auto flags = canvas::flags(target, mode);
+    native_.checked("present canvas", [&] {
+        return od_canvas_present(frame.handle_.get(), nullptr, flags);
+    });
+}
+
 class local_terminal {
     tODTerminal* handle_{};
 public:
@@ -38,6 +86,12 @@ public:
         bool restored = od_terminal_close(std::exchange(handle_, nullptr)) != 0;
         detail::claimed.store(false);
         if (!restored) throw error(errc::native, "restore terminal");
+    }
+    void present(canvas& frame, canvas_mode mode = {})
+    {
+        if (!handle_ || !od_canvas_present(frame.handle_.get(), handle_,
+                                           canvas::flags(destination::local, mode)))
+            throw error(errc::native, "present editor canvas");
     }
     std::pair<unsigned,unsigned> size() const
     {
