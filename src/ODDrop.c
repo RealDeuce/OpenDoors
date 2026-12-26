@@ -15,6 +15,9 @@
 #include "ODInEx.h"
 #include "ODUtil.h"
 #include "ODCP437.h"
+#ifdef ODPLAT_NIX
+#include <dirent.h>
+#endif
 
 BOOL bDoorDropMute;
 BOOL bDoorDropMono;
@@ -670,43 +673,42 @@ static BOOL ODLaunchMatch(INT type, INT format)
 }
 
 /* Selection is deterministic. Never pick a caller by enumeration order,
- * mtime, or the process environment. Unix ODDirOpen consumes a glob. */
+ * mtime, or the process environment. Rank Unix names before resolving any symlinks. */
 static const char *ODFindLaunch(const char *dir, const INT *formats,
    WORD count, tODLaunch *launch)
 {
    unsigned rank, best = count;
    tODCaller *info = &launch->info;
    size_t size = strlen(dir);
+#ifdef ODPLAT_NIX
+   DIR *handle;
+   struct dirent *entry;
+   int saved;
+#else
    tODDirHandle handle;
    tODDirEntry entry;
+#endif
    tODResult status;
    const char *error = "no matching drop file";
-   char *path, *out;
-   const char *next;
+   const char *name;
+   char *path;
    INT type;
    launch->failure = OD_DROP_IO;
-   if(size > (INT_MAX - 16) / 2) return "directory path length";
-   size = size * 2 + 16;
+   if(size > INT_MAX - 16) return "directory path length";
+   size += 16;
    path = (char *)malloc(size);
    if(!path) return "allocation";
-   out = path;
-   for(next = dir; *next; ++next)
-   {
-#ifdef ODPLAT_NIX
-      if(strchr("[?*\\", *next)) *out++ = '\\';
-#endif
-      *out++ = *next;
-   }
-   *out++ = DIRSEP;
-   strcpy(out, "*.*");
    launch->failure = OD_DROP_MISSING;
-   /* Unix marks files without owner read permission as system files.
-    * Rank them normally and let opening the winner decide access. */
-   status = ODDirOpen(path, DIR_ATTRIB_ARCH | DIR_ATTRIB_RDONLY
 #ifdef ODPLAT_NIX
-      | DIR_ATTRIB_SYSTEM
+   handle = opendir(dir);
+   if(handle) status = kODRCSuccess;
+   else status = errno == ENOENT ? kODRCNoMatch : kODRCGeneralFailure;
+#else
+   strcpy(path, dir);
+   path[size-16] = DIRSEP;
+   strcpy(path+size-15,"*.*");
+   status = ODDirOpen(path, DIR_ATTRIB_ARCH | DIR_ATTRIB_RDONLY, &handle);
 #endif
-      , &handle);
 #ifdef ODPLAT_WIN32
    /* FindFirstFile can report PATH_NOT_FOUND for a regular file. */
    if(status == kODRCNoMatch)
@@ -718,9 +720,23 @@ static const char *ODFindLaunch(const char *dir, const INT *formats,
 #endif
    if(status == kODRCSuccess)
    {
-      while((status = ODDirRead(handle, &entry)) == kODRCSuccess)
+      for(;;)
       {
-         type = ODLaunchType(entry.szFileName);
+#ifdef ODPLAT_NIX
+         errno = 0;
+         entry = readdir(handle);
+         if(!entry)
+         {
+            status = errno ? kODRCGeneralFailure : kODRCEndOfFile;
+            break;
+         }
+         name = entry->d_name;
+#else
+         status = ODDirRead(handle, &entry);
+         if(status != kODRCSuccess) break;
+         name = entry.szFileName;
+#endif
+         type = ODLaunchType(name);
          if(type == NO_DOOR_FILE) continue;
          for(rank = 0; rank < count; ++rank)
             if(ODLaunchMatch(type, formats[rank])) break;
@@ -732,7 +748,7 @@ static const char *ODFindLaunch(const char *dir, const INT *formats,
             /* A higher preference may still appear later. */
             continue;
          }
-         if(ODMakeFilename(path, dir, entry.szFileName, (INT)size) != kODRCSuccess)
+         if(ODMakeFilename(path, dir, name, (INT)size) != kODRCSuccess)
          {
             launch->failure = OD_DROP_IO;
             error = "directory path length";
@@ -747,7 +763,13 @@ static const char *ODFindLaunch(const char *dir, const INT *formats,
          launch->failure = OD_DROP_IO;
          error = "directory read";
       }
+#ifdef ODPLAT_NIX
+      saved = errno;
+      closedir(handle);
+      errno = saved;
+#else
       ODDirClose(handle);
+#endif
    }
    else if(status != kODRCNoMatch)
    {

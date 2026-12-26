@@ -484,6 +484,18 @@ static int TestDoor32(void)
       if(readable ? (issue || record->format != BBSDEVDRP) :
          (!issue || category != OD_DROP_IO)) return 0;
       if(!issue) od_free_dropfile(record);
+      if(mkdir("private",0700) || !WriteLines("private/record",preferred,19)
+         || symlink("private/record","BBSDEV.DRP") || chmod("private",0))
+         return 0;
+      probe = fopen("BBSDEV.DRP","r");
+      readable = probe != NULL;
+      if(probe) fclose(probe);
+      issue = od_inspect_dropfile_ex(".", OD_DROP_SEARCH, order, 2, &record, &category);
+      if(chmod("private",0700) || remove("BBSDEV.DRP") ||
+         remove("private/record") || rmdir("private")) return 0;
+      if(readable ? (issue || record->format != BBSDEVDRP) :
+         (!issue || category != OD_DROP_IO)) return 0;
+      if(!issue) od_free_dropfile(record);
    }
 #endif
    return RunDropFile("door32.sys", DOOR32SYS, "Fixture Caller", FALSE);

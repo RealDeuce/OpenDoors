@@ -25,14 +25,34 @@ static char out[64];
 static int token;
 void *utm_malloc(size_t n) { UT_ASSERT(n <= sizeof(out)); return fail == 2 ? NULL : out; }
 void utm_free(void *p) { UT_ASSERT_EQ_PTR(p,out); ++released; }
+#ifdef ODPLAT_NIX
+#include "../ODLog/errno_mock.h"
+#define UT_CUSTOM_MOCK_opendir
+#define UT_CUSTOM_MOCK_readdir
+#define UT_CUSTOM_MOCK_closedir
+static struct dirent ent;
+DIR *utm_opendir(const char *dir)
+{
+   reads = 0;
+   ut_errno_value = fail == 3 ? ENOENT : EACCES;
+   return fail == 3 || fail == 6 ? NULL : (DIR *)&token;
+}
+struct dirent *utm_readdir(DIR *d)
+{
+   if(!entries[reads])
+   {
+      if(fail == 4) ut_errno_value = EIO;
+      return NULL;
+   }
+   utm_strcpy(ent.d_name,entries[reads++]);
+   return &ent;
+}
+int utm_closedir(DIR *d) { ++closed; return 0; }
+#else
 tODResult utm_ODDirOpen(const char *path, WORD a, tODDirHandle *d)
 {
    UT_ASSERT(strstr(path,"*.*") != NULL);
-#ifdef ODPLAT_NIX
-   UT_ASSERT(a & DIR_ATTRIB_SYSTEM);
-#else
    UT_ASSERT(!(a & DIR_ATTRIB_SYSTEM));
-#endif
    *d = ODPTR2HANDLE(&token, int);
    reads = 0;
    if(fail == 6) return kODRCGeneralFailure;
@@ -45,6 +65,7 @@ tODResult utm_ODDirRead(tODDirHandle d, tODDirEntry *e)
    return kODRCSuccess;
 }
 void utm_ODDirClose(tODDirHandle d) { ++closed; }
+#endif
 tODResult utm_ODMakeFilename(char *o, const char *dir, const char *base, INT n)
 {
    utm_strcpy(o, dir);
