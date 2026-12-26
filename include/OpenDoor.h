@@ -421,6 +421,16 @@ typedef enum
 /* A successful acquisition owns one reference until od_unlock_file(). */
 typedef struct ODFileLock tODFileLock;
 
+#define OD_DROP_DETECT            0
+#define OD_DROP_READ              1
+#define OD_DROP_SEARCH            2
+#define OD_DROP_OK                0
+#define OD_DROP_MISSING           1
+#define OD_DROP_AMBIGUOUS         2
+#define OD_DROP_MISMATCH          3
+#define OD_DROP_INVALID           4
+#define OD_DROP_IO                5
+
 /* Read-only view of an inspected drop file, owned until od_free_dropfile().
  * All strings are non-NULL. Numeric fields retain the source spelling. */
 typedef struct {
@@ -1416,6 +1426,9 @@ ODAPIDEF char ODCALL   od_hotkey_menu(char *pszFileName, char *pszHotKeys,
 ODAPIDEF void ODCALL   od_init(void);
 ODAPIDEF const char * ODCALL od_inspect_dropfile(const char *path,
                           INT format, const tODCaller **result);
+ODAPIDEF const char * ODCALL od_inspect_dropfile_ex(const char *path, INT mode,
+                          const INT *formats, WORD count,
+                          const tODCaller **result, INT *category);
 ODAPIDEF void ODCALL   od_free_dropfile(const tODCaller *caller);
 ODAPIDEF void ODCALL   od_init_from(const tODCaller *caller);
 ODAPIDEF INT ODCALL    od_page_chunk(tODPager *page, const char *data, INT size);

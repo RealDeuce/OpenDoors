@@ -1,3 +1,4 @@
+#include "../ODLog/errno_mock.h"
 #define UT_CUSTOM_MOCK_fclose
 #define UT_CUSTOM_MOCK_ferror
 #define UT_CUSTOM_MOCK_fgetc
@@ -792,6 +793,18 @@ static void inspection(void)
    UT_ASSERT(!utt_ODInitReadBBSDevDropFile(UT_BBSDEV_PATH, &launch));
    UT_ASSERT(bLauncherSession);
    UT_ASSERT(utm_strcmp(launch.issue, "terminal dimensions") == 0);
+   UT_ASSERT_EQ_INT(OD_DROP_INVALID, launch.failure);
+   set_fields();
+   ut_read_fails = TRUE;
+   UT_ASSERT(!utt_ODInitReadBBSDevDropFile(UT_BBSDEV_PATH, &launch));
+   UT_ASSERT_EQ_INT(OD_DROP_IO, launch.failure);
+   ut_open_fails = TRUE;
+   ut_errno_value = ENOENT;
+   UT_ASSERT(!utt_ODInitReadBBSDevDropFile(UT_BBSDEV_PATH, &launch));
+   UT_ASSERT_EQ_INT(OD_DROP_MISSING, launch.failure);
+   ut_errno_value = EACCES;
+   UT_ASSERT(!utt_ODInitReadBBSDevDropFile(UT_BBSDEV_PATH, &launch));
+   UT_ASSERT_EQ_INT(OD_DROP_IO, launch.failure);
 }
 
 static const UTTestCase ut_cases[] = {

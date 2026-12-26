@@ -2061,6 +2061,13 @@ static void reads_inspected_gap(void)
    pendingLaunch = &launch;
    utt_od_init();
    UT_ASSERT_EQ_INT(10, od_control.od_node);
+   prepare_dorinfo();
+   launch.info.path = "caller.data";
+   launch.info.node = "";
+   pendingLaunch = &launch;
+   od_control.od_node = 4;
+   utt_od_init();
+   UT_ASSERT_EQ_INT(4, od_control.od_node);
 }
 static void reads_gap_required_and_optional_lines(void)
 {

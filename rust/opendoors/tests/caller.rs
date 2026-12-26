@@ -393,6 +393,19 @@ fn inspect_before_init() -> Result<()> {
     let path = f.0.join("Door32.Sys");
     let text = b"0\nunused\n0\nBBS\n2147483647\nRen\x82e\nRealDeuce\n42\n50\n1\n7\n";
     fs::write(&path, text)?;
+    let order = [DropFileFormat::BbsDev, DropFileFormat::Door32];
+    let renamed = f.0.join("alternate.data");
+    fs::write(&renamed, text)?;
+    let explicit = DropRecord::read(&renamed, DropFileFormat::Door32)?;
+    assert_eq!(explicit.number, "2147483647");
+    assert_eq!(DropRecord::find(&f.0, &order)?.path, path);
+    assert!(matches!(
+        DropRecord::detect(&path, Some(DropFileFormat::BbsDev)),
+        Err(Error::DropFile {
+            kind: opendoors::DropIssue::Mismatch,
+            ..
+        })
+    ));
     let record = DropRecord::inspect(&path, Some(DropFileFormat::Door32))?;
     assert_eq!(record.name, "Renée");
     assert_eq!(record.name_bytes, b"Ren\x82e");

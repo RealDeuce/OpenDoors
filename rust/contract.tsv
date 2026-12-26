@@ -765,7 +765,7 @@ function	od_read_integer	windows,unix,dos16,dos32	adapter	Bounded integer input	
 function	od_lock_file	windows,unix,dos16,dos32	adapter	Session-independent file reservations	check_abi.py,services.rs
 function	od_unlock_file	windows,unix,dos16,dos32	adapter	Session-independent file reservations	check_abi.py,services.rs
 type	tODFileLock	windows,unix,dos16,dos32	adapter	Session-independent file reservations	check_abi.py,services.rs
-function	od_inspect_dropfile	windows,unix,dos16,dos32	adapter	Standalone launch record and original fields	check_abi.py,caller.rs
+function	od_inspect_dropfile	windows,unix,dos16,dos32	raw	Equivalent filter via od_inspect_dropfile_ex	check_abi.py,caller.rs
 function	od_free_dropfile	windows,unix,dos16,dos32	adapter	Standalone launch record and original fields	check_abi.py,caller.rs
 function	od_init_from	windows,unix,dos16,dos32	adapter	Standalone launch record and original fields	check_abi.py,caller.rs
 type	tODCaller	windows,unix,dos16,dos32	adapter	Standalone launch record and original fields	check_abi.py,caller.rs
@@ -788,3 +788,13 @@ type	tODPager	windows,unix,dos16,dos32	adapter	Incremental CP437 pagination	chec
 function	od_can_page	windows,unix,dos16,dos32	adapter	Live operator paging availability	check_abi.py,services.rs
 function	od_is_stream_socket	windows,unix,dos16,dos32	adapter	Classify an inherited stream socket before startup	check_abi.py,connection.rs
 function	od_get_input_time	windows,unix,dos16,dos32	adapter	Preserve queue arrival through decoded input replay	check_abi.py,input.rs
+function	od_inspect_dropfile_ex	windows,unix,dos16,dos32	adapter	Read by format or ordered discovery with structured errors	check_abi.py,caller.rs
+constant	OD_DROP_DETECT	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
+constant	OD_DROP_READ	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
+constant	OD_DROP_SEARCH	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
+constant	OD_DROP_OK	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
+constant	OD_DROP_MISSING	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
+constant	OD_DROP_AMBIGUOUS	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
+constant	OD_DROP_MISMATCH	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
+constant	OD_DROP_INVALID	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
+constant	OD_DROP_IO	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs

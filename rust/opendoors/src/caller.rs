@@ -1,4 +1,4 @@
-use crate::{Door, Result};
+use crate::{Door, Error, Result};
 use std::time::Duration;
 
 /// Persistent caller key supplied or synthesized by the BBS. The bytes
@@ -91,6 +91,22 @@ pub enum DropFileFormat {
     Other(u8),
 }
 
+/// Reason that inspecting a caller file failed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum DropIssue {
+    /// No matching file.
+    Missing,
+    /// More than one candidate in the selected format.
+    Ambiguous,
+    /// Detected layout conflicts with the expected format.
+    Mismatch,
+    /// Invalid fields or inspection parameters.
+    Invalid,
+    /// Cannot open or read the selected file.
+    Io,
+}
+
 /// Original fields captured before name normalization or session overrides.
 /// Changing a public field does not modify the saved launch record.
 #[derive(Clone, Debug)]
@@ -129,7 +145,40 @@ impl DropRecord {
         path: impl AsRef<std::path::Path>,
         expected: Option<DropFileFormat>,
     ) -> Result<Self> {
-        crate::backend::SavedCaller::inspect(path.as_ref(), expected)
+        Self::detect(path, expected).map_err(|err| match err {
+            Error::DropFile { detail, .. } => Error::InvalidParameter(detail),
+            other => other,
+        })
+    }
+
+    /// Detect by filename with an optional filter and structured failures.
+    pub fn detect(
+        path: impl AsRef<std::path::Path>,
+        expected: Option<DropFileFormat>,
+    ) -> Result<Self> {
+        crate::backend::SavedCaller::inspect(
+            path.as_ref(),
+            &[expected.unwrap_or(DropFileFormat::None)],
+            crate::backend::SavedCaller::DETECT,
+        )
+    }
+
+    /// Read an explicit format from an arbitrary filename.
+    pub fn read(path: impl AsRef<std::path::Path>, format: DropFileFormat) -> Result<Self> {
+        crate::backend::SavedCaller::inspect(
+            path.as_ref(),
+            &[format],
+            crate::backend::SavedCaller::READ,
+        )
+    }
+
+    /// Select a unique record in the first matching format.
+    pub fn find(directory: impl AsRef<std::path::Path>, order: &[DropFileFormat]) -> Result<Self> {
+        crate::backend::SavedCaller::inspect(
+            directory.as_ref(),
+            order,
+            crate::backend::SavedCaller::SEARCH,
+        )
     }
 }
 

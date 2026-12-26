@@ -8,6 +8,13 @@ pub type Result<T> = std::result::Result<T, Error>;
 #[derive(Debug)]
 #[non_exhaustive]
 pub enum Error {
+    /// Drop-file discovery or parsing failed before session startup.
+    DropFile {
+        /// Machine-readable failure category.
+        kind: crate::DropIssue,
+        /// Field or operation that failed.
+        detail: &'static str,
+    },
     /// The portable argument parser encountered a help flag. Display [crate::USAGE].
     HelpRequested,
     /// The process has already attempted to initialize OpenDoors.
@@ -58,6 +65,7 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::DropFile { kind, detail } => write!(f, "drop file {kind:?}: {detail}"),
             Self::HelpRequested => f.write_str(crate::USAGE),
             Self::CallbackPanicked => f.write_str("an application callback panicked"),
             Self::AlreadyInitialized => f.write_str("OpenDoors initialization already attempted"),

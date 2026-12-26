@@ -159,6 +159,7 @@ int odgo_start(const odgo_config *cfg)
     REQUIRE_API(od_init_from);
     REQUIRE_API(od_free_dropfile);
     REQUIRE_API(od_inspect_dropfile);
+    REQUIRE_API(od_inspect_dropfile_ex);
     REQUIRE_API(od_unlock_file);
     REQUIRE_API(od_lock_file);
     REQUIRE_API(od_read_integer);

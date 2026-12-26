@@ -3,6 +3,7 @@
 #define BUILDING_OPENDOORS
 
 #include <stdio.h>
+#include <errno.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -344,9 +345,19 @@ BOOL ODInitReadDoorDrop(char *path, tODLaunch *launch)
    if(!path || !*path)
       return FALSE;
    file = fopen(path, "rb");
-   if(!file) return FALSE;
+   if(!file)
+   {
+      if(launch)
+      {
+         launch->failure = errno == ENOENT ? OD_DROP_MISSING : OD_DROP_IO;
+         launch->issue = "DOORDROP.INI open";
+      }
+      return FALSE;
+   }
    record = (tDoorDrop *)calloc(1, sizeof(*record));
    valid = record != NULL && ODDropRead(file, record);
+   if(launch)
+      launch->failure = ferror(file) ? OD_DROP_IO : OD_DROP_INVALID;
    fclose(file);
    if(valid) valid = ODDropValidate(record);
    if(launch && valid)
@@ -459,6 +470,8 @@ static INT ODLaunchNode(const char *path)
    return -1;
 }
 
+static INT ODLaunchType(const char *path);
+
 /* Physical line numbers are one-based. Zero denotes an absent field. */
 static BOOL ODDescribeLegacy(tODLaunch *launch)
 {
@@ -531,12 +544,15 @@ static BOOL ODDescribeLegacy(tODLaunch *launch)
          strcpy(out, r->line[7]);
       }
       info->name = r->name;
-      node = ODLaunchNode(info->path);
-      out = r->node;
-      if(node >= 10) *out++ = (char)('0' + node / 10);
-      *out++ = (char)('0' + node % 10);
-      *out = 0;
-      info->node = r->node;
+      if(ODLaunchType(info->path) == DORINFO1)
+      {
+         node = ODLaunchNode(info->path);
+         out = r->node;
+         if(node >= 10) *out++ = (char)('0' + node / 10);
+         *out++ = (char)('0' + node % 10);
+         *out = 0;
+         info->node = r->node;
+      }
    }
 
    launch->issue = "connection";
@@ -621,8 +637,11 @@ static BOOL ODLaunchMatch(INT type, INT format)
 
 /* Selection is deterministic. Never pick a caller by enumeration order,
  * mtime, or the process environment. Unix ODDirOpen consumes a glob. */
-static const char *ODFindLaunch(const char *dir, INT format, tODCaller *info)
+static const char *ODFindLaunch(const char *dir, const INT *formats,
+   WORD count, tODLaunch *launch)
 {
+   unsigned rank, best = count;
+   tODCaller *info = &launch->info;
    size_t size = strlen(dir);
    tODDirHandle handle;
    tODDirEntry entry;
@@ -631,6 +650,7 @@ static const char *ODFindLaunch(const char *dir, INT format, tODCaller *info)
    char *path, *out;
    const char *next;
    INT type;
+   launch->failure = OD_DROP_IO;
    if(size > (INT_MAX - 16) / 2) return "directory path length";
    size = size * 2 + 16;
    path = (char *)malloc(size);
@@ -645,32 +665,46 @@ static const char *ODFindLaunch(const char *dir, INT format, tODCaller *info)
    }
    *out++ = DIRSEP;
    strcpy(out, "*.*");
+   launch->failure = OD_DROP_MISSING;
    if(ODDirOpen(path, DIR_ATTRIB_ARCH | DIR_ATTRIB_RDONLY, &handle) == kODRCSuccess)
    {
       while((status = ODDirRead(handle, &entry)) == kODRCSuccess)
       {
          type = ODLaunchType(entry.szFileName);
          if(type == NO_DOOR_FILE) continue;
-         if(!ODLaunchMatch(type, format)) continue;
-         if(!error)
+         for(rank = 0; rank < count; ++rank)
+            if(ODLaunchMatch(type, formats[rank])) break;
+         if(rank == count || rank > best) continue;
+         if(rank == best)
          {
+            launch->failure = OD_DROP_AMBIGUOUS;
             error = "ambiguous drop files";
-            break;
+            /* A higher preference may still appear later. */
+            continue;
          }
          if(ODMakeFilename(path, dir, entry.szFileName, (INT)size) != kODRCSuccess)
          {
+            launch->failure = OD_DROP_IO;
             error = "directory path length";
             break;
          }
+         best = rank;
          info->format = type;
          error = NULL;
       }
       if(status != kODRCEndOfFile && status != kODRCSuccess)
+      {
+         launch->failure = OD_DROP_IO;
          error = "directory read";
+      }
       ODDirClose(handle);
    }
    if(error) free(path);
-   else info->path = path;
+   else
+   {
+      info->path = path;
+      launch->expected = formats[best];
+   }
    return error;
 }
 
@@ -686,31 +720,64 @@ ODAPIDEF void ODCALL od_free_dropfile(const tODCaller *caller)
 ODAPIDEF const char * ODCALL od_inspect_dropfile(const char *path,
    INT format, const tODCaller **result)
 {
+   return od_inspect_dropfile_ex(path, OD_DROP_DETECT, &format, 1, result, NULL);
+}
+
+ODAPIDEF const char * ODCALL od_inspect_dropfile_ex(const char *path, INT mode,
+   const INT *formats, WORD count, const tODCaller **result, INT *category)
+{
+   INT unused, format;
    tODLaunch *launch;
    INT type;
    FILE *file;
    const char *error;
    char *copy;
    BOOL valid = FALSE;
+   if(!category) category = &unused;
+   *category = OD_DROP_INVALID;
    if(!result) return "result";
    *result = NULL;
    if(!path || !*path) return "path";
-   type = ODLaunchType(path);
-   if(type != NO_DOOR_FILE && !ODLaunchMatch(type, format))
-      return "unexpected format";
+   if(!formats || !count) return "formats";
+   format = formats[0];
+   if(mode == OD_DROP_SEARCH) type = NO_DOOR_FILE;
+   else
+   {
+      if(count != 1) return "format count";
+      if(mode == OD_DROP_READ)
+      {
+         if(format == NO_DOOR_FILE) return "format";
+         type = format;
+         if(type == DOORSYS_DRWY || type == DOORSYS_WILDCAT) type = DOORSYS_GAP;
+      }
+      else if(mode == OD_DROP_DETECT)
+      {
+         type = ODLaunchType(path);
+         if(type != NO_DOOR_FILE && !ODLaunchMatch(type, format))
+         {
+            *category = OD_DROP_MISMATCH;
+            return "unexpected format";
+         }
+      }
+      else return "mode";
+   }
 
+   *category = OD_DROP_IO;
    launch = (tODLaunch *)calloc(1, sizeof(*launch));
    if(!launch) return "allocation";
    launch->issue = "allocation";
+   launch->failure = OD_DROP_IO;
    if(type == NO_DOOR_FILE)
    {
-      error = ODFindLaunch(path, format, &launch->info);
+      error = ODFindLaunch(path, formats, count, launch);
       if(error)
       {
          launch->issue = error;
          goto failed;
       }
       type = launch->info.format;
+      format = launch->expected;
+      launch->failure = OD_DROP_IO;
       copy = (char *)launch->info.path;
       path = copy;
    }
@@ -737,9 +804,14 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile(const char *path,
       if(!launch->storage) goto failed;
       launch->issue = "open";
       file = fopen(path, "rb");
-      if(!file) goto failed;
+      if(!file)
+      {
+         if(errno == ENOENT) launch->failure = OD_DROP_MISSING;
+         goto failed;
+      }
       launch->issue = "physical lines";
       valid = ODLaunchLines(file, (tODTextRecord *)launch->storage);
+      launch->failure = ferror(file) ? OD_DROP_IO : OD_DROP_INVALID;
       fclose(file);
       if(valid)
       {
@@ -748,16 +820,19 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile(const char *path,
       }
       if(valid && format != NO_DOOR_FILE && format != launch->info.format)
       {
+         launch->failure = OD_DROP_MISMATCH;
          launch->issue = "unexpected format";
          goto failed;
       }
    }
    if(valid)
    {
+      *category = OD_DROP_OK;
       *result = &launch->info;
       return NULL;
    }
 failed:
+   *category = launch->failure;
    error = launch->issue;
    od_free_dropfile(&launch->info);
    return error;

@@ -73,9 +73,16 @@ try {
         if (scenario == "identity") {
             try { drop_record ambiguous("."); assert(false); }
             catch (const error& e) { assert(e.operation().find("ambiguous") != std::string_view::npos); }
-            source.emplace(".", drop_format::door32);
+            try { (void)drop_record::find(".", {drop_format::bbsdev, drop_format::door32}); assert(false); }
+            catch (const drop_error& e) { assert(e.kind() == drop_issue::invalid); }
+            try { (void)drop_record::detect("."); assert(false); }
+            catch (const drop_error& e) { assert(e.kind() == drop_issue::ambiguous); }
+            source = drop_record::find(".", {drop_format::dorinfo, drop_format::door32, drop_format::bbsdev});
             assert(source->path.ends_with("door32.sys"));
-        } else source.emplace(path);
+        } else {
+            source = drop_record::read("caller.data", scenario == "bbsdev" ? drop_format::bbsdev : drop_format::doordrop);
+            assert(!std::remove("caller.data"));
+        }
         auto& record = *source;
         assert(record.node == "7");
         if (scenario == "identity") {

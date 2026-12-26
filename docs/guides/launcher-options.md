@@ -148,6 +148,20 @@ modification times or take ownership of any connection.
 | Rust | [DropRecord::inspect](../reference/rust/DropRecord-inspect.md) | [drop_record](../reference/rust/DoorBuilder-drop_record.md) |
 | Python | [DropRecord.inspect](../reference/python/types.md#droprecord) | `Door(record=record)` |
 
+Search considers only recognized filenames. The first format with a
+match wins. A duplicate, malformed record or read error stops the search
+even if a later format has a usable file. An explicit read accepts any
+basename and validates the requested layout. A nonstandard DORINFO
+filename supplies no node.
+
+| Language | Explicit format | Ordered discovery |
+| --- | --- | --- |
+| C | [OD_DROP_READ](../reference/api/od_inspect_dropfile_ex.md) | [`OD_DROP_SEARCH`](../reference/constants/session.md#od_drop_search) |
+| C++ | `drop_record::read` | `drop_record::find` |
+| Go | [ReadDropFile](../reference/go/ReadDropFile.md) | [FindDropFile](../reference/go/FindDropFile.md) |
+| Rust | [DropRecord::read](../reference/rust/DropRecord-read.md) | [DropRecord::find](../reference/rust/DropRecord-find.md) |
+| Python | `DropRecord.read` | `DropRecord.find` |
+
 Keep the format with the account ID when different BBSes share a database.
 DOOR32 supplies the original decimal account number as both ID and number.
 BBSDEV supplies an opaque UTF-8 ID and a single caller name. DOORDROP

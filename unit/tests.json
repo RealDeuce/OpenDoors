@@ -2,6 +2,7 @@
   "version": 1,
   "source_native_flags": {},
   "tests": [
+    {"source":"src/ODDrop.c","function":"od_inspect_dropfile_ex","case":"unit/cases/ODDrop/od_inspect_dropfile_ex.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODInEx1.c","function":"ODExitCompanion","case":"unit/cases/ODInEx1/ODExitCompanion.c","platforms":["unix"]},
     {"source":"src/ODCom.c","function":"od_is_stream_socket","case":"unit/cases/ODCom/od_is_stream_socket.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODCore.c","function":"od_can_page","case":"unit/cases/ODCore/od_can_page.c","platforms":["unix","windows","dos16","dos32"]},

@@ -1,0 +1,51 @@
+# `od_inspect_dropfile_ex()`
+
+Read a caller file by its known format or search a directory in preference order.
+
+## Synopsis
+
+```c
+const char *od_inspect_dropfile_ex(const char *path, INT mode,
+    const INT *formats, WORD count, const tODCaller **result, INT *category);
+```
+
+## Description
+
+Use [`OD_DROP_DETECT`](../constants/session.md#od_drop_detect) with a single expected format, including
+[`NO_DOOR_FILE`](../constants/session.md#no_door_file) for unrestricted detection. This preserves the filename
+and directory rules of [od_inspect_dropfile](od_inspect_dropfile.md).
+Use [`OD_DROP_READ`](../constants/session.md#od_drop_read) with a single concrete format or [`OD_DROP_SEARCH`](../constants/session.md#od_drop_search)
+with a nonempty ordered list. Supply the number of elements in `count`.
+
+Search considers only recognized filenames. The first format with a
+match wins. A duplicate, malformed record or read error stops the search
+even if a later format has a usable file. An explicit read accepts any
+basename and validates the requested layout. A nonstandard DORINFO
+filename supplies no node.
+
+## Return value
+
+NULL and [`OD_DROP_OK`](../constants/session.md#od_drop_ok) on success. Pass the original result to
+[od_init_from](od_init_from.md) and release it with
+[od_free_dropfile](od_free_dropfile.md).
+
+## Errors
+
+Failure clears the result and returns a static diagnostic. The optional
+category output identifies [the cause](../constants/session.md#drop-file-inspection)
+without requiring string comparisons.
+
+## Example
+
+```c
+const INT order[] = {BBSDEVDRP, DOOR32SYS};
+const tODCaller *caller;
+INT category;
+const char *why = od_inspect_dropfile_ex(".", OD_DROP_SEARCH, order, 2,
+    &caller, &category);
+if(!why) od_free_dropfile(caller);
+```
+
+## See also
+
+[Inspecting a caller](../../guides/launcher-options.md#inspecting-a-caller)

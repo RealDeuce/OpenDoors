@@ -116,12 +116,23 @@ struct SavedCaller(od::DropRecord);
 #[pymethods]
 impl SavedCaller {
     #[new]
-    #[pyo3(signature = (path, expected=None))]
-    fn new(py: Python<'_>, path: PathBuf, expected: Option<&Bound<'_, PyAny>>) -> PyResult<Self> {
-        let format = expected.map(od::DropFileFormat::read).transpose()?;
-        py.detach(|| od::DropRecord::inspect(path, format))
-            .map(Self)
-            .map_err(translate)
+    fn new(py: Python<'_>, path: PathBuf, mode: &str, formats: Vec<Value<'_>>) -> PyResult<Self> {
+        let order = formats
+            .iter()
+            .map(od::DropFileFormat::read)
+            .collect::<PyResult<Vec<_>>>()?;
+        match py.detach(|| match (mode, order.as_slice()) {
+            ("detect", [format]) => od::DropRecord::detect(path, Some(*format)),
+            ("read", [format]) => od::DropRecord::read(path, *format),
+            ("find", _) => od::DropRecord::find(path, &order),
+            _ => Err(Error::InvalidParameter("inspection mode")),
+        }) {
+            Ok(record) => Ok(Self(record)),
+            Err(Error::DropFile { kind, detail }) => Err(PyErr::from_value(
+                class(py, "DropFileError")?.call1((format!("{kind:?}"), detail))?,
+            )),
+            Err(e) => Err(translate(e)),
+        }
     }
 
     fn fields(&self, py: Python<'_>) -> PyResult<Object> {

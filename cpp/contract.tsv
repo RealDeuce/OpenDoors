@@ -137,3 +137,5 @@ type	display	Incremental CP437 pagination	tODPager
 function	services	Live operator paging availability	od_can_page
 function	caller	Classify an inherited stream socket before startup	od_is_stream_socket
 function	input	Preserve queue arrival through decoded input replay	od_get_input_time
+function	caller	Read by format or ordered discovery with structured errors	od_inspect_dropfile_ex
+constant	caller	Inspection modes and failure categories	OD_DROP_DETECT OD_DROP_READ OD_DROP_SEARCH OD_DROP_OK OD_DROP_MISSING OD_DROP_AMBIGUOUS OD_DROP_MISMATCH OD_DROP_INVALID OD_DROP_IO

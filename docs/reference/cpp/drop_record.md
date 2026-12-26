@@ -6,9 +6,19 @@ Validate a caller file without starting a session or adopting a handle.
 
 ```cpp
 explicit drop_record(std::string_view filename, drop_format expected = drop_format::none);
+static drop_record detect(std::string_view path, drop_format expected = drop_format::none);
+static drop_record read(std::string_view path, drop_format format);
+static drop_record find(std::string_view directory, std::span<const drop_format> order);
+static drop_record find(std::string_view directory, std::initializer_list<drop_format> order);
 ```
 
 ## Description
+
+Search considers only recognized filenames. The first format with a
+match wins. A duplicate, malformed record or read error stops the search
+even if a later format has a usable file. An explicit read accepts any
+basename and validates the requested layout. A nonstandard DORINFO
+filename supplies no node.
 
 Inspection preserves the original spelling, encoded bytes and account
 identifier before clipping or case changes. The connection and endpoint
@@ -20,7 +30,10 @@ Copies share the saved record. Public fields are copies.
 
 ## Errors
 
-Invalid or mismatched input throws error with errc::invalid_argument.
+The constructor reports `errc::invalid_argument` for invalid records.
+The named factories throw `drop_error`, derived from `error`. Its
+`kind()` returns `drop_issue::missing`, `ambiguous`, `mismatch`,
+`invalid` or `io`. Read `operation()` for the diagnostic.
 
 ## Example
 

@@ -80,6 +80,7 @@
 #define BUILDING_OPENDOORS
 
 #include <ctype.h>
+#include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -89,7 +90,6 @@
 #include "OpenDoor.h"
 #ifdef ODPLAT_NIX
 #include <dirent.h>
-#include <errno.h>
 #include <locale.h>
 #include <limits.h>
 #include <termios.h>
@@ -952,6 +952,7 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath, tODLaunch *launch)
    int ch;
    BOOL bValid = TRUE;
    BOOL bVersionZero;
+   BOOL readError = FALSE;
    DWORD_PTR dwNativeMaximum = (DWORD_PTR)-1;
 
    fields.mode = kComMethodUnspecified;
@@ -980,7 +981,10 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath, tODLaunch *launch)
 
    pfFile = fopen(pszPath, "rb");
    if(pfFile == NULL)
+   {
+      if(launch) launch->failure = errno == ENOENT ? OD_DROP_MISSING : OD_DROP_IO;
       return(FALSE);
+   }
    pszFile = (char *)malloc(nCapacity);
    if(pszFile == NULL)
       BBSDEV_REJECT();
@@ -1004,7 +1008,8 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath, tODLaunch *launch)
       }
       pszFile[nSize++] = (char)ch;
    }
-   if(ferror(pfFile) || nSize == 0 || pszFile[nSize - 1] != '\n')
+   readError = ferror(pfFile) != 0;
+   if(readError || nSize == 0 || pszFile[nSize - 1] != '\n')
       BBSDEV_REJECT();
    pszFile[nSize] = '\0';
 
@@ -1585,7 +1590,11 @@ finished:
    if(pfFile) fclose(pfFile);
    if(pszFile != NULL)
       free(pszFile);
-   if(launch) launch->issue = issue;
+   if(launch)
+   {
+      launch->issue = issue;
+      launch->failure = readError ? OD_DROP_IO : OD_DROP_INVALID;
+   }
    else if(!bValid)
    {
       bLauncherSession = FALSE;
@@ -2237,7 +2246,7 @@ force_local:
       if(pendingLaunch)
       {
          nFound = pendingLaunch->legacy;
-         if(nFound == FOUND_DORINFO1_DEF)
+         if(nFound == FOUND_DORINFO1_DEF && *pendingLaunch->info.node)
             od_control.od_node = (WORD)atoi(pendingLaunch->info.node);
          szDropFilePath = ODBuildDropPath("", pendingLaunch->info.path);
          goto read_legacy;

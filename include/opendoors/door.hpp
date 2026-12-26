@@ -5,6 +5,7 @@
 #include <exception>
 #include <memory>
 #include <functional>
+#include <initializer_list>
 #include <type_traits>
 #include <utility>
 #include <span>
@@ -320,6 +321,19 @@ struct launch_overrides {
     std::optional<int> columns, rows;
 };
 
+enum class drop_issue {
+    missing = OD_DROP_MISSING, ambiguous = OD_DROP_AMBIGUOUS,
+    mismatch = OD_DROP_MISMATCH, invalid = OD_DROP_INVALID, io = OD_DROP_IO
+};
+
+class drop_error : public error {
+    drop_issue issue_;
+public:
+    drop_error(drop_issue issue, std::string_view detail)
+        : error(errc::invalid_argument, detail), issue_(issue) {}
+    drop_issue kind() const noexcept { return issue_; }
+};
+
 // Independent of session ownership. Decoded strings are UTF-8. The
 // original bytes and launch settings stay alive across copies.
 class drop_record {
@@ -339,6 +353,48 @@ public:
         const tODCaller* raw{};
         if (auto why = od_inspect_dropfile(path.c_str(), static_cast<INT>(expected), &raw))
             throw error(errc::invalid_argument, why);
+        adopt(raw);
+    }
+
+    static drop_record detect(std::string_view path, drop_format expected = drop_format::none)
+    {
+        return drop_record(path, OD_DROP_DETECT, std::span(&expected, 1));
+    }
+
+    static drop_record read(std::string_view path, drop_format format)
+    {
+        return drop_record(path, OD_DROP_READ, std::span(&format, 1));
+    }
+
+    static drop_record find(std::string_view directory, std::span<const drop_format> order)
+    {
+        return drop_record(directory, OD_DROP_SEARCH, order);
+    }
+
+    static drop_record find(std::string_view directory, std::initializer_list<drop_format> order)
+    {
+        return find(directory, std::span(order));
+    }
+
+private:
+    drop_record(std::string_view filename, INT mode, std::span<const drop_format> order)
+        : path(filename)
+    {
+        detail::check_path(path);
+        if (order.empty() || order.size() > 65535)
+            throw drop_error(drop_issue::invalid, "format count");
+        std::vector<INT> formats;
+        for (auto item : order) formats.push_back(static_cast<INT>(item));
+        const tODCaller* raw{};
+        INT code{};
+        if (auto why = od_inspect_dropfile_ex(path.c_str(), mode, formats.data(),
+                                               static_cast<WORD>(formats.size()), &raw, &code))
+            throw drop_error(static_cast<drop_issue>(code), why);
+        adopt(raw);
+    }
+
+    void adopt(const tODCaller* raw)
+    {
         record_ = std::shared_ptr<const tODCaller>(raw, od_free_dropfile);
         path = raw->path;
         format = static_cast<drop_format>(raw->format);

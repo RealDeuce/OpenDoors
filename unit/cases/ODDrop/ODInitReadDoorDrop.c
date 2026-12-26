@@ -1,3 +1,4 @@
+#include "../ODLog/errno_mock.h"
 #include "drop_strings.h"
 #define UT_CUSTOM_MOCK_fopen
 #define UT_CUSTOM_MOCK_fclose
@@ -10,6 +11,8 @@
 static tDoorDrop r;
 static char key[65];
 static unsigned fail_at, applied, closed, released;
+#define UT_CUSTOM_MOCK_ferror
+int utm_ferror(FILE *f) { return fail_at == 5; }
 FILE *utm_fopen(const char *path, const char *mode)
 {
    UT_ASSERT(utm_strcmp(mode, "rb") == 0);
@@ -55,8 +58,19 @@ static void inspect(void)
 {
    static tODLaunch launch;
    unsigned count = applied;
+   fail_at = 3;
+   ut_errno_value = ENOENT;
+   UT_ASSERT(!utt_ODInitReadDoorDrop("path",&launch));
+   UT_ASSERT_EQ_INT(OD_DROP_MISSING,launch.failure);
+   ut_errno_value = EACCES;
+   UT_ASSERT(!utt_ODInitReadDoorDrop("path",&launch));
+   UT_ASSERT_EQ_INT(OD_DROP_IO,launch.failure);
+   fail_at = 5;
+   UT_ASSERT(!utt_ODInitReadDoorDrop("path",&launch));
+   UT_ASSERT_EQ_INT(OD_DROP_IO,launch.failure);
    fail_at = 6;
    UT_ASSERT(!utt_ODInitReadDoorDrop("path", &launch));
+   UT_ASSERT_EQ_INT(OD_DROP_INVALID,launch.failure);
    fail_at = 0;
    UT_ASSERT(utt_ODInitReadDoorDrop("path", &launch));
    UT_ASSERT_EQ_UINT(count, applied);

@@ -46,30 +46,48 @@ static INT utm_ODLaunchType(const char *s)
    if(*s == 'c') return DOORSYS_GAP;
    return *s == 'a' ? BBSDEVDRP : *s == 'b' ? DOOR32SYS : NO_DOOR_FILE;
 }
+static tODLaunch selected;
+static const char *find(const char *dir, INT format, tODCaller *r)
+{
+   const char *why = utt_ODFindLaunch(dir,&format,1,&selected);
+   *r = selected.info;
+   return why;
+}
 static void search(void)
 {
    tODCaller r;
-   UT_ASSERT(utt_ODFindLaunch("!", NO_DOOR_FILE, &r));
-   UT_ASSERT(utt_ODFindLaunch("dir", NO_DOOR_FILE, &r));
+   INT order[2] = {DOOR32SYS,BBSDEVDRP};
+   UT_ASSERT(find("!", NO_DOOR_FILE, &r));
+   UT_ASSERT(find("dir", NO_DOOR_FILE, &r));
+   UT_ASSERT_EQ_INT(OD_DROP_MISSING,selected.failure);
    entries[0] = "ignore";
    entries[1] = "a";
    entries[2] = "b";
-   UT_ASSERT(utt_ODFindLaunch("dir", NO_DOOR_FILE, &r));
+   UT_ASSERT(find("dir", NO_DOOR_FILE, &r));
    entries[3] = "b";
-   UT_ASSERT(utt_ODFindLaunch("dir", DOOR32SYS, &r));
+   UT_ASSERT(find("dir", DOOR32SYS, &r));
+   UT_ASSERT_EQ_INT(OD_DROP_AMBIGUOUS,selected.failure);
    entries[3] = NULL;
-   UT_ASSERT(!utt_ODFindLaunch("dir", DOOR32SYS, &r));
+   UT_ASSERT(!find("dir", DOOR32SYS, &r));
    UT_ASSERT_EQ_INT(DOOR32SYS, r.format);
    UT_ASSERT(utm_strcmp(r.path, "dir/b") == 0);
    entries[2] = NULL;
-   UT_ASSERT(!utt_ODFindLaunch("d[?]*\\", NO_DOOR_FILE, &r));
+   UT_ASSERT(!find("d[?]*\\", NO_DOOR_FILE, &r));
    UT_ASSERT_EQ_INT(BBSDEVDRP, r.format);
    UT_ASSERT_EQ_INT(5, closed);
    for(fail = 2; fail <= 5; ++fail)
-      UT_ASSERT(utt_ODFindLaunch("dir", NO_DOOR_FILE, &r));
+      UT_ASSERT(find("dir", NO_DOOR_FILE, &r));
    UT_ASSERT_EQ_INT(6, released);
    fail = 0;
    entries[0] = "c";
-   UT_ASSERT(!utt_ODFindLaunch("dir", DOORSYS_DRWY, &r));
+   UT_ASSERT(!find("dir", DOORSYS_DRWY, &r));
+   entries[0] = entries[1] = "a";
+   entries[2] = "b";
+   UT_ASSERT(!utt_ODFindLaunch("dir",order,2,&selected));
+   UT_ASSERT_EQ_INT(DOOR32SYS,selected.info.format);
+   entries[0] = "b";
+   entries[2] = NULL;
+   UT_ASSERT(!utt_ODFindLaunch("dir",order,2,&selected));
+   UT_ASSERT_EQ_INT(DOOR32SYS,selected.info.format);
 }
 static const UTTestCase ut_cases[] = {{"unambiguous directory", search}};

@@ -86,11 +86,40 @@ fn main() -> Result<()> {
             assert!(
                 matches!(DropRecord::inspect(".",None),Err(Error::InvalidParameter(reason)) if reason.contains("ambiguous"))
             );
-            let r = DropRecord::inspect(".", Some(DropFileFormat::Door32))?;
+            use opendoors::DropIssue;
+            assert!(matches!(
+                DropRecord::detect(".", None),
+                Err(Error::DropFile {
+                    kind: DropIssue::Ambiguous,
+                    ..
+                })
+            ));
+            assert!(matches!(
+                DropRecord::find(".", &[DropFileFormat::BbsDev, DropFileFormat::Door32]),
+                Err(Error::DropFile {
+                    kind: DropIssue::Invalid,
+                    ..
+                })
+            ));
+            let r = DropRecord::find(
+                ".",
+                &[
+                    DropFileFormat::DorInfo,
+                    DropFileFormat::Door32,
+                    DropFileFormat::BbsDev,
+                ],
+            )?;
             assert!(r.path.ends_with("door32.sys"));
             r
         } else {
-            DropRecord::inspect(&path, None)?
+            let format = if scenario == "bbsdev" {
+                DropFileFormat::BbsDev
+            } else {
+                DropFileFormat::DoorDrop
+            };
+            let r = DropRecord::read("caller.data", format)?;
+            std::fs::remove_file("caller.data")?;
+            r
         };
         assert_eq!(r.node, "7");
         if scenario == "identity" {

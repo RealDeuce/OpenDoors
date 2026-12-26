@@ -16,15 +16,53 @@ type DropRecord struct {
 	record                                                    *native.Record
 }
 
+// DropIssue identifies why a launch record could not be selected or read.
+type DropIssue int
+
+const (
+	DropMissing   DropIssue = native.DropMissing
+	DropAmbiguous DropIssue = native.DropAmbiguous
+	DropMismatch  DropIssue = native.DropMismatch
+	DropInvalid   DropIssue = native.DropInvalid
+	DropIO        DropIssue = native.DropIO
+)
+
+// DropError retains the native field diagnostic and unwraps to ErrInvalidParameter.
+type DropError struct {
+	Kind   DropIssue
+	Detail string
+}
+
+func (e *DropError) Error() string { return fmt.Sprintf("%v: %s", ErrInvalidParameter, e.Detail) }
+func (e *DropError) Unwrap() error { return ErrInvalidParameter }
+
+// ReadDropFile parses a named format even if the filename is unconventional.
+func ReadDropFile(path string, format DropFormat) (*DropRecord, error) {
+	return inspectDropFile(path, native.DropRead, format)
+}
+
+// FindDropFile selects the first format with matches and requires a unique valid file.
+func FindDropFile(directory string, order ...DropFormat) (*DropRecord, error) {
+	return inspectDropFile(directory, native.DropSearch, order...)
+}
+
 // InspectDropFile validates one file or a unique match in a directory before startup.
 // Pass DropNone to accept any recognized format. Set ConfigEx.Record to use it.
 func InspectDropFile(path string, expected DropFormat) (*DropRecord, error) {
+	return inspectDropFile(path, native.DropDetect, expected)
+}
+
+func inspectDropFile(path string, mode int, formats ...DropFormat) (*DropRecord, error) {
 	if err := validatePath(path); err != nil {
 		return nil, err
 	}
-	r, why := native.Inspect(path, byte(expected))
+	order := make([]byte, len(formats))
+	for i, f := range formats {
+		order[i] = byte(f)
+	}
+	r, kind, why := native.Inspect(path, mode, order)
 	if r == nil {
-		return nil, fmt.Errorf("%w: %s", ErrInvalidParameter, why)
+		return nil, &DropError{DropIssue(kind), why}
 	}
 	encoding := CP437
 	if r.UTF8 {

@@ -77,12 +77,21 @@ func main() {
 			if _, err := od.InspectDropFile(".", od.DropNone); err == nil || !strings.Contains(err.Error(), "ambiguous") {
 				panic("ambiguity")
 			}
-			r = value(od.InspectDropFile(".", od.DropDoor32))
+			var issue *od.DropError
+			if _, err := od.FindDropFile(".", od.DropBBSDev, od.DropDoor32); !errors.As(err, &issue) || issue.Kind != od.DropInvalid {
+				panic("preferred record")
+			}
+			r = value(od.FindDropFile(".", od.DropDORINFO, od.DropDoor32, od.DropBBSDev))
 			if !strings.HasSuffix(r.Path, "door32.sys") {
 				panic("selected path")
 			}
 		} else {
-			r = value(od.InspectDropFile(path, od.DropNone))
+			format := od.DropBBSDev
+			if scenario == "doordrop" {
+				format = od.DropDoorDrop
+			}
+			r = value(od.ReadDropFile("caller.data", format))
+			check(os.Remove("caller.data"))
 		}
 		if r.Node != "7" {
 			panic("wrong original node")

@@ -8,6 +8,15 @@ pub const OD_BITMAP_MOUSE_MIDDLE: u32 = 2;
 pub const OD_BITMAP_MOUSE_RIGHT: u32 = 4;
 pub const OD_BITMAP_MOUSE_X1: u32 = 8;
 pub const OD_BITMAP_MOUSE_X2: u32 = 16;
+pub const OD_DROP_DETECT: u32 = 0;
+pub const OD_DROP_READ: u32 = 1;
+pub const OD_DROP_SEARCH: u32 = 2;
+pub const OD_DROP_OK: u32 = 0;
+pub const OD_DROP_MISSING: u32 = 1;
+pub const OD_DROP_AMBIGUOUS: u32 = 2;
+pub const OD_DROP_MISMATCH: u32 = 3;
+pub const OD_DROP_INVALID: u32 = 4;
+pub const OD_DROP_IO: u32 = 5;
 pub const OD_NO_TIMEOUT: u32 = 4294967295;
 pub const EFLAG_NORMAL: u32 = 0;
 pub const EFLAG_CP437: u32 = 1;
@@ -993,6 +1002,16 @@ unsafe extern "system" {
         path: *const ::std::os::raw::c_char,
         format: INT,
         result: *mut *const tODCaller,
+    ) -> *const ::std::os::raw::c_char;
+}
+unsafe extern "system" {
+    pub fn od_inspect_dropfile_ex(
+        path: *const ::std::os::raw::c_char,
+        mode: INT,
+        formats: *const INT,
+        count: WORD,
+        result: *mut *const tODCaller,
+        category: *mut INT,
     ) -> *const ::std::os::raw::c_char;
 }
 unsafe extern "system" {

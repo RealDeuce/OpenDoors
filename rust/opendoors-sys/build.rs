@@ -218,6 +218,7 @@ const REQUIRED_SYMBOLS: &[&str] = &[
     "od_init_from",
     "od_free_dropfile",
     "od_inspect_dropfile",
+    "od_inspect_dropfile_ex",
     "od_unlock_file",
     "od_lock_file",
     "od_read_integer",

@@ -280,6 +280,13 @@ func TestInspectDropFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	save("2147483647")
+	var problem *od.DropError
+	if _, err := od.FindDropFile(filepath.Dir(path), od.DropDoor32); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := od.ReadDropFile(path+".missing", od.DropDoor32); !errors.As(err, &problem) || problem.Kind != od.DropMissing {
+		t.Fatalf("missing file: %v", err)
+	}
 	r, err := od.InspectDropFile(path, od.DropDoor32)
 	if err != nil {
 		t.Fatal(err)

@@ -5,6 +5,8 @@
 static tODLaunch launch;
 static tODTextRecord r;
 static int node;
+#define UT_CUSTOM_MOCK_ODLaunchType
+static INT utm_ODLaunchType(const char *s) { return node < 0 ? NO_DOOR_FILE : DORINFO1; }
 static INT utm_ODLaunchNode(const char *s) { return node; }
 BOOL utm_ODParseOpenHandle(const char *s, DWORD_PTR *n)
 {
@@ -46,6 +48,9 @@ static void layouts(void)
    UT_ASSERT(describe(DORINFO1, 12));
    UT_ASSERT(utm_strcmp("9",launch.info.node)==0);
    UT_ASSERT(utm_strcmp("Real",launch.info.name)==0);
+   node = -1;
+   UT_ASSERT(describe(DORINFO1,12));
+   UT_ASSERT(utm_strcmp("",launch.info.node)==0);
    r.line[0][0] = 0;
    UT_ASSERT(!describe(DORINFO1, 12));
    utm_strcpy(r.line[0],"17");

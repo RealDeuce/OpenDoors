@@ -207,7 +207,8 @@ type	adapter	bridge	ReadLineWith, ReadCP437, ReadChar, AnswerWith	TestInput	tODR
 function	adapter	bridge	ReadInt	TestInput	od_read_integer
 function	adapter	bridge	LockFile and FileLock.Close	TestFileLock	od_lock_file od_unlock_file
 type	adapter	bridge	LockFile and FileLock.Close	TestFileLock	tODFileLock
-function	adapter	bridge	InspectDropFile and ConfigEx.Record	TestInspectDropFile	od_inspect_dropfile od_free_dropfile od_init_from
+function	adapter	bridge	InspectDropFile and ConfigEx.Record	TestInspectDropFile	od_free_dropfile od_init_from
+function	raw	go	Equivalent filter via InspectDropFile	TestInspectDropFile	od_inspect_dropfile
 type	adapter	bridge	InspectDropFile and ConfigEx.Record	TestInspectDropFile	tODCaller
 function	adapter	bridge	Literal display and terminal capabilities	TestOutput	od_supports_color od_supports_cursor od_write_literal
 function	adapter	bridge	Fit counted text to CP437 cells	TestRecordEncoding	od_fit_text
@@ -223,3 +224,5 @@ type	adapter	bridge	Incremental CP437 pagination	TestOutput	tODPager
 function	adapter	bridge	Live operator paging availability	TestServices	od_can_page
 function	adapter	bridge	Classify an inherited stream socket before startup	TestLaunchFlags	od_is_stream_socket
 function	adapter	bridge	Preserve queue arrival through decoded input replay	TestInput	od_get_input_time
+function	adapter	bridge	Read by format or ordered discovery with structured errors	TestInspectDropFile	od_inspect_dropfile_ex
+constant	adapter	bridge	Inspection modes and failure categories	TestInspectDropFile	OD_DROP_DETECT OD_DROP_READ OD_DROP_SEARCH OD_DROP_OK OD_DROP_MISSING OD_DROP_AMBIGUOUS OD_DROP_MISMATCH OD_DROP_INVALID OD_DROP_IO

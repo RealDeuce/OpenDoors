@@ -62,10 +62,18 @@ if scenario in ("identity", "bbsdev", "doordrop"):
             assert "ambiguous" in str(exc)
         else:
             raise AssertionError("ambiguous file")
-        record = DropRecord.inspect(".", DropFileFormat.DOOR32)
+        from opendoors import DropFileError, DropIssue
+        try:
+            DropRecord.find(".", [DropFileFormat.BBS_DEV, DropFileFormat.DOOR32])
+        except DropFileError as exc:
+            assert exc.kind is DropIssue.INVALID
+        else:
+            raise AssertionError("skipped invalid file")
+        record = DropRecord.find(".", [DropFileFormat.DOR_INFO, DropFileFormat.DOOR32, DropFileFormat.BBS_DEV])
         assert Path(record.path).name == "door32.sys"
     else:
-        record = DropRecord.inspect(path)
+        record = DropRecord.read("caller.data", DropFileFormat.BBS_DEV if scenario == "bbsdev" else DropFileFormat.DOOR_DROP)
+        Path("caller.data").unlink()
     assert record.node == "7"
     if scenario == "identity":
         assert record.format == DropFileFormat.DOOR32 and record.encoding == Encoding.CP437

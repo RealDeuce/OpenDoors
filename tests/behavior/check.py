@@ -267,6 +267,8 @@ def exercise(language, program, case, root):
         (root / "BbSdEv.DrP").write_text("invalid", encoding="ascii")
     if scenario == "pager":
         (root / "ref.txt").write_bytes(b"\nB\fC\nD\n!\f")
+    if scenario in ("bbsdev", "doordrop"):
+        (root / "caller.data").write_text(record, encoding="utf-8")
     path.write_text(record, encoding="utf-8")
     prompt = "Renée `%> ".encode("utf-8" if utf8 else "cp437")
     with socket.create_server(("127.0.0.1", 0)) as server, \

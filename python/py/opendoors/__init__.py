@@ -34,7 +34,7 @@ __all__ = [
     "AsyncDoor", "Bitmap", "BitmapEvent", "Border", "ByteEvent", "Cell", "ChatControl", "ChatDecision",
     "Color", "ColorMarkup", "ColorWord", "CommMethod", "Communications", "ConfigKeyword",
     "Connection", "ConsolePersonality", "CustomLine", "CustomLogin", "Destination",
-    "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileFormat", "DropFileInfo", "DropRecord",
+    "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileError", "DropIssue", "DropFileFormat", "DropFileInfo", "DropRecord",
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitInfo", "ExitLevels",
     "ExitReason", "exit_info", "add_arguments", "fit_text", "is_stream_socket",
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
@@ -291,6 +291,23 @@ class EventStatus(StrEnum):
     DELETED = "Deleted"
     ENABLED = "Enabled"
     DISABLED = "Disabled"
+
+
+class DropIssue(StrEnum):
+    MISSING = "Missing"
+    AMBIGUOUS = "Ambiguous"
+    MISMATCH = "Mismatch"
+    INVALID = "Invalid"
+    IO = "Io"
+
+
+class DropFileError(ValueError):
+    """Inspection failed before startup."""
+
+    def __init__(self, kind: str, detail: str) -> None:
+        self.kind = DropIssue(kind)
+        self.detail = detail
+        super().__init__(detail)
 
 
 class DropFileFormat(StrEnum):
@@ -799,7 +816,24 @@ class DropRecord:
     @classmethod
     def inspect(cls, path: Path, expected: DropFileFormat | None = None) -> Self:
         """Parse without starting a session or adopting a descriptor."""
-        saved = _native.SavedCaller(path, expected)
+        return cls.detect(path, expected)
+
+    @classmethod
+    def detect(cls, path: Path, expected: DropFileFormat | None = None) -> Self:
+        """Recognize a filename or search for a unique matching file."""
+        saved = _native.SavedCaller(path, "detect", [expected or DropFileFormat.NONE])
+        return cls(*saved.fields(), saved)
+
+    @classmethod
+    def read(cls, path: Path, format: DropFileFormat) -> Self:
+        """Read a known format from a file with any name."""
+        saved = _native.SavedCaller(path, "read", [format])
+        return cls(*saved.fields(), saved)
+
+    @classmethod
+    def find(cls, directory: Path, order: Sequence[DropFileFormat]) -> Self:
+        """Require a unique valid caller in the first matching format."""
+        saved = _native.SavedCaller(directory, "find", order)
         return cls(*saved.fields(), saved)
 
 

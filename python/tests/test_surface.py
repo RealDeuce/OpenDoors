@@ -62,7 +62,7 @@ class Surface(unittest.TestCase):
             AsyncDoor Bitmap BitmapEvent Border ByteEvent Cell ChatControl ChatDecision Color ColorMarkup
             ColorWord CommMethod Communications ConfigKeyword Connection ConsolePersonality
             CustomLine CustomLogin Destination Disconnected DisplayStyle Door DoorError
-            DropFileFormat DropFileInfo DropRecord EditAction EditedField EditedText Encoding EventStatus
+            DropFileError DropIssue DropFileFormat DropFileInfo DropRecord EditAction EditedField EditedText Encoding EventStatus
             ExitInfo ExitReason exit_info add_arguments fit_text is_stream_socket ExitLevels ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Geometry SizeSource Graphics GraphicsMode
             HEADER_VERSION Inactivity InitializationError InputEvent InputMode InputSource Key
             KeyKind LaunchOverrides LaunchSettings LegacySettings LineSettings ListingColors LocalScreen LogMessage

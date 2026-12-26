@@ -350,16 +350,29 @@ impl Drop for SavedCaller {
 }
 
 impl SavedCaller {
+    pub(crate) const DETECT: u32 = sys::OD_DROP_DETECT;
+    pub(crate) const READ: u32 = sys::OD_DROP_READ;
+    pub(crate) const SEARCH: u32 = sys::OD_DROP_SEARCH;
     pub(crate) fn inspect(
         path: &std::path::Path,
-        expected: Option<DropFileFormat>,
+        formats: &[DropFileFormat],
+        mode: u32,
     ) -> Result<crate::DropRecord> {
-        let format = match expected {
-            None | Some(DropFileFormat::None) => sys::NO_DOOR_FILE,
-            Some(format) => (0..=sys::DOORDROPINI)
-                .find(|&code| drop_format(code as u8) == format)
-                .ok_or(Error::InvalidParameter("drop file format"))?,
-        };
+        use crate::DropIssue;
+        let count =
+            u16::try_from(formats.len()).map_err(|_| Error::InvalidParameter("format count"))?;
+        let formats = formats
+            .iter()
+            .map(|&format| {
+                if format == DropFileFormat::None {
+                    return Ok(sys::NO_DOOR_FILE as sys::INT);
+                }
+                (0..=sys::DOORDROPINI)
+                    .find(|&code| drop_format(code as u8) == format)
+                    .map(|code| code as sys::INT)
+                    .ok_or(Error::InvalidParameter("drop file format"))
+            })
+            .collect::<Result<Vec<_>>>()?;
         let filename = std::ffi::CString::new(text::path_bytes(path)?)
             .map_err(|_| Error::InvalidParameter("path"))?;
         let mut raw = std::ptr::null();
@@ -367,11 +380,27 @@ impl SavedCaller {
         // Errors are static literals. Success owns a record whose terminated
         // fields are copied before the owner can be dropped.
         unsafe {
-            let why = sys::od_inspect_dropfile(filename.as_ptr(), format as sys::INT, &mut raw);
+            let mut code = 0;
+            let why = sys::od_inspect_dropfile_ex(
+                filename.as_ptr(),
+                mode as sys::INT,
+                formats.as_ptr(),
+                count,
+                &mut raw,
+                &mut code,
+            );
             if !why.is_null() {
-                return Err(Error::InvalidParameter(
-                    CStr::from_ptr(why).to_str().unwrap_or("drop file"),
-                ));
+                let kind = match code as u32 {
+                    sys::OD_DROP_MISSING => DropIssue::Missing,
+                    sys::OD_DROP_AMBIGUOUS => DropIssue::Ambiguous,
+                    sys::OD_DROP_MISMATCH => DropIssue::Mismatch,
+                    sys::OD_DROP_IO => DropIssue::Io,
+                    _ => DropIssue::Invalid,
+                };
+                return Err(Error::DropFile {
+                    kind,
+                    detail: CStr::from_ptr(why).to_str().unwrap_or("drop file"),
+                });
             }
             let saved = std::sync::Arc::new(Self(raw));
             let record = &*raw;

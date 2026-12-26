@@ -163,12 +163,26 @@ int main(int argc, char **argv)
       assert(od_inspect_dropfile(argv[1], DORINFO1, &caller) && !caller);
       if(!strcmp(scenario, "identity"))
       {
+         INT category;
+         INT order[] = {DORINFO1, DOOR32SYS, BBSDEVDRP};
          const char *why = od_inspect_dropfile(".", NO_DOOR_FILE, &caller);
          assert(why && strstr(why, "ambiguous") && !caller);
-         assert(!od_inspect_dropfile(".", DOOR32SYS, &caller));
+         assert(od_inspect_dropfile_ex(".", OD_DROP_SEARCH, order, 1, &caller, &category));
+         assert(category == OD_DROP_MISSING);
+         order[0] = BBSDEVDRP;
+         assert(od_inspect_dropfile_ex(".", OD_DROP_SEARCH, order, 2, &caller, &category));
+         assert(category == OD_DROP_INVALID);
+         order[0] = DORINFO1;
+         assert(!od_inspect_dropfile_ex(".", OD_DROP_SEARCH, order, 3, &caller, &category));
+         assert(category == OD_DROP_OK);
          assert(strstr(caller->path, "door32.sys"));
       }
-      else assert(!od_inspect_dropfile(argv[1], NO_DOOR_FILE, &caller));
+      else
+      {
+         INT format = !strcmp(scenario, "bbsdev") ? BBSDEVDRP : DOORDROPINI;
+         assert(!od_inspect_dropfile_ex("caller.data", OD_DROP_READ, &format, 1, &caller, NULL));
+         assert(!remove("caller.data"));
+      }
       assert(!strcmp(caller->node, "7"));
       if(!strcmp(scenario, "identity"))
       {

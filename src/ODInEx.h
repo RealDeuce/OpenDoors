@@ -543,6 +543,7 @@ typedef struct {
    tODCaller info;
    INT legacy; /* Nonzero selects the corresponding primary text reader. */
    const char *issue;
+   INT failure, expected;
    void *storage;
    tODBBSFields bbs;
 } tODLaunch;

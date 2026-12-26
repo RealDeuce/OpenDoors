@@ -8,6 +8,8 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Added ordered drop-file discovery, explicit formats for arbitrary
+  filenames and structured inspection failures in all five APIs.
 - Unix now resolves the DORINFO1.DEF companion of EXITINFO.BBS
   case-insensitively and rejects ambiguous matches.
 - Fixed DoorWay DOOR.SYS inspection and startup for the local port

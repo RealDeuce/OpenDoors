@@ -391,11 +391,23 @@ Related types · [`DropFileFormat`](#dropfileformat)
 | `extended: bool` | The BBS provided an EXITINFO.BBS record. |
 | `remote_access: bool` | The extended record uses the RemoteAccess 1.x or 2.x layout. |
 
+## DropIssue
+
+Reason that inspecting a caller file failed. Include a wildcard arm when matching.
+
+| Member | Meaning |
+| --- | --- |
+| `Missing` | No matching file. |
+| `Ambiguous` | More than one candidate in the selected format. |
+| `Mismatch` | Detected layout conflicts with the expected format. |
+| `Invalid` | Invalid fields or inspection parameters. |
+| `Io` | Cannot open or read the selected file. |
+
 ## DropRecord
 
 Original fields captured before name normalization or session overrides. Changing a public field does not modify the saved launch record.
 
-Methods · [`inspect`](DropRecord-inspect.md)
+Methods · [`detect`](DropRecord-detect.md) · [`find`](DropRecord-find.md) · [`inspect`](DropRecord-inspect.md) · [`read`](DropRecord-read.md)
 
 Related types · [`DropFileFormat`](#dropfileformat) · [`Encoding`](#encoding)
 
@@ -479,8 +491,13 @@ Policy for text that cannot be represented by the selected codec.
 
 Failures that the wrapper or native toolkit can positively identify. Include a wildcard arm when matching.
 
+Related types · [`DropIssue`](#dropissue)
+
 | Member | Meaning |
 | --- | --- |
+| `DropFile` | Drop-file discovery or parsing failed before session startup. |
+| `DropFile.kind: crate::DropIssue` | Machine-readable failure category. |
+| `DropFile.detail: &'static str` | Field or operation that failed. |
 | `HelpRequested` | The portable argument parser encountered a help flag. Display [`USAGE`](#usage). |
 | `AlreadyInitialized` | The process has already attempted to initialize OpenDoors. |
 | `CallbackPanicked` | A Rust callback panicked and the binding caught it at the native boundary. |

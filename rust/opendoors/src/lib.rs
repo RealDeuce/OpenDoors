@@ -65,9 +65,9 @@ mod transport;
 pub use bitmap::{Bitmap, BitmapEvent, BitmapMode, MouseAction, MouseButtons};
 pub use builder::{DoorBuilder, GraphicsMode, LaunchOverrides, USAGE};
 pub use caller::{
-    DropFileFormat, DropFileInfo, DropRecord, Encoding, EncodingErrors, EventStatus, Geometry,
-    Inactivity, LineSettings, Secret, SizeSource, SystemInfo, Terminal, TimeRemaining, User,
-    UserId,
+    DropFileFormat, DropFileInfo, DropIssue, DropRecord, Encoding, EncodingErrors, EventStatus,
+    Geometry, Inactivity, LineSettings, Secret, SizeSource, SystemInfo, Terminal, TimeRemaining,
+    User, UserId,
 };
 pub use console::{Personality, PersonalityContext, PersonalityEvent};
 pub use editor::{

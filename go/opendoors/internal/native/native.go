@@ -141,15 +141,34 @@ type Record struct {
 	Path, Name, Alias, ID, Number, Node, Connection, Endpoint string
 }
 
-func Inspect(path string, format byte) (*Record, string) {
+const (
+	DropDetect    = C.OD_DROP_DETECT
+	DropRead      = C.OD_DROP_READ
+	DropSearch    = C.OD_DROP_SEARCH
+	DropMissing   = C.OD_DROP_MISSING
+	DropAmbiguous = C.OD_DROP_AMBIGUOUS
+	DropMismatch  = C.OD_DROP_MISMATCH
+	DropInvalid   = C.OD_DROP_INVALID
+	DropIO        = C.OD_DROP_IO
+)
+
+func Inspect(path string, mode int, formats []byte) (*Record, int, string) {
+	if len(formats) == 0 || len(formats) > 65535 {
+		return nil, DropInvalid, "format count"
+	}
+	list := make([]C.INT, len(formats))
+	for i, format := range formats {
+		list[i] = C.INT(format)
+	}
 	s := C.CString(path)
 	defer C.free(unsafe.Pointer(s))
 	var r *C.tODCaller
-	if why := C.od_inspect_dropfile(s, C.INT(format), &r); why != nil {
-		return nil, C.GoString(why)
+	var code C.INT
+	if why := C.od_inspect_dropfile_ex(s, C.INT(mode), &list[0], C.WORD(len(list)), &r, &code); why != nil {
+		return nil, int(code), C.GoString(why)
 	}
 	result := &Record{r, byte(r.format), r.utf8 != 0, C.GoString(r.path), C.GoString(r.name), C.GoString(r.alias), C.GoString(r.id),
 		C.GoString(r.number), C.GoString(r.node), C.GoString(r.connection), C.GoString(r.endpoint)}
 	runtime.AddCleanup(result, func(p *C.tODCaller) { C.od_free_dropfile(p) }, r)
-	return result, ""
+	return result, 0, ""
 }

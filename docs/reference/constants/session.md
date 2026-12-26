@@ -6,6 +6,44 @@ automatic behavior, and BBS event status. Fields which report a selected mode
 are normally read after initialization; configuration fields must be set before
 initialization unless their individual reference permits a run-time change.
 
+## Drop-file inspection
+
+### `OD_DROP_DETECT`
+
+Detect by name or search a directory, subject to one format filter.
+
+### `OD_DROP_READ`
+
+Parse a specified format at an arbitrary path.
+
+### `OD_DROP_SEARCH`
+
+Search a directory in application preference order.
+
+### `OD_DROP_OK`
+
+Inspection succeeded.
+
+### `OD_DROP_MISSING`
+
+No matching record was found.
+
+### `OD_DROP_AMBIGUOUS`
+
+Several candidates match the selected preference.
+
+### `OD_DROP_MISMATCH`
+
+The detected format differs from the requested one.
+
+### `OD_DROP_INVALID`
+
+A field, record or argument is invalid.
+
+### `OD_DROP_IO`
+
+The selected path could not be opened or read, or storage was unavailable.
+
 ## Startup overrides
 
 Combine these flags with bitwise OR for

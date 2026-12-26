@@ -364,7 +364,22 @@ Effective source of the session record. Include a wildcard arm when matching.
 | `CUSTOM = 'Custom'` | Fields supplied by a custom reader or configuration mapping. |
 | `NONE = 'None'` | No native door information file was selected. |
 
+## DropIssue
+
+`MISSING`, `AMBIGUOUS`, `MISMATCH`, `INVALID` and `IO` distinguish the
+reasons an inspection could fail.
+
+## DropFileError
+
+A `ValueError` with a `kind` from [DropIssue](#dropissue) and a `detail`
+string for diagnostics.
+
 ## DropRecord
+
+`DropRecord.detect(path, expected=None)` is equivalent to `inspect`.
+Use `DropRecord.read(path, format)` for a nonstandard filename and
+`DropRecord.find(directory, order)` to provide a sequence of formats in
+preference order. Only an absent match permits fallback.
 
 `DropRecord.inspect(path, expected=None)` validates a file without
 initializing a session. Specify a `DropFileFormat` to restrict the source.

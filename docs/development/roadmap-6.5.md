@@ -107,7 +107,7 @@ private `--build` directory. The clock mocks first failed in
 `ODInQueueAddEvent`, `ODInQueueAddEvents`, `ODInQueueCommitReservedEvent`,
 `ODInQueueResetLastActivity` and `ODKrnlTimeUpdate` showed that a clock
 correction could also change inactivity. The delayed suffix failed in
-`ODGetInputCore` and the new `od_get_input_time` owner initially had no
+`ODGetInputCore` and the new [`od_get_input_time`](../reference/api/od_get_input_time.md) owner initially had no
 definition. These and the sequence, buffer and reset tests passed on
 FreeBSD, MinGW under Wine and Watcom DOS16 and DOS32 under DOSBox.
 
