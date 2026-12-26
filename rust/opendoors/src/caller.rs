@@ -571,7 +571,26 @@ impl Door {
     }
 }
 
+impl Terminal {
+    /// Whether a positive rectangle fits the configured viewport.
+    pub fn fits(&self, columns: u16, rows: u16) -> bool {
+        columns > 0 && rows > 0 && columns <= self.columns && rows <= self.rows
+    }
+    /// Remove controls, unmappable characters and outer spaces and fit CP437 cells.
+    pub fn fit_text(text: &str, cells: usize) -> String {
+        crate::backend::fit_text(Encoding::Cp437.encode_with(text, None), cells)
+    }
+}
 impl User {
+    /// The caller's nonempty alias or their name.
+    pub fn display_name(&self) -> &str {
+        if self.alias.is_empty() {
+            &self.name
+        } else {
+            &self.alias
+        }
+    }
+
     /// Original name bytes for exact matching in legacy records such as Vote.
     /// Prefer [Self::id] as the key for new application data.
     pub fn name_bytes(&self) -> &[u8] {

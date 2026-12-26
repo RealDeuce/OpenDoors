@@ -76,6 +76,8 @@ struct user_info {
     std::string name_bytes;
     std::optional<std::string> id;
     unsigned security;
+
+    std::string display_name() const { return alias.empty() ? name : alias; }
 };
 
 struct system_info {
@@ -87,6 +89,11 @@ struct terminal_info {
     unsigned columns, rows;
     bool ansi, rip;
     encoding charset;
+
+    bool fits(unsigned width, unsigned height) const noexcept
+    {
+        return width && height && width <= columns && height <= rows;
+    }
 };
 
 struct at_maximum {

@@ -83,6 +83,10 @@ func TestExplicitDrop(t *testing.T) {
 }
 
 func TestCaller(t *testing.T) {
+	u := od.User{Name: "Caller"}
+	if u.DisplayName() != "Caller" || (od.Terminal{}).Fits(0, 0) {
+		t.Fatal("snapshot")
+	}
 	for _, scenario := range []string{"local", "door32", "gap", "bbsdev", "doordrop", "cleanup"} {
 		t.Run(scenario, func(t *testing.T) {
 			isolated(t, "TestCaller", scenario, scenario == "bbsdev", func(t *testing.T) { caller(t, scenario) })

@@ -2,6 +2,7 @@
 #define OPENDOORS_TEXT_HPP
 
 #include "detail/text.hpp"
+#include <OpenDoor.h>
 
 namespace opendoors {
 
@@ -34,6 +35,13 @@ inline std::string encode_cp437(std::string_view text, std::optional<unsigned ch
             result.push_back(static_cast<char>(*byte));
     }
     return result;
+}
+
+inline std::string fit_text(std::string_view text, std::size_t cells)
+{
+    auto bytes = encode_cp437(text, std::nullopt);
+    bytes.resize(od_fit_text(bytes.data(), bytes.size(), cells));
+    return to_utf8(bytes, encoding::cp437);
 }
 
 } // namespace opendoors

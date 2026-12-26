@@ -106,6 +106,10 @@ try {
     }
     if (scenario == "lines") assert(!d.read_event_until(d.elapsed()));
     if (scenario == "identity") {
+        using namespace std::literals;
+        assert(fit_text(" \033R\0enée\177🔑! "sv, 5) == "Renée");
+        assert(u.display_name() == "Mixedcase");
+        assert(t.fits(80, 23) && !t.fits(80, 24));
         std::cerr << "@identity " << u.id.value() << '|' << u.name_bytes << '|' << u.alias << '\n';
         assert(d.get(fields::info_type) == drop_format::door32);
         d.set(fields::key_moretime, 0);

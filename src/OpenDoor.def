@@ -227,3 +227,9 @@ EXPORTS
    od_supports_cursor=_od_supports_cursor@0 @221
    _od_write_literal@12=_od_write_literal@12 @222
    od_write_literal=_od_write_literal@12 @223
+   _od_fit_text@12=_od_fit_text@12 @224
+   od_fit_text=_od_fit_text@12 @225
+   _od_display_name@0=_od_display_name@0 @226
+   od_display_name=_od_display_name@0 @227
+   _od_terminal_fits@8=_od_terminal_fits@8 @228
+   od_terminal_fits=_od_terminal_fits@8 @229

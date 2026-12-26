@@ -16,6 +16,8 @@ fn child() -> Result<()> {
         fs::remove_file(&record.path)?;
         let mut door = builder.drop_record(record).init()?;
         assert_eq!(door.user()?.name, "Renée");
+        assert!(!door.user()?.display_name().is_empty());
+        assert!(!door.terminal()?.fits(0, 1));
         door.finish()?;
         println!("completed {case}");
         return Ok(());

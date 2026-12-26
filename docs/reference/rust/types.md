@@ -1374,6 +1374,8 @@ Related types · [`TelnetBinary`](#telnetbinary)
 
 BBS-reported terminal capabilities. A local window can be smaller. This struct is non-exhaustive.
 
+Methods · [`fit_text`](Terminal-fit_text.md) · [`fits`](Terminal-fits.md)
+
 Related types · [`Encoding`](#encoding)
 
 | Member | Meaning |
@@ -1425,7 +1427,7 @@ The portable launch options accepted by [`DoorBuilder::args`](DoorBuilder-args.m
 
 An owned snapshot. It remains valid across later calls and after shutdown. This struct is non-exhaustive.
 
-Methods · [`name_bytes`](User-name_bytes.md)
+Methods · [`display_name`](User-display_name.md) · [`name_bytes`](User-name_bytes.md)
 
 Related types · [`Secret`](#secret) · [`UserId`](#userid)
 

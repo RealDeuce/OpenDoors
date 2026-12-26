@@ -28,6 +28,14 @@ func Display(data []byte, echo bool) int {
 	return int(C.odgo_boolean(1))
 }
 
+func FitText(data []byte, cells int) []byte {
+	if len(data) == 0 || cells <= 0 {
+		return nil
+	}
+	n := C.od_fit_text((*C.char)(unsafe.Pointer(&data[0])), C.size_t(len(data)), C.size_t(cells))
+	return data[:n]
+}
+
 func Literal(data []byte, attr byte) int {
 	if len(data) > 0 {
 		C.od_write_literal((*C.char)(unsafe.Pointer(&data[0])), C.INT(len(data)), C.INT(attr))

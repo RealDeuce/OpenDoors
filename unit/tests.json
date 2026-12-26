@@ -2,6 +2,9 @@
   "version": 1,
   "source_native_flags": {},
   "tests": [
+    {"source":"src/ODCore.c","function":"od_terminal_fits","case":"unit/cases/ODCore/od_terminal_fits.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODInEx1.c","function":"od_display_name","case":"unit/cases/ODInEx1/od_display_name.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODCom.c","function":"od_fit_text","case":"unit/cases/ODCom/od_fit_text.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODCore.c","function":"od_write_literal","case":"unit/cases/ODCore/od_write_literal.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODCore.c","function":"od_supports_cursor","case":"unit/cases/ODCore/od_supports_cursor.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODCore.c","function":"od_supports_color","case":"unit/cases/ODCore/od_supports_color.c","platforms":["unix","windows","dos16","dos32"]},

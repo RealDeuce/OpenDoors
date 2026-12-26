@@ -43,3 +43,6 @@ identity	od_init_from	Inspect DOOR32 names and number, remove the file, then ini
 literal fallback	od_supports_color	AVATAR restoration and plain fallback with literal markup and CP437
 literal fallback	od_supports_cursor	AVATAR restoration and plain fallback with literal markup and CP437
 literal fallback	od_write_literal	AVATAR restoration and plain fallback with literal markup and CP437
+identity	od_fit_text	Alias preference, CP437 control removal and configured viewport
+identity	od_display_name	Alias preference, CP437 control removal and configured viewport
+identity	od_terminal_fits	Alias preference, CP437 control removal and configured viewport

@@ -772,3 +772,6 @@ type	tODCaller	windows,unix,dos16,dos32	adapter	Standalone launch record and ori
 function	od_supports_color	windows,unix,dos16,dos32	adapter	Literal display and terminal capabilities	check_abi.py,output.rs
 function	od_supports_cursor	windows,unix,dos16,dos32	adapter	Literal display and terminal capabilities	check_abi.py,output.rs
 function	od_write_literal	windows,unix,dos16,dos32	adapter	Literal display and terminal capabilities	check_abi.py,output.rs
+function	od_fit_text	windows,unix,dos16,dos32	adapter	Fit counted text to CP437 cells	check_abi.py,codec.rs
+function	od_display_name	windows,unix,dos16,dos32	raw	Owned snapshot method	check_abi.py,caller.rs
+function	od_terminal_fits	windows,unix,dos16,dos32	raw	Owned snapshot method	check_abi.py,caller.rs

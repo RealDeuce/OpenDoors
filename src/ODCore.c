@@ -979,6 +979,13 @@ cleanup:
 }
 
 
+ODAPIDEF BOOL ODCALL od_terminal_fits(WORD columns, WORD rows)
+{
+   if(!ODSyncPublicCallAllowed()) return FALSE;
+   return columns && rows && columns <= od_control.user_screenwidth
+      && rows <= od_control.user_screen_length;
+}
+
 ODAPIDEF BOOL ODCALL od_supports_cursor(void)
 {
    if(!ODSyncPublicCallAllowed()) return FALSE;

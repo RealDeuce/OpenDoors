@@ -161,6 +161,9 @@ func main() {
 			}
 		}
 		if scenario == "identity" {
+			if od.FitText(" \033R\000enée\177🔑! ", 5) != "Renée" || u.DisplayName() != "Mixedcase" || !t.Fits(80, 23) || t.Fits(80, 24) {
+				panic("text")
+			}
 			fmt.Fprintf(os.Stderr, "@identity %s|%s|%s\n", u.ID.Bytes(), u.NameBytes(), u.Alias)
 			check(d.UpdateSettings(func(settings *od.Settings) error {
 				settings.Keys.MoreTime, settings.Keys.LessTime = 0, 0

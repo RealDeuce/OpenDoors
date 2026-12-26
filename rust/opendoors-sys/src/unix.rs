@@ -791,6 +791,15 @@ unsafe extern "C" {
     pub fn od_supports_color() -> BOOL;
 }
 unsafe extern "C" {
+    pub fn od_fit_text(data: *mut ::std::os::raw::c_char, length: usize, cells: usize) -> usize;
+}
+unsafe extern "C" {
+    pub fn od_display_name() -> *const ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    pub fn od_terminal_fits(columns: WORD, rows: WORD) -> BOOL;
+}
+unsafe extern "C" {
     pub fn od_supports_cursor() -> BOOL;
 }
 unsafe extern "C" {

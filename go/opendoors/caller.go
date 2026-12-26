@@ -23,6 +23,14 @@ type User struct {
 	rawName               string
 }
 
+// DisplayName prefers the caller's alias and falls back to their name.
+func (u User) DisplayName() string {
+	if u.Alias != "" {
+		return u.Alias
+	}
+	return u.Name
+}
+
 // NameBytes preserves the original field for legacy name-based file lookups.
 func (u User) NameBytes() []byte { return []byte(u.rawName) }
 
@@ -84,6 +92,11 @@ type Terminal struct {
 	ANSI          bool
 	RIP           int
 	Encoding      Encoding
+}
+
+// Fits reports whether a positive rectangle fits the configured viewport.
+func (t Terminal) Fits(columns, rows int) bool {
+	return columns > 0 && rows > 0 && columns <= t.Columns && rows <= t.Rows
 }
 
 // Terminal copies the current capabilities and transport encoding.

@@ -156,6 +156,12 @@ fn main() -> Result<()> {
         assert!(d.read_event_until(end)?.is_none());
     }
     if scenario == "identity" {
+        assert_eq!(
+            opendoors::Terminal::fit_text(" \x1bR\0enée\x7f🔑! ", 5),
+            "Renée"
+        );
+        assert_eq!(u.display_name(), "Mixedcase");
+        assert!(t.fits(80, 23) && !t.fits(80, 24));
         eprintln!(
             "@identity {}|{}|{}",
             std::str::from_utf8(u.id.as_ref().unwrap().as_bytes()).unwrap(),

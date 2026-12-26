@@ -3,6 +3,9 @@ package opendoors
 import "testing"
 
 func TestRecordEncoding(t *testing.T) {
+	if FitText(" é🔑\x00Z", 2) != "éZ" || FitText("X", -1) != "" {
+		t.Fatal("fit")
+	}
 	if got := EncodeCP437("é🔑\x00!", '*'); string(got) != "\x82*\x00!" {
 		t.Fatalf("replace: %x", got)
 	}

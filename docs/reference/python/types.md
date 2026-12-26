@@ -1136,7 +1136,27 @@ Effective Telnet BINARY directions and their source.
 | `mode: TelnetBinary` | Effective BINARY directions, including any fallback before a report. |
 | `reported: bool` | True once the peer has supplied a valid STATUS snapshot. |
 
+## fit_text
+
+`fit_text(text: str, cells: int) -> str`
+
+The helper drops C0 controls and DEL, removes leading spaces and keeps
+at most the requested number of CP437 cells. It trims trailing spaces
+from the result. Each printable CP437 byte occupies one cell. Printable
+parts of escape sequences remain visible. Use literal output to avoid
+interpretation of color markup.
+Characters outside CP437 are omitted. The result is ordinary Unicode
+text for use with literal printing.
+
+```python
+label = fit_text(door.user.display_name, 18) or "Local"
+door.println(label, fg=Color.YELLOW)
+```
+
 ## Terminal
+
+Use `terminal.fits(columns, rows)` to check a positive rectangle against
+the reported dimensions.
 
 BBS-reported terminal capabilities. A local window can be smaller.
 
@@ -1185,6 +1205,8 @@ Use `print(f"quiz.py {USAGE}")` to include them in your own command-line help
 without parsing arguments or opening a session.
 
 ## User
+
+`display_name` chooses the alias or, if empty, the name.
 
 Frozen caller record. Assign a modified snapshot through [door.user](Door-user.md).
 Text limits count encoded bytes.

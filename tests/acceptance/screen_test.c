@@ -62,6 +62,12 @@ int main(void)
    OD_TEST_CHECK(!od_gettext(2, 2, 1, 2, readback));
    OD_TEST_CHECK(od_control.od_error == ERR_PARAMETER);
 
+   strcpy(od_control.user_handle, "Alias");
+   OD_TEST_CHECK(!strcmp(od_display_name(), "Alias"));
+   OD_TEST_CHECK(od_terminal_fits(100, 30) && !od_terminal_fits(100, 31));
+   memcpy(readback, " \202\007Z", 4);
+   OD_TEST_CHECK(od_fit_text((char *)readback, 4, 2) == 2 &&
+      readback[0] == 130 && readback[1] == 'Z');
    OD_TEST_CHECK(od_supports_color() && od_supports_cursor());
    od_set_cursor(1, 1);
    od_set_attrib(14);

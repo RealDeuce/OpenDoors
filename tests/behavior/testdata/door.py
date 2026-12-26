@@ -108,6 +108,10 @@ with config as door:
     if scenario == "lines":
         assert door.read_event_until(door.elapsed) is None
     if scenario == "identity":
+        from opendoors import fit_text
+        assert fit_text(" \x1bR\0enée\x7f🔑! ", 5) == "Renée"
+        assert u.display_name == "Mixedcase"
+        assert t.fits(80, 23) and not t.fits(80, 24)
         print(f"@identity {u.id.decode()}|{u.name_bytes.decode()}|{u.alias}", file=sys.stderr)
         keys = replace(door.operator_keys, more_time=OperatorKey(), less_time=OperatorKey())
         door.operator_keys = keys

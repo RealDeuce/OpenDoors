@@ -7,6 +7,7 @@ using namespace std::literals;
 
 int main()
 {
+    CHECK(opendoors::fit_text(" é🔑\0Z"sv, 2) == "éZ");
 #ifndef _WIN32
     CHECK(utf8_locale("en_CA.UTF-8"));
     CHECK(utf8_locale("sr_RS.uTf8@latin"));

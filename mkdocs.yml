@@ -65,6 +65,7 @@ nav:
               - od_get_time: reference/api/od_get_time.md
               - od_reset_inactivity: reference/api/od_reset_inactivity.md
               - od_get_user_id: reference/api/od_get_user_id.md
+              - od_display_name: reference/api/od_display_name.md
               - od_init_from: reference/api/od_init_from.md
               - od_free_dropfile: reference/api/od_free_dropfile.md
               - od_inspect_dropfile: reference/api/od_inspect_dropfile.md
@@ -79,6 +80,7 @@ nav:
               - od_disp: reference/api/od_disp.md
               - od_write_literal: reference/api/od_write_literal.md
               - od_supports_cursor: reference/api/od_supports_cursor.md
+              - od_terminal_fits: reference/api/od_terminal_fits.md
               - od_supports_color: reference/api/od_supports_color.md
               - od_send: reference/api/od_send.md
               - od_enable_unsolicited_output: reference/api/od_enable_unsolicited_output.md
@@ -123,6 +125,7 @@ nav:
               - od_unicode_to_cp437: reference/api/od_unicode_to_cp437.md
               - od_cp437_to_unicode: reference/api/od_cp437_to_unicode.md
               - od_utf8_to_cp437: reference/api/od_utf8_to_cp437.md
+              - od_fit_text: reference/api/od_fit_text.md
               - od_cp437_to_utf8: reference/api/od_cp437_to_utf8.md
               - od_input_str: reference/api/od_input_str.md
               - od_read_prompt: reference/api/od_read_prompt.md
@@ -305,6 +308,7 @@ nav:
                   - door::println: reference/cpp/door-println.md
                   - from_utf8: reference/cpp/from_utf8.md
                   - encode_cp437: reference/cpp/encode_cp437.md
+                  - fit_text: reference/cpp/fit_text.md
                   - to_utf8: reference/cpp/to_utf8.md
               - Display streams and files:
                   - door::write_encoded: reference/cpp/door-write_encoded.md
@@ -448,10 +452,12 @@ nav:
                   - UserID.Valid: reference/go/UserID-Valid.md
                   - UserID.Bytes: reference/go/UserID-Bytes.md
                   - User.NameBytes: reference/go/User-NameBytes.md
+                  - User.DisplayName: reference/go/User-DisplayName.md
                   - Door.System: reference/go/Door-System.md
                   - Door.Settings: reference/go/Door-Settings.md
                   - Door.UpdateSettings: reference/go/Door-UpdateSettings.md
                   - Door.Terminal: reference/go/Door-Terminal.md
+                  - Terminal.Fits: reference/go/Terminal-Fits.md
                   - Door.Connection: reference/go/Door-Connection.md
                   - NotifyHangup: reference/go/NotifyHangup.md
                   - Door.LocalDisplayIsTTY: reference/go/Door-LocalDisplayIsTTY.md
@@ -486,6 +492,7 @@ nav:
                   - TextWriter.Flush: reference/go/TextWriter-Flush.md
                   - Encoding.Encode: reference/go/Encoding-Encode.md
                   - EncodeCP437: reference/go/EncodeCP437.md
+                  - FitText: reference/go/FitText.md
                   - Encoding.Decode: reference/go/Encoding-Decode.md
               - Display streams and files:
                   - Door.WriteEncoded: reference/go/Door-WriteEncoded.md
@@ -912,6 +919,7 @@ nav:
                   - Secret::expose: reference/rust/Secret-expose.md
                   - UserId::as_bytes: reference/rust/UserId-as_bytes.md
                   - User::name_bytes: reference/rust/User-name_bytes.md
+                  - User::display_name: reference/rust/User-display_name.md
                   - Door::system: reference/rust/Door-system.md
                   - Door::program_info: reference/rust/Door-program_info.md
                   - Door::legacy: reference/rust/Door-legacy.md
@@ -919,6 +927,8 @@ nav:
                   - Door::window_options: reference/rust/Door-window_options.md
                   - Door::edit_system: reference/rust/Door-edit_system.md
                   - Door::terminal: reference/rust/Door-terminal.md
+                  - Terminal::fits: reference/rust/Terminal-fits.md
+                  - Terminal::fit_text: reference/rust/Terminal-fit_text.md
                   - Door::feature_enabled: reference/rust/Door-feature_enabled.md
                   - Door::set_feature_enabled: reference/rust/Door-set_feature_enabled.md
                   - Door::input_capacity: reference/rust/Door-input_capacity.md

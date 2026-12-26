@@ -8797,6 +8797,20 @@
     },
     {
       "kind": "function",
+      "name": "od_display_name",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "terminal.screen"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_draw_box",
       "platforms": [
         "windows",
@@ -8863,6 +8877,20 @@
       "evidence": [
         "symbols.exports",
         "lifecycle.defaults"
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "od_fit_text",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "terminal.screen"
       ]
     },
     {
@@ -9936,6 +9964,20 @@
     {
       "kind": "function",
       "name": "od_supports_cursor",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "terminal.screen"
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "od_terminal_fits",
       "platforms": [
         "windows",
         "unix",

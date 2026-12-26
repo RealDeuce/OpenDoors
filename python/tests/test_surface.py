@@ -61,7 +61,7 @@ class Surface(unittest.TestCase):
             ColorWord CommMethod Communications ConfigKeyword Connection ConsolePersonality
             CustomLine CustomLogin Destination Disconnected DisplayStyle Door DoorError
             DropFileFormat DropFileInfo DropRecord EditAction EditedField EditedText Encoding EventStatus
-            ExitInfo ExitReason exit_info ExitLevels ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Graphics GraphicsMode
+            ExitInfo ExitReason exit_info fit_text ExitLevels ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Graphics GraphicsMode
             HEADER_VERSION Inactivity InitializationError InputEvent InputMode InputSource Key
             KeyKind LaunchOverrides LaunchSettings LegacySettings LineSettings ListingColors LocalScreen LogMessage
             MenuAction MenuResult MissingFile MouseButtons MultilineOptions NativeError
@@ -153,6 +153,7 @@ class Surface(unittest.TestCase):
             "DoorBuilder.args": "Door.from_args", "DoorBuilder.parse_args": "Door.from_args",
             "DoorBuilder.init": "Door.__enter__", "DoorBuilder.run": "Door.__exit__",
             "DoorBuilder.split_command_line": "split_command_line",
+            "Terminal.fit_text": "fit_text",
             "Encoding.encode": "Encoding.encode_text", "Encoding.decode": "Encoding.decode_bytes",
             "Encoding.encode_with": "Encoding.encode_text",
             "FileLock.acquire": "FileLock", "FileLock.release": "FileLock.close",

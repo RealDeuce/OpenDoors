@@ -36,7 +36,7 @@ __all__ = [
     "Connection", "ConsolePersonality", "CustomLine", "CustomLogin", "Destination",
     "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileFormat", "DropFileInfo", "DropRecord",
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitInfo", "ExitLevels",
-    "ExitReason", "exit_info",
+    "ExitReason", "exit_info", "fit_text",
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
     "Graphics", "GraphicsMode", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode",
     "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
@@ -609,6 +609,11 @@ class CustomLine(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class User:
+    @property
+    def display_name(self) -> str:
+        """The caller's alias or their name if the alias is empty."""
+        return self.alias or self.name
+
     name: str
     alias: str
     location: str
@@ -716,8 +721,18 @@ class SystemInfo:
     event_last_run: str = ""
 
 
+def fit_text(text: str, cells: int) -> str:
+    """Remove controls, unmappable characters and outer spaces and fit CP437 cells."""
+    return _native.fit_text(text, max(0, cells))
+
+
 @dataclass(frozen=True, slots=True)
 class Terminal:
+    def fits(self, columns: int, rows: int) -> bool:
+        """Whether a positive rectangle fits the configured viewport."""
+        return 0 < columns <= self.columns and 0 < rows <= self.rows
+
+
     columns: int
     rows: int
     ansi: bool

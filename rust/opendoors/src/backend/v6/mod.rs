@@ -35,7 +35,7 @@ use opendoors_sys as sys;
 pub(crate) use screen::{with_window, LocalSnapshot, Snapshot};
 use std::ptr::NonNull;
 use std::sync::atomic::{AtomicBool, Ordering};
-pub(crate) use text::{character, cp437_byte, encode};
+pub(crate) use text::{character, cp437_byte, encode, fit_text};
 
 const VERSION: u32 = sys::OD_VERSION;
 pub(crate) const HEADER_VERSION: (u8, u8, u8) = (

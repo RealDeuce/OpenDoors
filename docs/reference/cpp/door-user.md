@@ -10,6 +10,9 @@ user_info user() const;
 
 ## Description
 
+Use `user_info::display_name()` for the alias or, if empty, the name.
+[Fit the label](fit_text.md) before showing it in a fixed-width field.
+
 Use `name`, `alias` and `location` for UTF-8 text and `security` for the unsigned
 access level. `name_bytes` preserves the original field for legacy record matching.
 BBSDEV fields use UTF-8 independently of the wire encoding. Other legacy fields use

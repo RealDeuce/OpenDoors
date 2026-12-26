@@ -1195,6 +1195,11 @@ impl Session {
 }
 
 #[pyfunction]
+fn fit_text(text: &str, cells: usize) -> String {
+    od::Terminal::fit_text(text, cells)
+}
+
+#[pyfunction]
 #[pyo3(signature = (enc, text, replacement=None))]
 fn encode(enc: &Value<'_>, text: &str, replacement: Option<&[u8]>) -> PyResult<Vec<u8>> {
     let enc = Encoding::read(enc)?;
@@ -1243,6 +1248,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("USAGE", od::USAGE)?;
     m.add_function(wrap_pyfunction!(exit_info, m)?)?;
     m.add_function(wrap_pyfunction!(encode, m)?)?;
+    m.add_function(wrap_pyfunction!(fit_text, m)?)?;
     m.add_function(wrap_pyfunction!(decode, m)?)?;
     m.add_function(wrap_pyfunction!(split_command_line, m)?)?;
     m.add_class::<SavedScreen>()?;

@@ -124,3 +124,6 @@ type	services	Session-independent file reservations	tODFileLock
 function	caller	Standalone launch record and original fields	od_inspect_dropfile od_free_dropfile od_init_from
 type	caller	Standalone launch record and original fields	tODCaller
 function	display	Literal display and terminal capabilities	od_supports_color od_supports_cursor od_write_literal
+function	codec	Fit counted text to CP437 cells	od_fit_text
+function	caller	Snapshot User::display_name	od_display_name
+function	caller	Snapshot Terminal::fits	od_terminal_fits

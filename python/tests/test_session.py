@@ -463,6 +463,7 @@ class Sessions(unittest.TestCase):
             os.environ["BBSDEV_DRP"] = str(p.absolute())
             with Door(silent=True, node=5) as d:
                 assert d.user.name == "Renée" and d.user.id == "🔑:42".encode()
+                assert d.user.display_name == "Renée" and d.terminal.fits(100,33)
                 assert d.system.node == 7 and d.terminal.rows == 33
             assert p.read_bytes() == data
         """)
@@ -1495,6 +1496,8 @@ class Sessions(unittest.TestCase):
     def test_codec(self):
         self.child("""
             from opendoors import Encoding
+            from opendoors import fit_text
+            assert fit_text(" é🔑\\0Z", 2) == "éZ"
             assert Encoding.CP437.encode() == b"cp437"
             assert Encoding.CP437.encode_text("é") == bytes([130])
             assert Encoding.UTF8.decode_bytes(b"abc") == "abc"

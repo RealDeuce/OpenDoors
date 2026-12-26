@@ -10,6 +10,11 @@ terminal_info terminal() const;
 
 ## Description
 
+Use `terminal_info::fits(width, height)` for layout decisions.
+Compare a positive rectangle with the configured columns and rows.
+This includes the conventional 80 by 23 fallback. A smaller active
+window can still constrain drawing.
+
 The reported dimensions describe the session screen. A smaller active window can still
 limit drawing. Check ANSI capability before cursor positioning. RIP capability is
 independent. The effective encoding includes launcher overrides and governs remote

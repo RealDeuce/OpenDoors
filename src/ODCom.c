@@ -3573,6 +3573,23 @@ int ODDecodeUTF8(const BYTE *s, unsigned length, DWORD *value)
    return (int)width;
 }
 
+/* Compact a counted CP437 field in place. One printable byte is one cell. */
+ODAPIDEF size_t ODCALL od_fit_text(char *data, size_t length, size_t cells)
+{
+   size_t i, used = 0, end = 0;
+   BYTE ch;
+   if(!data) return 0;
+   for(i = 0; i < length && used < cells; ++i)
+   {
+      ch = (BYTE)data[i];
+      if(ch < 32 || ch == 127) continue;
+      if(!used && ch == ' ') continue;
+      data[used++] = (char)ch;
+      if(ch != ' ') end = used;
+   }
+   return end;
+}
+
 ODAPIDEF size_t ODCALL od_utf8_to_cp437(char *dest, size_t dest_size,
    const char *src, unsigned char replacement)
 {

@@ -210,3 +210,6 @@ type	adapter	bridge	LockFile and FileLock.Close	TestFileLock	tODFileLock
 function	adapter	bridge	InspectDropFile and ConfigEx.Record	TestInspectDropFile	od_inspect_dropfile od_free_dropfile od_init_from
 type	adapter	bridge	InspectDropFile and ConfigEx.Record	TestInspectDropFile	tODCaller
 function	adapter	bridge	Literal display and terminal capabilities	TestOutput	od_supports_color od_supports_cursor od_write_literal
+function	adapter	bridge	Fit counted text to CP437 cells	TestRecordEncoding	od_fit_text
+function	raw	go	Owned snapshot method	TestCaller	od_display_name
+function	raw	go	Owned snapshot method	TestCaller	od_terminal_fits

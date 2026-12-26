@@ -85,6 +85,12 @@ def check():
                     if (f"inline std::string {method}(" not in header
                             or f"opendoors::{method}(" not in test):
                         raise SystemExit(f"missing C++ conversion or test for {name}")
+                elif name in {"od_display_name", "od_terminal_fits"}:
+                    method = "display_name" if name == "od_display_name" else "fits"
+                    header = (ROOT / "include/opendoors/types.hpp").read_text()
+                    test = (cpp / f"tests/{owner}.cpp").read_text()
+                    if f" {method}(" not in header or f".{method}(" not in test:
+                        raise SystemExit(f"missing C++ snapshot operation or test for {name}")
                 elif kind in dependencies:
                     dependencies[kind].add(EQUIVALENT.get(name, name))
     if mapped != native.keys():

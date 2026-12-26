@@ -3,6 +3,8 @@ package opendoors
 import (
 	"strings"
 	"unicode/utf8"
+
+	"github.com/RealDeuce/OpenDoors/v6/go/opendoors/internal/native"
 )
 
 // Encoding describes the connection. Go text is always UTF-8.
@@ -86,6 +88,12 @@ func decodeField(raw string, unicode bool, policy EncodingErrors) (string, error
 		return strings.ToValidUTF8(raw, "\uFFFD"), nil
 	}
 	return "", ErrEncoding
+}
+
+// FitText removes controls, unrepresentable characters and outer spaces.
+// The result uses at most cells CP437 screen positions.
+func FitText(text string, cells int) string {
+	return decode437(string(native.FitText(EncodeCP437(text, 0), cells)))
 }
 
 // EncodeCP437 converts text to a counted CP437 record. Each unmapped

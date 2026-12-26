@@ -224,6 +224,11 @@ int main(int argc, char **argv)
    }
    if(!strcmp(scenario, "identity"))
    {
+      char fitted[] = " \033R\0en\202e\177! ";
+      assert(od_fit_text(fitted, sizeof(fitted) - 1, 5) == 5);
+      assert(!memcmp(fitted, "Ren\202e", 5));
+      assert(!strcmp(od_display_name(), "Mixedcase"));
+      assert(od_terminal_fits(80, 23) && !od_terminal_fits(80, 24));
       fprintf(stderr, "@identity %s|%s|%s\n", od_get_user_id(),
          od_control.user_name, od_control.user_handle);
       od_control.key_moretime = od_control.key_lesstime = 0;

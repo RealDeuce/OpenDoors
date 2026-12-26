@@ -118,3 +118,6 @@ mapped	od_read_integer	Door::read_int	input.rs	Bounded integer input
 mapped	od_lock_file od_unlock_file	FileLock::acquire FileLock::release	services.rs	Session-independent file reservations
 mapped	od_inspect_dropfile od_free_dropfile od_init_from	DropRecord::inspect DoorBuilder::drop_record	caller.rs	Standalone launch record and original fields
 mapped	od_supports_color od_supports_cursor od_write_literal	Door::supports_color Door::supports_cursor Door::print_literal	output.rs	Literal display and terminal capabilities
+mapped	od_fit_text	Terminal::fit_text	codec.rs	Fit counted text to CP437 cells
+mapped	od_display_name	User::display_name	caller.rs	Read from the owned snapshot
+mapped	od_terminal_fits	Terminal::fits	caller.rs	Read from the owned snapshot

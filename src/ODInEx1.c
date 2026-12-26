@@ -549,6 +549,12 @@ ODAPIDEF BOOL ODCALL od_get_user_8bit(void)
    return(bUserEightBit);
 }
 
+ODAPIDEF const char * ODCALL od_display_name(void)
+{
+   if(!ODSyncPublicCallAllowed()) return "";
+   return od_control.user_handle[0] ? od_control.user_handle : od_control.user_name;
+}
+
 /* ----------------------------------------------------------------------------
  * od_get_user_id()
  *

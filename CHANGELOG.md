@@ -9,7 +9,8 @@ traditional OpenDoors notation.
 The shared release target for the C library and all four bindings is 6.5.0.
 
 - Added literal output with temporary colors, automatic plain fallback and
-  live queries for color and cursor support.
+  live queries for color and cursor support. Added caller display labels,
+  CP437 text fitting and layout checks.
 - Added standalone inspection and startup from saved primary text
   drop files, preserving original names and identifiers.
 - Added independent file locks for shared readers and exclusive writers.

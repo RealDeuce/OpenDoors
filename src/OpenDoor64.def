@@ -119,3 +119,6 @@ EXPORTS
    od_supports_color @112
    od_supports_cursor @113
    od_write_literal @114
+   od_fit_text @115
+   od_display_name @116
+   od_terminal_fits @117
