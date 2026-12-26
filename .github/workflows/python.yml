@@ -5,6 +5,8 @@ on:
     paths: &python_inputs
       - 'python/**'
       - 'go/opendoors/**'
+      - 'go/examples/hello/**'
+      - 'cpp/examples/hello.cpp'
       - 'go.mod'
       - 'sources.go'
       - 'tests/behavior/**'

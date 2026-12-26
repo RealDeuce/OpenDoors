@@ -57,15 +57,16 @@ missing, duplicate and stale functions or scenario references and reports
 the current counts. Existing per-language and platform tests remain
 separate evidence.
 
-The suite exercises each session in five languages and six invalid
-invocations in four portable parsers. It does not measure complete field or flag coverage,
+The suite exercises each scenario in five languages, six invalid
+invocations and combined help in four portable parsers. It also launches
+the five Hello examples through the public [caller harness](../reference/python/testing.md). It does not measure complete field or flag coverage,
 async behavior, third-party installations, Windows or DOS. The Linux job in the Python
 workflow runs the combined check with the locked dependencies already
 prepared for the extension.
 
 ## What the tests establish
 
-All sessions use a path longer than 59 bytes, conflicting launcher environment
+The instrumented sessions use a path longer than 59 bytes, conflicting launcher environment
 values, an explicit zero security level and a 20-minute time limit. Each
 consumer checks the connection type, reads the live caller and terminal,
 changes silent mode twice, prints literal text containing an accent, a
@@ -74,6 +75,8 @@ Except on disconnect or timeout, the door waits for a choice from the caller. Th
 
 | Case | Additional observation |
 | --- | --- |
+| `choices` | Up satisfies an any-key pause. The Enter pause ignores x. An invalid digit on the last page is skipped, navigation preserves the original index, and Q cancels. |
+| `pager` | An in-memory header ends with CR and the file starts with LF. Resume, form feed, nonstop and abort produce an exact transcript. |
 | `native` | Unix tokenization keeps quote marks and splits quoted whitespace. Go omits the executable slot. C, C++, Rust and Python retain an empty slot. A separate native `-MAXTIME 6` limits play to six minutes with 45 restored. |
 | `config` | A required file supplies `MaximumDoorTime 8`. Eight minutes are visible during play and 45 after shutdown. |
 | `telnet` | DOOR32 type 2 takes the session from node 0 to 1. A UTF-8 host locale leaves the remote CP437 prompt intact. Both BINARY directions start enabled. CR and escaped IAC arrive on the wire. A STATUS report changes BINARY to receive only. |
@@ -89,7 +92,7 @@ Except on disconnect or timeout, the door waits for a choice from the caller. Th
 | `render` | The accent in `é雪` survives CP437 conversion while the unsupported character becomes a question mark. A literal percent, repeated accent and single byte retain the expected cells. A split ANSI cursor command places `YZ` at row 3, column 2. |
 | `operator` | A disabled Unix display rejects a bitmap, personality selection and status-line changes. Input continues after all three errors. |
 | `bitmap` | With `--x11`, present an indexed 32×24 frame, hide and show the pointer, poll once and close the surface. The remote connection still accepts the next answer. The test does not sample displayed pixels. |
-| `chat` | On a plain terminal an empty reason cancels a page. A separate pre-chat callback declines entry. Cleanup still displays the end message, runs the after-chat callback and leaves the next key available. |
+| `chat` | The availability query observes disabled and equal-endpoint policies without input. On a plain terminal an empty reason cancels a page. A separate pre-chat callback declines entry. Cleanup still displays the end message, runs the after-chat callback and leaves the next key available. |
 | `menu` | A plain file supplies an ANSI caller's missing banner variant. Only the requested section appears. The file list includes a missing archive. Lowercase `q` selects uppercase `Q`, then the second popup choice is 2 in C and 1 in each binding. |
 | `services` | A literal log message appears once after shutdown. A shell command writes a file and exits 3 without a launch error. A separate Unix child receives a replacement environment and returns 7. Input works afterward. |
 | `screen` | A local snapshot round trip succeeds. After an upward scroll, opening and closing a window restores the covered cells. An extended snapshot restores erased cells at columns 91 and 92 on row 31 of a 100×40 terminal. |
@@ -304,7 +307,7 @@ alongside passing tests.
 | Standalone terminal and input timing | Open and close a local editor before launching a door. Restore the console on error. Poll an incomplete escape sequence without blocking, then complete it on a later frame. Measure arrival times separately from consumption. |
 | Pagination and selection | Start below a header, feed files or incremental text, honor form feeds, and return control for custom prompts, abort, nonstop, selection and cancellation. |
 | Launch and paging helpers | Classify a borrowed device and stream socket without adopting either. Allow application arguments and help without startup. Query overnight paging availability before collecting a reason. |
-| Test support | Let an external project run scripted sessions with bounded waits, capture transcripts and simulate a disconnect on Unix and Windows. The in-tree runner is private. |
+| Test support | Let an external project run scripted sessions with bounded waits, capture transcripts and simulate a disconnect on Unix and Windows. The in-tree audit uses the public package for the five Hello examples. |
 
 Keep game-specific identity policies, format preference order, accounting,
 database locking, scoring, artwork and timing rules in the applications.

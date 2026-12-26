@@ -26,7 +26,7 @@ class Stage(unittest.TestCase):
                 self.assertEqual((path/"rust/opendoors-sys/native"/src).read_bytes(),
                                  (ROOT/src).read_bytes())
             for src in ("Cargo.lock", "src/lib.rs", "py/opendoors/_native.pyi",
-                        "py/opendoors/py.typed", "examples/hello.py"):
+                        "py/opendoors/testing.py", "py/opendoors/py.typed", "examples/hello.py"):
                 self.assertEqual((path/src).read_bytes(), (ROOT/"python"/src).read_bytes())
             self.assertFalse((path/"target").exists())
             self.assertEqual((path/"LICENSE").read_bytes(), (ROOT/"LICENSE").read_bytes())

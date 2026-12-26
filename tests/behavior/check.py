@@ -423,6 +423,9 @@ def audit(programs, work):
                 error = f"{language} {invalid}: expected rejection, got {result.returncode} {result.stderr!r}"
                 failures.append(error)
                 print(error)
+    subprocess.run([sys.executable, "-B", work / "caller.py"], cwd=work,
+                   env=child_env("greeting"), timeout=75, check=True)
+    count += len(programs)
     print(f"{count - len(failures)}/{count} total checks passed")
     if failures:
         raise SystemExit(1)

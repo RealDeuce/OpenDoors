@@ -41,7 +41,7 @@ def check_wheel(wheel, work):
     require("-cp311-abi3-" in wheel.name, f"unexpected wheel tag {wheel}")
     with zipfile.ZipFile(wheel) as wheel_zip:
         names = wheel_zip.namelist()
-        for file in ("opendoors/py.typed", "opendoors/_native.pyi", "opendoors/__init__.py"):
+        for file in ("opendoors/py.typed", "opendoors/_native.pyi", "opendoors/testing.py", "opendoors/__init__.py"):
             require(any(n.endswith(file) for n in names), f"missing {file}")
         for name, source in LICENSE_FILES.items():
             matches = [n for n in names if n.endswith(f".dist-info/licenses/{name}")]

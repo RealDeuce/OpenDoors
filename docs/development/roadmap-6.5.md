@@ -50,7 +50,7 @@ differences before marking an item complete.
 | 6 | Terminal geometry with provenance and nonblocking incremental input | Verified in `geometry`, `identity` and `frame` |
 | 7 | Composable pagination, prompts, pause and selection | Verified in `choices` and `pager` |
 | 8 | Handle classification, paging queries and application argument integration | Verified in `handle`, `chat` and combined help checks |
-| 9 | Reusable scripted caller testing tools | Planned |
+| 9 | Reusable scripted caller testing tools | Verified with the five Hello examples and [caller tests](../reference/python/testing.md) |
 
 The [terminal services design](terminal-services.md) evaluates the standalone
 local editor and retained Unicode canvas separately. Both need target-specific

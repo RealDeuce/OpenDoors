@@ -11,6 +11,8 @@ The module also exports `HEADER_VERSION`, a tuple of the build header’s
 major, minor and patch numbers, and [USAGE](types.md#usage), the portable
 command-line synopsis.
 
+For executable tests use [scripted callers](testing.md).
+
 ## AsyncDoor
 
 [`AsyncDoor`](AsyncDoor.md) runs a session on a dedicated worker and accepts

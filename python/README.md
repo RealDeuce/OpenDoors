@@ -52,3 +52,22 @@ build the wheel. To rebuild with a modified C library edit the files in
 For a checkout build run the command in `python/`. The checkout references
 the sibling Rust workspace and its original C sources directly. Use
 `python/tools/verify.py` from the repository root to prepare a distribution.
+
+## Scripted callers
+
+The package includes `opendoors.testing`. Launch a fresh BBSDEV caller for
+each test and inspect the actual bytes returned to that caller.
+
+```python
+from pathlib import Path
+import sys
+from opendoors.testing import run_door
+
+args = [sys.executable, Path("examples/hello.py").resolve()]
+result = run_door(args, [(b"Press any key", b"x")], timeout=5)
+assert result.returncode == 0, result.stderr
+assert b"Hello world!" in result.transcript
+```
+
+Use `None` as the last reply to disconnect or pass `cwd` to inspect saved
+files in a test directory. A compiled door works with the same launcher.

@@ -630,6 +630,7 @@ nav:
                   - Console.RequestUpdate: reference/go/Console-RequestUpdate.md
   - Python:
       - Writing a Python door: guides/python.md
+      - Scripted callers: reference/python/testing.md
       - API reference:
           - Python session and errors:
               - Overview: reference/python/index.md

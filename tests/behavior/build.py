@@ -45,8 +45,13 @@ def build(work, *, x11=False):
         run(compiler, "-std=" + standard, "-Iinclude", PROBES / ("door." + lang),
             *libraries, "-pthread", "-o", work / lang)
 
+        example = "examples/ex_hello.c" if lang == "c" else "cpp/examples/hello.cpp"
+        run(compiler, "-std=" + standard, "-Iinclude", example,
+            *libraries, "-pthread", "-o", work / ("hello-" + lang))
+
     tags = ["-tags", "opendoors_system"] if x11 else []
     run("go", "build", *tags, "-o", work / "go-door", PROBES / "door.go")
+    run("go", "build", *tags, "-o", work / "hello-go", "./go/examples/hello")
     # Ask Cargo for actual artifact paths, including the Rust library used by Python.
     result = run("cargo", "build", "--offline", "--locked", "--manifest-path",
                  "python/Cargo.toml", "--message-format=json-render-diagnostics",
@@ -58,6 +63,12 @@ def build(work, *, x11=False):
     native = ["-L", f"native={prefix / 'lib'}"] if x11 else []
     run("rustc", "--edition=2021", *native, "--extern", f"opendoors={rust}",
         "-L", f"dependency={artifacts['opendoors_sys'].parent}", PROBES / "door.rs", "-o", work / "rust")
+    env["CARGO_PKG_VERSION"] = (ROOT / "VERSION").read_text().strip()
+    run("rustc", "--edition=2021", *native, "--extern", f"opendoors={rust}",
+        "-L", f"dependency={artifacts['opendoors_sys'].parent}", "rust/opendoors/examples/hello.rs",
+        "-o", work / "hello-rust")
+    shutil.copyfile(ROOT / "python/examples/hello.py", work / "hello.py")
+    shutil.copyfile(PROBES / "caller.py", work / "caller.py")
     package = work / "opendoors"
     shutil.copytree(ROOT / "python/py/opendoors", package, ignore=shutil.ignore_patterns(
         "__pycache__", "*.so", "*.pyd"))
