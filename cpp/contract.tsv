@@ -76,7 +76,7 @@ control-field	services	Bounded notifications	od_cafter_chat od_cbefore_chat od_t
 control-field	services	Logging, menus and operator paging	od_logfile_name
 function	lifecycle	Shutdown snapshot, door allowance and silent mode	od_get_exit_info od_set_door_time_limit od_set_silent
 function	caller	Caller and terminal snapshots	od_get_user_id
-function	caller	Caller and terminal snapshots	od_get_launch_info od_get_launch_info_ex
+function	caller	Caller and terminal snapshots	od_get_launch_info od_get_launch_info_ex od_local_stdio_compatible
 function	capabilities	Byte prompts and interactive editors	od_edit_str od_get_answer od_get_key od_input_str od_multiline_edit
 function	capabilities	Character output, color and markup	od_disp_str od_emulate od_printf od_putch od_repeat od_color_config
 function	capabilities	Component logging	ODLogEnable

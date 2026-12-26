@@ -7,6 +7,12 @@ using namespace std::literals;
 
 int main()
 {
+    for (unsigned i = 0; i < 256; ++i) {
+        auto byte = static_cast<unsigned char>(i);
+        CHECK(opendoors::unicode_to_cp437(opendoors::cp437_to_unicode(byte)) == byte);
+    }
+    CHECK(!opendoors::unicode_to_cp437(U'雪'));
+    CHECK(!opendoors::unicode_to_cp437(0xd800));
     std::string glyphs;
     for (auto ch : {U'A', U'é', U'雪', U'🔑'}) opendoors::append_utf8(glyphs, ch);
     CHECK(glyphs == "Aé雪🔑");

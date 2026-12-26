@@ -518,16 +518,26 @@ class drop_record {
 public:
     drop_format format() const { return saved().format; }
     encoding charset() const { return saved().charset; }
-    const std::string& path() const { return saved().path; }
-    const std::string& name() const { return saved().name; }
-    const std::string& alias() const { return saved().alias; }
-    const std::string& id() const { return saved().id; }
-    const std::string& number() const { return saved().number; }
-    const std::string& node() const { return saved().node; }
-    const std::string& connection() const { return saved().connection; }
-    const std::string& endpoint() const { return saved().endpoint; }
-    const std::string& name_bytes() const { return saved().name_bytes; }
-    const std::string& alias_bytes() const { return saved().alias_bytes; }
+    const std::string& path() const & { return saved().path; }
+    std::string path() const && { return saved().path; }
+    const std::string& name() const & { return saved().name; }
+    std::string name() const && { return saved().name; }
+    const std::string& alias() const & { return saved().alias; }
+    std::string alias() const && { return saved().alias; }
+    const std::string& id() const & { return saved().id; }
+    std::string id() const && { return saved().id; }
+    const std::string& number() const & { return saved().number; }
+    std::string number() const && { return saved().number; }
+    const std::string& node() const & { return saved().node; }
+    std::string node() const && { return saved().node; }
+    const std::string& connection() const & { return saved().connection; }
+    std::string connection() const && { return saved().connection; }
+    const std::string& endpoint() const & { return saved().endpoint; }
+    std::string endpoint() const && { return saved().endpoint; }
+    const std::string& name_bytes() const & { return saved().name_bytes; }
+    std::string name_bytes() const && { return saved().name_bytes; }
+    const std::string& alias_bytes() const & { return saved().alias_bytes; }
+    std::string alias_bytes() const && { return saved().alias_bytes; }
 
     explicit drop_record(std::string_view filename, drop_format expected = drop_format::none)
         : drop_record(filename, OD_DROP_DETECT, std::span(&expected, 1), {}) {}
@@ -724,15 +734,10 @@ class door_builder {
             v.node = 0;
             v.drop = drop;
         }
-        if (local_stdio_ && !saved && drop && !v.handle) {
-            try {
-                auto method = drop_record::detect(*drop, drop_format::none, {true}).transport();
-                if (method == drop_transport::telnet || method == drop_transport::socket)
-                    throw error(errc::invalid_argument, "local stdio with socket transport");
-            } catch (const drop_error&) {
-                // Preserve native acceptance of files outside strict inspection.
-            }
-        }
+        if (saved) cfg.local = false;
+        if (local_stdio_ && !saved && (!cfg.local || drop) && !v.handle &&
+            !od_local_stdio_compatible(drop ? drop->c_str() : nullptr, v.drop.has_value()))
+            throw error(errc::invalid_argument, "local stdio with socket transport");
         if (v.max_time) cfg.maximum = *v.max_time;
         if (v.charset) cfg.charset = v.charset;
         if (v.silent) cfg.silent = *v.silent;

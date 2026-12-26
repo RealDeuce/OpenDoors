@@ -24,9 +24,7 @@ EQUIVALENT = {
 
 # C++ provides counted conversions directly in its text header.
 TEXT_EQUIVALENT = {
-    "od_cp437_to_unicode": "to_utf8",
     "od_cp437_to_utf8": "to_utf8",
-    "od_unicode_to_cp437": "from_utf8",
     "od_utf8_to_cp437": "encode_cp437",
 }
 

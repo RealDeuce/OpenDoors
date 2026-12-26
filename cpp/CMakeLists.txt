@@ -20,25 +20,42 @@ include(CheckCXXSourceCompiles)
 include(CMakePushCheckState)
 cmake_push_check_state(RESET)
 set(CMAKE_REQUIRED_LIBRARIES OpenDoors::${component})
+if(CMAKE_C_COMPILER_LOADED)
+    include(CheckCSourceCompiles)
+    unset(OPENDOORS_NATIVE_SDK CACHE)
+    check_c_source_compiles([=[
+        #include <OpenDoor.h>
+        #if !defined(OD_API_REVISION) || OD_API_REVISION < 5
+        #error Older native SDK
+        #endif
+        int main(void) { return od_local_stdio_compatible(NULL, TRUE); }
+    ]=] OPENDOORS_NATIVE_SDK)
+    if(NOT OPENDOORS_NATIVE_SDK)
+        message(FATAL_ERROR "OpenDoors SDK revision 5 or later required")
+    endif()
+endif()
 unset(OPENDOORS_SDK_FEATURES CACHE)
 check_cxx_source_compiles([=[
     #include <opendoors.hpp>
-    #if !defined(OD_API_REVISION) || OD_API_REVISION < 4
+    #if !defined(OD_API_REVISION) || OD_API_REVISION < 5
     #error Missing OpenDoors SDK features
     #endif
     static_assert(opendoors::api_revision == OD_API_REVISION);
     static_assert(std::is_copy_assignable_v<opendoors::drop_record>);
+    static_assert(std::is_same_v<decltype(std::declval<opendoors::drop_record>().name()),
+                                 std::string>);
     int main() {
         DWORD s;
         tODTransport info;
         od_set_input_pending(FALSE);
         return od_get_dropfile_transport(nullptr, &info) + od_sample_time(&s, nullptr, nullptr)
+            + od_local_stdio_compatible(nullptr, TRUE)
             + od_try_set_cursor(1, 1) + od_get_launch_info_ex(nullptr, nullptr, nullptr, nullptr);
     }
 ]=] OPENDOORS_SDK_FEATURES)
 cmake_pop_check_state()
 if(NOT OPENDOORS_SDK_FEATURES)
-    message(FATAL_ERROR "Requires matching OpenDoors C++ and C SDK revision 4 or later")
+    message(FATAL_ERROR "Requires matching OpenDoors C++ and C SDK revision 5 or later")
 endif()
 
 function(door_program name)

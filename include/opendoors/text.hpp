@@ -4,8 +4,21 @@
 #include "detail/text.hpp"
 #include <OpenDoor.h>
 #include <algorithm>
+#include <optional>
 
 namespace opendoors {
+
+inline char32_t cp437_to_unicode(unsigned char byte)
+{
+    return od_cp437_to_unicode(byte);
+}
+
+inline std::optional<unsigned char> unicode_to_cp437(char32_t scalar)
+{
+    int byte = od_unicode_to_cp437(scalar);
+    if (byte < 0) return std::nullopt;
+    return static_cast<unsigned char>(byte);
+}
 
 // Validate before appending so invalid input leaves the frame intact.
 inline void append_utf8(std::string& text, char32_t scalar)

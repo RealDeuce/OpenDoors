@@ -126,7 +126,10 @@ void configuration()
 
 int main(int argc, char** argv)
 {
-    static_assert(opendoors::api_revision == OD_API_REVISION && OD_API_REVISION >= 4);
+    static_assert(opendoors::api_revision == OD_API_REVISION && OD_API_REVISION >= 5);
+    static_assert(std::is_same_v<decltype(std::declval<const drop_record&&>().name()), std::string>);
+    static_assert(std::is_same_v<decltype(std::declval<drop_record&&>().id()), std::string>);
+    CHECK(od_local_stdio_compatible(nullptr, TRUE));
     CHECK(argc == 2);
     std::string_view scenario(argv[1]);
     auto cfg = door::builder().silent().node(5);

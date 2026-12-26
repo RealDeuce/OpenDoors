@@ -11,6 +11,11 @@ std::string fit_text(std::string_view text, std::size_t cells, unsigned char rep
 
 ## Description
 
+For individual cells, `opendoors::cp437_to_unicode(unsigned char)`
+returns a `char32_t`. Its inverse `opendoors::unicode_to_cp437(char32_t)`
+returns `std::optional<unsigned char>`, empty for unrepresentable scalars.
+Both work before initialization.
+
 The helper drops C0 controls and DEL, removes leading spaces and keeps
 at most the requested number of CP437 cells. It trims trailing spaces
 from the result. Each printable CP437 byte occupies one cell. Printable
