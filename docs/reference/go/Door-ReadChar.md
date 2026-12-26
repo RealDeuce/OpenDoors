@@ -14,7 +14,10 @@ The reader ignores extended keys and reports Enter as CR.
 
 Set `Echo`, `Newline`, `Mask`, `NoEdit`, `Cancel` and `Deadline` in `ReadOptions`. The default is silent with no trailing newline. A mask requires echo. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
 
-Set `ReadOptions.Controls` to also accept controls including Backspace and DEL. NUL and extended keys are skipped. The cancel key takes precedence.
+Set `ReadOptions.Controls` to accept Backspace and Ctrl-letter
+characters. Remote DEL (`0x7F`) decodes to the extended Delete key and
+is skipped, like Up. NUL is skipped. The cancel key takes precedence
+for character events.
 
 ## Return value
 

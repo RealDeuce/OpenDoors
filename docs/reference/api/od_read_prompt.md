@@ -28,7 +28,10 @@ Set [`OD_READ_DISCARD`](../constants/input.md#od_read_discard) to
 skip excess and unmappable characters without echoing them. Backspace
 then removes the last accepted character. Numeric input remains strict.
 With empty choices, [`OD_READ_CONTROLS`](../constants/input.md#od_read_controls)
-also accepts control keys except NUL. Cancellation takes precedence.
+also accepts control characters such as Backspace. Remote DEL (`0x7F`)
+becomes an extended Delete key before the prompt sees it. The reader
+skips extended keys and NUL. Cancellation takes precedence for
+character events.
 
 CR, LF and CRLF each complete a line. CR returns immediately. A subsequent
 translated read skips a paired LF from the same source. Raw reads retain

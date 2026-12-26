@@ -15,7 +15,10 @@ The reader ignores extended keys and reports Enter as CR.
 
 Set `echo`, `newline`, `mask`, `no_edit`, `cancel` and `deadline` in `read_options`. The default is silent with no trailing newline. A mask requires echo. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
 
-Set `char_policy::controls` to also accept controls including Backspace and DEL. NUL and extended keys are skipped. The cancel key takes precedence.
+Set `char_policy::controls` to accept Backspace and Ctrl-letter
+characters. Remote DEL (`0x7F`) decodes to the extended Delete key and
+is skipped, like Up. NUL is skipped. The cancel key takes precedence
+for character events.
 
 ## Return value
 

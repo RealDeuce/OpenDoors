@@ -168,11 +168,11 @@ pub struct ReadOptions {
     pub echo: bool,
     /// Send CRLF after the completed response.
     pub newline: bool,
-    /// Ignore Backspace and DEL instead of removing the last character.
+    /// Disable Backspace editing. Remote DEL is always skipped as extended Delete.
     pub no_edit: bool,
     /// Discard excess and unrepresentable line input. Integers remain strict.
     pub discard: bool,
-    /// Accept control characters except NUL in [Door::read_char].
+    /// Accept controls except NUL in [Door::read_char]. Remote DEL is extended Delete and is skipped.
     pub controls: bool,
     /// Printable CP437 echo mask. Zero echoes the input itself.
     pub mask: u8,

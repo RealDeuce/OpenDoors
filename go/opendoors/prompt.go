@@ -22,7 +22,7 @@ type ReadOptions struct {
 	Echo, Newline, NoEdit bool
 	Mask, Cancel          byte
 	Discard               bool // Ignore excess and unrepresentable line input. Integers stay strict.
-	Controls              bool // Allow controls except NUL in ReadChar. Extended keys are still ignored.
+	Controls              bool // Allow controls except NUL in ReadChar. Remote DEL is skipped as extended Delete.
 	Deadline              *time.Duration
 	_                     struct{}
 }

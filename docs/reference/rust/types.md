@@ -1324,9 +1324,9 @@ Editing and display policy for an individual prompt. The default is silent. This
 | --- | --- |
 | `echo: bool` | Echo accepted characters. |
 | `newline: bool` | Send CRLF after the completed response. |
-| `no_edit: bool` | Ignore Backspace and DEL instead of removing the last character. |
+| `no_edit: bool` | Disable Backspace editing. Remote DEL is always skipped as extended Delete. |
 | `discard: bool` | Discard excess and unrepresentable line input. Integers remain strict. |
-| `controls: bool` | Accept control characters except NUL in [`Door::read_char`](Door-read_char.md). |
+| `controls: bool` | Accept controls except NUL in [`Door::read_char`](Door-read_char.md). Remote DEL is extended Delete and is skipped. |
 | `mask: u8` | Printable CP437 echo mask. Zero echoes the input itself. |
 | `cancel: u8` | Character code which cancels the response. Zero disables cancellation. |
 | `deadline: Option<Duration>` | Absolute deadline in [`Door::elapsed`](Door-elapsed.md) time. |

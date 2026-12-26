@@ -14,7 +14,10 @@ The reader ignores extended keys and reports Enter as CR.
 
 Use one printable CP437 byte for `mask` and a `timedelta` for the deadline. The default is silent with no trailing newline. A mask requires echo. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
 
-Set `controls=True` to also accept controls including Backspace and DEL. NUL and extended keys are skipped. The cancel key takes precedence.
+Set `controls=True` to accept Backspace and Ctrl-letter
+characters. Remote DEL (`0x7F`) decodes to the extended Delete key and
+is skipped, like Up. NUL is skipped. The cancel key takes precedence
+for character events.
 
 ## Return value
 

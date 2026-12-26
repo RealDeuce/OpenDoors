@@ -124,6 +124,13 @@ func TestInput(t *testing.T) {
 						if q, err := d.AnswerWith("PQ", 0, o); q != 'Q' || err != nil {
 							t.Fatal(q, err)
 						}
+						// DEL becomes extended Delete before the prompt sees it.
+						send(t, peer, "\x08\x7f\x1b[A\x01Z")
+						for _, want := range []rune{'\b', 1, 'Z'} {
+							if got, err := d.ReadChar(od.ReadOptions{Controls: true}); err != nil || got != want {
+								t.Fatal(got, want, err)
+							}
+						}
 						send(t, peer, "0200\r\n\r\nx2")
 						if _, err := d.ReadInt(5, 20, od.IntOptions{}); !errors.Is(err, od.ErrInvalidInput) {
 							t.Fatal(err)

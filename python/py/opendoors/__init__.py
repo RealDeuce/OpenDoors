@@ -2572,7 +2572,7 @@ class Door:
 
     def read_char(self, *, echo: bool = False, newline: bool = False, mask: bytes | None = None,
                   cancel: int = 0, deadline: timedelta | None = None, controls: bool = False) -> str | None:
-        """Skip extended keys. Set controls to include controls other than NUL."""
+        """Skip extended keys, including remote DEL. Set controls to accept nonzero control characters."""
         data = self._read_prompt(4, True, "", None, echo, newline, False, mask, cancel, deadline,
                                  controls=controls)
         return None if data is None else data.decode()

@@ -229,7 +229,7 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder, policy):
                     if not chunk:
                         raise AssertionError(f"closed during warning {output!r}")
                     output.extend(chunk)
-                keys = b"\bX\r\n\x1b[A\b\x05p"
+                keys = b"\bX\r\n\x7f\x1b[A\b\x05p"
             if scenario == "prompt":
                 peer.sendall(b"pass\bS\r")
                 # Hold back LF until the first read has actually returned.

@@ -432,7 +432,8 @@ Send CRLF on completion, including an invalid response. Independent of echo.
 
 ### `OD_READ_NO_EDIT`
 
-Ignore Backspace and DEL. Normally these erase one input character.
+Ignore Backspace during line editing. Remote DEL (`0x7F`) is decoded
+as an extended Delete key and skipped even when editing is enabled.
 
 ### `OD_READ_DISCARD`
 
@@ -442,7 +443,9 @@ last accepted character. Integer validation always checks the full answer.
 ### `OD_READ_CONTROLS`
 
 When reading one unrestricted character, return controls including
-Backspace and DEL. Skip NUL and extended keys. Cancellation takes priority.
+Backspace and Ctrl-A. Remote DEL (`0x7F`) is decoded as an extended
+Delete key before the prompt sees it. Skip NUL and all extended keys.
+Cancellation takes priority for character events.
 
 ### `OD_READ_UTF8`
 
