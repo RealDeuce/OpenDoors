@@ -1,4 +1,4 @@
-"""Script a disposable BBSDEV, DOOR32, GAP or Wildcat caller against a door executable in any language."""
+"""Script a disposable BBSDEV, DOORDROP, DOOR32, GAP or Wildcat caller against a door executable in any language."""
 
 from collections import deque
 from collections.abc import Iterable, Mapping, Sequence
@@ -100,6 +100,7 @@ class Reply:
     interval: float = 0
     signal: Event | None = None
     wait_for: Event | None = None
+    half_close: bool = False
 
     def __post_init__(self) -> None:
         if not isinstance(self.data, bytes):
@@ -155,6 +156,8 @@ def _exchange(child: subprocess.Popen[bytes], stream: socket.socket, peer: socke
                     break
                 if isinstance(keys, Reply):
                     keys._send(peer, end)
+                    if keys.half_close:
+                        peer.shutdown(socket.SHUT_WR)
                 elif keys:
                     peer.settimeout(remaining)
                     peer.sendall(keys)
@@ -184,11 +187,12 @@ def run_door(command: Sequence[str | os.PathLike[str]],
              user: str = "Ada", user_id: str | None = None, node: int = 1,
              security: int = 42, columns: int = 80, rows: int = 25,
              ansi: bool = False, encoding: str = "IBM437",
-             drop_format: str = "bbsdev", extensions: Sequence[str] = ()) -> DoorRun:
+             drop_format: str = "bbsdev", extensions: Sequence[str] = (),
+             continuations: Sequence[str] = (), user_number: int | None = None) -> DoorRun:
     """Launch a fresh process with a loopback socket and a private drop file.
 
     With drop_format="door32", use {drop} and {handle} as whole arguments
-    for the type-2 DOOR32.SYS path and inherited socket number. Optional
+    for the type-2 DOOR32.SYS path and inherited socket number.
     A blank user_id writes an empty account line. None uses the node.
     Extensions append CP437 lines. Reply supports timed and synchronized sends.
 
@@ -206,18 +210,33 @@ def run_door(command: Sequence[str | os.PathLike[str]],
     for index, (prompt, keys) in enumerate(script):
         if not isinstance(prompt, bytes) or not isinstance(keys, (bytes, Reply, type(None))):
             raise TypeError("use byte prompts and byte responses, Reply or None")
-        if keys is None and index + 1 != len(script):
+        if (keys is None or isinstance(keys, Reply) and keys.half_close) and index + 1 != len(script):
             raise ValueError("disconnect must be the last step")
-    if drop_format not in ("bbsdev", "door32", "gap", "wildcat"):
-        raise ValueError("choose bbsdev, door32, gap or wildcat")
+    if drop_format not in ("bbsdev", "doordrop", "door32", "gap", "wildcat"):
+        raise ValueError("choose bbsdev, doordrop, door32, gap or wildcat")
     telnet = drop_format == "door32"
     door_sys = drop_format in ("gap", "wildcat")
     if isinstance(extensions, (bytes, str)) or (extensions and not telnet):
         raise ValueError("extensions require a sequence of DOOR32 lines")
     if any(not isinstance(line, str) or any(c in line for c in "\r\n\0") for line in extensions):
         raise ValueError("supply single lines without CR, LF or NUL")
+    if isinstance(continuations, (str, bytes)) or (continuations and not door_sys):
+        raise ValueError("continuations require a sequence of DOOR.SYS lines")
+    if any(not isinstance(line, str) or "," not in line or len(line) > 254
+           or any(c in line for c in "\r\n\0\x1a") for line in continuations):
+        raise ValueError("each continuation must be a single comma-separated line")
+    if len(continuations) > (12 if drop_format == "wildcat" else 33):
+        raise ValueError("DOOR.SYS exceeds 64 lines")
+    if user_number is not None and (drop_format != "doordrop" or type(user_number) is not int
+                                    or not 0 <= user_number <= 2147483647):
+        raise ValueError("user_number requires DOORDROP and an account in 0..2147483647")
     if user_id is None:
         user_id = str(node) if telnet or door_sys else f"ID-{node}"
+    if drop_format == "doordrop":
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}", user_id):
+            raise ValueError("invalid DOORDROP key")
+        if type(security) is not int or security > 99 or len(("USER_REALNAME=" + user).encode()) > 255:
+            raise ValueError("invalid DOORDROP level or name")
     if door_sys:
         if encoding != "IBM437" or columns != 80:
             raise ValueError("DOOR.SYS uses IBM437 and 80 columns")
@@ -256,11 +275,24 @@ def run_door(command: Sequence[str | os.PathLike[str]],
                 "1", "01/01/24", "2700", "45", "GR" if ansi else "NG", str(rows),
                 "N", "0", "Z", "01/01/30", user_id, "Z", "0", "0", "0", "0",
             ]
+            lines[23:23] = continuations
             if drop_format == "wildcat":
                 lines += ["01/01/80", "main", "general", "Operator", user, "23:59",
                           "Y", "N", "Y", "0", "0", "01/01/24", "12:00", "11:00",
                           "0", "0", "0", "0", "Fixture", "0", "0"]
             record = ("\r\n".join(lines) + "\r\n").encode("cp437")
+        elif drop_format == "doordrop":
+            path = root / "DOORDROP.INI"
+            record = (
+                "[file]\nFILE_TIME=2026-01-01T00:00:00Z\nFILE_UTF8=1\n"
+                f"[system]\nSYS_SOFTWARE=Fixture\nSYS_NODE_NUM={node}\nSYS_OP=Operator\nSYS_NAME=Example BBS\n"
+                f"[comm]\nCOMM_TYPE=socket\nCOMM_HANDLE={stream.fileno()}\n"
+                f"COMM_CHARSET={'CP437' if encoding == 'IBM437' else encoding}\n"
+                f"[user]\nUSER_ALIAS={user}\nUSER_REALNAME={user}\nUSER_KEY={user_id}\n"
+                f"USER_NUMBER={node if user_number is None else user_number}\n"
+                f"[terminal]\nTERM_TYPE={'ansi' if ansi else 'ascii'}\nTERM_ROWS={rows}\nTERM_COLS={columns}\n"
+                f"[session]\nTIME_LEFT=2700\nLOCAL_DISPLAY=0\n[x-sbbs]\nX_SBBS_LEVEL={security}\n"
+            ).encode()
         elif telnet:
             path = root / "door32.sys"
             record = (
@@ -287,8 +319,10 @@ def run_door(command: Sequence[str | os.PathLike[str]],
         if env:
             environment.update(env)
         environment["OPENDOORS_LOCAL_DISPLAY"] = "off"
-        if telnet or door_sys:
+        if telnet or door_sys or drop_format == "doordrop":
             environment.pop("BBSDEV_DRP", None)
+            if drop_format == "doordrop":
+                environment["DOORDROP_INI"] = str(path)
         else:
             environment["BBSDEV_DRP"] = str(path)
         transcript = bytearray()

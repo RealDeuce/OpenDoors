@@ -14,6 +14,54 @@ def program(source):
 
 
 class Callers(unittest.TestCase):
+    def test_doordrop_line_width(self):
+        with self.assertRaises(ValueError):
+            run_door(program("pass"), drop_format="doordrop", user="x" * 242)
+        with self.assertRaises(ValueError):
+            run_door(program("pass"), drop_format="doordrop", security=None)
+
+        with self.assertRaises(ValueError):
+            run_door(program("pass"), drop_format="doordrop", user_number=2147483648)
+
+    def test_half_close_and_doordrop(self):
+        from opendoors.testing import Reply
+        child = program(r"""
+            from opendoors import Door
+            with Door.from_args(silent=True) as d:
+                d.print("ready")
+                assert d.read_char() == "x" and d.read_char() == "q"
+                d.print("saved")
+        """)
+        for fmt in ("bbsdev", "doordrop"):
+            result = run_door(child, [(b"ready", Reply(b"xq", half_close=True))], drop_format=fmt)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(b"saved", result.transcript)
+        with self.assertRaises(ValueError):
+            run_door(child, [(b"", Reply(b"", half_close=True)), (b"", b"")])
+
+    def test_continuations(self):
+        child = program("""
+            from opendoors import Door
+            with Door.from_args(silent=True) as door:
+                assert door.launch_info.source_number == '42'
+        """)
+        r = run_door(child + ["--drop", "{drop}"], drop_format="gap", user_id="42",
+                     continuations=["1,2", "3,4"])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.returned_drop.splitlines()[23:25], [b"1,2", b"3,4"])
+
+    def test_environment_stdio_validation(self):
+        child = program("""
+            from opendoors import Door
+            try:
+                with Door.from_args(silent=True, local_stdio=True):
+                    raise AssertionError("admitted socket")
+            except ValueError:
+                print("rejected")
+        """)
+        result = run_door(child)
+        self.assertIn(b"rejected", result.stdout, result.stderr)
+
     def test_plain_clear_after_color(self):
         child = program(r"""
             from opendoors import Door

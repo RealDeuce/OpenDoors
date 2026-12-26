@@ -1,8 +1,29 @@
 # Scripted callers
 
 Use `opendoors.testing` from the Python package to drive an executable
-written in any of the five languages. Choose a BBSDEV, GAP or Wildcat socket launch or
+written in any of the five languages. Choose a BBSDEV, DOORDROP, GAP or Wildcat socket launch or
 a type-2 DOOR32 Telnet caller. The test process never opens its own door session.
+
+## DOORDROP and orderly EOF
+
+```python
+from opendoors.testing import Reply, run_door
+
+result = run_door([executable], [(b"ready", Reply(b"xq", half_close=True))],
+                  drop_format="doordrop", user_id="shop-42", user_number=42)
+assert result.returncode == 0
+assert b"saved" in result.transcript
+```
+
+This example assumes a door that reads two keys after printing `ready`
+and confirms the save. `half_close=True` sends the final response, then
+closes only the caller's write side. The harness keeps reading the door's
+output. Only the last step may half-close or disconnect.
+
+The DOORDROP fixture uses a UTF-8 file and a raw socket. The key defaults
+to `ID-{node}`. Use up to 64 ASCII letters, digits, dots, underscores and
+hyphens, starting with a letter or digit. The independent account
+accepts 0 through 2147483647 and defaults to the node. This format accepts security levels 0 to 99.
 
 ## DOOR.SYS round trips
 
@@ -22,6 +43,11 @@ for layout in ("gap", "wildcat"):
     assert run.returned_drop is not None
     assert run.returned_drop.splitlines()[25] == account.encode("ascii")
 ```
+
+To exercise wrapped conference lists, supply `continuations=("1,2", "3,4")`.
+Each entry adds one comma-bearing line before the protocol field. All later
+physical line numbers shift by that count. The 64-line limit leaves room
+for 33 continuations in GAP and 12 in Wildcat.
 
 This example assumes a child that exits without waiting for a response.
 Supply scripted replies when testing an interactive game.
@@ -69,7 +95,7 @@ with TemporaryDirectory() as game:
 
 ## Coordinate and pace replies
 
-Use `Reply(data, delay=0, interval=0, signal=None, wait_for=None)` as a
+Use `Reply(data, delay=0, interval=0, signal=None, wait_for=None, half_close=False)` as a
 response. When the prompt matches, the harness sets the `signal` event,
 waits for `wait_for`, delays the first byte, then waits `interval` between
 bytes. Delays are finite nonnegative seconds. Each wait counts against
@@ -172,7 +198,7 @@ DOOR32 accepts extension lines.
 run_door(command, steps=(), *, cwd=None, env=None, timeout=12,
          user="Ada", user_id=None, node=1, security=42,
          columns=80, rows=25, ansi=False, encoding="IBM437",
-         drop_format="bbsdev", extensions=()) -> DoorRun
+         drop_format="bbsdev", extensions=(), continuations=(), user_number=None) -> DoorRun
 ```
 
 Pass an argument sequence, with the executable first. Use absolute paths.
@@ -197,7 +223,7 @@ terminal escapes and echoed input. The harness performs no Telnet negotiation.
 Use single-line names and IDs without surrounding whitespace. Names
 must be nonempty. Only DOOR32 accepts an empty ID. For BBSDEV the default ID is `ID-` followed by the node. Node and dimensions
 range from 1 through 65535. Security ranges from 0 through 65535. Choose
-`IBM437` or `UTF-8` for the terminal. The record itself uses UTF-8.
+`IBM437` or `UTF-8` for the terminal. BBSDEV and DOORDROP records use UTF-8. DOOR32 and DOOR.SYS use CP437.
 
 ## Results and failures
 
