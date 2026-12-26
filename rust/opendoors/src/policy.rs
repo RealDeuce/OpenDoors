@@ -1,6 +1,37 @@
 use crate::{Door, DoorBuilder, Error, Result};
 use std::time::Duration;
 
+/// Outcome of returning caller data to the BBS.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+#[repr(u8)]
+pub enum WritebackIssue {
+    /// No reported failure, including skipped updates.
+    None,
+    /// The primary or companion disappeared or changed.
+    Stale,
+    /// Other drop-file return failure.
+    Io,
+}
+
+/// Owned snapshot of a completed drop-file return.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct WritebackInfo {
+    /// Native code, as returned by [writeback_error].
+    pub code: i32,
+    /// Failure category.
+    pub issue: WritebackIssue,
+    /// Affected host path when available.
+    pub path: Option<std::path::PathBuf>,
+    /// C runtime errno when available.
+    pub system_error: Option<i32>,
+}
+
+/// Read the accounting outcome after explicit or automatic shutdown.
+pub fn writeback_info() -> Option<WritebackInfo> {
+    crate::backend::writeback_info()
+}
+
 /// Unix stream behavior after consuming all buffered input.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum EofPolicy {

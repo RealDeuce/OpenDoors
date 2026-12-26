@@ -628,6 +628,7 @@ function	od_get_answer	windows,unix,dos16,dos32	adapter	Legacy byte queue and ch
 function	od_get_cursor	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
 function	od_get_dropfile_path	windows,unix,dos16,dos32	adapter	Drop file path	check_abi.py,caller.rs
 function	od_get_writeback_error	windows,unix,dos16,dos32	adapter	Shutdown accounting	check_abi.py,policy.rs
+function	od_get_writeback_info	windows,unix,dos16,dos32	adapter	Shutdown accounting	check_abi.py,policy.rs
 function	od_get_exit_info	windows,unix,dos16,dos32	adapter	Shutdown snapshot	check_abi.py,policy.rs
 function	od_get_input	windows,unix,dos16,dos32	adapter	Session clock and translated or raw events	check_abi.py,input.rs
 function	od_get_input_until	windows,unix,dos16,dos32	adapter	Session clock and translated or raw events	check_abi.py,input.rs
@@ -817,6 +818,9 @@ constant	OD_DROP_AMBIGUOUS	windows,unix,dos16,dos32	adapter	Inspection modes and
 constant	OD_DROP_MISMATCH	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
 constant	OD_DROP_INVALID	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
 constant	OD_DROP_IO	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
+constant	OD_WRITEBACK_OK	windows,unix,dos16,dos32	adapter	Writeback results	check_abi.py,policy.rs
+constant	OD_WRITEBACK_STALE	windows,unix,dos16,dos32	adapter	Writeback results	check_abi.py,policy.rs
+constant	OD_WRITEBACK_IO	windows,unix,dos16,dos32	adapter	Writeback results	check_abi.py,policy.rs
 function	od_get_dropfile_source	windows,unix,dos16,dos32	adapter	Source fields before initialization and overrides	check_abi.py,caller.rs
 function	od_get_dropfile_transport	windows,unix,dos16,dos32	adapter	Typed transport before overrides	check_abi.py,caller.rs
 type	tODDropSource	windows,unix,dos16,dos32	adapter	Source fields before initialization and overrides	check_abi.py,caller.rs

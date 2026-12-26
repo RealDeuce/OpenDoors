@@ -7,7 +7,7 @@ pub const OD_HAS_DROP_INSPECTION: u32 = 1;
 pub const OD_HAS_INCREMENTAL_INPUT: u32 = 1;
 pub const OD_HAS_TERMINAL_GEOMETRY: u32 = 1;
 pub const OD_HAS_FILE_LOCK: u32 = 1;
-pub const OD_API_REVISION: u32 = 6;
+pub const OD_API_REVISION: u32 = 7;
 pub const OD_BITMAP_MOUSE_LEFT: u32 = 1;
 pub const OD_BITMAP_MOUSE_MIDDLE: u32 = 2;
 pub const OD_BITMAP_MOUSE_RIGHT: u32 = 4;
@@ -31,6 +31,9 @@ pub const OD_DROP_AMBIGUOUS: u32 = 2;
 pub const OD_DROP_MISMATCH: u32 = 3;
 pub const OD_DROP_INVALID: u32 = 4;
 pub const OD_DROP_IO: u32 = 5;
+pub const OD_WRITEBACK_OK: u32 = 0;
+pub const OD_WRITEBACK_STALE: u32 = 1;
+pub const OD_WRITEBACK_IO: u32 = 2;
 pub const OD_TRANSPORT_UNKNOWN: u32 = 0;
 pub const OD_TRANSPORT_LOCAL: u32 = 1;
 pub const OD_TRANSPORT_STDIO: u32 = 2;
@@ -874,6 +877,13 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     pub fn od_get_writeback_error() -> INT;
+}
+unsafe extern "C" {
+    pub fn od_get_writeback_info(
+        path: *mut *const ::std::os::raw::c_char,
+        issue: *mut INT,
+        reason: *mut INT,
+    ) -> INT;
 }
 unsafe extern "C" {
     pub fn od_get_exit_info() -> *const tODExitInfo;

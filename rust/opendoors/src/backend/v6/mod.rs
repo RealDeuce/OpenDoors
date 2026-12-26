@@ -64,6 +64,38 @@ static EXITING: AtomicBool = AtomicBool::new(false);
 
 static EXIT_INFO: std::sync::OnceLock<crate::ExitInfo> = std::sync::OnceLock::new();
 
+pub(crate) fn writeback_info() -> Option<crate::WritebackInfo> {
+    use crate::WritebackIssue;
+    let mut path = std::ptr::null();
+    let (mut issue, mut reason) = (0, 0);
+    // SAFETY: All outputs are valid and the native result is published atomically.
+    let code = unsafe { sys::od_get_writeback_info(&mut path, &mut issue, &mut reason) };
+    if code < 0 {
+        return None;
+    }
+    let path = (!path.is_null()).then(|| {
+        // SAFETY: A published path is a process-lifetime, immutable C string.
+        let bytes = unsafe { std::ffi::CStr::from_ptr(path) };
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::OsStrExt;
+            std::path::PathBuf::from(std::ffi::OsStr::from_bytes(bytes.to_bytes()))
+        }
+        #[cfg(windows)]
+        std::path::PathBuf::from(bytes.to_string_lossy().into_owned())
+    });
+    Some(crate::WritebackInfo {
+        code,
+        issue: match issue as u32 {
+            sys::OD_WRITEBACK_OK => WritebackIssue::None,
+            sys::OD_WRITEBACK_STALE => WritebackIssue::Stale,
+            _ => WritebackIssue::Io,
+        },
+        path,
+        system_error: (reason != 0).then_some(reason),
+    })
+}
+
 pub(crate) fn writeback_error() -> Option<i32> {
     // SAFETY: This only loads the process-wide atomic result.
     let code = unsafe { sys::od_get_writeback_error() };

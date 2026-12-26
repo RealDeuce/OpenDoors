@@ -127,6 +127,11 @@ impl AsyncDoor {
         self.submit(move |state| work(state.active()?))?.await
     }
 
+    /// Read [crate::writeback_info] after explicit or automatic shutdown.
+    pub fn writeback_info(&self) -> Option<crate::WritebackInfo> {
+        crate::writeback_info()
+    }
+
     /// Read the [crate::writeback_error] after explicit or automatic shutdown.
     pub fn writeback_error(&self) -> Option<i32> {
         crate::writeback_error()

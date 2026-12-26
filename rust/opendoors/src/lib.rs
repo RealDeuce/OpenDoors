@@ -89,8 +89,9 @@ pub use output::{
     ColorMarkup, ColorWord, Destination, FileDisplay, ListingColors, Pager, SendError,
 };
 pub use policy::{
-    exit_info, writeback_error, EofPolicy, ExitInfo, ExitLevels, ExitPolicy, ExitReason, Feature,
-    Graphics, PagePolicy, Paging, SessionPolicy, Shutdown, StatusLine, TimeBudget, TimeSource,
+    exit_info, writeback_error, writeback_info, EofPolicy, ExitInfo, ExitLevels, ExitPolicy,
+    ExitReason, Feature, Graphics, PagePolicy, Paging, SessionPolicy, Shutdown, StatusLine,
+    TimeBudget, TimeSource, WritebackInfo, WritebackIssue,
 };
 pub use popup::{Border, DisplayStyle, Popup, PopupMenu, PopupResult};
 pub use process::Program;
@@ -138,6 +139,11 @@ impl Door {
     /// Configure a door without entering the native library.
     pub fn builder() -> DoorBuilder {
         DoorBuilder::default()
+    }
+
+    /// Read [crate::writeback_info] after explicit or automatic shutdown.
+    pub fn writeback_info(&self) -> Option<crate::WritebackInfo> {
+        crate::writeback_info()
     }
 
     /// Read the [crate::writeback_error] after explicit or automatic shutdown.
