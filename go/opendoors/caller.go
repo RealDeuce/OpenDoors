@@ -282,6 +282,42 @@ type TimeBudget struct {
 	Source    TimeSource
 }
 
+// LaunchInfo reports the active format, locality and original account fields.
+// Empty strings mean absent. ID does not replace the existing User.ID save key.
+type LaunchInfo struct {
+	Format     DropFormat
+	Local      bool
+	ID, Number string
+}
+
+// LaunchInfo reads only the launch classification and source identity.
+func (d *Door) LaunchInfo() (LaunchInfo, error) {
+	s, err := d.enter()
+	if err != nil {
+		return LaunchInfo{}, err
+	}
+	defer s.mu.Unlock()
+	format, local, id, number := native.LaunchInfo()
+	if format < 0 {
+		return LaunchInfo{}, ErrNative
+	}
+	return LaunchInfo{DropFormat(format), local, id, number}, nil
+}
+
+// SampleTime returns the effective budget and the elapsed session time used to compute it.
+func (d *Door) SampleTime() (TimeBudget, time.Duration, error) {
+	s, err := d.enter()
+	if err != nil {
+		return TimeBudget{}, 0, err
+	}
+	defer s.mu.Unlock()
+	source, seconds, at, ms, code := native.SampleTime()
+	if err = s.result("sample time", code); err != nil {
+		return TimeBudget{}, 0, err
+	}
+	return TimeBudget{time.Duration(seconds) * time.Second, TimeSource(source)}, time.Duration(at)*time.Second + time.Duration(ms)*time.Millisecond, nil
+}
+
 // EffectiveTime compares the minute balance and active deadlines without polling.
 func (d *Door) EffectiveTime() (TimeBudget, error) {
 	s, err := d.enter()

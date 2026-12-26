@@ -41,6 +41,20 @@ const (
 	TimeDoor      = C.OD_TIME_DOOR
 )
 
+func LaunchInfo() (int, bool, string, string) {
+	var local C.BOOL
+	var id, number *C.char
+	format := C.od_get_launch_info(&local, &id, &number)
+	return int(format), local != 0, C.GoString(id), C.GoString(number)
+}
+
+func SampleTime() (int, uint32, uint32, uint16, int) {
+	var seconds, at C.DWORD
+	var ms C.WORD
+	source := C.od_sample_time(&seconds, &at, &ms)
+	return int(source), uint32(seconds), uint32(at), uint16(ms), int(C.odgo_boolean(C.int(flag(source != C.OD_TIME_ERROR))))
+}
+
 func EffectiveTime() (int, uint32, int) {
 	var seconds C.DWORD
 	source := C.od_effective_time(&seconds)
@@ -204,6 +218,22 @@ func Inspect(path string, mode int, formats []byte) (*Record, int, string) {
 		C.GoString(r.number), C.GoString(r.node), C.GoString(r.connection), C.GoString(r.endpoint)}
 	runtime.AddCleanup(result, func(p *C.tODCaller) { C.od_free_dropfile(p) }, r)
 	return result, 0, ""
+}
+
+type Transport struct {
+	Method             string
+	Handle             uintptr
+	Baud               uint32
+	HasHandle, HasBaud bool
+}
+
+func (r *Record) Transport() Transport {
+	defer runtime.KeepAlive(r)
+	var t C.tODTransport
+	if C.od_get_dropfile_transport(r.ptr, &t) == 0 || t.method == C.OD_TRANSPORT_UNKNOWN {
+		return Transport{}
+	}
+	return Transport{C.GoString(r.ptr.connection), uintptr(t.handle), uint32(t.baud), t.has_handle != 0, t.has_baud != 0}
 }
 
 type Source struct {

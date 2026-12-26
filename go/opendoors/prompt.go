@@ -137,6 +137,15 @@ func (d *Door) Select(items []string, pageSize int, o ReadOptions) (int, error) 
 
 // ReadInt accepts an optional sign and decimal digits in the inclusive range.
 func (d *Door) ReadInt(minimum, maximum int32, o IntOptions) (int32, error) {
+	return d.readInt(minimum, maximum, o, -1)
+}
+
+// ReadIntStyled uses a temporary PC attribute for Invalid retry messages.
+func (d *Door) ReadIntStyled(minimum, maximum int32, o IntOptions, attribute byte) (int32, error) {
+	return d.readInt(minimum, maximum, o, int(attribute))
+}
+
+func (d *Door) readInt(minimum, maximum int32, o IntOptions, attribute int) (int32, error) {
 	s, err := d.enter()
 	if err != nil {
 		return 0, err
@@ -154,7 +163,7 @@ func (d *Door) ReadInt(minimum, maximum int32, o IntOptions) (int32, error) {
 		}
 		invalid = &msg
 	}
-	value, status, code := native.Integer(minimum, maximum, o.Default, invalid, opts)
+	value, status, code := native.Integer(minimum, maximum, o.Default, invalid, opts, attribute)
 	return value, s.promptResult(status, code)
 }
 

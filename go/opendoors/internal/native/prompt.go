@@ -144,7 +144,7 @@ func Select(labels []string, pageSize int, options PromptOptions) (int, int, int
 	return int(index), int(status), int(C.odgo_boolean(flag(status != C.OD_READ_ERROR)))
 }
 
-func Integer(minimum, maximum int32, fallback *int32, invalid *string, options PromptOptions) (int32, int, int) {
+func Integer(minimum, maximum int32, fallback *int32, invalid *string, options PromptOptions, attr int) (int32, int, int) {
 	o := options.native()
 	if fallback != nil {
 		o.flags |= C.OD_READ_DEFAULT
@@ -162,7 +162,12 @@ func Integer(minimum, maximum int32, fallback *int32, invalid *string, options P
 	_, _, _, _, utf := Terminal()
 	C.odgo_begin()
 	C.od_set_input_utf8(C.BOOL(flag(utf)))
-	status := C.od_read_integer(&value, C.INT32(minimum), C.INT32(maximum), msg, &o)
+	var status C.INT
+	if attr < 0 {
+		status = C.od_read_integer(&value, C.INT32(minimum), C.INT32(maximum), msg, &o)
+	} else {
+		status = C.od_read_integer_styled(&value, C.INT32(minimum), C.INT32(maximum), msg, &o, C.INT(attr))
+	}
 	C.od_set_input_utf8(0)
 	if status == C.OD_READ_ERROR {
 		return 0, 0, int(C.odgo_boolean(0))

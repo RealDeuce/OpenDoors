@@ -123,6 +123,48 @@ type DropSource struct {
 	ANSI, Avatar, RIP, LocalDisplay                                                                *bool
 }
 
+// DropTransport names the original connection before overrides.
+type DropTransport string
+
+const (
+	TransportUnknown   DropTransport = ""
+	TransportLocal     DropTransport = "local"
+	TransportStdio     DropTransport = "stdio"
+	TransportSerial    DropTransport = "serial"
+	TransportWinSerial DropTransport = "winserial"
+	TransportSocket    DropTransport = "socket"
+	TransportTelnet    DropTransport = "telnet"
+	TransportHandle    DropTransport = "handle"
+	TransportUART      DropTransport = "uart"
+	TransportFOSSIL    DropTransport = "fossil"
+)
+
+// Transport reports the method declared in the file.
+func (d *DropRecord) Transport() DropTransport {
+	if d == nil || d.record == nil {
+		return TransportUnknown
+	}
+	return DropTransport(d.record.Transport().Method)
+}
+
+// Handle returns an inherited handle, excluding port numbers and local placeholders.
+func (d *DropRecord) Handle() (uintptr, bool) {
+	if d == nil || d.record == nil {
+		return 0, false
+	}
+	t := d.record.Transport()
+	return t.Handle, t.HasHandle
+}
+
+// BaudRate reports a numeric connection rate, including an explicit zero.
+func (d *DropRecord) BaudRate() (uint32, bool) {
+	if d == nil || d.record == nil {
+		return 0, false
+	}
+	t := d.record.Transport()
+	return t.Baud, t.HasBaud
+}
+
 // Source reads the saved record independently of edits to the exported copies.
 func (d *DropRecord) Source() (DropSource, error) {
 	if d == nil || d.record == nil {

@@ -160,6 +160,11 @@ func main() {
 		}
 		switch scenario {
 		case "identity":
+			handle, hasHandle := r.Handle()
+			baud, hasBaud := r.BaudRate()
+			if r.Transport() != od.TransportTelnet || !hasHandle || handle != 0 || !hasBaud || baud != 38400 {
+				panic("transport")
+			}
 			if *saved.Baud != "38400" || saved.LocalDisplay != nil {
 				panic("source rate")
 			}
@@ -258,6 +263,10 @@ func main() {
 			}
 			if od.FitText(" \033R\000enée\177🔑! ", 5) != "Renée" || u.DisplayName() != "Mixedcase" || !t.Fits(80, 23) || t.Fits(80, 24) {
 				panic("text")
+			}
+			info := value(d.LaunchInfo())
+			if info.Format != od.DropDoor32 || info.Local || info.Number != "65553" || info.ID != info.Number {
+				panic("launch")
 			}
 			fmt.Fprintf(os.Stderr, "@identity %s|%s|%s\n", u.ID.Bytes(), u.NameBytes(), u.Alias)
 			check(d.UpdateSettings(func(settings *od.Settings) error {
@@ -554,7 +563,7 @@ func main() {
 		}
 		if scenario == "integer" {
 			retry, defaultPrice := "!", int32(11)
-			if value(d.ReadInt(5, 20, od.IntOptions{Invalid: &retry})) != 18 {
+			if value(d.ReadIntStyled(5, 20, od.IntOptions{Invalid: &retry}, 14)) != 18 {
 				panic("retry")
 			}
 			if value(d.ReadInt(5, 20, od.IntOptions{Default: &defaultPrice})) != 11 {
@@ -767,7 +776,11 @@ func main() {
 			} else {
 				check(d.SetDoorTimeLimit(limit, time.Second))
 			}
-			budget := value(d.EffectiveTime())
+			budget, at, err := d.SampleTime()
+			check(err)
+			if at > value(d.Elapsed()) {
+				panic("future sample")
+			}
 			if scenario == "limit" && (budget.Source != od.TimeDoor || budget.Remaining != limit) ||
 				scenario == "hostcut" && (budget.Source != od.TimeHost || budget.Remaining != time.Second) {
 				panic("wrong limiting factor")
