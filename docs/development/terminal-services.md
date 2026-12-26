@@ -83,12 +83,15 @@ send full Unicode scalars, wide glyphs and palette indices. Enable wide
 glyphs only with UTF-8.
 
 ```cpp
-od::canvas_mode requested{true, true, true};
-auto caps = editor.capabilities(frame, requested);
-if (caps.bmp_only) {
-    frame.put(0, 0, {U'♔', 1, 14, 213, 4});
+{
+    od::local_terminal editor;
+    od::canvas_mode requested{true, true, true};
+    auto caps = editor.capabilities(frame, requested);
+    char32_t king = caps.bmp_only ? U'♔' : U'🨀';
+    frame.put(0, 0, {king, 1, 14, 213, 4});
+    editor.present(frame, requested);
+    editor.close();
 }
-editor.present(frame, requested);
 ```
 
 Query [C](../reference/api/od_canvas_capabilities.md),

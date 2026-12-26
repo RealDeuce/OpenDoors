@@ -76,7 +76,7 @@ Except on disconnect or timeout, the door waits for a choice from the caller. Th
 | Case | Additional observation |
 | --- | --- |
 | `editor` | A controlling terminal accepts a frame, split Up and an accented key. Close, reopen and start the door with redirected standard input intact. |
-| `canvas` | The DOOR32 transcript shows one indexed UTF-8 frame, no repeat for an unchanged frame, a wide glyph replaced by a narrow glyph and a space, and a switch to classic output. |
+| `canvas` | Query capabilities before drawing. Compare indexed UTF-8 and classic Telnet packets, moved and repeated frames, right-edge and offscreen clipping, and replacement of a wide glyph. |
 | `batch`, `batch-plain` | A batch preserves literal cells while reducing repeated colors. The `literal` and `fallback` cases check inline pauses with and without color. |
 | `on-demand` | Navigate and cancel with custom AVATAR labels and prompts beyond 65,535 records. The client supplies only the current page. |
 | `page-nvt`, `page-binary`, `page-raw` | Compare every split point and repeated finish with the protocol-specific transcript. |
@@ -89,6 +89,7 @@ Except on disconnect or timeout, the door waits for a choice from the caller. Th
 | `handle` | Before startup the stream probe identifies the socket and rejects the diagnostics pipe. Explicit device mode still wins. Native acceptance also probes a null device and sends through the borrowed socket afterward. |
 | `primary` | Skip SYSINFO.DAT, restore the 45-minute primary balance and rewrite DOOR.SYS. |
 | `readonly`, `readonly-lost`, `readonly-limit` | Keep both files byte-identical while using the companion's 27 minutes. Check normal return, loss with RIP active and no startup clear, and expiration during paging after a five-minute adjustment. |
+| `local-serial` | Use an inherited Unix pseudoterminal on DOOR32 type 1 with zero baud. Keep node 7, caller and file. Verify the prompt and reply use that descriptor and stdout stays empty. |
 | `local-stream` | Use a numbered Unix stdio caller on node 7 with the display off. Verify prompt delivery and read-only startup. The native EOF tests also compare classification and default writeback. |
 | `edit-warning`, `mask-warning`, `silent-warning` | Send an unrepresentable scalar and excess input, wait for the warning and finish editing. Backspace removes the last accepted byte and the answer is `aX`. The mask and silent cases expose no answer bytes. The next character reads skip paired LF and Up and accept Backspace and Ctrl-E. |
 | `deadline` | A deadline at session time zero expires inside the setter with custom text and restores all 45 minutes. The `readonly-limit` variant checks custom text during operator paging and `hostcut` checks the earlier host budget. |
@@ -209,10 +210,9 @@ reusable 20-line record.
   as local before reservations start. Preserve the descriptor for I/O,
   leave the caller and node intact and check EOF, writeback and
   descriptor ownership. Keep remote sockets and Telnet unaffected.
-* Strict DOOR32 inspection requires eleven lines and an account number.
-  Evaluate opt-in compatibility with trailing lines or a blank number
-  separately. A missing identifier must remain distinguishable from
-  account zero. Keep freshness, DOS conversions, byte-range locking,
+* Inspection now permits trailing DOOR32 lines. An explicit
+  [blank-account option](../guides/launcher-options.md#validate-before-opening)
+  preserves an empty source ID and number, distinct from account zero. Keep freshness, DOS conversions, byte-range locking,
   selective writeback and the save loop in Iron Ox.
 
 **Sherlock** removed its timer and input wrapper. Trials confirmed the
@@ -226,7 +226,7 @@ contention produced a timeout.
 The maintainer reported no blocker. The probe `08 7F 1B 5B 41 01 5A`
 returned `08 01 5A` on BBSDEV and DOOR32. The decoder turns DEL and Up
 into extended keys. The [character reader](../reference/go/Door-ReadChar.md)
-skips both. Review an opt-in CP437 character filter that skips
+skips both. The opt-in CP437 character filter skips
 unrepresentable input before echo, preserves the deadline and leaves
 Unicode reads and bounded integer validation unchanged.
 
@@ -264,11 +264,11 @@ PostgreSQL remain unverified.
   160×48. Test an explicit canvas origin with the same logical grid,
   including moves, clipping, resize and ownership of the old area.
   Compare bytes for initial and incremental frames separately.
-* Consider exposing the active presentation backend's color and
-  character capabilities. Windows direct cell fallback uses classic
-  colors. Confirm the chosen mode on a real console. For a C++
-  `try_lock` convenience, only contention should yield an empty
-  result. Filesystem errors must remain distinguishable.
+* Check [effective capabilities](terminal-services.md#checking-the-effective-mode)
+  before drawing. Confirm classic Windows fallback on a real console.
+  The [C++ lock helper](../reference/cpp/file_lock-try_lock.md) returns
+  an empty result only for contention. Filesystem errors retain their
+  diagnostics.
 
 ### Session-independent file locks
 

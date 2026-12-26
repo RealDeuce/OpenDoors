@@ -50,6 +50,9 @@ for an executable in any of these languages.
 * Compare [original fields](../reference/rust/DropRecord-source.md)
   before applying the game's freshness and speed rules. Use
   `DropRecord::read` for a known format under a nonstandard name.
+  Test a DOOR32 file with extension lines. When a launcher leaves
+  the account blank, use [explicit compatibility](../reference/rust/DropOptions-allow_blank_account.md)
+  and check the source number before trusting a legacy numeric ID.
   Try a DoorWay file with port -1 and mixed-case DORINFO1.DEF beside
   EXITINFO.BBS.
 * Test `wildcat_companions(false)`, `initial_rip_clear(false)` and

@@ -69,16 +69,17 @@ on FreeBSD. All four maintainers have reported back.
 
 | Port | Status | Remaining review |
 | --- | --- | --- |
-| [Iron Ox](behavior-audit.md#phase-3-feedback-from-the-rust-port) | 43 tests passed | Retry CHAIN.TXT after `b26d927`. Review inherited Unix serial classification and optional DOOR32 compatibility. |
-| [Sherlock](behavior-audit.md#phase-3-feedback-from-sherlock) | No blocker reported | Remote DEL behavior documented. Consider optional CP437 filtering for single characters. |
-| [Potshop](behavior-audit.md#phase-3-feedback-from-the-python-port) | 63 tests passed, no blocker reported | Lower-bound totals documented and tested. |
-| [BBSGolf32](behavior-audit.md#phase-3-feedback-from-bbsgolf32) | Gameplay and local handoff passed | Retry DOOR.SYS ordering and editor keys. Review canvas origin, effective capabilities and C++ lock contention. |
+| [Iron Ox](behavior-audit.md#phase-3-feedback-from-the-rust-port) | 43 tests passed | Retry CHAIN.TXT after `b26d927`. Retry zero-baud serial callers and blank DOOR32 accounts. |
+| [Sherlock](behavior-audit.md#phase-3-feedback-from-sherlock) | No blocker reported | Try CP437 filtering alongside control keys, DEL and deadlines. |
+| [Potshop](behavior-audit.md#phase-3-feedback-from-the-python-port) | 63 tests passed, no blocker reported | Repeat lower-bound selection and compare output bytes. |
+| [BBSGolf32](behavior-audit.md#phase-3-feedback-from-bbsgolf32) | Gameplay and local handoff passed | Retry DOOR.SYS ordering and editor keys. Check centered frames, Windows fallback and immediate contention. |
 
 ### Follow-up to the four trials
 
-Complete these six refinements under Unreleased. Then ask all four
-maintainers to repeat the [port checks](../guides/porting-6.5.md).
-Keep the remote DEL interpretation and strict numeric input.
+These six refinements are implemented under Unreleased. The next step
+is for all four maintainers to repeat the [port checks](../guides/porting-6.5.md)
+on the same checkout. Remote DEL and strict numeric input retain their
+previous behavior.
 
 1. Extend explicit Unix local classification to inherited non-socket
    streams. Preserve descriptor ownership, session identity and writeback.
@@ -95,7 +96,8 @@ Keep the remote DEL interpretation and strict numeric input.
   with [od_init](../reference/api/od_init.md) and `ODInitPartTwo` reproduced node zero becoming one
   and rejection before reservation. Running `ctest -R stdio_eof_serial`
   in the acceptance build reproduced the startup error with a real pipe.
-  Both owners and the pipe test passed after the fix. Retry local and
+  Both owners and the pipe test passed after the fix. The `local-serial`
+  trial uses a pseudoterminal in all five clients. Retry local and
   remote reservation identities and EOF in Iron Ox.
 * DOOR32. The same owner command for `ODLaunchDoor32` and
   [od_inspect_dropfile_ex](../reference/api/od_inspect_dropfile_ex.md)
@@ -121,6 +123,14 @@ Keep the remote DEL interpretation and strict numeric input.
   the new methods existed. Verify a conflict against the C maintenance
   reader, a successful acquisition and a missing parent directory.
   Existing timeout behavior remains covered.
+
+The binding probes used `c++ -std=c++20 -Iinclude -fsyntax-only`,
+`go build` and `rustc --edition=2021` on the respective
+`tests/behavior/testdata/door` sources. The new calls initially failed
+with missing methods, option fields or arguments. Python rejected the
+blank-account keyword and lacked the new character, canvas and lock
+interfaces. Run `python3 tests/behavior/check.py` for the end-to-end
+checks against a private build of all five clients.
 
 ## Phase 3 implementation plan
 
@@ -438,13 +448,20 @@ Review outstanding items in the [trial table](#phase-3-release-criteria) before 
 
 | Check | FreeBSD result |
 | --- | --- |
-| Five public clients | 303/303 headless, including 270 session scenarios. 308/308 with X11 on Xvfb. |
-| Behavior inventory | 136 of 156 native operations have partial shared evidence. The other 20 have separate reviews. |
-| C and installed SDK C++20 | 124/124 and 92/92 CTests passed. |
+| Five public clients | 275 headless session scenarios, five more with X11 on Xvfb, and 33 help, parser and example checks in each run. |
+| Behavior inventory | 138 of 158 native operations have partial shared evidence. The other 20 have separate reviews. |
+| C and installed SDK C++20 | 125/125 and 92/92 CTests passed. |
 | Go and Rust | Go packages and examples passed. Rust tests with async and binding features, doctests, bundled checks and Rustdoc comparison passed. |
 | Python | 126 tests passed using the locally built extension, including C and Rust interoperability. Strict type checking passed. |
-| Native ownership and ABI | 698/698 functions assigned. 764 C and Rust layout and constant checks agreed. |
+| Native ownership and ABI | 701/701 functions assigned. 768 C and Rust layout and constant checks agreed. |
 | Documentation | Public contract and binding checks, regular and offline strict builds. |
+
+For the follow-up, FreeBSD owner runs included strict coverage. MinGW64
+under Wine and Open Watcom DOS16 and DOS32 under DOSBox exercised the
+affected native owners, including both Windows rendering paths in
+isolation. Wine also ran the console and file-lock acceptance tests.
+Native Windows, Linux, Turbo C, real serial devices and network filesystems
+still need independent confirmation.
 
 The porting examples were checked separately. The Rust retry closure,
 Go timer setup and C++ editor and launch excerpts compile. The Python
