@@ -343,3 +343,49 @@ func TestLaunchMode(t *testing.T) {
 		}
 	}
 }
+
+func TestLaunchPreflight(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Unix stream")
+	}
+	dir := t.TempDir()
+	file := filepath.Join(dir, "DOOR32.SYS")
+	if err := os.WriteFile(file, []byte("2\n7\n57600\nBBS\n17\nAda\nAda\n42\n60\n1\n3\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	rec, err := InspectDropFile(file, DropDoor32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("LC_ALL", "en_US.UTF-8")
+	for _, node := range []*uint16{nil, new(uint16)} {
+		cfg := ConfigEx{Config: Config{Local: true}, Record: rec, Overrides: LaunchOverrides{Node: node}}
+		c, _, err := cfg.resolve()
+		if err != nil || c.Local {
+			t.Errorf("saved remote record inherited local defaults: %+v %v", c, err)
+		}
+	}
+	env := filepath.Join(dir, "nonstandard.dat")
+	t.Setenv("BBSDEV_DRP", env)
+	cfg := ConfigEx{Config: Config{DropFile: file}, Overrides: LaunchOverrides{LocalStdio: true}}
+	for _, method := range []string{"stdio\n", "socket\n7"} {
+		if err := os.WriteFile(env, []byte("1.0\n"+method+"\nCaller\nkey\n80\n25\nY\nN\n1.332\n\nIBM437\nen-US\nFixture BBS\nTest Board\nTest Sysop\n90\n1\nN\n"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if method == "stdio\n" {
+			if err := cfg.Validate(); err != nil {
+				t.Errorf("stdio environment should win: %v", err)
+			}
+			cfg.Overrides.DropFile = file
+			if !errors.Is(cfg.Validate(), ErrInvalidParameter) {
+				t.Error("explicit path should win")
+			}
+			cfg.Overrides.DropFile = ""
+		} else {
+			cfg.DropFile = ""
+			if !errors.Is(cfg.Validate(), ErrInvalidParameter) {
+				t.Error("missed environment socket")
+			}
+		}
+	}
+}

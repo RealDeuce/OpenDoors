@@ -256,6 +256,9 @@ func (cfg ConfigEx) resolve() (Config, LaunchOverrides, error) {
 	} else if v.Mode == LaunchDiscover || v.DropFile != "" || v.Socket != 0 || v.Handle != 0 {
 		c.Local = false
 	}
+	if cfg.Record != nil {
+		c.Local = false
+	}
 	if c.Local {
 		// Only an explicit path can supply a caller for local node zero.
 		c.DropFile = v.DropFile
@@ -264,11 +267,9 @@ func (cfg ConfigEx) resolve() (Config, LaunchOverrides, error) {
 	}
 	if v.LocalStdio {
 		method := cfg.Record.Transport()
-		if cfg.Record == nil && c.DropFile != "" && v.Handle == 0 && v.Socket == 0 {
-			// Only preflight recognizable transports. Native legacy readers can be more permissive.
-			if record, err := (DropOptions{AllowBlankAccount: true}).Detect(c.DropFile, DropNone); err == nil {
-				method = record.Transport()
-			}
+		if cfg.Record == nil && (!c.Local || c.DropFile != "") && v.Handle == 0 &&
+			!native.LocalStdioCompatible(c.DropFile, v.DropFile != "") {
+			return c, v, ErrInvalidParameter
 		}
 		if runtime.GOOS == "windows" || v.Socket != 0 || (v.Handle == 0 && (method == TransportTelnet || method == TransportSocket)) {
 			return c, v, ErrInvalidParameter
@@ -344,6 +345,8 @@ func (v LaunchOverrides) apply(policy EncodingErrors) error {
 		}
 		if v.Mode == LaunchStandalone {
 			mask |= native.OverrideLocal
+			s.Connection.OpenHandle = 0
+			s.Connection.UseSocket = false
 		}
 		if v.DropFile != "" {
 			mask |= native.OverrideDrop

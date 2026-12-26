@@ -335,3 +335,18 @@ func TestSDKGeometry(t *testing.T) {
 		t.Fatal(g)
 	}
 }
+
+func TestStandaloneSetup(t *testing.T) {
+	t.Run("socket", func(t *testing.T) {
+		isolated(t, "TestStandaloneSetup", "socket", false, func(t *testing.T) {
+			cfg := od.ConfigEx{Config: od.Config{Silent: true}, Overrides: od.LaunchOverrides{Mode: od.LaunchStandalone}}
+			must(t, cfg.RunWith(od.Setup{BeforeInit: func(s *od.Settings) error { s.Connection.UseSocket = true; s.Connection.OpenHandle = 77; return nil }}, func(d *od.Door) error {
+				s, err := d.Settings()
+				if err == nil && (s.Connection.UseSocket || s.Connection.OpenHandle != 0) {
+					t.Error("retained setup socket")
+				}
+				return err
+			}))
+		})
+	})
+}

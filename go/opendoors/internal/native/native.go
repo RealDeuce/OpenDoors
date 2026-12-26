@@ -139,6 +139,12 @@ func flag(value bool) C.int {
 	return 0
 }
 
+func LocalStdioCompatible(path string, explicit bool) bool {
+	p := C.CString(path)
+	defer C.free(unsafe.Pointer(p))
+	return C.od_local_stdio_compatible(p, C.BOOL(flag(explicit))) != 0
+}
+
 type Config struct {
 	Notifications                                   bool
 	Program, Version, DropFile, LogFile, Registry   string
