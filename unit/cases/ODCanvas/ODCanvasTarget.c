@@ -52,8 +52,12 @@ static void target(void)
    UT_ASSERT(!CAPS(NULL,0));
    sized=TRUE;
    UT_ASSERT_EQ_INT(OD_CANVAS_AVAILABLE,CAPS(NULL,0));
+   od_control.baud=1;
    UT_ASSERT(!CAPS(NULL,OD_CANVAS_REMOTE));
    od_control.user_ansi=TRUE;
+   od_control.baud=0;
+   UT_ASSERT(!CAPS(NULL,OD_CANVAS_REMOTE));
+   od_control.baud=1;
    sized=FALSE;
    UT_ASSERT(!CAPS(NULL,OD_CANVAS_REMOTE));
    sized=TRUE;

@@ -322,7 +322,8 @@ static WORD ODCanvasTarget(tODCanvas *c, tODTerminal *t, WORD flags,
       if(eODLifecycleState != kODLifecycleActive) return FALSE;
       if(remote)
       {
-         if(!od_control.user_ansi || !od_get_geometry(&geometry)) return FALSE;
+         if(!od_control.baud || !od_control.user_ansi || !od_get_geometry(&geometry))
+            return FALSE;
          *width = geometry.columns;
          *height = geometry.rows;
       }
