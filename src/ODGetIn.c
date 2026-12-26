@@ -349,7 +349,6 @@ static tODResult ODGetInputWaitUntil(tODInputEvent *pEvent,
    }
 }
 
-/* Common input translation for relative and absolute public waits. */
 /* Use the session clock so a delayed consumer can distinguish a lone
  * Escape from a prefix that has only just arrived. */
 static BOOL ODSequenceRecent(const tODInputDeadline *start)
@@ -362,6 +361,7 @@ static BOOL ODSequenceRecent(const tODInputDeadline *start)
    return seconds * 1000UL + ms < (DWORD)start->wMilliseconds + MAX_CHARACTER_LATENCY;
 }
 
+/* Common input translation for relative and absolute public waits. */
 static BOOL ODGetInputCore(tODInputEvent *pInputEvent,
    tODMilliSec TimeToWait, WORD wFlags,
    const tODInputDeadline *pDeadline, BOOL literal)

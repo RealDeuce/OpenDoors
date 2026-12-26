@@ -3030,8 +3030,8 @@
         {
           "name": "ODSequenceRecent",
           "signature_line": 350,
-          "body_line": 356,
-          "end_line": 363,
+          "body_line": 355,
+          "end_line": 362,
           "platforms": [
             "unix",
             "windows",
@@ -3042,7 +3042,7 @@
         },
         {
           "name": "ODGetInputCore",
-          "signature_line": 363,
+          "signature_line": 362,
           "body_line": 368,
           "end_line": 567,
           "platforms": [

@@ -543,10 +543,6 @@ typedef struct
 #define OD_READ_REMOTE_CR     0x80
 
 #define OD_READ_ERROR         0
-#define OD_SIZE_DEFAULT  0
-#define OD_SIZE_SUPPLIED 1
-#define OD_SIZE_DETECTED 2
-
 #define OD_READ_OK            1
 #define OD_READ_TIMEOUT       2
 #define OD_READ_CANCELLED     3
@@ -561,6 +557,11 @@ typedef struct
    WORD milliseconds;
    INT32 default_value;
 } tODReadOptions;
+
+/* Source of each dimension reported by od_get_geometry(). */
+#define OD_SIZE_DEFAULT  0
+#define OD_SIZE_SUPPLIED 1
+#define OD_SIZE_DETECTED 2
 
 #if defined(__WATCOMC__)
 #pragma enum pop
