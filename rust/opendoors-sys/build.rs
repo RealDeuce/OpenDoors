@@ -207,6 +207,7 @@ const REQUIRED_SYMBOLS: &[&str] = &[
     "od_select",
     "od_pause",
     "od_poll_input",
+    "od_finish_page",
     "od_effective_time",
     "od_set_door_messages",
     "od_clear_door_deadline",

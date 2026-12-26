@@ -235,3 +235,4 @@ function	adapter	bridge	Copy custom door warning and expiry messages	TestSetting
 function	adapter	bridge	Query the effective time and limiting source	TestSettings	od_effective_time
 constant	adapter	bridge	Effective time sources	TestSettings	OD_TIME_ERROR OD_TIME_UNLIMITED OD_TIME_BBS OD_TIME_STARTUP OD_TIME_HOST OD_TIME_DOOR
 constant	adapter	bridge	Prompt overflow and control policy	TestInput	OD_READ_DISCARD OD_READ_CONTROLS
+function	adapter	bridge	Flush a pending carriage return	TestOutput	od_finish_page

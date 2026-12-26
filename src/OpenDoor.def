@@ -261,3 +261,5 @@ EXPORTS
    od_set_door_messages=_od_set_door_messages@8 @255
    _od_effective_time@4=_od_effective_time@4 @256
    od_effective_time=_od_effective_time@4 @257
+   _od_finish_page@4=_od_finish_page@4 @258
+   od_finish_page=_od_finish_page@4 @259

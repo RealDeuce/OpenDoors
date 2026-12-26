@@ -24,6 +24,11 @@ call. Reset lines for another page, set rows to zero for nonstop (including
 across form feeds), or discard the remainder to abort. A custom prompt
 can use an absolute deadline. The door time limit still applies.
 
+A chunk ending in CR now defers that byte until more data arrives.
+[Finish the stream](od_finish_page.md) before changing
+output sources or waiting for input if a final bare CR must be visible.
+This lets Telnet send even a split CRLF as one pair.
+
 ## Return value
 
 Number of input bytes consumed. Zero on nonempty input means pause.
@@ -53,6 +58,7 @@ while((size = (int)fread(data, 1, sizeof(data), fp)) > 0)
       if(key == '=') page.rows = 0;
    }
 }
+if(!od_finish_page(&page)) return;
 ```
 
 ## See also

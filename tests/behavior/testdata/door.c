@@ -111,8 +111,10 @@ int main(int argc, char **argv)
    if(!strncmp(policy, "readonly", 8)) od_control.od_disable |= DIS_WRITEBACK | DIS_RIP_CLEAR;
    if(!strcmp(policy, "local-stream")) od_control.od_disable |= DIS_REMOTE_STDIO | DIS_WRITEBACK;
    else if(!strcmp(scenario, "stdio")) assert(od_set_port(0));
-   if(!strcmp(scenario, "telnet"))
+   if(!strcmp(scenario, "telnet") || !strcmp(scenario,"page-binary"))
       assert(od_set_telnet_binary_fallback(TRUE, TRUE));
+   else if(!strcmp(scenario,"page-nvt"))
+      assert(od_set_telnet_binary_fallback(FALSE, FALSE));
    else if(!stream)
    {
       fields |= OD_OVERRIDE_CONNECTION;
@@ -342,6 +344,19 @@ int main(int argc, char **argv)
       assert(g.column_source == g.row_source && g.page_source == g.row_source);
    }
    od_disp_str("Ren\202e `%> ");
+   if(!strncmp(scenario,"page-",5))
+   {
+      const char text[] = "A\r\nB\nC\r\nD\rE\n\fF\r";
+      int i, n = sizeof(text)-1;
+      for(i=0;i<=n;++i)
+      {
+         tODPager p = {0};
+         assert(od_page_chunk(&p,text,i)==i);
+         assert(od_page_chunk(&p,NULL,0)==0);
+         assert(od_page_chunk(&p,text+i,n-i)==n-i);
+         assert(od_finish_page(&p) && od_finish_page(&p));
+      }
+   }
    if(!strcmp(scenario, "pager"))
    {
       tODPager page = {2,1,0};

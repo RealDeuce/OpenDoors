@@ -1370,6 +1370,7 @@ class Sessions(unittest.TestCase):
                 d.ansi = True
                 assert d.supports_color and d.supports_cursor
                 assert d.page_chunk(Pager(1, 1), b"held") == 0
+                d.finish_page(Pager(1, 1))
                 d.set_attribute(14)
                 d.println("%", fg=Color.RED)
                 d.print("!")

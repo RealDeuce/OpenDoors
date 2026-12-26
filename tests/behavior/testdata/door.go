@@ -315,6 +315,19 @@ func main() {
 			}
 		}
 		check(d.Print("Renée `%> "))
+		if strings.HasPrefix(scenario, "page-") {
+			data := []byte("A\r\nB\nC\r\nD\rE\n\fF\r")
+			for i := 0; i <= len(data); i++ {
+				var p od.Pager
+				for _, chunk := range [][]byte{data[:i], nil, data[i:]} {
+					if value(d.PageChunk(&p, chunk)) != len(chunk) {
+						panic("unexpected pause")
+					}
+				}
+				check(d.FinishPage(&p))
+				check(d.FinishPage(&p))
+			}
+		}
 		if scenario == "pager" {
 			page := od.Pager{Rows: 2, Lines: 1}
 			o := od.ReadOptions{}

@@ -1070,6 +1070,9 @@ unsafe extern "system" {
     pub fn od_init_from(caller: *const tODCaller);
 }
 unsafe extern "system" {
+    pub fn od_finish_page(page: *mut tODPager) -> BOOL;
+}
+unsafe extern "system" {
     pub fn od_page_chunk(
         page: *mut tODPager,
         data: *const ::std::os::raw::c_char,

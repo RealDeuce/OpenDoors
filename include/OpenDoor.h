@@ -1318,6 +1318,7 @@ od_control;
  *    od_get_key()            - Inputs a key, optionally waiting for next key
  *    od_get_input()          - Obtains next input, with translation
  *    od_get_input_until()    - Obtains input before a session-time deadline
+ *    od_finish_page()      - Flushes a pending carriage return
  *    od_page_chunk()       - Outputs CP437 up to a page boundary
  *    od_pause()             - Waits for a key or Enter
  *    od_select()            - Chooses from numbered text pages
@@ -1462,6 +1463,7 @@ ODAPIDEF BOOL ODCALL   od_get_dropfile_source(const tODCaller *caller,
                           tODDropSource *source);
 ODAPIDEF void ODCALL   od_free_dropfile(const tODCaller *caller);
 ODAPIDEF void ODCALL   od_init_from(const tODCaller *caller);
+ODAPIDEF BOOL ODCALL   od_finish_page(tODPager *page);
 ODAPIDEF INT ODCALL    od_page_chunk(tODPager *page, const char *data, INT size);
 ODAPIDEF INT ODCALL    od_pause(DWORD *key, const char *message,
                           BOOL enter_only, const tODReadOptions *options);

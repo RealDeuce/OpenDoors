@@ -429,11 +429,10 @@ The first two modes start with `FF FD 05`. The table excludes that negotiation.
 | Telnet with BINARY in both directions | `0D 0A` | `0D 0A` | `0D 0A` | `0D` |
 | Explicit raw socket | `0D 0A` | `0D 0A` | `0D 0A` | `0D` |
 
-The native pager sends the CR separately from the LF even when both
-are in the same buffer. The NVT encoder correctly adds NUL to a bare CR.
-Keep complete CRLF pairs together in the pager. For a CR at the end of a
-chunk, resolve how to distinguish a pending LF from a final standalone
-CR without losing the cursor movement.
+The table captures the original failure. The pager now sends complete
+CRLF pairs together, including across chunks. The NVT encoder adds NUL
+only to standalone CR. Use [FinishPage](../reference/go/Door-FinishPage.md)
+at EOF to commit a pending CR without another continuation prompt.
 
 ### BBSGolf32
 

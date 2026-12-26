@@ -2,6 +2,7 @@
   "version": 1,
   "source_native_flags": {},
   "tests": [
+    {"source":"src/ODCore.c","function":"od_finish_page","case":"unit/cases/ODCore/od_finish_page.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODKrnl.c","function":"od_effective_time","case":"unit/cases/ODKrnl/od_effective_time.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODKrnl.c","function":"od_set_door_messages","case":"unit/cases/ODKrnl/od_set_door_messages.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODKrnl.c","function":"od_clear_door_deadline","case":"unit/cases/ODKrnl/od_clear_door_deadline.c","platforms":["unix","windows","dos16","dos32"]},

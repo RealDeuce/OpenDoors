@@ -85,7 +85,7 @@ removes the runtime limit.
   message moves the cursor, include any needed cursor restoration.
 * Start a `Pager` with the header's line count. In the continuation handler
   inspect the key returned by `Pause` to choose abort, advance or nonstop.
-  Feed pre-wrapped CP437 files or buffers. See the [loop](../reference/go/Door-PageChunk.md).
+  Feed pre-wrapped CP437 files or buffers and call `FinishPage` at EOF. See the [loop](../reference/go/Door-PageChunk.md).
 * Test a disconnect during an investigation. Protect the post-session rating
   update with a [dedicated lock file](multinode.md#independent-file-locks).
   All cooperating programs need to use the same locking convention.

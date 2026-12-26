@@ -20,6 +20,9 @@ CASES = [
     ("geometry", "off", False, 20, 45),
     ("literal", "avatar", False, 20, 45),
     ("fallback", "off", False, 20, 45),
+    ("page-nvt", "off", False, 20, 45),
+    ("page-binary", "off", False, 20, 45),
+    ("page-raw", "off", False, 20, 45),
     ("pager", "off", False, 20, 45),
     ("choices", "off", False, 20, 45),
     ("integer", "off", False, 20, 45),
@@ -305,7 +308,7 @@ def exercise(language, program, case, root):
     with socket.create_server(("127.0.0.1", 0)) as server, \
             socket.create_connection(server.getsockname()) as peer, server.accept()[0] as stream:
         fd = str(stream.fileno())
-        if scenario == "telnet":
+        if scenario in ("telnet", "page-nvt", "page-binary"):
             record = record.replace("2\n0\n", f"2\n{fd}\n")
             path.write_text(record, encoding="ascii")
         if language == "C":
@@ -314,13 +317,13 @@ def exercise(language, program, case, root):
             args = ["--silent", "--drop", path, "--node", ("7" if scenario == "notify" or policy == "local-stream" else "0"), "--time-left", "20",
                     "--security", "0",
                     "--location", "Portland", "--bbs-name", "Test BBS", "--graphics", graphics]
-            if scenario in ("legacy", "telnet"):
+            if scenario in ("legacy", "telnet", "page-binary"):
                 args.extend(["--telnet-binary", "both"])
             if scenario == "identity":
                 args.extend(["--time", "7"])
             else:
                 args.extend(["--columns", "100", "--rows", "23" if scenario == "geometry" else "40"])
-            if scenario not in ("stdio", "notify", "telnet"):
+            if scenario not in ("stdio", "notify", "telnet", "page-binary", "page-nvt"):
                 args.extend(["--handle" if scenario == "handle" else "--socket", fd])
             if utf8:
                 args.extend(["--username", "Guest", "--cp437-utf8"])
@@ -365,6 +368,12 @@ def exercise(language, program, case, root):
         equal("temporary color", wire, prompt + b"\x16\x01\x0e" + b"\x16\x01\x04" + b"\x60red\x60%\x82" + b"\x16\x01\x0e!")
     elif scenario == "fallback":
         equal("literal fallback", wire, prompt + b"\x60red\x60%\x82!")
+    elif scenario.startswith("page-"):
+        bare = b"\r\0" if scenario == "page-nvt" else b"\r"
+        prefix = b"" if scenario == "page-raw" else b"\xff\xfd\x05"
+        expected_page = b"A\r\nB\r\nC\r\nD" + bare + b"E\r\nF" + bare
+        equal("all splits and repeated finish", wire,
+              prefix + prompt + expected_page * (len(b"A\r\nB\nC\r\nD\rE\n\fF\r")+1))
     elif scenario == "pager":
         equal("pager boundaries", wire, prompt + b"A\r\nMore?\r\nBMore?\r\nC\r\nD\r\n!E\r\nEnd?\r\n")
     elif scenario == "choices":

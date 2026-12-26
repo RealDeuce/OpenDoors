@@ -159,6 +159,20 @@ impl Session {
         // SAFETY: Read-only inquiry within an active session.
         self.call(|_| unsafe { sys::od_supports_cursor() != 0 })
     }
+    pub(crate) fn finish_page(&mut self, page: &mut crate::Pager) -> Result<()> {
+        let mut state = sys::tODPager {
+            rows: page.rows,
+            lines: page.lines,
+            after_cr: page.after_cr.into(),
+        };
+        // SAFETY: The pager is writable for the entire synchronous call.
+        if self.call(|_| unsafe { sys::od_finish_page(&mut state) })? == 0 {
+            return Err(Error::SessionEnded);
+        }
+        page.after_cr = false;
+        Ok(())
+    }
+
     pub(crate) fn page_chunk(&mut self, page: &mut crate::Pager, bytes: &[u8]) -> Result<usize> {
         let len = count(bytes)?;
         let mut state = sys::tODPager {

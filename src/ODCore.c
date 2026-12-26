@@ -986,26 +986,53 @@ ODAPIDEF INT ODCALL od_page_chunk(tODPager *page, const char *data, INT size)
    {
       if(eODLifecycleState != kODLifecycleActive) return -1;
       if(page->rows && page->lines >= page->rows) break;
+      if(page->after_cr && data[i] != '\n')
+      {
+         page->after_cr = FALSE;
+         od_disp("\r", 1, TRUE);
+         if(eODLifecycleState != kODLifecycleActive) return -1;
+      }
       start = i;
-      while(i < size && data[i] != '\n' && data[i] != '\f') ++i;
+      while(i < size && data[i] != '\n' && data[i] != '\f'
+         && data[i] != '\r') ++i;
       if(i > start)
       {
          od_disp(data + start, i - start, TRUE);
-         page->after_cr = data[i-1] == '\r';
          if(eODLifecycleState != kODLifecycleActive) return -1;
       }
       if(i == size) break;
+      if(data[i] == '\r')
+      {
+         ++i;
+         page->after_cr = TRUE;
+         continue;
+      }
       if(data[i++] == '\f')
          page->lines = page->rows;
       else
       {
-         if(page->after_cr) od_disp("\n", 1, TRUE);
-         else od_disp("\r\n", 2, TRUE);
+         od_disp("\r\n", 2, TRUE);
          if(page->rows) ++page->lines;
       }
       page->after_cr = FALSE;
    }
    return eODLifecycleState == kODLifecycleActive ? i : -1;
+}
+
+ODAPIDEF BOOL ODCALL od_finish_page(tODPager *page)
+{
+   if(!page)
+   {
+      od_control.od_error = ERR_PARAMETER;
+      return FALSE;
+   }
+   if(eODLifecycleState != kODLifecycleActive) return FALSE;
+   if(page->after_cr)
+   {
+      page->after_cr = FALSE;
+      od_disp("\r", 1, TRUE);
+   }
+   return eODLifecycleState == kODLifecycleActive;
 }
 
 /* The counted display path interprets neither printf nor color markup. */

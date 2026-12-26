@@ -442,6 +442,14 @@ impl Session {
         self.call(py, Door::poll)
     }
 
+    fn finish_page(&self, py: Python<'_>, after_cr: bool) -> PyResult<()> {
+        let mut page = od::Pager {
+            after_cr,
+            ..Default::default()
+        };
+        self.call(py, |d| d.finish_page(&mut page))
+    }
+
     fn page_chunk(
         &self,
         py: Python<'_>,

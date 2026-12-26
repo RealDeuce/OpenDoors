@@ -219,6 +219,15 @@ with config as door:
         assert (g.columns, g.rows, g.row_source) == want
         assert (g.page_length, g.page_source, g.column_source) == (23, want[2], want[2])
     door.print("Renée `%> ")
+    if scenario.startswith("page-"):
+        from opendoors import Pager
+        data = b"A\r\nB\nC\r\nD\rE\n\fF\r"
+        for i in range(len(data)+1):
+            page = Pager(0)
+            for chunk in (data[:i], b"", data[i:]):
+                assert door.page_chunk(page, chunk) == len(chunk)
+            door.finish_page(page)
+            door.finish_page(page)
     if scenario == "pager":
         from opendoors import Pager
         page = Pager(2, 1)

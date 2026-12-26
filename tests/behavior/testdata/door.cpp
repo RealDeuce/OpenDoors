@@ -230,6 +230,16 @@ try {
         assert(g.column_source == g.row_source && g.page_source == g.row_source);
     }
     d.print("Renée `%> ");
+    if (scenario.starts_with("page-")) {
+        std::string_view text = "A\r\nB\nC\r\nD\rE\n\fF\r";
+        for (std::size_t i = 0; i <= text.size(); ++i) {
+            pager p{};
+            for (auto chunk : {text.substr(0,i),std::string_view{},text.substr(i)})
+                assert(d.page_chunk(p, chunk) == chunk.size());
+            d.finish_page(p);
+            d.finish_page(p);
+        }
+    }
     if (scenario == "pager") {
         pager page{2,1};
         std::ifstream file("ref.txt", std::ios::binary);

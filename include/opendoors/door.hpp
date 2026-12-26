@@ -228,6 +228,7 @@ public:
         println(std::format(fmt, std::forward<Args>(args)...));
     }
 #endif
+    void finish_page(pager& page);
     std::size_t page_chunk(pager& page, std::string_view bytes);
     void write_encoded(std::string_view bytes, destination to = destination::both);
     void write_emulated(std::string_view bytes, destination to = destination::both);

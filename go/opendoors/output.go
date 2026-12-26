@@ -18,9 +18,27 @@ type Pager struct {
 	afterCR     bool
 }
 
+// FinishPage flushes a final standalone CR once without prompting.
+func (d *Door) FinishPage(page *Pager) error {
+	if page == nil {
+		return ErrInvalidParameter
+	}
+	s, err := d.enter()
+	if err != nil {
+		return err
+	}
+	defer s.mu.Unlock()
+	if err := s.result("finish page", native.FinishPage(page.afterCR)); err != nil {
+		return err
+	}
+	page.afterCR = false
+	return nil
+}
+
 // PageChunk displays through the next page boundary. For nonempty input,
 // zero consumed bytes asks the application to prompt. Reset Lines before
 // retrying the remaining bytes, set Rows to zero for nonstop or stop here.
+// Call FinishPage at end of input to flush a trailing carriage return.
 func (d *Door) PageChunk(page *Pager, data []byte) (int, error) {
 	if page == nil || len(data) > math.MaxInt32 {
 		return 0, ErrInvalidParameter

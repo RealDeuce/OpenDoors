@@ -19,6 +19,7 @@ fn screen(d: &mut Door) -> Result<()> {
         ..Default::default()
     };
     assert_eq!(d.page_chunk(&mut p, b"held")?, 0);
+    d.finish_page(&mut p)?;
     d.print_literal("%", 4)?;
     d.print("!")?;
     assert_eq!(d.cell(0, 9)?.attribute, 4);

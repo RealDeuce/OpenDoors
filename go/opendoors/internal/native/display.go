@@ -36,6 +36,11 @@ func FitText(data []byte, cells int) []byte {
 	return data[:n]
 }
 
+func FinishPage(after bool) int {
+	p := C.tODPager{after_cr: C.BYTE(flag(after))}
+	return int(C.odgo_boolean(C.int(C.od_finish_page(&p))))
+}
+
 func PageChunk(rows, lines uint16, after bool, data []byte) (int, uint16, bool, int) {
 	p := C.tODPager{rows: C.WORD(rows), lines: C.WORD(lines), after_cr: C.BYTE(flag(after))}
 	n := C.od_page_chunk(&p, (*C.char)(unsafe.Pointer(unsafe.SliceData(data))), C.INT(len(data)))

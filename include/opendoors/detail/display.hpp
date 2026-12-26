@@ -69,6 +69,14 @@ inline void door::println(std::string_view text)
     write_encoded(bytes);
 }
 
+inline void door::finish_page(pager& page)
+{
+    tODPager p{page.rows, page.lines, static_cast<BYTE>(page.after_cr)};
+    if (!native_.call([&](auto&) { return od_finish_page(&p); }))
+        throw error(errc::session_ended, "pager");
+    page.after_cr = false;
+}
+
 inline std::size_t door::page_chunk(pager& page, std::string_view bytes)
 {
     tODPager p{page.rows, page.lines, static_cast<BYTE>(page.after_cr)};

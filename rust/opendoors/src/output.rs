@@ -13,9 +13,14 @@ pub struct Pager {
 }
 
 impl Door {
+    /// Flush a trailing carriage return once without prompting.
+    pub fn finish_page(&mut self, page: &mut Pager) -> Result<()> {
+        self.session.finish_page(page)
+    }
+
     /// Display through the next boundary. Zero consumed from nonempty input
     /// means the page is full. Reset lines before resuming, set rows to zero
-    /// for nonstop or discard the remainder to abort.
+    /// for nonstop or discard the remainder to abort. Call [Self::finish_page] at EOF.
     pub fn page_chunk(&mut self, page: &mut Pager, bytes: &[u8]) -> Result<usize> {
         self.session.page_chunk(page, bytes)
     }

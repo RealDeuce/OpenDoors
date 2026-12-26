@@ -136,3 +136,4 @@ EXPORTS
    od_clear_door_deadline @129
    od_set_door_messages @130
    od_effective_time @131
+   od_finish_page @132

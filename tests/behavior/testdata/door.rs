@@ -347,6 +347,17 @@ fn main() -> Result<()> {
         );
     }
     d.print("Renée `%> ")?;
+    if scenario.starts_with("page-") {
+        let data=b"A\r\nB\nC\r\nD\rE\n\x0cF\r";
+        for i in 0..=data.len() {
+            let mut p=opendoors::Pager::default();
+            for chunk in [&data[..i], &[], &data[i..]] {
+                assert_eq!(d.page_chunk(&mut p,chunk)?,chunk.len());
+            }
+            d.finish_page(&mut p)?;
+            d.finish_page(&mut p)?;
+        }
+    }
     if scenario == "pager" {
         use opendoors::Pager;
         let o = opendoors::ReadOptions::default();

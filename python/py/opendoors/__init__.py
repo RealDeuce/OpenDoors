@@ -2162,6 +2162,12 @@ class Door:
                 raise TimeoutError("reservation timed out")
             yield
 
+    def finish_page(self, page: Pager) -> None:
+        """Flush a trailing carriage return once without prompting."""
+        with self._operation() as session:
+            session.finish_page(page.after_cr)
+            page.after_cr = False
+
     def page_chunk(self, page: Pager, data: bytes) -> int:
         """Display CP437 up to a boundary. Zero on nonempty input means pause."""
         state = (_number("rows", page.rows, 0, 65535),

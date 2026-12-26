@@ -816,3 +816,4 @@ constant	OD_TIME_HOST	windows,unix,dos16,dos32	adapter	Effective time sources	ch
 constant	OD_TIME_DOOR	windows,unix,dos16,dos32	adapter	Effective time sources	check_abi.py,policy.rs
 constant	OD_READ_DISCARD	windows,unix,dos16,dos32	adapter	Prompt overflow and control policy	check_abi.py,input.rs
 constant	OD_READ_CONTROLS	windows,unix,dos16,dos32	adapter	Prompt overflow and control policy	check_abi.py,input.rs
+function	od_finish_page	windows,unix,dos16,dos32	adapter	Flush a pending carriage return	check_abi.py,output.rs

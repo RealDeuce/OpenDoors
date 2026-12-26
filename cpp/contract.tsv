@@ -148,3 +148,4 @@ function	lifecycle	Copy custom door warning and expiry messages	od_set_door_mess
 function	lifecycle	Query the effective time and limiting source	od_effective_time
 constant	lifecycle	Effective time sources	OD_TIME_ERROR OD_TIME_UNLIMITED OD_TIME_BBS OD_TIME_STARTUP OD_TIME_HOST OD_TIME_DOOR
 constant	input	Prompt overflow and control policy	OD_READ_DISCARD OD_READ_CONTROLS
+function	display	Flush a pending carriage return	od_finish_page
