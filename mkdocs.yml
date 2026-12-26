@@ -435,6 +435,7 @@ nav:
                   - door::reserve: reference/cpp/door-reserve.md
                   - reservation::release: reference/cpp/reservation-release.md
                   - file_lock::release: reference/cpp/file_lock-release.md
+                  - file_lock::try_lock: reference/cpp/file_lock-try_lock.md
                   - file_lock: reference/cpp/file_lock.md
                   - local_terminal::close: reference/cpp/local_terminal-close.md
                   - local_terminal::size: reference/cpp/local_terminal-size.md
@@ -671,6 +672,7 @@ nav:
                   - Reservation.Close: reference/go/Reservation-Close.md
                   - FileLock.Close: reference/go/FileLock-Close.md
                   - LockFile: reference/go/LockFile.md
+                  - TryLockFile: reference/go/TryLockFile.md
                   - Canvas.Close: reference/go/Canvas-Close.md
                   - LocalTerminal.Close: reference/go/LocalTerminal-Close.md
                   - LocalTerminal.Size: reference/go/LocalTerminal-Size.md
@@ -686,6 +688,7 @@ nav:
                   - Canvas.Put: reference/go/Canvas-Put.md
                   - NewCanvas: reference/go/NewCanvas.md
                   - LockFileWith: reference/go/LockFileWith.md
+                  - TryLockFileWith: reference/go/TryLockFileWith.md
               - Child programs:
                   - Door.RunProgram: reference/go/Door-RunProgram.md
                   - Door.StartProgram: reference/go/Door-StartProgram.md
@@ -1281,6 +1284,7 @@ nav:
                   - Reservation::end: reference/rust/Reservation-end.md
                   - FileLock::release: reference/rust/FileLock-release.md
                   - FileLock::acquire: reference/rust/FileLock-acquire.md
+                  - FileLock::try_acquire: reference/rust/FileLock-try_acquire.md
                   - LocalTerminal::close: reference/rust/LocalTerminal-close.md
                   - LocalTerminal::size: reference/rust/LocalTerminal-size.md
                   - LocalTerminal::poll: reference/rust/LocalTerminal-poll.md
@@ -1295,6 +1299,7 @@ nav:
                   - Canvas::put: reference/rust/Canvas-put.md
                   - Canvas::new: reference/rust/Canvas-new.md
                   - FileLock::acquire_with: reference/rust/FileLock-acquire_with.md
+                  - FileLock::try_acquire_with: reference/rust/FileLock-try_acquire_with.md
           - Raw C bindings: reference/rust/sys.md
   - Development:
       - Threading and session ownership: development/threading.md

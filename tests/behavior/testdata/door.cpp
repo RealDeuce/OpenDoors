@@ -31,6 +31,13 @@ try {
         file_lock(std::filesystem::path(u8"Ω.lck"), shared, 0ms, lock_strategy::native).release();
         try { file_lock("absent/n", exclusive, 0ms, lock_strategy::portable); assert(false); }
         catch (const std::filesystem::filesystem_error& e) { assert(e.path1()=="absent/n" && e.code()); }
+        auto lock = file_lock::try_lock(std::filesystem::path(u8"Ω.lck"), shared, lock_strategy::native);
+        assert(lock && !file_lock::try_lock(std::filesystem::path(u8"Ω.lck"), exclusive, lock_strategy::native));
+        lock->release();
+        assert(file_lock::try_lock("game.lck", shared));
+        assert(!file_lock::try_lock("game.lck", exclusive));
+        try { (void)file_lock::try_lock("absent/n"); assert(false); }
+        catch (const std::filesystem::filesystem_error& e) { assert(e.path1()=="absent/n" && e.code()); }
         file_lock("game.lck", shared, 0ms).release();
         try { file_lock("game.lck", exclusive, 25ms); assert(false); }
         catch (const error& e) { assert(e.code() == errc::timeout); }

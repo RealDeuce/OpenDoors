@@ -43,6 +43,21 @@ type fileLockState struct {
 	ticket native.FileTicket
 }
 
+// TryLockFile polls once using portable locks. Only contention returns nil, false, nil.
+func TryLockFile(path string, mode LockMode) (*FileLock, bool, error) {
+	return TryLockFileWith(path, mode, PortableLock)
+}
+
+// TryLockFileWith polls once using the selected convention. An acquired lock
+// must be closed. Filesystem errors retain the path and operation.
+func TryLockFileWith(path string, mode LockMode, strategy LockStrategy) (*FileLock, bool, error) {
+	lock, err := LockFileWith(path, mode, 0, strategy)
+	if err == ErrTimeout {
+		return nil, false, nil
+	}
+	return lock, err == nil, err
+}
+
 // LockFile locks a dedicated, persistent lock file. All participants must use
 // the same path. Zero polls, WaitForever waits indefinitely, and a timed-out
 // attempt returns ErrTimeout. This never starts or services a door session.

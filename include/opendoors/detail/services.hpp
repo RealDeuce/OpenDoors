@@ -156,6 +156,25 @@ enum class lock_mode { exclusive, shared };
 
 class file_lock {
     tODFileLock* ticket_{};
+    file_lock() = default;
+    bool acquire(const std::filesystem::path& path, lock_mode mode,
+                 std::optional<duration> timeout, lock_strategy strategy)
+    {
+        if (path.empty() || path.native().find(std::filesystem::path::value_type{}) != path.native().npos ||
+            (mode != lock_mode::exclusive && mode != lock_mode::shared) ||
+            (strategy != lock_strategy::portable && strategy != lock_strategy::native))
+            throw error(errc::invalid_argument, "file lock");
+        auto ms = timeout ? detail::milliseconds(*timeout) : tODMilliSec(OD_NO_TIMEOUT);
+        tODLockError reason{};
+        auto rc = od_lock_file_ex(path.c_str(), mode == lock_mode::shared, ms,
+            strategy == lock_strategy::native ? OD_LOCK_NATIVE : OD_LOCK_PORTABLE, &ticket_, &reason);
+        if (rc == OD_RESERVE_PENDING) return false;
+        if (reason.code)
+            throw std::filesystem::filesystem_error(reason.operation, path,
+                std::error_code(static_cast<int>(reason.code), std::system_category()));
+        if (rc != OD_RESERVE_ACQUIRED) throw error(errc::native, "file lock");
+        return true;
+    }
 
 public:
     explicit file_lock(std::string_view path, lock_mode mode = lock_mode::exclusive,
@@ -172,20 +191,18 @@ public:
     file_lock(const std::filesystem::path& path, lock_mode mode,
               std::optional<duration> timeout, lock_strategy strategy)
     {
-        if (path.empty() || path.native().find(std::filesystem::path::value_type{}) != path.native().npos ||
-            (mode != lock_mode::exclusive && mode != lock_mode::shared) ||
-            (strategy != lock_strategy::portable && strategy != lock_strategy::native))
-            throw error(errc::invalid_argument, "file lock");
-        auto ms = timeout ? detail::milliseconds(*timeout) : tODMilliSec(OD_NO_TIMEOUT);
-        tODLockError reason{};
-        auto rc = od_lock_file_ex(path.c_str(), mode == lock_mode::shared, ms,
-            strategy == lock_strategy::native ? OD_LOCK_NATIVE : OD_LOCK_PORTABLE, &ticket_, &reason);
-        if (rc == OD_RESERVE_PENDING) throw error(errc::timeout, "file lock");
-        if (reason.code)
-            throw std::filesystem::filesystem_error(reason.operation, path,
-                std::error_code(static_cast<int>(reason.code), std::system_category()));
-        if (rc != OD_RESERVE_ACQUIRED) throw error(errc::native, "file lock");
+        if (!acquire(path, mode, timeout, strategy)) throw error(errc::timeout, "file lock");
     }
+
+    [[nodiscard]] static std::optional<file_lock> try_lock(
+        const std::filesystem::path& path, lock_mode mode = lock_mode::exclusive,
+        lock_strategy strategy = lock_strategy::portable)
+    {
+        file_lock result;
+        if (!result.acquire(path, mode, duration::zero(), strategy)) return std::nullopt;
+        return result;
+    }
+
     file_lock(const file_lock&) = delete;
     file_lock& operator=(const file_lock&) = delete;
     file_lock(file_lock&& other) noexcept : ticket_(std::exchange(other.ticket_, nullptr)) {}

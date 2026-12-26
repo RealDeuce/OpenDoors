@@ -169,6 +169,7 @@ class Surface(unittest.TestCase):
             "Door.present_at": "Door.present",
             "LocalTerminal.present_at": "LocalTerminal.present",
             "LocalTerminal.open": "LocalTerminal",
+            "FileLock.try_acquire_with": "FileLock.try_acquire",
             "FileLock.acquire": "FileLock", "FileLock.acquire_with": "FileLock", "FileLock.release": "FileLock.close",
             "Reservation.wait_timeout": "Reservation.wait", "Reservation.end": "Door.request_reservation",
             "Bitmap.close": "Door.bitmap", "UserId.as_bytes": "User.id",

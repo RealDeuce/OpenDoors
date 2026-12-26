@@ -1083,6 +1083,16 @@ See [standalone terminals](../../development/terminal-services.md).
 
 ## FileLock
 
+`FileLock.try_acquire(path, *, shared=False, native=False)` polls once.
+Only contention returns `None`. Filesystem failures still raise `OSError`.
+
+```python
+lock = FileLock.try_acquire("game.lck", shared=True)
+if lock is not None:
+    with lock:
+        read_scores()
+```
+
 `FileLock(path, *, shared=False, native=False, timeout=None)` acquires a dedicated file
 before, during or after a session. Pass a `timedelta` for a bounded wait,
 zero to poll or None to wait indefinitely. Contention at expiry raises

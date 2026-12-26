@@ -268,6 +268,19 @@ func TestFileLock(t *testing.T) {
 		t.Fatalf("missing lock: %v", err)
 	}
 	name := filepath.Join(t.TempDir(), "Ω.lock")
+	if ticket, ok, err := od.TryLockFile(missing, od.SharedLock); ticket != nil || ok || !errors.As(err, &problem) || !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("missing: %v", err)
+	}
+	writer, ok, err := od.TryLockFileWith(name, od.ExclusiveLock, od.NativeLock)
+	if err != nil || writer == nil || !ok {
+		t.Fatal(err)
+	}
+	if ticket, ok, err := od.TryLockFileWith(name, od.SharedLock, od.NativeLock); ticket != nil || ok || err != nil {
+		t.Fatalf("busy: %v", err)
+	}
+	if err = writer.Close(); err != nil {
+		t.Fatal(err)
+	}
 	reader, err := od.LockFileWith(name, od.SharedLock, 0, od.NativeLock)
 	if err != nil {
 		t.Fatal(err)

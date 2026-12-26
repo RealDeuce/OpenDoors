@@ -2837,6 +2837,16 @@ class FileLock:
             _milliseconds(timeout)
         self._lock: _native.FileLock | None = _native.FileLock(path, shared, timeout, native)
 
+    @classmethod
+    def try_acquire(cls, path: Path, *, shared: bool = False, native: bool = False) -> Self | None:
+        """Poll once. Return None only when a conflicting lock is held."""
+        ticket = _native.FileLock.try_acquire(path, shared, native)
+        if ticket is None:
+            return None
+        result = cls.__new__(cls)
+        result._lock = ticket
+        return result
+
     def __enter__(self) -> Self:
         if self._lock is None:
             raise ValueError("closed file lock")

@@ -30,6 +30,7 @@ fn main() -> Result<()> {
         |path: &str, mode, ms| FileLock::acquire(path, mode, Some(Duration::from_millis(ms)));
     let held = if scenario == "lost" {
         FileLock::acquire_with("Ω.lck", Shared, Some(Duration::ZERO), opendoors::LockStrategy::Native)?.release()?;
+        assert!(FileLock::try_acquire("game.lck", Exclusive)?.is_none());
         lock("game.lck", Shared, 0)?.release()?;
         assert!(matches!(
             lock("game.lck", Exclusive, 25),

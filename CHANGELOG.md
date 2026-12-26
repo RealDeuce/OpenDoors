@@ -8,6 +8,9 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Added nonblocking file lock helpers in C++, Go, Rust and Python.
+  Contention returns an empty result and filesystem errors retain their
+  diagnostics.
 - Added pre-draw canvas capability queries for caller and local
   output, including the classic Windows console fallback.
 - Added clipped, zero-based origins for local and remote canvas

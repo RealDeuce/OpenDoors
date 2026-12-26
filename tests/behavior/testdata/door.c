@@ -100,6 +100,7 @@ int main(int argc, char **argv)
    {
       assert(od_lock_file("game.lck", TRUE, 0, &held) == OD_RESERVE_ACQUIRED);
       assert(od_unlock_file(held));
+      assert(od_lock_file("game.lck", FALSE, 0, &temp) == OD_RESERVE_PENDING && !temp);
       assert(od_lock_file("game.lck", FALSE, 25, &temp) == OD_RESERVE_PENDING && !temp);
       assert(od_lock_file("player.lck", FALSE, 0, &held) == OD_RESERVE_ACQUIRED);
       assert(od_lock_file("scores.lck", FALSE, 0, &other) == OD_RESERVE_ACQUIRED);

@@ -116,6 +116,11 @@ Keep the remote DEL interpretation and strict numeric input.
   test lacked a pre-draw query. The `ODCanvasTarget` owner covers both
   Windows paths. Compare the reported mode and actual glyphs and
   attributes on a native Windows console during the next trial.
+* Nonblocking locks. The `lost` consumers failed to compile and the
+  Python `Sessions.test_file_lock` run raised `AttributeError` before
+  the new methods existed. Verify a conflict against the C maintenance
+  reader, a successful acquisition and a missing parent directory.
+  Existing timeout behavior remains covered.
 
 ## Phase 3 implementation plan
 

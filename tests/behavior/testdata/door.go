@@ -78,6 +78,9 @@ func main() {
 	var held, other *od.FileLock
 	if scenario == "lost" {
 		check(value(od.LockFileWith("Ω.lck", od.SharedLock, 0, od.NativeLock)).Close())
+		if ticket, ok, err := od.TryLockFile("game.lck", od.ExclusiveLock); ticket != nil || ok || err != nil {
+			panic("exclusive contention")
+		}
 		check(value(od.LockFile("game.lck", od.SharedLock, 0)).Close())
 		if _, err := od.LockFile("game.lck", od.ExclusiveLock, 25*time.Millisecond); !errors.Is(err, od.ErrTimeout) {
 			panic(err)

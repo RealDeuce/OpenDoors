@@ -19,6 +19,7 @@ shutdown. The wait never starts or services a door session.
 
 Use lock_mode::shared for readers. Omit the timeout for an unbounded wait
 or supply a zero duration to poll once. Destruction releases the lock.
+For an empty result on contention use [try_lock](file_lock-try_lock.md).
 
 For native paths pass an explicit `lock_strategy::portable` or
 `lock_strategy::native`. Use one convention for all participants.

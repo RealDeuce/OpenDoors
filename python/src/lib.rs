@@ -331,8 +331,35 @@ impl LocalTerminal {
 #[pyclass(module = "opendoors._native")]
 struct FileLock(std::sync::Mutex<Option<od::FileLock>>);
 
+fn lock_options(shared: bool, native: bool) -> (od::LockMode, od::LockStrategy) {
+    let mode = if shared {
+        od::LockMode::Shared
+    } else {
+        od::LockMode::Exclusive
+    };
+    let strategy = if native {
+        od::LockStrategy::Native
+    } else {
+        od::LockStrategy::Portable
+    };
+    (mode, strategy)
+}
+
 #[pymethods]
 impl FileLock {
+    #[staticmethod]
+    fn try_acquire(
+        py: Python<'_>,
+        path: PathBuf,
+        shared: bool,
+        native: bool,
+    ) -> PyResult<Option<Self>> {
+        let (mode, strategy) = lock_options(shared, native);
+        py.detach(move || od::FileLock::try_acquire_with(path, mode, strategy))
+            .map(|lock| lock.map(|ticket| Self(std::sync::Mutex::new(Some(ticket)))))
+            .map_err(translate)
+    }
+
     #[new]
     #[pyo3(signature = (path, shared, timeout, native))]
     fn new(
@@ -342,16 +369,7 @@ impl FileLock {
         timeout: Option<Duration>,
         native: bool,
     ) -> PyResult<Self> {
-        let mode = if shared {
-            od::LockMode::Shared
-        } else {
-            od::LockMode::Exclusive
-        };
-        let strategy = if native {
-            od::LockStrategy::Native
-        } else {
-            od::LockStrategy::Portable
-        };
+        let (mode, strategy) = lock_options(shared, native);
         py.detach(move || od::FileLock::acquire_with(path, mode, timeout, strategy))
             .map(|ticket| Self(std::sync::Mutex::new(Some(ticket))))
             .map_err(translate)

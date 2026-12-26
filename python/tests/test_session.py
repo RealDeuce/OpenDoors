@@ -47,6 +47,16 @@ class Sessions(unittest.TestCase):
         self.child("""
             from datetime import timedelta
             from opendoors import FileLock
+            acquired = FileLock.try_acquire("Ω.lock", native=True)
+            assert acquired is not None
+            with acquired:
+                assert FileLock.try_acquire("Ω.lock", shared=True, native=True) is None
+            try:
+                FileLock.try_acquire("missing/Ω.lock")
+            except OSError as error:
+                assert error.filename == "missing/Ω.lock"
+            else:
+                raise AssertionError("missing directory reported as contention")
             with FileLock("Ω.lock", native=True):
                 pass
             try:

@@ -140,7 +140,7 @@ mapped	od_fit_utf8	Terminal::fit_text_with	codec.rs	Fit decomposed UTF-8 labels 
 mapped	od_select_page	Door::select_page	input.rs	Select one page of numbered text on demand
 mapped	od_physical_size	Door::physical_size	caller.rs	Query local physical geometry independently
 mapped	od_screen_generation	Door::screen_generation	caller.rs	Track output and resize per destination
-mapped	od_lock_file_ex	FileLock::acquire_with	services.rs	Native lock strategy and operating system failures
+mapped	od_lock_file_ex	FileLock::acquire_with FileLock::try_acquire FileLock::try_acquire_with	services.rs	Native lock strategy and operating system failures
 mapped	od_terminal_open	LocalTerminal::open	services.rs	Independent local terminal open
 mapped	od_terminal_close	LocalTerminal::close	services.rs	Independent local terminal close
 mapped	od_terminal_size	LocalTerminal::size	services.rs	Independent local terminal size

@@ -40,6 +40,7 @@ if scenario == "lost":
     from opendoors import FileLock
     with FileLock("Ω.lck", shared=True, timeout=timedelta(), native=True):
         pass
+    assert FileLock.try_acquire("game.lck") is None
     with FileLock("game.lck", shared=True, timeout=timedelta()):
         pass
     try:

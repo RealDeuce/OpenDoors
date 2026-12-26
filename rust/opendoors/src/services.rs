@@ -287,6 +287,24 @@ pub struct FileLock {
 }
 
 impl FileLock {
+    /// Poll once with portable locks. Only contention returns Ok(None).
+    pub fn try_acquire(path: impl AsRef<Path>, mode: LockMode) -> Result<Option<Self>> {
+        Self::try_acquire_with(path, mode, LockStrategy::Portable)
+    }
+
+    /// Poll once using the selected convention. Filesystem errors retain their diagnostics.
+    pub fn try_acquire_with(
+        path: impl AsRef<Path>,
+        mode: LockMode,
+        strategy: LockStrategy,
+    ) -> Result<Option<Self>> {
+        match Self::acquire_with(path, mode, Some(Duration::ZERO), strategy) {
+            Ok(ticket) => Ok(Some(ticket)),
+            Err(Error::Timeout) => Ok(None),
+            Err(error) => Err(error),
+        }
+    }
+
     /// Lock a dedicated file without initializing a session. Use None for
     /// indefinite waiting or Some(Duration::ZERO) to poll. Contention at
     /// expiry returns [Error::Timeout].

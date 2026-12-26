@@ -746,7 +746,7 @@ Related types · [`ListingColors`](#listingcolors)
 
 A file reservation independent of any terminal session. Drop releases it.
 
-Methods · [`acquire`](FileLock-acquire.md) · [`acquire_with`](FileLock-acquire_with.md) · [`release`](FileLock-release.md)
+Methods · [`acquire`](FileLock-acquire.md) · [`acquire_with`](FileLock-acquire_with.md) · [`release`](FileLock-release.md) · [`try_acquire`](FileLock-try_acquire.md) · [`try_acquire_with`](FileLock-try_acquire_with.md)
 
 ## FlowControl
 

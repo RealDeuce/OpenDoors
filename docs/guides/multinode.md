@@ -53,6 +53,25 @@ guaranteed. Never try to upgrade a held reader in place.
 | Rust | [FileLock::acquire](../reference/rust/FileLock-acquire.md) guard |
 | Python | [FileLock](../reference/python/types.md#filelock) context manager |
 
+### Polling without a timeout error
+
+Make a single acquisition attempt. Choose a dedicated persistent
+lock file and use the same convention in every process. The portable
+strategy is the default. Native locking uses Unix flock or a Windows
+byte-zero lock. A poll never retries contention. A filesystem operation
+itself may block. No caller session is required or serviced.
+
+| API | Contention result |
+| --- | --- |
+| [C](../reference/api/od_lock_file_ex.md) with timeout zero | [`OD_RESERVE_PENDING`](../reference/types.md#todreserveresult) |
+| [C++ file_lock::try_lock](../reference/cpp/file_lock-try_lock.md) | `std::nullopt` |
+| [Go TryLockFile](../reference/go/TryLockFile.md) or [TryLockFileWith](../reference/go/TryLockFileWith.md) | `nil, false, nil` |
+| [Rust FileLock::try_acquire](../reference/rust/FileLock-try_acquire.md) or [try_acquire_with](../reference/rust/FileLock-try_acquire_with.md) | `Ok(None)` |
+| [Python FileLock.try_acquire](../reference/python/types.md#filelock) | `None` |
+
+Filesystem failures still report errors. The existing timed calls keep
+their timeout behavior.
+
 The operating system releases locks when a process exits. The filesystem
 must enforce byte-range locks across all participating hosts. Windows and
 DOS readers occupy one of 256 slots. Unix readers can share a slot.

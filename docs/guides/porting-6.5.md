@@ -232,6 +232,13 @@ auto original = caller.source();
   Exercise resizing, unsolicited output and classic fallback. For existing
   raw output use [append_utf8](../reference/cpp/append_utf8.md) to encode
   each scalar once.
+* Compare centered presentation at 80×24 and 160×48 using a single
+  80×24 grid. Check [effective capabilities](../reference/cpp/door-capabilities.md)
+  before picking the palette and glyphs. Measure initial and incremental
+  output, then move the origin and clear any vacated cells in the game.
+* Try [try_lock](../reference/cpp/file_lock-try_lock.md) for immediate
+  maintenance admission. Check both ordinary contention and a missing
+  directory.
 * Test [native locking](../reference/cpp/file_lock.md) against the existing
   game process in both directions with private data. Check the locked
   range, filenames and crash recovery on each target before mixing writers.
