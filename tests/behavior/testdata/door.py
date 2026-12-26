@@ -5,7 +5,7 @@ from pathlib import Path
 import os
 import sys
 
-from opendoors import PopupMenu, Rect, Encoding, FieldOptions, MultilineOptions, EditAction
+from opendoors import ChatDecision, PopupMenu, Rect, Encoding, FieldOptions, MultilineOptions, EditAction
 from opendoors import InputSource, KeyKind, NativeError, TelnetBinary
 from opendoors import Color, Connection, Door, Inactivity, LaunchOverrides, OperatorKey, SessionEnded, Unsupported, exit_info, split_command_line
 
@@ -13,6 +13,14 @@ scenario = os.environ["CASE"]
 overrides = LaunchOverrides(security=18) if scenario == "lost" else LaunchOverrides()
 registry = Path("nodes.syn") if scenario == "registry" else None
 options = {"port": 0} if scenario == "stdio" else {}
+if scenario == "chat":
+    chat_events = []
+
+    def decline_chat():
+        chat_events.append("start")
+        return ChatDecision.CANCEL
+
+    options.update(before_chat=decline_chat, after_chat=lambda: chat_events.append("end"))
 if scenario == "services":
     options["deferred_log_file"] = Path("session.log")
 if scenario == "native":
@@ -99,6 +107,10 @@ with config as door:
         door.send_file_section("parts.asc", "TWO")
         door.list_files("FILES.BBS")
     door.print("Renée `%> ")
+    if scenario == "chat":
+        door.page_sysop()
+        door.chat()
+        assert chat_events == ["start", "end"] and not door.chat_active
     if scenario == "menu":
         assert door.hotkey_menu("menu.asc", b"Q") == ord("Q")
         assert door.popup_menu(PopupMenu(0, 0, ["^Alpha", "^Beta"])) == 1

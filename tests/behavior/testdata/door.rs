@@ -34,6 +34,19 @@ fn main() -> Result<()> {
     if scenario == "services" {
         builder = builder.deferred_log_file("session.log");
     }
+    let chat_events = std::sync::Arc::new(std::sync::Mutex::new(String::new()));
+    if scenario == "chat" {
+        let start = chat_events.clone();
+        let end = chat_events.clone();
+        builder = builder.hooks(opendoors::Hooks {
+            before_chat: Some(Box::new(move || {
+                start.lock().unwrap().push_str("start");
+                opendoors::ChatDecision::Cancel
+            })),
+            after_chat: Some(Box::new(move || end.lock().unwrap().push_str("end"))),
+            ..Default::default()
+        });
+    }
     let mut d = builder.init()?;
     assert!(d.exit_info().is_none() && d.launch_settings()?.silent);
     assert_eq!(
@@ -166,6 +179,12 @@ fn main() -> Result<()> {
         d.list_files("FILES.BBS")?;
     }
     d.print("Renée `%> ")?;
+    if scenario == "chat" {
+        d.page_sysop()?;
+        d.chat()?;
+        assert_eq!(*chat_events.lock().unwrap(), "startend");
+        assert!(!d.chat_active()?);
+    }
     if scenario == "menu" {
         use opendoors::{MenuResult, MenuWait, PopupMenu, PopupResult};
         assert_eq!(

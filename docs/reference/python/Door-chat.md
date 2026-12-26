@@ -10,6 +10,8 @@ door.chat() -> None
 
 ## Description
 
+Plain text chat works without ANSI or AVATAR.
+
 Clear the pending page request and enter the native chat loop with configured colors
 and hooks. The operator ends chat with Escape. Caller Escape does not end it. Ensure
 an operator or stop callback is available before starting.

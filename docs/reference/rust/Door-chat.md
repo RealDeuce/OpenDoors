@@ -10,7 +10,7 @@ pub fn chat(&mut self) -> Result<()>
 
 ## Description
 
-Chat clears the caller’s page request and uses the native chat colors, messages and hooks. The operator can press Escape to end chat. Remote Escape does not end it. The call waits for completion, so ensure an operator can respond.
+Plain text chat works without ANSI or AVATAR. Chat clears the caller’s page request and uses the native chat colors, messages and hooks. The operator can press Escape to end chat. Remote Escape does not end it. The call waits for completion, so ensure an operator can respond.
 
 ## Errors
 

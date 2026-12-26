@@ -23,7 +23,7 @@ plain gap	od_set_attrib od_set_color	Plain terminal error with subsequent litera
 screen	od_get_cursor od_set_cursor od_draw_box od_scroll od_clr_line od_clr_scr	Coordinate origins, cursor, line erasure, box and upward scroll.
 screen	od_gettext od_puttext od_window_create od_window_remove od_restore_screen od_restore_screen_ex od_save_screen od_save_screen_ex od_save_screen_size	Cell copying, scoped window restoration, local snapshot and extended screen round trip beyond 80 columns.
 menu	od_hotkey_menu od_popup_menu od_send_file od_send_file_section od_list_files	ASCII fallback, named section, listing, lowercase hotkey and second popup choice.
-open	od_page od_chat	Paging schedule boundaries, reason prompt and chat callbacks.
+chat	od_page od_chat	Empty reason cancels paging. A pre-chat veto still invokes the cleanup hook, leaving the next answer available.
 registry	od_reserve_wait_until	An already expired absolute deadline does not acquire a contended ticket.
 services	ODLogEnable od_log_open od_log_write	Native startup logging versus opening from a binding. One literal entry after exit.
 services	od_spawn od_spawnvpe	Unix shell command with nonzero exit, explicit argument vector and environment, child status and resumed input.

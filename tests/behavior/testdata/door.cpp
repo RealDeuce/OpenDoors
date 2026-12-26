@@ -29,6 +29,16 @@ try {
     }
     if (scenario == "config") builder.configuration("door.cfg");
     if (scenario == "stdio") builder.port(0);
+    std::string chat_events;
+    if (scenario == "chat") {
+        hooks h;
+        h.set_chat_filter([&] {
+            chat_events += "start";
+            return false;
+        });
+        h.after_chat = [&] { chat_events += "end"; };
+        builder.callbacks(h);
+    }
     auto d = builder.parse_args(argc, argv).overrides(overrides).open();
     assert(!d.exit_info() && d.get(fields::silent_mode));
     assert(!!d.get(fields::use_socket) == (scenario != "notify" && scenario != "stdio" && scenario != "handle"));
@@ -121,6 +131,11 @@ try {
         d.list_files("FILES.BBS");
     }
     d.print("Renée `%> ");
+    if (scenario == "chat") {
+        d.page_sysop();
+        d.chat();
+        assert(chat_events == "startend" && !d.get(fields::chat_active));
+    }
     if (scenario == "menu") {
         assert(d.menu_bytes("menu.asc", "Q") == 'Q');
         assert(d.popup_menu({0, 0}, "", "^Alpha|^Beta") == popup_result{std::size_t{1}});

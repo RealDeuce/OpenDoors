@@ -133,7 +133,12 @@ impl Session {
         self.decoder.require_idle()?;
         self.decoder.after_cr = [false; 2];
         // SAFETY: V6 owns the chat loop, display and input buffers.
-        self.command("chat", || unsafe { sys::od_chat() })
+        match self.command("chat", || unsafe { sys::od_chat() }) {
+            // Plain text chat is supported. Its optional color changes can
+            // leave ERR_NOGRAPHICS even after successful chat cleanup.
+            Err(Error::NoAnsi) => Ok(()),
+            result => result,
+        }
     }
 
     pub(crate) fn page(&mut self) -> Result<()> {

@@ -46,6 +46,11 @@ func main() {
 		cfg.Overrides.Security = &security
 	}
 	var setup od.Setup
+	var chatEvents string
+	if scenario == "chat" {
+		setup.Hooks.BeforeChat = func(*od.HookContext) bool { chatEvents += "start"; return false }
+		setup.Hooks.AfterChat = func(*od.HookContext) { chatEvents += "end" }
+	}
 	if scenario == "stdio" {
 		setup.Port = new(uint8)
 	}
@@ -174,6 +179,13 @@ func main() {
 			check(d.ListFiles("FILES.BBS"))
 		}
 		check(d.Print("Renée `%> "))
+		if scenario == "chat" {
+			check(d.PageSysop())
+			check(d.Chat())
+			if chatEvents != "startend" || value(d.Settings()).State.ChatActive {
+				panic("chat hooks")
+			}
+		}
 		if scenario == "menu" {
 			choice, selected, err := d.HotkeyMenu("menu.asc", "Q", true)
 			check(err)

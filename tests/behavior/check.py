@@ -17,6 +17,7 @@ from build import HERE, ROOT, build
 # Name, graphics, username/UTF-8 override, live minutes, restored minutes.
 CASES = [
     ("telnet", "off", False, 20, 45),
+    ("chat", "off", False, 20, 45),
     ("menu", "ansi", False, 20, 45),
     ("services", "off", False, 20, 45),
     ("screen", "ansi", False, 20, 45),
@@ -160,6 +161,8 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder):
             keys = b"a\bB\r\nC\r0200\rxp" if scenario == "lines" else b"xp"
             if scenario == "lf":
                 keys = b"a\nb\rp"
+            if scenario == "chat":
+                keys = b"\rp"
             if scenario == "menu":
                 keys = b"qbp"
             if scenario == "edit":
@@ -266,6 +269,10 @@ def exercise(language, program, case, root):
     equal("public observations", seen, expected)
     if scenario == "lines":
         equal("line editing and echo", wire, prompt + b"a\b \bB\r\nC\r\n020\r\n")
+    elif scenario == "chat":
+        if (not wire.startswith(prompt) or b"Blank line to cancel" not in wire
+                or b"placed you in chat" in wire or wire.count(b"Chat mode ended.") != 1):
+            raise AssertionError(f"page cancellation and chat hooks: {wire!r}")
     elif scenario == "menu":
         for token in (b"Welcome", b"show", b"MISSING.ZIP"):
             if token not in wire or b"skip" in wire:

@@ -23,6 +23,21 @@ static int hold_ticket(void)
    return 0;
 }
 
+static int chat_steps;
+
+static void ODCALLBACK decline_chat(void)
+{
+   assert(chat_steps == 0);
+   ++chat_steps;
+   od_control.od_chat_active = FALSE;
+}
+
+static void ODCALLBACK after_chat(void)
+{
+   assert(chat_steps == 1);
+   ++chat_steps;
+}
+
 int main(int argc, char **argv)
 {
    const char *scenario = getenv("CASE");
@@ -42,6 +57,11 @@ int main(int argc, char **argv)
    {
       od_control.od_logfile = INCLUDE_LOGFILE;
       strcpy(od_control.od_logfile_name, "session.log");
+   }
+   if(!strcmp(scenario, "chat"))
+   {
+      od_control.od_cbefore_chat = decline_chat;
+      od_control.od_cafter_chat = after_chat;
    }
    if(registry) assert(od_reserve_configure("nodes.syn"));
    assert(argc == 5 && !od_get_exit_info());
@@ -205,6 +225,13 @@ int main(int argc, char **argv)
       assert(od_list_files("FILES.BBS"));
    }
    od_disp_str("Ren\202e `%> ");
+   if(!strcmp(scenario, "chat"))
+   {
+      od_page();
+      assert(!od_control.user_wantchat);
+      od_chat();
+      assert(chat_steps == 2 && !od_control.od_chat_active);
+   }
    if(!strcmp(scenario, "menu"))
    {
       assert(od_hotkey_menu("menu.asc", "Q", TRUE) == 'Q');
