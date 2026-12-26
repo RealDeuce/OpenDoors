@@ -1270,6 +1270,45 @@ failed:
    return error;
 }
 
+/* Match the two environment handoffs in od_init. A default legacy file
+ * takes priority over DOORDROP_INI only when the named file is readable. */
+ODAPIDEF BOOL ODCALL od_local_stdio_compatible(const char *path, BOOL explicitPath)
+{
+   const char *env;
+   INT type, format = NO_DOOR_FILE, mode = OD_DROP_DETECT;
+   const tODCaller *caller;
+   tODTransport transport;
+   BOOL ok;
+   if(!explicitPath)
+   {
+      env = getenv("BBSDEV_DRP");
+      if(env) format = BBSDEVDRP;
+      else
+      {
+         type = path ? ODLaunchType(path) : NO_DOOR_FILE;
+         if(type != BBSDEVDRP && type != DOORDROPINI &&
+            (type == NO_DOOR_FILE || ODFileAccessMode(path,4)))
+         {
+            env = getenv("DOORDROP_INI");
+            if(env) format = DOORDROPINI;
+         }
+      }
+      if(env)
+      {
+         if(!ODBBSDevAbsolutePath(env)) return FALSE;
+         path = env;
+         mode = OD_DROP_READ;
+      }
+   }
+   if(!path || !*path) return TRUE;
+   if(od_inspect_dropfile_ex(path,mode | OD_DROP_ALLOW_BLANK_ACCOUNT,
+      &format,1,&caller,NULL)) return format == NO_DOOR_FILE;
+   ok = od_get_dropfile_transport(caller,&transport) &&
+      transport.method != OD_TRANSPORT_SOCKET && transport.method != OD_TRANSPORT_TELNET;
+   od_free_dropfile(caller);
+   return ok;
+}
+
 /* Wildcat 3.x and 4.x use different companions to the same DOOR.SYS.
  * Share the field order between the reader and writer. WC_COPY fields
  * come from the file as it stands when the door returns to the BBS. */

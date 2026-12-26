@@ -10281,6 +10281,20 @@
     },
     {
       "kind": "function",
+      "name": "od_local_stdio_compatible",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "dropfiles.all"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_lock_file",
       "platforms": [
         "windows",

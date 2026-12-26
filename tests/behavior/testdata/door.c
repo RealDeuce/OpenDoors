@@ -206,6 +206,7 @@ int main(int argc, char **argv)
       const tODCaller *caller = NULL;
       tODDropSource source;
       tODTransport transport;
+      assert(od_local_stdio_compatible(argv[1], TRUE) == (strcmp(scenario, "identity") != 0));
       assert(od_inspect_dropfile(argv[1], DORINFO1, &caller) && !caller);
       if(!strcmp(scenario, "identity"))
       {

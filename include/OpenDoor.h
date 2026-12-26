@@ -305,7 +305,7 @@ typedef char               BOOL;           /* Boolean value, at least 1 bit. */
 #define OD_HAS_TERMINAL_GEOMETRY 1
 #define OD_HAS_FILE_LOCK 1
 /* Cumulative SDK surface, independent of the release version. */
-#define OD_API_REVISION 4
+#define OD_API_REVISION 5
 
 
 /* ========================================================================= */
@@ -1572,6 +1572,7 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile_detailed(const char *path, INT 
                           INT *category, char *failed, size_t capacity, INT *reason);
 ODAPIDEF BOOL ODCALL   od_get_dropfile_source(const tODCaller *caller,
                           tODDropSource *source);
+ODAPIDEF BOOL ODCALL   od_local_stdio_compatible(const char *path, BOOL explicitPath);
 ODAPIDEF BOOL ODCALL   od_get_dropfile_transport(const tODCaller *caller,
                           tODTransport *transport);
 ODAPIDEF void ODCALL   od_free_dropfile(const tODCaller *caller);

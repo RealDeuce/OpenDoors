@@ -84,6 +84,7 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
       od_exit(0, FALSE);
       return(0);
    }
+   if(!od_local_stdio_compatible(NULL,TRUE)) return 0;
    if(*padded)
    {
       const char *account;

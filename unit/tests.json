@@ -3,6 +3,7 @@
   "source_native_flags": {},
   "tests": [
     {"source":"src/ODDrop.c","function":"ODLegacySeconds","case":"unit/cases/ODDrop/ODLegacySeconds.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODDrop.c","function":"od_local_stdio_compatible","case":"unit/cases/ODDrop/od_local_stdio_compatible.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODInEx2.c","function":"ODCommitReturn","case":"unit/cases/ODInEx2/ODCommitReturn.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODInEx2.c","function":"ODMergeReturn","case":"unit/cases/ODInEx2/ODMergeReturn.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODInEx2.c","function":"ODHostSame","case":"unit/cases/ODInEx2/ODHostSame.c","platforms":["unix","windows","dos16","dos32"]},

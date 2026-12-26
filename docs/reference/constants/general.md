@@ -31,9 +31,12 @@ The project follows the compatibility rules in
 The following macros expand to 1 when the installed header provides
 the feature. Use them to distinguish a development SDK from the last
 release with the same version number. The [C++ build](../cpp/index.md)
-checks the cumulative revision and links a [sampled budget query](../api/od_sample_time.md).
+checks the cumulative revision and links the [local stream preflight](../api/od_local_stdio_compatible.md).
 
 ### `OD_API_REVISION`
+
+Revision 5 adds [local stream preflight](../api/od_local_stdio_compatible.md),
+owning string results on temporary C++ records and scripted socket half-close.
 
 Revision 4 adds [explicit source-key provenance](../api/od_get_launch_info_ex.md).
 The C++ binding reports its own revision as `opendoors::api_revision`.
