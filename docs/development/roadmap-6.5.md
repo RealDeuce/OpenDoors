@@ -87,13 +87,13 @@ Python commands use the private environment containing the extension.
 
 | Red check | Original result |
 | --- | --- |
-| `ctest -R acceptance.fields`, owners `ODLegacyGets`, `od_init`, `ODStringToName` | 20 of 40 width cases failed. CRLF shifted fields, names were clipped and blank names could be read before their start. |
-| `ctest -R 'wildcat\|chain-negative'`, owners `ODDescribeLegacy`, `od_init`, `od_exit`, `ODReleaseDropPaths` | Six failures exposed shifted alias and connection fields, lost extensions and rejected signed time. The DOS owner also caught a missing connection prefix. |
+| `ctest -R acceptance.fields`, owners `ODLegacyGets`, [`od_init`](../reference/api/od_init.md), `ODStringToName` | 20 of 40 width cases failed. CRLF shifted fields, names were clipped and blank names could be read before their start. |
+| `ctest -R 'wildcat\|chain-negative'`, owners `ODDescribeLegacy`, [`od_init`](../reference/api/od_init.md), [`od_exit`](../reference/api/od_exit.md), `ODReleaseDropPaths` | Six failures exposed shifted alias and connection fields, lost extensions and rejected signed time. The DOS owner also caught a missing connection prefix. |
 | `ctest -R dropfiles.*door32`, owners `ODDirOpen`, `ODDirRead`, `ODFindLaunch` | Directory I/O failures appeared as missing files. |
 | `python3 tests/behavior/check.py --case identity` | The four bindings disagreed with the native caller on a CP437 placeholder. |
-| `python -m unittest python.tests.test_testing.Callers.test_plain_clear_after_color`, owner `od_clr_scr` | The form feed reached the caller but the operation reported an error. |
-| `python -m unittest python.tests.test_session.Sessions.test_cursor_resize`, owners `od_set_cursor`, `ODScrnSyncLocal` | A cursor in the enlarged 96×30 viewport failed validation. |
-| Owners `od_get_launch_info`, `od_get_dropfile_transport`, `od_sample_time`, `od_read_integer_styled`, `ODApplyDoor32`, `ODDropApply`, `ODInitReadSFDoorsDAT`, `ODInitPartTwo` | New definitions, original account storage and type-1 tracking were absent. |
+| `python -m unittest python.tests.test_testing.Callers.test_plain_clear_after_color`, owner [`od_clr_scr`](../reference/api/od_clr_scr.md) | The form feed reached the caller but the operation reported an error. |
+| `python -m unittest python.tests.test_session.Sessions.test_cursor_resize`, owners [`od_set_cursor`](../reference/api/od_set_cursor.md), `ODScrnSyncLocal` | A cursor in the enlarged 96×30 viewport failed validation. |
+| Owners [`od_get_launch_info`](../reference/api/od_get_launch_info.md), [`od_get_dropfile_transport`](../reference/api/od_get_dropfile_transport.md), [`od_sample_time`](../reference/api/od_sample_time.md), [`od_read_integer_styled`](../reference/api/od_read_integer_styled.md), `ODApplyDoor32`, `ODDropApply`, `ODInitReadSFDoorsDAT`, `ODInitPartTwo` | New definitions, original account storage and type-1 tracking were absent. |
 | In `tests/behavior/testdata`, compile `door.cpp` with C++20, `go build door.go` and `rustc --edition=2021` with the local crate for `door.rs`. Try `from opendoors import InvalidInput` and `DropRecord.transport`. | Missing accessors and retry options, deleted optional lock assignment and missing response exception. |
 | `python -m unittest discover -s python/tests -p test_testing.py` | Missing Reply and extensions keyword. |
 | `cmake -S cpp -B BUILD -DCMAKE_PREFIX_PATH=PREFIX` and the equivalent mixed C/C++ probe | The old header lacks the revision. The old CMake export also caused a C compiler feature error during the C++ link check. |
