@@ -1471,6 +1471,8 @@ ODAPIDEF tODCanvas * ODCALL od_canvas_create(WORD columns, WORD rows);
 ODAPIDEF void ODCALL od_canvas_free(tODCanvas *canvas);
 ODAPIDEF BOOL ODCALL od_canvas_put(tODCanvas *canvas, WORD column, WORD row,
                                    const tODGlyph *glyph);
+ODAPIDEF BOOL ODCALL od_canvas_present_at(tODCanvas *canvas, tODTerminal *terminal,
+                            WORD flags, WORD left, WORD top);
 ODAPIDEF BOOL ODCALL od_canvas_present(tODCanvas *canvas, tODTerminal *terminal, WORD flags);
 ODAPIDEF void ODCALL od_canvas_invalidate(tODCanvas *canvas, BOOL remote);
 ODAPIDEF tODTerminal * ODCALL od_terminal_open(void);

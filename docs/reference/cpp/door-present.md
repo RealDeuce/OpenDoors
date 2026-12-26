@@ -6,9 +6,16 @@ Present changes to one display.
 
 ```cpp
 void present(canvas& frame, destination target, canvas_mode mode = {});
+void present(canvas& frame, destination target, canvas_mode mode, std::pair<unsigned, unsigned> origin);
 ```
 
 ## Description
+
+The origin is a zero-based column and row, each from 0 to 65535.
+Only the part inside the viewport is painted. A clipped wide glyph
+becomes a blank. Moving the origin repaints the visible cells on this
+destination. The application owns any area left behind. An entirely
+offscreen frame succeeds without writing.
 
 Send changed runs since the last successful frame for this destination.
 Use one target at a time. Select UTF-8, indexed color and wide glyphs
@@ -29,7 +36,7 @@ Throws `error` for invalid options, an unavailable destination or output failure
 ## Example
 
 ```cpp
-door.present(frame, opendoors::destination::remote, {true, true, false});
+door.present(frame, opendoors::destination::remote, {true, true, false}, {40, 12});
 ```
 
 ## See also

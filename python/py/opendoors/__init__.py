@@ -2272,9 +2272,10 @@ class Door:
         """Whether the caller supports cursor positioning."""
         return self._active.supports_cursor()
 
-    def present(self, frame: Canvas, target: Destination, mode: CanvasMode = CanvasMode()) -> None:
+    def present(self, frame: Canvas, target: Destination, mode: CanvasMode = CanvasMode(), *,
+                origin: tuple[int, int] = (0, 0)) -> None:
         """Draw changed cells on one session destination."""
-        self._active.present_canvas(frame._grid, target.value, mode)
+        self._active.present_canvas(frame._grid, target.value, mode, origin)
 
     def print_batch(self, runs: Sequence[tuple[str, int]]) -> None:
         """Display literal (text, PC attribute) pairs and restore color once."""
@@ -2795,9 +2796,10 @@ class LocalTerminal:
         """Measure the current viewport in columns and rows."""
         return self._editor.size()
 
-    def present(self, frame: Canvas, mode: CanvasMode = CanvasMode()) -> None:
+    def present(self, frame: Canvas, mode: CanvasMode = CanvasMode(), *,
+                origin: tuple[int, int] = (0, 0)) -> None:
         """Paint the editor viewport independently of any caller session."""
-        self._editor.present(frame._grid, mode)
+        self._editor.present(frame._grid, mode, origin)
 
     def poll(self) -> Key | None:
         """Return a complete key or None without blocking."""

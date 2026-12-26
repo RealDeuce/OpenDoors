@@ -64,7 +64,7 @@ int main(int argc, char **argv)
       tODCanvas *frame = od_canvas_create(1,1);
       tODGlyph star = {0x2654,1,14,213,4};
       assert(od_canvas_put(frame,0,0,&star));
-      assert(od_canvas_present(frame,t,OD_CANVAS_UTF8|OD_CANVAS_INDEXED));
+      assert(od_canvas_present_at(frame,t,OD_CANVAS_UTF8|OD_CANVAS_INDEXED,4,2));
       od_canvas_free(frame);
       assert(t && od_terminal_size(t,&w,&h) && w==80 && h==24);
       for(i=0;i<2;++i)
@@ -499,6 +499,11 @@ int main(int argc, char **argv)
       g.scalar=0x4e01;g.width=2;
       assert(od_canvas_put(c,1,0,&g));
       assert(od_canvas_present(c,NULL,style));
+      assert(od_canvas_present(c,NULL,style));
+      assert(od_canvas_present_at(c,NULL,style,40,12));
+      assert(od_canvas_present_at(c,NULL,style,40,12));
+      assert(od_canvas_present_at(c,NULL,style,98,39));
+      assert(od_canvas_present_at(c,NULL,style,65535,65535));
       assert(od_canvas_present(c,NULL,style));
       g.scalar='X';g.width=1;
       assert(od_canvas_put(c,1,0,&g));

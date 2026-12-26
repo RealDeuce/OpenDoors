@@ -15,6 +15,16 @@ class canvas {
     friend class door;
     std::unique_ptr<tODCanvas, decltype(&od_canvas_free)> handle_{nullptr,od_canvas_free};
 
+    BOOL paint(tODTerminal* terminal, WORD mode, std::pair<unsigned, unsigned> origin)
+    {
+        if (origin.first > 65535 || origin.second > 65535)
+            throw error(errc::invalid_argument, "canvas origin");
+        if (origin.first == 0 && origin.second == 0)
+            return od_canvas_present(handle_.get(), terminal, mode);
+        return od_canvas_present_at(handle_.get(), terminal, mode,
+            static_cast<WORD>(origin.first), static_cast<WORD>(origin.second));
+    }
+
     static WORD flags(destination target, canvas_mode mode)
     {
         if ((target != destination::remote && target != destination::local) ||
@@ -52,9 +62,15 @@ public:
 
 inline void door::present(canvas& frame, destination target, canvas_mode mode)
 {
+    present(frame, target, mode, {0, 0});
+}
+
+inline void door::present(canvas& frame, destination target, canvas_mode mode,
+                          std::pair<unsigned, unsigned> origin)
+{
     auto flags = canvas::flags(target, mode);
     native_.checked("present canvas", [&] {
-        return od_canvas_present(frame.handle_.get(), nullptr, flags);
+        return frame.paint(nullptr, flags, origin);
     });
 }
 
@@ -89,8 +105,11 @@ public:
     }
     void present(canvas& frame, canvas_mode mode = {})
     {
-        if (!handle_ || !od_canvas_present(frame.handle_.get(), handle_,
-                                           canvas::flags(destination::local, mode)))
+        present(frame, mode, {0, 0});
+    }
+    void present(canvas& frame, canvas_mode mode, std::pair<unsigned, unsigned> origin)
+    {
+        if (!handle_ || !frame.paint(handle_, canvas::flags(destination::local, mode), origin))
             throw error(errc::native, "present editor canvas");
     }
     std::pair<unsigned,unsigned> size() const

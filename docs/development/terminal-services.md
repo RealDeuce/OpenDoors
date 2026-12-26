@@ -68,6 +68,26 @@ and background. The Windows backend probes VT rendering on an inactive
 buffer. A classic console uses direct cell writes, classic attributes and
 single-cell BMP characters, replacing non-BMP scalars with a question mark.
 
+## Positioning a frame
+
+The origin is a zero-based column and row, each from 0 to 65535.
+Only the part inside the viewport is painted. A clipped wide glyph
+becomes a blank. Moving the origin repaints the visible cells on this
+destination. The application owns any area left behind. An entirely
+offscreen frame succeeds without writing.
+
+For example, on a 160 by 48 terminal, center an 80 by 24 frame
+without allocating or transmitting padding. The caller and editor
+can use different origins for the same canvas.
+
+```cpp
+d.present(frame, od::destination::remote, {true, true, false}, {40, 12});
+```
+
+Use [positioned presentation in C](../reference/api/od_canvas_present_at.md),
+[Go](../reference/go/Door-PresentAt.md) or [Rust](../reference/rust/Door-present_at.md).
+Python accepts `origin=(40, 12)` on both presentation methods.
+
 ## Shared presentation interface
 
 For an ANSI caller with UTF-8 and indexed color and a visible CP437

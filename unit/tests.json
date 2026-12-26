@@ -2,6 +2,7 @@
   "version": 1,
   "source_native_flags": {},
   "tests": [
+    {"source":"src/ODCanvas.c","function":"od_canvas_present_at","case":"unit/cases/ODCanvas/od_canvas_present_at.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODCanvas.c","function":"ODCanvasBuffer","case":"unit/cases/ODCanvas/ODCanvasBuffer.c","platforms":["windows"]},
     {"source":"src/ODCanvas.c","function":"ODCanvasVT","case":"unit/cases/ODCanvas/ODCanvasVT.c","platforms":["windows"]},
     {"source":"src/ODCanvas.c","function":"od_canvas_present","case":"unit/cases/ODCanvas/od_canvas_present.c","platforms":["unix","windows","dos16","dos32"]},

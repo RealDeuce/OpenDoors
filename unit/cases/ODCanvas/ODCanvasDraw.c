@@ -65,10 +65,11 @@ static void draw(void)
    UT_ASSERT(strstr(trace,"aa") && strstr(trace,"[0;93;40m"));
    UT_ASSERT(DRAW(FALSE));
    UT_ASSERT_EQ_INT(1,calls);
+   a->left=40; a->top=12;
    grid[1].foreground=4; grid[2].background=2;
    a->flags=OD_CANVAS_INDEXED;
    UT_ASSERT(DRAW(FALSE));
-   UT_ASSERT(strstr(trace,"[1;2H") && strstr(trace,"38;5;4;48;5;0m"));
+   UT_ASSERT(strstr(trace,"[13;42H") && strstr(trace,"38;5;4;48;5;0m"));
    grid[0].background=5;
    grid[2].foreground=6;
    fail=calls+1;

@@ -8,6 +8,8 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Added clipped, zero-based origins for local and remote canvas
+  presentation. Moving a frame leaves vacated cells to the application.
 - Added optional CP437 filtering to single-character reads. Skipped
   input produces no echo and keeps the original deadline.
 - Accepted DOOR32 extension lines during inspection and added an

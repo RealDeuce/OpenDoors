@@ -9206,6 +9206,20 @@
     },
     {
       "kind": "function",
+      "name": "od_canvas_present_at",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "terminal.screen"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_canvas_put",
       "platforms": [
         "windows",

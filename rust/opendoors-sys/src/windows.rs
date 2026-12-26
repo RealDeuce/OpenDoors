@@ -984,6 +984,15 @@ unsafe extern "system" {
     ) -> BOOL;
 }
 unsafe extern "system" {
+    pub fn od_canvas_present_at(
+        canvas: *mut tODCanvas,
+        terminal: *mut tODTerminal,
+        flags: WORD,
+        left: WORD,
+        top: WORD,
+    ) -> BOOL;
+}
+unsafe extern "system" {
     pub fn od_canvas_present(
         canvas: *mut tODCanvas,
         terminal: *mut tODTerminal,

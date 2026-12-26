@@ -12,6 +12,8 @@ Related types · [`Canvas`](types.md#canvas) · [`CanvasMode`](types.md#canvasmo
 
 ## Description
 
+This uses origin (0, 0). See [positioned presentation](Door-present_at.md) to offset the frame.
+
 Send changed runs since the last successful frame for this destination.
 Use one target at a time. Select UTF-8, indexed color and wide glyphs
 explicitly. Wide output requires UTF-8. The default projects to CP437

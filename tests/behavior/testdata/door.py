@@ -20,7 +20,7 @@ if scenario == "editor":
         from opendoors import Canvas, CanvasMode, Glyph
         with Canvas(1, 1) as frame:
             frame.put(0, 0, Glyph("♔", 1, 14, 213, 4))
-            t.present(frame, CanvasMode(utf8=True, indexed=True))
+            t.present(frame, CanvasMode(utf8=True, indexed=True), origin=(4, 2))
         def read():
             while (k := t.poll()) is None:
                 pass
@@ -328,6 +328,11 @@ with config as door:
             c.put(0, 0, Glyph("é", 1, 14, 213, 4))
             c.put(1, 0, Glyph("丁", 2, 14, 213, 4))
             door.present(c, remote, mode)
+            door.present(c, remote, mode)
+            door.present(c, remote, mode, origin=(40, 12))
+            door.present(c, remote, mode, origin=(40, 12))
+            door.present(c, remote, mode, origin=(98, 39))
+            door.present(c, remote, mode, origin=(65535, 65535))
             door.present(c, remote, mode)
             c.put(1, 0, Glyph("X", 1, 14, 213, 4))
             door.present(c, remote, mode)

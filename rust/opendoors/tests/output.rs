@@ -18,6 +18,9 @@ fn screen(d: &mut Door) -> Result<()> {
     frame.put(1, 0, glyph)?;
     frame.invalidate(Remote)?;
     assert!(d.present(&mut frame, Both, Default::default()).is_err());
+    assert!(d
+        .present_at(&mut frame, Both, Default::default(), (1, 2))
+        .is_err());
     d.clear_screen()?;
     d.set_color(Color::Yellow, Color::Blue)?;
     d.print(format_args!("{}% `red`", 42))?;

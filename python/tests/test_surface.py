@@ -166,6 +166,8 @@ class Surface(unittest.TestCase):
             "Terminal.fit_text": "fit_text",
             "Encoding.encode": "Encoding.encode_text", "Encoding.decode": "Encoding.decode_bytes",
             "Encoding.encode_with": "Encoding.encode_text",
+            "Door.present_at": "Door.present",
+            "LocalTerminal.present_at": "LocalTerminal.present",
             "LocalTerminal.open": "LocalTerminal",
             "FileLock.acquire": "FileLock", "FileLock.acquire_with": "FileLock", "FileLock.release": "FileLock.close",
             "Reservation.wait_timeout": "Reservation.wait", "Reservation.end": "Door.request_reservation",

@@ -89,6 +89,14 @@ func (c *Canvas) Close() error {
 
 // Present draws changed runs on a single session destination.
 func (d *Door) Present(frame *Canvas, target Destination, mode CanvasMode) error {
+	return d.PresentAt(frame, target, mode, 0, 0)
+}
+
+// PresentAt offsets and clips the frame. The application owns vacated cells.
+func (d *Door) PresentAt(frame *Canvas, target Destination, mode CanvasMode, left, top int) error {
+	if left < 0 || top < 0 || left > 65535 || top > 65535 {
+		return ErrInvalidParameter
+	}
 	if (target != OutputLocal && target != OutputRemote) || (mode.Wide && !mode.UTF8) {
 		return ErrInvalidParameter
 	}
@@ -98,12 +106,20 @@ func (d *Door) Present(frame *Canvas, target Destination, mode CanvasMode) error
 	}
 	defer s.mu.Unlock()
 	return frame.use(func(grid native.Canvas) error {
-		return s.result("present canvas", grid.Present(native.Editor{}, target == OutputRemote, mode.UTF8, mode.Indexed, mode.Wide))
+		return s.result("present canvas", grid.Present(native.Editor{}, target == OutputRemote, mode.UTF8, mode.Indexed, mode.Wide, left, top))
 	})
 }
 
 // Present paints the current editor viewport without starting a door.
 func (t *LocalTerminal) Present(frame *Canvas, mode CanvasMode) error {
+	return t.PresentAt(frame, mode, 0, 0)
+}
+
+// PresentAt offsets and clips the frame. The application owns vacated cells.
+func (t *LocalTerminal) PresentAt(frame *Canvas, mode CanvasMode, left, top int) error {
+	if left < 0 || top < 0 || left > 65535 || top > 65535 {
+		return ErrInvalidParameter
+	}
 	if t == nil || t.state == nil || (mode.Wide && !mode.UTF8) {
 		return ErrInvalidParameter
 	}
@@ -114,6 +130,6 @@ func (t *LocalTerminal) Present(frame *Canvas, mode CanvasMode) error {
 		return ErrInvalidParameter
 	}
 	return frame.use(func(grid native.Canvas) error {
-		return failure("present editor canvas", grid.Present(s.handle, false, mode.UTF8, mode.Indexed, mode.Wide))
+		return failure("present editor canvas", grid.Present(s.handle, false, mode.UTF8, mode.Indexed, mode.Wide, left, top))
 	})
 }

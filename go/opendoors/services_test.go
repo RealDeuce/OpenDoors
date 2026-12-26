@@ -320,6 +320,10 @@ func TestCanvas(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer c.Close()
+	var d od.Door
+	if err = d.PresentAt(c, od.OutputRemote, od.CanvasMode{}, -1, 0); !errors.Is(err, od.ErrInvalidParameter) {
+		t.Fatal(err)
+	}
 	g := od.Glyph{Character: '丁', Width: 2}
 	if err = c.Put(0, 0, g); err != nil {
 		t.Fatal(err)

@@ -76,3 +76,4 @@ canvas editor	od_canvas_free	Retained Unicode and indexed VT frames
 canvas editor	od_canvas_put	Retained Unicode and indexed VT frames
 canvas editor	od_canvas_invalidate	Retained Unicode and indexed VT frames
 canvas editor	od_canvas_present	Retained Unicode and indexed VT frames
+canvas editor	od_canvas_present_at	Place a clipped canvas at a zero-based origin

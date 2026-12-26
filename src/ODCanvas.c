@@ -14,7 +14,7 @@ typedef struct
    int backend;
 #endif
    DWORD generation;
-   WORD flags, columns, rows;
+   WORD flags, columns, rows, left, top;
    tODGlyph *cells;
 } tODFrameCache;
 
@@ -208,8 +208,8 @@ static BOOL ODCanvasBuffer(tODCanvas *c, tODFrameCache *a, BOOL full)
       while(x < a->columns)
       {
          size.X = 0;
-         area.Left = (SHORT)(info.srWindow.Left + x);
-         area.Top = area.Bottom = (SHORT)(info.srWindow.Top + y);
+         area.Left = (SHORT)(info.srWindow.Left + a->left + x);
+         area.Top = area.Bottom = (SHORT)(info.srWindow.Top + a->top + y);
          while(x < a->columns && size.X < 128)
          {
             index = (size_t)y * c->columns + x;
@@ -283,7 +283,7 @@ static BOOL ODCanvasDraw(tODCanvas *c, tODFrameCache *a, tODTerminal *t, BOOL fu
             previous = 0xffffffffUL;
          }
          if(x != next)
-            n += sprintf(s+n, "\033[%u;%uH", y+1, x+1);
+            n += sprintf(s+n, "\033[%u;%uH", y+a->top+1, x+a->left+1);
          next = x + g.width;
          style = ((DWORD)g.foreground << 16) | ((DWORD)g.background << 8) | g.attribute;
          if(style != previous)
@@ -306,6 +306,12 @@ static BOOL ODCanvasDraw(tODCanvas *c, tODFrameCache *a, tODTerminal *t, BOOL fu
 }
 
 ODAPIDEF BOOL ODCALL od_canvas_present(tODCanvas *c, tODTerminal *t, WORD flags)
+{
+   return od_canvas_present_at(c,t,flags,0,0);
+}
+
+ODAPIDEF BOOL ODCALL od_canvas_present_at(tODCanvas *c, tODTerminal *t,
+   WORD flags, WORD left, WORD top)
 {
    BOOL remote = (flags & OD_CANVAS_REMOTE) != 0;
    WORD width, height;
@@ -335,13 +341,18 @@ ODAPIDEF BOOL ODCALL od_canvas_present(tODCanvas *c, tODTerminal *t, WORD flags)
 
    generation = od_screen_generation(remote);
    a = &c->last[remote ? 1 : 0];
+   width = left < width ? width - left : 0;
+   height = top < height ? height - top : 0;
    if(width > c->columns) width = c->columns;
    if(height > c->rows) height = c->rows;
    full = !a->valid || generation != a->generation || a->flags != flags
-      || a->columns != width || a->rows != height;
+      || a->columns != width || a->rows != height
+      || a->left != left || a->top != top;
    a->valid = FALSE;
    a->generation = generation;
    a->flags = flags;
+   a->left = left;
+   a->top = top;
    a->columns = width;
    a->rows = height;
    if(!ODCanvasDraw(c,a,t,full)) return FALSE;

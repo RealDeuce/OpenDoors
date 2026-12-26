@@ -148,3 +148,4 @@ EXPORTS
    od_canvas_put=od_canvas_put@16 @143
    od_canvas_invalidate=od_canvas_invalidate@8 @144
    od_canvas_present=od_canvas_present@12 @145
+   od_canvas_present_at=od_canvas_present_at@20 @146

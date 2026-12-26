@@ -127,6 +127,7 @@ nav:
               - od_get_input: reference/api/od_get_input.md
               - od_poll_input: reference/api/od_poll_input.md
               - od_canvas_present: reference/api/od_canvas_present.md
+              - od_canvas_present_at: reference/api/od_canvas_present_at.md
               - od_canvas_invalidate: reference/api/od_canvas_invalidate.md
               - od_canvas_put: reference/api/od_canvas_put.md
               - od_canvas_free: reference/api/od_canvas_free.md
@@ -673,7 +674,9 @@ nav:
                   - LocalTerminal.Poll: reference/go/LocalTerminal-Poll.md
                   - OpenLocalTerminal: reference/go/OpenLocalTerminal.md
                   - LocalTerminal.Present: reference/go/LocalTerminal-Present.md
+                  - LocalTerminal.PresentAt: reference/go/LocalTerminal-PresentAt.md
                   - Door.Present: reference/go/Door-Present.md
+                  - Door.PresentAt: reference/go/Door-PresentAt.md
                   - Canvas.Invalidate: reference/go/Canvas-Invalidate.md
                   - Canvas.Put: reference/go/Canvas-Put.md
                   - NewCanvas: reference/go/NewCanvas.md
@@ -1277,7 +1280,9 @@ nav:
                   - LocalTerminal::poll: reference/rust/LocalTerminal-poll.md
                   - LocalTerminal::open: reference/rust/LocalTerminal-open.md
                   - LocalTerminal::present: reference/rust/LocalTerminal-present.md
+                  - LocalTerminal::present_at: reference/rust/LocalTerminal-present_at.md
                   - Door::present: reference/rust/Door-present.md
+                  - Door::present_at: reference/rust/Door-present_at.md
                   - Canvas::invalidate: reference/rust/Canvas-invalidate.md
                   - Canvas::put: reference/rust/Canvas-put.md
                   - Canvas::new: reference/rust/Canvas-new.md

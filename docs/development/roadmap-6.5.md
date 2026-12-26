@@ -107,6 +107,11 @@ Keep the remote DEL interpretation and strict numeric input.
   echoed an unmappable character instead of waiting until the original
   deadline. The `prompt` scenario checks Unicode, CP437, remote DEL and
   Backspace in sequence and compares the exact echo.
+* Canvas origins. The `ODCanvasDraw` owner and the `editor` and
+  `canvas` public consumers initially failed to compile with offsets.
+  Check a move, an unchanged presentation, right-edge clipping and
+  fully offscreen placement. Compare Golf's centered 80 by 24 frame
+  at both terminal sizes without transmitting a border of blanks.
 
 ## Phase 3 implementation plan
 

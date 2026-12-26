@@ -996,7 +996,7 @@ A legacy snapshot of the operator's 80-column text window. Restore it with [`Doo
 
 An exclusive console for local editing before door startup.
 
-Methods · [`close`](LocalTerminal-close.md) · [`open`](LocalTerminal-open.md) · [`poll`](LocalTerminal-poll.md) · [`present`](LocalTerminal-present.md) · [`size`](LocalTerminal-size.md)
+Methods · [`close`](LocalTerminal-close.md) · [`open`](LocalTerminal-open.md) · [`poll`](LocalTerminal-poll.md) · [`present`](LocalTerminal-present.md) · [`present_at`](LocalTerminal-present_at.md) · [`size`](LocalTerminal-size.md)
 
 ## LockMode
 

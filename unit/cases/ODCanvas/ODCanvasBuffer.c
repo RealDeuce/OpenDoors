@@ -26,7 +26,7 @@ BOOL WINAPI utm_GetConsoleScreenBufferInfo(HANDLE h,PCONSOLE_SCREEN_BUFFER_INFO 
 BOOL WINAPI utm_WriteConsoleOutputW(HANDLE h,const CHAR_INFO *b,COORD size,COORD start,PSMALL_RECT area)
 {
    ++calls;
-   UT_ASSERT(area->Top==1 && area->Left>=2);
+   UT_ASSERT(area->Top==13 && area->Left>=42);
    if(fail==-1) area->Right--;
    return ++step!=fail;
 }
@@ -38,7 +38,7 @@ static void draw(void)
    tODFrameCache *a=&c.last[0];
    c.cells=grid; a->cells=last;
    c.columns=a->columns=300;
-   a->rows=1;
+   a->rows=1; a->left=40; a->top=12;
    grid[0]=blank;
    grid[1].scalar=0x1f640;
    for(fail=-2;fail<=3;++fail)

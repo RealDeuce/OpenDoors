@@ -50,6 +50,7 @@ impl Grid {
         terminal: *mut sys::tODTerminal,
         remote: bool,
         mode: CanvasMode,
+        origin: (u16, u16),
     ) -> Result<()> {
         if mode.wide && !mode.utf8 {
             return Err(Error::InvalidParameter("wide glyphs require UTF-8"));
@@ -69,7 +70,14 @@ impl Grid {
         }
         // SAFETY: Callers hold a live terminal or enter the active session.
         // The frame is exclusively borrowed for the synchronous operation.
-        if unsafe { sys::od_canvas_present(self.0.as_ptr(), terminal, flags as u16) } == 0 {
+        if unsafe {
+            if origin == (0, 0) {
+                sys::od_canvas_present(self.0.as_ptr(), terminal, flags as u16)
+            } else {
+                sys::od_canvas_present_at(self.0.as_ptr(), terminal, flags as u16, origin.0, origin.1)
+            }
+        } == 0
+        {
             return Err(failure("present canvas", 0));
         }
         Ok(())
@@ -87,13 +95,19 @@ impl Session {
         g: &mut Grid,
         target: Destination,
         mode: CanvasMode,
+        origin: (u16, u16),
     ) -> Result<()> {
         let remote = remote(target)?;
-        self.call(|_| g.render(std::ptr::null_mut(), remote, mode))?
+        self.call(|_| g.render(std::ptr::null_mut(), remote, mode, origin))?
     }
 }
 impl Editor {
-    pub(crate) fn present(&mut self, g: &mut Grid, mode: CanvasMode) -> Result<()> {
-        g.render(self.ptr.as_ptr(), false, mode)
+    pub(crate) fn present(
+        &mut self,
+        g: &mut Grid,
+        mode: CanvasMode,
+        origin: (u16, u16),
+    ) -> Result<()> {
+        g.render(self.ptr.as_ptr(), false, mode, origin)
     }
 }

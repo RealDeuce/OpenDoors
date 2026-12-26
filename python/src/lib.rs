@@ -269,13 +269,18 @@ impl LocalTerminal {
             od::LocalTerminal::open().map_err(translate)?,
         ))))
     }
-    fn present(&mut self, frame: &mut Canvas, mode: (bool, bool, bool)) -> PyResult<()> {
+    fn present(
+        &mut self,
+        frame: &mut Canvas,
+        mode: (bool, bool, bool),
+        origin: (u16, u16),
+    ) -> PyResult<()> {
         self.0
             .get_mut()
             .unwrap_or_else(|e| e.into_inner())
             .as_mut()
             .ok_or_else(|| PyValueError::new_err("closed terminal"))?
-            .present(frame.active()?, canvas_mode(mode))
+            .present_at(frame.active()?, canvas_mode(mode), origin)
             .map_err(translate)
     }
     fn size(&mut self) -> PyResult<(u16, u16)> {
@@ -600,10 +605,13 @@ impl Session {
         frame: &mut Canvas,
         target: &str,
         mode: (bool, bool, bool),
+        origin: (u16, u16),
     ) -> PyResult<()> {
         let frame = frame.active()?;
         let target = destination(target)?;
-        self.call(py, |d| d.present(frame, target, canvas_mode(mode)))
+        self.call(py, |d| {
+            d.present_at(frame, target, canvas_mode(mode), origin)
+        })
     }
     fn print_batch(&self, py: Python<'_>, runs: Vec<(String, u8)>) -> PyResult<()> {
         let batch: Vec<_> = runs

@@ -233,7 +233,7 @@ func (c Canvas) Put(x, y int, ch rune, width, attr, fg, bg byte) bool {
 	g := C.tODGlyph{scalar: C.DWORD(ch), width: C.BYTE(width), attribute: C.BYTE(attr), foreground: C.BYTE(fg), background: C.BYTE(bg)}
 	return C.od_canvas_put(c.ptr, C.WORD(x), C.WORD(y), &g) != 0
 }
-func (c Canvas) Present(t Editor, remote, utf8, indexed, wide bool) int {
+func (c Canvas) Present(t Editor, remote, utf8, indexed, wide bool, left, top int) int {
 	var flags C.WORD
 	if remote {
 		flags |= C.OD_CANVAS_REMOTE
@@ -247,7 +247,12 @@ func (c Canvas) Present(t Editor, remote, utf8, indexed, wide bool) int {
 	if wide {
 		flags |= C.OD_CANVAS_WIDE
 	}
-	ok := C.od_canvas_present(c.ptr, t.ptr, flags)
+	var ok C.BOOL
+	if left == 0 && top == 0 {
+		ok = C.od_canvas_present(c.ptr, t.ptr, flags)
+	} else {
+		ok = C.od_canvas_present_at(c.ptr, t.ptr, flags, C.WORD(left), C.WORD(top))
+	}
 	if t.Valid() {
 		if ok == 0 {
 			return Unsupported

@@ -294,6 +294,7 @@ def exercise(language, program, case, root):
         import runpy
         terminal = runpy.run_path(str(HERE.parent / "acceptance/terminal.py"))
         trace = terminal["exercise"](program, cwd=root, env=child_env(scenario))
+        assert b"\x1b[3;5H" in trace, trace
         assert trace.count(b"38;5;213;48;5;4m\xe2\x99\x94") == 1, trace
         return
     policy = scenario if scenario in ("primary", "readonly", "readonly-lost", "readonly-limit", "local-stream") else ""
@@ -383,12 +384,13 @@ def exercise(language, program, case, root):
     elif scenario == "frame":
         equal("frame before continuation", wire, prompt + b"!?")
     elif scenario == "canvas":
-        def packet(column, payload):
-            return b"\x1b7\x1b[?7l\x1b[1;" + str(column).encode() + b"H" + payload + b"\x1b[?7h\x1b8"
+        def packet(column, payload, row=1):
+            return b"\x1b7\x1b[?7l\x1b[" + str(row).encode() + b";" + str(column).encode() + b"H" + payload + b"\x1b[?7h\x1b8"
         style = b"\x1b[0;38;5;213;48;5;4m"
         original = packet(1, style + "é丁".encode())
         classic = packet(1, b"\x1b[0;93;40m\xff\xffX\x1b[0;37;40m ")
         equal("retained Telnet frames", wire, b"\xff\xfd\x05" + prompt + original +
+              packet(41, style + "é丁".encode(), 13) + packet(99, style + "é ".encode(), 40) + original +
               packet(2, style + b"X\x1b[0;38;5;7;48;5;0m ") + classic + classic + b"!" + classic)
     elif scenario in ("batch","batch-plain"):
         initial, separate, batched = wire.removeprefix(prompt).split(b"|")

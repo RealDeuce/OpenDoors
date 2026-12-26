@@ -434,7 +434,20 @@
           "name": "od_canvas_present",
           "signature_line": 306,
           "body_line": 309,
-          "end_line": 352,
+          "end_line": 311,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "od_canvas_present_at",
+          "signature_line": 311,
+          "body_line": 315,
+          "end_line": 363,
           "platforms": [
             "unix",
             "windows",

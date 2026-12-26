@@ -51,7 +51,7 @@ func main() {
 		frame := value(od.NewCanvas(1, 1))
 		defer frame.Close()
 		check(frame.Put(0, 0, od.Glyph{'♔', 1, 14, 213, 4}))
-		check(t.Present(frame, od.CanvasMode{UTF8: true, Indexed: true}))
+		check(t.PresentAt(frame, od.CanvasMode{UTF8: true, Indexed: true}, 4, 2))
 		read := func() od.Key {
 			for {
 				k, ready, e := t.Poll()
@@ -493,6 +493,11 @@ func main() {
 			check(c.Put(0, 0, od.Glyph{'é', 1, 14, 213, 4}))
 			check(c.Put(1, 0, od.Glyph{'丁', 2, 14, 213, 4}))
 			check(d.Present(c, od.OutputRemote, mode))
+			check(d.Present(c, od.OutputRemote, mode))
+			check(d.PresentAt(c, od.OutputRemote, mode, 40, 12))
+			check(d.PresentAt(c, od.OutputRemote, mode, 40, 12))
+			check(d.PresentAt(c, od.OutputRemote, mode, 98, 39))
+			check(d.PresentAt(c, od.OutputRemote, mode, 65535, 65535))
 			check(d.Present(c, od.OutputRemote, mode))
 			check(c.Put(1, 0, od.Glyph{'X', 1, 14, 213, 4}))
 			check(d.Present(c, od.OutputRemote, mode))

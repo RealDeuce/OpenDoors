@@ -10,6 +10,8 @@ BOOL od_canvas_present(tODCanvas *canvas, tODTerminal *terminal, WORD flags);
 
 ## Description
 
+This uses origin (0, 0). See [positioned presentation](od_canvas_present_at.md) to offset the frame.
+
 Send changed runs since the last successful frame for this destination.
 Use one target at a time. Select UTF-8, indexed color and wide glyphs
 explicitly. Wide output requires UTF-8. The default projects to CP437

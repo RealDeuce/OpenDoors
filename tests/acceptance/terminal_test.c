@@ -89,6 +89,10 @@ int main(int argc, char **argv)
    OD_TEST_CHECK(ReadConsoleOutputCharacterW(active, shown, 2, first, &count));
    fprintf(stderr,"console readback %lu U+%04x U+%04x\n",(unsigned long)count,shown[0],shown[1]);
    OD_TEST_CHECK(count==2 && shown[0]==233 && shown[1]==0x2654);
+   OD_TEST_CHECK(od_canvas_present_at(canvas,t,style,4,2));
+   first.X=4; first.Y=2;
+   OD_TEST_CHECK(ReadConsoleOutputCharacterW(active, shown, 2, first, &count));
+   OD_TEST_CHECK(count==2 && shown[0]==233 && shown[1]==0x2654);
    CloseHandle(active);
 #endif
    glyph.width=1;

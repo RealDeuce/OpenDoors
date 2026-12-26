@@ -14,7 +14,7 @@ try {
         assert((t.size()==std::pair<unsigned,unsigned>{80,24}));
         canvas frame(1,1);
         frame.put(0,0,{U'♔',1,14,213,4});
-        t.present(frame,{true,true,false});
+        t.present(frame,{true,true,false},{4,2});
         auto read = [&]() { for (;;) if (auto k=t.poll()) return *k; };
         assert(read()==key(extended_key::up));
         assert(read()==key(U'é'));
@@ -334,6 +334,11 @@ try {
         c.put(0,0,{U'é',1,14,213,4});
         c.put(1,0,{U'丁',2,14,213,4});
         d.present(c,remote,mode);
+        d.present(c,remote,mode);
+        d.present(c,remote,mode,{40,12});
+        d.present(c,remote,mode,{40,12});
+        d.present(c,remote,mode,{98,39});
+        d.present(c,remote,mode,{65535,65535});
         d.present(c,remote,mode);
         c.put(1,0,{U'X',1,14,213,4});
         d.present(c,remote,mode);

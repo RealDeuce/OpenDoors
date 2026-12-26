@@ -1040,7 +1040,8 @@ Inclusive zero-based window coordinates. Operations validate the bounds.
 manager or call `close()`. `put(column, row, glyph)` uses zero-based
 coordinates and clears overlapping wide glyphs. `invalidate(target)`
 requests a full repaint of one destination. Use [Door.present](Door-present.md)
-or `editor.present(frame, mode)` on a LocalTerminal.
+or `editor.present(frame, mode, origin=(left, top))` on a LocalTerminal.
+The optional zero-based origin defaults to (0, 0).
 
 ## CanvasMode
 
