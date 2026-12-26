@@ -7,6 +7,8 @@ using namespace std::literals;
 
 int main()
 {
+    CHECK(opendoors::fit_text(" Rene\u0301e李", 6, '?') == "Renée?");
+    CHECK(opendoors::fit_text(" A\0BC "sv, 2) == "AB");
     CHECK(opendoors::fit_text(" é🔑\0Z"sv, 2) == "éZ");
 #ifndef _WIN32
     CHECK(utf8_locale("en_CA.UTF-8"));

@@ -79,6 +79,7 @@ def function_evidence(name: str) -> list[str]:
         "od_select": "input.interactive",
         "od_pause": "input.interactive",
         "od_poll_input": "input.interactive",
+        "od_fit_utf8": "terminal.screen",
         "od_print_batch": "terminal.screen",
         "od_finish_page": "terminal.screen",
         "od_effective_time": "lifecycle.defaults",

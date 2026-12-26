@@ -1462,7 +1462,7 @@ Related types · [`TelnetBinary`](#telnetbinary)
 
 BBS-reported terminal capabilities. A local window can be smaller. This struct is non-exhaustive.
 
-Methods · [`fit_text`](Terminal-fit_text.md) · [`fits`](Terminal-fits.md)
+Methods · [`fit_text`](Terminal-fit_text.md) · [`fit_text_with`](Terminal-fit_text_with.md) · [`fits`](Terminal-fits.md)
 
 Related types · [`Encoding`](#encoding)
 

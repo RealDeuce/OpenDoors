@@ -899,6 +899,14 @@ unsafe extern "system" {
     pub fn od_supports_color() -> BOOL;
 }
 unsafe extern "system" {
+    pub fn od_fit_utf8(
+        data: *mut ::std::os::raw::c_char,
+        length: usize,
+        cells: usize,
+        replacement: BYTE,
+    ) -> usize;
+}
+unsafe extern "system" {
     pub fn od_fit_text(data: *mut ::std::os::raw::c_char, length: usize, cells: usize) -> usize;
 }
 unsafe extern "system" {

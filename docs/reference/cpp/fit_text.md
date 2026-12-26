@@ -6,6 +6,7 @@ Fit a label to a fixed number of text cells.
 
 ```cpp
 std::string fit_text(std::string_view text, std::size_t cells);
+std::string fit_text(std::string_view text, std::size_t cells, unsigned char replacement);
 ```
 
 ## Description
@@ -17,6 +18,15 @@ parts of escape sequences remain visible. Use literal output to avoid
 interpretation of color markup.
 Characters outside CP437 are omitted. The result is ordinary Unicode
 text for use with literal printing.
+
+Compose the 31 decomposed Latin accents representable in CP437 before
+limiting the display width. This covers both spellings of Renée. For
+full Unicode normalization, prepare NFC text in the application.
+Unrepresentable characters and malformed UTF-8 use the replacement
+byte, with zero meaning omit. C0 controls and DEL are always removed.
+Leading and trailing ASCII spaces are trimmed. Choose the fallback for
+an empty label according to the caller context. Keep the original ID
+and name for storage.
 
 ## Return value
 

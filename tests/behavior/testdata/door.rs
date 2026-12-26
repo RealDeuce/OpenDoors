@@ -224,6 +224,14 @@ fn main() -> Result<()> {
     }
     if scenario == "identity" {
         assert_eq!(
+            opendoors::Terminal::fit_text_with("Rene\u{301}e李", 6, Some(b'?')),
+            "Renée?"
+        );
+        assert_eq!(
+            opendoors::Terminal::fit_text("Rene\u{301}e", 5),
+            "Renée"
+        );
+        assert_eq!(
             opendoors::Terminal::fit_text(" \x1bR\0enée\x7f🔑! ", 5),
             "Renée"
         );

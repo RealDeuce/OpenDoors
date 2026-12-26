@@ -1565,6 +1565,11 @@ class Sessions(unittest.TestCase):
         self.child("""
             from opendoors import Encoding
             from opendoors import fit_text
+            import unicodedata
+            for byte in range(128, 256):
+                ch = bytes([byte]).decode("cp437")
+                assert fit_text(unicodedata.normalize("NFD", ch), 1) == ch
+            assert fit_text("李明", 1, replacement="?") == "?"
             assert fit_text(" é🔑\\0Z", 2) == "éZ"
             assert Encoding.CP437.encode() == b"cp437"
             assert Encoding.CP437.encode_text("é") == bytes([130])

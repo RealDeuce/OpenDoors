@@ -12,9 +12,15 @@ const HIGH: [char; 128] = [
     '≥', '≤', '⌠', '⌡', '÷', '≈', '°', '∙', '·', '√', 'ⁿ', '²', '■', '\u{a0}',
 ];
 
-pub(crate) fn fit_text(mut data: Vec<u8>, cells: usize) -> String {
+pub(crate) fn fit_text(mut data: Vec<u8>, cells: usize, replacement: u8) -> String {
     // SAFETY: The native operation compacts the supplied slice in place.
-    let count = unsafe { super::sys::od_fit_text(data.as_mut_ptr().cast(), data.len(), cells) };
+    let count = unsafe {
+        if data.is_ascii() {
+            super::sys::od_fit_text(data.as_mut_ptr().cast(), data.len(), cells)
+        } else {
+            super::sys::od_fit_utf8(data.as_mut_ptr().cast(), data.len(), cells, replacement)
+        }
+    };
     data[..count].iter().copied().map(character).collect()
 }
 

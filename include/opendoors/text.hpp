@@ -3,6 +3,7 @@
 
 #include "detail/text.hpp"
 #include <OpenDoor.h>
+#include <algorithm>
 
 namespace opendoors {
 
@@ -37,11 +38,19 @@ inline std::string encode_cp437(std::string_view text, std::optional<unsigned ch
     return result;
 }
 
+inline std::string fit_text(std::string_view text, std::size_t cells, unsigned char replacement)
+{
+    std::string bytes(text);
+    if (std::all_of(bytes.begin(), bytes.end(), [](unsigned char ch) { return ch < 128; }))
+        bytes.resize(od_fit_text(bytes.data(), bytes.size(), cells));
+    else
+        bytes.resize(od_fit_utf8(bytes.data(), bytes.size(), cells, replacement));
+    return to_utf8(bytes, encoding::cp437);
+}
+
 inline std::string fit_text(std::string_view text, std::size_t cells)
 {
-    auto bytes = encode_cp437(text, std::nullopt);
-    bytes.resize(od_fit_text(bytes.data(), bytes.size(), cells));
-    return to_utf8(bytes, encoding::cp437);
+    return fit_text(text, cells, 0);
 }
 
 } // namespace opendoors

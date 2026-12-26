@@ -161,6 +161,7 @@ class Surface(unittest.TestCase):
             "DoorBuilder.init": "Door.__enter__", "DoorBuilder.run": "Door.__exit__",
             "DoorBuilder.split_command_line": "split_command_line",
             "DoorBuilder.is_stream_socket": "is_stream_socket",
+            "Terminal.fit_text_with": "fit_text",
             "Terminal.fit_text": "fit_text",
             "Encoding.encode": "Encoding.encode_text", "Encoding.decode": "Encoding.decode_bytes",
             "Encoding.encode_with": "Encoding.encode_text",

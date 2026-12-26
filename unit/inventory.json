@@ -1066,10 +1066,23 @@
           "test": null
         },
         {
-          "name": "od_fit_text",
+          "name": "od_fit_utf8",
           "signature_line": 3574,
-          "body_line": 3578,
-          "end_line": 3591,
+          "body_line": 3581,
+          "end_line": 3624,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "od_fit_text",
+          "signature_line": 3624,
+          "body_line": 3628,
+          "end_line": 3641,
           "platforms": [
             "unix",
             "windows",
@@ -1080,9 +1093,9 @@
         },
         {
           "name": "od_utf8_to_cp437",
-          "signature_line": 3591,
-          "body_line": 3595,
-          "end_line": 3623,
+          "signature_line": 3641,
+          "body_line": 3645,
+          "end_line": 3673,
           "platforms": [
             "unix",
             "windows",
@@ -1093,9 +1106,9 @@
         },
         {
           "name": "ODEncodeCP437",
-          "signature_line": 3623,
-          "body_line": 3627,
-          "end_line": 3645,
+          "signature_line": 3673,
+          "body_line": 3677,
+          "end_line": 3695,
           "platforms": [
             "unix",
             "windows",
@@ -1106,34 +1119,8 @@
         },
         {
           "name": "od_cp437_to_utf8",
-          "signature_line": 3645,
-          "body_line": 3649,
-          "end_line": 3665,
-          "platforms": [
-            "unix",
-            "windows",
-            "dos16",
-            "dos32"
-          ],
-          "test": null
-        },
-        {
-          "name": "ODComCP437ToUnicodeLen",
-          "signature_line": 3665,
-          "body_line": 3668,
-          "end_line": 3691,
-          "platforms": [
-            "unix",
-            "windows",
-            "dos16",
-            "dos32"
-          ],
-          "test": null
-        },
-        {
-          "name": "ODComCP437ToUnicode",
-          "signature_line": 3691,
-          "body_line": 3694,
+          "signature_line": 3695,
+          "body_line": 3699,
           "end_line": 3715,
           "platforms": [
             "unix",
@@ -1144,10 +1131,36 @@
           "test": null
         },
         {
-          "name": "ODComSendByte",
+          "name": "ODComCP437ToUnicodeLen",
           "signature_line": 3715,
-          "body_line": 3729,
-          "end_line": 3978,
+          "body_line": 3718,
+          "end_line": 3741,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODComCP437ToUnicode",
+          "signature_line": 3741,
+          "body_line": 3744,
+          "end_line": 3765,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODComSendByte",
+          "signature_line": 3765,
+          "body_line": 3779,
+          "end_line": 4028,
           "platforms": [
             "unix",
             "windows",
@@ -1158,9 +1171,9 @@
         },
         {
           "name": "ODComGetBuffer",
-          "signature_line": 3978,
-          "body_line": 4001,
-          "end_line": 4226,
+          "signature_line": 4028,
+          "body_line": 4051,
+          "end_line": 4276,
           "platforms": [
             "unix",
             "windows",
@@ -1171,9 +1184,9 @@
         },
         {
           "name": "ODComSendSocket",
-          "signature_line": 4226,
-          "body_line": 4234,
-          "end_line": 4320,
+          "signature_line": 4276,
+          "body_line": 4284,
+          "end_line": 4370,
           "platforms": [
             "unix",
             "windows"
@@ -1182,9 +1195,9 @@
         },
         {
           "name": "ODComSendSome",
-          "signature_line": 4320,
-          "body_line": 4327,
-          "end_line": 4461,
+          "signature_line": 4370,
+          "body_line": 4377,
+          "end_line": 4511,
           "platforms": [
             "unix",
             "windows",
@@ -1195,9 +1208,9 @@
         },
         {
           "name": "ODComSendBuffer",
-          "signature_line": 4461,
-          "body_line": 4481,
-          "end_line": 4939,
+          "signature_line": 4511,
+          "body_line": 4531,
+          "end_line": 4989,
           "platforms": [
             "unix",
             "windows",
@@ -1208,9 +1221,9 @@
         },
         {
           "name": "od_is_stream_socket",
-          "signature_line": 4939,
-          "body_line": 4944,
-          "end_line": 4966,
+          "signature_line": 4989,
+          "body_line": 4994,
+          "end_line": 5016,
           "platforms": [
             "unix",
             "windows",

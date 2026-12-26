@@ -257,6 +257,9 @@ int main(int argc, char **argv)
    }
    if(!strcmp(scenario, "identity"))
    {
+      char utf[]="Rene\314\201e\346\235\216";
+      assert(od_fit_utf8(utf,sizeof(utf)-1,6,'?')==6);
+      assert(!memcmp(utf,"Ren\202e?",6));
       char fitted[] = " \033R\0en\202e\177! ";
       assert(od_fit_text(fitted, sizeof(fitted) - 1, 5) == 5);
       assert(!memcmp(fitted, "Ren\202e", 5));

@@ -821,3 +821,4 @@ constant	OD_PAUSE_INLINE	windows,unix,dos16,dos32	adapter	Pause newline and attr
 constant	OD_PAUSE_ATTRIBUTE	windows,unix,dos16,dos32	adapter	Pause newline and attribute policy	check_abi.py,input.rs
 type	tODLiteralRun	windows,unix,dos16,dos32	adapter	Counted literal display runs	check_abi.py,output.rs
 function	od_print_batch	windows,unix,dos16,dos32	adapter	Batch literal text in temporary colors	check_abi.py,output.rs
+function	od_fit_utf8	windows,unix,dos16,dos32	adapter	Fit decomposed UTF-8 labels with optional substitution	check_abi.py,codec.rs

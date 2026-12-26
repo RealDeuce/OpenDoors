@@ -143,6 +143,8 @@ with config as door:
         assert door.read_event_until(door.elapsed) is None
     if scenario == "identity":
         from opendoors import fit_text
+        assert fit_text("Rene\u0301e李", 6, replacement="?") == "Renée?"
+        assert fit_text("Rene\u0301e", 5) == "Renée"
         assert fit_text(" \x1bR\0enée\x7f🔑! ", 5) == "Renée"
         assert u.display_name == "Mixedcase"
         assert t.fits(80, 23) and not t.fits(80, 24)

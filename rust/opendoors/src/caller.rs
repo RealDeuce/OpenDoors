@@ -721,7 +721,13 @@ impl Terminal {
     }
     /// Remove controls, unmappable characters and outer spaces and fit CP437 cells.
     pub fn fit_text(text: &str, cells: usize) -> String {
-        crate::backend::fit_text(Encoding::Cp437.encode_with(text, None), cells)
+        Self::fit_text_with(text, cells, None)
+    }
+
+    /// Compose CP437 accents and replace unmappable characters with a CP437 byte.
+    /// None or zero omits them. The output still excludes controls.
+    pub fn fit_text_with(text: &str, cells: usize, replacement: Option<u8>) -> String {
+        crate::backend::fit_text(text.as_bytes().to_vec(), cells, replacement.unwrap_or(0))
     }
 }
 impl User {

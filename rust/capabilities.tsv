@@ -136,3 +136,4 @@ mapped	od_set_door_messages	Door::set_door_messages	policy.rs	Copy custom door w
 mapped	od_effective_time	Door::effective_time	policy.rs	Query the effective time and limiting source
 mapped	od_finish_page	Door::finish_page	output.rs	Flush a pending carriage return
 mapped	od_print_batch	Door::print_batch	output.rs	Batch literal text in temporary colors
+mapped	od_fit_utf8	Terminal::fit_text_with	codec.rs	Fit decomposed UTF-8 labels with optional substitution

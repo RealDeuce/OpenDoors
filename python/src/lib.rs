@@ -1354,8 +1354,8 @@ fn is_stream_socket(handle: usize) -> bool {
 }
 
 #[pyfunction]
-fn fit_text(text: &str, cells: usize) -> String {
-    od::Terminal::fit_text(text, cells)
+fn fit_text(text: &str, cells: usize, replacement: u8) -> String {
+    od::Terminal::fit_text_with(text, cells, Some(replacement))
 }
 
 #[pyfunction]

@@ -1415,6 +1415,8 @@ ODAPIDEF int ODCALL    od_local_bitmap_set_pointer_visible(
                                          tODBitmap *bitmap, BOOL visible);
 ODAPIDEF void ODCALL   od_local_bitmap_close(tODBitmap *bitmap);
 ODAPIDEF BOOL ODCALL   od_supports_color(void);
+ODAPIDEF size_t ODCALL od_fit_utf8(char *data, size_t length, size_t cells,
+                          BYTE replacement);
 ODAPIDEF size_t ODCALL od_fit_text(char *data, size_t length, size_t cells);
 ODAPIDEF const char * ODCALL od_display_name(void);
 ODAPIDEF BOOL ODCALL   od_is_stream_socket(DWORD_PTR handle);

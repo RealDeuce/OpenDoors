@@ -143,6 +143,8 @@ try {
     if (scenario == "lines") assert(!d.read_event_until(d.elapsed()));
     if (scenario == "identity") {
         using namespace std::literals;
+        assert(fit_text("Rene\u0301e李", 6, '?') == "Renée?");
+        assert(fit_text("Rene\u0301e", 5) == "Renée");
         assert(fit_text(" \033R\0enée\177🔑! "sv, 5) == "Renée");
         assert(u.display_name() == "Mixedcase");
         assert(t.fits(80, 23) && !t.fits(80, 24));

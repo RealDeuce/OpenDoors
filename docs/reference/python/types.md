@@ -1183,18 +1183,20 @@ use `"--socket" if is_stream_socket(fd) else "--handle"`.
 
 ## fit_text
 
-`fit_text(text: str, cells: int) -> str`
+`fit_text(text: str, cells: int, *, replacement: str | None = None) -> str`
 
 The helper drops C0 controls and DEL, removes leading spaces and keeps
 at most the requested number of CP437 cells. It trims trailing spaces
 from the result. Each printable CP437 byte occupies one cell. Printable
 parts of escape sequences remain visible. Use literal output to avoid
 interpretation of color markup.
-Characters outside CP437 are omitted. The result is ordinary Unicode
-text for use with literal printing.
+Python applies NFC normalization before fitting. Both spellings of
+Renée keep their accent. Characters outside CP437 are omitted unless
+`replacement` supplies one printable CP437 character. Keep the original
+identity separate from this display label.
 
 ```python
-label = fit_text(door.user.display_name, 18) or "Local"
+label = fit_text(door.user.display_name, 18, replacement="?") or "Guest"
 door.println(label, fg=Color.YELLOW)
 ```
 

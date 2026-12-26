@@ -3573,6 +3573,56 @@ int ODDecodeUTF8(const BYTE *s, unsigned length, DWORD *value)
    return (int)width;
 }
 
+/* The canonical decompositions of CP437 accented letters are an ASCII
+ * base and a combining mark encoded as CC xx. Match only these pairs
+ * here. File names, account keys and general codecs stay byte faithful. */
+ODAPIDEF size_t ODCALL od_fit_utf8(char *data, size_t length, size_t cells,
+   BYTE replacement)
+{
+   static const BYTE pairs[][3] = {
+      {'C',0xa7,0x80}, {'u',0x88,0x81}, {'e',0x81,0x82}, {'a',0x82,0x83},
+      {'a',0x88,0x84}, {'a',0x80,0x85}, {'a',0x8a,0x86}, {'c',0xa7,0x87},
+      {'e',0x82,0x88}, {'e',0x88,0x89}, {'e',0x80,0x8a}, {'i',0x88,0x8b},
+      {'i',0x82,0x8c}, {'i',0x80,0x8d}, {'A',0x88,0x8e}, {'A',0x8a,0x8f},
+      {'E',0x81,0x90}, {'o',0x82,0x93}, {'o',0x88,0x94}, {'o',0x80,0x95},
+      {'u',0x82,0x96}, {'u',0x80,0x97}, {'y',0x88,0x98}, {'O',0x88,0x99},
+      {'U',0x88,0x9a}, {'a',0x81,0xa0}, {'i',0x81,0xa1}, {'o',0x81,0xa2},
+      {'u',0x81,0xa3}, {'n',0x83,0xa4}, {'N',0x83,0xa5}
+   };
+   size_t pos = 0, used = 0, i;
+   const BYTE *s = (const BYTE *)data;
+   DWORD scalar;
+   int n, value;
+
+   if(!data) return 0;
+   while(pos < length)
+   {
+      size_t left = length - pos;
+      if(left >= 3 && s[pos+1] == 0xcc)
+      {
+         for(i = 0; i < sizeof(pairs) / sizeof(pairs[0]); ++i)
+            if(s[pos] == pairs[i][0] && s[pos+2] == pairs[i][1]) break;
+         if(i < sizeof(pairs) / sizeof(pairs[0]))
+         {
+            data[used++] = (char)pairs[i][2];
+            pos += 3;
+            continue;
+         }
+      }
+      n = ODDecodeUTF8(s + pos, left > 4 ? 4 : (unsigned)left, &scalar);
+      if(!n) n = -(int)left;
+      value = n < 0 ? -1 : od_unicode_to_cp437(scalar);
+      pos += n < 0 ? -n : n;
+      if(value < 0)
+      {
+         if(!replacement) continue;
+         value = replacement;
+      }
+      data[used++] = (char)value;
+   }
+   return od_fit_text(data, used, cells);
+}
+
 /* Compact a counted CP437 field in place. One printable byte is one cell. */
 ODAPIDEF size_t ODCALL od_fit_text(char *data, size_t length, size_t cells)
 {

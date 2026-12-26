@@ -316,6 +316,11 @@ Removing those sequences gave identical bytes. For a batch, also compare
 the color of each displayed cell and the attribute left for the next
 write. Stripped text alone would miss a color regression.
 
+The shared `batch` trial compares three runs (red, red, green) followed
+by an uncolored marker. With the same letters and cell attributes, six
+ANSI color commands became three. On plain terminals both paths send
+four bytes. Recheck the full screens in Potshop with the same keystrokes.
+
 Potshop found that fitting `Renée` preserved the accent while the
 canonically equivalent `Rene\u0301e` became `Renee`. Fitting `李明` produced
 an empty label. The game chooses a fallback label. The harness should

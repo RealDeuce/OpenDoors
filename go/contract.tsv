@@ -239,3 +239,4 @@ function	adapter	bridge	Flush a pending carriage return	TestOutput	od_finish_pag
 constant	adapter	bridge	Pause newline and attribute policy	TestInput	OD_PAUSE_INLINE OD_PAUSE_ATTRIBUTE
 type	adapter	bridge	Counted literal display runs	TestOutput	tODLiteralRun
 function	adapter	bridge	Batch literal text in temporary colors	TestOutput	od_print_batch
+function	adapter	bridge	Fit decomposed UTF-8 labels with optional substitution	TestRecordEncoding	od_fit_utf8

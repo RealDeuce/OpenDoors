@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import unicodedata
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, ContextDecorator, contextmanager
 from dataclasses import dataclass, field
@@ -784,9 +785,15 @@ def is_stream_socket(handle: int) -> bool:
     return _native.is_stream_socket(_number("handle", handle, 0, 2 * sys.maxsize + 1))
 
 
-def fit_text(text: str, cells: int) -> str:
-    """Remove controls, unmappable characters and outer spaces and fit CP437 cells."""
-    return _native.fit_text(text, max(0, cells))
+def fit_text(text: str, cells: int, *, replacement: str | None = None) -> str:
+    """Fit NFC text to CP437 cells, omitting or replacing unmappable characters."""
+    byte = 0
+    if replacement is not None:
+        data = unicodedata.normalize("NFC", replacement).encode("cp437")
+        if len(data) != 1 or data[0] < 32 or data[0] == 127:
+            raise ValueError("replacement must be one printable CP437 character")
+        byte = data[0]
+    return _native.fit_text(unicodedata.normalize("NFC", text), max(0, cells), byte)
 
 
 @dataclass(frozen=True, slots=True)

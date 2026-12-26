@@ -3,6 +3,12 @@ package opendoors
 import "testing"
 
 func TestRecordEncoding(t *testing.T) {
+	if FitText(" A\000BC ", 2) != "AB" {
+		t.Fatal("ASCII")
+	}
+	if FitTextWith("李明", 1, '?') != "?" {
+		t.Fatal("replacement")
+	}
 	if FitText(" é🔑\x00Z", 2) != "éZ" || FitText("X", -1) != "" {
 		t.Fatal("fit")
 	}

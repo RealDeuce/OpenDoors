@@ -93,7 +93,13 @@ func decodeField(raw string, unicode bool, policy EncodingErrors) (string, error
 // FitText removes controls, unrepresentable characters and outer spaces.
 // The result uses at most cells CP437 screen positions.
 func FitText(text string, cells int) string {
-	return decode437(string(native.FitText(EncodeCP437(text, 0), cells)))
+	return FitTextWith(text, cells, 0)
+}
+
+// FitTextWith composes accented CP437 letters and substitutes replacement
+// for unrepresentable characters. Zero omits them. Controls are filtered.
+func FitTextWith(text string, cells int, replacement byte) string {
+	return decode437(string(native.FitText([]byte(text), cells, replacement)))
 }
 
 // EncodeCP437 converts text to a counted CP437 record. Each unmapped

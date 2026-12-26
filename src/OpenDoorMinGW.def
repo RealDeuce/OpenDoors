@@ -134,3 +134,4 @@ EXPORTS
    od_effective_time=od_effective_time@4 @129
    od_finish_page=od_finish_page@4 @130
    od_print_batch=od_print_batch@8 @131
+   od_fit_utf8=od_fit_utf8@16 @132

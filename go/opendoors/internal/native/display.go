@@ -28,11 +28,18 @@ func Display(data []byte, echo bool) int {
 	return int(C.odgo_boolean(1))
 }
 
-func FitText(data []byte, cells int) []byte {
+func FitText(data []byte, cells int, replacement byte) []byte {
 	if len(data) == 0 || cells <= 0 {
 		return nil
 	}
-	n := C.od_fit_text((*C.char)(unsafe.Pointer(&data[0])), C.size_t(len(data)), C.size_t(cells))
+	p := (*C.char)(unsafe.Pointer(&data[0]))
+	for _, b := range data {
+		if b >= 128 {
+			n := C.od_fit_utf8(p, C.size_t(len(data)), C.size_t(cells), C.BYTE(replacement))
+			return data[:n]
+		}
+	}
+	n := C.od_fit_text(p, C.size_t(len(data)), C.size_t(cells))
 	return data[:n]
 }
 

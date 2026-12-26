@@ -126,6 +126,7 @@ nav:
               - od_get_key: reference/api/od_get_key.md
               - od_get_input: reference/api/od_get_input.md
               - od_poll_input: reference/api/od_poll_input.md
+              - od_fit_utf8: reference/api/od_fit_utf8.md
               - od_print_batch: reference/api/od_print_batch.md
               - od_finish_page: reference/api/od_finish_page.md
               - od_effective_time: reference/api/od_effective_time.md
@@ -537,6 +538,7 @@ nav:
                   - Encoding.Encode: reference/go/Encoding-Encode.md
                   - EncodeCP437: reference/go/EncodeCP437.md
                   - FitText: reference/go/FitText.md
+                  - FitTextWith: reference/go/FitTextWith.md
                   - IsStreamSocket: reference/go/IsStreamSocket.md
                   - Encoding.Decode: reference/go/Encoding-Decode.md
               - Display streams and files:
@@ -1012,6 +1014,7 @@ nav:
                   - Door::geometry: reference/rust/Door-geometry.md
                   - Terminal::fits: reference/rust/Terminal-fits.md
                   - Terminal::fit_text: reference/rust/Terminal-fit_text.md
+                  - Terminal::fit_text_with: reference/rust/Terminal-fit_text_with.md
                   - Door::feature_enabled: reference/rust/Door-feature_enabled.md
                   - Door::set_feature_enabled: reference/rust/Door-set_feature_enabled.md
                   - Door::input_capacity: reference/rust/Door-input_capacity.md
