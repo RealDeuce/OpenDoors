@@ -1,5 +1,7 @@
 # C++20 API reference
 
+[6.5.0 porting guide and five-language API table](../../guides/porting-6.5.md)
+
 [C++20 guide](../../guides/cpp.md) · [Display and input](terminal.md) · [Binary I/O and services](services.md) · [Settings, editors and operator display](capabilities.md)
 
 Include `<opendoors.hpp>`. Public binding names are in `opendoors`.

@@ -9,7 +9,8 @@ All entries below belong to `Door`. Assign new settings to writable properties. 
 
 | Operation | Purpose |
 | --- | --- |
-| [`answer()`](Door-answer.md) | Match a printable ASCII choice without echo, ignoring case. |
+| [`answer()`](Door-answer.md) | Match a printable ASCII choice with optional Enter default, echo and newline. |
+| [`can_page()`](Door-can_page.md) | Check paging availability before collecting a reason. |
 | [`cell()`](Door-cell.md) | Read a zero-based screen position without moving the cursor. |
 | [`clear_input()`](Door-clear_input.md) | Discard both queued input and partially decoded characters. |
 | [`clear_line()`](Door-clear_line.md) | Erase from the cursor through the end of the line. |
@@ -20,14 +21,25 @@ All entries below belong to `Door`. Assign new settings to writable properties. 
 | [`drain_notifications()`](Door-drain_notifications.md) | Collect pending notifications. Display intercepted warnings yourself. |
 | [`draw_box()`](Door-draw_box.md) | Draw a box with inclusive edges in the first 80 columns and 25 rows. |
 | [`from_args()`](Door-from_args.md) | Parse launcher options without invoking the native exiting parser. |
+| [`from_namespace()`](Door-from_namespace.md) | Build an unopened session from a shared argument parser. |
+| [`geometry`](Door-geometry.md) | Read terminal dimensions, page length and their sources. |
 | [`hangup()`](Door-hangup.md) | End the caller's connection and close this door. |
 | [`inactivity`](Door-inactivity.md) | Timeout and advance warning as whole-second durations. Zero disables each. |
 | [`key_pending()`](Door-key_pending.md) | Check for a queued byte or replayed event without consuming it. |
 | [`log()`](Door-log.md) | Append a line to the configured log file and flush it. |
 | [`menu()`](Door-menu.md) | Display a menu and read a choice. Return None if the file cannot open. |
+| [`page_chunk()`](Door-page_chunk.md) | Display CP437 through a logical page boundary. |
 | [`page_sysop()`](Door-page_sysop.md) | Prompt the caller for a reason and request an operator page. |
 | [`Door.notify_hangup()`](Door-notify_hangup.md) | Forward a Unix standard I/O hangup from any thread. |
 | [`exit_info`](Door-exit_info.md) | Saved snapshot, also available after shutdown. |
+| [`pause()`](Door-pause.md) | Wait for any key or specifically for Enter. |
+| [`poll_input()`](Door-poll_input.md) | Poll without waiting for the rest of an escape sequence. |
+| [`read_char()`](Door-read_char.md) | Read a printable character or Enter and skip extended keys. |
+| [`read_cp437()`](Door-read_cp437.md) | Return CP437 bytes under the configurable prompt policy. |
+| [`read_int()`](Door-read_int.md) | Check the whole signed decimal response against inclusive bounds. |
+| [`read_line_with()`](Door-read_line_with.md) | Choose echo, mask, editing, newline, cancellation and deadline. |
+| [`select()`](Door-select.md) | Choose a zero-based item index across numbered pages. |
+| [`set_door_time_limit()`](Door-set_door_time_limit.md) | Apply a runtime allowance and warning independently of BBS minutes. |
 | [`set_silent(silent)`](Door-set_silent.md) | Change silent mode during the session. |
 | [`poll()`](Door-poll.md) | Service the cooperative kernel during computation. |
 | [`print()`](Door-print.md) | Display literal text on both screens. |
@@ -45,6 +57,8 @@ All entries below belong to `Door`. Assign new settings to writable properties. 
 | [`set_color()`](Door-set_color.md) | Select foreground and background colors for subsequent output. |
 | [`set_cursor()`](Door-set_cursor.md) | Move to a zero-based row and column within the active window. |
 | [`sleep()`](Door-sleep.md) | Service the caller during a finite, nonnegative delay. |
+| [`supports_color`](Door-supports_color.md) | Check color availability including monochrome mode. |
+| [`supports_cursor`](Door-supports_cursor.md) | Check cursor addressing support. |
 | [`suppress_unsolicited_output()`](Door-suppress_unsolicited_output.md) | Defer warnings and chat across a binary exchange on the owner thread. |
 | [`system`](Door-system.md) | Copy BBS information. The active node cannot change. |
 | [`telnet_binary`](Door-telnet_binary.md) | Effective Telnet BINARY directions and source, or None outside Telnet. |

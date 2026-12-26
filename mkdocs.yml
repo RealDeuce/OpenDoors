@@ -40,6 +40,7 @@ nav:
       - Introduction: introduction.md
       - Example doors: guides/examples.md
       - Passing a caller and connection: guides/launcher-options.md
+      - Trying the 6.5.0 changes: guides/porting-6.5.md
       - Versioning and compatibility: guides/versioning.md
       - Glossary: reference/glossary.md
   - C:

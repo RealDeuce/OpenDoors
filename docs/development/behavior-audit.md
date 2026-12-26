@@ -81,7 +81,7 @@ Except on disconnect or timeout, the door waits for a choice from the caller. Th
 | `config` | A required file supplies `MaximumDoorTime 8`. Eight minutes are visible during play and 45 after shutdown. |
 | `telnet` | DOOR32 type 2 takes the session from node 0 to 1. A UTF-8 host locale leaves the remote CP437 prompt intact. Both BINARY directions start enabled. CR and escaped IAC arrive on the wire. A STATUS report changes BINARY to receive only. |
 | `legacy` | A raw socket replaces an unusable type-2 DOOR32 connection. Caller data survives. Node zero becomes one. The 45-minute balance is restored at exit. The full path reads back intact. Unix host hangup leaves socket carrier up. Suppressing unsolicited output leaves the explicit prompt visible. |
-| `handle` | The inherited duplex descriptor is classified as a device handle. The test uses a connected descriptor, so it makes no claim about real serial hardware. |
+| `handle` | Before startup the stream probe identifies the socket and rejects the diagnostics pipe. Explicit device mode still wins. Native acceptance also probes a null device and sends through the borrowed socket afterward. |
 | `lost` | Application security 18 wins over argument 0 and file 42. The peer disconnects after RIP setup. Polling ends the session, silent changes fail, and the snapshot retains carrier loss, errorlevel 1, no hangup request, 45 minutes and ANSI plus RIP. |
 | `gap` | DOOR.SYS supplies 45 minutes. The door sees 20 and explicitly reduces it to 15. Writeback is 40 minutes and 2400 seconds. Node, caller, location, security, graphics, port and rows revert. The wire includes the AVATAR yellow attribute. |
 | `bbsdev` | The opaque UTF-8 ID survives a username override. Raw UTF-8 for 雪 followed by normal display of Renée arrives exactly once. The record stays byte-identical. |
@@ -102,7 +102,7 @@ Except on disconnect or timeout, the door waits for a choice from the caller. Th
 | `lines` | An expired event deadline returns no input. The next reads exercise backspace, CRLF, CR, echo and overflow. At capacity three, typing `0200` returns `020`. |
 | `lf` | Given `a LF b CR p`, C's byte editor returns `ab`. The four decoded editors return `a`. The subsequent answer is `P` in both paths. |
 | `plain` | A plain terminal reports a color error. An explicit literal print still works and emits no color controls. |
-| `identity` | With no dimension overrides DOOR32 yields 80×23. A seven-minute startup cap wins. The test observes the processed name, alias, ID and raw name field, and clears both time adjustment keys. |
+| `identity` | Without dimension overrides DOOR32 yields an 80×23 paging area and an assumed 80×25 terminal. A seven-minute startup cap wins. The test observes the processed name, alias, ID and raw name field, and clears both time adjustment keys. |
 | `registry` | A second C process holds a named ticket. An expired absolute deadline leaves a pending ticket. A zero-time attempt fails, cancellation permits a fresh request, and the same name becomes available after the holder shuts down with its ticket outstanding. |
 
 The portable negative cases reject `--graphics on`, `--security 65536`,
@@ -181,7 +181,7 @@ reader lifetime test also runs as `acceptance.file_lock` on Unix and Windows.
 DOS has isolated range tests. Cross-host locking depends on the filesystem
 and needs separate testing on the target network.
 
-## Iron Ox
+### Iron Ox
 
 Use the [shutdown snapshot](../reference/api/od_get_exit_info.md) after
 automatic termination to distinguish carrier loss from other shutdowns.
@@ -224,8 +224,9 @@ default and the minimum signed integer all work. The next menu answer
 remains in the queue. Each binding also tests a zero default and the
 non-retrying invalid-input path.
 
-Plain color errors are recoverable, but the examples still implement their
-own fallback. Literal printing leaves control characters active. A printable
+In `literal` the AVATAR stream selects a temporary attribute and restores
+the previous one. In `fallback` the same text reaches a plain caller without
+color codes. Both preserve the backticks, percent sign and CP437 accent. Literal printing leaves control characters active. A printable
 name and a markup-free print operation solve different problems. Keep opaque
 IDs for storage and apply display policy separately.
 

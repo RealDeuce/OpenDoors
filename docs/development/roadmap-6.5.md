@@ -56,9 +56,69 @@ The [terminal services design](terminal-services.md) evaluates the standalone
 local editor and retained Unicode canvas separately. Both need target-specific
 prototypes before a public API decision.
 
-## Handoff
+## Handoff for phase 3
 
-Record which workarounds the public interfaces replace in Iron Ox, Sherlock,
-Potshop and BBSGolf32. Include test commands and platform limitations. The
-door authors will update the applications and gather fresh feedback for
-phase 3.
+The [porting guide](../guides/porting-6.5.md) lists the public entry points
+and trials for Iron Ox, Sherlock, Potshop and BBSGolf32. The four application
+repositories have not been changed. Collect new feedback after each port
+has tried the changes.
+
+The final FreeBSD runs exercised 185 headless sessions, 24 invalid
+invocations, four application help requests and five independent Hello
+examples. All 218 checks passed. The X11 run added five bitmap sessions for
+223 passing checks. Of 133 native operations in the expanded inventory, 113
+now have some shared evidence. The 20 [separate reviews](behavior-audit.md#operator-interfaces)
+still need target-specific coverage.
+
+The local static C build passed 120 CTest cases. The C++20 consumer build
+against an installed static SDK passed 90. The Go packages and examples
+passed, as did the Rust suite with async and binding features. The C and
+Rust ABI check matched 684 layouts, offsets and constants. The Python
+suite passed 122 tests against a locally built wheel with the C and Rust
+interoperability examples enabled. These are development checks. No
+release packages have been published.
+
+Selected isolated owners ran on Unix, MinGW under Wine and Open Watcom
+16-bit and 32-bit builds under DOSBox. The Windows handle and lock
+acceptance executables also ran under Wine. Native Windows process and
+console behavior, the Windows Python harness, Turbo C, physical serial
+hardware and network filesystem locking need their own environments.
+See the [behavior audit](behavior-audit.md) for scope and limitations.
+
+### Reproducing the checks
+
+Use a private build directory and locally cached dependencies. The two
+behavior commands compile clients against the checkout. The second
+requires an X11 display and the local display build prerequisites.
+
+```sh
+python3 tests/behavior/check.py
+python3 tests/behavior/check.py --x11
+PYTHONDONTWRITEBYTECODE=1 python3 unit/tools/inventory.py --check
+PYTHONDONTWRITEBYTECODE=1 python3 unit/tools/check.py
+python3 tools/check_api_docs.py
+python3 tools/check_public_contract.py
+python3 tools/check_version.py
+mkdocs build --strict
+mkdocs build --strict -f mkdocs-release.yml --site-dir offline-site
+```
+
+### Regression evidence
+
+The individual implementation commits record the failing cases and
+commands. Run `python3 unit/tools/run.py --coverage --function NAME` for
+each isolated owner with a private `--build` directory. New owners first
+failed generation with a missing definition. The following failures
+also occurred with implementations present.
+
+| Check | Initial observation |
+| --- | --- |
+| `python3 tests/behavior/check.py --case telnet` | A resolved remote connection inherited the local UTF-8 preference in the four portable clients. |
+| [`od_edit_str`](../reference/api/od_edit_str.md) and the `edit` clients | Deletion exposed a shifted password character. |
+| `chat` | C++ lacked a veto hook. Rust and Python reported a graphics error after a successful plain chat. |
+| `ODKrnlTimeUpdate` | A hard BBSDEV cutoff could be missed and expired time restored. |
+| `identity`, `doordrop`, `dorinfo` and `gap` | Ambiguous directory selection, a missing saved format tag and unsupported legacy records prevented launch. |
+| `ODInQueueAlloc` | Enlarging every input slot exceeded the DOS limit. Separate timestamp storage keeps the original slot size. |
+| [`od_pause`](../reference/api/od_pause.md) | A missing native press-key message caused a null dereference. |
+| `cmake --build` on the C++ test project | The isolated native-failure consumer lacked the new polling symbol. |
+| `python3 -m unittest test_testing` in the Python test directory | The external caller module was missing. |

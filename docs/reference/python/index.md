@@ -1,5 +1,7 @@
 # Python API reference
 
+[6.5.0 porting guide and five-language API table](../../guides/porting-6.5.md)
+
 [Python guide](../../guides/python.md) · [Display and input](terminal.md) · [Binary I/O and services](services.md)
 
 Import public names from `opendoors`. Use `datetime.timedelta` for
