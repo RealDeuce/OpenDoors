@@ -217,28 +217,73 @@ impl DropRecord {
         path: impl AsRef<std::path::Path>,
         expected: Option<DropFileFormat>,
     ) -> Result<Self> {
-        crate::backend::SavedCaller::inspect(
-            path.as_ref(),
-            &[expected.unwrap_or(DropFileFormat::None)],
-            crate::backend::SavedCaller::DETECT,
-        )
+        DropOptions::default().detect(path, expected)
     }
 
     /// Read an explicit format from an arbitrary filename.
     pub fn read(path: impl AsRef<std::path::Path>, format: DropFileFormat) -> Result<Self> {
-        crate::backend::SavedCaller::inspect(
-            path.as_ref(),
-            &[format],
-            crate::backend::SavedCaller::READ,
-        )
+        DropOptions::default().read(path, format)
     }
 
     /// Select a unique record in the first matching format.
     pub fn find(directory: impl AsRef<std::path::Path>, order: &[DropFileFormat]) -> Result<Self> {
+        DropOptions::default().find(directory, order)
+    }
+}
+
+/// Options for inspecting caller files. Defaults require a DOOR32 account.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct DropOptions {
+    flags: u32,
+}
+
+impl DropOptions {
+    /// Accept an empty DOOR32 account without treating it as account zero.
+    pub fn allow_blank_account(mut self, allow: bool) -> Self {
+        if allow {
+            self.flags |= crate::backend::SavedCaller::ALLOW_BLANK_ACCOUNT;
+        } else {
+            self.flags &= !crate::backend::SavedCaller::ALLOW_BLANK_ACCOUNT;
+        }
+        self
+    }
+
+    /// Detect by filename with an optional filter and structured failures.
+    pub fn detect(
+        self,
+        path: impl AsRef<std::path::Path>,
+        expected: Option<DropFileFormat>,
+    ) -> Result<DropRecord> {
+        crate::backend::SavedCaller::inspect(
+            path.as_ref(),
+            &[expected.unwrap_or(DropFileFormat::None)],
+            crate::backend::SavedCaller::DETECT | self.flags,
+        )
+    }
+
+    /// Read an explicit format from an arbitrary filename.
+    pub fn read(
+        self,
+        path: impl AsRef<std::path::Path>,
+        format: DropFileFormat,
+    ) -> Result<DropRecord> {
+        crate::backend::SavedCaller::inspect(
+            path.as_ref(),
+            &[format],
+            crate::backend::SavedCaller::READ | self.flags,
+        )
+    }
+
+    /// Select a unique record in the first matching format.
+    pub fn find(
+        self,
+        directory: impl AsRef<std::path::Path>,
+        order: &[DropFileFormat],
+    ) -> Result<DropRecord> {
         crate::backend::SavedCaller::inspect(
             directory.as_ref(),
             order,
-            crate::backend::SavedCaller::SEARCH,
+            crate::backend::SavedCaller::SEARCH | self.flags,
         )
     }
 }

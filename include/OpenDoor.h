@@ -447,6 +447,7 @@ typedef struct
 
 
 #define OD_DROP_DETECT            0
+#define OD_DROP_ALLOW_BLANK_ACCOUNT 0x100
 #define OD_DROP_READ              1
 #define OD_DROP_SEARCH            2
 #define OD_DROP_OK                0

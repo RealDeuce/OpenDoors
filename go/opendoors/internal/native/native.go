@@ -174,14 +174,15 @@ type Record struct {
 }
 
 const (
-	DropDetect    = C.OD_DROP_DETECT
-	DropRead      = C.OD_DROP_READ
-	DropSearch    = C.OD_DROP_SEARCH
-	DropMissing   = C.OD_DROP_MISSING
-	DropAmbiguous = C.OD_DROP_AMBIGUOUS
-	DropMismatch  = C.OD_DROP_MISMATCH
-	DropInvalid   = C.OD_DROP_INVALID
-	DropIO        = C.OD_DROP_IO
+	DropAllowBlankAccount = C.OD_DROP_ALLOW_BLANK_ACCOUNT
+	DropDetect            = C.OD_DROP_DETECT
+	DropRead              = C.OD_DROP_READ
+	DropSearch            = C.OD_DROP_SEARCH
+	DropMissing           = C.OD_DROP_MISSING
+	DropAmbiguous         = C.OD_DROP_AMBIGUOUS
+	DropMismatch          = C.OD_DROP_MISMATCH
+	DropInvalid           = C.OD_DROP_INVALID
+	DropIO                = C.OD_DROP_IO
 )
 
 func Inspect(path string, mode int, formats []byte) (*Record, int, string) {

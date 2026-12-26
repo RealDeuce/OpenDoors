@@ -70,8 +70,10 @@ BOOL utm_ODInitReadDoorDrop(char *p, tODLaunch *l)
 FILE *utm_fopen(const char *name, const char *mode) { return fail == 4 ? NULL : (FILE *)&text; }
 int utm_fclose(FILE *f) { ++closed; return 0; }
 static BOOL utm_ODLaunchLines(FILE *f, tODTextRecord *t) { return fail != 5 && fail != 8; }
-static BOOL utm_ODLaunchDoor32(tODLaunch *l)
+static BOOL blank;
+static BOOL utm_ODLaunchDoor32(tODLaunch *l, BOOL allow)
 {
+   blank = allow;
    l->issue = "endpoint";
    return fail != 6;
 }
@@ -139,6 +141,11 @@ static void inspect(void)
    UT_ASSERT_EQ_UINT(3, closed);
    UT_ASSERT_EQ_PTR(p, &r.info);
    UT_ASSERT_EQ_PTR(p->path, copy);
+   UT_ASSERT(!blank);
+   UT_ASSERT(!utt_od_inspect_dropfile_ex("x", OD_DROP_READ | OD_DROP_ALLOW_BLANK_ACCOUNT,
+      &format, 1, &p, &category));
+   UT_ASSERT(blank);
+   UT_ASSERT_EQ_INT(OD_DROP_OK, category);
    format = DOORSYS_GAP;
    UT_ASSERT(detect("x", NO_DOOR_FILE, &p));
    fail = 0;

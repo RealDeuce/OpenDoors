@@ -176,6 +176,11 @@ class Surface(unittest.TestCase):
             owner, method = page.stem.split("-", 1)
             with self.subTest(method=page.stem):
                 path = equivalents.get(f"{owner}.{method}")
+                if owner == "DropOptions":
+                    methods = ("read", "detect", "find", "inspect") if method == "allow_blank_account" else (method,)
+                    for name in methods:
+                        self.assertIn("allow_blank_account", inspect.signature(getattr(opendoors.DropRecord, name)).parameters)
+                    continue
                 if path is None and owner == "DoorBuilder":
                     if method == "hooks":
                         source = (root / "rust/opendoors/src/hooks.rs").read_text()

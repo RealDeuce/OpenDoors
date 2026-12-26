@@ -110,6 +110,11 @@ fn main() -> Result<()> {
             assert!(
                 matches!(DropRecord::inspect(".",None),Err(Error::InvalidParameter(reason)) if reason.contains("ambiguous"))
             );
+            let blank = opendoors::DropOptions::default()
+                .allow_blank_account(true)
+                .read("blank.dat", DropFileFormat::Door32)
+                .unwrap();
+            assert!(blank.id.is_empty() && blank.number.is_empty());
             use opendoors::DropIssue;
             assert!(matches!(
                 DropRecord::detect(".", None),

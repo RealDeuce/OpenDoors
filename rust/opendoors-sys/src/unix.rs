@@ -19,6 +19,7 @@ pub const OD_CANVAS_WIDE: u32 = 8;
 pub const OD_LOCK_PORTABLE: u32 = 0;
 pub const OD_LOCK_NATIVE: u32 = 1;
 pub const OD_DROP_DETECT: u32 = 0;
+pub const OD_DROP_ALLOW_BLANK_ACCOUNT: u32 = 256;
 pub const OD_DROP_READ: u32 = 1;
 pub const OD_DROP_SEARCH: u32 = 2;
 pub const OD_DROP_OK: u32 = 0;

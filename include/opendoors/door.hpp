@@ -410,6 +410,10 @@ public:
 };
 
 // Optional fields retain zero and empty strings separately from absence.
+struct drop_options {
+    bool allow_blank_account = false;
+};
+
 struct drop_source {
     const drop_format format;
     const encoding charset;
@@ -443,22 +447,42 @@ public:
 
     static drop_record detect(std::string_view path, drop_format expected = drop_format::none)
     {
-        return drop_record(path, OD_DROP_DETECT, std::span(&expected, 1));
+        return detect(path, expected, {});
+    }
+
+    static drop_record detect(std::string_view path, drop_format expected, drop_options options)
+    {
+        return drop_record(path, OD_DROP_DETECT, std::span(&expected, 1), options);
     }
 
     static drop_record read(std::string_view path, drop_format format)
     {
-        return drop_record(path, OD_DROP_READ, std::span(&format, 1));
+        return read(path, format, {});
+    }
+
+    static drop_record read(std::string_view path, drop_format format, drop_options options)
+    {
+        return drop_record(path, OD_DROP_READ, std::span(&format, 1), options);
     }
 
     static drop_record find(std::string_view directory, std::span<const drop_format> order)
     {
-        return drop_record(directory, OD_DROP_SEARCH, order);
+        return find(directory, order, {});
+    }
+
+    static drop_record find(std::string_view directory, std::span<const drop_format> order, drop_options options)
+    {
+        return drop_record(directory, OD_DROP_SEARCH, order, options);
     }
 
     static drop_record find(std::string_view directory, std::initializer_list<drop_format> order)
     {
-        return find(directory, std::span(order));
+        return find(directory, order, {});
+    }
+
+    static drop_record find(std::string_view directory, std::initializer_list<drop_format> order, drop_options options)
+    {
+        return find(directory, std::span(order), options);
     }
 
     drop_source source() const
@@ -485,7 +509,8 @@ public:
     }
 
 private:
-    drop_record(std::string_view filename, INT mode, std::span<const drop_format> order)
+    drop_record(std::string_view filename, INT mode, std::span<const drop_format> order,
+                drop_options options)
         : path(filename)
     {
         detail::check_path(path);
@@ -495,6 +520,7 @@ private:
         for (auto item : order) formats.push_back(static_cast<INT>(item));
         const tODCaller* raw{};
         INT code{};
+        if (options.allow_blank_account) mode |= OD_DROP_ALLOW_BLANK_ACCOUNT;
         if (auto why = od_inspect_dropfile_ex(path.c_str(), mode, formats.data(),
                                                static_cast<WORD>(formats.size()), &raw, &code))
             throw drop_error(static_cast<drop_issue>(code), why);

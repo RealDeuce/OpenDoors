@@ -92,11 +92,16 @@ Keep the remote DEL interpretation and strict numeric input.
 #### Follow-up checks
 
 * Unix streams. Running `python3 unit/tools/run.py --coverage --function`
-  with `od_init` and `ODInitPartTwo` reproduced node zero becoming one
+  with [od_init](../reference/api/od_init.md) and `ODInitPartTwo` reproduced node zero becoming one
   and rejection before reservation. Running `ctest -R stdio_eof_serial`
   in the acceptance build reproduced the startup error with a real pipe.
   Both owners and the pipe test passed after the fix. Retry local and
   remote reservation identities and EOF in Iron Ox.
+* DOOR32. The same owner command for `ODLaunchDoor32` and
+  [od_inspect_dropfile_ex](../reference/api/od_inspect_dropfile_ex.md)
+  rejected a twelfth line and the new mode bit. The shared `identity`
+  case checks both extension lines and blank accounts. Check that a
+  missing account remains distinct from account zero in game records.
 
 ## Phase 3 implementation plan
 

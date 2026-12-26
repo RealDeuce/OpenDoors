@@ -385,6 +385,12 @@ Optional [source fields](../types.md#toddropsource) use `None` for absence.
 
 ## DropRecord
 
+DOOR32 inspection validates the first eleven lines. Trailing lines
+must still fit the text reader's limits of 64 lines and 254 bytes per
+line. By default the account must be a decimal number. Opting in permits
+only an empty field as an alternative. The original ID and number stay
+empty, distinct from `"0"`. The legacy session projects both to numeric zero. Pass `allow_blank_account=True` as a keyword to `inspect`, `detect`, `read` or `find` to opt in.
+
 `DropRecord.detect(path, expected=None)` is equivalent to `inspect`.
 Use `DropRecord.read(path, format)` for a nonstandard filename and
 `DropRecord.find(directory, order)` to provide a sequence of formats in

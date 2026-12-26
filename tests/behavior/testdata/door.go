@@ -108,6 +108,10 @@ func main() {
 			if _, err := od.InspectDropFile(".", od.DropNone); err == nil || !strings.Contains(err.Error(), "ambiguous") {
 				panic("ambiguity")
 			}
+			blank := value(od.DropOptions{AllowBlankAccount: true}.Read("blank.dat", od.DropDoor32))
+			if blank.ID != "" || blank.Number != "" {
+				panic("missing account")
+			}
 			var issue *od.DropError
 			if _, err := od.FindDropFile(".", od.DropBBSDev, od.DropDoor32); !errors.As(err, &issue) || issue.Kind != od.DropInvalid {
 				panic("preferred record")

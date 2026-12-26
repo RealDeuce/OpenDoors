@@ -491,9 +491,12 @@ nav:
                   - Config.Validate: reference/go/Config-Validate.md
                   - Config.Run: reference/go/Config-Run.md
                   - InspectDropFile: reference/go/InspectDropFile.md
+                  - DropOptions.Detect: reference/go/DropOptions-Detect.md
                   - DropRecord.Source: reference/go/DropRecord-Source.md
                   - FindDropFile: reference/go/FindDropFile.md
+                  - DropOptions.Find: reference/go/DropOptions-Find.md
                   - ReadDropFile: reference/go/ReadDropFile.md
+                  - DropOptions.Read: reference/go/DropOptions-Read.md
                   - Config.RunWith: reference/go/Config-RunWith.md
                   - Setup.Validate: reference/go/Setup-Validate.md
                   - SplitCommandLine: reference/go/SplitCommandLine.md
@@ -953,8 +956,12 @@ nav:
                   - DropRecord::inspect: reference/rust/DropRecord-inspect.md
                   - DropRecord::source: reference/rust/DropRecord-source.md
                   - DropRecord::detect: reference/rust/DropRecord-detect.md
+                  - DropOptions::detect: reference/rust/DropOptions-detect.md
                   - DropRecord::find: reference/rust/DropRecord-find.md
+                  - DropOptions::find: reference/rust/DropOptions-find.md
                   - DropRecord::read: reference/rust/DropRecord-read.md
+                  - DropOptions::read: reference/rust/DropOptions-read.md
+                  - DropOptions::allow_blank_account: reference/rust/DropOptions-allow_blank_account.md
                   - DoorBuilder::config_file: reference/rust/DoorBuilder-config_file.md
                   - DoorBuilder::config_keyword: reference/rust/DoorBuilder-config_keyword.md
                   - ConfigKeyword::default_name: reference/rust/ConfigKeyword-default_name.md

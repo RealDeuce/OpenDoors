@@ -852,3 +852,4 @@ constant	OD_CANVAS_REMOTE	windows,unix,dos16,dos32	adapter	Retained Unicode and 
 constant	OD_CANVAS_UTF8	windows,unix,dos16,dos32	adapter	Retained Unicode and indexed VT frames	check_abi.py,output.rs
 constant	OD_CANVAS_INDEXED	windows,unix,dos16,dos32	adapter	Retained Unicode and indexed VT frames	check_abi.py,output.rs
 constant	OD_CANVAS_WIDE	windows,unix,dos16,dos32	adapter	Retained Unicode and indexed VT frames	check_abi.py,output.rs
+constant	OD_DROP_ALLOW_BLANK_ACCOUNT	windows,unix,dos16,dos32	adapter	Allow an empty DOOR32 account field	check_abi.py,caller.rs

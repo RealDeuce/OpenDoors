@@ -264,3 +264,4 @@ function	adapter	bridge	Retained Unicode and indexed VT frames	TestCanvas	od_can
 type	adapter	bridge	Retained Unicode and indexed VT frames	TestCanvas	tODCanvas
 type	adapter	bridge	Retained Unicode and indexed VT frames	TestCanvas	tODGlyph
 constant	adapter	bridge	Retained Unicode and indexed VT frames	TestCanvas	OD_CANVAS_REMOTE OD_CANVAS_UTF8 OD_CANVAS_INDEXED OD_CANVAS_WIDE
+constant	adapter	bridge	Allow an empty DOOR32 account field	TestInspectDropFile	OD_DROP_ALLOW_BLANK_ACCOUNT

@@ -188,10 +188,23 @@ modification times or take ownership of any connection.
 
 ### Validate before opening
 
-DOOR32 inspection requires exactly eleven lines and a decimal account
-number. Legacy startup can ignore trailing lines and interpret an empty
-account number as zero. A door that depends on a stable account identity
-should check the original number before admitting the caller.
+DOOR32 inspection validates the first eleven lines. Trailing lines
+must still fit the text reader's limits of 64 lines and 254 bytes per
+line. By default the account must be a decimal number. Opting in permits
+only an empty field as an alternative. The original ID and number stay
+empty, distinct from `"0"`. The legacy session projects both to numeric zero.
+
+Check the source before admitting a caller if the game requires a
+stable identity. Use the option only with launchers that leave line
+five empty. These examples read a known DOOR32 file.
+
+| Language | Accept a blank account |
+| --- | --- |
+| C | Combine the read mode with [the blank-account flag](../reference/constants/session.md#od_drop_allow_blank_account). |
+| C++ | `drop_record::read(path, drop_format::door32, {.allow_blank_account = true})` |
+| Go | `od.DropOptions{AllowBlankAccount: true}.Read(path, od.DropDoor32)` |
+| Rust | `DropOptions::default().allow_blank_account(true).read(path, DropFileFormat::Door32)?` |
+| Python | `DropRecord.read(path, DropFileFormat.DOOR32, allow_blank_account=True)` |
 
 Use [the C accessor](../reference/api/od_get_dropfile_source.md),
 `record.source()` in C++, Rust or Python, or

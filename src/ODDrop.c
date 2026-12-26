@@ -423,7 +423,7 @@ static BOOL ODLaunchLines(FILE *file, tODTextRecord *r)
    }
 }
 
-static BOOL ODLaunchDoor32(tODLaunch *launch)
+static BOOL ODLaunchDoor32(tODLaunch *launch, BOOL allowBlankAccount)
 {
    static const DWORD_PTR maximum[] = {
       2, (DWORD_PTR)-1, 0xffffffffUL, 0, 2147483647UL, 0, 0,
@@ -437,11 +437,17 @@ static BOOL ODLaunchDoor32(tODLaunch *launch)
    tODTextRecord *r = (tODTextRecord *)launch->storage;
    unsigned i;
    launch->issue = "DOOR32.SYS line count";
-   if(r->count != DIM(maximum)) return FALSE;
+   if(r->count < DIM(maximum)) return FALSE;
    for(i = 0; i < DIM(maximum); ++i)
    {
       if(!maximum[i]) continue;
       if(i == 1 && !r->value[0]) continue;
+      if(i == 4 && allowBlankAccount && !*r->line[i])
+      {
+         /* Only the legacy control field needs a numeric projection. */
+         r->value[i] = 0;
+         continue;
+      }
       launch->issue = label[i];
       if(*r->line[i] == '+') return FALSE;
       if(!ODParseOpenHandle(r->line[i], &r->value[i])) return FALSE;
@@ -875,6 +881,8 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile_ex(const char *path, INT mode,
    const char *error;
    char *copy;
    BOOL valid = FALSE;
+   BOOL allowBlankAccount = (mode & OD_DROP_ALLOW_BLANK_ACCOUNT) != 0;
+   mode &= ~OD_DROP_ALLOW_BLANK_ACCOUNT;
    if(!category) category = &unused;
    *category = OD_DROP_INVALID;
    if(!result) return "result";
@@ -957,7 +965,7 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile_ex(const char *path, INT mode,
       fclose(file);
       if(valid)
       {
-         if(type == DOOR32SYS) valid = ODLaunchDoor32(launch);
+         if(type == DOOR32SYS) valid = ODLaunchDoor32(launch, allowBlankAccount);
          else valid = ODDescribeLegacy(launch);
       }
       if(valid && format != NO_DOOR_FILE && format != launch->info.format)

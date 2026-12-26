@@ -925,26 +925,26 @@ class DropRecord:
         return self._saved.source()
 
     @classmethod
-    def inspect(cls, path: Path, expected: DropFileFormat | None = None) -> Self:
+    def inspect(cls, path: Path, expected: DropFileFormat | None = None, *, allow_blank_account: bool = False) -> Self:
         """Parse without starting a session or adopting a descriptor."""
-        return cls.detect(path, expected)
+        return cls.detect(path, expected, allow_blank_account=allow_blank_account)
 
     @classmethod
-    def detect(cls, path: Path, expected: DropFileFormat | None = None) -> Self:
+    def detect(cls, path: Path, expected: DropFileFormat | None = None, *, allow_blank_account: bool = False) -> Self:
         """Recognize a filename or search for a unique matching file."""
-        saved = _native.SavedCaller(path, "detect", [expected or DropFileFormat.NONE])
+        saved = _native.SavedCaller(path, "detect", [expected or DropFileFormat.NONE], allow_blank_account)
         return cls(*saved.fields(), saved)
 
     @classmethod
-    def read(cls, path: Path, format: DropFileFormat) -> Self:
+    def read(cls, path: Path, format: DropFileFormat, *, allow_blank_account: bool = False) -> Self:
         """Read a known format from a file with any name."""
-        saved = _native.SavedCaller(path, "read", [format])
+        saved = _native.SavedCaller(path, "read", [format], allow_blank_account)
         return cls(*saved.fields(), saved)
 
     @classmethod
-    def find(cls, directory: Path, order: Sequence[DropFileFormat]) -> Self:
+    def find(cls, directory: Path, order: Sequence[DropFileFormat], *, allow_blank_account: bool = False) -> Self:
         """Require a unique valid caller in the first matching format."""
-        saved = _native.SavedCaller(directory, "find", order)
+        saved = _native.SavedCaller(directory, "find", order, allow_blank_account)
         return cls(*saved.fields(), saved)
 
 

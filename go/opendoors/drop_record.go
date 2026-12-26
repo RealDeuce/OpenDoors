@@ -36,20 +36,48 @@ type DropError struct {
 func (e *DropError) Error() string { return fmt.Sprintf("%v: %s", ErrInvalidParameter, e.Detail) }
 func (e *DropError) Unwrap() error { return ErrInvalidParameter }
 
+// DropOptions controls inspection. The zero value requires a DOOR32 account.
+type DropOptions struct {
+	AllowBlankAccount bool // Preserve an empty DOOR32 account as an empty string.
+	_                 struct{}
+}
+
+func (o DropOptions) mode(mode int) int {
+	if o.AllowBlankAccount {
+		mode |= native.DropAllowBlankAccount
+	}
+	return mode
+}
+
 // ReadDropFile parses a named format even if the filename is unconventional.
 func ReadDropFile(path string, format DropFormat) (*DropRecord, error) {
-	return inspectDropFile(path, native.DropRead, format)
+	return DropOptions{}.Read(path, format)
+}
+
+// Read applies these options to ReadDropFile.
+func (o DropOptions) Read(path string, format DropFormat) (*DropRecord, error) {
+	return inspectDropFile(path, o.mode(native.DropRead), format)
 }
 
 // FindDropFile selects the first format with matches and requires a unique valid file.
 func FindDropFile(directory string, order ...DropFormat) (*DropRecord, error) {
-	return inspectDropFile(directory, native.DropSearch, order...)
+	return DropOptions{}.Find(directory, order...)
+}
+
+// Find applies these options to FindDropFile.
+func (o DropOptions) Find(directory string, order ...DropFormat) (*DropRecord, error) {
+	return inspectDropFile(directory, o.mode(native.DropSearch), order...)
 }
 
 // InspectDropFile validates one file or a unique match in a directory before startup.
 // Pass DropNone to accept any recognized format. Set ConfigEx.Record to use it.
 func InspectDropFile(path string, expected DropFormat) (*DropRecord, error) {
-	return inspectDropFile(path, native.DropDetect, expected)
+	return DropOptions{}.Detect(path, expected)
+}
+
+// Detect applies these options to InspectDropFile.
+func (o DropOptions) Detect(path string, expected DropFormat) (*DropRecord, error) {
+	return inspectDropFile(path, o.mode(native.DropDetect), expected)
 }
 
 func inspectDropFile(path string, mode int, formats ...DropFormat) (*DropRecord, error) {

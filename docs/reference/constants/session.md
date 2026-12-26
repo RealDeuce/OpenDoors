@@ -20,6 +20,11 @@ Parse a specified format at an arbitrary path.
 
 Search a directory in application preference order.
 
+### `OD_DROP_ALLOW_BLANK_ACCOUNT`
+
+Combine with any inspection mode to accept a blank DOOR32 account field.
+The original number and ID remain empty. Other validation still applies.
+
 ### `OD_DROP_OK`
 
 Inspection succeeded.

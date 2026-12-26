@@ -124,15 +124,22 @@ struct SavedCaller(od::DropRecord);
 #[pymethods]
 impl SavedCaller {
     #[new]
-    fn new(py: Python<'_>, path: PathBuf, mode: &str, formats: Vec<Value<'_>>) -> PyResult<Self> {
+    fn new(
+        py: Python<'_>,
+        path: PathBuf,
+        mode: &str,
+        formats: Vec<Value<'_>>,
+        allow_blank_account: bool,
+    ) -> PyResult<Self> {
         let order = formats
             .iter()
             .map(od::DropFileFormat::read)
             .collect::<PyResult<Vec<_>>>()?;
+        let options = od::DropOptions::default().allow_blank_account(allow_blank_account);
         match py.detach(|| match (mode, order.as_slice()) {
-            ("detect", [format]) => od::DropRecord::detect(path, Some(*format)),
-            ("read", [format]) => od::DropRecord::read(path, *format),
-            ("find", _) => od::DropRecord::find(path, &order),
+            ("detect", [format]) => options.detect(path, Some(*format)),
+            ("read", [format]) => options.read(path, *format),
+            ("find", _) => options.find(path, &order),
             _ => Err(Error::InvalidParameter("inspection mode")),
         }) {
             Ok(record) => Ok(Self(record)),

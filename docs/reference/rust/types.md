@@ -436,6 +436,12 @@ Reason that inspecting a caller file failed. Include a wildcard arm when matchin
 | `Invalid` | Invalid fields or inspection parameters. |
 | `Io` | Cannot open or read the selected file. |
 
+## DropOptions
+
+Options for inspecting caller files. Defaults require a DOOR32 account.
+
+Methods · [`allow_blank_account`](DropOptions-allow_blank_account.md) · [`detect`](DropOptions-detect.md) · [`find`](DropOptions-find.md) · [`read`](DropOptions-read.md)
+
 ## DropRecord
 
 Original fields captured before name normalization or session overrides. Changing a public field does not modify the saved launch record.

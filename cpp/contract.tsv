@@ -176,3 +176,4 @@ function	display	Retained Unicode and indexed VT frames	od_canvas_present
 type	display	Retained Unicode and indexed VT frames	tODCanvas
 type	display	Retained Unicode and indexed VT frames	tODGlyph
 constant	display	Retained Unicode and indexed VT frames	OD_CANVAS_REMOTE OD_CANVAS_UTF8 OD_CANVAS_INDEXED OD_CANVAS_WIDE
+constant	caller	Allow an empty DOOR32 account field	OD_DROP_ALLOW_BLANK_ACCOUNT

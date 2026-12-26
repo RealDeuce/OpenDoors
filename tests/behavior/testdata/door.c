@@ -208,6 +208,12 @@ int main(int argc, char **argv)
          INT order[] = {DORINFO1, DOOR32SYS, BBSDEVDRP};
          const char *why = od_inspect_dropfile(".", NO_DOOR_FILE, &caller);
          assert(why && strstr(why, "ambiguous") && !caller);
+         assert(od_inspect_dropfile_ex("blank.dat", OD_DROP_READ, order + 1, 1, &caller, &category));
+         assert(category == OD_DROP_INVALID);
+         assert(!od_inspect_dropfile_ex("blank.dat", OD_DROP_READ | OD_DROP_ALLOW_BLANK_ACCOUNT,
+            order + 1, 1, &caller, &category));
+         assert(!*caller->id && !*caller->number);
+         od_free_dropfile(caller);
          assert(od_inspect_dropfile_ex(".", OD_DROP_SEARCH, order, 1, &caller, &category));
          assert(category == OD_DROP_MISSING);
          order[0] = BBSDEVDRP;

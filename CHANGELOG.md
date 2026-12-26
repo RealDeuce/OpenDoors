@@ -8,6 +8,8 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Accepted DOOR32 extension lines during inspection and added an
+  opt-in for empty account fields that preserves their original value.
 - Extended explicit Unix local stdio classification to inherited
   non-socket descriptors, including DOOR32 type-1 connections.
 - Fixed ordered DOOR.SYS discovery when the first requested layout

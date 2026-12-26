@@ -411,6 +411,7 @@ impl SavedCaller {
         }
     }
 
+    pub(crate) const ALLOW_BLANK_ACCOUNT: u32 = sys::OD_DROP_ALLOW_BLANK_ACCOUNT;
     pub(crate) const DETECT: u32 = sys::OD_DROP_DETECT;
     pub(crate) const READ: u32 = sys::OD_DROP_READ;
     pub(crate) const SEARCH: u32 = sys::OD_DROP_SEARCH;

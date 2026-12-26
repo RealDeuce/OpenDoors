@@ -11,6 +11,12 @@ const char *od_inspect_dropfile_ex(const char *path, INT mode,
 
 ## Description
 
+DOOR32 inspection validates the first eleven lines. Trailing lines
+must still fit the text reader's limits of 64 lines and 254 bytes per
+line. By default the account must be a decimal number. Opting in permits
+only an empty field as an alternative. The original ID and number stay
+empty, distinct from `"0"`. The legacy session projects both to numeric zero. Combine the mode with [`OD_DROP_ALLOW_BLANK_ACCOUNT`](../constants/session.md#od_drop_allow_blank_account) to opt in.
+
 Use [`OD_DROP_DETECT`](../constants/session.md#od_drop_detect) with a single expected format, including
 [`NO_DOOR_FILE`](../constants/session.md#no_door_file) for unrestricted detection. This preserves the filename
 and directory rules of [od_inspect_dropfile](od_inspect_dropfile.md).

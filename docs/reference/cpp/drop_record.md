@@ -15,6 +15,12 @@ static drop_record find(std::string_view directory, std::initializer_list<drop_f
 
 ## Description
 
+DOOR32 inspection validates the first eleven lines. Trailing lines
+must still fit the text reader's limits of 64 lines and 254 bytes per
+line. By default the account must be a decimal number. Opting in permits
+only an empty field as an alternative. The original ID and number stay
+empty, distinct from `"0"`. The legacy session projects both to numeric zero. Pass a final `drop_options` argument with `.allow_blank_account = true` to `detect`, `read` or `find` to opt in.
+
 Search ranks recognized filenames by the first matching format.
 GAP, Wildcat and DoorWay share DOOR.SYS. The first of those formats
 in the list ranks the filename. The parsed layout can match any
