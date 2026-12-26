@@ -17,6 +17,12 @@ trigger shutdown. A disconnected result means the check completed and observed c
 loss. With notifications enabled, the transition can also queue a disconnect event. A
 successful check cannot guarantee that the next operation will succeed.
 
+After a peer half-closes a socket, the carrier can report disconnected
+while commands remain queued. Keep processing input until automatic
+shutdown. A loop that checks carrier before each read can discard the
+last command. Use the launch snapshot for the original local or remote
+classification.
+
 ## Return value
 
 `Ok(Connection::Local)`, `Ok(Connection::Connected)` or

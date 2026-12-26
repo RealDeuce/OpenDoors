@@ -361,6 +361,9 @@ impl Door {
 
     /// Native carrier detection can end a session before a disconnected
     /// state can be queried. A generic shutdown yields [Error::SessionEnded].
+    /// A disconnected socket can still have queued input. Read or poll input
+    /// until automatic shutdown to drain it. Use the launch snapshot for
+    /// the original local or remote classification.
     pub fn connection(&mut self) -> Result<Connection> {
         self.session.connection()
     }
