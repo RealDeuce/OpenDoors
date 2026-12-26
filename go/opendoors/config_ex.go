@@ -51,6 +51,41 @@ type LaunchOverrides struct {
 	TelnetBinary                TelnetBinary
 }
 
+// LauncherSpecified reports whether a parsed OpenDoors flag set included
+// a local, node, drop, handle or socket option, including short aliases.
+// Presentation flags and application defaults do not select a launcher.
+func LauncherSpecified(fs *flag.FlagSet) bool {
+	var specified bool
+	fs.Visit(func(f *flag.Flag) {
+		switch f.Name {
+		case "local", "l", "node", "n", "drop", "d", "handle", "socket":
+			specified = true
+		}
+	})
+	return specified
+}
+
+func copyOption[T any](p *T) *T {
+	if p == nil {
+		return nil
+	}
+	return new(*p)
+}
+
+// LauncherFlags returns a detached copy of the accepted portable flags.
+// Config defaults, inspected records and programmatic Overrides are excluded.
+func (c ConfigEx) LauncherFlags() LaunchOverrides {
+	v := c.args
+	v.Node = copyOption(v.Node)
+	v.Security = copyOption(v.Security)
+	v.Columns = copyOption(v.Columns)
+	v.Rows = copyOption(v.Rows)
+	v.MaxTime = copyOption(v.MaxTime)
+	v.TimeLeft = copyOption(v.TimeLeft)
+	v.Silent = copyOption(v.Silent)
+	return v
+}
+
 // RegisterFlags registers Config's flags and the extended launcher options.
 func (c *ConfigEx) RegisterFlags(fs *flag.FlagSet) {
 	cfg := &c.args

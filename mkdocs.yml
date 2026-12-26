@@ -467,6 +467,8 @@ nav:
               - Settings fields: reference/go/settings.md
               - Launching a door:
                   - Config.RegisterFlags: reference/go/Config-RegisterFlags.md
+                  - ConfigEx.LauncherFlags: reference/go/ConfigEx-LauncherFlags.md
+                  - LauncherSpecified: reference/go/LauncherSpecified.md
                   - Config.Validate: reference/go/Config-Validate.md
                   - Config.Run: reference/go/Config-Run.md
                   - InspectDropFile: reference/go/InspectDropFile.md

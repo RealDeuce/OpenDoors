@@ -97,6 +97,43 @@ func TestLocalOverrides(t *testing.T) {
 	}
 }
 
+func TestLauncherFlags(t *testing.T) {
+	for _, args := range [][]string{{"--local=false"}, {"-l"}, {"--node", "0"}, {"-n", "3"}, {"-d", "other"}, {"--drop", "dir"}, {"--handle", "5"}, {"--socket", "5"}} {
+		var cfg ConfigEx
+		fs := flag.NewFlagSet("door", flag.ContinueOnError)
+		cfg.RegisterFlags(fs)
+		if err := fs.Parse(args); err != nil || !LauncherSpecified(fs) {
+			t.Fatal(args, err)
+		}
+	}
+	c := ConfigEx{Config: Config{Local: true, Node: 4}, Overrides: LaunchOverrides{Socket: 7, Username: "policy"}}
+	fs := flag.NewFlagSet("door", flag.ContinueOnError)
+	c.RegisterFlags(fs)
+	fs.Bool("maintain", false, "")
+	if err := fs.Parse([]string{"--maintain", "--username", "Alice", "--time", "0", "--time-left", "4", "--security", "0", "--silent=false", "--columns", "100", "--rows", "23"}); err != nil {
+		t.Fatal(err)
+	}
+	if LauncherSpecified(fs) {
+		t.Fatal("not a launcher")
+	}
+	v := c.LauncherFlags()
+	if v.Username != "Alice" || v.Socket != 0 || v.Local || v.Node != nil || *v.Security != 0 || *v.MaxTime != 0 || *v.Silent {
+		t.Fatal(v)
+	}
+	if err := fs.Parse([]string{"--node", "0", "--drop", "door.sys"}); err != nil {
+		t.Fatal(err)
+	}
+	if !LauncherSpecified(fs) || v.Node != nil {
+		t.Fatal("missing launcher or stale snapshot")
+	}
+	v = c.LauncherFlags()
+	*v.Node, *v.Security, *v.MaxTime, *v.TimeLeft, *v.Silent, *v.Columns, *v.Rows = 2, 3, time.Minute, 0, true, 5, 6
+	w := c.LauncherFlags()
+	if *w.Node != 0 || *w.Security != 0 || *w.MaxTime != 0 || *w.TimeLeft != 4*time.Minute || *w.Silent || *w.Columns != 100 || *w.Rows != 23 || w.DropFile != "door.sys" {
+		t.Fatal(w)
+	}
+}
+
 func TestConfigEx(t *testing.T) {
 	for _, mode := range []string{"off", "ansi", "avatar", "rip"} {
 		var cfg ConfigEx
