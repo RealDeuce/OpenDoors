@@ -204,11 +204,6 @@ INT ODMergeReturn(const tODHostImage *image, FILE *before, FILE *after,
          ++pos;
          length = 1;
       }
-      else if(*bytes == 26)
-      {
-         length = image->size - pos;
-         pos = image->size;
-      }
       else
       {
          char *a = fgets(old,sizeof(old),before);
@@ -222,8 +217,7 @@ INT ODMergeReturn(const tODHostImage *image, FILE *before, FILE *after,
          else
          {
             start = pos;
-            while(pos < image->size && image->data[pos] != '\n' &&
-               image->data[pos] != 26) ++pos;
+            while(pos < image->size && image->data[pos] != '\n') ++pos;
             length = pos - start;
             if(length && bytes[length-1] == '\r') --length;
             if(strcmp(old,current))
@@ -237,7 +231,7 @@ INT ODMergeReturn(const tODHostImage *image, FILE *before, FILE *after,
                bytes += length;
                length = 0;
             }
-            if(pos < image->size && image->data[pos] == '\n') ++pos;
+            if(pos < image->size) ++pos;
             length = (size_t)(image->data + pos - bytes);
          }
       }

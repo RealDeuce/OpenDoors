@@ -57,7 +57,8 @@ static void patch(void)
    UT_ASSERT_EQ_INT(1,merge("a","a\n","\n",FALSE));
    UT_ASSERT_EQ_INT(0,merge("a","","",FALSE));
    UT_ASSERT_EQ_INT(1,merge("a","a\n","b\n",FALSE));
-   UT_ASSERT_EQ_INT(0,merge("\032opaque","a\n","b\n",FALSE));
+   UT_ASSERT_EQ_INT(1,merge("\032opaque\n1","a\n1\n","a\n2\n",FALSE));
+   UT_ASSERT(!utm_strcmp(result,"\032opaque\n2"));
    fail=3;
    UT_ASSERT_EQ_INT(-1,merge("a","a\n","a\n",FALSE));
    fail=1;

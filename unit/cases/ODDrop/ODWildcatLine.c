@@ -20,7 +20,7 @@ static void lines(void)
    UT_ASSERT(utt_ODWildcatLine(file, line, 126, TRUE) && !strcmp(line, "X\rZ\r"));
    UT_ASSERT(!utt_ODWildcatLine(file, line, 126, TRUE));
    next = "last\032ignored";
-   UT_ASSERT(utt_ODWildcatLine(file, line, 126, FALSE) && !strcmp(line, "last"));
+   UT_ASSERT(utt_ODWildcatLine(file, line, 126, FALSE) && !strcmp(line, "last\032ignored"));
    UT_ASSERT(!utt_ODWildcatLine(file, line, 126, TRUE));
    nul=TRUE; UT_ASSERT(!utt_ODWildcatLine(file,line,126,FALSE)); nul=FALSE;
    next = "short";

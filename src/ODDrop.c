@@ -409,7 +409,7 @@ static BOOL ODLaunchLines(FILE *file, tODTextRecord *r)
          ch = fgetc(file);
          if(ch != '\n') return FALSE;
       }
-      if(ch == EOF || ch == 26)
+      if(ch == EOF)
       {
          if(length) ++r->count;
          return !ferror(file);
@@ -779,12 +779,12 @@ BOOL ODHostMatches(const tODHostImage *image, const tODTextRecord *record)
          if(i == image->size || image->data[i++] != (BYTE)*p++) return FALSE;
       }
       if(i < image->size && image->data[i] == '\r') ++i;
-      if(i < image->size && image->data[i] != 26)
+      if(i < image->size)
       {
          if(image->data[i++] != '\n') return FALSE;
       }
    }
-   return i == image->size || image->data[i] == 26;
+   return i == image->size;
 }
 
 /* Direct startup uses the same layout and range checks as inspection.
@@ -1371,9 +1371,8 @@ static BOOL ODWildcatLine(FILE *file, char *line, INT limit, BOOL copy)
    for(;;)
    {
       int ch = fgetc(file);
-      if(ch == EOF || ch == 26)
+      if(ch == EOF)
       {
-         if(ch == 26) ungetc(ch, file);
          if(!count || ferror(file)) return FALSE;
          break;
       }

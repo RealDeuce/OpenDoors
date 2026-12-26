@@ -16,6 +16,8 @@ static void matches(void)
    r.count=1;
    UT_ASSERT(!utt_ODHostMatches(&h,&r));
    h.data=(BYTE *)"a\032"; h.size=2;
+   UT_ASSERT(!utt_ODHostMatches(&h,&r));
+   r.line[0][1]=26;
    UT_ASSERT(utt_ODHostMatches(&h,&r));
    h.data=(BYTE *)"ab";
    UT_ASSERT(!utt_ODHostMatches(&h,&r));

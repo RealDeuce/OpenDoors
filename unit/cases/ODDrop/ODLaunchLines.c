@@ -18,7 +18,7 @@ static void lines(void)
    UT_ASSERT_EQ_UINT(4, data.count);
    UT_ASSERT(utm_strcmp(data.line[0], "one") == 0);
    UT_ASSERT(!*data.line[2] && utm_strcmp(data.line[3], "end") == 0);
-   UT_ASSERT(read_lines("a\r\n\032") && data.count == 1);
+   UT_ASSERT(read_lines("a\r\n\032") && data.count == 2 && data.line[1][0] == 26);
    UT_ASSERT(!read_lines("bad\rcr\n"));
    memset(buf, 'x', 255);
    buf[255] = 0;
