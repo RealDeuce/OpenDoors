@@ -399,7 +399,10 @@ fn inspect_before_init() -> Result<()> {
     assert_eq!(record.number, "2147483647");
     assert_eq!(record.connection, "local");
     success(&mut f.command("inspect"));
-    fs::write(&path, b"0\nunused\n0\nBBS\n2147483648\nA\nB\n42\n50\n1\n7\n")?;
+    fs::write(
+        &path,
+        b"0\nunused\n0\nBBS\n2147483648\nA\nB\n42\n50\n1\n7\n",
+    )?;
     assert!(matches!(
         DropRecord::inspect(path, None),
         Err(Error::InvalidParameter("account number"))
