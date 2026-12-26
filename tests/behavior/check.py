@@ -41,6 +41,7 @@ CASES = [
     ("readonly-lost", "rip", False, 20, 27),
     ("readonly-limit", "off", False, 20, 22),
     ("local-stream", "off", False, 20, 45),
+    ("local-serial", "off", False, 20, 45),
     ("limit", "off", False, 20, 40),
     ("deadline", "off", False, 20, 45),
     ("hostcut", "off", False, 1, 0),
@@ -175,15 +176,31 @@ def ticket_holder(root, scenario):
                 holder.kill()
 
 
-def exchange(cmd, root, scenario, stream, peer, prompt, holder, policy):
+@contextmanager
+def channel(serial):
+    if serial:
+        # Keep the slave open while draining the master after child exit.
+        import tty
+        master, slave = os.openpty()
+        with os.fdopen(master, "r+b", buffering=0) as peer, os.fdopen(slave, "r+b", buffering=0) as stream:
+            tty.setraw(slave)
+            yield stream, peer
+    else:
+        with socket.create_server(("127.0.0.1", 0)) as server, \
+                socket.create_connection(server.getsockname()) as peer, server.accept()[0] as stream:
+            yield stream, peer
+
+
+def exchange(cmd, root, scenario, stream, peer, prompt, holder, policy, serial):
     env = dict(child_env(scenario), OD_TEST_POLICY=policy, EXPECT_PATH=str(root / "door32.sys"), BBSDEV_DRP="invalid-relative-path", TASK="9")
     if scenario == "telnet":
         env["LC_ALL"] = "C.UTF-8"
-    stdio = scenario in ("stdio", "notify")
+    stdio = not serial and scenario in ("stdio", "notify")
     child = subprocess.Popen(cmd, cwd=root, env=env, stdin=subprocess.PIPE,
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                              pass_fds=() if stdio else (stream.fileno(),))
-    stream.close()
+    if not serial:
+        stream.close()
     output = bytearray()
     source = child.stdout if stdio else peer
     end = time.monotonic() + 8
@@ -261,6 +278,8 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder, policy):
                 equal("holder shutdown", holder.returncode, 0)
             if scenario == "lost":
                 peer.close()
+            elif serial:
+                peer.write(keys)
             elif stdio:
                 child.stdin.write(keys)
                 child.stdin.flush()
@@ -271,6 +290,10 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder, policy):
         stdout, stderr = child.communicate()
         if stdio:
             output.extend(stdout)
+        elif serial:
+            equal("no fallback to stdout", stdout, b"")
+            while select.select([peer], [], [], 0)[0]:
+                output.extend(peer.read(4096))
         elif scenario != "lost":
             peer.settimeout(1)
             while part := peer.recv(4096):
@@ -298,7 +321,11 @@ def exercise(language, program, case, root):
         assert trace.count(b"38;5;213;48;5;4m\xe2\x99\x94") == 1, trace
         return
     policy = scenario if scenario in ("primary", "readonly", "readonly-lost", "readonly-limit", "local-stream") else ""
-    if policy:
+    serial = scenario == "local-serial"
+    if serial:
+        scenario, policy = "stdio", "local-stream"
+        path, record = dropfile(root, "legacy")
+    elif policy:
         path, record = dropfile(root, "gap")
         if policy == "local-stream":
             scenario = "stdio"
@@ -324,10 +351,12 @@ def exercise(language, program, case, root):
         (root / "caller.data").write_text(record, encoding="utf-8")
     path.write_text(record, encoding="utf-8")
     prompt = "Renée `%> ".encode("utf-8" if utf8 else "cp437")
-    with socket.create_server(("127.0.0.1", 0)) as server, \
-            socket.create_connection(server.getsockname()) as peer, server.accept()[0] as stream:
+    with channel(serial) as (stream, peer):
         fd = str(stream.fileno())
-        if scenario in ("canvas", "telnet", "page-nvt", "page-binary"):
+        if serial:
+            record = record.replace("2\n0\n38400\n", f"1\n{fd}\n0\n")
+            path.write_text(record, encoding="ascii")
+        elif scenario in ("canvas", "telnet", "page-nvt", "page-binary"):
             record = record.replace("2\n0\n", f"2\n{fd}\n")
             path.write_text(record, encoding="ascii")
         if language == "C":
@@ -349,7 +378,7 @@ def exercise(language, program, case, root):
         with ticket_holder(root, scenario) as holder:
             # Synchronize on ASCII so a wrong locale gives a byte mismatch, not a timeout.
             marker = b"\x60%> " if scenario == "telnet" else prompt
-            wire, seen = exchange(program + args, root, scenario, stream, peer, marker, holder, policy)
+            wire, seen = exchange(program + args, root, scenario, stream, peer, marker, holder, policy, serial)
 
     bits = FLAGS[graphics]
     name = "Guest" if utf8 else "Caller"
