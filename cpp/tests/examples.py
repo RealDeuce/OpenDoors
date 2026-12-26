@@ -23,7 +23,7 @@ def hello(directory, program, case):
         args = ["--help"] if case == "help" else ["--local", "--silent"]
         child = subprocess.run([program, *args], input=b"x", cwd=directory, env=env,
                                timeout=5, capture_output=True, check=True)
-        expected = (b"--local", b"--handle", b"--socket", b"--time-left") if case == "help" else (b"Press any key",)
+        expected = (b"--local", b"--handle", b"--socket", b"--time-left", b"--help") if case == "help" else (b"Press any key",)
         if not all(text in child.stdout for text in expected):
             raise AssertionError(child)
 

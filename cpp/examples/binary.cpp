@@ -4,7 +4,6 @@
 #include <array>
 #include <chrono>
 #include <cstddef>
-#include "usage.hpp"
 #include <iostream>
 #include <span>
 
@@ -78,7 +77,7 @@ try {
     return 0;
 } catch (const opendoors::error& e) {
     if (e.code() == opendoors::errc::help_requested) {
-        std::cout << "Usage: binary " << launcher_usage;
+        std::cout << "Usage: binary " << opendoors::launcher_usage << '\n';
         return 0;
     }
     std::cerr << e.what() << '\n';

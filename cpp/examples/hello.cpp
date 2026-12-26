@@ -1,5 +1,4 @@
 #include <opendoors.hpp>
-#include "usage.hpp"
 #include <iostream>
 
 int main(int argc, char** argv)
@@ -16,7 +15,7 @@ try {
     return 0;
 } catch (const opendoors::error& e) {
     if (e.code() == opendoors::errc::help_requested) {
-        std::cout << "Usage: hello " << launcher_usage;
+        std::cout << "Usage: hello " << opendoors::launcher_usage << '\n';
         return 0;
     }
     std::cerr << e.what() << '\n';
