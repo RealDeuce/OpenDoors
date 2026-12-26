@@ -16,6 +16,14 @@ page size and the number of records remaining. The total fits an unsigned
 32-bit count. The first index starts at zero or another multiple of the
 page size (1 to 9). A final page can be short. Fit each label to one line.
 
+The total may be a lower bound. Fetch up to one extra record, pass
+only the visible labels and set the total to the first index plus the
+number fetched, including the extra record. Recompute this on each
+fetch. For eight visible rows starting at index 16, nine fetched rows
+give a total of 25 and enable Next. Eight give 24 and hide Next. Handle
+an empty result before calling the selector. Keep the ordering stable
+between calls so absolute indices continue to identify the same records.
+
 Use packed PC colors for labels and navigation. The previous attribute
 returns before the wait. Plain terminals omit color changes. The previous,
 next and quit legends are literal. Include spaces between legends. Their
@@ -34,17 +42,21 @@ Invalid values or session end raise an exception.
 ## Example
 
 ```python
-page = ChoicePage(total=total, size=8, prompt_attribute=14, quit="[Q] Back")
+first, size = 0, 8
 while True:
-    labels = fetch_labels(page.first, page.size)
-    result = door.select_page(labels, page)
+    labels = fetch_labels(first, size + 1)
+    if not labels:
+        break
+    page = ChoicePage(total=first + len(labels), first=first, size=size,
+                      prompt_attribute=14, quit="[Q] Back")
+    result = door.select_page(labels[:size], page)
     if result is None:
         break
     index, selected = result
     if selected:
         play(index)
         break
-    page.first = index
+    first = index
 ```
 
 ## See also

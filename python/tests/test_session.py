@@ -918,7 +918,15 @@ class Sessions(unittest.TestCase):
                 assert d.select(["a", "b"]) == 1
                 from opendoors import ChoicePage
                 assert d.select_page(["a"], ChoicePage(total=1)) == (0, True)
-        """)], input=b"ac\x08bd\rya\r\nb\r\nc\r\nd\r\nx\r0200\r\n\r\nx21", capture_output=True,
+                # Fetch one extra label to establish a lower bound on each page.
+                rows = list("abcde")
+                first = 0
+                for expected in [(2, False), (4, False), (2, False), (4, False), (4, True)]:
+                    labels = rows[first:first + 3]
+                    page = ChoicePage(first=first, size=2, total=first + len(labels))
+                    assert d.select_page(labels[:2], page) == expected
+                    first = expected[0]
+        """)], input=b"ac\x08bd\rya\r\nb\r\nc\r\nd\r\nx\r0200\r\n\r\nx21nnpn1", capture_output=True,
             env=env, cwd=self.root, timeout=5)
         self.assertEqual(result.returncode, 0, result)
 

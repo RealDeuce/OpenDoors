@@ -1243,6 +1243,7 @@ door.println(label, fg=Color.YELLOW)
 ## ChoicePage
 
 Pass `total` and optionally `size` (default 9) and `first` (default 0).
+A lower bound is supported. See the [extra-row example](Door-select_page.md#example).
 The [selection](Door-select_page.md) uses `label_attribute` and
 `prompt_attribute` for temporary PC colors. Both default to 7.
 Change `previous`, `next` and `quit` to replace the P, N and Q legends.

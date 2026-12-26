@@ -15,6 +15,14 @@ page size and the number of records remaining. The total fits an unsigned
 32-bit count. The first index starts at zero or another multiple of the
 page size (1 to 9). A final page can be short. Fit each label to one line.
 
+The total may be a lower bound. Fetch up to one extra record, pass
+only the visible labels and set the total to the first index plus the
+number fetched, including the extra record. Recompute this on each
+fetch. For eight visible rows starting at index 16, nine fetched rows
+give a total of 25 and enable Next. Eight give 24 and hide Next. Handle
+an empty result before calling the selector. Keep the ordering stable
+between calls so absolute indices continue to identify the same records.
+
 Use packed PC colors for labels and navigation. The previous attribute
 returns before the wait. Plain terminals omit color changes. The previous,
 next and quit legends are literal. Include spaces between legends. Their
