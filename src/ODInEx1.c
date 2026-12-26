@@ -1720,9 +1720,13 @@ BOOL ODExitCompanion(char *path, const char *wanted)
    DIR *dir;
    struct dirent *entry;
    BOOL found = FALSE;
+   int saved;
 
    *name = '\0';
    dir = opendir(*path ? path : ".");
+   saved = errno;
+   strcpy(name,wanted);
+   errno = saved;
    if(!dir) return FALSE;
    for(;;)
    {
@@ -1743,7 +1747,9 @@ BOOL ODExitCompanion(char *path, const char *wanted)
       strcpy(name, entry->d_name);
       found = TRUE;
    }
+   saved = errno;
    closedir(dir);
+   errno = saved;
    return found;
 }
 #endif

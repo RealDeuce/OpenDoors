@@ -377,6 +377,82 @@ impl Drop for SavedCaller {
 }
 
 impl SavedCaller {
+    pub(crate) fn check_companions(config: &crate::DoorBuilder) -> Result<()> {
+        if config.wildcat_companions == Some(false) {
+            return Ok(());
+        }
+        let (record, path) = if let Some(r) = &config.record {
+            (r.saved.0, r.path.as_path())
+        } else if let Some(path) = &config.drop_file {
+            (std::ptr::null(), path.as_path())
+        } else {
+            return Ok(());
+        };
+        let filename = std::ffi::CString::new(text::path_bytes(path)?)
+            .map_err(|_| Error::InvalidParameter("path"))?;
+        let mut reason = 0;
+        let mut failed = vec![0; filename.as_bytes().len() + 16];
+        // SAFETY: The builder owns the record, the input string is terminated,
+        // and both output slots are live for this synchronous preflight.
+        let code = unsafe {
+            sys::od_check_wildcat(
+                record,
+                filename.as_ptr(),
+                config.launcher.drop_file.is_some().into(),
+                failed.as_mut_ptr(),
+                failed.len(),
+                &mut reason,
+            )
+        };
+        if code == 0 {
+            return Ok(());
+        }
+        Err(Self::diagnostic(
+            path,
+            code,
+            reason,
+            &failed,
+            "Wildcat companion",
+        ))
+    }
+
+    fn diagnostic(
+        path: &std::path::Path,
+        code: sys::INT,
+        reason: sys::INT,
+        failed: &[c_char],
+        detail: &'static str,
+    ) -> Error {
+        use crate::DropIssue;
+        let kind = match code as u32 {
+            sys::OD_DROP_MISSING => DropIssue::Missing,
+            sys::OD_DROP_AMBIGUOUS => DropIssue::Ambiguous,
+            sys::OD_DROP_MISMATCH => DropIssue::Mismatch,
+            sys::OD_DROP_IO => DropIssue::Io,
+            _ => DropIssue::Invalid,
+        };
+        // SAFETY: Both diagnostic calls use a nonempty zeroed buffer and
+        // either leave it empty or copy a complete NUL-terminated path.
+        let bytes = unsafe { CStr::from_ptr(failed.as_ptr()) }.to_bytes();
+        #[cfg(unix)]
+        let selected = {
+            use std::os::unix::ffi::OsStrExt;
+            std::path::Path::new(std::ffi::OsStr::from_bytes(bytes))
+        };
+        #[cfg(windows)]
+        let selected = std::path::Path::new(std::str::from_utf8(bytes).unwrap_or(""));
+        Error::DropFile {
+            kind,
+            path: if bytes.is_empty() {
+                path.to_owned()
+            } else {
+                selected.to_owned()
+            },
+            source: (reason != 0).then(|| std::io::Error::from_raw_os_error(reason)),
+            detail,
+        }
+    }
+
     #[cfg(unix)]
     pub(crate) fn local_stdio_compatible(
         path: Option<&std::path::Path>,
@@ -487,7 +563,6 @@ impl SavedCaller {
         formats: &[DropFileFormat],
         mode: u32,
     ) -> Result<crate::DropRecord> {
-        use crate::DropIssue;
         let count =
             u16::try_from(formats.len()).map_err(|_| Error::InvalidParameter("format count"))?;
         let formats = formats
@@ -524,31 +599,13 @@ impl SavedCaller {
                 &mut reason,
             );
             if !why.is_null() {
-                let kind = match code as u32 {
-                    sys::OD_DROP_MISSING => DropIssue::Missing,
-                    sys::OD_DROP_AMBIGUOUS => DropIssue::Ambiguous,
-                    sys::OD_DROP_MISMATCH => DropIssue::Mismatch,
-                    sys::OD_DROP_IO => DropIssue::Io,
-                    _ => DropIssue::Invalid,
-                };
-                let bytes = CStr::from_ptr(failed.as_ptr()).to_bytes();
-                #[cfg(unix)]
-                let selected = {
-                    use std::os::unix::ffi::OsStrExt;
-                    std::path::Path::new(std::ffi::OsStr::from_bytes(bytes))
-                };
-                #[cfg(windows)]
-                let selected = std::path::Path::new(std::str::from_utf8(bytes).unwrap_or(""));
-                return Err(Error::DropFile {
-                    kind,
-                    path: if bytes.is_empty() {
-                        path.to_owned()
-                    } else {
-                        selected.to_owned()
-                    },
-                    source: (reason != 0).then(|| std::io::Error::from_raw_os_error(reason)),
-                    detail: CStr::from_ptr(why).to_str().unwrap_or("drop file"),
-                });
+                return Err(Self::diagnostic(
+                    path,
+                    code,
+                    reason,
+                    &failed,
+                    CStr::from_ptr(why).to_str().unwrap_or("drop file"),
+                ));
             }
             let saved = std::sync::Arc::new(Self(raw));
             let record = &*raw;

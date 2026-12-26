@@ -163,6 +163,7 @@ function	adapter	bridge	TelnetBinary	TestTransport	od_get_telnet_binary od_set_t
 function	adapter	bridge	User, System and Terminal	TestCaller	od_get_user_id
 function	raw	go	Equivalent query via LaunchInfo	TestCaller	od_get_launch_info
 function	adapter	bridge	LaunchInfo	TestCaller	od_get_launch_info_ex
+function	adapter	bridge	CheckWildcat	TestCompanionPreflight	od_check_wildcat
 function	adapter	bridge	LocalStdioCompatible	TestLaunchPreflight	od_local_stdio_compatible
 function	adapter	bridge	WithReservation	TestReservation	od_reserve_configure
 function	adapter	bridge	RequestReservation and WithReservation	TestCapabilities	od_reserve_end od_reserve_request od_reserve_wait od_reserve_wait_until

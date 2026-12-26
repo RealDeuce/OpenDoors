@@ -9471,6 +9471,20 @@
     },
     {
       "kind": "function",
+      "name": "od_check_wildcat",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "dropfiles.all"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_clear_door_deadline",
       "platforms": [
         "windows",

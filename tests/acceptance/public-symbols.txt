@@ -5,6 +5,7 @@ od_add_personality
 od_autodetect
 od_carrier
 od_chat
+od_check_wildcat
 od_clear_keybuffer
 od_clr_line
 od_clr_scr

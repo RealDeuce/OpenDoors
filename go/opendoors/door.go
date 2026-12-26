@@ -75,6 +75,12 @@ func (cfg Config) runWith(options Setup, fn func(*Door) error, overrides *Launch
 	if err := options.Validate(); err != nil {
 		return err
 	}
+	explicit := overrides != nil && overrides.DropFile != ""
+	if options.BeforeInit == nil && len(options.Arguments) == 0 {
+		if err := checkCompanions(record, setup.DropFile, explicit); err != nil {
+			return err
+		}
+	}
 	if !claimed.CompareAndSwap(false, true) {
 		return ErrAlreadyInitialized
 	}
@@ -92,6 +98,15 @@ func (cfg Config) runWith(options Setup, fn func(*Door) error, overrides *Launch
 	if overrides != nil {
 		if err := overrides.apply(cfg.EncodingErrors); err != nil {
 			return initializationError(err)
+		}
+	}
+	if options.BeforeInit != nil {
+		disabled, _ := native.Lookup("od_disable")
+		if DisableFlags(disabled.Number())&DisableWildcat == 0 {
+			path, _ := native.DropPath()
+			if err := checkCompanions(record, path, explicit); err != nil {
+				return initializationError(err)
+			}
 		}
 	}
 	stopHangup := watchHangup()

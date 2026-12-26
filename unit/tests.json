@@ -2,6 +2,8 @@
   "version": 1,
   "source_native_flags": {},
   "tests": [
+    {"source":"src/ODDrop.c","function":"od_check_wildcat","case":"unit/cases/ODDrop/od_check_wildcat.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODDrop.c","function":"ODLoadWildcat","case":"unit/cases/ODDrop/ODLoadWildcat.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODInEx2.c","function":"od_get_writeback_error","case":"unit/cases/ODInEx2/od_get_writeback_error.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODDrop.c","function":"ODLegacySeconds","case":"unit/cases/ODDrop/ODLegacySeconds.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODDrop.c","function":"od_local_stdio_compatible","case":"unit/cases/ODDrop/od_local_stdio_compatible.c","platforms":["unix","windows","dos16","dos32"]},

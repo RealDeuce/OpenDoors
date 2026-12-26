@@ -137,6 +137,18 @@ int main(int argc, char** argv)
         configuration();
     } else if (scenario == "run_from") {
         auto record = drop_record::detect("door.sys");
+        for (bool saved : {false, true}) {
+            try {
+                auto test = cfg;
+                if (saved) test.open_from(record);
+                else test.drop_file("door.sys").open();
+                CHECK(false);
+            } catch (const drop_error& e) {
+                CHECK(e.kind() == drop_issue::invalid);
+                CHECK(std::filesystem::path(e.path()).filename() == "SYSINFO.DAT");
+            }
+        }
+        std::filesystem::remove("SYSINFO.DAT");
         static_assert(std::is_copy_assignable_v<drop_record>);
         static_assert(std::is_nothrow_move_assignable_v<drop_record>);
         static_assert(!std::is_assignable_v<decltype(record.name()), std::string>);

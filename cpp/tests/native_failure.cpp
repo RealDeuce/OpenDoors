@@ -123,6 +123,8 @@ extern "C" BOOL ODCALL od_log_open()
 // These tests never request direct local stream inspection.
 extern "C" const char* ODCALL od_inspect_dropfile_detailed(const char*, INT, const INT*, WORD,
     const tODCaller**, INT*, char*, size_t, INT*) { CHECK(false); return "unexpected"; }
+extern "C" INT ODCALL od_check_wildcat(const tODCaller*, const char*, BOOL, char*, size_t, INT*)
+{ return OD_DROP_OK; }
 extern "C" BOOL ODCALL od_local_stdio_compatible(const char*, BOOL) { CHECK(false); return FALSE; }
 extern "C" BOOL ODCALL od_get_dropfile_transport(const tODCaller*, tODTransport*) { CHECK(false); return FALSE; }
 extern "C" void ODCALL od_free_dropfile(const tODCaller*) { CHECK(false); }

@@ -199,6 +199,7 @@ const REQUIRED_SYMBOLS: &[&str] = &[
     "od_set_dropfile_path",
     "od_get_dropfile_path",
     "od_get_writeback_error",
+    "od_check_wildcat",
     "od_get_exit_info",
     "od_set_silent",
     "od_set_door_time_limit",

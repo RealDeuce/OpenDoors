@@ -1341,13 +1341,13 @@ static const BYTE sysInfoFields[] = {
 };
 
 /* ODBuildDropPath bounds the primary path by INT_MAX. */
-static char *ODWildcatPath(const char *name)
+static char *ODWildcatPath(const char *primary, const char *name)
 {
-   size_t length = strlen(szDropFilePath);
+   size_t length = strlen(primary);
    char *path;
    while(length)
    {
-      char ch = szDropFilePath[length - 1];
+      char ch = primary[length - 1];
       if(ch == '/') break;
 #ifndef ODPLAT_NIX
       if(ch == '\\' || ch == ':') break;
@@ -1357,7 +1357,7 @@ static char *ODWildcatPath(const char *name)
    path = (char *)malloc(length + strlen(name) + 1);
    if(path)
    {
-      memcpy(path, szDropFilePath, length);
+      memcpy(path, primary, length);
       strcpy(path + length, name);
    }
    return path;
@@ -1411,7 +1411,10 @@ static DWORD ODWildcatNumber(const char *p)
    return negative ? 0U - value : value;
 }
 
-BOOL ODReadWildcat(void)
+/* A NULL target validates with private storage, before claiming a session.
+ * Both paths use exactly the same precedence and field checks. */
+static INT ODLoadWildcat(const char *primary, const char *caller,
+   tODWildcat *wc, tODHostImage *image, tODControl *target, INT *reason)
 {
    static const char *const names[] = {
       "SYSINFO.DAT", "USERINFO.DAT"
@@ -1422,35 +1425,41 @@ BOOL ODReadWildcat(void)
    INT i;
    const BYTE *fields;
 
+   *reason = 0;
    /* Wildcat 4 can generate a compatibility USERINFO.DAT. Never fall
     * through to it after opening SYSINFO.DAT, even on a format error. */
    for(i = 0; i < (INT)DIM(names); ++i)
    {
-      odWildcat.path = ODWildcatPath(names[i]);
-      if(!odWildcat.path) return FALSE;
+      wc->path = ODWildcatPath(primary,names[i]);
+      if(!wc->path) { *reason = ENOMEM; return OD_DROP_IO; }
 #ifdef ODPLAT_NIX
-      if(ODExitCompanion(odWildcat.path,names[i]))
+      if(ODExitCompanion(wc->path,names[i]))
       {
-         file = fopen(odWildcat.path, "rb");
-         if(!file) return FALSE;
+         file = fopen(wc->path, "rb");
+         if(!file) { *reason = errno; return OD_DROP_IO; }
          break;
       }
-      if(errno) return FALSE;
+      if(errno)
+      {
+         *reason = errno;
+         return *reason == EEXIST ? OD_DROP_AMBIGUOUS : OD_DROP_IO;
+      }
 #else
-      file = fopen(odWildcat.path, "rb");
+      file = fopen(wc->path, "rb");
       if(file) break;
-      if(errno != ENOENT) return FALSE;
+      if(errno != ENOENT) { *reason = errno; return OD_DROP_IO; }
 #endif
-      free(odWildcat.path);
-      odWildcat.path = NULL;
+      free(wc->path);
+      wc->path = NULL;
    }
-   if(!odWildcat.path) return TRUE;
-   odWildcat.userInfo = i >= (INT)DIM(names) / 2;
-   fields = odWildcat.userInfo ? userInfoFields : sysInfoFields;
+   if(!wc->path) return OD_DROP_OK;
+   wc->userInfo = i >= (INT)DIM(names) / 2;
+   fields = wc->userInfo ? userInfoFields : sysInfoFields;
 
+   errno = 0;
    next = (tODControl *)malloc(sizeof(*next));
-   if(!next || !ODHostRead(file,&odCompanion)) goto invalid;
-   *next = od_control;
+   if(!next || !ODHostRead(file,image)) goto invalid;
+   if(target) *next = *target;
    for(i = 0; i < 18; ++i)
    {
       DWORD_PTR value;
@@ -1467,7 +1476,7 @@ BOOL ODReadWildcat(void)
       {
          case WC_BBS: strcpy(next->system_name, line); break;
          case WC_CALLER:
-            if(strlen(line) >= sizeof(next->user_name) || stricmp(line,next->user_name)) goto invalid;
+            if(strlen(line) >= sizeof(next->user_name) || stricmp(line,caller)) goto invalid;
             strcpy(next->user_name, line);
             break;
          case WC_ALIAS:
@@ -1478,13 +1487,13 @@ BOOL ODReadWildcat(void)
             if(!stricmp(number,"LOCAL")) value = 0;
             else if(!ODParseOpenHandle(number,&value) || value > 2147483647UL)
                goto invalid;
-            odWildcat.rate = (DWORD)value;
-            next->baud = odWildcat.rate;
+            wc->rate = (DWORD)value;
+            next->baud = wc->rate;
             if(!next->baud) next->od_force_local = TRUE;
             break;
          case WC_GRAPHICS:
             if(line[0] != 'N' && line[0] != 'Y'
-               && (odWildcat.userInfo || line[0] != 'R'))
+               && (wc->userInfo || line[0] != 'R'))
                goto invalid;
             next->user_ansi = line[0] != 'N';
             next->user_rip = line[0] == 'R';
@@ -1494,31 +1503,74 @@ BOOL ODReadWildcat(void)
             if(!ODParseOpenHandle(number,&value) || value > 32767) goto invalid;
             next->user_timelimit = (INT16)value;
             break;
-         case WC_BANKED: odWildcat.banked = (INT16)ODWildcatNumber(line); break;
+         case WC_BANKED: wc->banked = (INT16)ODWildcatNumber(line); break;
          case WC_AREA: next->user_msg_area = (WORD)ODWildcatNumber(line); break;
-         case WC_MENU: odWildcat.menu = (INT16)ODWildcatNumber(line); break;
-         case WC_DOOR: odWildcat.door = (INT16)ODWildcatNumber(line); break;
+         case WC_MENU: wc->menu = (INT16)ODWildcatNumber(line); break;
+         case WC_DOOR: wc->door = (INT16)ODWildcatNumber(line); break;
          case WC_DOWNLOADS: next->user_downloads = ODWildcatNumber(line); break;
          case WC_DOWNK: next->user_downk = ODWildcatNumber(line); break;
       }
    }
-   if(!odWildcat.userInfo)
+   if(!wc->userInfo)
    {
       if(ODWildcatLine(file, line, 126, FALSE)) ++i;
       else if(ferror(file)) goto invalid;
    }
-   odWildcat.lines = (BYTE)i;
-   od_control = *next;
+   wc->lines = (BYTE)i;
+   if(target) *target = *next;
    free(next);
    fclose(file);
-   return TRUE;
+   return OD_DROP_OK;
 
 invalid:
+   *reason = errno;
    free(next);
    fclose(file);
-   ODInitError(odWildcat.userInfo ? "Error:  Invalid format parsing USERINFO.DAT!" :
-      "Error:  Invalid format parsing SYSINFO.DAT!");
+   return *reason ? OD_DROP_IO : OD_DROP_INVALID;
+}
+
+BOOL ODReadWildcat(void)
+{
+   INT reason;
+   if(ODLoadWildcat(szDropFilePath,od_control.user_name,&odWildcat,
+      &odCompanion,&od_control,&reason) == OD_DROP_OK) return TRUE;
+   if(odWildcat.path) ODInitError(odWildcat.path);
+   ODInitError(reason ? strerror(reason) : "Invalid Wildcat companion record.");
    return FALSE;
+}
+
+/* Check a known primary only. Inventory scans and configuration callbacks
+ * can still select a different file later, so startup always revalidates. */
+ODAPIDEF INT ODCALL od_check_wildcat(const tODCaller *caller, const char *path,
+   BOOL explicitPath, char *failed, size_t capacity, INT *reason)
+{
+   const tODCaller *owned = NULL;
+   tODWildcat wc = {0};
+   tODHostImage image = {0};
+   INT status = OD_DROP_OK, why = 0;
+   if(failed && capacity) failed[0] = 0;
+   if(!caller)
+   {
+      if(!path || ODLaunchType(path) != DOORSYS_GAP ||
+         (!explicitPath && getenv("BBSDEV_DRP")) ||
+         od_inspect_dropfile(path,NO_DOOR_FILE,&owned))
+      {
+         if(reason) *reason = 0;
+         return OD_DROP_OK;
+      }
+      caller = owned;
+   }
+   if(caller->format == DOORSYS_WILDCAT)
+   {
+      status = ODLoadWildcat(caller->path,caller->name,&wc,&image,NULL,&why);
+      if(status && wc.path && failed && capacity > strlen(wc.path))
+         strcpy(failed,wc.path);
+      free(image.data);
+      free(wc.path);
+   }
+   if(owned) od_free_dropfile(owned);
+   if(reason) *reason = why;
+   return status;
 }
 
 /* Reopen and consume even regenerated fields to detect truncation.

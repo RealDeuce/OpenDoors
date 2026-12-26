@@ -899,6 +899,8 @@ unsafe extern "system" {
 }
 unsafe extern "system" {
     pub fn od_get_writeback_error() -> INT;
+}
+unsafe extern "system" {
     pub fn od_get_exit_info() -> *const tODExitInfo;
 }
 unsafe extern "system" {
@@ -1262,6 +1264,16 @@ unsafe extern "system" {
 }
 unsafe extern "system" {
     pub fn od_get_dropfile_source(caller: *const tODCaller, source: *mut tODDropSource) -> BOOL;
+}
+unsafe extern "system" {
+    pub fn od_check_wildcat(
+        caller: *const tODCaller,
+        path: *const ::std::os::raw::c_char,
+        explicitPath: BOOL,
+        failed: *mut ::std::os::raw::c_char,
+        capacity: usize,
+        reason: *mut INT,
+    ) -> INT;
 }
 unsafe extern "system" {
     pub fn od_local_stdio_compatible(

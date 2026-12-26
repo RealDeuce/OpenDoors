@@ -195,6 +195,7 @@ int main(int argc, char **argv)
       const tODCaller *r = NULL;
       int dor = !strcmp(scenario, "dorinfo");
       assert(!od_inspect_dropfile(argv[1], dor ? DORINFO1 : DOORSYS_GAP, &r));
+      assert(od_check_wildcat(r, NULL, TRUE, NULL, 0, NULL) == OD_DROP_OK);
       assert(!strcmp(r->node, dor ? "10" : "7"));
       assert(!strcmp(r->name, dor ? "CaLLeR" : "Caller"));
       if(dor) assert(!remove(argv[1]));

@@ -52,6 +52,7 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
          order[1] = DOORSYS_GAP;
       }
    }
+   if(od_check_wildcat(NULL,name,TRUE,NULL,0,NULL) != OD_DROP_OK) return 0;
    if(inspect)
    {
       const tODCaller *record;

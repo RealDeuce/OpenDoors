@@ -36,6 +36,24 @@ create_exception!(opendoors, SectionNotFound, DoorError);
 fn translate(e: Error) -> PyErr {
     let message = e.to_string();
     match e {
+        Error::DropFile {
+            kind,
+            detail,
+            path,
+            source,
+        } => Python::attach(|py| {
+            match class(py, "DropFileError").and_then(|class| {
+                class.call1((
+                    format!("{kind:?}"),
+                    detail,
+                    path,
+                    source.and_then(|e| e.raw_os_error()),
+                ))
+            }) {
+                Ok(value) => PyErr::from_value(value),
+                Err(problem) => problem,
+            }
+        }),
         Error::FileLock { source, path, .. } => {
             let code = source.raw_os_error().unwrap_or_default();
             let path = path.into_os_string();
@@ -144,17 +162,6 @@ impl SavedCaller {
             _ => Err(Error::InvalidParameter("inspection mode")),
         }) {
             Ok(record) => Ok(Self(record)),
-            Err(Error::DropFile {
-                kind,
-                detail,
-                path,
-                source,
-            }) => Err(PyErr::from_value(class(py, "DropFileError")?.call1((
-                format!("{kind:?}"),
-                detail,
-                path,
-                source.and_then(|e| e.raw_os_error()),
-            ))?)),
             Err(e) => Err(translate(e)),
         }
     }

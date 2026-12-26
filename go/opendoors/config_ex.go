@@ -310,8 +310,15 @@ func (cfg ConfigEx) resolve() (Config, LaunchOverrides, error) {
 
 // Validate checks the resolved values before claiming the process.
 func (cfg ConfigEx) Validate() error {
-	_, _, err := cfg.resolve()
-	return err
+	c, v, err := cfg.resolve()
+	if err != nil {
+		return err
+	}
+	var record *native.Record
+	if cfg.Record != nil {
+		record = cfg.Record.record
+	}
+	return checkCompanions(record, c.DropFile, v.DropFile != "")
 }
 
 // Run starts a session using the resolved launcher settings.

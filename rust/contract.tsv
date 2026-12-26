@@ -637,6 +637,7 @@ function	od_get_time	windows,unix,dos16,dos32	adapter	Session clock and translat
 function	od_get_user_8bit	windows,unix,dos16,dos32	adapter	Terminal capabilities and negotiation	check_abi.py,connection.rs
 function	od_get_user_id	windows,unix,dos16,dos32	adapter	User and SystemInfo	check_abi.py,caller.rs
 function	od_get_launch_info	windows,unix,dos16,dos32	raw	Equivalent query via od_get_launch_info_ex	check_abi.py,caller.rs
+function	od_check_wildcat	windows,unix,dos16,dos32	adapter	DoorBuilder	check_abi.py,caller.rs
 function	od_local_stdio_compatible	windows,unix,dos16,dos32	adapter	DoorBuilder	check_abi.py,caller.rs
 function	od_get_launch_info_ex	windows,unix,dos16,dos32	adapter	LaunchInfo	check_abi.py,caller.rs
 function	od_gettext	windows,unix,dos16,dos32	adapter	Door::cell and Door::read_cells	check_abi.py,screen.rs

@@ -317,3 +317,5 @@ EXPORTS
    od_local_stdio_compatible=_od_local_stdio_compatible@8 @311
    _od_get_writeback_error@0=_od_get_writeback_error@0 @312
    od_get_writeback_error=_od_get_writeback_error@0 @313
+   _od_check_wildcat@24=_od_check_wildcat@24 @314
+   od_check_wildcat=_od_check_wildcat@24 @315

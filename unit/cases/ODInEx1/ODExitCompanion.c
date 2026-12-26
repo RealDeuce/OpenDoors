@@ -52,6 +52,7 @@ struct dirent *utm_readdir(DIR *dir)
 int utm_closedir(DIR *dir)
 {
    UT_ASSERT_EQ_PTR(&entry,dir);
+   ut_errno_value = EINVAL;
    ++closes;
    return 0;
 }
@@ -61,6 +62,7 @@ static void sibling(void)
    expected = "node*/";
    denied = TRUE;
    UT_ASSERT(!utt_ODExitCompanion(path,"dorinfo1.def"));
+   UT_ASSERT_EQ_INT('d',path[6]);
    denied = FALSE;
    utm_strcpy(path,"node*/EXITINFO.BBS");
    UT_ASSERT(utt_ODExitCompanion(path,"dorinfo1.def"));

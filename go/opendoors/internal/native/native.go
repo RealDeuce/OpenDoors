@@ -141,6 +141,26 @@ func flag(value bool) C.int {
 	return 0
 }
 
+func CheckWildcat(record *Record, path string, explicit bool) (int, string, error) {
+	var r *C.tODCaller
+	if record != nil {
+		r, path = record.ptr, record.Path
+	}
+	p := C.CString(path)
+	defer C.free(unsafe.Pointer(p))
+	var reason C.INT
+	failed := make([]C.char, len(path)+16)
+	code := C.od_check_wildcat(r, p, C.BOOL(flag(explicit)), &failed[0], C.size_t(len(failed)), &reason)
+	runtime.KeepAlive(record)
+	if failed[0] != 0 {
+		path = C.GoString(&failed[0])
+	}
+	if reason != 0 {
+		return int(code), path, syscall.Errno(reason)
+	}
+	return int(code), path, nil
+}
+
 func LocalStdioCompatible(path string, explicit bool) bool {
 	p := C.CString(path)
 	defer C.free(unsafe.Pointer(p))

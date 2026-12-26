@@ -680,6 +680,69 @@ class Sessions(unittest.TestCase):
         (node / "door.sys").write_bytes(("\r\n".join(gap) + "\r\n").encode())
         return node
 
+    def test_companion_preflight(self):
+        node = self.wildcat_primary()
+        first = node / "USERINFO.DAT"
+        first.write_bytes(b"Other Caller\nLOCAL\n8\nY\nY\n\n\n5\nN\n1\n0\nGUEST\n0\n1\nAlias\nN\n0\n0\n")
+        self.child(r"""
+            import errno
+            from pathlib import Path
+            from opendoors import Door, DropRecord, DropFileError, DropIssue
+            node = Path("node" * 20)
+            path = node / "door.sys"
+            record = DropRecord.detect(path)
+            other = node / "userinfo.dat"
+            for duplicate in (False, True):
+                if duplicate:
+                    if other.exists():
+                        break
+                    other.write_bytes((node / "USERINFO.DAT").read_bytes())
+                for opts in ({"drop": path}, {"record": record}):
+                    try:
+                        with Door(silent=True, **opts):
+                            raise AssertionError("accepted conflicting companion")
+                    except DropFileError as e:
+                        assert Path(e.path).name.lower() == "userinfo.dat", e
+                        if duplicate:
+                            assert e.kind == DropIssue.AMBIGUOUS and e.errno == errno.EEXIST
+                        else:
+                            assert e.kind == DropIssue.INVALID
+            with Door(silent=True, record=record, wildcat_companions=False) as d:
+                assert d.user.name == "Fixture Caller"
+        """)
+
+    def test_stale_saved_primary_with_companion(self):
+        node = self.wildcat_primary()
+        primary = node / "door.sys"
+        original = primary.read_bytes()
+        companion = node / "SYSINFO.DAT"
+        initial = b"Station\nLOCAL\n8\nR\nN\n27\n" + b"0\n"*13
+        companion.write_bytes(initial)
+        for missing in (True, False):
+            primary.write_bytes(original)
+            self.child(f"missing = {missing}\n" + textwrap.dedent(r"""
+                from datetime import timedelta
+                from pathlib import Path
+                from opendoors import Door, DropRecord, NativeError
+                primary = Path("node" * 20) / "door.sys"
+                saved = DropRecord.detect(primary)
+                if missing:
+                    primary.unlink()
+                else:
+                    primary.write_bytes(b"another caller")
+                try:
+                    with Door(silent=True, record=saved) as d:
+                        d.time_remaining = timedelta(minutes=26)
+                except NativeError as e:
+                    assert e.operation == "shutdown"
+                    assert d.writeback_error
+                else:
+                    raise AssertionError("silent accounting failure")
+            """))
+            self.assertEqual(companion.read_bytes(), initial)
+            if not missing:
+                self.assertEqual(primary.read_bytes(), b"another caller")
+
     def test_host_update_refuses_changed_caller(self):
         node = self.wildcat_primary()
         primary = node / "door.sys"
@@ -770,7 +833,7 @@ class Sessions(unittest.TestCase):
                         assert d.system.name != "Station"
                         assert d.time_remaining == timedelta(minutes=41)
                 """, status=0 if case == "missing" else 1)
-                self.assertEqual(b"Error:  Invalid format parsing SYSINFO.DAT!" in result.stderr,
+                self.assertEqual(b"DropFileError: Wildcat companion" in result.stderr,
                                  case != "missing")
                 if case == "missing":
                     self.assertFalse(companion.exists())

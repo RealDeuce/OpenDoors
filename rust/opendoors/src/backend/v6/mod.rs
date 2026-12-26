@@ -136,6 +136,7 @@ impl Session {
         let messages = prompts::Message::prepare(&config)?;
         let setup = caller::Setup::prepare(&config)?;
         let personality = console::prepare(&config)?;
+        SavedCaller::check_companions(&config)?;
         if !sys::try_claim_session() {
             return Err(Error::AlreadyInitialized);
         }

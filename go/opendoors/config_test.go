@@ -389,3 +389,27 @@ func TestLaunchPreflight(t *testing.T) {
 		}
 	}
 }
+
+func TestCompanionPreflight(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "DOOR.SYS")
+	fields := strings.Split(strings.Repeat("0\n", 52), "\n")
+	fields[0], fields[3], fields[9], fields[18], fields[25] = "COM0:STDIO", "2", "Caller", "41", "17"
+	if err := os.WriteFile(file, []byte(strings.Join(fields, "\n")), 0600); err != nil {
+		t.Fatal(err)
+	}
+	bad := filepath.Join(dir, "SYSINFO.DAT")
+	if err := os.WriteFile(bad, []byte("short"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	r, err := InspectDropFile(file, DropNone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, cfg := range []ConfigEx{{Record: r}, {Overrides: LaunchOverrides{DropFile: file}}} {
+		var e *DropError
+		if err := cfg.Validate(); !errors.As(err, &e) || e.Kind != DropInvalid || e.Path != bad {
+			t.Fatal(err)
+		}
+	}
+}

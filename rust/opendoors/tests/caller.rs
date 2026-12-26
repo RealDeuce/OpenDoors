@@ -435,3 +435,28 @@ fn inspect_before_init() -> Result<()> {
     assert_eq!(record.alias, "RealDeuce");
     Ok(())
 }
+
+#[test]
+fn companion_preflight() -> Result<()> {
+    let f = Fixture::new("wildcat");
+    let path = f.0.join("door.sys");
+    let mut fields = ["0"; 52];
+    fields[0] = "COM0:STDIO";
+    fields[3] = "2";
+    fields[9] = "Caller";
+    fields[18] = "41";
+    fields[25] = "17";
+    fs::write(&path, fields.join("\n"))?;
+    let bad = f.0.join("SYSINFO.DAT");
+    fs::write(&bad, "short")?;
+    let record = opendoors::DropRecord::detect(&path, None)?;
+    for builder in [
+        Door::builder().drop_file(&path),
+        Door::builder().drop_record(record),
+    ] {
+        assert!(
+            matches!(builder.init(), Err(Error::DropFile {kind: opendoors::DropIssue::Invalid, path, ..}) if path==bad)
+        );
+    }
+    Ok(())
+}

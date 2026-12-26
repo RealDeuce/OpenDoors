@@ -18,19 +18,19 @@ void *utm_memcpy(void *out, const void *in, size_t n)
 }
 static void paths(void)
 {
-   szDropFilePath = "door.sys";
-   UT_ASSERT(!utm_strcmp(utt_ODWildcatPath("SYSINFO.DAT"), "SYSINFO.DAT"));
+   char *szDropFilePath = "door.sys";
+   UT_ASSERT(!utm_strcmp(utt_ODWildcatPath(szDropFilePath,"SYSINFO.DAT"), "SYSINFO.DAT"));
    szDropFilePath = "sub/node/door.sys";
-   UT_ASSERT(!utm_strcmp(utt_ODWildcatPath("SYSINFO.NEW"), "sub/node/SYSINFO.NEW"));
-   UT_ASSERT(!utm_strcmp(utt_ODWildcatPath("USERINFO.DAT"), "sub/node/USERINFO.DAT"));
+   UT_ASSERT(!utm_strcmp(utt_ODWildcatPath(szDropFilePath,"SYSINFO.NEW"), "sub/node/SYSINFO.NEW"));
+   UT_ASSERT(!utm_strcmp(utt_ODWildcatPath(szDropFilePath,"USERINFO.DAT"), "sub/node/USERINFO.DAT"));
    UT_ASSERT_EQ_INT(42, storage[sizeof("sub/node/USERINFO.DAT")]);
 #ifndef ODPLAT_NIX
    szDropFilePath = "D:\\node\\door.sys";
-   UT_ASSERT(!utm_strcmp(utt_ODWildcatPath("SYSINFO.DAT"), "D:\\node\\SYSINFO.DAT"));
+   UT_ASSERT(!utm_strcmp(utt_ODWildcatPath(szDropFilePath,"SYSINFO.DAT"), "D:\\node\\SYSINFO.DAT"));
    szDropFilePath = "D:door.sys";
-   UT_ASSERT(!utm_strcmp(utt_ODWildcatPath("SYSINFO.NEW"), "D:SYSINFO.NEW"));
+   UT_ASSERT(!utm_strcmp(utt_ODWildcatPath(szDropFilePath,"SYSINFO.NEW"), "D:SYSINFO.NEW"));
 #endif
    fail = TRUE;
-   UT_ASSERT_NULL(utt_ODWildcatPath("SYSINFO.DAT"));
+   UT_ASSERT_NULL(utt_ODWildcatPath(szDropFilePath,"SYSINFO.DAT"));
 }
 static const UTTestCase ut_cases[] = {{"beside selected file", paths}};

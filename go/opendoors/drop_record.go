@@ -125,6 +125,20 @@ func (o DropOptions) Detect(path string, expected DropFormat) (*DropRecord, erro
 	return inspectDropFile(path, o.mode(native.DropDetect), expected)
 }
 
+func checkCompanions(record *native.Record, path string, explicit bool) error {
+	if record == nil && path == "" {
+		return nil
+	}
+	kind, selected, cause := native.CheckWildcat(record, path, explicit)
+	if kind == 0 {
+		return nil
+	}
+	if cause != nil {
+		cause = &os.PathError{Op: "inspect", Path: selected, Err: cause}
+	}
+	return &DropError{DropIssue(kind), "Wildcat companion", selected, cause}
+}
+
 func inspectDropFile(path string, mode int, formats ...DropFormat) (*DropRecord, error) {
 	if err := validatePath(path); err != nil {
 		return nil, err

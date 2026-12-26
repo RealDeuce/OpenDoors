@@ -1574,6 +1574,8 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile_detailed(const char *path, INT 
                           INT *category, char *failed, size_t capacity, INT *reason);
 ODAPIDEF BOOL ODCALL   od_get_dropfile_source(const tODCaller *caller,
                           tODDropSource *source);
+ODAPIDEF INT ODCALL    od_check_wildcat(const tODCaller *caller, const char *path,
+                          BOOL explicitPath, char *failed, size_t capacity, INT *reason);
 ODAPIDEF BOOL ODCALL   od_local_stdio_compatible(const char *path, BOOL explicitPath);
 ODAPIDEF BOOL ODCALL   od_get_dropfile_transport(const tODCaller *caller,
                           tODTransport *transport);

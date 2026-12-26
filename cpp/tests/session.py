@@ -49,6 +49,9 @@ def run(program, case, directory):
                              19: "GR", 20: "30", 23: "plain protocol",
                              24: "01-02-24", 25: "17"}.items():
             fields[index] = value
+        if case == "run_from":
+            fields += ["0"] * 21
+            (directory / "SYSINFO.DAT").write_bytes(b"short")
         (directory / "door.sys").write_bytes(("\n".join(fields) + "\n").encode("cp437"))
     elif case in ("door32", "node_zero"):
         record = directory / "door32.sys"

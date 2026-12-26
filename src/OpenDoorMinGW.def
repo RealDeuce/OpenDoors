@@ -160,3 +160,4 @@ EXPORTS
    od_get_launch_info_ex=od_get_launch_info_ex@16 @155
    od_local_stdio_compatible=od_local_stdio_compatible@8 @156
    od_get_writeback_error=od_get_writeback_error@0 @157
+   od_check_wildcat=od_check_wildcat@24 @158

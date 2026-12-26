@@ -659,7 +659,19 @@ private:
 
 class door_builder {
     launch_overrides cli_, explicit_;
-    bool local_stdio_{};
+    bool local_stdio_{}, skip_companions_{};
+
+    void check_companions(const tODCaller* record, const std::string& path, bool explicit_path) const
+    {
+        if (skip_companions_ || (!record && path.empty())) return;
+        std::vector<char> failed(path.size() + 16);
+        INT reason{};
+        const auto code = od_check_wildcat(record, path.c_str(), explicit_path,
+                                           failed.data(), failed.size(), &reason);
+        if (code != OD_DROP_OK)
+            throw drop_error(static_cast<drop_issue>(code), "Wildcat companion",
+                             failed[0] ? failed.data() : path, reason);
+    }
 
     static void validate_source(const launch_overrides& v)
     {
@@ -759,6 +771,7 @@ class door_builder {
         if (drop) {
             detail::check_path(*drop);
             cfg.path = *drop;
+            if (!saved) check_companions(nullptr, *drop, v.drop.has_value());
         }
         if (cfg.node && (*cfg.node < 0 || *cfg.node > 65535))
             throw error(errc::invalid_argument, "node");
@@ -851,7 +864,10 @@ public:
         }
         auto prepared = detail::replacement(tag, value, encoding::cp437, options_.policy);
         if constexpr (std::is_same_v<Tag, std::remove_const_t<decltype(fields::disable)>>)
+        {
             local_stdio_ = (prepared & DIS_REMOTE_STDIO) != 0;
+            skip_companions_ = (prepared & (DIS_WILDCAT | DIS_INFOFILE)) != 0;
+        }
         // V6 initializes both timeout fields unconditionally. Merge explicit
         // assignments into the policy so the pair is validated before open.
         if constexpr (std::is_same_v<Tag, std::remove_const_t<decltype(fields::inactivity)>> ||
@@ -1045,6 +1061,7 @@ public:
         if (local_stdio_ && !v.handle &&
             (caller.transport() == drop_transport::telnet || caller.transport() == drop_transport::socket))
             throw error(errc::invalid_argument, "local stdio with socket transport");
+        check_companions(record.get(), record->path, true);
         return door(prepare(true), record.get());
     }
 
