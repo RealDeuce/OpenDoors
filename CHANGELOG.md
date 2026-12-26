@@ -8,6 +8,8 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Extended scripted caller tests with type-2 DOOR32 files, positional
+  handles and decoded text alongside the raw transcript.
 - Added native paths, Unix flock and Windows byte-zero locking as
   explicit choices. File-lock diagnostics preserve OS errors.
 - Added Go launcher flag inspection, C++ scoped startup from a record

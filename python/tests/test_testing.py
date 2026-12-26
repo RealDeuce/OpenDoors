@@ -35,11 +35,56 @@ class Callers(unittest.TestCase):
                               env={"SCORES": "test"})
             self.assertEqual(result.returncode, 0, result.stderr[-300:])
             self.assertIn("Renée?y?n!".encode(), result.transcript)
+            self.assertIn("Renée?y?n!", result.text())
             self.assertIn(b"finished", result.stdout)
             self.assertTrue(result.stderr.startswith(b"!" * 200000))
             self.assertFalse(list(Path(directory).glob("*.drp")))
 
+    def test_door32(self):
+        child = program("""
+            import os, sys
+            from pathlib import Path
+            from opendoors import Door, Color
+            assert "BBSDEV_DRP" not in os.environ
+            path = Path(sys.argv[1])
+            lines = path.read_bytes().decode("cp437").splitlines()
+            assert lines[0] == "2" and lines[4:7] == ["34", "Renée", "Renée"]
+            if len(sys.argv) > 2:
+                assert sys.argv[2] == lines[1]
+            with Door(drop=path) as door:
+                assert door.user.security == 55 and door.system.node == 2
+                door.print("Renée?", fg=Color.YELLOW)
+                door.print(door.read_key().char)
+        """)
+        with tempfile.TemporaryDirectory() as directory:
+            for suffix in ([], ["{handle}"]):
+                result = run_door([*child, "{drop}", *suffix], [(b"Ren\x82e?", b"x")],
+                                  drop_format="door32", cwd=directory, user="Renée", user_id="34",
+                                  node=2, security=55, ansi=True, env={"BBSDEV_DRP": "wrong"})
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertTrue(result.transcript.startswith(b"\xff\xfd\x05"), result.transcript)
+                self.assertIn("\033[", result.text())
+                self.assertIn("Renée?x", result.text(strip_ansi=True))
+                self.assertFalse(list(Path(directory).glob("DOOR32.SYS")))
+
+    def test_default_directory(self):
+        result = run_door(program("""
+            from opendoors import Door
+            with Door() as door:
+                door.print("OK")
+        """), drop_format="door32")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(result.transcript.startswith(b"\xff\xfd\x05OK"), result.transcript)
+
+    def test_wire_text(self):
+        from opendoors.testing import DoorRun
+        wire = b"\xff\xfb\x01Hi\xff\xfa\x05\xff\xff\xff\xf0\xff\xff\x1b[0m!\xff"
+        self.assertEqual(DoorRun(0, wire, b"", b"", telnet=True).text(strip_ansi=True), "Hi\xa0!")
+        self.assertEqual(DoorRun(0, b"\xff", b"", b"").text(), "\xa0")
+        self.assertEqual(DoorRun(0, b"ok\xff", b"", b"", encoding="UTF-8").text(), "ok\ufffd")
+
     def test_disconnect(self):
+
         result = run_door(program("""
             from opendoors import Door, SessionEnded
             with Door() as d:
@@ -90,7 +135,9 @@ class Callers(unittest.TestCase):
 
     def test_validation(self):
         for invalid in (dict(user="x\ny"), dict(node=0), dict(columns=65536),
-                        dict(encoding="unknown"), dict(timeout=0), dict(user_id="")):
+                        dict(encoding="unknown"), dict(timeout=0), dict(user_id=""),
+                        dict(drop_format="invalid"), dict(drop_format="door32", user_id="A"),
+                        dict(drop_format="door32", rows=99), dict(drop_format="door32", encoding="UTF-8")):
             with self.assertRaises(ValueError):
                 run_door(["never-start"], **invalid)
         with self.assertRaises(ValueError):

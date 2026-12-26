@@ -318,6 +318,13 @@ and passed with the new headers and library at the same version.
 
 ### 8. Complete caller testing and handoff
 
+The installed `python3 -m unittest test_testing` suite first lacked
+`drop_format` and `DoorRun.text`. A directory-only launch then failed
+because Unix automatic discovery checks lowercase `door32.sys`.
+All nine FreeBSD cases now pass, including raw DO STATUS on launches
+with and without a positional handle, decoded text and timeout cleanup.
+
+
 * Extend the Python harness to launch type-2 DOOR32 records with the
   actual inherited socket available for positional arguments. Assert
   negotiation and preserve raw bytes. Provide decoded transcript text

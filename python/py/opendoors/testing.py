@@ -1,4 +1,4 @@
-"""Script a disposable BBSDEV caller against a door executable in any language."""
+"""Script a disposable BBSDEV or DOOR32 caller against a door executable in any language."""
 
 from collections import deque
 from collections.abc import Iterable, Mapping, Sequence
@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import math
 import os
 from pathlib import Path
+import re
 import socket
 import subprocess
 import sys
@@ -23,6 +24,39 @@ class DoorRun:
     transcript: bytes
     stdout: bytes
     stderr: bytes
+    encoding: str = "IBM437"
+    telnet: bool = False
+
+    def text(self, *, strip_ansi: bool = False) -> str:
+        """Decode caller data, optionally removing ANSI CSI and OSC commands."""
+        data = _payload(self.transcript) if self.telnet else self.transcript
+        if strip_ansi:
+            data = re.sub(rb"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\))", b"", data)
+        return data.decode(self.encoding, errors="replace")
+
+
+def _payload(wire: bytes) -> bytes:
+    """Remove Telnet commands and unquote escaped data without negotiating."""
+    data = bytearray()
+    suboption = False
+    i = 0
+    while i < len(wire):
+        byte = wire[i]
+        i += 1
+        if byte == 255:
+            if i == len(wire):
+                break
+            command = wire[i]
+            i += 1
+            if command != 255:
+                if 251 <= command <= 254:
+                    i += 1
+                elif command in (240, 250):
+                    suboption = command == 250
+                continue
+        if not suboption:
+            data.append(byte)
+    return bytes(data)
 
 
 class CallerError(Exception):
@@ -102,8 +136,12 @@ def run_door(command: Sequence[str | os.PathLike[str]],
              env: Mapping[str, str] | None = None, timeout: float = 12,
              user: str = "Ada", user_id: str | None = None, node: int = 1,
              security: int = 42, columns: int = 80, rows: int = 25,
-             ansi: bool = False, encoding: str = "IBM437") -> DoorRun:
-    """Launch a fresh process with a raw loopback socket and a BBSDEV record.
+             ansi: bool = False, encoding: str = "IBM437",
+             drop_format: str = "bbsdev") -> DoorRun:
+    """Launch a fresh process with a loopback socket and a private drop file.
+
+    With drop_format="door32", use {drop} and {handle} as whole arguments
+    for the type-2 DOOR32.SYS path and inherited socket number.
 
     Wait for each literal byte prompt in order, then send the response bytes.
     None as the last response disconnects. One timeout covers the exchange
@@ -121,8 +159,18 @@ def run_door(command: Sequence[str | os.PathLike[str]],
             raise TypeError("use byte prompts and byte responses or None")
         if keys is None and index + 1 != len(script):
             raise ValueError("disconnect must be the last step")
+    if drop_format not in ("bbsdev", "door32"):
+        raise ValueError("choose bbsdev or door32")
+    telnet = drop_format == "door32"
     if user_id is None:
-        user_id = f"ID-{node}"
+        user_id = str(node) if telnet else f"ID-{node}"
+    if telnet:
+        if encoding != "IBM437" or (columns, rows) != (80, 25):
+            raise ValueError("DOOR32 uses IBM437 and has no size fields")
+        if not user_id.isascii() or not user_id.isdecimal() or int(user_id) > 2147483647:
+            raise ValueError("DOOR32 requires a numeric account in 0..2147483647")
+        if cwd is not None and "{drop}" not in command:
+            raise ValueError("pass {drop} to locate DOOR32.SYS outside cwd")
     for text in (user, user_id):
         if not text or text != text.strip() or any(ord(c) < 32 or 127 <= ord(c) < 160 for c in text):
             raise ValueError("use nonempty single-line caller fields without surrounding whitespace")
@@ -138,14 +186,23 @@ def run_door(command: Sequence[str | os.PathLike[str]],
           listener.accept()[0] as stream,
           tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err):
         root = Path(directory).resolve()
-        path = root / "BBSDEV.DRP"
-        record = (
-            f"1.0\nsocket\n{stream.fileno()}\n{user}\n{user_id}\n{columns}\n{rows}\n"
-            f"{'Y' if ansi else 'N'}\nN\n1.332\n\n{encoding}\nen-US\n"
-            f"Example BBS\nFixture\nOperator\n{security}\n{node}\nN\n"
-        ).encode()
-        if len(record) >= 4096:
-            raise ValueError("BBSDEV record too long")
+        if telnet:
+            path = root / "door32.sys"
+            record = (
+                f"2\r\n{stream.fileno()}\r\n38400\r\nExample BBS\r\n{user_id}\r\n"
+                f"{user}\r\n{user}\r\n{security}\r\n45\r\n{int(ansi)}\r\n{node}\r\n"
+            ).encode("cp437")
+            arguments = {"{drop}": str(path), "{handle}": str(stream.fileno())}
+            command = [arguments.get(arg, arg) if isinstance(arg, str) else arg for arg in command]
+        else:
+            path = root / "BBSDEV.DRP"
+            record = (
+                f"1.0\nsocket\n{stream.fileno()}\n{user}\n{user_id}\n{columns}\n{rows}\n"
+                f"{'Y' if ansi else 'N'}\nN\n1.332\n\n{encoding}\nen-US\n"
+                f"Example BBS\nFixture\nOperator\n{security}\n{node}\nN\n"
+            ).encode()
+            if len(record) >= 4096:
+                raise ValueError("BBSDEV record too long")
         path.write_bytes(record)
         environment = os.environ.copy()
         for key in ("BBS", "TASK", "RA", "SBBSNNUM", "DORINFO", "DOOR", "PCBOARD",
@@ -153,7 +210,11 @@ def run_door(command: Sequence[str | os.PathLike[str]],
             environment.pop(key, None)
         if env:
             environment.update(env)
-        environment.update(BBSDEV_DRP=str(path), OPENDOORS_LOCAL_DISPLAY="off")
+        environment["OPENDOORS_LOCAL_DISPLAY"] = "off"
+        if telnet:
+            environment.pop("BBSDEV_DRP", None)
+        else:
+            environment["BBSDEV_DRP"] = str(path)
         transcript = bytearray()
         end = time.monotonic() + timeout
         child = _launch(command, stream, root if cwd is None else Path(cwd), environment, out.fileno(), err.fileno())
@@ -168,7 +229,7 @@ def run_door(command: Sequence[str | os.PathLike[str]],
             child.wait()
         out.seek(0)
         err.seek(0)
-        result = DoorRun(child.returncode, bytes(transcript), out.read(), err.read())
+        result = DoorRun(child.returncode, bytes(transcript), out.read(), err.read(), encoding, telnet)
         pending = script[0][0] if script else None
         if isinstance(failure, (TimeoutError, subprocess.TimeoutExpired)):
             raise CallerTimeout(pending, result) from failure
