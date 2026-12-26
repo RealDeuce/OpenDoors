@@ -35,6 +35,17 @@ class IncludedImplementationTests(unittest.TestCase):
             self.assertIn('#line 1 "src/ODAuto.c"',
                           output.read_text(encoding="latin-1"))
 
+    def test_feature_selection_precedes_runtime_headers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "generated.c"
+            generate(
+                ROOT / "src" / "ODCom.c", "ODComSendSocket",
+                ROOT / "unit" / "cases" / "ODCom" / "ODComSendSocket.c",
+                output, "clang", ["-std=c99", "-D__unix__",
+                                   "-D_POSIX_C_SOURCE=200809L"])
+            text = output.read_text(encoding="latin-1")
+            self.assertLess(text.index("#undef _POSIX_C_SOURCE"), text.index('#include "ut.h"'))
+
     def test_emits_an_unmodified_boolean_tree_for_llvm_coverage(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

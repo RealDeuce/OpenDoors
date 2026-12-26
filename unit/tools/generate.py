@@ -391,8 +391,13 @@ def generate(source: Path, target_name: str, case: Path, output: Path,
 
     macros = [tuple(definition.split("=", 1))
               for definition in alias_definitions]
+    # FreeBSD fixes feature visibility at the first system header, even
+    # stddef.h from ut.h. Mirror the source's opt-in before that header so
+    # the generated translation unit sees the same APIs as the Clang model.
+    bsd_selector = "#ifdef __FreeBSD__\n#undef _POSIX_C_SOURCE\n#endif"
     lines = [
         "/* Generated file: do not edit. */",
+        *([bsd_selector] if bsd_selector in text.partition("#include")[0] else []),
         '#include "ut.h"',
         "",
     ]
