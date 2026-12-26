@@ -207,7 +207,9 @@ fn main() -> Result<()> {
         };
         let r = DropRecord::inspect(std::env::args_os().nth(3).unwrap(), Some(format))?;
         assert_eq!((&*r.node, &*r.name), (node, name));
-        std::fs::remove_file(&r.path).unwrap();
+        if scenario == "dorinfo" {
+            std::fs::remove_file(&r.path).unwrap();
+        }
         builder = builder.drop_record(r);
     }
     let mut d = builder.init()?;

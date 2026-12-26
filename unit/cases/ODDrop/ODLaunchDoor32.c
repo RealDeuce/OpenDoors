@@ -49,6 +49,8 @@ static void records(void)
    UT_ASSERT(!utt_ODLaunchDoor32(&launch, FALSE));
    utm_strcpy(text.line[4], "4");
    utm_strcpy(text.line[9], "4");
+   UT_ASSERT(utt_ODLaunchDoor32(&launch, FALSE));
+   utm_strcpy(text.line[9], "5");
    UT_ASSERT(!utt_ODLaunchDoor32(&launch, FALSE));
    utm_strcpy(text.line[9], "1");
    text.line[7][0] = 0;

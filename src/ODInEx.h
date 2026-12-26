@@ -438,9 +438,10 @@ typedef struct {
    INT16 banked, menu, door;
 } tODWildcat;
 extern tODWildcat odWildcat;
-void ODReadWildcat(void);
+BOOL ODReadWildcat(void);
 void ODWriteWildcat(BOOL hangup, time_t end);
 #ifdef ODPLAT_NIX
+BOOL ODExitCompanion(char *path, const char *name);
 DWORD ODInitSelectTerminalBaud(speed_t nInputSpeed, speed_t nOutputSpeed);
 void ODInitApplyUserInfo(const struct passwd *pUserInfo);
 #endif
@@ -500,6 +501,11 @@ extern BOOL bRAStatus;
 extern BOOL bPromptForUserName;
 extern BOOL bParsedCmdLine;
 
+extern INT odSecondsResidue;
+INT ODLegacySeconds(const char *text);
+BOOL ODLegacyNumber(const char *text, WORD *number);
+INT ODLaunchNode(const char *path);
+INT ODLegacyPort(const char *text, BOOL com);
 INT ODLauncherFileType(const char *path);
 BOOL ODBBSDevAbsolutePath(const char *pszPath);
 void ODBBSDevCopyText(char *pszDestination, size_t nDestination,
@@ -526,6 +532,21 @@ typedef struct {
    DWORD_PTR value[11];
    char name[510], node[3];
 } tODTextRecord;
+
+typedef struct {
+   BYTE *data;
+   size_t size;
+} tODHostImage;
+extern tODHostImage odPrimary, odCompanion;
+extern tODControl *odHostControl;
+BOOL ODHostSame(const char *path, const tODHostImage *image);
+INT ODMergeReturn(const tODHostImage *image, FILE *before, FILE *after,
+   FILE *output, BOOL binary);
+BOOL ODCommitReturn(const char *path, const tODHostImage *image,
+   FILE *before, FILE *after, BOOL binary);
+BOOL ODHostRead(FILE *file, tODHostImage *image);
+BOOL ODHostMatches(const tODHostImage *image, const tODTextRecord *record);
+BOOL ODCheckPrimary(FILE *file, const char *path);
 
 /* Indices into apszDropFileNames in ODInEx1.c. */
 enum {

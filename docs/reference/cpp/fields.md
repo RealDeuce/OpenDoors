@@ -58,7 +58,7 @@ in [`OpenDoor.h`](../api/index.md). For enum fields, supply the named type from 
 | `drop_format` | `dorinfo`, `exitinfo`, `ra1`, `chain`, `sfdoors`, `callinfo`, `gap`, `doorway`, `quickbbs`, `custom`, `wildcat`, `ra2`, `tribbs`, `door32`, `bbsdev`, `doordrop`, `none` |
 | `feature` | `info_file`, `carrier_detection`, `timeout`, `local_override`, `baud_setting`, `local_input`, `sysop_keys`, `dtr_disable`, `name_prompt`, `sighup` |
 
-* `feature::wildcat` — Ignore automatic Wildcat companions. Read and update the primary DOOR.SYS normally. Opening a saved inspection result already skips companion discovery.
+* `feature::wildcat` — Ignore automatic Wildcat companions. Read and update the primary DOOR.SYS normally. This applies to both direct and saved startup.
 * `feature::writeback` — Leave primary and companion files untouched on exit, including disconnect and timeout. The exit snapshot still includes restored minutes. The application owns any BBS updates.
 * `feature::rip_clear` — Skip only the initial RIP screen clear. Detection, reported capabilities and subsequent output remain enabled.
 * `feature::keep_on_eof` — On Unix stdio, disconnect after EOF once the input queue and decoder are empty. This applies even in local mode or with carrier detection disabled. It leaves modem detection, session classification and descriptor ownership unchanged.

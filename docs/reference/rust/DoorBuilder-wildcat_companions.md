@@ -1,6 +1,6 @@
 # `DoorBuilder::wildcat_companions` (Rust)
 
-Read SYSINFO.DAT or USERINFO.DAT alongside a directly opened DOOR.SYS.
+Read SYSINFO.DAT or USERINFO.DAT alongside a complete Wildcat-style DOOR.SYS.
 
 ## Synopsis
 
@@ -10,7 +10,7 @@ pub fn wildcat_companions(self, enabled: bool) -> Self
 
 ## Description
 
-Pass `false` to opt in. Ignore automatic Wildcat companions. Read and update the primary DOOR.SYS normally. Opening a saved inspection result already skips companion discovery.
+Pass `false` to disable automatic Wildcat companions. Read and update the primary DOOR.SYS normally. This applies to both direct and saved startup.
 
 ## Return value
 

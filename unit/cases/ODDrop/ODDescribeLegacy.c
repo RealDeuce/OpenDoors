@@ -1,3 +1,35 @@
+#include <string.h>
+#include <stdlib.h>
+#define UT_CUSTOM_MOCK_ODLegacyNumber
+BOOL utm_ODLegacyNumber(const char *s, WORD *value)
+{
+   *value = 0;
+   if(!*s) return FALSE;
+   while(*s)
+   {
+      if(*s < '0' || *s > '9') return FALSE;
+      *value = (WORD)(*value * 10U + (*s++ - '0'));
+   }
+   return TRUE;
+}
+#define UT_CUSTOM_MOCK_ODLegacyPort
+INT utm_ODLegacyPort(const char *s, BOOL com)
+{
+   if(com) {
+      if(s[0]!='C'||s[1]!='O'||s[2]!='M') return -1;
+      s+=3;
+   }
+   if(*s==' ') ++s;
+   if(*s=='+') ++s;
+   if(*s<'0'||*s>'9'||s[1]=='x') return -1;
+   while(*s=='0' && s[1]) ++s; return *s-'0';
+}
+#ifdef ODPLAT_NIX
+#define UT_CUSTOM_MOCK_strncasecmp
+#define utm_strnicmp utm_strncasecmp
+#endif
+#define UT_CUSTOM_MOCK_strnicmp
+int utm_strnicmp(const char *a,const char *b,size_t n) { while(n && *a && (*a|32)==(*b|32)) {++a;++b;--n;} return n ? *a-*b : 0; }
 #include "drop_strings.h"
 #define UT_CUSTOM_MOCK_ODParseOpenHandle
 #define UT_CUSTOM_MOCK_ODLaunchNode
@@ -7,7 +39,7 @@ static tODTextRecord r;
 static int node;
 #define UT_CUSTOM_MOCK_ODLaunchType
 static INT utm_ODLaunchType(const char *s) { return node < 0 ? NO_DOOR_FILE : DORINFO1; }
-static INT utm_ODLaunchNode(const char *s) { return node; }
+INT utm_ODLaunchNode(const char *s) { return node; }
 BOOL utm_ODParseOpenHandle(const char *s, DWORD_PTR *n)
 {
    if(*s == '+') ++s;
@@ -59,12 +91,36 @@ static void layouts(void)
    utm_strcpy(r.line[7],"1");
    UT_ASSERT(describe(CHAINTXT,30));
    UT_ASSERT_EQ_PTR(r.line[1],launch.info.alias);
+   r.line[2][0] = 0;
+   UT_ASSERT(describe(CHAINTXT,30));
+   r.line[1][0]=0;
+   UT_ASSERT(!describe(CHAINTXT,30));
+   utm_strcpy(r.line[2],"1");
+   utm_strcpy(r.line[1],"1");
+   utm_strcpy(r.line[19],"KB");
+   UT_ASSERT(describe(CHAINTXT,30));
+   UT_ASSERT(!utm_strcmp(launch.info.connection,"local"));
+   utm_strcpy(r.line[19],"9600");
+   utm_strcpy(r.line[15],"1.");
+   UT_ASSERT(!describe(CHAINTXT,30));
+   utm_strcpy(r.line[15],"1.a");
+   UT_ASSERT(!describe(CHAINTXT,30));
+   utm_strcpy(r.line[15],"1.0");
+   UT_ASSERT(!describe(CHAINTXT,30));
+   utm_strcpy(r.line[15],"1.0a");
+   UT_ASSERT(!describe(CHAINTXT,30));
    utm_strcpy(r.line[15], "    2760.00");
    UT_ASSERT(describe(CHAINTXT,30));
    UT_ASSERT(!utm_strcmp(r.line[15],"    2760.00"));
    utm_strcpy(r.line[15], "    -180.00");
    UT_ASSERT(describe(CHAINTXT,30));
    UT_ASSERT(!utm_strcmp(r.line[15],"    -180.00"));
+   utm_strcpy(r.line[15], "1966080.00");
+   UT_ASSERT(!describe(CHAINTXT,30));
+   utm_strcpy(r.line[15], "-1966080.00");
+   UT_ASSERT(describe(CHAINTXT,30));
+   utm_strcpy(r.line[15], "-1966140.00");
+   UT_ASSERT(!describe(CHAINTXT,30));
    utm_strcpy(r.line[15], "-60");
    UT_ASSERT(describe(CHAINTXT,30));
    utm_strcpy(r.line[15], "--60");
@@ -82,12 +138,15 @@ static void layouts(void)
    utm_strcpy(r.line[15], "120.00x");
    UT_ASSERT(!describe(CHAINTXT,30));
    utm_strcpy(r.line[15], "120.50");
-   UT_ASSERT(!describe(CHAINTXT,30));
+   UT_ASSERT(describe(CHAINTXT,30));
    utm_strcpy(r.line[15], "  -60.00");
    UT_ASSERT(describe(CHAINTXT,30));
    utm_strcpy(r.line[15], "1");
    UT_ASSERT(!describe(TRIBBSSYS,20)); /* Real is not a minute balance. */
    utm_strcpy(r.line[6], "1");
+   utm_strcpy(r.line[11]," +01");
+   UT_ASSERT(describe(TRIBBSSYS,19));
+   UT_ASSERT(!utm_strcmp("serial",launch.info.connection));
    UT_ASSERT(describe(TRIBBSSYS,20));
    UT_ASSERT_EQ_PTR(r.line[18],launch.info.alias);
    UT_ASSERT(describe(SFDOORSDAT,32));
@@ -106,16 +165,24 @@ static void layouts(void)
    UT_ASSERT(describe(SFDOORSDAT,32));
    UT_ASSERT(!utm_strcmp("serial",launch.info.connection));
    utm_strcpy(r.line[5], "0x");
-   UT_ASSERT(describe(SFDOORSDAT,32));
-   UT_ASSERT(!utm_strcmp("local",launch.info.connection));
+   UT_ASSERT(!describe(SFDOORSDAT,32));
    utm_strcpy(r.line[5], "0");
    UT_ASSERT(describe(SFDOORSDAT,32));
    UT_ASSERT(!utm_strcmp("local",launch.info.connection));
    utm_strcpy(r.line[28],"COM1");
    UT_ASSERT(describe(CALLINFO,31));
    UT_ASSERT_EQ_PTR(r.line[0],launch.info.name);
+   utm_strcpy(r.line[28],"10");
+   utm_strcpy(r.line[27],"LOCAL");
+   utm_strcpy(r.line[7],"absent");
+   UT_ASSERT(describe(CALLINFO,31));
+   UT_ASSERT(!utm_strcmp(launch.info.connection,"local"));
    utm_strcpy(r.line[28],"bad");
    UT_ASSERT(!describe(CALLINFO,31));
+   UT_ASSERT(!describe(DOORSYS_GAP,5));
+   utm_strcpy(r.line[4],"M");
+   UT_ASSERT(describe(DOORSYS_GAP,5));
+   utm_strcpy(r.line[4],"G");
    UT_ASSERT(describe(DOORSYS_GAP,5));
    UT_ASSERT_EQ_INT(DOORSYS_DRWY,launch.info.format);
    utm_strcpy(r.line[1],"-1");
@@ -132,6 +199,14 @@ static void layouts(void)
    UT_ASSERT(!describe(DOORSYS_GAP,5));
    utm_strcpy(r.line[1],"1");
    utm_strcpy(r.line[0],"COM0:STDIO");
+   utm_strcpy(r.line[14],"65536");
+   UT_ASSERT(!describe(DOORSYS_GAP,31));
+   utm_strcpy(r.line[14]," 42");
+   utm_strcpy(r.line[18]," 30");
+   UT_ASSERT(describe(DOORSYS_GAP,31));
+   utm_strcpy(r.line[18],"32768");
+   UT_ASSERT(!describe(DOORSYS_GAP,31));
+   utm_strcpy(r.line[18],"30");
    utm_strcpy(r.line[14],"invalid");
    UT_ASSERT(!describe(DOORSYS_GAP,31));
    utm_strcpy(r.line[14],"1");
@@ -146,6 +221,9 @@ static void layouts(void)
    UT_ASSERT(describe(DOORSYS_GAP,31));
    utm_strcpy(r.line[0],"COM0:HANDLE?");
    UT_ASSERT(!describe(DOORSYS_GAP,31));
+   utm_strcpy(r.line[0],"COM1");
+   UT_ASSERT(describe(DOORSYS_GAP,52));
+   UT_ASSERT_EQ_INT(DOORSYS_WILDCAT,launch.info.format);
    utm_strcpy(r.line[0],"COM1:");
    utm_strcpy(r.line[23],"a,b");
    UT_ASSERT(!describe(DOORSYS_GAP,31));

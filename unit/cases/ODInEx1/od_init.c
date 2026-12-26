@@ -1,3 +1,17 @@
+#define UT_CUSTOM_MOCK_ODLegacySeconds
+INT utm_ODLegacySeconds(const char *s) { return 0; }
+#define UT_CUSTOM_MOCK_ODLegacyNumber
+BOOL utm_ODLegacyNumber(const char *s, WORD *value)
+{
+   *value = 0;
+   if(!*s) return FALSE;
+   while(*s)
+   {
+      if(*s < '0' || *s > '9') return FALSE;
+      *value = (WORD)(*value * 10U + (*s++ - '0'));
+   }
+   return TRUE;
+}
 #include <setjmp.h>
 
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
@@ -40,15 +54,23 @@ static void utm_ODCaptureGeometry(WORD cols, WORD rows)
 }
 #define UT_CUSTOM_MOCK_ODApplyOverrides
 static unsigned ut_override_calls;
+void utm_ODInitError(char *);
+static BOOL invalid_wc;
 static unsigned ut_wildcat_calls;
 #define UT_CUSTOM_MOCK_ODReadWildcat
-void utm_ODReadWildcat(void)
+BOOL utm_ODReadWildcat(void)
 {
    UT_ASSERT_EQ_UINT(0, ut_override_calls);
    UT_ASSERT(szDropFilePath != NULL && !od_control.od_extended_info);
    UT_ASSERT(od_control.od_info_type == DOORSYS_GAP || od_control.od_info_type == DOORSYS_DRWY
       || od_control.od_info_type == DOORSYS_WILDCAT);
+   if(invalid_wc)
+   {
+      utm_ODInitError("invalid");
+      return FALSE;
+   }
    ++ut_wildcat_calls;
+   return TRUE;
 }
 void utm_ODApplyOverrides(void)
 {
@@ -68,13 +90,23 @@ void utm_ODApplyOverrides(void)
 #ifdef ODPLAT_NIX
 #define UT_CUSTOM_MOCK_ODExitCompanion
 static BOOL ut_no_companion;
-static BOOL utm_ODExitCompanion(char *path)
+BOOL utm_ODExitCompanion(char *path, const char *name)
 {
    UT_ASSERT_NOT_NULL(path);
    return !ut_no_companion;
 }
 #endif
 #define UT_CUSTOM_MOCK_ODBuildDropPath
+#define UT_CUSTOM_MOCK_ODLaunchNode
+INT utm_ODLaunchNode(const char *path)
+{
+   while(*path)
+   {
+      if(*path == 'A') return 10;
+      if(*path++ == '!') return -1;
+   }
+   return 1;
+}
 #define UT_CUSTOM_MOCK_ODConfiguredDropPath
 #define UT_CUSTOM_MOCK_ODStoreDropPath
 #define UT_CUSTOM_MOCK_ODParseOpenHandle
@@ -306,6 +338,12 @@ int utm_strncmp(const char *left, const char *right, size_t count)
    return (unsigned char)*left - (unsigned char)*right;
 }
 
+#define UT_CUSTOM_MOCK_stricmp
+#ifdef ODPLAT_NIX
+#define UT_CUSTOM_MOCK_strcasecmp
+#define utm_stricmp utm_strcasecmp
+#endif
+int utm_stricmp(const char *a,const char *b) { return utm_strcmp(a,b); }
 static int ut_lower(int value)
 {
    if(value >= 'A' && value <= 'Z')
@@ -380,6 +418,8 @@ long utm_atol(const char *text)
 {
    long value = 0;
    int sign = 1;
+   while(*text == ' ') ++text;
+   if(*text == '+') ++text;
    if(*text == '-')
    {
       sign = -1;
@@ -531,7 +571,9 @@ void *utm_realloc(void *old, size_t n)
 
 void *utm_malloc(size_t size)
 {
+   static tODControl snapshot;
    unsigned index = ut_malloc_count++;
+   if(size == sizeof(snapshot)) return ut_malloc_failure == 100 ? NULL : &snapshot;
    if(index == 25)
    {
       UT_ASSERT(size <= sizeof(tail));
@@ -1614,6 +1656,17 @@ static void reads_chain_and_each_required_line_failure(void)
 {
    exercise_open_failure(prepare_chain);
    exercise_required_line_failures(prepare_chain, 30);
+   prepare_chain();
+   ut_set_line(0,"bad\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(NO_DOOR_FILE,od_control.od_info_type);
+   prepare_chain();
+   ut_set_line(2,"\n");
+   ut_set_line(19,"KB\n");
+   ut_set_line(20,"2\n");
+   utt_od_init();
+   UT_ASSERT(!utm_strcmp("Handle",od_control.user_name));
+   UT_ASSERT_EQ_INT(-1,od_control.port);
 
    prepare_chain();
    ut_set_line(8, "65535\n");
@@ -1688,6 +1741,16 @@ static void reads_doorway_and_each_required_line_failure(void)
 
 static void reads_callinfo_and_each_required_line_failure(void)
 {
+   prepare_callinfo();
+   ut_set_line(7,"47\n");
+   ut_set_line(28,"10\n");
+   utt_od_init();
+   UT_ASSERT(!utm_strcmp("47",odSourceNumber));
+   UT_ASSERT_EQ_INT(9,od_control.port);
+   prepare_callinfo();
+   ut_set_line(27,"LOCAL\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(-1,od_control.port);
    exercise_open_failure(prepare_callinfo);
    exercise_required_line_failures(prepare_callinfo, 31);
 
@@ -1708,7 +1771,19 @@ static void reads_callinfo_and_each_required_line_failure(void)
 static void reads_tribbs_and_each_required_line_failure(void)
 {
    exercise_open_failure(prepare_tribbs);
-   exercise_required_line_failures(prepare_tribbs, 20);
+   exercise_required_line_failures(prepare_tribbs, 19);
+   prepare_tribbs();
+   ut_set_line(0,"bad\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(NO_DOOR_FILE,od_control.od_info_type);
+   prepare_tribbs();
+   ut_line_count = 19;
+   ut_set_line(0, "9223372036854775850\n");
+   ut_set_line(9, "\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(TRIBBSSYS, od_control.od_info_type);
+   UT_ASSERT_EQ_UINT(42, od_control.user_num);
+   UT_ASSERT(!od_control.user_birthday[0]);
    prepare_tribbs();
    ut_set_line(1, "12345678901234567890123456789012345\n");
    ut_set_line(18, "123456789012345678901234567890123456\n");
@@ -1801,6 +1876,14 @@ static void reads_door32_and_switch_variants(void)
    ut_set_line(0, "2\n");
    run_expecting_fatal_exit();
 
+   prepare_door32();
+   ut_set_line(4,"\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(DOOR32SYS,od_control.od_info_type);
+   prepare_door32();
+   ut_set_line(4,"bad\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(NO_DOOR_FILE,od_control.od_info_type);
    exercise_open_failure(prepare_door32);
    exercise_required_line_failures(prepare_door32, 11);
 
@@ -1954,10 +2037,22 @@ static void selects_node_names_and_explicit_paths(void)
 
    prepare_dorinfo();
    ut_file_is_accessible = FALSE;
+   utm_strcpy(od_control.info_path, "path/dorinfoA.def");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(10,od_control.od_node);
+   prepare_dorinfo();
+   ut_file_is_accessible = FALSE;
+   od_control.od_node = 2;
    utm_strcpy(od_control.info_path, "path/dorinfo1.def");
    utt_od_init();
+   UT_ASSERT_EQ_INT(2,od_control.od_node);
    UT_ASSERT_EQ_INT(DORINFO1, od_control.od_info_type);
 
+   prepare_dorinfo();
+   ut_file_is_accessible = FALSE;
+   utm_strcpy(od_control.info_path, "path/dorinfo!.def");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(DORINFO1, od_control.od_info_type);
    prepare_dorinfo();
    ut_file_is_accessible = FALSE;
    utm_strcpy(od_control.info_path, "path/notdorinfo.def");
@@ -2013,6 +2108,23 @@ static void reads_exitinfo_and_sf_variants(void)
    UT_ASSERT_EQ_UINT(1, ut_exitinfo_calls);
    UT_ASSERT_EQ_INT(EXITINFO, od_control.od_info_type);
 
+   prepare_dorinfo();
+   ut_found = FOUND_EXITINFO_BBS;
+   od_control.od_extended_info = TRUE;
+   utm_strcpy(od_control.user_name,"Other Caller");
+   run_expecting_fatal_exit();
+   prepare_dorinfo();
+   ut_found = FOUND_EXITINFO_BBS;
+   od_control.od_extended_info = TRUE;
+   utm_strcpy(od_control.user_name,"Door User");
+   od_control.user_security=42;
+   run_expecting_fatal_exit();
+   prepare_dorinfo();
+   ut_found = FOUND_EXITINFO_BBS;
+   od_control.od_extended_info = TRUE;
+   utm_strcpy(od_control.user_name,"Door User");
+   od_control.user_security=90;
+   utt_od_init();
    prepare_dorinfo();
    ut_found = FOUND_EXITINFO_BBS;
    ut_open_fails = TRUE;
@@ -2107,8 +2219,16 @@ static void reads_inspected_gap(void)
    pendingLaunch = &launch;
    utt_od_init();
    UT_ASSERT(utm_strcmp("previous/door.sys", szDropFilePath) == 0);
-   UT_ASSERT_EQ_UINT(0, ut_wildcat_calls);
+   UT_ASSERT_EQ_UINT(1, ut_wildcat_calls);
    UT_ASSERT_EQ_INT(DOORSYS_WILDCAT, od_control.od_info_type);
+   prepare_dorinfo();
+   launch.info.path = "dorinfo1.def";
+   launch.info.node = "1";
+   launch.legacy = FOUND_DORINFO1_DEF;
+   pendingLaunch = &launch;
+   od_control.od_node = 2;
+   utt_od_init();
+   UT_ASSERT_EQ_INT(2,od_control.od_node);
    prepare_dorinfo();
    launch.info.path = "dorinfoA.def";
    launch.info.node = "10";
@@ -2170,6 +2290,23 @@ static void reads_gap_required_and_optional_lines(void)
    UT_ASSERT_EQ_UINT(0, ut_wildcat_calls);
    UT_ASSERT_EQ_INT(DOORSYS_WILDCAT, od_control.od_info_type);
 
+   prepare_gap();
+   invalid_wc=TRUE;
+   run_expecting_fatal_exit();
+   invalid_wc=FALSE;
+   prepare_gap();
+   ut_set_line(25,"01/01/99\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(NO_DOOR_FILE,od_control.od_info_type);
+   prepare_gap();
+   odPrimary.data=(BYTE *)"x";
+   ut_malloc_failure=100;
+   run_expecting_fatal_exit();
+   prepare_gap();
+   utt_od_init();
+   UT_ASSERT_NOT_NULL(odHostControl);
+   odHostControl=NULL;
+   odPrimary.data=NULL;
    exercise_open_failure(prepare_gap);
    exercise_required_line_failures(prepare_gap, 31);
 
@@ -2179,7 +2316,7 @@ static void reads_gap_required_and_optional_lines(void)
       ut_line_count = available;
       utt_od_init();
       UT_ASSERT_EQ_INT(DOORSYS_GAP, od_control.od_info_type);
-      UT_ASSERT_EQ_UINT(1, ut_wildcat_calls);
+      UT_ASSERT_EQ_UINT(0, ut_wildcat_calls);
    }
 
    prepare_gap();
@@ -2301,6 +2438,14 @@ static void reads_gap_communication_modes(void)
 static void distinguishes_gap_from_doorway(void)
 {
    prepare_gap();
+   ut_set_line(0, "COM +10:\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(9,od_control.port);
+   prepare_gap();
+   ut_set_line(0, "COM+10:\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(9,od_control.port);
+   prepare_gap();
    ut_set_line(0, "XOM1:\n");
    utt_od_init();
    UT_ASSERT_EQ_INT(DOORSYS_DRWY, od_control.od_info_type);
@@ -2316,7 +2461,11 @@ static void distinguishes_gap_from_doorway(void)
    UT_ASSERT_EQ_INT(DOORSYS_DRWY, od_control.od_info_type);
 
    prepare_gap();
-   ut_set_line(0, "COM1X\n");
+   ut_set_line(0, "COM/\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(DOORSYS_DRWY, od_control.od_info_type);
+   prepare_gap();
+   ut_set_line(0, "COMER\n");
    utt_od_init();
    UT_ASSERT_EQ_INT(DOORSYS_DRWY, od_control.od_info_type);
 }
@@ -2349,6 +2498,7 @@ static void handles_gap_long_and_repeated_lines(void)
    UT_ASSERT_EQ_INT(NO_DOOR_FILE, od_control.od_info_type);
    prepare_gap();
    ut_set_line(23, "skip,this\n");
+   ut_set_line(26, "42\n");
    utt_od_init();
    UT_ASSERT(!utm_strcmp(apszDropFileInfo[10], "skip,this\n01/01/30\n"));
    UT_ASSERT_EQ_INT(DOORSYS_WILDCAT, od_control.od_info_type);

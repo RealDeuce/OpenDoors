@@ -1,0 +1,13 @@
+static void seconds(void)
+{
+   UT_ASSERT_EQ_INT(0,utt_ODLegacySeconds("0"));
+   UT_ASSERT_EQ_INT(578,utt_ODLegacySeconds("   2225.78"));
+   UT_ASSERT_EQ_INT(5900,utt_ODLegacySeconds("1859\n"));
+   UT_ASSERT_EQ_INT(-99,utt_ODLegacySeconds("-120.99"));
+   UT_ASSERT_EQ_INT(0,utt_ODLegacySeconds("bad"));
+   UT_ASSERT_EQ_INT(0,utt_ODLegacySeconds("0."));
+   UT_ASSERT_EQ_INT(0,utt_ODLegacySeconds("0.a"));
+   UT_ASSERT_EQ_INT(0,utt_ODLegacySeconds("0.0"));
+   UT_ASSERT_EQ_INT(0,utt_ODLegacySeconds("0.0a"));
+}
+static const UTTestCase ut_cases[]={{"centisecond residue",seconds}};

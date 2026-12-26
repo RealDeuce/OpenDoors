@@ -104,27 +104,30 @@ In the other languages use the drop-file field of the application overrides belo
 ### Wildcat companion files
 
 Pass `DOOR.SYS` as usual, for example `--drop /bbs/node2/door.sys`.
-OpenDoors looks beside the selected `DOOR.SYS` for a companion, even for
-a COM0 caller. Neither companion can start a session on its own. Other
-primary drop files ignore both companions.
+On both direct and saved startup, OpenDoors looks beside a complete
+Wildcat-style `DOOR.SYS` (52 logical fields or more), including for COM0.
+Short GAP records, DoorWay and other primary formats skip this step.
+Inspection reads only the primary. A full layout cannot establish which BBS
+wrote it. Disable companion discovery when the launcher places unrelated
+files in the same directory. Neither companion can start a session alone.
 
-| First readable file | Values it supplies |
+| Companion | Values it supplies |
 | --- | --- |
 | Wildcat! 4.x `SYSINFO.DAT` (18 or 19 lines) | BBS name, line rate, ANSI and RIP flags, error correction, minutes remaining and current conference |
 | Wildcat! 3.x `USERINFO.DAT` (18 lines) | Caller name and alias, line rate, ANSI flag, error correction, minutes remaining, current conference, files and kilobytes downloaded |
 
-On Unix, OpenDoors tries the uppercase and lowercase spellings of each
-filename in that order. Wildcat! 4.x can generate a compatibility copy of
-`USERINFO.DAT`. When both files are readable, OpenDoors uses only
-`SYSINFO.DAT`. If neither opens, the ordinary `DOOR.SYS` rules apply.
+Unix accepts a unique case-insensitive spelling of each filename.
+OpenDoors checks `SYSINFO.DAT` first because Wildcat! 4.x can also generate
+a compatibility `USERINFO.DAT`. Only an absent file allows fallback.
+If both are absent, ordinary `DOOR.SYS` rules apply.
 
 The node, location and numeric security level come from `DOOR.SYS`.
 Explicit overrides apply after the companion is read. All bindings still
 report the primary format.
 
-If a companion is incomplete or invalid, OpenDoors reports the error,
-keeps the fields already read and leaves both files untouched. It does
-not try the other companion. See [Wildcat writeback](../reference/api/od_exit.md#wildcat-writeback).
+An incomplete required layout, invalid graphics flag, ambiguous filename
+or conflicting USERINFO caller stops startup before overlay or writeback.
+SYSINFO has no caller name to compare. Keep node directories private. See [Wildcat writeback](../reference/api/od_exit.md#wildcat-writeback).
 
 ## Startup policy
 
@@ -280,16 +283,19 @@ the inherited connection valid until initialization. A successful
 inspection cannot guarantee that the endpoint will still be available.
 
 DORINFO suffixes 0 through 9 and A through Z indicate nodes 0 through 35.
+A fixed `DORINFO1.DEF` can accompany another configured node.
+OpenDoors accepts a complete COM port number with optional colon, including
+lowercase, zero padding, leading spaces or an explicit plus before the digits.
 DOOR.SYS contents distinguish DoorWay, GAP and Wildcat layouts. DoorWay
-ports `0` and `-1` both designate local callers. The zero-baud writer
-emits `-1` and inspection preserves that spelling in the endpoint. The older
-text readers accept at most 64 lines of 254 bytes each for inspection.
-They validate the layout and caller, connection and numeric fields used
-for identification and admission. They do not validate every optional
-field. Inspection uses only the selected primary file. Use ordinary
-startup for binary EXITINFO.BBS, custom formats and Wildcat companion
-data. Normal writeback rules still apply to the selected path, even if
-the file changes after inspection.
+ports `0` and `-1` both designate local callers. Unchanged ports keep
+their spelling. Direct and saved legacy text launches accept up to 64
+physical lines of 254 bytes each. An invalid selected file can end native
+startup, including a truncated local DOOR32. Inspect first to report errors.
+The readers check the layout and the caller, connection and numeric
+fields used for admission. Some optional fields remain unchecked. Inspection uses only the selected primary file. Use ordinary
+startup for binary EXITINFO.BBS and custom formats. Saved startup checks
+for Wildcat companions at launch. Keep a writable primary available and
+unchanged through shutdown for [host updates](../reference/api/od_exit.md#host-updates).
 
 ## Precedence and lifetime
 

@@ -19,6 +19,7 @@ static void apply(void)
    static tODTextRecord r;
    unsigned i;
    utm_strcpy(r.line[4],"65553");
+   utm_strcpy(r.line[5],"Caller");
    r.value[4] = 65553L;
    r.value[1] = 19;
    r.value[2] = 19200;
@@ -49,5 +50,9 @@ static void apply(void)
       UT_ASSERT_EQ_UINT(i == 3 ? 8 : (i ? 19 : 0), od_control.od_open_handle);
    }
    UT_ASSERT_EQ_UINT(8, normalized);
+   r.line[5][0] = 0;
+   utm_strcpy(r.line[6],"Alias");
+   utt_ODApplyDoor32(&r);
+   UT_ASSERT(!strcmp(od_control.user_name,"Alias"));
 }
 static const UTTestCase ut_cases[] = {{"apply", apply}};

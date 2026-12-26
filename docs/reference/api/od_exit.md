@@ -37,17 +37,31 @@ The same rule applies when a supported door-information file cannot be opened,
 written, flushed, or closed. Failure to open the file records
 [`ERR_FILEOPEN`](../constants/errors.md#err_fileopen); an output or close
 failure records
-[`ERR_GENERALFAILURE`](../constants/errors.md#err_generalfailure). Because the
-primary text formats are opened in replacement mode and `EXITINFO.BBS` is updated in
-place, a failed rewrite may leave a truncated or partially updated file.
-On case-sensitive filesystems, use the lowercase name `exitinfo.bbs` for
-the binary file. Both startup and shutdown use this spelling.
+[`ERR_GENERALFAILURE`](../constants/errors.md#err_generalfailure).
+
+## Host updates
+
+OpenDoors compares the original and final session fields and stages
+changes in a sibling file. Unchanged text retains its spelling, padding
+and line endings. Binary changes are bounded by the original record
+length. Extension fields and opaque tails survive. This also prevents
+a session-only name, baud rate or graphics override from changing an
+unrelated host field. CHAIN.TXT and DOOR.SYS retain sub-minute balances
+when minutes change.
+
+The primary and any return target must still match their startup bytes
+when checked before replacement. A mismatch stops the update. Coordinate
+access through the launcher, since a separate writer can still race the
+final check and rename. Use a private writable directory and regular
+files. Unix rejects replacing symlinks. DOS uses sibling staging and
+backup names and attempts rollback if the second rename fails. A failed
+rollback may require recovery from the backup.
 
 If `bTermCall` is [`TRUE`](../constants/general.md#true), OpenDoors treats the operation as termination of the
 call. For a remote session it waits up to ten seconds for pending output,
 lowers DTR or performs the equivalent disconnect operation supplied by the
-active communications method, waits up to five seconds for carrier to
-disappear, and then raises DTR again where that operation is supported. The BBS
+active communications method, and waits up to five seconds for carrier
+loss only if lowering DTR succeeded. It then raises DTR where supported. The BBS
 can then perform its normal logoff processing. A value of [`FALSE`](../constants/general.md#false) leaves the
 remote connection available for the BBS which launched the door.
 
@@ -120,10 +134,9 @@ For application-managed files set [`DIS_WRITEBACK`](../constants/session.md#dis_
 
 Without a companion, Wildcat DOOR.SYS uses the published 52-field
 layout with the alias at field 36. Fields after 52 are extensions.
-OpenDoors retains up to twelve trailing text lines separately during
-writeback. It preserves the original DOOR.SYS connection token even
-when the active session uses an override. Numeric spelling and line
-endings can change on output.
+The original connection fields survive session overrides. Layouts
+with comma-separated continuation lines still have the same limit of
+64 physical lines.
 
 When OpenDoors opens a [Wildcat companion file](../../guides/launcher-options.md#wildcat-companion-files)
 at startup, it leaves `DOOR.SYS` unchanged. Only a complete companion
@@ -135,11 +148,9 @@ minutes withheld by a door time limit and adds back whole elapsed minutes
 so the BBS can charge the caller for time spent in the door. For example,
 if 25 minutes remain after two minutes of play, the companion receives 27.
 
-OpenDoors rereads the selected companion to preserve fields maintained by
-the BBS, including timestamps and the Wildcat! 3.x security level name.
-It prepares `USERINFO.NEW` or `SYSINFO.NEW` beside the original. A read
-or write failure abandons the replacement. On DOS, a rename failure after
-removal of the original can leave the caller without a companion file.
+The same [host update checks](#host-updates) apply to the companion.
+A host edit during play causes refusal, even in a field OpenDoors would
+otherwise leave untouched.
 
 ## Examples
 

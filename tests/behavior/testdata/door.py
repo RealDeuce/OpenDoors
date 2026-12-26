@@ -134,7 +134,8 @@ if scenario in ("dorinfo", "gap"):
     path = Path(sys.argv[3])
     record = DropRecord.inspect(path, DropFileFormat.DOR_INFO if dor else DropFileFormat.GAP)
     assert (record.node, record.name) == (("10", "CaLLeR") if dor else ("7", "Caller"))
-    path.unlink()
+    if dor:
+        path.unlink()
     options["record"] = record
 if scenario in ("application", "handle"):
     import argparse

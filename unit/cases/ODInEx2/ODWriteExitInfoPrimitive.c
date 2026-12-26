@@ -181,7 +181,19 @@ static void applies_time_adjustment_and_reports_complete_write(void)
    verify_fields();
 }
 
+static void original(void)
+{
+   static tODControl baseline;
+   initialize_control();
+   odWriteState = &baseline;
+   odHostControl = &baseline;
+   ut_write_result = sizeof(ut_record);
+   UT_ASSERT(utt_ODWriteExitInfoPrimitive((FILE *)&ut_record,sizeof(ut_record)));
+   UT_ASSERT(!ut_record.num_calls && !ut_elapsed_calls);
+   odWriteState = odHostControl = NULL;
+}
 static const UTTestCase ut_cases[] = {
+   {"initial projection", original},
    {"invalid elapsed time and short write", preserves_time_when_elapsed_time_is_invalid},
    {"time adjustment and complete write", applies_time_adjustment_and_reports_complete_write}
 };

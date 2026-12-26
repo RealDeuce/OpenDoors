@@ -431,7 +431,7 @@ static BOOL ODLaunchDoor32(tODLaunch *launch, BOOL allowBlankAccount)
 {
    static const DWORD_PTR maximum[] = {
       2, (DWORD_PTR)-1, 0xffffffffUL, 0, 2147483647UL, 0, 0,
-      65535UL, 32767, 3, 65535UL
+      65535UL, 32767, 4, 65535UL
    };
    static const char * const label[] = {
       "connection", "endpoint", "baud", "", "account number", "", "",
@@ -468,7 +468,7 @@ static BOOL ODLaunchDoor32(tODLaunch *launch, BOOL allowBlankAccount)
    return TRUE;
 }
 
-static INT ODLaunchNode(const char *path)
+INT ODLaunchNode(const char *path)
 {
    size_t length = strlen(path);
    char ch;
@@ -482,6 +482,66 @@ static INT ODLaunchNode(const char *path)
 
 static INT ODLaunchType(const char *path);
 
+/* Preserve the source string separately. Accumulating in an unsigned
+ * word gives the same projection on DOS and on hosts with wider longs. */
+BOOL ODLegacyNumber(const char *text, WORD *number)
+{
+   WORD value = 0;
+   if(!*text) return FALSE;
+   while(*text)
+   {
+      if(*text < '0' || *text > '9') return FALSE;
+      value = (WORD)(value * 10U + (unsigned)(*text++ - '0'));
+   }
+   *number = value;
+   return TRUE;
+}
+
+/* Preserve the sub-minute part independently of the signed minute
+ * counter. CHAIN allows hundredths, DOOR.SYS uses integral seconds. */
+INT odSecondsResidue;
+INT ODLegacySeconds(const char *text)
+{
+   INT residue = 0;
+   BOOL negative;
+   while(*text == ' ') ++text;
+   negative = *text == '-';
+   if(negative) ++text;
+   while(*text >= '0' && *text <= '9')
+      residue = (residue * 10 + *text++ - '0') % 60;
+   residue *= 100;
+   if(*text == '.' && text[1] >= '0' && text[1] <= '9' &&
+      text[2] >= '0' && text[2] <= '9')
+      residue += (text[1] - '0') * 10 + text[2] - '0';
+   return negative ? -residue : residue;
+}
+
+/* External port numbers are one based. Zero selects the console. */
+INT ODLegacyPort(const char *text, BOOL com)
+{
+   INT port = 0;
+   if(com)
+   {
+      if(strnicmp(text,"COM",3)) return -1;
+      text += 3;
+   }
+   while(*text == ' ') ++text;
+   if(*text == '+') ++text;
+   if(*text < '0' || *text > '9') return -1;
+   do
+   {
+      port = port * 10 + *text++ - '0';
+      if(port > 255) return -1;
+   } while(*text >= '0' && *text <= '9');
+   if(com && *text == ':')
+   {
+      ++text;
+      if(!port && (!strcmp(text,"STDIO") || !strncmp(text,"SOCKET",6)
+         || !strncmp(text,"HANDLE",6))) return 0;
+   }
+   return *text ? -1 : port;
+}
+
 /* Physical line numbers are one-based. Zero denotes an absent field. */
 static BOOL ODDescribeLegacy(tODLaunch *launch)
 {
@@ -492,21 +552,22 @@ static BOOL ODDescribeLegacy(tODLaunch *launch)
       {CHAINTXT, FOUND_CHAIN_TXT, 30, 3, 2, 1, 0, 21, 11, 16},
       {SFDOORSDAT, FOUND_SFDOORS_DAT, 32, 2, 0, 1, 24, 6, 11, 7},
       {CALLINFO, FOUND_CALLINFO_BBS, 31, 1, 0, 0, 0, 29, 4, 5},
-      {TRIBBSSYS, FOUND_TRIBBS_SYS, 20, 2, 19, 1, 11, 12, 4, 7},
+      {TRIBBSSYS, FOUND_TRIBBS_SYS, 19, 2, 19, 1, 11, 12, 4, 7},
       {DOORSYS_DRWY, FOUND_DOOR_SYS, 5, 1, 0, 0, 0, 2, 0, 4},
       {DOORSYS_GAP, FOUND_DOOR_SYS, 31, 10, 0, 26, 4, 1, 15, 19}
    };
    tODTextRecord *r = (tODTextRecord *)launch->storage;
    tODCaller *info = &launch->info;
    unsigned i, skip = 0;
-   int node;
+   int node, serial;
+   WORD projected;
    const char *port;
    DWORD_PTR n;
    char *out;
    launch->issue = "line count";
    if(info->format == DOORSYS_GAP)
    {
-      if(strncmp(r->line[0], "COM", 3) || r->line[0][4] != ':')
+      if(ODLegacyPort(r->line[0], TRUE) < 0)
          info->format = DOORSYS_DRWY;
       else
       {
@@ -523,12 +584,18 @@ static BOOL ODDescribeLegacy(tODLaunch *launch)
    info->number = info->id = "";
    info->node = "";
    launch->issue = "caller name";
-   if(!*info->name) return FALSE;
+   if(!*info->name)
+   {
+      if(info->format != CHAINTXT || !*info->alias) return FALSE;
+      info->name = info->alias;
+   }
+   if(info->format == CALLINFO && ODLegacyNumber(r->line[7], &projected))
+      info->id = info->number = r->line[7];
    if(layouts[i].number)
    {
       info->id = info->number = r->line[layouts[i].number - 1 + skip];
       launch->issue = "account number";
-      if(!ODParseOpenHandle(info->number, &n)) return FALSE;
+      if(!ODLegacyNumber(info->number, &projected)) return FALSE;
    }
    if(layouts[i].node)
    {
@@ -537,16 +604,20 @@ static BOOL ODDescribeLegacy(tODLaunch *launch)
       if(!ODParseOpenHandle(info->node, &n) || n > 65535UL) return FALSE;
    }
    launch->issue = "security";
-   if(layouts[i].level && !ODParseOpenHandle(r->line[layouts[i].level - 1], &n))
-      return FALSE;
+   if(layouts[i].level)
+   {
+      out = r->line[layouts[i].level - 1];
+      while(*out == ' ') ++out;
+      if(!ODParseOpenHandle(out,&n) || n > 65535UL) return FALSE;
+   }
    launch->issue = "time";
    out = r->line[layouts[i].time - 1];
+   while(*out == ' ') ++out;
    if(info->format == CHAINTXT)
    {
       /* Validate the writer's padded seconds without changing the saved
        * field. Only DORINFO needs the scratch buffer for a joined name. */
       char *fraction;
-      while(*out == ' ') ++out;
       strcpy(r->name, out);
       out = r->name;
       if(*out == '-')
@@ -557,11 +628,17 @@ static BOOL ODDescribeLegacy(tODLaunch *launch)
       fraction = strchr(out, '.');
       if(fraction)
       {
-         if(strcmp(fraction, ".00")) return FALSE;
+         if(fraction[1] < '0' || fraction[1] > '9' ||
+            fraction[2] < '0' || fraction[2] > '9' || fraction[3]) return FALSE;
          *fraction = 0;
       }
    }
    if(!ODParseOpenHandle(out, &n)) return FALSE;
+   if(info->format == CHAINTXT)
+   {
+      if(n / 60 > (r->name[0] == '-' ? 32768UL : 32767UL)) return FALSE;
+   }
+   else if(n > 32767UL) return FALSE;
    if(info->format == DORINFO1)
    {
       launch->issue = "system name";
@@ -608,26 +685,18 @@ static BOOL ODDescribeLegacy(tODLaunch *launch)
          return ODParseOpenHandle(info->endpoint, &n);
       }
    }
-   if(info->format == DORINFO1 || info->format == CALLINFO || launch->legacy == FOUND_DOOR_SYS)
+   if(info->format == DOORSYS_DRWY)
    {
-      if(info->format == DOORSYS_DRWY)
-      {
-         if(!strcmp(port, "-1")) port = "0";
-      }
-      else
-      {
-         if(strncmp(port, "COM", 3)) return FALSE;
-         port += 3;
-      }
+      if(!strcmp(port, "-1")) port = "0";
+      if(strcmp(r->line[4],"G") && strcmp(r->line[4],"M")) return FALSE;
    }
-   else
-   {
-      /* These three readers use atoi, unlike the single-digit COM fields.
-       * Keep the original endpoint spelling for the application. */
-      while(*port == '0' && port[1] >= '0' && port[1] <= '9') ++port;
-   }
-   if(*port < '0' || *port > '9') return FALSE;
-   info->connection = *port == '0' ? "local" : "serial";
+   serial = ODLegacyPort(port, info->format == DORINFO1 ||
+      info->format == DOORSYS_WILDCAT || info->format == DOORSYS_GAP ||
+      (info->format == CALLINFO && !strnicmp(port,"COM",3)));
+   if(serial < 0) return FALSE;
+   if(info->format == CHAINTXT && !strcmp(r->line[19],"KB")) serial = 0;
+   if(info->format == CALLINFO && !strcmp(r->line[27],"LOCAL")) serial = 0;
+   info->connection = serial ? "serial" : "local";
    return TRUE;
 }
 
@@ -662,6 +731,68 @@ static INT ODLaunchType(const char *path)
       if(!stricmp(name + 8, ".DEF") && ODLaunchNode(name) >= 0)
          return DORINFO1;
    return NO_DOOR_FILE;
+}
+
+/* Capture the exact host bytes, including line endings and opaque tails.
+ * Bound single allocations on segmented targets. */
+tODHostImage odPrimary, odCompanion;
+tODControl *odHostControl;
+
+BOOL ODHostRead(FILE *file, tODHostImage *image)
+{
+   long length;
+   if(fseek(file,0,SEEK_END)) return FALSE;
+   length = ftell(file);
+   if(length <= 0 || length > 32767L || fseek(file,0,SEEK_SET)) return FALSE;
+   image->size = (size_t)length;
+   image->data = (BYTE *)malloc(image->size);
+   if(!image->data) return FALSE;
+   if(fread(image->data,1,image->size,file) == image->size &&
+      !fseek(file,0,SEEK_SET)) return TRUE;
+   free(image->data);
+   image->data = NULL;
+   return FALSE;
+}
+
+/* A saved record can outlive the file. Only enable returns to a matching
+ * primary, even if the pathname has since been reused for another caller. */
+BOOL ODHostMatches(const tODHostImage *image, const tODTextRecord *record)
+{
+   size_t i = 0;
+   unsigned line;
+   for(line = 0; line < record->count; ++line)
+   {
+      const char *p = record->line[line];
+      if(i == image->size) return FALSE;
+      while(*p)
+      {
+         if(i == image->size || image->data[i++] != (BYTE)*p++) return FALSE;
+      }
+      if(i < image->size && image->data[i] == '\r') ++i;
+      if(i < image->size && image->data[i] != 26)
+      {
+         if(image->data[i++] != '\n') return FALSE;
+      }
+   }
+   return i == image->size || image->data[i] == 26;
+}
+
+/* Direct startup uses the same layout and range checks as inspection.
+ * Accept the historical blank DOOR32 account on this path. */
+BOOL ODCheckPrimary(FILE *file, const char *path)
+{
+   tODLaunch launch;
+   BOOL valid;
+   launch.storage = calloc(1,sizeof(tODTextRecord));
+   if(!launch.storage) return FALSE;
+   launch.info.path = path;
+   launch.info.format = ODLaunchType(path);
+   valid = ODLaunchLines(file,(tODTextRecord *)launch.storage);
+   if(valid)
+      valid = launch.info.format == DOOR32SYS ?
+         ODLaunchDoor32(&launch,TRUE) : ODDescribeLegacy(&launch);
+   free(launch.storage);
+   return valid;
 }
 
 /* DOOR.SYS identifies the family. Only the contents select a layout. */
@@ -1183,13 +1314,12 @@ static char *ODWildcatPath(const char *name)
    return path;
 }
 
-/* Emulate bounded DOS text reads on all hosts, including a physical
- * line split between two fields. A copied field retains its terminator
+/* Consume a complete DOS text field. Reject an overlong line. A copied field retains its terminator
  * only if one was read. The caller provides room for CRLF and NUL. */
 static BOOL ODWildcatLine(FILE *file, char *line, INT limit, BOOL copy)
 {
    INT count = 0;
-   while(count < limit)
+   for(;;)
    {
       int ch = fgetc(file);
       if(ch == EOF || ch == 26)
@@ -1213,6 +1343,7 @@ static BOOL ODWildcatLine(FILE *file, char *line, INT limit, BOOL copy)
          }
          break;
       }
+      if(count == limit || !ch) return FALSE;
       line[count++] = (char)ch;
    }
    line[count] = 0;
@@ -1232,19 +1363,13 @@ static DWORD ODWildcatNumber(const char *p)
    return negative ? 0U - value : value;
 }
 
-void ODReadWildcat(void)
+BOOL ODReadWildcat(void)
 {
    static const char *const names[] = {
-      "SYSINFO.DAT",
-#ifdef ODPLAT_NIX
-      "sysinfo.dat",
-#endif
-      "USERINFO.DAT",
-#ifdef ODPLAT_NIX
-      "userinfo.dat",
-#endif
+      "SYSINFO.DAT", "USERINFO.DAT"
    };
    FILE *file;
+   tODControl *next;
    char line[128];
    INT i;
    const BYTE *fields;
@@ -1254,53 +1379,79 @@ void ODReadWildcat(void)
    for(i = 0; i < (INT)DIM(names); ++i)
    {
       odWildcat.path = ODWildcatPath(names[i]);
-      if(!odWildcat.path) return;
+      if(!odWildcat.path) return FALSE;
+#ifdef ODPLAT_NIX
+      if(ODExitCompanion(odWildcat.path,names[i]))
+      {
+         file = fopen(odWildcat.path, "rb");
+         if(!file) return FALSE;
+         break;
+      }
+      if(errno) return FALSE;
+#else
       file = fopen(odWildcat.path, "rb");
       if(file) break;
+      if(errno != ENOENT) return FALSE;
+#endif
       free(odWildcat.path);
       odWildcat.path = NULL;
    }
-   if(!odWildcat.path) return;
+   if(!odWildcat.path) return TRUE;
    odWildcat.userInfo = i >= (INT)DIM(names) / 2;
    fields = odWildcat.userInfo ? userInfoFields : sysInfoFields;
 
-   /* Apply fields as they arrive. A malformed suffix does not undo
-    * previously decoded data, but must never enable replacement. */
+   next = (tODControl *)malloc(sizeof(*next));
+   if(!next || !ODHostRead(file,&odCompanion)) goto invalid;
+   *next = od_control;
    for(i = 0; i < 18; ++i)
    {
+      DWORD_PTR value;
+      char *number = line;
       if(!ODWildcatLine(file, line, fields[i] == WC_BBS ? 38 : 126, FALSE))
          goto invalid;
+      if(fields[i] == WC_RATE || fields[i] == WC_TIME)
+      {
+         char *end = line + strlen(line);
+         while(end > line && end[-1] == ' ') *--end = 0;
+         while(*number == ' ') ++number;
+      }
       switch(fields[i])
       {
-         case WC_BBS: strcpy(od_control.system_name, line); break;
+         case WC_BBS: strcpy(next->system_name, line); break;
          case WC_CALLER:
-            if(strlen(line) >= sizeof(od_control.user_name)) goto invalid;
-            strcpy(od_control.user_name, line);
+            if(strlen(line) >= sizeof(next->user_name) || stricmp(line,next->user_name)) goto invalid;
+            strcpy(next->user_name, line);
             break;
          case WC_ALIAS:
-            if(strlen(line) >= sizeof(od_control.user_handle)) goto invalid;
-            strcpy(od_control.user_handle, line);
+            if(strlen(line) >= sizeof(next->user_handle)) goto invalid;
+            strcpy(next->user_handle, line);
             break;
          case WC_RATE:
-            odWildcat.rate = ODWildcatNumber(line);
-            od_control.baud = odWildcat.rate;
-            if(!od_control.baud) od_control.od_force_local = TRUE;
+            if(!stricmp(number,"LOCAL")) value = 0;
+            else if(!ODParseOpenHandle(number,&value) || value > 2147483647UL)
+               goto invalid;
+            odWildcat.rate = (DWORD)value;
+            next->baud = odWildcat.rate;
+            if(!next->baud) next->od_force_local = TRUE;
             break;
          case WC_GRAPHICS:
             if(line[0] != 'N' && line[0] != 'Y'
                && (odWildcat.userInfo || line[0] != 'R'))
                goto invalid;
-            od_control.user_ansi = line[0] != 'N';
-            od_control.user_rip = line[0] == 'R';
+            next->user_ansi = line[0] != 'N';
+            next->user_rip = line[0] == 'R';
             break;
-         case WC_MNP: od_control.user_error_free = line[0] == 'Y'; break;
-         case WC_TIME: od_control.user_timelimit = (INT16)ODWildcatNumber(line); break;
+         case WC_MNP: next->user_error_free = line[0] == 'Y'; break;
+         case WC_TIME:
+            if(!ODParseOpenHandle(number,&value) || value > 32767) goto invalid;
+            next->user_timelimit = (INT16)value;
+            break;
          case WC_BANKED: odWildcat.banked = (INT16)ODWildcatNumber(line); break;
-         case WC_AREA: od_control.user_msg_area = (WORD)ODWildcatNumber(line); break;
+         case WC_AREA: next->user_msg_area = (WORD)ODWildcatNumber(line); break;
          case WC_MENU: odWildcat.menu = (INT16)ODWildcatNumber(line); break;
          case WC_DOOR: odWildcat.door = (INT16)ODWildcatNumber(line); break;
-         case WC_DOWNLOADS: od_control.user_downloads = ODWildcatNumber(line); break;
-         case WC_DOWNK: od_control.user_downk = ODWildcatNumber(line); break;
+         case WC_DOWNLOADS: next->user_downloads = ODWildcatNumber(line); break;
+         case WC_DOWNK: next->user_downk = ODWildcatNumber(line); break;
       }
    }
    if(!odWildcat.userInfo)
@@ -1309,20 +1460,24 @@ void ODReadWildcat(void)
       else if(ferror(file)) goto invalid;
    }
    odWildcat.lines = (BYTE)i;
+   od_control = *next;
+   free(next);
    fclose(file);
-   return;
+   return TRUE;
 
 invalid:
+   free(next);
    fclose(file);
    ODInitError(odWildcat.userInfo ? "Error:  Invalid format parsing USERINFO.DAT!" :
       "Error:  Invalid format parsing SYSINFO.DAT!");
+   return FALSE;
 }
 
 /* Reopen and consume even regenerated fields to detect truncation.
  * Wildcat charges the elapsed time when it resumes. */
-static BOOL ODWildcatCopy(FILE *input, FILE *output, BOOL hangup, time_t end)
+static BOOL ODWildcatCopy(FILE *input, FILE *output, BOOL hangup, time_t end, const tODControl *state)
 {
-   char line[128];
+   char line[126 + 3]; /* Field, normalized CRLF and terminator. */
    INT i;
    const BYTE *fields = odWildcat.userInfo ? userInfoFields : sysInfoFields;
    long elapsed = (long)(difftime(end, nStartupUnixTime) / 60.0);
@@ -1331,28 +1486,28 @@ static BOOL ODWildcatCopy(FILE *input, FILE *output, BOOL hangup, time_t end)
       if(!ODWildcatLine(input, line, 126, TRUE)) return FALSE;
       switch(fields[i])
       {
-         case WC_BBS: sprintf(line, "%s\r\n", od_control.system_name); break;
-         case WC_CALLER: sprintf(line, "%s\r\n", od_control.user_name); break;
-         case WC_ALIAS: sprintf(line, "%s\r\n", od_control.user_handle); break;
+         case WC_BBS: sprintf(line, "%s\r\n", state->system_name); break;
+         case WC_CALLER: sprintf(line, "%s\r\n", state->user_name); break;
+         case WC_ALIAS: sprintf(line, "%s\r\n", state->user_handle); break;
          case WC_RATE:
             if(odWildcat.rate) sprintf(line, "%lu\r\n", (unsigned long)odWildcat.rate);
             else strcpy(line, "LOCAL\r\n");
             break;
          case WC_GRAPHICS:
-            sprintf(line, "%c\r\n", !odWildcat.userInfo && od_control.user_rip ? 'R' :
-               (od_control.user_ansi ? 'Y' : 'N'));
+            sprintf(line, "%c\r\n", !odWildcat.userInfo && state->user_rip ? 'R' :
+               (state->user_ansi ? 'Y' : 'N'));
             break;
-         case WC_MNP: sprintf(line, "%c\r\n", od_control.user_error_free ? 'Y' : 'N'); break;
+         case WC_MNP: sprintf(line, "%c\r\n", state->user_error_free ? 'Y' : 'N'); break;
          case WC_TIME:
-            sprintf(line, "%d\r\n", (int)(INT16)(od_control.user_timelimit + elapsed));
+            sprintf(line, "%d\r\n", (int)(INT16)(state->user_timelimit + elapsed));
             break;
          case WC_BANKED: sprintf(line, "%d\r\n", (int)odWildcat.banked); break;
-         case WC_AREA: sprintf(line, "%d\r\n", (int)(INT16)od_control.user_msg_area); break;
+         case WC_AREA: sprintf(line, "%d\r\n", (int)(INT16)state->user_msg_area); break;
          case WC_MENU: sprintf(line, "%d\r\n", (int)odWildcat.menu); break;
          case WC_DOOR: sprintf(line, "%d\r\n", (int)odWildcat.door); break;
          case WC_HANGUP: sprintf(line, "%c\r\n", hangup ? 'Y' : 'N'); break;
-         case WC_DOWNLOADS: sprintf(line, "%lu\r\n", (unsigned long)od_control.user_downloads); break;
-         case WC_DOWNK: sprintf(line, "%lu\r\n", (unsigned long)od_control.user_downk); break;
+         case WC_DOWNLOADS: sprintf(line, "%lu\r\n", (unsigned long)state->user_downloads); break;
+         case WC_DOWNK: sprintf(line, "%lu\r\n", (unsigned long)state->user_downk); break;
       }
       if(fputs(line, output) == EOF) return FALSE;
    }
@@ -1361,49 +1516,20 @@ static BOOL ODWildcatCopy(FILE *input, FILE *output, BOOL hangup, time_t end)
 
 void ODWriteWildcat(BOOL hangup, time_t end)
 {
-   FILE *input, *output;
+   FILE *input, *before, *after;
    BOOL ok;
-   char *temp = ODWildcatPath(odWildcat.userInfo ? "USERINFO.NEW" : "SYSINFO.NEW");
-   if(!temp)
-   {
-      od_control.od_error = ERR_MEMORY;
-      return;
-   }
-   input = fopen(odWildcat.path, "rb");
-   if(!input) goto open_error;
-#if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
-   output = fopen(temp, "wb");
-#else
-   output = fopen(temp, "wbx");
-#endif
-   if(!output)
-   {
-      fclose(input);
-      goto open_error;
-   }
-   ok = ODWildcatCopy(input, output, hangup, end);
+   if(!odHostControl) return;
+   input = fopen(odWildcat.path,"rb");
+   if(!input) { od_control.od_error = ERR_FILEOPEN; return; }
+   before = tmpfile();
+   after = tmpfile();
+   ok = before && after &&
+      ODWildcatCopy(input,before,FALSE,nStartupUnixTime,odHostControl) &&
+      !fseek(input,0,SEEK_SET) &&
+      ODWildcatCopy(input,after,hangup,end,&od_control);
    if(fclose(input)) ok = FALSE;
-   if(fclose(output)) ok = FALSE;
-
-   /* Use a single replacement where supported. DOS rename requires
-    * removing the destination first. */
-#ifdef ODPLAT_WIN32
-   if(ok) ok = MoveFileExA(temp, odWildcat.path, MOVEFILE_REPLACE_EXISTING);
-#else
-#ifndef ODPLAT_NIX
-   if(ok) ok = remove(odWildcat.path) == 0;
-#endif
-   if(ok) ok = rename(temp, odWildcat.path) == 0;
-#endif
-   if(!ok)
-   {
-      remove(temp);
-      od_control.od_error = ERR_GENERALFAILURE;
-   }
-   free(temp);
-   return;
-
-open_error:
-   free(temp);
-   od_control.od_error = ERR_FILEOPEN;
+   if(ok) ok = ODCommitReturn(odWildcat.path,&odCompanion,before,after,FALSE);
+   if(before) fclose(before);
+   if(after) fclose(after);
+   if(!ok) od_control.od_error = ERR_GENERALFAILURE;
 }

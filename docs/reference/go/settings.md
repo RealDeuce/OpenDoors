@@ -269,7 +269,7 @@ Use `&^=` to clear one without changing other bits.
 | `DisableLocalInput` | Exclude ordinary local keystrokes while retaining operator commands. |
 | `DisableSysopKeys` | Suppress both operator commands and ordinary local input. |
 | `DisableDTR` | Omit the configured modem command for disabling DTR response. |
-| `DisableWildcat` | Ignore automatic Wildcat companions. Read and update the primary DOOR.SYS normally. Opening a saved inspection result already skips companion discovery. |
+| `DisableWildcat` | Ignore automatic Wildcat companions. Read and update the primary DOOR.SYS normally. This applies to both direct and saved startup. |
 | `DisableWriteback` | Leave primary and companion files untouched on exit, including disconnect and timeout. The exit snapshot still includes restored minutes. The application owns any BBS updates. |
 | `DisableRIPClear` | Skip only the initial RIP screen clear. Detection, reported capabilities and subsequent output remain enabled. |
 | `DisableKeepOnEOF` | On Unix stdio, disconnect after EOF once the input queue and decoder are empty. This applies even in local mode or with carrier detection disabled. It leaves modem detection, session classification and descriptor ownership unchanged. |

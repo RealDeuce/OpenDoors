@@ -188,7 +188,9 @@ func main() {
 		if r.Node() != node || r.Name() != name {
 			panic("legacy source")
 		}
-		check(os.Remove(r.Path()))
+		if scenario == "dorinfo" {
+			check(os.Remove(r.Path()))
+		}
 		cfg.Record = r
 	}
 	var setup od.Setup

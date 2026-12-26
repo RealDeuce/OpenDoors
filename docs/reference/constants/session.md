@@ -535,7 +535,7 @@ detects end of stream independently. This bit has no effect on other platforms.
 
 ### `DIS_WILDCAT`
 
-Ignore automatic Wildcat companions. Read and update the primary DOOR.SYS normally. Opening a saved inspection result already skips companion discovery.
+Ignore automatic Wildcat companions. Read and update the primary DOOR.SYS normally. This applies to both direct and saved startup.
 
 ### `DIS_WRITEBACK`
 

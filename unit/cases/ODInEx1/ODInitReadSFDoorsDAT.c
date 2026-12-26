@@ -1,3 +1,15 @@
+#define UT_CUSTOM_MOCK_ODLegacyNumber
+BOOL utm_ODLegacyNumber(const char *s, WORD *value)
+{
+   *value = 0;
+   if(!*s) return FALSE;
+   while(*s)
+   {
+      if(*s < '0' || *s > '9') return FALSE;
+      *value = (WORD)(*value * 10U + (*s++ - '0'));
+   }
+   return TRUE;
+}
 #define UT_CUSTOM_MOCK_ODStringToName
 #define UT_CUSTOM_MOCK_atoi
 #define UT_CUSTOM_MOCK_atol
@@ -114,6 +126,9 @@ static void rejects_each_truncated_mandatory_record(void)
 
 static void imports_a_complete_record(void)
 {
+   reset_sfdoors_fixture();
+   ut_text_set_line(0, "12x\n");
+   UT_ASSERT(!utt_ODInitReadSFDoorsDAT());
    reset_sfdoors_fixture();
    UT_ASSERT_EQ_INT(TRUE, utt_ODInitReadSFDoorsDAT());
    UT_ASSERT_EQ_UINT(39, ut_text_read_count);

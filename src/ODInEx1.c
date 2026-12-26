@@ -1660,7 +1660,7 @@ static void ODApplyDoor32(const tODTextRecord *r)
    }
    strcpy(odSourceNumber, r->line[4]);
    od_control.user_num = (WORD)r->value[4];
-   ODStringCopy(od_control.user_name, r->line[5], sizeof(od_control.user_name));
+   ODStringCopy(od_control.user_name, *r->line[5] ? r->line[5] : r->line[6], sizeof(od_control.user_name));
    ODStringCopy(od_control.user_handle, r->line[6], sizeof(od_control.user_handle));
    ODStringToName(od_control.user_name);
    ODStringToName(od_control.user_handle);
@@ -1682,23 +1682,41 @@ typedef struct {
 
 static tODLegacyStream *ODLegacyOpen(tODLegacyStream *s, const char *path)
 {
+   FILE *file = fopen(path, "rb");
    if(pendingLaunch)
    {
+      if(file)
+      {
+         if(ODHostRead(file,&odPrimary) &&
+            !ODHostMatches(&odPrimary,(const tODTextRecord *)pendingLaunch->storage))
+         {
+            free(odPrimary.data);
+            odPrimary.data = NULL;
+         }
+         fclose(file);
+      }
       s->file = NULL;
       s->record = (const tODTextRecord *)pendingLaunch->storage;
       s->line = 0;
       return s;
    }
-   s->file = fopen(path, "r");
-   return s->file ? s : NULL;
+   if(!file) return NULL;
+   if(!ODCheckPrimary(file,path) || !ODHostRead(file,&odPrimary))
+   {
+      fclose(file);
+      ODInitError("Invalid primary drop file.");
+      exit(od_control.od_errorlevel[1]);
+   }
+   s->file = file;
+   return s;
 }
 
 #ifdef ODPLAT_NIX
 /* EXITINFO.BBS and DORINFO1.DEF have equal length basenames. Resolve
  * only this sibling and reject case collisions even with an exact match. */
-static BOOL ODExitCompanion(char *path)
+BOOL ODExitCompanion(char *path, const char *wanted)
 {
-   char *name = path + strlen(path) - 12;
+   char *name = path + strlen(path) - strlen(wanted);
    DIR *dir;
    struct dirent *entry;
    BOOL found = FALSE;
@@ -1715,9 +1733,10 @@ static BOOL ODExitCompanion(char *path)
          if(errno) found = FALSE;
          break;
       }
-      if(stricmp(entry->d_name, "dorinfo1.def")) continue;
+      if(stricmp(entry->d_name, wanted)) continue;
       if(found)
       {
+         errno = EEXIST;
          found = FALSE;
          break;
       }
@@ -2030,6 +2049,9 @@ ODAPIDEF void ODCALL od_init(void)
    tODResult Result;
    WORD initialColumns, initialRows;
    tODLegacyStream input, *pfDropFile=NULL;
+   char binaryName[36];
+   WORD binaryLevel = 0;
+   BOOL localToken = FALSE;
    char *pointer;
    INT nFound = FOUND_NONE;
 #ifdef _WIN32
@@ -2356,7 +2378,8 @@ force_local:
       if(pendingLaunch)
       {
          nFound = pendingLaunch->legacy;
-         if(nFound == FOUND_DORINFO1_DEF && *pendingLaunch->info.node)
+         if(nFound == FOUND_DORINFO1_DEF && *pendingLaunch->info.node
+            && strcmp(pendingLaunch->info.node,"1"))
             od_control.od_node = (WORD)atoi(pendingLaunch->info.node);
          szDropFilePath = ODBuildDropPath("", pendingLaunch->info.path);
          goto read_legacy;
@@ -2413,6 +2436,9 @@ bad_bbsdev:
             strnicmp(pointer +
             (strlen(pointer) - 12), "dorinfo", 7) == 0)
          {
+            INT suffix = ODLaunchNode(pointer);
+            /* DORINFO1.DEF may be fixed across all of a BBS's nodes. */
+            if(suffix >= 0 && suffix != 1) od_control.od_node = (WORD)suffix;
             nFound = FOUND_DORINFO1_DEF;
             szDropFilePath = ODBuildDropPath("", pointer);
          }
@@ -2466,10 +2492,12 @@ read_legacy:
             goto DropFileFail;
          }
 
+         strcpy(binaryName,od_control.user_name);
+         binaryLevel = od_control.user_security;
          /* EXITINFO.BBS and its companion have equal length basenames. */
          szDropFilePath = ODBuildDropPath("", szExitinfoBBSPath);
 #ifdef ODPLAT_NIX
-         if(!ODExitCompanion(szDropFilePath)) goto DropFileFail;
+         if(!ODExitCompanion(szDropFilePath,"dorinfo1.def")) goto DropFileFail;
 #else
          strcpy(szDropFilePath + strlen(szDropFilePath) - 12, "dorinfo1.def");
 #endif
@@ -2515,7 +2543,7 @@ read_dorinfox:
           }
                                    /* get com port that modem is connected to */
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
-          od_control.port=szIFTemp[3]-'1';
+          od_control.port=atoi(szIFTemp+3)-1;
                                           /* determine BPS rate of connection */
           if(ODLegacyGets((char *)apszDropFileInfo[0],80,pfDropFile)==NULL) goto DropFileFail;
 #ifdef ODPLAT_NIX
@@ -2554,6 +2582,13 @@ read_dorinfox:
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           od_control.user_timelimit=atoi(szIFTemp);
           ODLegacyClose(pfDropFile);
+          if(nFound == FOUND_EXITINFO_BBS && od_control.od_extended_info &&
+             (stricmp(binaryName,od_control.user_name) ||
+              binaryLevel != od_control.user_security))
+          {
+             ODInitError("EXITINFO.BBS and DORINFO1.DEF disagree on the caller.");
+             exit(od_control.od_errorlevel[1]);
+          }
        }
                                        /* Read CHAIN.TXT */
        else if(nFound==FOUND_CHAIN_TXT)
@@ -2565,7 +2600,7 @@ read_dorinfox:
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
           strcpy(odSourceNumber, szIFTemp);
-          od_control.user_num=atoi(szIFTemp);
+          if(!ODLegacyNumber(szIFTemp, &od_control.user_num)) goto DropFileFail;
 
           if(ODLegacyGets(szIFTemp, sizeof(szIFTemp), pfDropFile) == NULL)
              goto DropFileFail;
@@ -2615,6 +2650,7 @@ read_dorinfox:
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;    /* non-zero if remote */
 
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
+          odSecondsResidue = ODLegacySeconds(szIFTemp);
           od_control.user_timelimit = (INT16)(atol(szIFTemp) / 60L);
 
           if(ODLegacyGets((char *)apszDropFileInfo[3],80,pfDropFile)==NULL) goto DropFileFail;
@@ -2624,7 +2660,9 @@ read_dorinfox:
           if(ODLegacyGets((char *)apszDropFileInfo[5],80,pfDropFile)==NULL) goto DropFileFail;
 
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
-          if(strcmp(szIFTemp,"KB")==0)
+          szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
+          localToken = strcmp(szIFTemp,"KB")==0;
+          if(localToken)
           {
 #ifdef ODPLAT_NIX
              od_control.baud=1;
@@ -2638,7 +2676,7 @@ read_dorinfox:
           }
 
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
-          od_control.port=atoi(szIFTemp)-1;
+          od_control.port=localToken ? -1 : atoi(szIFTemp)-1;
 
           if(ODLegacyGets((char *)apszDropFileInfo[6],80,pfDropFile)==NULL) goto DropFileFail;
 
@@ -2680,7 +2718,9 @@ read_dorinfox:
           /* Read line 1. */
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
 
-          if(szIFTemp[0]=='C' && szIFTemp[1]=='O' && szIFTemp[2]=='M' && szIFTemp[4]==':')
+          if(!strnicmp(szIFTemp,"COM",3) &&
+             ((szIFTemp[3] >= '0' && szIFTemp[3] <= '9') ||
+              szIFTemp[3] == ' ' || szIFTemp[3] == '+'))
           {                            /* GAP style DOOR.SYS */
              BOOL bComplete;
              ODStringCopy(szOriginalCommLine, szIFTemp, sizeof(szOriginalCommLine));
@@ -2704,7 +2744,7 @@ read_dorinfox:
              }
 
              od_control.od_info_type = DOORSYS_GAP;
-             od_control.port = szIFTemp[3] - '1';
+             od_control.port = atoi(szIFTemp+3)-1;
 
              /* Read line 2. */
              if(ODLegacyGets((char *)apszDropFileInfo[0], 80, pfDropFile) == NULL)
@@ -2804,6 +2844,8 @@ read_dorinfox:
              /* Read line 18. */
              if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
 
+             odSecondsResidue = ODLegacySeconds(szIFTemp);
+
              /* Read line 19. */
              if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              od_control.user_timelimit=atoi(szIFTemp);
@@ -2866,7 +2908,7 @@ read_dorinfox:
              if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
              strcpy(odSourceNumber, szIFTemp);
-             od_control.user_num=atoi(szIFTemp);
+             if(!ODLegacyNumber(szIFTemp, &od_control.user_num)) goto DropFileFail;
 
              /* Read line 27. */
              if(ODLegacyGets((char *)apszDropFileInfo[6],80,pfDropFile)==NULL) goto DropFileFail;
@@ -3012,7 +3054,7 @@ read_dorinfox:
              if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              ODStringNormalizeLine(szIFTemp, &complete);
              localMarker = strcmp(szIFTemp, "-1") == 0;
-             od_control.port = localMarker ? -1 : szIFTemp[0]-'1';
+             od_control.port = localMarker ? -1 : atoi(szIFTemp)-1;
 
              if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              /* Retain the native writer's zero rate for the next exit. */
@@ -3046,9 +3088,11 @@ read_dorinfox:
           }
 finished:
           ODLegacyClose(pfDropFile);
-          if(!od_control.od_extended_info && !pendingLaunch
+          if(od_control.od_info_type == DOORSYS_WILDCAT && !od_control.od_extended_info
              && !(od_control.od_disable & DIS_WILDCAT))
-             ODReadWildcat();
+          {
+             if(!ODReadWildcat()) exit(od_control.od_errorlevel[1]);
+          }
        }
 
        else if(nFound==FOUND_CALLINFO_BBS)
@@ -3091,6 +3135,9 @@ finished:
           strcpy(od_control.user_password,szIFTemp);
 
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
+          szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
+          if(ODLegacyNumber(szIFTemp, &odProjectedNumber))
+             strcpy(odSourceNumber, szIFTemp);
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
@@ -3120,8 +3167,10 @@ finished:
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
 
+          szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
+          localToken = !strcmp(szIFTemp,"LOCAL");
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
-          od_control.port=szIFTemp[3]-'1';
+          od_control.port=localToken ? -1 : atoi(!strnicmp(szIFTemp,"COM",3) ? szIFTemp+3 : szIFTemp)-1;
 
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
 
@@ -3147,7 +3196,7 @@ finished:
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
           strcpy(odSourceNumber, szIFTemp);
-          od_control.user_num = atoi(szIFTemp);
+          if(!ODLegacyNumber(szIFTemp, &od_control.user_num)) goto DropFileFail;
 
           /* Read line 2: User's name. */
           if(ODLegacyGets(szIFTemp, sizeof(szIFTemp), pfDropFile) == NULL)
@@ -3189,6 +3238,7 @@ finished:
 
           /* Read line 10: User's birthday. */
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
+          szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
           strncpy(od_control.user_birthday, szIFTemp, 8);
           od_control.user_birthday[8] = '\0';
           od_control.user_birthday[2] = '-';
@@ -3241,8 +3291,8 @@ finished:
           ODStringToName(od_control.user_handle);
 
           /* Read line 20: "Y" for RIP mode, "N" for no RIP mode. */
-          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
-          od_control.user_rip = (szIFTemp[0] == 'Y');
+          od_control.user_rip = ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) != NULL
+             && szIFTemp[0] == 'Y';
 
           /* Now, close the TRIBBS.SYS file. */
           ODLegacyClose(pfDropFile);
@@ -3307,7 +3357,7 @@ finished:
           if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
           strcpy(odSourceNumber, szIFTemp);
-          od_control.user_num = atoi(szIFTemp);
+          if(*szIFTemp && !ODLegacyNumber(szIFTemp, &od_control.user_num)) goto DropFileFail;
 
           /* Read line 6: User's real name. */
           if(ODLegacyGets(szIFTemp, sizeof(szIFTemp), pfDropFile) == NULL)
@@ -3390,6 +3440,14 @@ DropFileFail:
    }
 
 drop_ready:
+   if(!*od_control.user_name && *od_control.user_handle)
+      strcpy(od_control.user_name,od_control.user_handle);
+   if(odPrimary.data)
+   {
+      odHostControl = (tODControl *)malloc(sizeof(*odHostControl));
+      if(!odHostControl) goto malloc_error;
+      *odHostControl = od_control;
+   }
    odProjectedNumber = od_control.user_num;
    ODApplyOverrides();
    ODCaptureGeometry(initialColumns, initialRows);
@@ -3430,6 +3488,13 @@ drop_ready:
       }
    }
    ODInitPartTwo();
+   if(odHostControl)
+   {
+      /* Defaults filled in by the terminal driver are not profile edits. */
+      strcpy(odHostControl->sysop_name, od_control.sysop_name);
+      odHostControl->od_connect_speed = od_control.od_connect_speed;
+      odHostControl->baud = dwFileBPS;
+   }
    if(!bODInitialized)
    {
       ODReleaseDropPaths();
@@ -3472,7 +3537,7 @@ static BOOL ODInitReadSFDoorsDAT(void)
    if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
    strcpy(odSourceNumber, szIFTemp);
-   od_control.user_num=atoi(szIFTemp);
+   if(!ODLegacyNumber(szIFTemp, &od_control.user_num)) goto ReadFailure;
 
    /* Line 2: User name. */
    if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
@@ -3682,6 +3747,12 @@ static void ODInitReadExitInfo(void)
    if((pfDropFile = fopen(szExitinfoBBSPath, "rb")) != NULL)
    {
       dwFileSize = ODFileSize(pfDropFile);
+      if(!ODHostRead(pfDropFile,&odCompanion)) goto invalid_exit;
+      /* Last caller, current name and location share the same Pascal
+       * offsets and capacities in the supported packed layouts. */
+      if(dwFileSize >= 452 && (odCompanion.data[6] > 35 ||
+         odCompanion.data[241] > 35 || odCompanion.data[277] > 25))
+         goto invalid_exit;
 
       if(dwFileSize >= 2363)
       {
@@ -3852,6 +3923,8 @@ static void ODInitReadExitInfo(void)
 
          if(ODReadExitInfoPrimitive(pfDropFile,(int)dwFileSize))
          {
+            if((BYTE)pExitInfoRecord->bbs.qbbs.gosublevel > DIM(pExitInfoRecord->bbs.qbbs.menustack))
+               goto invalid_exit;
             od_control.user_wantchat=pExitInfoRecord->bbs.qbbs.qwantchat;
             for(btCount=0;btCount<pExitInfoRecord->bbs.qbbs.gosublevel;++btCount)
             {
@@ -3864,7 +3937,8 @@ static void ODInitReadExitInfo(void)
             od_control.od_info_type=QBBS275EXITINFO;
             nInitialElapsed=pExitInfoRecord->elapsed;
 
-            od_control.user_rip = pExitInfoRecord->bbs.qbbs.ripactive;
+            od_control.user_rip = odCompanion.size == 903 ?
+               odCompanion.data[703] : pExitInfoRecord->bbs.qbbs.ripactive;
          }
       }
 
@@ -3882,7 +3956,7 @@ static void ODInitReadExitInfo(void)
       }
 
       od_control.od_page_pausing=od_control.user_attribute&0x04;
-
+invalid_exit:
       fclose(pfDropFile);
    }
 }

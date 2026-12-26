@@ -1,3 +1,4 @@
+#define UT_CUSTOM_MOCK_tmpfile
 #define UT_CUSTOM_MOCK_fopen
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32) || defined(__WATCOMC__)
 #ifdef ODPLAT_WIN32
@@ -30,16 +31,18 @@ FILE *utm_fopen(const char *path, const char *mode)
    return ut_open_result;
 }
 
+FILE *utm_tmpfile(void) { return ut_open_result; }
 static void initializes_a_successful_writer(void)
 {
    tODDropFileWriter writer;
+   odWriteState = &od_control;
    ut_open_result = (FILE *)&ut_file;
    writer.nErrorCode = 99;
    writer.nRuntimeError = 99;
    UT_ASSERT_EQ_INT(TRUE, utt_ODDropFileOpen(&writer, "door.sys", "wb"));
    UT_ASSERT_EQ_PTR(&ut_file, writer.pFile);
-   UT_ASSERT_EQ_INT(0, strcmp("door.sys", ut_path));
-   UT_ASSERT_EQ_INT(0, strcmp("wb", ut_mode));
+   UT_ASSERT_NULL(ut_path);
+   UT_ASSERT_NULL(ut_mode);
    UT_ASSERT_EQ_INT(ERR_NONE, writer.nErrorCode);
    UT_ASSERT_EQ_INT(0, writer.nRuntimeError);
 }
@@ -47,6 +50,7 @@ static void initializes_a_successful_writer(void)
 static void records_open_failure_and_errno(void)
 {
    tODDropFileWriter writer;
+   odWriteState = NULL;
    ut_open_result = NULL;
    errno = 37;
    od_control.od_error = ERR_NONE;

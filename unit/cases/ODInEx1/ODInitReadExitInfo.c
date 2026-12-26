@@ -16,6 +16,15 @@ static tRA2ExitInfoRecord ut_ra2_record;
 static tExtendedExitInfo ut_extended_record;
 static tExitInfoRecord ut_primitive_record;
 static DWORD ut_file_size;
+static BOOL failed_read;
+#define UT_CUSTOM_MOCK_ODHostRead
+BOOL utm_ODHostRead(FILE *f, tODHostImage *h)
+{
+   if(failed_read) return FALSE;
+   h->data = (BYTE *)&ut_primitive_record;
+   h->size = (size_t)ut_file_size;
+   return TRUE;
+}
 static BOOL ut_open_fails;
 static BOOL ut_malloc_fails;
 static BOOL ut_read_succeeds;
@@ -368,6 +377,41 @@ static void imports_an_ra1_extended_record(void)
 
 static void handles_qbbs_primitive_failure_and_size_cap(void)
 {
+   reset_exitinfo_fixture();
+   failed_read = TRUE;
+   utt_ODInitReadExitInfo();
+   failed_read = FALSE;
+   reset_exitinfo_fixture();
+   ut_file_size = 903;
+   ut_primitive_record.bbs.qbbs.gosublevel = 100;
+   utt_ODInitReadExitInfo();
+   UT_ASSERT(!od_control.od_extended_info);
+   reset_exitinfo_fixture();
+   ut_file_size = 903;
+   ((BYTE *)&ut_primitive_record)[703]=1;
+   utt_ODInitReadExitInfo();
+   UT_ASSERT(od_control.user_rip);
+   reset_exitinfo_fixture();
+   ut_file_size = 903;
+   ut_primitive_record.last_caller[0] = 36;
+   utt_ODInitReadExitInfo();
+   UT_ASSERT(!od_control.od_extended_info);
+   reset_exitinfo_fixture();
+   ut_file_size = 903;
+   ut_primitive_record.last_caller[0] = 35;
+   ut_primitive_record.bbs.qbbs.gosublevel = 20;
+   utt_ODInitReadExitInfo();
+   UT_ASSERT(od_control.od_extended_info);
+   reset_exitinfo_fixture();
+   ut_file_size = 903;
+   ut_primitive_record.uloc[0] = 26;
+   utt_ODInitReadExitInfo();
+   UT_ASSERT(!od_control.od_extended_info);
+   reset_exitinfo_fixture();
+   ut_file_size = 903;
+   ut_primitive_record.uname[0] = 36;
+   utt_ODInitReadExitInfo();
+   UT_ASSERT(!od_control.od_extended_info);
    reset_exitinfo_fixture();
    ut_file_size = 477;
    ut_primitive_succeeds = FALSE;

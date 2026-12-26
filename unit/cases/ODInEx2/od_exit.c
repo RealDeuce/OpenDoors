@@ -1,5 +1,7 @@
 #include "../output_mock.h"
 #include <stdarg.h>
+#define UT_CUSTOM_MOCK_fclose
+int utm_fclose(FILE *f) { return 0; }
 #define UT_CUSTOM_MOCK_ODComCarrier
 #define UT_CUSTOM_MOCK_ODComClose
 #define UT_CUSTOM_MOCK_ODComFree
@@ -179,6 +181,8 @@ int utm_sprintf(char *out, const char *format, ...)
    va_end(ap);
    return n;
 }
+#define UT_CUSTOM_MOCK_labs
+long utm_labs(long n) { return n<0 ? -n : n; }
 static unsigned chain_line, tail_written, account_check;
 void utm_ODTextDropFileWrite(tODDropFileWriter *writer, const char *format, ...)
 {
@@ -202,17 +206,19 @@ void utm_ODTextDropFileWrite(tODDropFileWriter *writer, const char *format, ...)
    if(od_control.od_info_type == CHAINTXT && ++chain_line == 16)
    {
       /* Even 720 minutes in seconds exceeds a 16-bit int. */
-      UT_ASSERT(!strcmp(format, "    %ld.00\n"));
-      if(!strcmp(format, "    %ld.00\n"))
+      UT_ASSERT(!strcmp(format, "    %s%ld.%02ld\n"));
+      if(!strcmp(format, "    %s%ld.%02ld\n"))
       {
          va_start(ap, format);
+         UT_ASSERT(!*va_arg(ap, char *));
          UT_ASSERT(va_arg(ap, long) == 43200L);
+         UT_ASSERT(va_arg(ap, long) == 0);
          va_end(ap);
       }
    }
 }
 INT utm_ODWriteExitInfoPrimitive(FILE *file, INT count)
-{ (void)file; (void)count; return(ut_primitive_write); }
+{ (void)file; if(od_control.od_info_type==QBBS275EXITINFO) UT_ASSERT(count>700); return(ut_primitive_write); }
 void utm_ODProcessExit(INT code) { (void)code; ++ut_process_exit_calls; }
 void utm_ODReserveSessionShutdown(void) { ++ut_reserve_shutdown_calls; }
 void utm_ODWaitDrain(tODMilliSec maximum) { (void)maximum; UT_ASSERT(hSerialPort != NULL); }
@@ -544,7 +550,17 @@ static void covers_binary_drop_file_formats(void)
    reset_exit(); od_control.od_extended_info = TRUE; od_control.od_info_type = RA1EXITINFO;
    od_control.od_noexit = TRUE; ut_drop_open = TRUE; ut_primitive_write = FALSE;
    utt_od_exit(7, FALSE);
-   run_extended(QBBS275EXITINFO, FALSE);
+   {
+      static BYTE raw[903];
+      static tODControl baseline;
+      odCompanion.size = 903;
+      odCompanion.data = raw;
+      baseline.od_extended_info = TRUE;
+      baseline.od_info_type = QBBS275EXITINFO;
+      odHostControl = &baseline;
+      run_extended(QBBS275EXITINFO, FALSE);
+      odCompanion.size = 0;
+   }
    reset_exit(); od_control.od_extended_info = TRUE;
    od_control.od_info_type = QBBS275EXITINFO; od_control.od_noexit = TRUE;
    od_control.user_menustackpointer = 0; od_control.user_rip = FALSE;
@@ -628,10 +644,13 @@ static void covers_text_drop_file_formats(void)
    od_control.user_timelimit = 720;
    ut_drop_open = TRUE; utt_od_exit(7, FALSE);
    UT_ASSERT_EQ_UINT(30, chain_line);
+   initialProjection = (FILE *)&chain_line;
+   odSecondsResidue = -20;
    reset_exit(); od_control.od_info_type = CHAINTXT; od_control.od_noexit = TRUE;
    ut_drop_open = TRUE; utt_od_exit(7, FALSE);
    reset_exit(); od_control.od_info_type = CHAINTXT; od_control.od_noexit = TRUE;
    ut_drop_open = FALSE; utt_od_exit(7, FALSE);
+   odSecondsResidue = 0;
    run_text(TRIBBSSYS);
    reset_exit(); od_control.od_info_type = TRIBBSSYS; od_control.od_noexit = TRUE;
    strcpy(odSourceNumber, "65578");

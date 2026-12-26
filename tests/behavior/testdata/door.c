@@ -197,7 +197,7 @@ int main(int argc, char **argv)
       assert(!od_inspect_dropfile(argv[1], dor ? DORINFO1 : DOORSYS_GAP, &r));
       assert(!strcmp(r->node, dor ? "10" : "7"));
       assert(!strcmp(r->name, dor ? "CaLLeR" : "Caller"));
-      assert(!remove(argv[1]));
+      if(dor) assert(!remove(argv[1]));
       od_init_from(r);
       od_free_dropfile(r);
    }

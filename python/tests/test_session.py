@@ -670,7 +670,7 @@ class Sessions(unittest.TestCase):
     def wildcat_primary(self):
         node = self.root / ("node" * 20)
         node.mkdir()
-        gap = ["0"] * 31
+        gap = ["0"] * 52
         for i, text in {0:"COM0:STDIO", 2:"8N1", 3:"3", 4:"N", 9:"Fixture Caller",
                 10:"Home", 11:"555-1212", 12:"555-1213", 13:"secret", 14:"42",
                 17:"2460", 18:"41", 19:"NG", 20:"30", 23:"plain protocol",
@@ -678,6 +678,38 @@ class Sessions(unittest.TestCase):
             gap[i] = text
         (node / "door.sys").write_bytes(("\r\n".join(gap) + "\r\n").encode())
         return node
+
+    def test_host_update_refuses_changed_caller(self):
+        node = self.wildcat_primary()
+        primary = node / "door.sys"
+        initial = primary.read_bytes()
+        for fmt in ("gap", "wildcat"):
+            for saved in (False, True):
+                with self.subTest(fmt=fmt, saved=saved):
+                    primary.write_bytes(initial)
+                    self.child(f"saved = {saved}\nlayout = {fmt!r}\n" + textwrap.dedent(r"""
+                        from dataclasses import replace
+                        from pathlib import Path
+                        from opendoors import Door, DropRecord, NativeError
+                        path = Path("node" * 20) / "door.sys"
+                        fields = path.read_bytes().splitlines()
+                        fields[25] = b"9223372036854775850"
+                        original = b"\r\n".join(fields[:31 if layout == "gap" else 52]) + b"\r\n"
+                        path.write_bytes(original)
+                        options = {"record": DropRecord.detect(path)} if saved else {"drop": path}
+                        try:
+                            with Door(silent=True, **options) as door:
+                                assert door.launch_info.source_number == "9223372036854775850"
+                                assert door.user.number == 42
+                                door.user = replace(door.user, security=43)
+                                changed = original.replace(fields[25], b"2")
+                                path.write_bytes(changed)
+                        except NativeError as error:
+                            assert error.operation == "shutdown"
+                        else:
+                            raise AssertionError("expected a stale return error")
+                        assert path.read_bytes() == changed
+                    """))
 
     def test_sysinfo_remote(self):
         node = self.wildcat_primary()
@@ -697,6 +729,7 @@ class Sessions(unittest.TestCase):
             companion = node / decoy
             companion.write_bytes(b"My Station\r\n019200\r\n03\r\nYes\r\ny\r\n027\r\n0014\r\n08\r\n 9 \r\n010\r\n"
                                   b"0091\r\n65535\r\n-2\r\nY\r\n015\r\n016\r\n017\r\n018\r\n019\r\n020\r\n")
+            initial = companion.read_bytes()
             stream, peer = socket.socketpair()
             with peer, Door.from_args(["--silent", "--drop", str(primary), "--socket", str(stream.detach()),
                                        "--time-left", "20", "--bbs-name", "Temporary", "--graphics", "off"]) as d:
@@ -705,9 +738,7 @@ class Sessions(unittest.TestCase):
                 assert d.system.name == "Temporary" and not d.terminal.ansi
                 assert d.user.message_area == 91 and not d.user.error_free
                 assert d.time_remaining == timedelta(minutes=20)
-                companion.write_bytes(companion.read_bytes().replace(b"015", b" 015a "))
-            assert companion.read_bytes() == (b"My Station\r\n19200\r\n03\r\nY\r\nN\r\n27\r\n14\r\n08\r\n 9 \r\n010\r\n"
-                                               b"91\r\n-1\r\n-2\r\nN\r\n 015a \r\n016\r\n017\r\n018\r\n019\r\n")
+            assert companion.read_bytes() == initial
             assert primary.read_bytes() == original
             assert decoy.read_bytes() == b"Wrong directory\r\n"
             assert not (node / "SYSINFO.NEW").exists()
@@ -735,10 +766,9 @@ class Sessions(unittest.TestCase):
                     p = Path("node" * 20) / "door.sys"
                     with Door.from_args(["--silent", "--drop", str(p)]) as d:
                         assert d.user.name == "Fixture Caller"
-                        assert (d.system.name == "Station") == (CASE != "missing")
-                        assert d.terminal.ansi == (CASE == "short")
-                        assert d.time_remaining == timedelta(minutes=27 if CASE == "short" else 41)
-                """.replace("CASE", repr(case)))
+                        assert d.system.name != "Station"
+                        assert d.time_remaining == timedelta(minutes=41)
+                """, status=0 if case == "missing" else 1)
                 self.assertEqual(b"Error:  Invalid format parsing SYSINFO.DAT!" in result.stderr,
                                  case != "missing")
                 if case == "missing":
@@ -754,7 +784,7 @@ class Sessions(unittest.TestCase):
         node = self.wildcat_primary()
         primary = (node / "door.sys").read_bytes()
         companion = node / "userinfo.dat"
-        fields = [b"Original", b"LOCAL", b"8", b"Y", b"Y", b"14:22 02/22/91",
+        fields = [b"Fixture Caller", b"LOCAL", b"8", b"Y", b"Y", b"14:22 02/22/91",
                   b"14:28 02/22/91", b"27", b"N", b"11", b"2", b"NEWUSER",
                   b"60", b"1", b"Alias", b"N", b"15", b"70000"]
         companion.write_bytes(b"\n".join(fields) + b"\n")
@@ -770,13 +800,10 @@ class Sessions(unittest.TestCase):
                 assert d.user.security == 42 and d.user.location == "Home"
                 assert d.user.downloads == 15 and d.user.download_kb == 70000
                 assert d.time_remaining == timedelta(minutes=15) and not d.terminal.ansi
-                p = node / "userinfo.dat"
-                p.write_bytes(p.read_bytes().replace(b"NEWUSER", b"MEMBER"))
                 d.hangup()
         """)
-        fields[11] = b"MEMBER"
         fields[15] = b"Y"
-        self.assertEqual(companion.read_bytes(), b"\r\n".join(fields) + b"\r\n")
+        self.assertEqual(companion.read_bytes(), b"\n".join(fields) + b"\n")
         self.assertEqual((node / "door.sys").read_bytes(), primary)
         self.assertFalse((node / "USERINFO.NEW").exists())
         self.assertFalse((node / "SYSINFO.DAT").exists())
@@ -830,7 +857,7 @@ class Sessions(unittest.TestCase):
                 d.time_remaining = timedelta(minutes=15)
                 d.user = replace(d.user, location="Moved")
             result = p.read_bytes().decode("cp437").splitlines()
-            assert result[9:11] == [gap[9].upper(), "Moved"], result
+            assert result[9:11] == [gap[9], "Moved"], result
             assert result[14] == "42" and result[18] == "40", result
             assert result[19:21] == ["GR", "30"], result
             assert result[0] == gap[0] and result[3] == "3", result

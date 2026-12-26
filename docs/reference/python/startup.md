@@ -106,7 +106,7 @@ with Door(native_args=sys.argv[1:], on_native_option=options.__setitem__) as doo
 | `graphics` | [Graphics](types.md#graphics) with ANSI, AVATAR and RIP defaults for sessions without a record. |
 | `session_policy` | [SessionPolicy](Door-session_policy.md) applied after startup, including paging, keyboard and display settings. |
 | `exit_policy` | [ExitPolicy](Door-exit_policy.md) with optional exit levels. Automatic process termination bypasses Python cleanup. |
-| `wildcat_companions` | Set to `False` to opt in. Ignore automatic Wildcat companions. Read and update the primary DOOR.SYS normally. Opening a saved inspection result already skips companion discovery. |
+| `wildcat_companions` | Set to `False` to disable automatic Wildcat companions. Read and update the primary DOOR.SYS normally. This applies to both direct and saved startup. |
 | `drop_file_writeback` | Set to `False` to opt in. Leave primary and companion files untouched on exit, including disconnect and timeout. The exit snapshot still includes restored minutes. The application owns any BBS updates. |
 | `initial_rip_clear` | Set to `False` to opt in. Skip only the initial RIP screen clear. Detection, reported capabilities and subsequent output remain enabled. |
 | `eof_policy` | Choose `EofPolicy.DISCONNECT` or `EofPolicy.CONNECTION_DEFAULT`. Supply only one EOF option. |

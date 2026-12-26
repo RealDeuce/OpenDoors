@@ -358,6 +358,8 @@ fn binary_records() {
         ("ra2", 2363, 1210, 1295),
     ] {
         let mut record = vec![0; size];
+        record[241..256].copy_from_slice(b"\x0eFixture Caller");
+        record[if case == "ra2" { 691 } else { 373 }] = 42;
         record[password..password + 7].copy_from_slice(b"\x06secret");
         record[level..level + 4].copy_from_slice(&123456i32.to_le_bytes());
         if case == "ra2" {

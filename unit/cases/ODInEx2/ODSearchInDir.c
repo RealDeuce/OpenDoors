@@ -4,6 +4,17 @@
 #define UT_CUSTOM_MOCK_ODDirRead
 #define UT_CUSTOM_MOCK_ODDirClose
 #define UT_CUSTOM_MOCK_ODFileAccessMode
+#ifdef ODPLAT_NIX
+#define UT_CUSTOM_MOCK_ODExitCompanion
+static int resolve;
+BOOL utm_ODExitCompanion(char *path, const char *name)
+{
+   if(resolve < 0) return FALSE;
+   if(!resolve) return TRUE;
+   strcpy(path,"dir/ZERO");
+   return TRUE;
+}
+#endif
 static BOOL ut_open[3];
 static BOOL ut_access_denied[3];
 static time_t ut_times[3];
@@ -63,9 +74,19 @@ static void reset_directory(void)
 }
 static void reports_no_matching_readable_file(void)
 {
-   char *found = "unchanged"; char *names[3] = {"ZERO", "ONE", "TWO"};
+   char *found = "unchanged"; char *names[4] = {"ZERO", "ONE", "TWO","TWO"};
    reset_directory();
-   UT_ASSERT_EQ_INT(-1, utt_ODSearchInDir(names, 3, &found, "dir/"));
+#ifdef ODPLAT_NIX
+   resolve = 1;
+   ut_open[0] = TRUE;
+   UT_ASSERT_EQ_INT(0, utt_ODSearchInDir(names, 1, &found, "dir/"));
+   resolve=-1;
+   UT_ASSERT_EQ_INT(-1,utt_ODSearchInDir(names,1,&found,"dir/"));
+   found = "unchanged";
+   resolve = 0;
+   reset_directory();
+#endif
+   UT_ASSERT_EQ_INT(-1, utt_ODSearchInDir(names, 4, &found, "dir/"));
    UT_ASSERT_EQ_UINT(0, ut_used);
    UT_ASSERT(strcmp(found, "unchanged") == 0); UT_ASSERT_EQ_UINT(0, ut_close_calls);
    reset_directory(); ut_open[0] = TRUE; ut_access_denied[0] = TRUE;

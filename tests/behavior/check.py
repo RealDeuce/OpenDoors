@@ -338,6 +338,8 @@ def exercise(language, program, case, root):
             record = record.replace("COM0:STDIO", "COM2:")
         else:
             scenario = {"readonly-lost": "lost", "readonly-limit": "limit"}.get(policy, "plain")
+            # Only the complete 52-field layout admits Wildcat companions.
+            record += "0\n" * 21
             sidecar = root / "SYSINFO.DAT"
             extra = b"Station\n38400\n03\nN\nY\n027\n0014\n08\n9\n010\n0091\n65535\n-2\nY\n\n016\n017\n018\n"
             sidecar.write_bytes(extra)
@@ -530,13 +532,13 @@ def exercise(language, program, case, root):
     if policy and not policy.startswith("local-"):
         equal("companion unchanged", sidecar.read_bytes(), extra)
     if policy == "primary":
-        equal("primary writeback", path.read_text().splitlines()[9], "CALLER")
+        equal("primary writeback", path.read_text().splitlines()[9], "Caller")
     elif policy:
         equal("unchanged primary", path.read_bytes(), record.encode())
     elif scenario in ("gap", "limit"):
         fields = path.read_text(encoding="cp437").splitlines()
         equal("DOOR.SYS writeback", [fields[i] for i in (0, 3, 9, 10, 14, 17, 18, 19, 20)],
-              ["COM0:STDIO", "7", "CALLER", "Home", "42", "2400", "40", "GR", "30"])
+              ["COM0:STDIO", "7", "Caller", "Home", "42", "2400", "40", "GR", "30"])
     elif scenario in ("identity", "bbsdev", "doordrop", "dorinfo"):
         equal("saved record was used", path.exists(), False)
     else:

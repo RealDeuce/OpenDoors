@@ -57,11 +57,17 @@ An `EXITINFO.BBS` record requires a `DORINFO1.DEF` companion in its own
 directory. Unix accepts mixed-case spellings. A missing companion or two
 case variants of its name follow the ordinary drop-file failure path.
 
-After reading `DOOR.SYS`, OpenDoors checks the same directory for a
+The EXITINFO name and security level must agree with the DEF before
+admission. Both remain untouched if the caller or security level differs.
+
+After reading a complete Wildcat-style `DOOR.SYS`, OpenDoors checks the same directory for a
 [Wildcat companion file](../../guides/launcher-options.md#wildcat-companion-files)
 before applying [explicit overrides](od_set_overrides.md) and opening the
 connection. It prefers `SYSINFO.DAT` to `USERINFO.DAT` and skips this check
-when extended caller information is already available.
+when extended caller information is already available or
+[`DIS_WILDCAT`](../constants/session.md#dis_wildcat) is set. Saved startup
+also checks companions. A conflicting USERINFO caller or incomplete required
+record stops initialization.
 
 Select `BBSDEV.DRP` or [DOORDROP.INI](../control/connection.md#doordropini-sessions)
 by its complete filename. Both formats accept absolute and relative paths.

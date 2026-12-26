@@ -97,6 +97,9 @@ typedef unsigned long tODPrintUInt32;
 #include "ODUtil.h"
 #ifdef ODPLAT_WIN32
 #include "ODFrame.h"
+#elif defined(ODPLAT_NIX)
+#include <sys/stat.h>
+#include <unistd.h>
 #endif
 
 
@@ -161,12 +164,165 @@ BOOL ODCALL ODGetElapsedMinutes(DWORD *pdwMinutes, time_t nStartTime,
 }
 
 
-/* Opens a drop file and records a caller-visible failure without using any
- * additional output buffer. */
+/* The host may already have reused the node directory. Check both the
+ * primary and the actual return target, including every opaque byte. */
+BOOL ODHostSame(const char *path, const tODHostImage *image)
+{
+   FILE *file = fopen(path,"rb");
+   size_t i;
+   BOOL same;
+   if(!file) return FALSE;
+   for(i = 0; i < image->size; ++i)
+      if(fgetc(file) != image->data[i]) break;
+   same = i == image->size && fgetc(file) == EOF && !ferror(file);
+   fclose(file);
+   return same;
+}
+
+/* Compare canonical projections of the initial and final control blocks.
+ * Copy every unchanged line (or binary byte) from the actual input. Never
+ * extend a shorter variant or discard an unrecognized suffix. */
+INT ODMergeReturn(const tODHostImage *image, FILE *before, FILE *after,
+   FILE *output, BOOL binary)
+{
+   size_t pos = 0, start, length;
+   char old[258], current[258];
+   INT changed = 0;
+   while(pos < image->size)
+   {
+      const BYTE *bytes = image->data + pos;
+      if(binary)
+      {
+         int a = fgetc(before), b = fgetc(after);
+         if(a != b)
+         {
+            if(a == EOF || b == EOF) return -1;
+            current[0] = (char)b;
+            bytes = (const BYTE *)current;
+            changed = 1;
+         }
+         ++pos;
+         length = 1;
+      }
+      else if(*bytes == 26)
+      {
+         length = image->size - pos;
+         pos = image->size;
+      }
+      else
+      {
+         char *a = fgets(old,sizeof(old),before);
+         char *b = fgets(current,sizeof(current),after);
+         if(!a || !b)
+         {
+            if(a != b) return -1;
+            length = image->size - pos;
+            pos = image->size;
+         }
+         else
+         {
+            start = pos;
+            while(pos < image->size && image->data[pos] != '\n' &&
+               image->data[pos] != 26) ++pos;
+            length = pos - start;
+            if(length && bytes[length-1] == '\r') --length;
+            if(strcmp(old,current))
+            {
+               size_t n = strlen(current);
+               if(current[n-1] != '\n') return -1;
+               --n;
+               if(n && current[n-1] == '\r') --n;
+               if(fwrite(current,1,n,output) != n) return -1;
+               changed = 1;
+               bytes += length;
+               length = 0;
+            }
+            if(pos < image->size && image->data[pos] == '\n') ++pos;
+            length = (size_t)(image->data + pos - bytes);
+         }
+      }
+      if(fwrite(bytes,1,length,output) != length) return -1;
+   }
+   if(ferror(before) || ferror(after)) return -1;
+   return changed;
+}
+
+BOOL ODCommitReturn(const char *path, const tODHostImage *image,
+   FILE *before, FILE *after, BOOL binary)
+{
+   char *temp;
+   FILE *output;
+   INT result;
+   if(fseek(before,0,SEEK_SET) || fseek(after,0,SEEK_SET)) return FALSE;
+   temp = (char *)malloc(strlen(path)+10);
+   if(!temp) return FALSE;
+   sprintf(temp,"%s.od-new",path);
+#if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
+   /* Use two unused sibling names on systems without replace-rename. */
+   {
+      char *dot = temp + strlen(path);
+      while(dot > temp && dot[-1] != '.' && dot[-1] != '\\' && dot[-1] != '/') --dot;
+      if(dot == temp || dot[-1] != '.') { free(temp); return FALSE; }
+      strcpy(dot,"OD$");
+   }
+   output = ODFileAccessMode(temp,0) ? fopen(temp,"wb") : NULL;
+#else
+   output = fopen(temp,"wbx");
+#endif
+   if(!output) { free(temp); return FALSE; }
+#ifdef ODPLAT_NIX
+   {
+      struct stat original;
+      /* Restrict the empty staging file before writing any caller data.
+       * Replacing a symlink would disconnect the host from its record. */
+      if(lstat(path,&original) || !S_ISREG(original.st_mode) ||
+         fchmod(fileno(output),original.st_mode & 0777))
+         result = -1;
+      else
+         result = ODMergeReturn(image,before,after,output,binary);
+   }
+#else
+   result = ODMergeReturn(image,before,after,output,binary);
+#endif
+   if(fclose(output)) result = -1;
+   if(!ODHostSame(szDropFilePath,&odPrimary) ||
+      (image != &odPrimary && !ODHostSame(path,image)))
+   {
+      od_control.od_error = ERR_FILEOPEN;
+      result = -1;
+   }
+   if(result > 0)
+   {
+#ifdef ODPLAT_WIN32
+      if(!MoveFileExA(temp,path,MOVEFILE_REPLACE_EXISTING)) result = -1;
+#elif defined(ODPLAT_NIX)
+      if(rename(temp,path)) result = -1;
+#else
+      char *backup = (char *)malloc(strlen(temp)+1);
+      if(!backup) result = -1;
+      else
+      {
+         strcpy(backup,temp);
+         backup[strlen(backup)-1] = '~';
+         if(!ODFileAccessMode(backup,0) || rename(path,backup)) result = -1;
+         else if(rename(temp,path)) { rename(backup,path); result = -1; }
+         else remove(backup);
+         free(backup);
+      }
+#endif
+   }
+   if(result <= 0) remove(temp);
+   free(temp);
+   return result >= 0;
+}
+
+static tODControl *odWriteState;
+static FILE *initialProjection;
+
 BOOL ODCALL ODDropFileOpen(tODDropFileWriter *pWriter,
    const char *pszPath, const char *pszMode)
 {
-   pWriter->pFile = fopen(pszPath, pszMode);
+   pWriter->pFile = odWriteState ? tmpfile() : fopen(pszPath,pszMode);
    pWriter->nErrorCode = ERR_NONE;
    pWriter->nRuntimeError = 0;
    if(pWriter->pFile == NULL)
@@ -244,6 +400,22 @@ BOOL ODCALL ODDropFileClose(tODDropFileWriter *pWriter)
       return(FALSE);
    }
 
+   if(odWriteState && pWriter->nErrorCode == ERR_NONE)
+   {
+      BOOL binary = odWriteState->od_extended_info;
+      if(odWriteState == odHostControl)
+      {
+         initialProjection = pWriter->pFile;
+         pWriter->pFile = NULL;
+         return TRUE;
+      }
+      if(!initialProjection || !ODCommitReturn(binary ? szExitinfoBBSPath : szDropFilePath,
+         binary ? &odCompanion : &odPrimary, initialProjection, pWriter->pFile, binary))
+      {
+         if(od_control.od_error == ERR_FILEOPEN) pWriter->nErrorCode = ERR_FILEOPEN;
+         else ODDropFileRecordWriteFailure(pWriter);
+      }
+   }
    if(fclose(pWriter->pFile) != 0 && pWriter->nErrorCode == ERR_NONE)
    {
       pWriter->nErrorCode = ERR_GENERALFAILURE;
@@ -346,6 +518,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
    BYTE btCount;
    tODDropFileWriter TextDropFile;
    char editedNumber[6];
+   long centiseconds;
    char *account = odSourceNumber;
    tODDropFileWriter BinaryDropFile;
    time_t nMaxTime;
@@ -493,189 +666,514 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
    ODRestoreOverrides();
    /* Preserve the full source field, including padding, unless the door
     * changed the legacy WORD. Do not alter the launch snapshot. */
-   if(od_control.user_num != odProjectedNumber)
+   if(odWildcat.lines && !(od_control.od_disable & DIS_WRITEBACK))
+      ODWriteWildcat(bTermCall,nDoorEndTime);
+   /* Project both states through the same serializer. Only the differences
+    * are eligible for return. Never synthesize a missing host file. */
+   odWriteState = odHostControl ? odHostControl : &od_control;
+   for(;;)
    {
-      sprintf(editedNumber, "%u", (unsigned)od_control.user_num);
-      account = editedNumber;
-   }
-   bWriteDropFiles = !(od_control.od_disable & DIS_WRITEBACK);
-   if(bWriteDropFiles && odWildcat.lines)
-      ODWriteWildcat(bTermCall, nDoorEndTime);
-   if(od_control.od_extended_info)     /* Update EXITINFO.BBS, if applicable */
-   {
-      if(bWriteDropFiles && ODDropFileOpen(&BinaryDropFile, szExitinfoBBSPath, "r+b"))
+      if(odWriteState->user_num != odProjectedNumber)
       {
-         switch(od_control.od_info_type)
+         sprintf(editedNumber, "%u", (unsigned)odWriteState->user_num);
+         account = editedNumber;
+      }
+      bWriteDropFiles = !(odWriteState->od_disable & DIS_WRITEBACK);
+      if(odWriteState->od_extended_info)     /* Update EXITINFO.BBS, if applicable */
+      {
+         if(bWriteDropFiles && ODDropFileOpen(&BinaryDropFile, szExitinfoBBSPath, "r+b"))
          {
-            case RA2EXITINFO:
-               pRA2ExitInfoRecord->baud = (unsigned int)od_control.baud;
-               pRA2ExitInfoRecord->num_calls = od_control.system_calls;
-               ODStringCToPascal(pRA2ExitInfoRecord->last_caller,35,od_control.system_last_caller);
-               ODStringCToPascal(pRA2ExitInfoRecord->sLastHandle,35,od_control.system_last_handle);
-               ODStringCToPascal(pRA2ExitInfoRecord->start_date,8,od_control.timelog_start_date);
-               memcpy(pRA2ExitInfoRecord->busyperhour,
-                  od_control.timelog_busyperhour,
-                  sizeof(pRA2ExitInfoRecord->busyperhour));
-               memcpy(pRA2ExitInfoRecord->busyperday,
-                  od_control.timelog_busyperday,
-                  sizeof(pRA2ExitInfoRecord->busyperday));
-               ODStringCToPascal(pRA2ExitInfoRecord->name,35,od_control.user_name);
-               ODStringCToPascal(pRA2ExitInfoRecord->location,25,od_control.user_location);
-               ODStringCToPascal(pRA2ExitInfoRecord->organisation,50,od_control.user_org);
-               for(btCount=0;btCount<3;++btCount)
-                  ODStringCToPascal(pRA2ExitInfoRecord->address[btCount],50,od_control.user_address[btCount]);
-               ODStringCToPascal(pRA2ExitInfoRecord->handle,35,od_control.user_handle);
-               ODStringCToPascal(pRA2ExitInfoRecord->comment,80,od_control.user_comment);
-               pRA2ExitInfoRecord->password_crc=od_control.user_pwd_crc;
-               ODStringCToPascal(pRA2ExitInfoRecord->dataphone,15,od_control.user_dataphone);
-               ODStringCToPascal(pRA2ExitInfoRecord->homephone,15,od_control.user_homephone);
-               ODStringCToPascal(pRA2ExitInfoRecord->lasttime,5,od_control.user_lasttime);
-               ODStringCToPascal(pRA2ExitInfoRecord->lastdate,8,od_control.user_lastdate);
-               pRA2ExitInfoRecord->attrib=od_control.user_attribute;
-               pRA2ExitInfoRecord->attrib2=od_control.user_attrib2;
-               /* tODControl can have padding between disk fields. */
-               memcpy(pRA2ExitInfoRecord->flags, od_control.user_flags,
-                  sizeof(od_control.user_flags));
-               pRA2ExitInfoRecord->credit = od_control.user_net_credit;
-               pRA2ExitInfoRecord->pending = od_control.user_pending;
-               pRA2ExitInfoRecord->posted = od_control.user_messages;
-               pRA2ExitInfoRecord->sec=od_control.user_security;
-               pRA2ExitInfoRecord->lastread=od_control.user_lastread;
-               memcpy(&pRA2ExitInfoRecord->nocalls,&od_control.user_numcalls,29);
-               pRA2ExitInfoRecord->group=od_control.user_group;
-               memcpy(&pRA2ExitInfoRecord->combinedrecord,&od_control.user_combinedrecord,200);
-               ODStringCToPascal(pRA2ExitInfoRecord->firstcall,8,od_control.user_firstcall);
-               ODStringCToPascal(pRA2ExitInfoRecord->birthday,8,od_control.user_birthday);
-               ODStringCToPascal(pRA2ExitInfoRecord->subdate,8,od_control.user_subdate);
-               pRA2ExitInfoRecord->screenwidth = (BYTE)(MIN(255, od_control.user_screenwidth));
-               pRA2ExitInfoRecord->language=od_control.user_language;
-               pRA2ExitInfoRecord->dateformat=od_control.user_date_format;
-               ODStringCToPascal(pRA2ExitInfoRecord->forwardto,35,od_control.user_forward_to);
-               pRA2ExitInfoRecord->msgarea = od_control.user_msg_area;
-               pRA2ExitInfoRecord->filearea = od_control.user_file_area;
-               pRA2ExitInfoRecord->default_protocol = (BYTE)od_control.user_protocol;
-               pRA2ExitInfoRecord->file_group = od_control.user_file_group;
-               pRA2ExitInfoRecord->last_dob_check = od_control.user_last_birthday_check;
-               pRA2ExitInfoRecord->xirecord = od_control.user_xi_record;
-               pRA2ExitInfoRecord->msg_group = od_control.user_msg_group;
-               pRA2ExitInfoRecord->sex = (od_control.user_sex == 'M') ? 1 : 2;
-               pRA2ExitInfoRecord->btAttribute3=od_control.user_attrib3;
-               ODStringCToPascal(pRA2ExitInfoRecord->sPassword,15,od_control.user_password);
-               pRA2ExitInfoRecord->status=od_control.event_status;
-               ODStringCToPascal(pRA2ExitInfoRecord->starttime,5,od_control.event_starttime);
-               memcpy(&pRA2ExitInfoRecord->errorlevel,&od_control.event_errorlevel,3);
-               ODStringCToPascal(pRA2ExitInfoRecord->lasttimerun,8,od_control.event_last_run);
-               memcpy(&pRA2ExitInfoRecord->netmailentered,&od_control.user_netmailentered,2);
-               ODStringCToPascal(pRA2ExitInfoRecord->logintime,5,od_control.user_logintime);
-               ODStringCToPascal(pRA2ExitInfoRecord->logindate,8,od_control.user_logindate);
-               pRA2ExitInfoRecord->timelimit = od_control.user_timelimit;
-               pRA2ExitInfoRecord->loginsec = (DWORD)od_control.user_loginsec;
-               memcpy(&pRA2ExitInfoRecord->userrecord,&od_control.user_num,8);
-               ODStringCToPascal(pRA2ExitInfoRecord->timeofcreation,5,od_control.user_timeofcreation);
-               pRA2ExitInfoRecord->logonpasswordcrc=od_control.user_logon_pwd_crc;
-               pRA2ExitInfoRecord->wantchat=od_control.user_wantchat;
-               pRA2ExitInfoRecord->deducted_time=od_control.user_deducted_time;
-               for(btCount=0;btCount<50;++btCount)
-                  ODStringCToPascal(pRA2ExitInfoRecord->menustack[btCount],8,od_control.user_menustack[btCount]);
-               pRA2ExitInfoRecord->menustackpointer=od_control.user_menustackpointer;
-               memcpy(&pRA2ExitInfoRecord->error_free,&od_control.user_error_free,3);
-               ODStringCToPascal(pRA2ExitInfoRecord->emsi_crtdef,40,od_control.user_emsi_crtdef);
-               ODStringCToPascal(pRA2ExitInfoRecord->emsi_protocols,40,od_control.user_emsi_protocols);
-               ODStringCToPascal(pRA2ExitInfoRecord->emsi_capabilities,40,od_control.user_emsi_capabilities);
-               ODStringCToPascal(pRA2ExitInfoRecord->emsi_requests,40,od_control.user_emsi_requests);
-               ODStringCToPascal(pRA2ExitInfoRecord->emsi_software,40,od_control.user_emsi_software);
-               memcpy(&pRA2ExitInfoRecord->hold_attr1,&od_control.user_hold_attr1,3);
-               ODStringCToPascal(pRA2ExitInfoRecord->page_reason,77,od_control.user_reasonforchat);
-               if(bRAStatus)
-               {
-                  pRA2ExitInfoRecord->status_line = btCurrentStatusLine + 1;
-               }
+            switch(odWriteState->od_info_type)
+            {
+               case RA2EXITINFO:
+                  pRA2ExitInfoRecord->baud = (unsigned int)odWriteState->baud;
+                  pRA2ExitInfoRecord->num_calls = odWriteState->system_calls;
+                  ODStringCToPascal(pRA2ExitInfoRecord->last_caller,35,odWriteState->system_last_caller);
+                  ODStringCToPascal(pRA2ExitInfoRecord->sLastHandle,35,odWriteState->system_last_handle);
+                  ODStringCToPascal(pRA2ExitInfoRecord->start_date,8,odWriteState->timelog_start_date);
+                  memcpy(pRA2ExitInfoRecord->busyperhour,
+                     odWriteState->timelog_busyperhour,
+                     sizeof(pRA2ExitInfoRecord->busyperhour));
+                  memcpy(pRA2ExitInfoRecord->busyperday,
+                     odWriteState->timelog_busyperday,
+                     sizeof(pRA2ExitInfoRecord->busyperday));
+                  ODStringCToPascal(pRA2ExitInfoRecord->name,35,odWriteState->user_name);
+                  ODStringCToPascal(pRA2ExitInfoRecord->location,25,odWriteState->user_location);
+                  ODStringCToPascal(pRA2ExitInfoRecord->organisation,50,odWriteState->user_org);
+                  for(btCount=0;btCount<3;++btCount)
+                     ODStringCToPascal(pRA2ExitInfoRecord->address[btCount],50,odWriteState->user_address[btCount]);
+                  ODStringCToPascal(pRA2ExitInfoRecord->handle,35,odWriteState->user_handle);
+                  ODStringCToPascal(pRA2ExitInfoRecord->comment,80,odWriteState->user_comment);
+                  pRA2ExitInfoRecord->password_crc=odWriteState->user_pwd_crc;
+                  ODStringCToPascal(pRA2ExitInfoRecord->dataphone,15,odWriteState->user_dataphone);
+                  ODStringCToPascal(pRA2ExitInfoRecord->homephone,15,odWriteState->user_homephone);
+                  ODStringCToPascal(pRA2ExitInfoRecord->lasttime,5,odWriteState->user_lasttime);
+                  ODStringCToPascal(pRA2ExitInfoRecord->lastdate,8,odWriteState->user_lastdate);
+                  pRA2ExitInfoRecord->attrib=odWriteState->user_attribute;
+                  pRA2ExitInfoRecord->attrib2=odWriteState->user_attrib2;
+                  /* tODControl can have padding between disk fields. */
+                  memcpy(pRA2ExitInfoRecord->flags, odWriteState->user_flags,
+                     sizeof(odWriteState->user_flags));
+                  pRA2ExitInfoRecord->credit = odWriteState->user_net_credit;
+                  pRA2ExitInfoRecord->pending = odWriteState->user_pending;
+                  pRA2ExitInfoRecord->posted = odWriteState->user_messages;
+                  pRA2ExitInfoRecord->sec=odWriteState->user_security;
+                  pRA2ExitInfoRecord->lastread=odWriteState->user_lastread;
+                  memcpy(&pRA2ExitInfoRecord->nocalls,&odWriteState->user_numcalls,29);
+                  pRA2ExitInfoRecord->group=odWriteState->user_group;
+                  memcpy(&pRA2ExitInfoRecord->combinedrecord,&odWriteState->user_combinedrecord,200);
+                  ODStringCToPascal(pRA2ExitInfoRecord->firstcall,8,odWriteState->user_firstcall);
+                  ODStringCToPascal(pRA2ExitInfoRecord->birthday,8,odWriteState->user_birthday);
+                  ODStringCToPascal(pRA2ExitInfoRecord->subdate,8,odWriteState->user_subdate);
+                  pRA2ExitInfoRecord->screenwidth = (BYTE)(MIN(255, odWriteState->user_screenwidth));
+                  pRA2ExitInfoRecord->language=odWriteState->user_language;
+                  pRA2ExitInfoRecord->dateformat=odWriteState->user_date_format;
+                  ODStringCToPascal(pRA2ExitInfoRecord->forwardto,35,odWriteState->user_forward_to);
+                  pRA2ExitInfoRecord->msgarea = odWriteState->user_msg_area;
+                  pRA2ExitInfoRecord->filearea = odWriteState->user_file_area;
+                  pRA2ExitInfoRecord->default_protocol = (BYTE)odWriteState->user_protocol;
+                  pRA2ExitInfoRecord->file_group = odWriteState->user_file_group;
+                  pRA2ExitInfoRecord->last_dob_check = odWriteState->user_last_birthday_check;
+                  pRA2ExitInfoRecord->xirecord = odWriteState->user_xi_record;
+                  pRA2ExitInfoRecord->msg_group = odWriteState->user_msg_group;
+                  pRA2ExitInfoRecord->sex = (odWriteState->user_sex == 'M') ? 1 : 2;
+                  pRA2ExitInfoRecord->btAttribute3=odWriteState->user_attrib3;
+                  ODStringCToPascal(pRA2ExitInfoRecord->sPassword,15,odWriteState->user_password);
+                  pRA2ExitInfoRecord->status=odWriteState->event_status;
+                  ODStringCToPascal(pRA2ExitInfoRecord->starttime,5,odWriteState->event_starttime);
+                  memcpy(&pRA2ExitInfoRecord->errorlevel,&odWriteState->event_errorlevel,3);
+                  ODStringCToPascal(pRA2ExitInfoRecord->lasttimerun,8,odWriteState->event_last_run);
+                  memcpy(&pRA2ExitInfoRecord->netmailentered,&odWriteState->user_netmailentered,2);
+                  ODStringCToPascal(pRA2ExitInfoRecord->logintime,5,odWriteState->user_logintime);
+                  ODStringCToPascal(pRA2ExitInfoRecord->logindate,8,odWriteState->user_logindate);
+                  pRA2ExitInfoRecord->timelimit = odWriteState->user_timelimit;
+                  pRA2ExitInfoRecord->loginsec = (DWORD)odWriteState->user_loginsec;
+                  memcpy(&pRA2ExitInfoRecord->userrecord,&odWriteState->user_num,8);
+                  ODStringCToPascal(pRA2ExitInfoRecord->timeofcreation,5,odWriteState->user_timeofcreation);
+                  pRA2ExitInfoRecord->logonpasswordcrc=odWriteState->user_logon_pwd_crc;
+                  pRA2ExitInfoRecord->wantchat=odWriteState->user_wantchat;
+                  pRA2ExitInfoRecord->deducted_time=odWriteState->user_deducted_time;
+                  for(btCount=0;btCount<50;++btCount)
+                     ODStringCToPascal(pRA2ExitInfoRecord->menustack[btCount],8,odWriteState->user_menustack[btCount]);
+                  pRA2ExitInfoRecord->menustackpointer=odWriteState->user_menustackpointer;
+                  memcpy(&pRA2ExitInfoRecord->error_free,&odWriteState->user_error_free,3);
+                  ODStringCToPascal(pRA2ExitInfoRecord->emsi_crtdef,40,odWriteState->user_emsi_crtdef);
+                  ODStringCToPascal(pRA2ExitInfoRecord->emsi_protocols,40,odWriteState->user_emsi_protocols);
+                  ODStringCToPascal(pRA2ExitInfoRecord->emsi_capabilities,40,odWriteState->user_emsi_capabilities);
+                  ODStringCToPascal(pRA2ExitInfoRecord->emsi_requests,40,odWriteState->user_emsi_requests);
+                  ODStringCToPascal(pRA2ExitInfoRecord->emsi_software,40,odWriteState->user_emsi_software);
+                  memcpy(&pRA2ExitInfoRecord->hold_attr1,&odWriteState->user_hold_attr1,3);
+                  ODStringCToPascal(pRA2ExitInfoRecord->page_reason,77,odWriteState->user_reasonforchat);
+                  if(bRAStatus)
+                  {
+                     pRA2ExitInfoRecord->status_line = btCurrentStatusLine + 1;
+                  }
 
-               ODStringCToPascal(pRA2ExitInfoRecord->last_cost_menu,9,od_control.user_last_cost_menu);
-               pRA2ExitInfoRecord->menu_cost_per_min=od_control.user_menu_cost;
-               pRA2ExitInfoRecord->has_rip=od_control.user_rip;
-               pRA2ExitInfoRecord->btRIPVersion=od_control.user_rip_ver;
+                  ODStringCToPascal(pRA2ExitInfoRecord->last_cost_menu,9,odWriteState->user_last_cost_menu);
+                  pRA2ExitInfoRecord->menu_cost_per_min=odWriteState->user_menu_cost;
+                  pRA2ExitInfoRecord->has_rip=odWriteState->user_rip;
+                  pRA2ExitInfoRecord->btRIPVersion=odWriteState->user_rip_ver;
 
-               ODExitInfoRA2Endian(pRA2ExitInfoRecord, FALSE);
-               (void)ODDropFileWrite(&BinaryDropFile, pRA2ExitInfoRecord,
-                  sizeof(tRA2ExitInfoRecord));
-               break;
+                  ODExitInfoRA2Endian(pRA2ExitInfoRecord, FALSE);
+                  (void)ODDropFileWrite(&BinaryDropFile, pRA2ExitInfoRecord,
+                     sizeof(tRA2ExitInfoRecord));
+                  break;
 
-            case EXITINFO:
-               ODStringCToPascal(pExitInfoRecord->bbs.ra.timeofcreation,5,od_control.user_timeofcreation);
-               ODStringCToPascal(pExitInfoRecord->bbs.ra.logonpassword,15,od_control.user_logonpassword);
-               pExitInfoRecord->bbs.ra.wantchat=od_control.user_wantchat;
+               case EXITINFO:
+                  ODStringCToPascal(pExitInfoRecord->bbs.ra.timeofcreation,5,odWriteState->user_timeofcreation);
+                  ODStringCToPascal(pExitInfoRecord->bbs.ra.logonpassword,15,odWriteState->user_logonpassword);
+                  pExitInfoRecord->bbs.ra.wantchat=odWriteState->user_wantchat;
 
-               if(!ODWriteExitInfoPrimitive(BinaryDropFile.pFile,476))
-               {
-                  ODDropFileRecordWriteFailure(&BinaryDropFile);
-               }
-               break;
-
-
-            case RA1EXITINFO:
-               pExtendedExitInfo->deducted_time=od_control.user_deducted_time;
-
-               for(btCount=0;btCount<50;++btCount)
-               {
-                  ODStringCToPascal(pExtendedExitInfo->menustack[btCount],8,od_control.user_menustack[btCount]);
-               }
-
-               pExtendedExitInfo->menustackpointer=od_control.user_menustackpointer;
-               ODStringCToPascal(pExtendedExitInfo->userhandle,35,od_control.user_handle);
-               ODStringCToPascal(pExtendedExitInfo->comment,80,od_control.user_comment);
-               ODStringCToPascal(pExtendedExitInfo->firstcall,8,od_control.user_firstcall);
-               memcpy(pExtendedExitInfo->combinedrecord,od_control.user_combinedrecord,25);
-               ODStringCToPascal(pExtendedExitInfo->birthday,8,od_control.user_birthday);
-               ODStringCToPascal(pExtendedExitInfo->subdate,8,od_control.user_subdate);
-               pExtendedExitInfo->screenwidth = (BYTE)(MIN(255, od_control.user_screenwidth));
-               pExtendedExitInfo->msgarea = (BYTE)od_control.user_msg_area;
-               pExtendedExitInfo->filearea = (BYTE)od_control.user_file_area;
-               pExtendedExitInfo->language=od_control.user_language;
-               pExtendedExitInfo->dateformat=od_control.user_date_format;
-               ODStringCToPascal(pExtendedExitInfo->forwardto,35,od_control.user_forward_to);
-               memcpy(&pExtendedExitInfo->error_free,&od_control.user_error_free,3);
-               ODStringCToPascal(pExtendedExitInfo->emsi_crtdef,40,od_control.user_emsi_crtdef);
-               ODStringCToPascal(pExtendedExitInfo->emsi_protocols,40,od_control.user_emsi_protocols);
-               ODStringCToPascal(pExtendedExitInfo->emsi_capabilities,40,od_control.user_emsi_capabilities);
-               ODStringCToPascal(pExtendedExitInfo->emsi_requests,40,od_control.user_emsi_requests);
-               ODStringCToPascal(pExtendedExitInfo->emsi_software,40,od_control.user_emsi_software);
-               memcpy(&pExtendedExitInfo->hold_attr1,&od_control.user_hold_attr1,3);
-
-               ODStringCToPascal(pExitInfoRecord->bbs.ra.timeofcreation,5,od_control.user_timeofcreation);
-               ODStringCToPascal(pExitInfoRecord->bbs.ra.logonpassword,15,od_control.user_logonpassword);
-               pExitInfoRecord->bbs.ra.wantchat=od_control.user_wantchat;
-
-               if(!ODWriteExitInfoPrimitive(BinaryDropFile.pFile,476))
-               {
-                  ODDropFileRecordWriteFailure(&BinaryDropFile);
-               }
-               ODExitInfoExtendedEndian(pExtendedExitInfo, FALSE);
-               (void)ODDropFileWrite(&BinaryDropFile, pExtendedExitInfo, 1017);
-               break;
+                  if(!ODWriteExitInfoPrimitive(BinaryDropFile.pFile,476))
+                  {
+                     ODDropFileRecordWriteFailure(&BinaryDropFile);
+                  }
+                  break;
 
 
-            case QBBS275EXITINFO:
-               pExitInfoRecord->elapsed=nInitialElapsed;
-               pExitInfoRecord->bbs.qbbs.qwantchat=od_control.user_wantchat;
-               pExitInfoRecord->bbs.qbbs.gosublevel=od_control.user_menustackpointer;
-               for(btCount=0;btCount<pExitInfoRecord->bbs.qbbs.gosublevel;++btCount)
-               {
-                  ODStringCToPascal(pExitInfoRecord->bbs.qbbs.menustack[btCount],8,od_control.user_menustack[btCount]);
-               }
-               ODStringCToPascal(pExitInfoRecord->bbs.qbbs.menu,8,od_control.user_menustack[od_control.user_menustackpointer]);
-               pExitInfoRecord->bbs.qbbs.externlogoff = bTermCall ? 1 : 0;
-               pExitInfoRecord->bbs.qbbs.ripactive = od_control.user_rip ? 1 : 0;
+               case RA1EXITINFO:
+                  pExtendedExitInfo->deducted_time=odWriteState->user_deducted_time;
 
-               if(!ODWriteExitInfoPrimitive(BinaryDropFile.pFile,644))
-               {
-                  ODDropFileRecordWriteFailure(&BinaryDropFile);
-               }
+                  for(btCount=0;btCount<50;++btCount)
+                  {
+                     ODStringCToPascal(pExtendedExitInfo->menustack[btCount],8,odWriteState->user_menustack[btCount]);
+                  }
+
+                  pExtendedExitInfo->menustackpointer=odWriteState->user_menustackpointer;
+                  ODStringCToPascal(pExtendedExitInfo->userhandle,35,odWriteState->user_handle);
+                  ODStringCToPascal(pExtendedExitInfo->comment,80,odWriteState->user_comment);
+                  ODStringCToPascal(pExtendedExitInfo->firstcall,8,odWriteState->user_firstcall);
+                  memcpy(pExtendedExitInfo->combinedrecord,odWriteState->user_combinedrecord,25);
+                  ODStringCToPascal(pExtendedExitInfo->birthday,8,odWriteState->user_birthday);
+                  ODStringCToPascal(pExtendedExitInfo->subdate,8,odWriteState->user_subdate);
+                  pExtendedExitInfo->screenwidth = (BYTE)(MIN(255, odWriteState->user_screenwidth));
+                  pExtendedExitInfo->msgarea = (BYTE)odWriteState->user_msg_area;
+                  pExtendedExitInfo->filearea = (BYTE)odWriteState->user_file_area;
+                  pExtendedExitInfo->language=odWriteState->user_language;
+                  pExtendedExitInfo->dateformat=odWriteState->user_date_format;
+                  ODStringCToPascal(pExtendedExitInfo->forwardto,35,odWriteState->user_forward_to);
+                  memcpy(&pExtendedExitInfo->error_free,&odWriteState->user_error_free,3);
+                  ODStringCToPascal(pExtendedExitInfo->emsi_crtdef,40,odWriteState->user_emsi_crtdef);
+                  ODStringCToPascal(pExtendedExitInfo->emsi_protocols,40,odWriteState->user_emsi_protocols);
+                  ODStringCToPascal(pExtendedExitInfo->emsi_capabilities,40,odWriteState->user_emsi_capabilities);
+                  ODStringCToPascal(pExtendedExitInfo->emsi_requests,40,odWriteState->user_emsi_requests);
+                  ODStringCToPascal(pExtendedExitInfo->emsi_software,40,odWriteState->user_emsi_software);
+                  memcpy(&pExtendedExitInfo->hold_attr1,&odWriteState->user_hold_attr1,3);
+
+                  ODStringCToPascal(pExitInfoRecord->bbs.ra.timeofcreation,5,odWriteState->user_timeofcreation);
+                  ODStringCToPascal(pExitInfoRecord->bbs.ra.logonpassword,15,odWriteState->user_logonpassword);
+                  pExitInfoRecord->bbs.ra.wantchat=odWriteState->user_wantchat;
+
+                  if(!ODWriteExitInfoPrimitive(BinaryDropFile.pFile,476))
+                  {
+                     ODDropFileRecordWriteFailure(&BinaryDropFile);
+                  }
+                  ODExitInfoExtendedEndian(pExtendedExitInfo, FALSE);
+                  (void)ODDropFileWrite(&BinaryDropFile, pExtendedExitInfo, 1017);
+                  break;
+
+
+               case QBBS275EXITINFO:
+                  pExitInfoRecord->elapsed=nInitialElapsed;
+                  pExitInfoRecord->bbs.qbbs.qwantchat=odWriteState->user_wantchat;
+                  pExitInfoRecord->bbs.qbbs.gosublevel=odWriteState->user_menustackpointer;
+                  for(btCount=0;btCount<pExitInfoRecord->bbs.qbbs.gosublevel;++btCount)
+                  {
+                     ODStringCToPascal(pExitInfoRecord->bbs.qbbs.menustack[btCount],8,odWriteState->user_menustack[btCount]);
+                  }
+                  ODStringCToPascal(pExitInfoRecord->bbs.qbbs.menu,8,odWriteState->user_menustack[odWriteState->user_menustackpointer]);
+                  pExitInfoRecord->bbs.qbbs.externlogoff = odWriteState == &od_control && bTermCall ? 1 : 0;
+                  pExitInfoRecord->bbs.qbbs.ripactive = odWriteState->user_rip ? 1 : 0;
+
+                  /* 903-byte compatibility records insert a language byte before RIP. */
+                  if(odCompanion.size == 903)
+                  {
+                     BYTE *bytes = (BYTE *)pExitInfoRecord;
+                     bytes[703] = bytes[702];
+                     bytes[702] = odCompanion.data[702];
+                  }
+                  if(!ODWriteExitInfoPrimitive(BinaryDropFile.pFile,sizeof(*pExitInfoRecord)))
+                  {
+                     ODDropFileRecordWriteFailure(&BinaryDropFile);
+                  }
+            }
+
+            (void)ODDropFileClose(&BinaryDropFile);
          }
 
-         (void)ODDropFileClose(&BinaryDropFile);
       }
 
+
+      switch(bWriteDropFiles ? odWriteState->od_info_type : NO_DOOR_FILE)
+      {
+         case DOORSYS_GAP:
+         case DOORSYS_WILDCAT:
+            if(odWildcat.path) break;
+            if(!ODDropFileOpen(&TextDropFile, szDropFilePath, "w"))
+            {
+               break;
+            }
+            if(szOriginalCommLine[0])
+               ODTextDropFileWrite(&TextDropFile,"%s",szOriginalCommLine);
+            else if(odWriteState->baud==0L)
+            {
+               ODTextDropFileWrite(&TextDropFile,"COM0:\n");
+            }
+            else
+            {
+               ODTextDropFileWrite(&TextDropFile,"COM%d:\n",odWriteState->port+1);
+            }
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[0]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[1]);
+            ODTextDropFileWrite(&TextDropFile,"%u\n",odWriteState->od_node);
+            switch(btDoorSYSLock)
+            {
+               case 0:
+                  ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)odWriteState->baud);
+                  break;
+               case 1:
+                  ODTextDropFileWrite(&TextDropFile,"N\n");
+                  break;
+               case 2:
+                  ODTextDropFileWrite(&TextDropFile,"Y\n");
+            }
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[3]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[4]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[5]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[22]);
+            ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_name);
+            ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_location);
+            ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_homephone);
+            ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_dataphone);
+            ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_password);
+            ODTextDropFileWrite(&TextDropFile,"%u\n",odWriteState->user_security);
+            ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)odWriteState->user_numcalls);
+            ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_lastdate);
+            ODTextDropFileWrite(&TextDropFile,"%ld\n",odWriteState->user_timelimit*60L + odSecondsResidue/100);
+            ODTextDropFileWrite(&TextDropFile,"%d\n",odWriteState->user_timelimit);
+            if(odWriteState->user_rip)
+            {
+               ODTextDropFileWrite(&TextDropFile,"RIP\n");
+            }
+            else if(odWriteState->user_ansi)
+            {
+               ODTextDropFileWrite(&TextDropFile,"GR\n");
+            }
+            else
+            {
+               ODTextDropFileWrite(&TextDropFile,"NG\n");
+            }
+            ODTextDropFileWrite(&TextDropFile,"%u\n",(unsigned)odWriteState->user_screen_length);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[8]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[9]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[10]);
+            ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_subdate);
+            ODTextDropFileWrite(&TextDropFile,"%s\n",account);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[6]);
+            ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)odWriteState->user_uploads);
+            ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)odWriteState->user_downloads);
+            ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)odWriteState->user_todayk);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[21]);
+
+
+            if(odWriteState->od_info_type==DOORSYS_WILDCAT)
+            {
+               ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_birthday);
+               ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[11]);
+               ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[12]);
+               ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->sysop_name);
+               ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_handle);
+               ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->event_starttime);
+               if(odWriteState->user_error_free)
+                  ODTextDropFileWrite(&TextDropFile,"Y\n");
+               else
+                  ODTextDropFileWrite(&TextDropFile,"N\n");
+               ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[7]);
+               ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[13]);
+               ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[14]);
+               ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[15]);
+               ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[16]);
+               ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_logintime);
+               ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_lasttime);
+               ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[18]);
+               ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[19]);
+               ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)odWriteState->user_upk);
+               ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)odWriteState->user_downk);
+               ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_comment);
+               ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[20]);
+               ODTextDropFileWrite(&TextDropFile,"%u\n",odWriteState->user_messages);
+               if(odWildcat.tail)
+                  ODTextDropFileWrite(&TextDropFile,"%s",odWildcat.tail);
+            }
+
+            (void)ODDropFileClose(&TextDropFile);
+            break;
+
+
+         case DOORSYS_DRWY:
+            if(odWildcat.path) break;
+            if(!ODDropFileOpen(&TextDropFile, szDropFilePath, "w"))
+            {
+               break;
+            }
+            ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_name);
+
+            if(odWriteState->baud==0L)
+            {
+               ODTextDropFileWrite(&TextDropFile,"-1\n");
+            }
+            else
+            {
+               ODTextDropFileWrite(&TextDropFile,"%d\n",odWriteState->port+1);
+            }
+
+            ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)odWriteState->baud);
+
+            ODTextDropFileWrite(&TextDropFile,"%d\n",odWriteState->user_timelimit);
+
+            if(odWriteState->user_ansi)
+            {
+               ODTextDropFileWrite(&TextDropFile,"G\n");
+            }
+            else
+            {
+               ODTextDropFileWrite(&TextDropFile,"M\n");
+            }
+
+            (void)ODDropFileClose(&TextDropFile);
+            break;
+
+
+         case SFDOORSDAT:
+            if(!ODDropFileOpen(&TextDropFile, szDropFilePath, "w"))
+            {
+               break;
+            }
+
+            ODTextDropFileWrite(&TextDropFile,"%s\n",account);
+            ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_name);
+            ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_password);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[0]);
+            ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)odWriteState->baud);
+            ODTextDropFileWrite(&TextDropFile,"%d\n",odWriteState->port+1);
+            ODTextDropFileWrite(&TextDropFile,"%d\n",odWriteState->user_timelimit);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[13]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[14]);
+            if(odWriteState->user_ansi)
+            {
+               ODTextDropFileWrite(&TextDropFile,"TRUE\n");
+            }
+            else
+            {
+               ODTextDropFileWrite(&TextDropFile,"FALSE\n");
+            }
+            ODTextDropFileWrite(&TextDropFile,"%u\n",odWriteState->user_security);
+            ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)odWriteState->user_uploads);
+            ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)odWriteState->user_downloads);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[1]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[2]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[3]);
+            if(odWriteState->sysop_next)
+            {
+               ODTextDropFileWrite(&TextDropFile,"TRUE\n");
+            }
+            else
+            {
+               ODTextDropFileWrite(&TextDropFile,"FALSE\n");
+            }
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[4]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[5]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[6]);
+            if(odWriteState->user_error_free)
+            {
+               ODTextDropFileWrite(&TextDropFile,"TRUE\n");
+            }
+            else
+            {
+               ODTextDropFileWrite(&TextDropFile,"FALSE\n");
+            }
+
+            ODTextDropFileWrite(&TextDropFile,"%u\n",odWriteState->user_msg_area);
+            ODTextDropFileWrite(&TextDropFile,"%u\n",odWriteState->user_file_area);
+            ODTextDropFileWrite(&TextDropFile,"%u\n",odWriteState->od_node);
+
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[10]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[11]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[12]);
+            ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)odWriteState->user_todayk);
+            ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)odWriteState->user_upk);
+            ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)odWriteState->user_downk);
+            ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_homephone);
+            ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_location);
+            if(apszDropFileInfo[15][0]!='\0')
+            {
+               ODTextDropFileWrite(&TextDropFile, "%s", apszDropFileInfo[15]);
+               ODTextDropFileWrite(&TextDropFile, odWriteState->user_rip ? "TRUE\n" : "FALSE\n");
+               ODTextDropFileWrite(&TextDropFile, odWriteState->user_wantchat ? "TRUE\n"
+                  : "FALSE\n");
+               ODTextDropFileWrite(&TextDropFile, "%s", apszDropFileInfo[17]);
+               ODTextDropFileWrite(&TextDropFile, "%d\n", odWriteState->od_com_irq);
+               ODTextDropFileWrite(&TextDropFile, "%d\n", odWriteState->od_com_address);
+               ODTextDropFileWrite(&TextDropFile, "%s", apszDropFileInfo[18]);
+            }
+            (void)ODDropFileClose(&TextDropFile);
+            break;
+
+
+         case CHAINTXT:
+            if(!ODDropFileOpen(&TextDropFile, szDropFilePath, "w"))
+            {
+               break;
+            }
+            ODTextDropFileWrite(&TextDropFile,"%s\n",account);
+            ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_handle);
+            ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_name);
+            ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_callsign);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[0]);
+            ODTextDropFileWrite(&TextDropFile,"%c\n",odWriteState->user_sex);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[1]);
+            ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_lastdate);
+            ODTextDropFileWrite(&TextDropFile,"%u\n",(unsigned)odWriteState->user_screenwidth);
+            ODTextDropFileWrite(&TextDropFile,"%u\n",(unsigned)odWriteState->user_screen_length);
+            ODTextDropFileWrite(&TextDropFile,"%d\n",odWriteState->user_security);
+            ODTextDropFileWrite(&TextDropFile,"%d\n",bIsSysop);
+            ODTextDropFileWrite(&TextDropFile,"%d\n",bIsCoSysop);
+            ODTextDropFileWrite(&TextDropFile,"%d\n",odWriteState->user_ansi);
+            if(odWriteState->baud==0L)
+            {
+               ODTextDropFileWrite(&TextDropFile,"0\n");
+            }
+            else
+            {
+               ODTextDropFileWrite(&TextDropFile,"1\n");
+            }
+            centiseconds = odWriteState->user_timelimit*6000L + odSecondsResidue;
+            ODTextDropFileWrite(&TextDropFile,"    %s%ld.%02ld\n",
+               centiseconds < 0 ? "-" : "", labs(centiseconds)/100, labs(centiseconds)%100);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[3]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[4]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[5]);
+            if(odWriteState->baud==0L)
+            {
+               ODTextDropFileWrite(&TextDropFile,"KB\n");
+            }
+            else
+            {
+               ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)odWriteState->baud);
+            }
+            ODTextDropFileWrite(&TextDropFile,"%d\n",odWriteState->port+1);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[6]);
+            ODTextDropFileWrite(&TextDropFile,"%s\n",odWriteState->user_password);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[2]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[7]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[8]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[9]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[10]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[11]);
+            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[12]);
+            (void)ODDropFileClose(&TextDropFile);
+            break;
+
+         case TRIBBSSYS:
+            if(!ODDropFileOpen(&TextDropFile, szDropFilePath, "w"))
+            {
+               break;
+            }
+            ODTextDropFileWrite(&TextDropFile,"%s\n",account);
+            ODTextDropFileWrite(&TextDropFile, "%s\n", odWriteState->user_name);
+            ODTextDropFileWrite(&TextDropFile, "%s\n", odWriteState->user_password);
+            ODTextDropFileWrite(&TextDropFile, "%u\n", odWriteState->user_security);
+            ODTextDropFileWrite(&TextDropFile, "%c\n", odWriteState->user_expert ? 'Y' : 'N');
+            ODTextDropFileWrite(&TextDropFile, "%c\n", odWriteState->user_ansi ? 'Y' : 'N');
+            ODTextDropFileWrite(&TextDropFile, "%d\n", odWriteState->user_timelimit);
+            ODTextDropFileWrite(&TextDropFile, "%s\n", odWriteState->user_homephone);
+            ODTextDropFileWrite(&TextDropFile, "%s\n", odWriteState->user_location);
+            odWriteState->user_birthday[2] = '/';
+            odWriteState->user_birthday[5] = '/';
+            ODTextDropFileWrite(&TextDropFile, "%s\n", odWriteState->user_birthday);
+            ODTextDropFileWrite(&TextDropFile, "%d\n", odWriteState->od_node);
+            ODTextDropFileWrite(&TextDropFile, "%d\n", odWriteState->port + 1);
+            ODTextDropFileWrite(&TextDropFile, "%" PRIu32 "\n", (tODPrintUInt32)odWriteState->od_connect_speed);
+            ODTextDropFileWrite(&TextDropFile, "%" PRIu32 "\n", (tODPrintUInt32)odWriteState->baud);
+            ODTextDropFileWrite(&TextDropFile, "%c\n", (odWriteState->od_com_flow_control
+               == COM_RTSCTS_FLOW) ? 'Y' : 'N');
+            ODTextDropFileWrite(&TextDropFile, "%c\n", odWriteState->user_error_free ? 'Y' : 'N');
+            ODTextDropFileWrite(&TextDropFile, "%s\n", odWriteState->system_name);
+            ODTextDropFileWrite(&TextDropFile, "%s\n", odWriteState->sysop_name);
+            ODTextDropFileWrite(&TextDropFile, "%s\n", odWriteState->user_handle);
+            ODTextDropFileWrite(&TextDropFile, "%c\n", odWriteState->user_rip ? 'Y' : 'N');
+            (void)ODDropFileClose(&TextDropFile);
+            break;
+      }
+
+      if(odWriteState == &od_control) break;
+      odWriteState = &od_control;
+   }
+   odWriteState = NULL;
+   if(initialProjection) fclose(initialProjection);
+   initialProjection = NULL;
+   if(od_control.od_extended_info)
+   {
       free(pRA2ExitInfoRecord);
       pRA2ExitInfoRecord = NULL;
       free(pExitInfoRecord);
@@ -683,310 +1181,12 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
       free(pExtendedExitInfo);
       pExtendedExitInfo = NULL;
    }
-
-
-   switch(bWriteDropFiles ? od_control.od_info_type : NO_DOOR_FILE)
-   {
-      case DOORSYS_GAP:
-      case DOORSYS_WILDCAT:
-         if(odWildcat.path) break;
-         if(!ODDropFileOpen(&TextDropFile, szDropFilePath, "w"))
-         {
-            break;
-         }
-         if(szOriginalCommLine[0])
-            ODTextDropFileWrite(&TextDropFile,"%s",szOriginalCommLine);
-         else if(od_control.baud==0L)
-         {
-            ODTextDropFileWrite(&TextDropFile,"COM0:\n");
-         }
-         else
-         {
-            ODTextDropFileWrite(&TextDropFile,"COM%d:\n",od_control.port+1);
-         }
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[0]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[1]);
-         ODTextDropFileWrite(&TextDropFile,"%u\n",od_control.od_node);
-         switch(btDoorSYSLock)
-         {
-            case 0:
-               ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)od_control.baud);
-               break;
-            case 1:
-               ODTextDropFileWrite(&TextDropFile,"N\n");
-               break;
-            case 2:
-               ODTextDropFileWrite(&TextDropFile,"Y\n");
-         }
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[3]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[4]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[5]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[22]);
-         strupr(od_control.user_name);
-         ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_name);
-         ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_location);
-         ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_homephone);
-         ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_dataphone);
-         ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_password);
-         ODTextDropFileWrite(&TextDropFile,"%u\n",od_control.user_security);
-         ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)od_control.user_numcalls);
-         ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_lastdate);
-         ODTextDropFileWrite(&TextDropFile,"%u\n",(signed int)od_control.user_timelimit*60);
-         ODTextDropFileWrite(&TextDropFile,"%d\n",od_control.user_timelimit);
-         if(od_control.user_rip)
-         {
-            ODTextDropFileWrite(&TextDropFile,"RIP\n");
-         }
-         else if(od_control.user_ansi)
-         {
-            ODTextDropFileWrite(&TextDropFile,"GR\n");
-         }
-         else
-         {
-            ODTextDropFileWrite(&TextDropFile,"NG\n");
-         }
-         ODTextDropFileWrite(&TextDropFile,"%u\n",(unsigned)od_control.user_screen_length);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[8]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[9]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[10]);
-         ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_subdate);
-         ODTextDropFileWrite(&TextDropFile,"%s\n",account);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[6]);
-         ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)od_control.user_uploads);
-         ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)od_control.user_downloads);
-         ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)od_control.user_todayk);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[21]);
-
-
-         if(od_control.od_info_type==DOORSYS_WILDCAT)
-         {
-            ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_birthday);
-            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[11]);
-            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[12]);
-            ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.sysop_name);
-            strupr(od_control.user_handle);
-            ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_handle);
-            ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.event_starttime);
-            if(od_control.user_error_free)
-               ODTextDropFileWrite(&TextDropFile,"Y\n");
-            else
-               ODTextDropFileWrite(&TextDropFile,"N\n");
-            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[7]);
-            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[13]);
-            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[14]);
-            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[15]);
-            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[16]);
-            ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_logintime);
-            ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_lasttime);
-            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[18]);
-            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[19]);
-            ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)od_control.user_upk);
-            ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)od_control.user_downk);
-            ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_comment);
-            ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[20]);
-            ODTextDropFileWrite(&TextDropFile,"%u\n",od_control.user_messages);
-            if(odWildcat.tail)
-               ODTextDropFileWrite(&TextDropFile,"%s",odWildcat.tail);
-         }
-
-         (void)ODDropFileClose(&TextDropFile);
-         break;
-
-
-      case DOORSYS_DRWY:
-         if(odWildcat.path) break;
-         if(!ODDropFileOpen(&TextDropFile, szDropFilePath, "w"))
-         {
-            break;
-         }
-         ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_name);
-
-         if(od_control.baud==0L)
-         {
-            ODTextDropFileWrite(&TextDropFile,"-1\n");
-         }
-         else
-         {
-            ODTextDropFileWrite(&TextDropFile,"%d\n",od_control.port+1);
-         }
-
-         ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)od_control.baud);
-
-         ODTextDropFileWrite(&TextDropFile,"%d\n",od_control.user_timelimit);
-
-         if(od_control.user_ansi)
-         {
-            ODTextDropFileWrite(&TextDropFile,"G\n");
-         }
-         else
-         {
-            ODTextDropFileWrite(&TextDropFile,"M\n");
-         }
-
-         (void)ODDropFileClose(&TextDropFile);
-         break;
-
-
-      case SFDOORSDAT:
-         if(!ODDropFileOpen(&TextDropFile, szDropFilePath, "w"))
-         {
-            break;
-         }
-
-         ODTextDropFileWrite(&TextDropFile,"%s\n",account);
-         ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_name);
-         ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_password);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[0]);
-         ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)od_control.baud);
-         ODTextDropFileWrite(&TextDropFile,"%d\n",od_control.port+1);
-         ODTextDropFileWrite(&TextDropFile,"%d\n",od_control.user_timelimit);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[13]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[14]);
-         if(od_control.user_ansi)
-         {
-            ODTextDropFileWrite(&TextDropFile,"TRUE\n");
-         }
-         else
-         {
-            ODTextDropFileWrite(&TextDropFile,"FALSE\n");
-         }
-         ODTextDropFileWrite(&TextDropFile,"%u\n",od_control.user_security);
-         ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)od_control.user_uploads);
-         ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)od_control.user_downloads);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[1]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[2]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[3]);
-         if(od_control.sysop_next)
-         {
-            ODTextDropFileWrite(&TextDropFile,"TRUE\n");
-         }
-         else
-         {
-            ODTextDropFileWrite(&TextDropFile,"FALSE\n");
-         }
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[4]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[5]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[6]);
-         if(od_control.user_error_free)
-         {
-            ODTextDropFileWrite(&TextDropFile,"TRUE\n");
-         }
-         else
-         {
-            ODTextDropFileWrite(&TextDropFile,"FALSE\n");
-         }
-
-         ODTextDropFileWrite(&TextDropFile,"%u\n",od_control.user_msg_area);
-         ODTextDropFileWrite(&TextDropFile,"%u\n",od_control.user_file_area);
-         ODTextDropFileWrite(&TextDropFile,"%u\n",od_control.od_node);
-
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[10]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[11]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[12]);
-         ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)od_control.user_todayk);
-         ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)od_control.user_upk);
-         ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)od_control.user_downk);
-         ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_homephone);
-         ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_location);
-         if(apszDropFileInfo[15][0]!='\0')
-         {
-            ODTextDropFileWrite(&TextDropFile, "%s", apszDropFileInfo[15]);
-            ODTextDropFileWrite(&TextDropFile, od_control.user_rip ? "TRUE\n" : "FALSE\n");
-            ODTextDropFileWrite(&TextDropFile, od_control.user_wantchat ? "TRUE\n"
-               : "FALSE\n");
-            ODTextDropFileWrite(&TextDropFile, "%s", apszDropFileInfo[17]);
-            ODTextDropFileWrite(&TextDropFile, "%d\n", od_control.od_com_irq);
-            ODTextDropFileWrite(&TextDropFile, "%d\n", od_control.od_com_address);
-            ODTextDropFileWrite(&TextDropFile, "%s", apszDropFileInfo[18]);
-         }
-         (void)ODDropFileClose(&TextDropFile);
-         break;
-
-
-      case CHAINTXT:
-         if(!ODDropFileOpen(&TextDropFile, szDropFilePath, "w"))
-         {
-            break;
-         }
-         ODTextDropFileWrite(&TextDropFile,"%s\n",account);
-         ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_handle);
-         ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_name);
-         ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_callsign);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[0]);
-         ODTextDropFileWrite(&TextDropFile,"%c\n",od_control.user_sex);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[1]);
-         ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_lastdate);
-         ODTextDropFileWrite(&TextDropFile,"%u\n",(unsigned)od_control.user_screenwidth);
-         ODTextDropFileWrite(&TextDropFile,"%u\n",(unsigned)od_control.user_screen_length);
-         ODTextDropFileWrite(&TextDropFile,"%d\n",od_control.user_security);
-         ODTextDropFileWrite(&TextDropFile,"%d\n",bIsSysop);
-         ODTextDropFileWrite(&TextDropFile,"%d\n",bIsCoSysop);
-         ODTextDropFileWrite(&TextDropFile,"%d\n",od_control.user_ansi);
-         if(od_control.baud==0L)
-         {
-            ODTextDropFileWrite(&TextDropFile,"0\n");
-         }
-         else
-         {
-            ODTextDropFileWrite(&TextDropFile,"1\n");
-         }
-         ODTextDropFileWrite(&TextDropFile,"    %ld.00\n",od_control.user_timelimit*60L);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[3]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[4]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[5]);
-         if(od_control.baud==0L)
-         {
-            ODTextDropFileWrite(&TextDropFile,"KB\n");
-         }
-         else
-         {
-            ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)od_control.baud);
-         }
-         ODTextDropFileWrite(&TextDropFile,"%d\n",od_control.port+1);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[6]);
-         ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_password);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[2]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[7]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[8]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[9]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[10]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[11]);
-         ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[12]);
-         (void)ODDropFileClose(&TextDropFile);
-         break;
-
-      case TRIBBSSYS:
-         if(!ODDropFileOpen(&TextDropFile, szDropFilePath, "w"))
-         {
-            break;
-         }
-         ODTextDropFileWrite(&TextDropFile,"%s\n",account);
-         ODTextDropFileWrite(&TextDropFile, "%s\n", od_control.user_name);
-         ODTextDropFileWrite(&TextDropFile, "%s\n", od_control.user_password);
-         ODTextDropFileWrite(&TextDropFile, "%u\n", od_control.user_security);
-         ODTextDropFileWrite(&TextDropFile, "%c\n", od_control.user_expert ? 'Y' : 'N');
-         ODTextDropFileWrite(&TextDropFile, "%c\n", od_control.user_ansi ? 'Y' : 'N');
-         ODTextDropFileWrite(&TextDropFile, "%d\n", od_control.user_timelimit);
-         ODTextDropFileWrite(&TextDropFile, "%s\n", od_control.user_homephone);
-         ODTextDropFileWrite(&TextDropFile, "%s\n", od_control.user_location);
-         od_control.user_birthday[2] = '/';
-         od_control.user_birthday[5] = '/';
-         ODTextDropFileWrite(&TextDropFile, "%s\n", od_control.user_birthday);
-         ODTextDropFileWrite(&TextDropFile, "%d\n", od_control.od_node);
-         ODTextDropFileWrite(&TextDropFile, "%d\n", od_control.port + 1);
-         ODTextDropFileWrite(&TextDropFile, "%" PRIu32 "\n", (tODPrintUInt32)od_control.od_connect_speed);
-         ODTextDropFileWrite(&TextDropFile, "%" PRIu32 "\n", (tODPrintUInt32)od_control.baud);
-         ODTextDropFileWrite(&TextDropFile, "%c\n", (od_control.od_com_flow_control
-            == COM_RTSCTS_FLOW) ? 'Y' : 'N');
-         ODTextDropFileWrite(&TextDropFile, "%c\n", od_control.user_error_free ? 'Y' : 'N');
-         ODTextDropFileWrite(&TextDropFile, "%s\n", od_control.system_name);
-         ODTextDropFileWrite(&TextDropFile, "%s\n", od_control.sysop_name);
-         ODTextDropFileWrite(&TextDropFile, "%s\n", od_control.user_handle);
-         ODTextDropFileWrite(&TextDropFile, "%c\n", od_control.user_rip ? 'Y' : 'N');
-         (void)ODDropFileClose(&TextDropFile);
-         break;
-   }
-
+   free(odHostControl);
+   odHostControl = NULL;
+   free(odPrimary.data);
+   odPrimary.data = NULL;
+   free(odCompanion.data);
+   odCompanion.data = NULL;
    ODReleaseDropPaths();
 
    /* Deallocate temporary strings. */
@@ -1347,6 +1547,14 @@ static INT ODSearchInDir(char **papszFileNames, INT nNumFileNames,
 
       szFullName = ODBuildDropPath(pszDirectory, papszFileNames[btCount]);
 
+#ifdef ODPLAT_NIX
+      /* The DOS names of EXITINFO and DORINFO are case insensitive. */
+      if(btCount <= 2 && !ODExitCompanion(szFullName,papszFileNames[btCount]))
+      {
+         free(szFullName);
+         continue;
+      }
+#endif
       /* Attempt to open directory. */
       if(ODDirOpen(szFullName, DIR_ATTRIB_NORMAL | DIR_ATTRIB_ARCH, &hDir)
          == kODRCSuccess)
@@ -1692,67 +1900,68 @@ BOOL ODReadExitInfoPrimitive(FILE *pfDropFile, INT nCount)
  */
 INT ODWriteExitInfoPrimitive(FILE *pfDropFile, INT nCount)
 {
+   tODControl *state = odWriteState ? odWriteState : &od_control;
    INT nToReturn;
    DWORD dwActiveMinutes;
    INT nUserTimeLost;
    INT nTimeSubtractedBySysop;
    time_t nCurrentUnixTime;
 
-   pExitInfoRecord->num_calls=od_control.system_calls;
-   ODStringCToPascal(pExitInfoRecord->last_caller,35,od_control.system_last_caller);
-   ODStringCToPascal(pExitInfoRecord->start_date,8,od_control.timelog_start_date);
-   memcpy(pExitInfoRecord->busyperhour, od_control.timelog_busyperhour,
+   pExitInfoRecord->num_calls=state->system_calls;
+   ODStringCToPascal(pExitInfoRecord->last_caller,35,state->system_last_caller);
+   ODStringCToPascal(pExitInfoRecord->start_date,8,state->timelog_start_date);
+   memcpy(pExitInfoRecord->busyperhour, state->timelog_busyperhour,
       sizeof(pExitInfoRecord->busyperhour));
-   memcpy(pExitInfoRecord->busyperday, od_control.timelog_busyperday,
+   memcpy(pExitInfoRecord->busyperday, state->timelog_busyperday,
       sizeof(pExitInfoRecord->busyperday));
-   ODStringCToPascal(pExitInfoRecord->uname,35,od_control.user_name);
-   ODStringCToPascal(pExitInfoRecord->uloc,25,od_control.user_location);
-   ODStringCToPascal(pExitInfoRecord->password,15,od_control.user_password);
-   ODStringCToPascal(pExitInfoRecord->dataphone,12,od_control.user_dataphone);
-   ODStringCToPascal(pExitInfoRecord->homephone,12,od_control.user_homephone);
-   ODStringCToPascal(pExitInfoRecord->lasttime,5,od_control.user_lasttime);
-   ODStringCToPascal(pExitInfoRecord->lastdate,8,od_control.user_lastdate);
-   memcpy(&pExitInfoRecord->attrib,&od_control.user_attribute,5);
-   pExitInfoRecord->credit=(WORD)od_control.user_net_credit;
-   pExitInfoRecord->pending=(WORD)od_control.user_pending;
-   pExitInfoRecord->posted=(WORD)od_control.user_messages;
-   pExitInfoRecord->lastread=(WORD)od_control.user_lastread;
-   pExitInfoRecord->sec=(WORD)od_control.user_security;
-   pExitInfoRecord->nocalls=(WORD)od_control.user_numcalls;
-   pExitInfoRecord->ups=(WORD)od_control.user_uploads;
-   pExitInfoRecord->downs=(WORD)od_control.user_downloads;
-   pExitInfoRecord->upk=(WORD)od_control.user_upk;
-   pExitInfoRecord->downk=(WORD)od_control.user_downk;
-   pExitInfoRecord->todayk=(WORD)od_control.user_todayk;
-   memcpy(&pExitInfoRecord->elapsed,&od_control.user_time_used,6);
-   pExitInfoRecord->group = (BYTE)od_control.user_group;
-   pExitInfoRecord->xirecord=(WORD)od_control.user_xi_record;
-   pExitInfoRecord->status=od_control.event_status;
-   pExitInfoRecord->status=od_control.event_status;
-   ODStringCToPascal(pExitInfoRecord->starttime,5,od_control.event_starttime);
-   memcpy(&pExitInfoRecord->errorlevel,&od_control.event_errorlevel,3);
-   ODStringCToPascal(pExitInfoRecord->lasttimerun,8,od_control.event_last_run);
-   memcpy(&pExitInfoRecord->netmailentered,&od_control.user_netmailentered,2);
-   ODStringCToPascal(pExitInfoRecord->logintime,5,od_control.user_logintime);
-   ODStringCToPascal(pExitInfoRecord->logindate,8,od_control.user_logindate);
+   ODStringCToPascal(pExitInfoRecord->uname,35,state->user_name);
+   ODStringCToPascal(pExitInfoRecord->uloc,25,state->user_location);
+   ODStringCToPascal(pExitInfoRecord->password,15,state->user_password);
+   ODStringCToPascal(pExitInfoRecord->dataphone,12,state->user_dataphone);
+   ODStringCToPascal(pExitInfoRecord->homephone,12,state->user_homephone);
+   ODStringCToPascal(pExitInfoRecord->lasttime,5,state->user_lasttime);
+   ODStringCToPascal(pExitInfoRecord->lastdate,8,state->user_lastdate);
+   memcpy(&pExitInfoRecord->attrib,&state->user_attribute,5);
+   pExitInfoRecord->credit=(WORD)state->user_net_credit;
+   pExitInfoRecord->pending=(WORD)state->user_pending;
+   pExitInfoRecord->posted=(WORD)state->user_messages;
+   pExitInfoRecord->lastread=(WORD)state->user_lastread;
+   pExitInfoRecord->sec=(WORD)state->user_security;
+   pExitInfoRecord->nocalls=(WORD)state->user_numcalls;
+   pExitInfoRecord->ups=(WORD)state->user_uploads;
+   pExitInfoRecord->downs=(WORD)state->user_downloads;
+   pExitInfoRecord->upk=(WORD)state->user_upk;
+   pExitInfoRecord->downk=(WORD)state->user_downk;
+   pExitInfoRecord->todayk=(WORD)state->user_todayk;
+   memcpy(&pExitInfoRecord->elapsed,&state->user_time_used,6);
+   pExitInfoRecord->group = (BYTE)state->user_group;
+   pExitInfoRecord->xirecord=(WORD)state->user_xi_record;
+   pExitInfoRecord->status=state->event_status;
+   pExitInfoRecord->status=state->event_status;
+   ODStringCToPascal(pExitInfoRecord->starttime,5,state->event_starttime);
+   memcpy(&pExitInfoRecord->errorlevel,&state->event_errorlevel,3);
+   ODStringCToPascal(pExitInfoRecord->lasttimerun,8,state->event_last_run);
+   memcpy(&pExitInfoRecord->netmailentered,&state->user_netmailentered,2);
+   ODStringCToPascal(pExitInfoRecord->logintime,5,state->user_logintime);
+   ODStringCToPascal(pExitInfoRecord->logindate,8,state->user_logindate);
 
    /* Calculate new time limit based on how time was adjusted during door's */
    /* execution.                                                            */
    nCurrentUnixTime = time(NULL);
-   if(ODGetElapsedMinutes(&dwActiveMinutes, nStartupUnixTime,
+   if(state != odHostControl && ODGetElapsedMinutes(&dwActiveMinutes, nStartupUnixTime,
       nCurrentUnixTime))
    {
-      nUserTimeLost = (nInitialRemaining - od_control.user_timelimit);
+      nUserTimeLost = (nInitialRemaining - state->user_timelimit);
       nTimeSubtractedBySysop = nUserTimeLost - (int)dwActiveMinutes;
       pExitInfoRecord->timelimit -= nTimeSubtractedBySysop;
    }
 
-   pExitInfoRecord->loginsec = (DWORD)od_control.user_loginsec;
-   pExitInfoRecord->net_credit = od_control.user_account_credit;
-   pExitInfoRecord->userrecord = od_control.user_num;
-   pExitInfoRecord->readthru = (WORD)od_control.user_readthru;
-   pExitInfoRecord->numberpages = (WORD)od_control.user_numpages;
-   pExitInfoRecord->downloadlimint = (WORD)od_control.user_downlimit;
+   pExitInfoRecord->loginsec = (DWORD)state->user_loginsec;
+   pExitInfoRecord->net_credit = state->user_account_credit;
+   pExitInfoRecord->userrecord = state->user_num;
+   pExitInfoRecord->readthru = (WORD)state->user_readthru;
+   pExitInfoRecord->numberpages = (WORD)state->user_numpages;
+   pExitInfoRecord->downloadlimint = (WORD)state->user_downlimit;
 
    ODExitInfoPrimitiveEndian(pExitInfoRecord, FALSE);
    nToReturn=(fwrite(pExitInfoRecord,1,nCount,pfDropFile) == (size_t)nCount);

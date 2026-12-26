@@ -94,7 +94,41 @@ static void records_close_failure(void)
    UT_ASSERT_EQ_INT(71, errno);
 }
 
+#define UT_CUSTOM_MOCK_ODCommitReturn
+#define UT_CUSTOM_MOCK_ODDropFileRecordWriteFailure
+static BOOL commit_ok;
+BOOL utm_ODCommitReturn(const char *p,const tODHostImage *image,FILE *a,FILE *b,BOOL binary)
+{ return commit_ok; }
+static void utm_ODDropFileRecordWriteFailure(tODDropFileWriter *p) { p->nErrorCode=ERR_GENERALFAILURE; }
+static void stage(void)
+{
+   tODDropFileWriter writer;
+   static tODControl original;
+   odHostControl = &original;
+   odWriteState = &original;
+   writer.pFile=(FILE *)&writer; writer.nErrorCode=ERR_NONE;
+   UT_ASSERT(utt_ODDropFileClose(&writer));
+   UT_ASSERT_EQ_PTR(&writer,initialProjection);
+   odWriteState = &od_control;
+   ut_close_result = 0;
+   writer.pFile=(FILE *)&writer;
+   UT_ASSERT(!utt_ODDropFileClose(&writer));
+   commit_ok=TRUE;
+   od_control.od_extended_info=TRUE;
+   writer.nErrorCode=ERR_NONE;
+   writer.pFile=(FILE *)&writer;
+   UT_ASSERT(utt_ODDropFileClose(&writer));
+   writer.pFile=(FILE *)&writer;
+   writer.nErrorCode=ERR_FILEOPEN;
+   UT_ASSERT(!utt_ODDropFileClose(&writer));
+   initialProjection = NULL;
+   writer.nErrorCode=ERR_NONE;
+   writer.pFile=(FILE *)&writer;
+   UT_ASSERT(!utt_ODDropFileClose(&writer));
+   odHostControl = odWriteState = NULL;
+}
 static const UTTestCase ut_cases[] = {
+   {"stage", stage},
    {"missing stream", reports_a_preexisting_failure_without_a_stream},
    {"close success", closes_successfully},
    {"write failure wins", preserves_write_failure_over_close_failure},

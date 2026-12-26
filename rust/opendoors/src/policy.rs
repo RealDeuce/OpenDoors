@@ -283,7 +283,8 @@ impl DoorBuilder {
         self.features.push((feature, false));
         self
     }
-    /// Read SYSINFO.DAT or USERINFO.DAT alongside a directly opened DOOR.SYS. Defaults to true.
+    /// Read SYSINFO.DAT or USERINFO.DAT alongside a complete Wildcat-style DOOR.SYS.
+    /// Defaults to true for direct and saved startup.
     pub fn wildcat_companions(mut self, enabled: bool) -> Self {
         self.wildcat_companions = Some(enabled);
         self

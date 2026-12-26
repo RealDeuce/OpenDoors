@@ -149,7 +149,7 @@ try {
         bool dor = scenario == "dorinfo";
         auto& r = source.emplace(argv[3], dor ? drop_format::dorinfo : drop_format::gap);
         assert(r.node() == (dor ? "10" : "7") && r.name() == (dor ? "CaLLeR" : "Caller"));
-        assert(!std::remove(argv[3]));
+        if (dor) assert(!std::remove(argv[3]));
     }
     auto d = source ? builder.open_from(*source) : builder.open();
     source.reset();

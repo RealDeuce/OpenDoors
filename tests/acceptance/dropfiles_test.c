@@ -64,7 +64,7 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
       if(record->format != type || strcmp(record->name, user) ||
          (type == DOORSYS_DRWY && strcmp(record->connection, "local")) ||
          (type == DOORSYS_WILDCAT && strcmp(record->alias, "Fixture Alias")) ||
-         remove(name))
+         (type == DOOR32SYS && remove(name)))
          return 0;
       od_init_from(record);
       od_free_dropfile(record);
@@ -108,6 +108,7 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
       if(!od_control.od_force_local) return 0;
 #endif
    }
+   if(type == CHAINTXT && !negative && inspect) ++od_control.user_timelimit;
    if(od_control.od_extended_info)
       od_control.system_calls++;
    fprintf(stderr, "%s: shutting down\n", name);
@@ -131,7 +132,7 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
          return 0;
       }
       if(!od_get_dropfile_source(written, &source) || !source.seconds ||
-         strcmp(source.seconds, negative ? "    -180.00" : "    2760.00")) return 0;
+         strcmp(source.seconds, negative ? "    -180.00" : inspect ? "    2820.78" : "   2760.78")) return 0;
       od_free_dropfile(written);
    }
    if(type == TRIBBSSYS || type == CHAINTXT || type == SFDOORSDAT ||
@@ -186,7 +187,7 @@ static int TestChain(void)
    const char *lines[] = {
       "00017", "Fixture Alias", "Fixture Caller", "N0CALL", "unused", "M",
       "unused", "01/01/80", "100", "30", "42", "0", "0", "1", "0",
-      "2760", "unused", "unused", "unused", "KB", "0", "unused",
+      "   2760.78", "unused", "unused", "unused", "KB", "0", "unused",
       "secret", "unused", "unused", "unused", "unused", "unused", "unused",
       "N,8,1"
    };
@@ -263,19 +264,19 @@ static void FillGap(const char **lines, size_t count)
 
 static int TestSysInfo(void)
 {
-   const char *primary[31];
+   const char *primary[52];
    static const char *const extra[] = {
       "My Station", "LOCAL", "03", "No", "Yes", "027", "0014", "08",
       " 9 ", "010", "0091", "65535", "-2", "Y", "", "016", "017", "018"
    };
    static const char expected[] =
-      "My Station\r\nLOCAL\r\n03\r\nN\r\nY\r\n28\r\n14\r\n08\r\n 9 \r\n010\r\n"
-      "91\r\n-1\r\n-2\r\nN\r\n\r\n016\r\n017\r\n018\r\n";
+      "My Station\nLOCAL\n03\nNo\nYes\n28\n0014\n08\n 9 \n010\n"
+      "0091\n65535\n-2\nY\n\n016\n017\n018\n";
    FILE *file;
    char data[sizeof(expected)];
    size_t count;
-   FillGap(primary, 31);
-   if(!WriteLines("door.sys", primary, 31) || !WriteLines("SYSINFO.DAT", extra, 18))
+   FillGap(primary, 52);
+   if(!WriteLines("door.sys", primary, 52) || !WriteLines("SYSINFO.DAT", extra, 18))
       return 0;
    ODTestConfigureLocal();
    od_control.od_force_local = FALSE;
@@ -283,7 +284,7 @@ static int TestSysInfo(void)
    strcpy(od_control.info_path, "door.sys");
    od_control.od_maxtime = 20;
    od_init();
-   if(!ODTestCheck(od_control.od_info_type == DOORSYS_GAP && !od_control.od_extended_info
+   if(!ODTestCheck(od_control.od_info_type == DOORSYS_WILDCAT && !od_control.od_extended_info
          && !strcmp(od_control.user_name, "Fixture Caller") && od_control.user_security == 42
          && !strcmp(od_control.system_name, "My Station") && !od_control.user_ansi
          && od_control.user_error_free && od_control.user_msg_area == 91
@@ -292,7 +293,7 @@ static int TestSysInfo(void)
       return 0;
    ++od_control.user_timelimit;
    od_exit(5, FALSE);
-   file = fopen("SYSINFO.DAT", "rb");
+   file = fopen("SYSINFO.DAT", "r");
    if(!file) return 0;
    count = fread(data, 1, sizeof(data), file);
    fclose(file);
@@ -302,27 +303,27 @@ static int TestSysInfo(void)
 
 static int TestUserInfo(void)
 {
-   const char *primary[31];
+   const char *primary[52];
    static const char *const extra[] = {
-      "Other Caller", "LOCAL", "8", "N", "Y", "14:22 02/22/91", "14:28 02/22/91",
+      "Fixture Caller", "LOCAL", "8", "N", "Y", "14:22 02/22/91", "14:28 02/22/91",
       "27", "N", "11", "2", "NEWUSER", "60", "1", "TheBoss", "N", "15", "70000"
    };
    static const char expected[] =
-      "Other Caller\r\nLOCAL\r\n8\r\nN\r\nY\r\n14:22 02/22/91\r\n14:28 02/22/91\r\n"
-      "28\r\nN\r\n12\r\n2\r\nNEWUSER\r\n60\r\n1\r\nUpdated\r\nY\r\n16\r\n70001\r\n";
+      "Fixture Caller\nLOCAL\n8\nN\nY\n14:22 02/22/91\n14:28 02/22/91\n"
+      "28\nN\n12\n2\nNEWUSER\n60\n1\nUpdated\nY\n16\n70001\n";
    FILE *file;
    char data[sizeof(expected)];
    size_t count;
-   FillGap(primary, 31);
-   if(!WriteLines("door.sys", primary, 31) || !WriteLines("USERINFO.DAT", extra, 18))
+   FillGap(primary, 52);
+   if(!WriteLines("door.sys", primary, 52) || !WriteLines("USERINFO.DAT", extra, 18))
       return 0;
    ODTestConfigureLocal();
    od_control.od_force_local = FALSE;
    od_control.od_disable &= ~DIS_INFOFILE;
    strcpy(od_control.info_path, "door.sys");
    od_init();
-   if(!ODTestCheck(od_control.od_info_type == DOORSYS_GAP && !od_control.od_extended_info
-         && !strcmp(od_control.user_name, "Other Caller") && od_control.user_security == 42
+   if(!ODTestCheck(od_control.od_info_type == DOORSYS_WILDCAT && !od_control.od_extended_info
+         && !strcmp(od_control.user_name, "Fixture Caller") && od_control.user_security == 42
          && !strcmp(od_control.user_handle, "TheBoss") && !od_control.user_ansi
          && od_control.user_error_free && od_control.user_msg_area == 11
          && od_control.user_timelimit == 27 && od_control.user_downloads == 15
@@ -335,7 +336,7 @@ static int TestUserInfo(void)
    ++od_control.user_downk;
    strcpy(od_control.user_handle, "Updated");
    od_exit(2, TRUE);
-   file = fopen("USERINFO.DAT", "rb");
+   file = fopen("USERINFO.DAT", "r");
    if(!file) return 0;
    count = fread(data, 1, sizeof(data), file);
    fclose(file);
@@ -376,8 +377,6 @@ static int TestWildcat(void)
       !RunDropFile("door.sys", DOORSYS_WILDCAT, "Fixture Caller", TRUE)) return 0;
    file = fopen("door.sys","r");
    if(!file) return 0;
-   lines[9] = "FIXTURE CALLER";
-   lines[extended ? 37 : 35] = "FIXTURE ALIAS";
    for(i = 0; i < count; ++i)
    {
       if(!fgets(line,sizeof(line),file)) break;
@@ -545,8 +544,11 @@ static int WriteCanonicalExitInfo(size_t size)
       return(0);
    /* The historical records are little-endian and byte packed.  num_calls
     * begins at byte two in every EXITINFO variant. */
-   if(size >= 6)
+   if(size >= 452)
    {
+      bytes[241] = 14;
+      memcpy(bytes + 242, "Fixture Caller", 14);
+      bytes[size >= 2363 ? 691 : 373] = 42;
       bytes[2] = 0x78;
       bytes[3] = 0x56;
       bytes[4] = 0x34;
@@ -677,6 +679,8 @@ static int TestWidths(char **argv)
       && od_control.user_timelimit == 60;
    od_exit(0, FALSE);
    if(!i || !tribbs) return i;
+   memset(name, '1', width);
+   memset(alias, '2', width);
    f = fopen(path, "r");
    if(!f) return 0;
    for(i = 0; i < 20; ++i)

@@ -19,7 +19,7 @@ int utm_stricmp(const char *a, const char *b) { return compare(a,b); }
 #define UT_CUSTOM_MOCK_ODLaunchNode
 #define UT_CUSTOM_MOCK_strncasecmp
 #define UT_CUSTOM_MOCK_strnicmp
-static INT utm_ODLaunchNode(const char *name) { return name[7] == '!' ? -1 : 1; }
+INT utm_ODLaunchNode(const char *name) { return name[7] == '!' ? -1 : 1; }
 #ifdef ODPLAT_NIX
 int utm_strncasecmp(const char *a, const char *b, size_t n)
 #else
