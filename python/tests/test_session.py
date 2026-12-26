@@ -143,6 +143,7 @@ class Sessions(unittest.TestCase):
                 assert not door.launch_settings.silent
                 door.set_silent(True)
             assert door.writeback_error == 0
+            assert door.writeback_info.code == 0 and door.writeback_info.path is None
             info = door.exit_info
             assert seen == [info] and info == exit_info()
             assert info.reason is ExitReason.EXPLICIT and info.errorlevel == 0
@@ -745,6 +746,44 @@ class Sessions(unittest.TestCase):
                 assert d.user.name == "Fixture Caller"
         """)
 
+    def test_writeback_target(self):
+        node = self.wildcat_primary()
+        primary = node / "door.sys"
+        original = primary.read_bytes()
+        companion = node / "SYSINFO.DAT"
+        initial = b"Station\nLOCAL\n8\nR\nN\n27\n" + b"0\n"*13
+        for stale in (False, True):
+            companion.write_bytes(initial)
+            self.child(f"stale = {stale}\n" + textwrap.dedent(r"""
+                import errno
+                from datetime import timedelta
+                from pathlib import Path
+                from opendoors import Door, NativeError, WritebackIssue
+                node = Path("node" * 20)
+                companion = node / "SYSINFO.DAT"
+                try:
+                    with Door(silent=True, drop=node / "door.sys") as d:
+                        d.time_remaining = timedelta(minutes=26)
+                        if stale:
+                            companion.write_bytes(b"new host record")
+                        else:
+                            (node / "SYSINFO.DAT.od-new").write_bytes(b"busy")
+                except NativeError:
+                    info = d.writeback_info
+                    assert info.path == companion and info.code == d.writeback_error, info
+                    assert info.issue == (WritebackIssue.STALE if stale else WritebackIssue.IO), info
+                    if not stale:
+                        assert info.system_error == errno.EEXIST, info
+                else:
+                    raise AssertionError("missing writeback failure")
+            """))
+            self.assertEqual(primary.read_bytes(), original)
+            self.assertEqual(companion.read_bytes(), b"new host record" if stale else initial)
+            if not stale:
+                blocker = node / "SYSINFO.DAT.od-new"
+                self.assertEqual(blocker.read_bytes(), b"busy")
+                blocker.unlink()
+
     def test_stale_saved_primary_with_companion(self):
         node = self.wildcat_primary()
         primary = node / "door.sys"
@@ -770,6 +809,12 @@ class Sessions(unittest.TestCase):
                 except NativeError as e:
                     assert e.operation == "shutdown"
                     assert d.writeback_error
+                    import errno
+                    from opendoors import WritebackIssue
+                    info = d.writeback_info
+                    assert info.issue == WritebackIssue.STALE, info
+                    assert info.path == primary and info.code == d.writeback_error
+                    assert info.system_error == (errno.ENOENT if missing else None), info
                 else:
                     raise AssertionError("silent accounting failure")
             """))

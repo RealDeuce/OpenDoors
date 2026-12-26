@@ -12,7 +12,7 @@ from types import TracebackType
 from typing import Any, Never, Self, TypeVar, Unpack, overload
 
 from . import (
-    Color, Connection, Door, Encoding, ExitInfo, Inactivity, InputEvent, Key, Notification, OwnershipError,
+    Color, Connection, Door, Encoding, ExitInfo, WritebackInfo, Inactivity, InputEvent, Key, Notification, OwnershipError,
     Path, SystemInfo, TelnetBinary, Terminal, TimeBudget, TimeRemaining, TimedInput, User, _ErrorPolicy, _Line,
     _Startup, _milliseconds, _native, _number,
 )
@@ -208,6 +208,11 @@ class AsyncDoor:
         await self.shutdown(hangup=True)
 
     notify_hangup = staticmethod(Door.notify_hangup)
+
+    @property
+    def writeback_info(self) -> WritebackInfo | None:
+        """Read the accounting result without scheduling work."""
+        return self._owner.door.writeback_info
 
     @property
     def writeback_error(self) -> int | None:

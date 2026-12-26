@@ -37,6 +37,7 @@ __all__ = [
     "Connection", "ConsolePersonality", "CustomLine", "CustomLogin", "Destination",
     "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileError", "DropIssue", "DropFileFormat", "DropFileInfo", "DropRecord", "DropSource", "DropTransport", "LaunchInfo", "InvalidInput",
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitInfo", "ExitLevels",
+    "WritebackInfo", "WritebackIssue", "writeback_info",
     "ExitReason", "TimeSource", "TimeBudget", "exit_info", "writeback_error", "add_arguments", "fit_text", "is_stream_socket",
     "EofPolicy", "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
     "ChoicePage", "Pager", "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "API_REVISION", "Selection", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
@@ -1135,6 +1136,31 @@ class ExitInfo:
     rip: bool
 
 
+class WritebackIssue(IntEnum):
+    """Outcome of the BBS update."""
+    OK = 0
+    STALE = 1
+    IO = 2
+
+
+@dataclass(frozen=True)
+class WritebackInfo:
+    """Accounting result with the host path and C runtime error when available."""
+    code: int
+    issue: WritebackIssue
+    path: FilePath | None
+    system_error: int | None
+
+
+def writeback_info() -> WritebackInfo | None:
+    """Return the completed accounting result, or None while pending."""
+    result = _native.writeback_info()
+    if result is None:
+        return None
+    code, issue, path, reason = result
+    return WritebackInfo(code, WritebackIssue(issue), FilePath(path) if path else None, reason)
+
+
 def writeback_error() -> int | None:
     """Native writeback error after shutdown, zero on success or skip, None until ready."""
     return _native.writeback_error()
@@ -1690,6 +1716,11 @@ class Door:
     def hangup(self) -> None:
         """End the caller's connection and close this door."""
         self._finish(True)
+
+    @property
+    def writeback_info(self) -> WritebackInfo | None:
+        """Read this session's final accounting result."""
+        return writeback_info() if self._owner is not None and self._owner[0] == os.getpid() else None
 
     @property
     def writeback_error(self) -> int | None:

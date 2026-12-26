@@ -1643,6 +1643,11 @@ fn decode(enc: &Value<'_>, data: &[u8]) -> PyResult<String> {
     Encoding::read(enc)?.decode(data).map_err(translate)
 }
 #[pyfunction]
+fn writeback_info() -> Option<(i32, u8, Option<PathBuf>, Option<i32>)> {
+    od::writeback_info().map(|info| (info.code, info.issue as u8, info.path, info.system_error))
+}
+
+#[pyfunction]
 fn writeback_error() -> Option<i32> {
     od::writeback_error()
 }
@@ -1681,6 +1686,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("HEADER_VERSION", od::HEADER_VERSION)?;
     m.add("USAGE", od::USAGE)?;
     m.add_function(wrap_pyfunction!(writeback_error, m)?)?;
+    m.add_function(wrap_pyfunction!(writeback_info, m)?)?;
     m.add_function(wrap_pyfunction!(exit_info, m)?)?;
     m.add_function(wrap_pyfunction!(encode, m)?)?;
     m.add_function(wrap_pyfunction!(is_stream_socket, m)?)?;

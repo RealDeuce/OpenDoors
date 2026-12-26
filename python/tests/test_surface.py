@@ -6,7 +6,7 @@ import opendoors
 # Rust's backend disposition table in rust/contract.tsv owns the C mapping.
 # Each group names an installed-wheel test and the operations it exercises.
 OWNERS = {
-    "Sessions.test_exit_snapshot": "exit_info writeback_error set_silent set_door_time_limit set_door_deadline "
+    "Sessions.test_exit_snapshot": "exit_info writeback_error writeback_info set_silent set_door_time_limit set_door_deadline "
                                    "effective_time set_door_messages clear_door_deadline",
     "Sessions.test_application_args": "from_namespace",
     "Sessions.test_local": "from_args user println poll",
@@ -65,7 +65,7 @@ class Surface(unittest.TestCase):
             ColorWord CommMethod Communications ConfigKeyword Connection ConsolePersonality
             CustomLine CustomLogin Destination Disconnected DisplayStyle Door DoorError
             DropFileError DropIssue DropFileFormat DropFileInfo DropRecord DropSource DropTransport LaunchInfo InvalidInput EditAction EditedField EditedText Encoding EventStatus
-            ExitInfo ExitReason TimeSource TimeBudget exit_info writeback_error add_arguments fit_text is_stream_socket ExitLevels EofPolicy ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Geometry SizeSource Graphics GraphicsMode
+            ExitInfo ExitReason TimeSource TimeBudget exit_info writeback_error writeback_info WritebackInfo WritebackIssue add_arguments fit_text is_stream_socket ExitLevels EofPolicy ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Geometry SizeSource Graphics GraphicsMode
             HEADER_VERSION API_REVISION Selection Inactivity InitializationError InputEvent InputMode InputSource Key
             KeyKind LaunchOverrides LaunchSettings LegacySettings LineSettings ListingColors LocalScreen LocalTerminal LogMessage
             MenuAction MenuResult MissingFile MouseButtons MultilineOptions NativeError

@@ -105,16 +105,20 @@ class Callers(unittest.TestCase):
         child = program("""
             import sys
             from pathlib import Path
-            from opendoors import Door, ExitReason, SessionEnded
+            from opendoors import Door, ExitReason, SessionEnded, WritebackIssue, writeback_info
             try:
                 with Door.from_args(silent=True) as d:
-                    assert d.writeback_error is None
+                    assert d.writeback_error is None and d.writeback_info is None
                     Path(sys.argv[2]).write_bytes(b"replacement")
                     d.print("Ready")
                     d.read_char()
             except SessionEnded:
                 assert d.exit_info.reason == ExitReason.CARRIER_LOST
                 assert d.writeback_error
+                info = d.writeback_info
+                assert info == writeback_info() and info.code == d.writeback_error
+                assert info.issue is WritebackIssue.STALE and info.path == Path(sys.argv[2])
+                assert info.system_error is None
             else:
                 raise AssertionError("expected disconnect")
         """)
