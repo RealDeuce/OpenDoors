@@ -781,3 +781,5 @@ constant	OD_SIZE_SUPPLIED	windows,unix,dos16,dos32	adapter	Geometry and source o
 constant	OD_SIZE_DETECTED	windows,unix,dos16,dos32	adapter	Geometry and source of each dimension	check_abi.py,caller.rs
 type	tODGeometry	windows,unix,dos16,dos32	adapter	Geometry and source of each dimension	check_abi.py,caller.rs
 function	od_poll_input	windows,unix,dos16,dos32	adapter	Incremental translated events with arrival times	check_abi.py,input.rs
+function	od_pause	windows,unix,dos16,dos32	adapter	Any-key and Enter pauses and paged selection	check_abi.py,input.rs
+function	od_select	windows,unix,dos16,dos32	adapter	Any-key and Enter pauses and paged selection	check_abi.py,input.rs

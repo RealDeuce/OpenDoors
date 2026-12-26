@@ -311,6 +311,17 @@ int main(int argc, char **argv)
       assert(g.column_source == g.row_source && g.page_source == g.row_source);
    }
    od_disp_str("Ren\202e `%> ");
+   if(!strcmp(scenario, "choices"))
+   {
+      tODReadOptions o = {0};
+      const char *items[] = {"One","Two","Three"};
+      WORD i;
+      DWORD key;
+      assert(od_pause(&key, "Any?", FALSE, &o)==OD_READ_OK && key==0);
+      assert(od_pause(&key, "Enter?", TRUE, &o)==OD_READ_OK && key==13);
+      assert(od_select(&i, items, 3, 2, &o)==OD_READ_OK && i==2);
+      assert(od_select(&i, items, 1, 1, &o)==OD_READ_CANCELLED);
+   }
    if(!strcmp(scenario, "frame"))
    {
       tODInputEvent event;

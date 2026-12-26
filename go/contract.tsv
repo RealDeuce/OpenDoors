@@ -217,3 +217,4 @@ function	adapter	bridge	Geometry and source of each dimension	TestCaller	od_get_
 constant	adapter	bridge	Geometry and source of each dimension	TestCaller	OD_SIZE_DEFAULT OD_SIZE_SUPPLIED OD_SIZE_DETECTED
 type	adapter	bridge	Geometry and source of each dimension	TestCaller	tODGeometry
 function	adapter	bridge	Incremental translated events with arrival times	TestInput	od_poll_input
+function	adapter	bridge	Any-key and Enter pauses and paged selection	TestInput	od_pause od_select

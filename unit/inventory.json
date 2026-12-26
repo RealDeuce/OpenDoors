@@ -3182,6 +3182,32 @@
             "dos32"
           ],
           "test": null
+        },
+        {
+          "name": "od_pause",
+          "signature_line": 1171,
+          "body_line": 1175,
+          "end_line": 1224,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "od_select",
+          "signature_line": 1224,
+          "body_line": 1228,
+          "end_line": 1282,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
         }
       ]
     },

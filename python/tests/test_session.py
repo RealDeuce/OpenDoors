@@ -854,7 +854,9 @@ class Sessions(unittest.TestCase):
                 else:
                     raise AssertionError("accepted truncated number")
                 assert d.read_int(0,20,default=0) == 0
-        """)], input=b"ac\x08bd\rya\r\nb\r\nc\r\nd\r\nx\r0200\r\n\r\n", capture_output=True,
+                assert d.pause() == "x"
+                assert d.select(["a", "b"]) == 1
+        """)], input=b"ac\x08bd\rya\r\nb\r\nc\r\nd\r\nx\r0200\r\n\r\nx2", capture_output=True,
             env=env, cwd=self.root, timeout=5)
         self.assertEqual(result.returncode, 0, result)
 

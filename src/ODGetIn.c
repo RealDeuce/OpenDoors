@@ -1169,3 +1169,114 @@ static void ODShiftSeq(int chars)
    }
    *out=*in;
 }
+
+ODAPIDEF INT ODCALL od_pause(DWORD *key, const char *message,
+   BOOL enter_only, const tODReadOptions *options)
+{
+   tODInputEvent event;
+   tODInputDeadline end;
+   const tODInputDeadline *deadline = NULL;
+   INT status = OD_READ_ERROR;
+   DWORD c = 0;
+
+   if(!key || !options ||
+      ((options->flags & OD_READ_DEADLINE) && options->milliseconds >= 1000))
+   {
+      od_control.od_error = ERR_PARAMETER;
+      return OD_READ_ERROR;
+   }
+   if(options->flags & OD_READ_DEADLINE)
+   {
+      end.dwSeconds = options->seconds;
+      end.wMilliseconds = options->milliseconds;
+      deadline = &end;
+   }
+   OD_API_ENTRY();
+   if(options->flags & OD_READ_LOCAL_CR) abPromptCR[0] = TRUE;
+   if(options->flags & OD_READ_REMOTE_CR) abPromptCR[1] = TRUE;
+   if(!message)
+      message = enter_only ? od_control.od_press_key : "Press any key to continue";
+   if(message && *message) od_disp_str(message);
+   while(eODLifecycleState == kODLifecycleActive)
+   {
+      if(!ODReadInput(&event, OD_NO_TIMEOUT, GETIN_UNICODE | GETIN_RAWCTRL,
+            deadline, FALSE))
+      {
+         if(deadline) status = OD_READ_TIMEOUT;
+         break;
+      }
+      c = event.EventType == EVENT_CHARACTER ? event.dwCodePoint : 0;
+      if(c == '\r' || c == '\n')
+      {
+         int source = event.bFromRemote && !od_control.od_force_local && od_control.baud != 0;
+         abPromptCR[source] = c == '\r';
+         c = '\r';
+      }
+      else if(enter_only) continue;
+      od_disp_str("\r\n");
+      status = OD_READ_OK;
+      break;
+   }
+   OD_API_EXIT();
+   if(eODLifecycleState != kODLifecycleActive) return OD_READ_ERROR;
+   if(status == OD_READ_OK) *key = c;
+   return status;
+}
+
+ODAPIDEF INT ODCALL od_select(WORD *index, const char *const *items,
+   WORD count, WORD page_size, const tODReadOptions *options)
+{
+   tODReadOptions o;
+   WORD start = 0, n, i;
+   char prefix[4] = "1. ", keys[13], answer[2];
+   INT status;
+
+   if(!index || !items || !count || !page_size || page_size > 9 || !options)
+      goto invalid;
+   for(i = 0; i < count; ++i)
+      if(!items[i]) goto invalid;
+   o = *options;
+   o.flags &= OD_READ_DEADLINE | OD_READ_LOCAL_CR | OD_READ_REMOTE_CR;
+   o.mask = 0;
+   o.cancel = 27;
+   for(;;)
+   {
+      n = count - start;
+      if(n > page_size) n = page_size;
+      for(i = 0; i < n; ++i)
+      {
+         keys[i] = prefix[0] = (char)('1' + i);
+         od_disp_str(prefix);
+         od_disp_str(items[start+i]);
+         od_disp_str("\r\n");
+         if(eODLifecycleState != kODLifecycleActive) return OD_READ_ERROR;
+      }
+      if(start)
+      {
+         keys[i++] = 'P';
+         od_disp_str("[P]rev ");
+      }
+      if(start + n < count)
+      {
+         keys[i++] = 'N';
+         od_disp_str("[N]ext ");
+      }
+      keys[i++] = 'Q';
+      keys[i] = 0;
+      od_disp_str("[Q]uit\r\n");
+      status = od_read_prompt(answer, sizeof(answer), keys, &o);
+      if(status != OD_READ_OK) return status;
+      o.flags &= OD_READ_DEADLINE;
+      if(*answer == 'Q') return OD_READ_CANCELLED;
+      if(*answer == 'P') start -= page_size;
+      else if(*answer == 'N') start += page_size;
+      else
+      {
+         *index = start + (*answer - '1');
+         return OD_READ_OK;
+      }
+   }
+invalid:
+   od_control.od_error = ERR_PARAMETER;
+   return OD_READ_ERROR;
+}

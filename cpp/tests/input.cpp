@@ -138,6 +138,9 @@ int main(int argc, char** argv)
         CHECK(d.answer_with("PQ") == 'Q');
         expect(errc::invalid_input, [&] { d.read_int(5,20); });
         CHECK(d.read_int(0,20,0) == 0);
+        std::string_view items[]{"a","b"};
+        CHECK(d.pause() == U'x');
+        CHECK(d.select(items) == 1);
     } else if (test == "lines") {
         for (auto expected : {"first", "second", "", "last"})
             CHECK(d.read_line(20) == expected);

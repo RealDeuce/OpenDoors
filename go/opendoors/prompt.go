@@ -35,6 +35,53 @@ type IntOptions struct {
 	_       struct{}
 }
 
+// Pause prints a literal prompt and waits for a key or just Enter.
+// Empty text selects the built-in prompt. Extended keys return zero.
+// Only the deadline in o applies.
+func (d *Door) Pause(message string, enterOnly bool, o ReadOptions) (rune, error) {
+	s, err := d.enter()
+	if err != nil {
+		return 0, err
+	}
+	defer s.mu.Unlock()
+	opts, err := s.prepareRead(o)
+	if err != nil {
+		return 0, err
+	}
+	text, err := s.encoded(message)
+	if err != nil {
+		return 0, err
+	}
+	key, status, code := native.Pause(text, enterOnly, opts)
+	return key, s.promptResult(status, code)
+}
+
+// Select shows one to nine labels per page and returns the original
+// zero-based index. Q or Escape returns ErrCancelled. Only the deadline applies.
+func (d *Door) Select(items []string, pageSize int, o ReadOptions) (int, error) {
+	if len(items) < 1 || len(items) > 65535 || pageSize < 1 || pageSize > 9 {
+		return 0, ErrInvalidParameter
+	}
+	s, err := d.enter()
+	if err != nil {
+		return 0, err
+	}
+	defer s.mu.Unlock()
+	opts, err := s.prepareRead(o)
+	if err != nil {
+		return 0, err
+	}
+	labels := make([]string, len(items))
+	for i, item := range items {
+		labels[i], err = s.encoded(item)
+		if err != nil {
+			return 0, err
+		}
+	}
+	index, status, code := native.Select(labels, pageSize, opts)
+	return index, s.promptResult(status, code)
+}
+
 // ReadInt accepts an optional sign and decimal digits in the inclusive range.
 func (d *Door) ReadInt(minimum, maximum int32, o IntOptions) (int32, error) {
 	s, err := d.enter()

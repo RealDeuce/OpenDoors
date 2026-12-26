@@ -182,12 +182,14 @@ fn child() -> Result<()> {
             assert_eq!(d.read_line(1)?, "d");
             assert_eq!(d.read_char(o)?, Some('x'));
             assert_eq!(d.answer_with("PQ", None, o)?, Some('Q'));
-            peer.write_all(b"0200\r\n\r\n")?;
+            peer.write_all(b"0200\r\n\r\nx2")?;
             assert!(matches!(
                 d.read_int(5..=20, None, None, o),
                 Err(Error::InvalidInput)
             ));
             assert_eq!(d.read_int(0..=20, Some(0), None, o)?, Some(0));
+            assert_eq!(d.pause("?", false, o)?, 'x');
+            assert_eq!(d.select(&["a", "b"], 2, o)?, Some(1));
         }
         "lines" => {
             peer.write_all(b"first\r\nsecond\r\n\r\nlast\n")?;

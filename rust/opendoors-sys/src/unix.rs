@@ -965,6 +965,23 @@ unsafe extern "C" {
     pub fn od_init_from(caller: *const tODCaller);
 }
 unsafe extern "C" {
+    pub fn od_pause(
+        key: *mut DWORD,
+        message: *const ::std::os::raw::c_char,
+        enter_only: BOOL,
+        options: *const tODReadOptions,
+    ) -> INT;
+}
+unsafe extern "C" {
+    pub fn od_select(
+        index: *mut WORD,
+        items: *const *const ::std::os::raw::c_char,
+        count: WORD,
+        page_size: WORD,
+        options: *const tODReadOptions,
+    ) -> INT;
+}
+unsafe extern "C" {
     pub fn od_read_integer(
         result: *mut INT32,
         minimum: INT32,

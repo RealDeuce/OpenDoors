@@ -1275,6 +1275,8 @@ od_control;
  *    od_get_key()            - Inputs a key, optionally waiting for next key
  *    od_get_input()          - Obtains next input, with translation
  *    od_get_input_until()    - Obtains input before a session-time deadline
+ *    od_pause()             - Waits for a key or Enter
+ *    od_select()            - Chooses from numbered text pages
  *    od_read_integer()      - Reads a bounded signed decimal integer
  *    od_read_prompt()       - Reads an editable line, character or answer
  *    od_input_str()          - Inputs string of specified length from keyboard
@@ -1403,6 +1405,10 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile(const char *path,
                           INT format, const tODCaller **result);
 ODAPIDEF void ODCALL   od_free_dropfile(const tODCaller *caller);
 ODAPIDEF void ODCALL   od_init_from(const tODCaller *caller);
+ODAPIDEF INT ODCALL    od_pause(DWORD *key, const char *message,
+                          BOOL enter_only, const tODReadOptions *options);
+ODAPIDEF INT ODCALL    od_select(WORD *index, const char *const *items,
+                          WORD count, WORD page_size, const tODReadOptions *options);
 ODAPIDEF INT ODCALL    od_read_integer(INT32 *result, INT32 minimum,
                           INT32 maximum, const char *invalid,
                           const tODReadOptions *options);

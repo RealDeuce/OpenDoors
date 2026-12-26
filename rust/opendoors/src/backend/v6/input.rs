@@ -202,6 +202,74 @@ impl Session {
         }
     }
 
+    pub(crate) fn pause(
+        &mut self,
+        message: &str,
+        enter_only: bool,
+        options: crate::ReadOptions,
+    ) -> Result<char> {
+        let o = self.prepare_read(options, false, None)?;
+        let prompt = std::ffi::CString::new(text::encode(message, self.errors)?)
+            .map_err(|_| Error::InvalidParameter("pause message"))?;
+        let mut key = 0;
+        // SAFETY: The prompt, options and writable key live through this call.
+        let (status, code) = self.call(|ptr| unsafe {
+            (*ptr).od_error = 0;
+            sys::od_set_input_utf8((*ptr).od_cp437_to_utf8_out);
+            let rc = sys::od_pause(
+                &mut key,
+                if message.is_empty() {
+                    std::ptr::null()
+                } else {
+                    prompt.as_ptr()
+                },
+                enter_only.into(),
+                &o,
+            );
+            sys::od_set_input_utf8(0);
+            (rc as u32, (*ptr).od_error)
+        })?;
+        self.completed_read(status, code)?;
+        char::from_u32(key).ok_or(Error::Encoding)
+    }
+
+    pub(crate) fn select(
+        &mut self,
+        items: &[&str],
+        page_size: usize,
+        options: crate::ReadOptions,
+    ) -> Result<Option<usize>> {
+        let o = self.prepare_read(options, false, None)?;
+        if !(1..=65535).contains(&items.len()) || !(1..=9).contains(&page_size) {
+            return Err(Error::InvalidParameter("selection size"));
+        }
+        let labels = items
+            .iter()
+            .map(|s| {
+                std::ffi::CString::new(text::encode(s, self.errors)?)
+                    .map_err(|_| Error::InvalidParameter("selection label"))
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let pointers = labels.iter().map(|s| s.as_ptr()).collect::<Vec<_>>();
+        let mut index = 0;
+        // SAFETY: Both vectors live through the synchronous call. The checked
+        // length fits a WORD and the output index is exclusively borrowed.
+        let (status, code) = self.call(|ptr| unsafe {
+            (*ptr).od_error = 0;
+            sys::od_set_input_utf8((*ptr).od_cp437_to_utf8_out);
+            let rc = sys::od_select(
+                &mut index,
+                pointers.as_ptr(),
+                pointers.len() as u16,
+                page_size as u16,
+                &o,
+            );
+            sys::od_set_input_utf8(0);
+            (rc as u32, (*ptr).od_error)
+        })?;
+        Ok(self.completed_read(status, code)?.then_some(index as usize))
+    }
+
     pub(crate) fn read_int(
         &mut self,
         range: std::ops::RangeInclusive<i32>,

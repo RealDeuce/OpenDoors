@@ -142,6 +142,23 @@ pub struct ReadOptions {
 }
 
 impl Door {
+    /// Wait for any key (extended keys return NUL) or just Enter.
+    /// An empty message selects the built-in prompt. Only the deadline applies.
+    pub fn pause(&mut self, message: &str, enter_only: bool, options: ReadOptions) -> Result<char> {
+        self.session.pause(message, enter_only, options)
+    }
+
+    /// Choose from numbered pages of one to nine labels. Return the original
+    /// zero-based index or None on Q or Escape. Only the deadline applies.
+    pub fn select(
+        &mut self,
+        items: &[&str],
+        page_size: usize,
+        options: ReadOptions,
+    ) -> Result<Option<usize>> {
+        self.session.select(items, page_size, options)
+    }
+
     /// Read a bounded decimal integer. Empty input selects the optional
     /// default. Supply an invalid-input message to retry under the same
     /// deadline, or None to return [Error::InvalidInput].

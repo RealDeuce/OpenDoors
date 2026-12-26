@@ -2227,6 +2227,37 @@ class Door:
             finally:
                 self._after_cr.clear()
 
+    def _prompt_sources(self, deadline: timedelta | None) -> tuple[bool, bool]:
+        if deadline is not None and not isinstance(deadline, timedelta):
+            raise TypeError("deadline must be a timedelta")
+        if deadline is not None and deadline < timedelta():
+            raise ValueError("negative deadline")
+        return InputSource.LOCAL in self._after_cr, InputSource.REMOTE in self._after_cr
+
+    def pause(self, message: str = "", *, enter_only: bool = False,
+              deadline: timedelta | None = None) -> str:
+        """Wait for a key or Enter. Extended keys return a NUL character."""
+        after = self._prompt_sources(deadline)
+        with self._operation() as session:
+            try:
+                return session.pause(message, enter_only, after, deadline)
+            finally:
+                self._after_cr.clear()
+
+    def select(self, items: Sequence[str], *, page_size: int = 9,
+               deadline: timedelta | None = None) -> int | None:
+        """Choose a zero-based index from numbered pages. Q or Escape cancels."""
+        if isinstance(items, str):
+            raise TypeError("expected a sequence of labels")
+        _number("count", len(items), 1, 65535)
+        _number("page_size", page_size, 1, 9)
+        after = self._prompt_sources(deadline)
+        with self._operation() as session:
+            try:
+                return session.select(items, page_size, after, deadline)
+            finally:
+                self._after_cr.clear()
+
     def read_int(self, minimum: int, maximum: int, *, default: int | None = None,
                  invalid: str | None = None, echo: bool = False, newline: bool = False,
                  edit: bool = True, cancel: int = 0, deadline: timedelta | None = None) -> int | None:

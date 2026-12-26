@@ -264,6 +264,19 @@ func main() {
 			}
 		}
 		check(d.Print("Renée `%> "))
+		if scenario == "choices" {
+			items := []string{"One", "Two", "Three"}
+			o := od.ReadOptions{}
+			if value(d.Pause("Any?", false, o)) != 0 || value(d.Pause("Enter?", true, o)) != 13 {
+				panic("pause")
+			}
+			if value(d.Select(items, 2, o)) != 2 {
+				panic("index")
+			}
+			if _, err := d.Select(items[:1], 1, o); err != od.ErrCancelled {
+				panic("cancel")
+			}
+		}
 		if scenario == "frame" {
 			for !value(d.KeyPending()) {
 				check(d.Sleep(time.Millisecond))

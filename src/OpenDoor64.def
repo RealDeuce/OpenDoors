@@ -124,3 +124,5 @@ EXPORTS
    od_terminal_fits @117
    od_get_geometry @118
    od_poll_input @119
+   od_pause @120
+   od_select @121

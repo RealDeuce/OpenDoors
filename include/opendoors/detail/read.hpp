@@ -69,6 +69,49 @@ inline bool door::completed_read(int status)
     return status != OD_READ_CANCELLED;
 }
 
+inline char32_t door::pause(std::string_view message, bool enter_only, read_options options)
+{
+    auto o = prepare_read(options);
+    auto prompt = detail::encode(message, native_.policy);
+    if (prompt.find('\0') != std::string::npos)
+        throw error(errc::invalid_argument, "pause prompt");
+    DWORD key{};
+    completed_read(native_.call([&](auto& c) {
+        od_set_input_utf8(c.od_cp437_to_utf8_out);
+        auto rc = od_pause(&key, prompt.empty() ? nullptr : prompt.c_str(), enter_only, &o);
+        od_set_input_utf8(false);
+        return rc;
+    }));
+    return key;
+}
+
+inline std::optional<std::size_t> door::select(std::span<const std::string_view> items,
+    std::size_t page_size, read_options options)
+{
+    auto o = prepare_read(options);
+    if (items.empty() || items.size() > 65535 || page_size < 1 || page_size > 9)
+        throw error(errc::invalid_argument, "selection size");
+    std::vector<std::string> labels;
+    labels.reserve(items.size());
+    std::vector<const char*> pointers;
+    for (auto item : items) {
+        auto& label = labels.emplace_back(detail::encode(item, native_.policy));
+        if (label.find('\0') != std::string::npos)
+            throw error(errc::invalid_argument, "selection label");
+        pointers.push_back(label.c_str());
+    }
+    WORD index{};
+    auto status = native_.call([&](auto& c) {
+        od_set_input_utf8(c.od_cp437_to_utf8_out);
+        auto rc = od_select(&index, pointers.data(), static_cast<WORD>(items.size()),
+                            static_cast<WORD>(page_size), &o);
+        od_set_input_utf8(false);
+        return rc;
+    });
+    if (!completed_read(status)) return {};
+    return index;
+}
+
 inline std::optional<std::int32_t> door::read_int(std::int32_t minimum, std::int32_t maximum,
     std::optional<std::int32_t> fallback, std::optional<std::string_view> invalid, read_options options)
 {

@@ -20,6 +20,7 @@ CASES = [
     ("geometry", "off", False, 20, 45),
     ("literal", "avatar", False, 20, 45),
     ("fallback", "off", False, 20, 45),
+    ("choices", "off", False, 20, 45),
     ("integer", "off", False, 20, 45),
     ("prompt", "off", True, 20, 45),
     ("limit", "off", False, 20, 40),
@@ -185,6 +186,8 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder):
                     raise TimeoutError("frame on partial Escape")
                 output.extend(peer.recv(1))
                 keys = "[A🔑p".encode()
+            if scenario == "choices":
+                keys = b"\x1b[Ax\r\nnpn21qp"
             if scenario == "integer":
                 keys = b"0200\r\n9999999999999999\n12x\r19\b8\r\n\r\n-2147483648\np"
             if scenario == "prompt":
@@ -317,6 +320,11 @@ def exercise(language, program, case, root):
         equal("temporary color", wire, prompt + b"\x16\x01\x0e" + b"\x16\x01\x04" + b"\x60red\x60%\x82" + b"\x16\x01\x0e!")
     elif scenario == "fallback":
         equal("literal fallback", wire, prompt + b"\x60red\x60%\x82!")
+    elif scenario == "choices":
+        first = b"1. One\r\n2. Two\r\n[N]ext [Q]uit\r\n"
+        last = b"1. Three\r\n[P]rev [Q]uit\r\n"
+        equal("pause and navigation", wire, prompt + b"Any?\r\nEnter?\r\n" +
+              (first + last) * 2 + b"1. One\r\n[Q]uit\r\n")
     elif scenario == "integer":
         equal("whole-number rejection and retry", wire, prompt + b"!!!")
     elif scenario == "prompt":

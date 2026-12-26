@@ -237,3 +237,7 @@ EXPORTS
    od_get_geometry=_od_get_geometry@4 @231
    _od_poll_input@16=_od_poll_input@16 @232
    od_poll_input=_od_poll_input@16 @233
+   _od_pause@16=_od_pause@16 @234
+   od_pause=_od_pause@16 @235
+   _od_select@20=_od_select@20 @236
+   od_select=_od_select@20 @237

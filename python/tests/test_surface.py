@@ -14,7 +14,7 @@ OWNERS = {
     "Sessions.test_screen": "cell clear_line clear_screen cursor draw_box print scroll "
                             "set_attribute set_color set_cursor write_emulated write_encoded",
     "Sessions.test_wait": "poll_input key_pending clear_input read_event read_key reset_inactivity sleep",
-    "Sessions.test_line": "read_line answer read_line_with read_cp437 read_char read_int",
+    "Sessions.test_line": "read_line answer read_line_with read_cp437 read_char read_int pause select",
     "Sessions.test_door32": "send_file",
     "Sessions.test_services": "log with_reservation drain_notifications",
     "Sessions.test_profiles": "drop_file_info ansi avatar rip eight_bit encoding line_settings "

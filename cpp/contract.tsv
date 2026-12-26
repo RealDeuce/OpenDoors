@@ -131,3 +131,4 @@ function	caller	Geometry and source of each dimension	od_get_geometry
 constant	caller	Geometry and source of each dimension	OD_SIZE_DEFAULT OD_SIZE_SUPPLIED OD_SIZE_DETECTED
 type	caller	Geometry and source of each dimension	tODGeometry
 function	input	Incremental translated events with arrival times	od_poll_input
+function	input	Any-key and Enter pauses and paged selection	od_pause od_select

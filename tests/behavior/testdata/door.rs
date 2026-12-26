@@ -280,6 +280,14 @@ fn main() -> Result<()> {
         );
     }
     d.print("Renée `%> ")?;
+    if scenario == "choices" {
+        let items = ["One", "Two", "Three"];
+        let o = opendoors::ReadOptions::default();
+        assert_eq!(d.pause("Any?", false, o)?, '\0');
+        assert_eq!(d.pause("Enter?", true, o)?, '\r');
+        assert_eq!(d.select(&items, 2, o)?, Some(2));
+        assert_eq!(d.select(&items[..1], 1, o)?, None);
+    }
     if scenario == "frame" {
         while !d.key_pending()? {
             d.sleep(Duration::from_millis(1))?;

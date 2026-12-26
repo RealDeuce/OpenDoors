@@ -835,6 +835,31 @@ impl Session {
     fn last_key_source(&self, py: Python<'_>) -> PyResult<Object> {
         source(py, self.call(py, Door::last_key_source)?)
     }
+    #[pyo3(signature = (message, enter_only, after, deadline))]
+    fn pause(
+        &self,
+        py: Python<'_>,
+        message: &str,
+        enter_only: bool,
+        after: (bool, bool),
+        deadline: Option<Duration>,
+    ) -> PyResult<char> {
+        let options = read_options((false, false, false, 0, 0, after.0, after.1), deadline);
+        self.call(py, |d| d.pause(message, enter_only, options))
+    }
+    #[pyo3(signature = (items, page_size, after, deadline))]
+    fn select(
+        &self,
+        py: Python<'_>,
+        items: Vec<String>,
+        page_size: usize,
+        after: (bool, bool),
+        deadline: Option<Duration>,
+    ) -> PyResult<Option<usize>> {
+        let options = read_options((false, false, false, 0, 0, after.0, after.1), deadline);
+        let labels = items.iter().map(String::as_str).collect::<Vec<_>>();
+        self.call(py, |d| d.select(&labels, page_size, options))
+    }
     #[pyo3(signature = (bounds, display, default, invalid, deadline))]
     fn read_int(
         &self,

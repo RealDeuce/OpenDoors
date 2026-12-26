@@ -185,6 +185,11 @@ with config as door:
         assert (g.columns, g.rows, g.row_source) == want
         assert (g.page_length, g.page_source, g.column_source) == (23, want[2], want[2])
     door.print("Renée `%> ")
+    if scenario == "choices":
+        assert door.pause("Any?") == "\0"
+        assert door.pause("Enter?", enter_only=True) == "\r"
+        assert door.select(["One","Two","Three"], page_size=2) == 2
+        assert door.select(["One"]) is None
     if scenario == "frame":
         while not door.key_pending():
             door.sleep(timedelta(milliseconds=1))

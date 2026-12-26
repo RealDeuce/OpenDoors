@@ -194,6 +194,13 @@ try {
         assert(g.column_source == g.row_source && g.page_source == g.row_source);
     }
     d.print("Renée `%> ");
+    if (scenario == "choices") {
+        std::string_view items[]{"One","Two","Three"};
+        assert(d.pause("Any?") == 0);
+        assert(d.pause("Enter?", true) == 13);
+        assert(d.select(items, 2) == 2);
+        assert(!d.select(std::span(items).first(1), 1));
+    }
     if (scenario == "frame") {
         while (!d.key_pending()) d.sleep(1ms);
         assert(!d.poll_input());

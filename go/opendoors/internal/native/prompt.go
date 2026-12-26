@@ -59,6 +59,48 @@ func (options PromptOptions) native() C.tODReadOptions {
 	return o
 }
 
+func Pause(text string, enterOnly bool, options PromptOptions) (rune, int, int) {
+	o := options.native()
+	var key C.DWORD
+	var msg *C.char
+	if text != "" {
+		msg = C.CString(text)
+		defer C.free(unsafe.Pointer(msg))
+	}
+	if code := Flush(); code != 0 {
+		return 0, 0, code
+	}
+	_, _, _, _, utf := Terminal()
+	C.odgo_begin()
+	C.od_set_input_utf8(C.BOOL(flag(utf)))
+	status := C.od_pause(&key, msg, C.BOOL(flag(enterOnly)), &o)
+	C.od_set_input_utf8(0)
+	return rune(key), int(status), int(C.odgo_boolean(flag(status != C.OD_READ_ERROR)))
+}
+
+func Select(labels []string, pageSize int, options PromptOptions) (int, int, int) {
+	o := options.native()
+	var index C.WORD
+	items := make([]*C.char, len(labels))
+	for i, label := range labels {
+		items[i] = C.CString(label)
+	}
+	defer func() {
+		for _, item := range items {
+			C.free(unsafe.Pointer(item))
+		}
+	}()
+	if code := Flush(); code != 0 {
+		return 0, 0, code
+	}
+	_, _, _, _, utf := Terminal()
+	C.odgo_begin()
+	C.od_set_input_utf8(C.BOOL(flag(utf)))
+	status := C.od_select(&index, &items[0], C.WORD(len(items)), C.WORD(pageSize), &o)
+	C.od_set_input_utf8(0)
+	return int(index), int(status), int(C.odgo_boolean(flag(status != C.OD_READ_ERROR)))
+}
+
 func Integer(minimum, maximum int32, fallback *int32, invalid *string, options PromptOptions) (int32, int, int) {
 	o := options.native()
 	if fallback != nil {

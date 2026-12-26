@@ -9444,6 +9444,20 @@
     },
     {
       "kind": "function",
+      "name": "od_pause",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "input.interactive"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_poll_input",
       "platforms": [
         "windows",
@@ -9720,6 +9734,20 @@
       "evidence": [
         "symbols.exports",
         "terminal.screen"
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "od_select",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "input.interactive"
       ]
     },
     {
