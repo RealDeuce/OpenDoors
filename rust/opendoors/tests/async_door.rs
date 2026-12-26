@@ -156,6 +156,8 @@ fn child() -> Result<()> {
         }
         "lifecycle" => {
             assert_eq!(d.exit_info(), None);
+            block_on(d.set_door_time_limit(Duration::from_secs(60), Duration::ZERO))?;
+            block_on(d.set_door_time_limit(Duration::ZERO, Duration::ZERO))?;
             block_on(d.set_silent(false))?;
             block_on(d.set_silent(true))?;
             block_on(d.println("hello"))?;

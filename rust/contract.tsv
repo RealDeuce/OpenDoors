@@ -127,6 +127,7 @@ constant	OD_EXIT_CARRIER_LOST	windows,unix,dos16,dos32	adapter	Shutdown snapshot
 constant	OD_EXIT_EXPLICIT	windows,unix,dos16,dos32	adapter	Shutdown snapshot	check_abi.py,policy.rs
 constant	OD_EXIT_HANGUP	windows,unix,dos16,dos32	adapter	Shutdown snapshot	check_abi.py,policy.rs
 constant	OD_EXIT_INACTIVITY	windows,unix,dos16,dos32	adapter	Shutdown snapshot	check_abi.py,policy.rs
+constant	OD_EXIT_DOOR_LIMIT	windows,unix,dos16,dos32	adapter	Door allowance	check_abi.py,policy.rs
 constant	OD_EXIT_RETURN_TO_BBS	windows,unix,dos16,dos32	adapter	Shutdown snapshot	check_abi.py,policy.rs
 constant	OD_EXIT_TIME_EXPIRED	windows,unix,dos16,dos32	adapter	Shutdown snapshot	check_abi.py,policy.rs
 constant	OD_OVERRIDE_BBSNAME	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
@@ -683,6 +684,7 @@ function	od_set_input_utf8	windows,unix,dos16,dos32	adapter	Leave decoding to th
 function	od_set_personality	windows,unix,dos16,dos32	adapter	Windows console registration and named selection	check_abi.py,console.rs
 function	od_set_overrides	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs
 function	od_set_port	windows,unix,dos16,dos32	adapter	Line settings and DTR	check_abi.py,connection.rs
+function	od_set_door_time_limit	windows,unix,dos16,dos32	adapter	Door allowance	check_abi.py,policy.rs
 function	od_set_silent	windows,unix,dos16,dos32	adapter	Runtime silent mode	check_abi.py,policy.rs
 function	od_set_statusline	windows,unix,dos16,dos32	adapter	Status selection, hidden state and complete redraw	check_abi.py,console.rs
 function	od_set_telnet_binary_fallback	windows,unix	adapter	Telnet binary directions	check_abi.py,transport.rs

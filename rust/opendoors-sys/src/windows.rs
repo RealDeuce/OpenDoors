@@ -139,6 +139,7 @@ pub const OD_EXIT_HANGUP: u32 = 2;
 pub const OD_EXIT_TIME_EXPIRED: u32 = 3;
 pub const OD_EXIT_INACTIVITY: u32 = 4;
 pub const OD_EXIT_RETURN_TO_BBS: u32 = 5;
+pub const OD_EXIT_DOOR_LIMIT: u32 = 6;
 pub const ERRORLEVEL_ENABLE: u32 = 0;
 pub const ERRORLEVEL_CRITICAL: u32 = 1;
 pub const ERRORLEVEL_NOCARRIER: u32 = 2;
@@ -729,6 +730,9 @@ unsafe extern "system" {
 }
 unsafe extern "system" {
     pub fn od_get_exit_info() -> *const tODExitInfo;
+}
+unsafe extern "system" {
+    pub fn od_set_door_time_limit(seconds: DWORD, warningSeconds: DWORD) -> BOOL;
 }
 unsafe extern "system" {
     pub fn od_set_silent(silent: BOOL) -> BOOL;

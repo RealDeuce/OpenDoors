@@ -270,6 +270,14 @@ impl Session {
         Err(Unsupported::new_err("SIGHUP requires Unix"))
     }
 
+    fn set_door_time_limit(&self, py: Python<'_>, seconds: u32, warning: u32) -> PyResult<()> {
+        self.call(py, |d| {
+            d.set_door_time_limit(
+                Duration::from_secs(seconds.into()),
+                Duration::from_secs(warning.into()),
+            )
+        })
+    }
     fn set_silent(&self, py: Python<'_>, silent: bool) -> PyResult<()> {
         self.call(py, |d| d.set_silent(silent))
     }

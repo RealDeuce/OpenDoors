@@ -225,7 +225,20 @@ try {
         std::cerr << "@answer " << d.answer("PQ") << '\n';
         door::notify_hangup();
     }
-    if (scenario == "idle" || scenario == "expired") {
+    if (scenario == "limit" || scenario == "hostcut") {
+        bool limit = scenario == "limit";
+        d.set_door_time_limit(10s);
+        d.set_door_time_limit(0s);
+        d.set_door_time_limit(limit ? 2s : 10s, 1s);
+        assert(std::get<std::chrono::minutes>(d.time_remaining()) == (limit ? 20min : 1min));
+        if (limit) d.set_time_remaining(15min);
+        try {
+            d.page_sysop();
+            return 5;
+        } catch (const error& e) {
+            if (e.code() != errc::session_ended) throw;
+        }
+    } else if (scenario == "idle" || scenario == "expired") {
         assert(d.set_unsolicited_output(false));
         if (scenario == "idle") {
             d.set_inactivity({1s, 0s});

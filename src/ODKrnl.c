@@ -171,6 +171,13 @@ static BOOL bKernelActive = FALSE;
 static BOOL bDeferOutput = FALSE;
 static BOOL bResumingOutput = FALSE;
 static BOOL bTimeWarningPending = FALSE;
+
+/* Relative door allowance, independent of both the wall clock used by
+ * BBSDEV and the chargeable minute counter. */
+static DWORD dwDoorLimitSeconds, dwDoorWarningSeconds;
+static DWORD dwDoorStartSeconds;
+static WORD wDoorStartMillis;
+#define OD_KRNL_DOOR_LIMIT 255
 static BOOL bWarnedAboutInactivity = FALSE;
 static INT16 nLastInactivitySetting = 0;
 static time_t nNextStatusUpdateTime;
@@ -976,6 +983,25 @@ ODAPIDEF BOOL ODCALL od_enable_unsolicited_output(BOOL bEnable)
 }
 
 
+ODAPIDEF BOOL ODCALL od_set_door_time_limit(DWORD seconds, DWORD warningSeconds)
+{
+   OD_API_ENTRY();
+   if(eODLifecycleState != kODLifecycleActive || od_get_exit_info() != NULL)
+   {
+      od_control.od_error = ERR_GENERALFAILURE;
+      OD_API_EXIT();
+      return(FALSE);
+   }
+
+   if(seconds != 0)
+      ODSessionTimeGet(&dwDoorStartSeconds, &wDoorStartMillis);
+   dwDoorLimitSeconds = seconds;
+   dwDoorWarningSeconds = seconds ? warningSeconds : 0;
+   OD_API_EXIT();
+   return(TRUE);
+}
+
+
 /* Start a fresh inactivity interval without checking the old deadline,
  * consuming input, or changing the door's timeout policy. */
 ODAPIDEF BOOL ODCALL od_reset_inactivity(void)
@@ -1133,6 +1159,34 @@ static BOOL ODKrnlTimeUpdate(BOOL bAllowApplicationCallbacks)
       return(TRUE);
    }
 
+   /* Account for any elapsed minutes first so a delayed kernel pass
+    * returns the right host balance even on the final tick. */
+   if(dwDoorLimitSeconds != 0)
+   {
+      DWORD dwElapsed, dwRemaining;
+      WORD wMillis;
+
+      ODSessionTimeGet(&dwElapsed, &wMillis);
+      dwElapsed -= dwDoorStartSeconds;
+      if(wMillis < wDoorStartMillis) --dwElapsed;
+      if(dwElapsed >= dwDoorLimitSeconds)
+      {
+         ODKrnlDeliverTimeMessage("\r\nDoor time limit reached.\r\n",
+            OD_KRNL_DOOR_LIMIT, bAllowApplicationCallbacks);
+         return(TRUE);
+      }
+
+      dwRemaining = dwDoorLimitSeconds - dwElapsed;
+      if(!bDeferOutput && dwRemaining <= dwDoorWarningSeconds)
+      {
+         /* The callback may itself install a new allowance. */
+         dwDoorWarningSeconds = 0;
+         sprintf(szTemp, "\r\nDoor time remaining (seconds): %lu\r\n",
+            (unsigned long)dwRemaining);
+         return(ODKrnlDeliverTimeMessage(szTemp, 0,
+            bAllowApplicationCallbacks));
+      }
+   }
    return(FALSE);
 }
 
@@ -1350,8 +1404,14 @@ void ODKrnlForceOpenDoorsShutdown(BYTE btReasonForShutdown)
       bHangup = FALSE;
    }
 
-   /* Record exit reason in global variable. */
-   btExitReason = btReasonForShutdown - 1;
+   /* Keep the cause distinct without extending the ABI errorlevel table. */
+   if(btReasonForShutdown == OD_KRNL_DOOR_LIMIT)
+   {
+      btExitReason = OD_EXIT_DOOR_LIMIT;
+      btReasonForShutdown = ERRORLEVEL_TIMEOUT;
+   }
+   else
+      btExitReason = btReasonForShutdown - 1;
 
    /* Use the client-defined errorlevel, if any. */
    if(od_control.od_errorlevel[0])

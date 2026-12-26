@@ -236,6 +236,7 @@ const (
 	ReasonTimeExpired ExitReason = native.ReasonTimeExpired
 	ReasonInactivity  ExitReason = native.ReasonInactivity
 	ReasonReturnToBBS ExitReason = native.ReasonReturnToBBS
+	ReasonDoorLimit   ExitReason = native.ReasonDoorLimit
 )
 
 // ExitInfo captures the session just before BeforeExit, after restoring withheld time.

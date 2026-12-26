@@ -163,6 +163,18 @@ fn child() -> Result<()> {
     assert_eq!(door.last_diagnostic()?, None);
     let settings = door.launch_settings()?;
     assert!(settings.silent && settings.force_local);
+    for invalid in [Duration::from_nanos(1), Duration::from_secs(1 << 32)] {
+        assert!(matches!(
+            door.set_door_time_limit(invalid, Duration::ZERO),
+            Err(Error::InvalidParameter(_))
+        ));
+        assert!(matches!(
+            door.set_door_time_limit(Duration::ZERO, invalid),
+            Err(Error::InvalidParameter(_))
+        ));
+    }
+    door.set_door_time_limit(Duration::from_secs(60), Duration::ZERO)?;
+    door.set_door_time_limit(Duration::ZERO, Duration::ZERO)?;
     door.set_silent(false)?;
     assert!(!door.launch_settings()?.silent);
     door.set_silent(true)?;

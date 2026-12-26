@@ -317,7 +317,20 @@ fn main() -> Result<()> {
         eprintln!("@answer {}", d.answer("PQ")?);
         Door::notify_hangup();
     }
-    if scenario == "idle" || scenario == "expired" {
+    if scenario == "limit" || scenario == "hostcut" {
+        let limit = scenario == "limit";
+        d.set_door_time_limit(Duration::from_secs(10), Duration::ZERO)?;
+        d.set_door_time_limit(Duration::ZERO, Duration::ZERO)?;
+        d.set_door_time_limit(
+            Duration::from_secs(if limit { 2 } else { 10 }),
+            Duration::from_secs(1),
+        )?;
+        assert_eq!(d.time_remaining()?, TimeRemaining::Finite(left));
+        if limit {
+            d.set_time_remaining(Duration::from_secs(15 * 60))?;
+        }
+        assert!(matches!(d.page_sysop(), Err(Error::SessionEnded)));
+    } else if scenario == "idle" || scenario == "expired" {
         assert!(d.set_unsolicited_output(false)?);
         if scenario == "idle" {
             d.set_inactivity(opendoors::Inactivity::new(

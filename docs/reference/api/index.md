@@ -35,6 +35,7 @@ the [console personality SDK](../personality/index.md). For other languages,
 [`od_reset_inactivity`](od_reset_inactivity.md),
 [`od_get_user_id`](od_get_user_id.md),
 [`od_control_get`](od_control_get.md),
+[`od_set_door_time_limit`](od_set_door_time_limit.md),
 [`od_set_silent`](od_set_silent.md),
 [`od_get_exit_info`](od_get_exit_info.md),
 [`od_exit`](od_exit.md)

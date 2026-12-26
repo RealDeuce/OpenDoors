@@ -188,7 +188,21 @@ with config as door:
         assert door.connection == Connection.CONNECTED
         print("@answer", door.answer("PQ"), file=sys.stderr)
         Door.notify_hangup()
-    if scenario in ("idle", "expired"):
+    if scenario in ("limit", "hostcut"):
+        limit = scenario == "limit"
+        door.set_door_time_limit(timedelta(seconds=10))
+        door.set_door_time_limit(timedelta())
+        door.set_door_time_limit(timedelta(seconds=2 if limit else 10), warning=timedelta(seconds=1))
+        assert door.time_remaining == timedelta(minutes=20 if limit else 1)
+        if limit:
+            door.time_remaining = timedelta(minutes=15)
+        try:
+            door.page_sysop()
+        except SessionEnded:
+            pass
+        else:
+            raise AssertionError("paging outlived deadline")
+    elif scenario in ("idle", "expired"):
         assert door.set_unsolicited_output(False)
         if scenario == "idle":
             door.inactivity = Inactivity(timedelta(seconds=1))

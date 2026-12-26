@@ -6,7 +6,7 @@ import opendoors
 # Rust's backend disposition table in rust/contract.tsv owns the C mapping.
 # Each group names an installed-wheel test and the operations it exercises.
 OWNERS = {
-    "Sessions.test_exit_snapshot": "exit_info set_silent",
+    "Sessions.test_exit_snapshot": "exit_info set_silent set_door_time_limit",
     "Sessions.test_local": "from_args user println poll",
     "Sessions.test_thread": "close hangup notify_hangup",
     "Sessions.test_data": "system terminal connection time_remaining inactivity",

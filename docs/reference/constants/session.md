@@ -105,6 +105,11 @@ The caller exceeded the inactivity limit.
 
 The operator requested a return to the BBS.
 
+### `OD_EXIT_DOOR_LIMIT`
+
+The [runtime door allowance](../api/od_set_door_time_limit.md) expired.
+The BBS balance may still be positive.
+
 ## Door-information formats
 
 [`od_control.od_info_type`](../control/connection.md#od_info_type) is set to one

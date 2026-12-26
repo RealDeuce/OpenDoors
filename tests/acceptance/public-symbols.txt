@@ -81,6 +81,7 @@ od_set_input_utf8
 od_set_personality
 od_set_overrides
 od_set_port
+od_set_door_time_limit
 od_set_silent
 od_set_statusline
 od_set_telnet_binary_fallback [windows, unix]

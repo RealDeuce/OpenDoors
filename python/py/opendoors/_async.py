@@ -205,6 +205,10 @@ class AsyncDoor:
         """Read the saved snapshot without entering the worker."""
         return exit_info()
 
+    async def set_door_time_limit(self, limit: timedelta, warning: timedelta = timedelta()) -> None:
+        """Start an independent allowance on the owning thread."""
+        await self.call(lambda d: d.set_door_time_limit(limit, warning))
+
     async def set_silent(self, silent: bool) -> None:
         """Change silent mode on the owning thread."""
         await self.call(lambda d: d.set_silent(silent))

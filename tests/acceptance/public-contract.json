@@ -3203,6 +3203,19 @@
     },
     {
       "kind": "constant",
+      "name": "OD_EXIT_DOOR_LIMIT",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
       "name": "OD_EXIT_EXPLICIT",
       "platforms": [
         "windows",
@@ -9439,6 +9452,20 @@
       "evidence": [
         "symbols.exports",
         "terminal.screen"
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "od_set_door_time_limit",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "lifecycle.defaults"
       ]
     },
     {

@@ -12,7 +12,7 @@
 namespace opendoors {
 
 enum class exit_reason {
-    explicit_exit, carrier_lost, hangup, time_expired, inactivity, return_to_bbs
+    explicit_exit, carrier_lost, hangup, time_expired, inactivity, return_to_bbs, door_limit
 };
 
 struct exit_info {

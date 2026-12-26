@@ -34,6 +34,7 @@ int main(int argc, char **argv)
 #endif
 
    OD_TEST_CHECK(od_get_exit_info() == NULL);
+   OD_TEST_CHECK(!od_set_door_time_limit(60, 0));
    OD_TEST_CHECK(!od_set_silent(TRUE));
    ODTestConfigureLocal();
    strcpy(od_control.od_prog_name, "Acceptance Door");
@@ -104,6 +105,8 @@ int main(int argc, char **argv)
    OD_TEST_CHECK(od_get_exit_info() == NULL);
    {
       BOOL original = od_control.od_silent_mode;
+      OD_TEST_CHECK(od_set_door_time_limit(60, 10));
+      OD_TEST_CHECK(od_set_door_time_limit(0, 0));
       OD_TEST_CHECK(od_set_silent(!original));
       OD_TEST_CHECK(od_control.od_silent_mode == !original);
       OD_TEST_CHECK(od_set_silent(original));
@@ -161,6 +164,7 @@ int main(int argc, char **argv)
    OD_TEST_CHECK(observed != NULL && observed == od_get_exit_info());
    OD_TEST_CHECK(observed->reason == OD_EXIT_EXPLICIT && observed->errorlevel == 23);
    OD_TEST_CHECK(!observed->hangup && observed->ansi && !observed->rip);
+   OD_TEST_CHECK(!od_set_door_time_limit(60, 0));
    OD_TEST_CHECK(!od_set_silent(TRUE));
    OD_TEST_CHECK(od_control_get() == NULL);
    OD_TEST_CHECK(od_control.od_error == ERR_GENERALFAILURE);

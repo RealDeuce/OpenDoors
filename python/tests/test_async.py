@@ -22,6 +22,8 @@ class AsyncSessions(unittest.TestCase):
                     kernel=lambda: ticks.append(threading.get_ident()))
                 async with config as d:
                     assert d.exit_info is None
+                    await d.set_door_time_limit(timedelta(minutes=1))
+                    await d.set_door_time_limit(timedelta())
                     await d.set_silent(False)
                     await d.set_silent(True)
                     owner = await d.call(lambda door: threading.get_ident())

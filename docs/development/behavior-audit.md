@@ -187,6 +187,15 @@ budget while the kernel is servicing a different call. Changing the
 [balance](../reference/go/Door-SetTimeRemaining.md) affects writeback.
 The startup deduction only restores minutes withheld at initialization.
 
+The new [runtime allowance](../reference/go/Door-SetDoorTimeLimit.md)
+covers the entire session. In `limit`, all five clients replace and clear
+the allowance, simulate a five-minute charge against a 20-minute launch
+cap, then wait inside the paging prompt. Each sends one warning, exits
+with reason 6 and timeout errorlevel 3 and writes 40 of the original 45
+minutes to DOOR.SYS. The isolated kernel test advances the clock through
+all five deductions. In `hostcut` the shorter DOORDROP budget expires
+first, with reason 3 and zero remaining minutes.
+
 Plain color errors are recoverable, but the examples still implement their
 own fallback. Literal printing leaves control characters active. A printable
 name and a markup-free print operation solve different problems. Keep opaque

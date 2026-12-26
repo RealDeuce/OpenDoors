@@ -67,6 +67,7 @@ nav:
               - od_get_user_id: reference/api/od_get_user_id.md
               - od_control_get: reference/api/od_control_get.md
               - od_get_exit_info: reference/api/od_get_exit_info.md
+              - od_set_door_time_limit: reference/api/od_set_door_time_limit.md
               - od_set_silent: reference/api/od_set_silent.md
               - od_exit: reference/api/od_exit.md
           - Text display:
@@ -250,6 +251,7 @@ nav:
                   - door::finish: reference/cpp/door-finish.md
                   - door::hangup: reference/cpp/door-hangup.md
                   - door::exit_info: reference/cpp/door-exit_info.md
+                  - door::set_door_time_limit: reference/cpp/door-set_door_time_limit.md
                   - door::set_silent: reference/cpp/door-set_silent.md
                   - door::poll: reference/cpp/door-poll.md
                   - door::sleep: reference/cpp/door-sleep.md
@@ -409,6 +411,7 @@ nav:
                   - Door.Hangup: reference/go/Door-Hangup.md
                   - Door.Finish: reference/go/Door-Finish.md
                   - Door.ExitInfo: reference/go/Door-ExitInfo.md
+                  - Door.SetDoorTimeLimit: reference/go/Door-SetDoorTimeLimit.md
                   - Door.SetSilent: reference/go/Door-SetSilent.md
                   - Door.Poll: reference/go/Door-Poll.md
                   - Door.Sleep: reference/go/Door-Sleep.md
@@ -577,6 +580,7 @@ nav:
                   - Door.close: reference/python/Door-close.md
                   - Door.hangup: reference/python/Door-hangup.md
                   - Door.exit_info: reference/python/Door-exit_info.md
+                  - Door.set_door_time_limit: reference/python/Door-set_door_time_limit.md
                   - Door.set_silent: reference/python/Door-set_silent.md
                   - Door.poll: reference/python/Door-poll.md
                   - Door.sleep: reference/python/Door-sleep.md
@@ -747,6 +751,7 @@ nav:
                   - AsyncDoor::open: reference/rust/AsyncDoor-open.md
                   - AsyncDoor::call: reference/rust/AsyncDoor-call.md
                   - AsyncDoor::exit_info: reference/rust/AsyncDoor-exit_info.md
+                  - AsyncDoor::set_door_time_limit: reference/rust/AsyncDoor-set_door_time_limit.md
                   - AsyncDoor::set_silent: reference/rust/AsyncDoor-set_silent.md
                   - AsyncDoor::poll: reference/rust/AsyncDoor-poll.md
                   - AsyncDoor::user: reference/rust/AsyncDoor-user.md
@@ -845,6 +850,7 @@ nav:
                   - Door::set_encoding: reference/rust/Door-set_encoding.md
                   - Door::hangup: reference/rust/Door-hangup.md
                   - Door::exit_info: reference/rust/Door-exit_info.md
+                  - Door::set_door_time_limit: reference/rust/Door-set_door_time_limit.md
                   - Door::set_silent: reference/rust/Door-set_silent.md
                   - Door::poll: reference/rust/Door-poll.md
                   - Door::sleep: reference/rust/Door-sleep.md

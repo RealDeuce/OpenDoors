@@ -48,7 +48,25 @@ static void uses_the_client_errorlevel_table_when_enabled(void)
    UT_ASSERT(!ut_exit_hangup);
 }
 
+static void maps_door_limit(void)
+{
+   reset_shutdown();
+   utt_ODKrnlForceOpenDoorsShutdown(255);
+   UT_ASSERT_EQ_UINT(1, ut_exit_calls);
+   UT_ASSERT_EQ_INT(6, btExitReason);
+   UT_ASSERT_EQ_INT(ERRORLEVEL_TIMEOUT - 1, ut_exit_level);
+   UT_ASSERT(!ut_exit_hangup);
+
+   reset_shutdown();
+   od_control.od_errorlevel[0] = 1;
+   od_control.od_errorlevel[ERRORLEVEL_TIMEOUT] = 47;
+   utt_ODKrnlForceOpenDoorsShutdown(255);
+   UT_ASSERT_EQ_INT(6, btExitReason);
+   UT_ASSERT_EQ_INT(47, ut_exit_level);
+}
+
 static const UTTestCase ut_cases[] = {
+   {"door allowance", maps_door_limit},
    {"default mapping", maps_default_reasons_and_hangup_policy},
    {"client mapping", uses_the_client_errorlevel_table_when_enabled}
 };

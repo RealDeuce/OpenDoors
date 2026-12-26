@@ -4,6 +4,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	od "github.com/RealDeuce/OpenDoors/v6/go/opendoors"
 )
@@ -106,6 +107,14 @@ func TestOperatorHooks(t *testing.T) {
 				if _, ok := d.ExitInfo(); ok {
 					t.Fatal("early snapshot")
 				}
+				for _, invalid := range []time.Duration{-time.Second, time.Millisecond, 1 << 32 * time.Second} {
+					if !errors.Is(d.SetDoorTimeLimit(invalid, 0), od.ErrInvalidParameter) ||
+						!errors.Is(d.SetDoorTimeLimit(time.Minute, invalid), od.ErrInvalidParameter) {
+						t.Fatal("invalid door allowance accepted", invalid)
+					}
+				}
+				must(t, d.SetDoorTimeLimit(time.Minute, 0))
+				must(t, d.SetDoorTimeLimit(0, 0))
 				must(t, d.SetSilent(false))
 				s, err := d.Settings()
 				must(t, err)

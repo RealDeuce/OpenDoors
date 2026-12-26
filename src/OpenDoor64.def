@@ -108,3 +108,4 @@ EXPORTS
    od_get_dropfile_path @101
    od_get_exit_info @102
    od_set_silent @103
+   od_set_door_time_limit @104

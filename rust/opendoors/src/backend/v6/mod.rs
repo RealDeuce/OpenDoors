@@ -72,6 +72,7 @@ unsafe extern "C" fn before_exit() {
                 sys::OD_EXIT_TIME_EXPIRED => ExitReason::TimeExpired,
                 sys::OD_EXIT_INACTIVITY => ExitReason::Inactivity,
                 sys::OD_EXIT_RETURN_TO_BBS => ExitReason::ReturnToBbs,
+                sys::OD_EXIT_DOOR_LIMIT => ExitReason::DoorLimit,
                 _ => ExitReason::Unknown,
             },
             errorlevel: v.errorlevel,
@@ -404,6 +405,13 @@ impl Session {
             return Ok(());
         }
         self.unsolicited_output(previous).map(|_| ())
+    }
+
+    pub(crate) fn set_door_time_limit(&mut self, limit: u32, warning: u32) -> Result<()> {
+        // SAFETY: boolean enforces exclusive access to an active session.
+        self.boolean("door time limit", || unsafe {
+            sys::od_set_door_time_limit(limit, warning)
+        })
     }
 
     pub(crate) fn set_silent(&mut self, silent: bool) -> Result<()> {

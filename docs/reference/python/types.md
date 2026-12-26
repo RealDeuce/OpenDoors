@@ -444,8 +444,8 @@ Immutable [shutdown snapshot](Door-exit_info.md) with these fields in constructo
 ## ExitReason
 
 `IntEnum` with [native shutdown causes](../constants/session.md#shutdown-reasons)
-`EXPLICIT`, `CARRIER_LOST`, `HANGUP`, `TIME_EXPIRED`, `INACTIVITY` and
-`RETURN_TO_BBS`. An unrecognized cause maps to `UNKNOWN`.
+`EXPLICIT`, `CARRIER_LOST`, `HANGUP`, `TIME_EXPIRED`, `INACTIVITY`,
+`RETURN_TO_BBS` and `DOOR_LIMIT`. An unrecognized cause maps to `UNKNOWN`.
 
 ## ExitLevels
 

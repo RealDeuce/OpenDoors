@@ -18,6 +18,8 @@ pub enum ExitReason {
     Inactivity = 4,
     /// The operator returned the caller to the BBS.
     ReturnToBbs = 5,
+    /// The independent allowance installed by [Door::set_door_time_limit] expired.
+    DoorLimit = 6,
     /// The native library reported an unrecognized reason.
     Unknown = 255,
 }
@@ -299,6 +301,20 @@ impl Door {
     /// Change exit codes and automatic shutdown behavior for this session.
     pub fn set_exit_policy(&mut self, policy: ExitPolicy) -> Result<()> {
         self.session.set_exit_policy(policy)
+    }
+    /// Start a new allowance from now without changing the BBS balance.
+    /// Zero clears the limit. A nonzero warning requests one notification
+    /// when at most that much time remains. Both durations must be whole
+    /// seconds in the range 0 through [u32::MAX].
+    pub fn set_door_time_limit(&mut self, limit: Duration, warning: Duration) -> Result<()> {
+        let seconds = |d: Duration| {
+            if d.subsec_nanos() != 0 {
+                return Err(Error::InvalidParameter("door time limit"));
+            }
+            u32::try_from(d.as_secs()).map_err(|_| Error::InvalidParameter("door time limit"))
+        };
+        self.session
+            .set_door_time_limit(seconds(limit)?, seconds(warning)?)
     }
     /// Time withheld by the startup cap. V6 restores this on exit.
     pub fn withheld_time(&mut self) -> Result<Duration> {

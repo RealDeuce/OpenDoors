@@ -205,3 +205,5 @@ EXPORTS
    od_get_exit_info=_od_get_exit_info@0 @199
    _od_set_silent@4=_od_set_silent@4 @200
    od_set_silent=_od_set_silent@4 @201
+   _od_set_door_time_limit@8=_od_set_door_time_limit@8 @202
+   od_set_door_time_limit=_od_set_door_time_limit@8 @203

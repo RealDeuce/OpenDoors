@@ -797,6 +797,7 @@ class ExitReason(IntEnum):
     TIME_EXPIRED = 3
     INACTIVITY = 4
     RETURN_TO_BBS = 5
+    DOOR_LIMIT = 6
     UNKNOWN = 255
 
 
@@ -1333,6 +1334,13 @@ class Door:
     def exit_info(self) -> ExitInfo | None:
         """The saved shutdown snapshot, or None before shutdown starts."""
         return exit_info()
+
+    def set_door_time_limit(self, limit: timedelta, warning: timedelta = timedelta()) -> None:
+        """Start an independent allowance. Zero clears the limit or disables the warning."""
+        self._active.set_door_time_limit(
+            _units("limit", limit, timedelta(seconds=1), 2**32 - 1),
+            _units("warning", warning, timedelta(seconds=1), 2**32 - 1),
+        )
 
     def set_silent(self, silent: bool) -> None:
         """Change silent mode without repeating startup or opening a new display."""

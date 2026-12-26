@@ -13,8 +13,8 @@ static std::optional<opendoors::exit_info> exit_info() noexcept;
 The static accessor returns a copy of `opendoors::exit_info` even after
 the door object has been destroyed. The fields are `reason` (an `exit_reason`),
 `errorlevel`, `hangup`, `minutes_remaining`, `ansi` and `rip`. The causes are
-`explicit_exit`, `carrier_lost`, `hangup`, `time_expired`, `inactivity` and
-`return_to_bbs`.
+`explicit_exit`, `carrier_lost`, `hangup`, `time_expired`, `inactivity`,
+`return_to_bbs` and `door_limit`.
 
 The [snapshot](../types.md#todexitinfo) records the cause separately from
 the requested errorlevel. It captures remaining minutes after restoring

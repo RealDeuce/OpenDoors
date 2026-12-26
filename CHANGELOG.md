@@ -8,6 +8,9 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Added runtime door allowances with second precision and an optional
+  warning in all five languages. Expiry has a distinct shutdown reason
+  and preserves the unused BBS balance.
 - Finite BBSDEV deadlines now stop a session even if the minute counter
   was extended. Expired BBSDEV and DOORDROP sessions no longer report
   withheld minutes in the exit snapshot.

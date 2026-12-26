@@ -132,6 +132,12 @@ impl AsyncDoor {
         crate::exit_info()
     }
 
+    /// Apply [Door::set_door_time_limit] on the owning thread.
+    pub async fn set_door_time_limit(&mut self, limit: Duration, warning: Duration) -> Result<()> {
+        self.call(move |d| d.set_door_time_limit(limit, warning))
+            .await
+    }
+
     /// Change silent mode on the owning thread.
     pub async fn set_silent(&mut self, silent: bool) -> Result<()> {
         self.call(move |d| d.set_silent(silent)).await

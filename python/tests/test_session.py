@@ -54,6 +54,17 @@ class Sessions(unittest.TestCase):
             seen = []
             with Door(local=True, silent=True, before_exit=lambda: seen.append(exit_info())) as door:
                 assert door.exit_info is None
+                from datetime import timedelta
+                for invalid in (timedelta(seconds=-1), timedelta(microseconds=1),
+                                timedelta(seconds=2**32)):
+                    try:
+                        door.set_door_time_limit(invalid)
+                    except ValueError:
+                        pass
+                    else:
+                        raise AssertionError(invalid)
+                door.set_door_time_limit(timedelta(minutes=1))
+                door.set_door_time_limit(timedelta())
                 door.set_silent(False)
                 assert not door.launch_settings.silent
                 door.set_silent(True)

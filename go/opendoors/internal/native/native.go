@@ -16,6 +16,7 @@ const (
 	ReasonTimeExpired = C.OD_EXIT_TIME_EXPIRED
 	ReasonInactivity  = C.OD_EXIT_INACTIVITY
 	ReasonReturnToBBS = C.OD_EXIT_RETURN_TO_BBS
+	ReasonDoorLimit   = C.OD_EXIT_DOOR_LIMIT
 )
 
 // ExitInfo is called by the owner from the native before-exit hook.
@@ -23,6 +24,10 @@ func ExitInfo() (uint8, int32, bool, int16, bool, bool) {
 	info := C.od_get_exit_info()
 	return uint8(info.reason), int32(info.errorlevel), info.hangup != 0,
 		int16(info.minutes_remaining), info.ansi != 0, info.rip != 0
+}
+
+func SetDoorTimeLimit(limit, warning uint32) int {
+	return int(C.odgo_boolean(C.int(C.od_set_door_time_limit(C.DWORD(limit), C.DWORD(warning)))))
 }
 
 func SetSilent(silent bool) int {

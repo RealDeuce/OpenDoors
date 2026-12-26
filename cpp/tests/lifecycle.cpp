@@ -85,6 +85,10 @@ int main(int argc, char** argv)
         auto* control = od_control_get();
         CHECK(control->od_noexit && control->od_before_exit);
         CHECK(!d.exit_info());
+        expect(errc::invalid_argument, [&] { d.set_door_time_limit(-1s); });
+        expect(errc::invalid_argument, [&] { d.set_door_time_limit(1s, 4294967296s); });
+        d.set_door_time_limit(1min);
+        d.set_door_time_limit(0s);
         d.set_silent(false);
         CHECK(!control->od_silent_mode);
         d.set_silent(true);

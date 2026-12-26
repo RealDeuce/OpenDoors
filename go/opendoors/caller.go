@@ -182,6 +182,24 @@ func (d *Door) Inactivity() (Inactivity, error) {
 	return Inactivity{Warning: time.Duration(max(w, 0)) * time.Second, Timeout: time.Duration(max(t, 0)) * time.Second}, nil
 }
 
+// SetDoorTimeLimit starts a new allowance from now without changing the BBS
+// balance. Zero clears the limit. A nonzero warning requests one notification
+// when at most that much time remains. Both durations must be whole seconds
+// in the range 0 through 4294967295.
+func (d *Door) SetDoorTimeLimit(limit, warning time.Duration) error {
+	s, err := d.enter()
+	if err != nil {
+		return err
+	}
+	defer s.mu.Unlock()
+	for _, duration := range []time.Duration{limit, warning} {
+		if duration < 0 || duration%time.Second != 0 || duration >= 1<<32*time.Second {
+			return ErrInvalidParameter
+		}
+	}
+	return s.result("door time limit", native.SetDoorTimeLimit(uint32(limit/time.Second), uint32(warning/time.Second)))
+}
+
 // SetInactivity applies a new policy to subsequent idle processing.
 func (d *Door) SetInactivity(i Inactivity) error {
 	s, err := d.enter()

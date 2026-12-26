@@ -1,5 +1,15 @@
 #include <stdarg.h>
 
+#define UT_CUSTOM_MOCK_ODSessionTimeGet
+static DWORD ut_elapsed;
+static WORD ut_millis;
+
+void utm_ODSessionTimeGet(DWORD *seconds, WORD *milliseconds)
+{
+   *seconds = ut_elapsed;
+   *milliseconds = ut_millis;
+}
+
 #define UT_CUSTOM_MOCK_time
 #define UT_CUSTOM_MOCK_ODInQueueGetLastActivity
 #define UT_CUSTOM_MOCK_ODInQueueResetLastActivity
@@ -58,6 +68,13 @@ int utm_sprintf(char *buffer, const char *format, ...)
    va_list arguments;
    int minutes;
    va_start(arguments, format);
+   if(strstr(format, "%lu") != NULL)
+   {
+      UT_ASSERT_EQ_UINT(1, va_arg(arguments, unsigned long));
+      va_end(arguments);
+      strcpy(buffer, "Door time remaining");
+      return(19);
+   }
    minutes = va_arg(arguments, int);
    va_end(arguments);
    UT_ASSERT(strcmp("%d minutes", format) == 0);
@@ -69,6 +86,8 @@ int utm_sprintf(char *buffer, const char *format, ...)
 
 static void reset_time_update(void)
 {
+   dwDoorLimitSeconds = 0;
+   bDeferOutput = FALSE;
    bLauncherSession = bLauncherDeadlineSet = FALSE;
    memset(&od_control, 0, sizeof(od_control));
    hODInputQueue = (tODInQueueHandle)1;
@@ -471,7 +490,49 @@ static void honors_absolute_deadline(void)
    UT_ASSERT_EQ_INT(ERRORLEVEL_TIMEOUT, ut_delivery_reason);
 }
 
+static void door_limit(void)
+{
+   reset_time_update();
+   od_control.user_timelimit = 45;
+   od_control.od_disable = DIS_TIMEOUT;
+   dwDoorLimitSeconds = 300;
+   dwDoorWarningSeconds = 1;
+   dwDoorStartSeconds = 20;
+   wDoorStartMillis = 500;
+   nNextTimeDeductTime = 160;
+   ut_elapsed = 20;
+   ut_millis = 500;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+
+   ut_elapsed = 320;
+   ut_millis = 499;
+   ut_times[0] = 399;
+   ut_time_index = 0;
+   bDeferOutput = TRUE;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_INT(41, od_control.user_timelimit);
+   UT_ASSERT_EQ_UINT(0, ut_delivery_calls);
+
+   ut_time_index = 0;
+   bDeferOutput = FALSE;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_UINT(1, ut_delivery_calls);
+   UT_ASSERT_EQ_INT(0, ut_delivery_reason);
+   ut_time_index = 0;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_UINT(1, ut_delivery_calls);
+   ut_time_index = 0;
+   ut_millis = 500;
+   ut_times[0] = 400;
+   bDeferOutput = TRUE;
+   UT_ASSERT(utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_UINT(2, ut_delivery_calls);
+   UT_ASSERT_EQ_INT(255, ut_delivery_reason);
+   UT_ASSERT_EQ_INT(40, od_control.user_timelimit);
+}
+
 static const UTTestCase ut_cases[] = {
+   {"door limit", door_limit},
    {"absolute deadline", honors_absolute_deadline},
    {"host deadline", honors_host_deadline},
    {"resume without intervening calls", first_kernel_pass_after_a_long_transfer},

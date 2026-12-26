@@ -664,6 +664,7 @@ typedef char od_check_enum_widths[
 #define OD_EXIT_TIME_EXPIRED   3
 #define OD_EXIT_INACTIVITY     4
 #define OD_EXIT_RETURN_TO_BBS  5
+#define OD_EXIT_DOOR_LIMIT     6
 
 /* od_control.od_errorlevel indices. */
 #define ERRORLEVEL_ENABLE     0
@@ -1250,6 +1251,7 @@ od_control;
  *    od_reset_inactivity()   - Restarts the caller inactivity interval
  *    od_exit()               - Ends OpenDoors program
  *    od_get_exit_info()      - Reads the saved shutdown snapshot
+ *    od_set_door_time_limit() - Changes the independent door deadline
  *    od_set_silent()         - Changes the live silent-mode flag
  *    od_carrier()            - Indicates whether remote connection is present
  *    od_set_dtr()            - Raises / lowers the DTR signal to the modem
@@ -1283,6 +1285,7 @@ ODAPIDEF void ODCALL   od_clr_scr(void);
 ODAPIDEF BYTE ODCALL   od_color_config(char *pszColorDesc);
 ODAPIDEF tODControl *  ODCALL od_control_get(void);
 ODAPIDEF const tODExitInfo * ODCALL od_get_exit_info(void);
+ODAPIDEF BOOL ODCALL   od_set_door_time_limit(DWORD seconds, DWORD warningSeconds);
 ODAPIDEF BOOL ODCALL   od_set_silent(BOOL silent);
 ODAPIDEF BOOL ODCALL   od_local_display_is_tty(void);
 ODAPIDEF int ODCALL    od_local_bitmap_open(const tODBitmapMode *mode,

@@ -316,7 +316,24 @@ func main() {
 			fmt.Fprintf(os.Stderr, "@answer %c\n", value(d.Answer("PQ")))
 			od.NotifyHangup()
 		}
-		if scenario == "idle" || scenario == "expired" {
+		if scenario == "limit" || scenario == "hostcut" {
+			limit, balance := 10*time.Second, time.Minute
+			if scenario == "limit" {
+				limit, balance = 2*time.Second, 20*time.Minute
+			}
+			check(d.SetDoorTimeLimit(10*time.Second, 0))
+			check(d.SetDoorTimeLimit(0, 0))
+			check(d.SetDoorTimeLimit(limit, time.Second))
+			if value(d.TimeRemaining()).Duration != balance {
+				panic("cap charged")
+			}
+			if scenario == "limit" {
+				check(d.SetTimeRemaining(15 * time.Minute))
+			}
+			if !errors.Is(d.PageSysop(), od.ErrSessionEnded) {
+				panic("paging outlived deadline")
+			}
+		} else if scenario == "idle" || scenario == "expired" {
 			if !value(d.SetUnsolicitedOutput(false)) {
 				panic("suppression")
 			}

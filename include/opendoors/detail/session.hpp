@@ -91,7 +91,8 @@ static_assert(int(exit_reason::explicit_exit) == OD_EXIT_EXPLICIT
     && int(exit_reason::hangup) == OD_EXIT_HANGUP
     && int(exit_reason::time_expired) == OD_EXIT_TIME_EXPIRED
     && int(exit_reason::inactivity) == OD_EXIT_INACTIVITY
-    && int(exit_reason::return_to_bbs) == OD_EXIT_RETURN_TO_BBS);
+    && int(exit_reason::return_to_bbs) == OD_EXIT_RETURN_TO_BBS
+    && int(exit_reason::door_limit) == OD_EXIT_DOOR_LIMIT);
 
 extern "C" inline void opendoors_cpp_before_exit() noexcept
 {

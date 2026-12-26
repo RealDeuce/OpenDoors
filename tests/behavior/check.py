@@ -16,6 +16,8 @@ from build import HERE, ROOT, build
 
 # Name, graphics, username/UTF-8 override, live minutes, restored minutes.
 CASES = [
+    ("limit", "off", False, 20, 40),
+    ("hostcut", "off", False, 1, 0),
     ("telnet", "off", False, 20, 45),
     ("operator", "off", False, 20, 45),
     ("chat", "off", False, 20, 45),
@@ -84,13 +86,16 @@ def dropfile(root, scenario):
         return root / "BBSDEV.DRP", (
             "1.0\nstdio\n\nCaller\n🔑:7\n80\n25\nY\nN\n1.332\n\nIBM437\nen-US\n"
             "Host\nOriginal BBS\nOperator\n42\n7\nN\n")
+    if scenario == "hostcut":
+        path, text = dropfile(root, "doordrop")
+        return path, text.replace("TIME_LEFT=115", "TIME_LEFT=1")
     if scenario == "doordrop":
         return root / "DOORDROP.INI", (
             "[file]\nFILE_TIME=2026-10-31T12:00:00\nFILE_UTF8=1\n"
             "[system]\nSYS_SOFTWARE=Host\nSYS_NAME=Original BBS\nSYS_OP=Op\nSYS_NODE_NUM=7\n"
             "[session]\nTIME_LEFT=115\n[comm]\nCOMM_TYPE=local\n[user]\nUSER_REALNAME=Caller\n"
             "USER_KEY=ID-7\n[terminal]\nTERM_TYPE=ansi\n[x-sbbs]\nX_SBBS_LEVEL=42\n")
-    if scenario == "gap":
+    if scenario in ("gap", "limit"):
         fields = ["0"] * 31
         for index, value in {0: "COM0:STDIO", 2: "8N1", 3: "7", 4: "N", 9: "Caller",
                              10: "Home", 11: "555-1212", 12: "555-1213", 13: "unused",
@@ -182,7 +187,7 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder):
             elif stdio:
                 child.stdin.write(keys)
                 child.stdin.flush()
-            elif scenario not in ("idle", "expired"):
+            elif scenario not in ("idle", "expired", "limit", "hostcut"):
                 peer.sendall(keys)
         # Keep stdin open until the child exits. EOF is a separate disconnect.
         child.wait(timeout=max(0.1, end - time.monotonic()))
@@ -264,13 +269,19 @@ def exercise(language, program, case, root):
         # od_input_str uses the historical LF filter. Decoded editors accept LF.
         line = "ab" if language == "C" else "a"
         expected.append("@lf " + line)
-    if not lost and scenario not in ("idle", "expired"):
+    if not lost and scenario not in ("idle", "expired", "limit", "hostcut"):
         expected.append("@answer P")
-    cause = {"lost": 1, "notify": 1, "expired": 3, "idle": 4}.get(scenario, 0)
-    expected.append(f"@exit {cause}|{cause}|{int(cause == 4)}|{restored}|{bits[0]}{bits[2]}")
+    cause = {"limit": 6, "hostcut": 3, "lost": 1, "notify": 1, "expired": 3, "idle": 4}.get(scenario, 0)
+    level = 3 if scenario == "limit" else cause
+    expected.append(f"@exit {cause}|{level}|{int(cause == 4)}|{restored}|{bits[0]}{bits[2]}")
     equal("public observations", seen, expected)
     if scenario == "lines":
         equal("line editing and echo", wire, prompt + b"a\b \bB\r\nC\r\n020\r\n")
+    elif scenario in ("limit", "hostcut"):
+        if not wire.startswith(prompt) or b"Blank line to cancel" not in wire:
+            raise AssertionError(f"expected native page prompt: {wire!r}")
+        equal("one door warning", wire.count(b"Door time remaining"), int(scenario == "limit"))
+        equal("door expiration", wire.count(b"Door time limit reached"), int(scenario == "limit"))
     elif scenario == "chat":
         if (not wire.startswith(prompt) or b"Blank line to cancel" not in wire
                 or b"placed you in chat" in wire or wire.count(b"Chat mode ended.") != 1):
@@ -306,7 +317,7 @@ def exercise(language, program, case, root):
     if scenario == "services":
         equal("log message", (root / "session.log").read_bytes().count(b"Vote recorded 100%"), 1)
         equal("shell command", (root / "child.txt").read_bytes(), b"audit")
-    if scenario == "gap":
+    if scenario in ("gap", "limit"):
         fields = path.read_text(encoding="cp437").splitlines()
         equal("DOOR.SYS writeback", [fields[i] for i in (0, 3, 9, 10, 14, 17, 18, 19, 20)],
               ["COM0:STDIO", "7", "CALLER", "Home", "42", "2400", "40", "GR", "30"])

@@ -349,7 +349,19 @@ int main(int argc, char **argv)
       fprintf(stderr, "@answer %c\n", od_get_answer("PQ"));
       od_notify_hangup();
    }
-   if(!strcmp(scenario, "idle") || !strcmp(scenario, "expired"))
+   if(!strcmp(scenario, "limit") || !strcmp(scenario, "hostcut"))
+   {
+      int limit = !strcmp(scenario, "limit");
+      assert(od_set_door_time_limit(10, 0));
+      assert(od_set_door_time_limit(0, 0));
+      assert(od_set_door_time_limit(limit ? 2 : 10, 1));
+      assert(od_control.user_timelimit == (limit ? 20 : 1));
+      if(limit) od_control.user_timelimit = 15;
+      od_page();
+      assert(od_get_exit_info());
+      assert(!od_set_door_time_limit(0, 0));
+   }
+   else if(!strcmp(scenario, "idle") || !strcmp(scenario, "expired"))
    {
       assert(od_enable_unsolicited_output(FALSE));
       if(!strcmp(scenario, "idle"))

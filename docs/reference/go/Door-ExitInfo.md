@@ -15,7 +15,7 @@ Use `opendoors.LastExitInfo()` inside `BeforeExit` or after `Run` returns.
 Neither accessor takes the session lock. The fields are `Reason` (an
 `ExitReason`), `ErrorLevel`, `Hangup`, `MinutesRemaining`, `ANSI` and `RIP`.
 The causes are `ReasonExplicit`, `ReasonCarrierLost`, `ReasonHangup`,
-`ReasonTimeExpired`, `ReasonInactivity` and `ReasonReturnToBBS`.
+`ReasonTimeExpired`, `ReasonInactivity`, `ReasonReturnToBBS` and `ReasonDoorLimit`.
 
 The [snapshot](../types.md#todexitinfo) records the cause separately from
 the requested errorlevel. It captures remaining minutes after restoring

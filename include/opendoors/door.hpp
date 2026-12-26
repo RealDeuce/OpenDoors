@@ -245,6 +245,16 @@ public:
             return std::nullopt;
         return detail::saved_exit;
     }
+    void set_door_time_limit(std::chrono::seconds limit, std::chrono::seconds warning = {})
+    {
+        if (limit.count() < 0 || limit.count() > std::numeric_limits<DWORD>::max()
+            || warning.count() < 0 || warning.count() > std::numeric_limits<DWORD>::max())
+            throw error(errc::invalid_argument, "door time limit");
+        native_.checked("door time limit", [limit, warning] {
+            return od_set_door_time_limit(static_cast<DWORD>(limit.count()),
+                                          static_cast<DWORD>(warning.count()));
+        });
+    }
     void set_silent(bool silent)
     {
         native_.checked("silent mode", [silent] { return od_set_silent(silent); });

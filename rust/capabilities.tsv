@@ -19,6 +19,7 @@ mapped	ODStatForceStatusUpdate	Door::force_status_update	console.rs	Static conso
 mapped	ODScrnDisplayBuffer ODScrnDisplayChar ODScrnDisplayString ODScrnPrintf	PersonalityContext::write_bytes PersonalityContext::print	console.rs	Counted local bytes including NUL and Rust formatting on static Windows
 mapped	ODScrnGetText ODScrnPutText ODScrnSetAttribute ODScrnSetCursorPos	PersonalityContext::read_cells PersonalityContext::write_cells PersonalityContext::set_attribute PersonalityContext::set_cursor	console.rs	Bounded local drawing during static Windows display and update
 mapped	od_get_exit_info	Door::exit_info	policy.rs	Shutdown snapshot
+mapped	od_set_door_time_limit	Door::set_door_time_limit	policy.rs	Runtime door allowance
 mapped	od_set_silent	Door::set_silent	policy.rs	Runtime silent mode
 mapped	od_set_overrides	DoorBuilder::overrides	transport.rs	Explicit launch overrides
 mapped	od_set_port od_set_dtr	DoorBuilder::port Door::set_dtr Door::set_carrier_detection	connection.rs	Zero-based port override and carrier policy for DTR control
