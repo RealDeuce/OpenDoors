@@ -240,6 +240,9 @@ class Sessions(unittest.TestCase):
             from datetime import timedelta as td
             from opendoors import Door, Inactivity, Connection, Encoding
             with Door(silent=True, node=0, encoding=Encoding.CP437) as d:
+                assert d.launch_info.local
+                budget, when = d.sample_time()
+                assert when <= d.elapsed and budget.source == d.effective_time().source
                 user = d.user
                 assert d.system.node == 0
                 assert d.terminal.columns == 80 and d.terminal.encoding == Encoding.CP437
@@ -938,11 +941,13 @@ class Sessions(unittest.TestCase):
                 assert d.read_line_with(1) == "b"
                 assert d.read_cp437(1) == b"c"
                 assert d.read_line(1) == "d"
-                assert d.read_char() == "x"
+                assert d.read_char(mask=b"*") == "x"
                 assert d.answer("PQ", default="Q") == "Q"
+                from opendoors import InvalidInput
+                assert issubclass(InvalidInput, ValueError)
                 try:
                     d.read_int(5,20)
-                except ValueError:
+                except InvalidInput:
                     pass
                 else:
                     raise AssertionError("accepted truncated number")

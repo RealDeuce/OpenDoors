@@ -25,7 +25,7 @@ from ._native import (
     SavedScreen as SavedScreen, LocalScreen as LocalScreen,
     ChatControl as ChatControl, SectionNotFound as SectionNotFound,
     HEADER_VERSION as HEADER_VERSION, USAGE as USAGE, PersonalityContext as PersonalityContext,
-    DoorError as DoorError, OwnershipError as OwnershipError,
+    InvalidInput as InvalidInput, DoorError as DoorError, OwnershipError as OwnershipError,
     InitializationError as InitializationError, SessionEnded as SessionEnded,
     Disconnected as Disconnected, TimeExpired as TimeExpired,
     Unsupported as Unsupported, NativeError as NativeError,
@@ -35,7 +35,7 @@ __all__ = [
     "AsyncDoor", "Bitmap", "BitmapEvent", "Border", "ByteEvent", "Cell", "ChatControl", "ChatDecision",
     "Color", "ColorMarkup", "ColorWord", "CommMethod", "Communications", "ConfigKeyword",
     "Connection", "ConsolePersonality", "CustomLine", "CustomLogin", "Destination",
-    "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileError", "DropIssue", "DropFileFormat", "DropFileInfo", "DropRecord", "DropSource",
+    "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileError", "DropIssue", "DropFileFormat", "DropFileInfo", "DropRecord", "DropSource", "DropTransport", "LaunchInfo", "InvalidInput",
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitInfo", "ExitLevels",
     "ExitReason", "TimeSource", "TimeBudget", "exit_info", "add_arguments", "fit_text", "is_stream_socket",
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
@@ -881,6 +881,29 @@ class Terminal:
 
 
 @dataclass(frozen=True, slots=True)
+class LaunchInfo:
+    """Active format and locality with the source identity before projection."""
+
+    format: DropFileFormat
+    local: bool
+    id: str
+    number: str
+
+
+class DropTransport(StrEnum):
+    UNKNOWN = ""
+    LOCAL = "local"
+    STDIO = "stdio"
+    SERIAL = "serial"
+    WIN_SERIAL = "winserial"
+    SOCKET = "socket"
+    TELNET = "telnet"
+    HANDLE = "handle"
+    UART = "uart"
+    FOSSIL = "fossil"
+
+
+@dataclass(frozen=True, slots=True)
 class DropSource:
     """Saved fields. None distinguishes absence from zero or an empty string."""
 
@@ -928,6 +951,21 @@ class DropRecord:
     connection: str
     endpoint: str
     _saved: _native.SavedCaller = field(repr=False, compare=False)
+
+    @property
+    def transport(self) -> DropTransport:
+        """The saved connection before launch overrides."""
+        return DropTransport(self._saved.transport()[0])
+
+    @property
+    def handle(self) -> int | None:
+        """An inherited handle, excluding local placeholders and COM ports."""
+        return self._saved.transport()[1]
+
+    @property
+    def baud_rate(self) -> int | None:
+        """Numeric connection rate, preserving zero."""
+        return self._saved.transport()[2]
 
     def source(self) -> DropSource:
         """Return an immutable copy of the inspected values."""
@@ -1633,6 +1671,17 @@ class Door:
     def set_door_messages(self, warning: str | None = None, expiry: str | None = None) -> None:
         """Copy literal CP437 messages. None restores the corresponding default."""
         self._active.set_door_messages(warning, expiry)
+
+    @property
+    def launch_info(self) -> LaunchInfo:
+        """Read active classification and original account fields."""
+        fmt, local, ident, number = self._active.launch_info()
+        return LaunchInfo(DropFileFormat(fmt), local, ident, number)
+
+    def sample_time(self) -> tuple[TimeBudget, timedelta]:
+        """Return the budget and the session time used to calculate it."""
+        seconds, source, at = self._active.sample_time()
+        return TimeBudget(timedelta(seconds=seconds), TimeSource(source)), at
 
     def effective_time(self) -> TimeBudget:
         """Compare active limits without polling."""
@@ -2551,7 +2600,8 @@ class Door:
                 self._after_cr.clear()
 
     def read_int(self, minimum: int, maximum: int, *, default: int | None = None,
-                 invalid: str | None = None, echo: bool = False, newline: bool = False,
+                 invalid: str | None = None, invalid_fg: Color | None = None,
+                 invalid_bg: Color = Color.BLACK, echo: bool = False, newline: bool = False,
                  edit: bool = True, cancel: int = 0, deadline: timedelta | None = None) -> int | None:
         """Read a bounded integer. Pass invalid text to retry after a bad response."""
         _number("minimum", minimum, -(2**31), 2**31 - 1)
@@ -2566,7 +2616,8 @@ class Door:
                    InputSource.LOCAL in self._after_cr, InputSource.REMOTE in self._after_cr)
         with self._operation() as session:
             try:
-                return session.read_int((minimum, maximum), display, default, invalid, deadline)
+                return session.read_int((minimum, maximum), display, default, invalid, deadline,
+                                        _literal_attribute(invalid_fg, invalid_bg))
             finally:
                 self._after_cr.clear()
 

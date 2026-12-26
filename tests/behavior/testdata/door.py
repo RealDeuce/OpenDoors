@@ -117,6 +117,9 @@ if scenario in ("identity", "bbsdev", "doordrop"):
         assert record.id == "ID-7"
     path.unlink()
     saved = record.source()
+    if scenario == "identity":
+        from opendoors import DropTransport
+        assert record.transport is DropTransport.TELNET and record.handle == 0 and record.baud_rate == 38400
     assert saved.name == record.name and saved.security == "42" and saved.ansi is True
     if scenario == "identity":
         assert saved.baud == "38400" and saved.local_display is None
@@ -173,6 +176,8 @@ with config as door:
         assert fit_text(" \x1bR\0enée\x7f🔑! ", 5) == "Renée"
         assert u.display_name == "Mixedcase"
         assert t.fits(80, 23) and not t.fits(80, 24)
+        info = door.launch_info
+        assert info.format == DropFileFormat.DOOR32 and not info.local and info.number == info.id == "65553"
         print(f"@identity {u.id.decode()}|{u.name_bytes.decode()}|{u.alias}", file=sys.stderr)
         keys = replace(door.operator_keys, more_time=OperatorKey(), less_time=OperatorKey())
         door.operator_keys = keys
@@ -367,7 +372,7 @@ with config as door:
         assert door.pause("Go?", newline=False, fg=Color.RED) == "x"
         door.print("!")
     if scenario == "integer":
-        assert door.read_int(minimum=5,maximum=20,invalid="!") == 18
+        assert door.read_int(minimum=5,maximum=20,invalid="!", invalid_fg=Color.YELLOW) == 18
         assert door.read_int(minimum=5,maximum=20,default=11) == 11
         assert door.read_int(minimum=-(2**31),maximum=0) == -(2**31)
     if scenario.endswith("-warning"):
@@ -484,7 +489,8 @@ with config as door:
             door.set_door_deadline(door.elapsed + timedelta(seconds=2), timedelta(seconds=1))
         else:
             door.set_door_time_limit(timedelta(seconds=2 if limit else 10), warning=timedelta(seconds=1))
-        budget = door.effective_time()
+        budget, at = door.sample_time()
+        assert at <= door.elapsed
         assert budget.source == (TimeSource.DOOR if limit else TimeSource.HOST)
         assert budget.remaining == timedelta(seconds=2 if limit else 1)
         assert door.time_remaining == timedelta(minutes=20 if limit else 1)

@@ -12,7 +12,7 @@ OWNERS = {
     "Sessions.test_local": "from_args user println poll",
     "Sessions.test_thread": "close hangup notify_hangup",
     "Sessions.test_geometry": "geometry physical_size screen_generation",
-    "Sessions.test_data": "system terminal connection time_remaining inactivity",
+    "Sessions.test_data": "launch_info sample_time system terminal connection time_remaining inactivity",
     "Sessions.test_screen": "cell clear_line clear_screen cursor draw_box print scroll "
                             "set_attribute set_color set_cursor write_emulated write_encoded",
     "Sessions.test_wait": "poll_input key_pending clear_input read_event read_key reset_inactivity sleep",
@@ -63,7 +63,7 @@ class Surface(unittest.TestCase):
             AsyncDoor Bitmap BitmapEvent Canvas CanvasMode CanvasCapabilities Glyph Border ByteEvent Cell ChatControl ChatDecision Color ColorMarkup
             ColorWord CommMethod Communications ConfigKeyword Connection ConsolePersonality
             CustomLine CustomLogin Destination Disconnected DisplayStyle Door DoorError
-            DropFileError DropIssue DropFileFormat DropFileInfo DropRecord DropSource EditAction EditedField EditedText Encoding EventStatus
+            DropFileError DropIssue DropFileFormat DropFileInfo DropRecord DropSource DropTransport LaunchInfo InvalidInput EditAction EditedField EditedText Encoding EventStatus
             ExitInfo ExitReason TimeSource TimeBudget exit_info add_arguments fit_text is_stream_socket ExitLevels ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Geometry SizeSource Graphics GraphicsMode
             HEADER_VERSION Inactivity InitializationError InputEvent InputMode InputSource Key
             KeyKind LaunchOverrides LaunchSettings LegacySettings LineSettings ListingColors LocalScreen LocalTerminal LogMessage
@@ -128,6 +128,7 @@ class Surface(unittest.TestCase):
         import re
 
         root = Path(__file__).resolve().parents[2]
+        self.assertIn("invalid_fg", inspect.signature(opendoors.Door.read_int).parameters)
         self.assertIn("discard", inspect.signature(opendoors.Door.read_cp437).parameters)
         self.assertIn("cp437_only", inspect.signature(opendoors.Door.read_char).parameters)
         self.assertIn("controls", inspect.signature(opendoors.Door.read_char).parameters)
@@ -150,6 +151,7 @@ class Surface(unittest.TestCase):
             "Door.print_literal": "Door.print",
             "Door.pause_with": "Door.pause",
             "Door.answer_with": "Door.answer",
+            "Door.read_int_styled": "Door.read_int",
             "Door.builder": "Door", "Door.finish": "Door.close",
             "Door.with_window": "Door.window", "Door.with_popup": "Door.popup",
             "Door.open_bitmap": "Door.bitmap", "Door.scroll_with": "Door.scroll",

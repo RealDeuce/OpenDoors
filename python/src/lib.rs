@@ -21,6 +21,7 @@ use std::{
 };
 use values::*;
 
+create_exception!(opendoors, InvalidInput, PyValueError);
 create_exception!(opendoors, DoorError, PyException);
 create_exception!(opendoors, OwnershipError, DoorError);
 create_exception!(opendoors, InitializationError, DoorError);
@@ -50,7 +51,7 @@ fn translate(e: Error) -> PyErr {
         Error::Disconnected => Disconnected::new_err(message),
         Error::NoAnsi | Error::Unsupported(_) => Unsupported::new_err(message),
         Error::SectionNotFound => SectionNotFound::new_err(message),
-        Error::InvalidInput => PyValueError::new_err(message),
+        Error::InvalidInput => InvalidInput::new_err(message),
         Error::Timeout => PyTimeoutError::new_err(message),
         Error::InvalidParameter(_) => PyValueError::new_err(message),
         Error::Encoding => PyUnicodeError::new_err(message),
@@ -148,6 +149,15 @@ impl SavedCaller {
             )),
             Err(e) => Err(translate(e)),
         }
+    }
+
+    fn transport(&self) -> (&str, Option<usize>, Option<u32>) {
+        let method = if self.0.transport() == od::DropTransport::Unknown {
+            ""
+        } else {
+            &self.0.connection
+        };
+        (method, self.0.handle(), self.0.baud_rate())
     }
 
     fn source(&self, py: Python<'_>) -> PyResult<Object> {
@@ -594,6 +604,21 @@ impl Session {
             d.set_door_messages(warning.as_deref(), expiry.as_deref())
         })
     }
+    fn launch_info(&self, py: Python<'_>) -> PyResult<(String, bool, String, String)> {
+        let info = self.call(py, Door::launch_info)?;
+        Ok((
+            format!("{:?}", info.format),
+            info.local,
+            info.id,
+            info.number,
+        ))
+    }
+
+    fn sample_time(&self, py: Python<'_>) -> PyResult<(u64, u8, Duration)> {
+        let (budget, at) = self.call(py, Door::sample_time)?;
+        Ok((budget.remaining.as_secs(), budget.source as u8, at))
+    }
+
     fn effective_time(&self, py: Python<'_>) -> PyResult<(u64, u8)> {
         let budget = self.call(py, Door::effective_time)?;
         Ok((budget.remaining.as_secs(), budget.source as u8))
@@ -1178,7 +1203,8 @@ impl Session {
         let labels = items.iter().map(String::as_str).collect::<Vec<_>>();
         self.call(py, |d| d.select(&labels, page_size, options))
     }
-    #[pyo3(signature = (bounds, display, default, invalid, deadline))]
+    #[allow(clippy::too_many_arguments)]
+    #[pyo3(signature = (bounds, display, default, invalid, deadline, attribute))]
     fn read_int(
         &self,
         py: Python<'_>,
@@ -1187,10 +1213,12 @@ impl Session {
         default: Option<i32>,
         invalid: Option<&str>,
         deadline: Option<Duration>,
+        attribute: Option<u8>,
     ) -> PyResult<Option<i32>> {
         let options = read_options(display, deadline);
-        self.call(py, |d| {
-            d.read_int(bounds.0..=bounds.1, default, invalid, options)
+        self.call(py, |d| match attribute {
+            Some(attr) => d.read_int_styled(bounds.0..=bounds.1, default, invalid, attr, options),
+            None => d.read_int(bounds.0..=bounds.1, default, invalid, options),
         })
     }
     #[pyo3(signature = (capacity, utf8, display, keys, default, deadline))]
@@ -1638,6 +1666,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
         ($($name:ident),*) => { $(m.add(stringify!($name),m.py().get_type::<$name>())?;)* };
     }
     errors!(
+        InvalidInput,
         DoorError,
         OwnershipError,
         InitializationError,
