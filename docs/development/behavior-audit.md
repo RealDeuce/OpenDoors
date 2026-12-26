@@ -270,7 +270,8 @@ now handles the inherited socket, drop file, child process and transcript.
 Potshop can simulate disconnects with the same harness. The report does
 not establish that the tests ran on Windows.
 
-The port identified three follow-ups. None blocks 6.5.0.
+The port identified three follow-ups for review under the
+[6.5.0 release criteria](roadmap-6.5.md#phase-3-release-criteria).
 
 * Let [`pause`](../reference/python/Door-pause.md) use temporary colors so
   Potshop can show its gold prompt and restore the previous attribute.

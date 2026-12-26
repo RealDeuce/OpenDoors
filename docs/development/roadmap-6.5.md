@@ -56,12 +56,31 @@ The [terminal services design](terminal-services.md) evaluates the standalone
 local editor and retained Unicode canvas separately. Both need target-specific
 prototypes before a public API decision.
 
+## Phase 3. Release criteria
+
+**6.5.0 is blocked.** Keep the shared release under Unreleased until all
+four ports have tried the new APIs and we have reviewed their feedback.
+Every change we decide belongs in OpenDoors blocks 6.5.0 until it is
+implemented, documented and verified across the applicable interfaces.
+This includes small refinements even when the reporting door can ship
+without them.
+
+| Port | Feedback | Open questions |
+| --- | --- | --- |
+| [Iron Ox](behavior-audit.md#phase-3-feedback-from-the-rust-port) (Rust) | Received | Can the game service lock waits with the existing safe API? Which zero-baud Unix callers should be local? |
+| [Potshop](behavior-audit.md#phase-3-feedback-from-the-python-port) (Python) | Received | How should pause colors, selection styling and on-demand pages work? |
+| Sherlock (Go) | Awaiting migration results | |
+| BBSGolf32 (C++) | Awaiting migration results | |
+
+For each open item, record the agreed OpenDoors change and its verification
+or explain why it belongs in the application. Check the result with the
+affected port before closing the item.
+
 ## Handoff for phase 3
 
 The [porting guide](../guides/porting-6.5.md) lists the public entry points
-and trials for Iron Ox, Sherlock, Potshop and BBSGolf32. The four application
-repositories have not been changed. Collect new feedback after each port
-has tried the changes.
+and trials for Iron Ox, Sherlock, Potshop and BBSGolf32. The results below
+are from the end of phase 2.
 
 The final FreeBSD runs exercised 185 headless sessions, 24 invalid
 invocations, four application help requests and five independent Hello

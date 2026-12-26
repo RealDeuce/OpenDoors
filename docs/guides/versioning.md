@@ -37,7 +37,9 @@ The three components have the following meanings:
 The startup override APIs target 6.5.0 under the
 [Semantic Versioning rules for additions](https://semver.org/). The existing
 C structures and Go `Config` retain their layouts. Preparing this release
-will still change the native library names to the 6.5 line.
+will still change the native library names to the 6.5 line. Before updating
+the shared version, complete the [6.5.0 port reviews and release
+criteria](../development/roadmap-6.5.md#phase-3-release-criteria).
 
 Windows DLL names contain the major and minor digits, such as
 `ODoors64.dll`. Unix and macOS shared libraries use the same `6.4` ABI line
