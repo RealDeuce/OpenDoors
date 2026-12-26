@@ -2336,7 +2336,7 @@
           "name": "od_inspect_dropfile_detailed",
           "signature_line": 994,
           "body_line": 999,
-          "end_line": 1136,
+          "end_line": 1140,
           "platforms": [
             "unix",
             "windows",
@@ -2347,9 +2347,9 @@
         },
         {
           "name": "ODWildcatPath",
-          "signature_line": 1157,
-          "body_line": 1161,
-          "end_line": 1180,
+          "signature_line": 1161,
+          "body_line": 1165,
+          "end_line": 1184,
           "platforms": [
             "unix",
             "windows",
@@ -2360,9 +2360,9 @@
         },
         {
           "name": "ODWildcatLine",
-          "signature_line": 1180,
-          "body_line": 1186,
-          "end_line": 1216,
+          "signature_line": 1184,
+          "body_line": 1190,
+          "end_line": 1220,
           "platforms": [
             "unix",
             "windows",
@@ -2373,9 +2373,9 @@
         },
         {
           "name": "ODWildcatNumber",
-          "signature_line": 1216,
-          "body_line": 1220,
-          "end_line": 1229,
+          "signature_line": 1220,
+          "body_line": 1224,
+          "end_line": 1233,
           "platforms": [
             "unix",
             "windows",
@@ -2386,9 +2386,9 @@
         },
         {
           "name": "ODReadWildcat",
-          "signature_line": 1229,
-          "body_line": 1232,
-          "end_line": 1315,
+          "signature_line": 1233,
+          "body_line": 1236,
+          "end_line": 1319,
           "platforms": [
             "unix",
             "windows",
@@ -2399,9 +2399,9 @@
         },
         {
           "name": "ODWildcatCopy",
-          "signature_line": 1315,
-          "body_line": 1320,
-          "end_line": 1356,
+          "signature_line": 1319,
+          "body_line": 1324,
+          "end_line": 1360,
           "platforms": [
             "unix",
             "windows",
@@ -2412,9 +2412,9 @@
         },
         {
           "name": "ODWriteWildcat",
-          "signature_line": 1356,
-          "body_line": 1359,
-          "end_line": 1405,
+          "signature_line": 1360,
+          "body_line": 1363,
+          "end_line": 1409,
           "platforms": [
             "unix",
             "windows",
