@@ -213,3 +213,6 @@ function	adapter	bridge	Literal display and terminal capabilities	TestOutput	od_
 function	adapter	bridge	Fit counted text to CP437 cells	TestRecordEncoding	od_fit_text
 function	raw	go	Owned snapshot method	TestCaller	od_display_name
 function	raw	go	Owned snapshot method	TestCaller	od_terminal_fits
+function	adapter	bridge	Geometry and source of each dimension	TestCaller	od_get_geometry
+constant	adapter	bridge	Geometry and source of each dimension	TestCaller	OD_SIZE_DEFAULT OD_SIZE_SUPPLIED OD_SIZE_DETECTED
+type	adapter	bridge	Geometry and source of each dimension	TestCaller	tODGeometry

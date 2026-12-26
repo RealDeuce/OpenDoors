@@ -1153,6 +1153,17 @@ label = fit_text(door.user.display_name, 18) or "Local"
 door.println(label, fg=Color.YELLOW)
 ```
 
+## Geometry
+
+`columns` and `rows` estimate the display dimensions. `page_length` is the
+current line count for paging. Inspect `column_source`, `row_source` and
+`page_source` separately through [door.geometry](Door-geometry.md).
+
+## SizeSource
+
+`ASSUMED` means the library used a default. `SUPPLIED` indicates an
+application setting or caller record. `DETECTED` means a local measurement.
+
 ## Terminal
 
 Use `terminal.fits(columns, rows)` to check a positive rectangle against

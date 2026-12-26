@@ -233,3 +233,5 @@ EXPORTS
    od_display_name=_od_display_name@0 @227
    _od_terminal_fits@8=_od_terminal_fits@8 @228
    od_terminal_fits=_od_terminal_fits@8 @229
+   _od_get_geometry@4=_od_get_geometry@4 @230
+   od_get_geometry=_od_get_geometry@4 @231

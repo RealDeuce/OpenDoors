@@ -46,6 +46,9 @@ pub const OD_READ_DEFAULT: u32 = 32;
 pub const OD_READ_LOCAL_CR: u32 = 64;
 pub const OD_READ_REMOTE_CR: u32 = 128;
 pub const OD_READ_ERROR: u32 = 0;
+pub const OD_SIZE_DEFAULT: u32 = 0;
+pub const OD_SIZE_SUPPLIED: u32 = 1;
+pub const OD_SIZE_DETECTED: u32 = 2;
 pub const OD_READ_OK: u32 = 1;
 pub const OD_READ_TIMEOUT: u32 = 2;
 pub const OD_READ_CANCELLED: u32 = 3;
@@ -709,6 +712,16 @@ pub struct tODExitInfo {
     pub ansi: BOOL,
     pub rip: BOOL,
 }
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct tODGeometry {
+    pub columns: WORD,
+    pub rows: WORD,
+    pub page_length: WORD,
+    pub column_source: BYTE,
+    pub row_source: BYTE,
+    pub page_source: BYTE,
+}
 unsafe extern "C" {
     pub static mut od_control: tODControl;
 }
@@ -795,6 +808,9 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     pub fn od_display_name() -> *const ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    pub fn od_get_geometry(result: *mut tODGeometry) -> BOOL;
 }
 unsafe extern "C" {
     pub fn od_terminal_fits(columns: WORD, rows: WORD) -> BOOL;

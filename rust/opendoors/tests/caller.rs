@@ -18,6 +18,7 @@ fn child() -> Result<()> {
         assert_eq!(door.user()?.name, "Renée");
         assert!(!door.user()?.display_name().is_empty());
         assert!(!door.terminal()?.fits(0, 1));
+        assert_eq!(door.geometry()?.page_length, 23);
         door.finish()?;
         println!("completed {case}");
         return Ok(());

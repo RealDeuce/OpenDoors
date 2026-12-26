@@ -145,7 +145,12 @@ func caller(t *testing.T, scenario string) {
 		if err != nil {
 			return err
 		}
+		geometry, err := d.Geometry()
+		must(t, err)
 		term, err := d.Terminal()
+		if err == nil && geometry.PageLength != term.Rows {
+			t.Fatal("page length")
+		}
 		if err != nil {
 			return err
 		}

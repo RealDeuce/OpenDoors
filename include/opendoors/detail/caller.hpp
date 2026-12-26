@@ -30,6 +30,14 @@ inline system_info system(const session& native)
     });
 }
 
+inline terminal_geometry geometry(const session& native)
+{
+    tODGeometry g{};
+    native.checked("geometry", [&] { return od_get_geometry(&g) != 0; });
+    return {g.columns, g.rows, g.page_length, size_source(g.column_source),
+            size_source(g.row_source), size_source(g.page_source)};
+}
+
 inline terminal_info terminal(const session& native)
 {
     return native.call([](const auto& c) {

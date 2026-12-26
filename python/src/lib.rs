@@ -409,6 +409,17 @@ impl Session {
         new.update(value)?;
         self.call(py, |d| d.edit_system(|v| *v = new))
     }
+    fn geometry(&self, py: Python<'_>) -> PyResult<(u16, u16, u16, u8, u8, u8)> {
+        let g = self.call(py, Door::geometry)?;
+        Ok((
+            g.columns,
+            g.rows,
+            g.page_length,
+            g.column_source as u8,
+            g.row_source as u8,
+            g.page_source as u8,
+        ))
+    }
     fn terminal(&self, py: Python<'_>) -> PyResult<Object> {
         self.call(py, Door::terminal)?.object(py)
     }

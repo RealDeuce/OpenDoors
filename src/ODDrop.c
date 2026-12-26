@@ -17,6 +17,7 @@
 
 BOOL bDoorDropMute;
 BOOL bDoorDropMono;
+BOOL bDoorDropColumns, bDoorDropRows;
 WORD wDoorDropIdle;
 static DWORD dwTimeLeft;
 
@@ -281,6 +282,8 @@ static void ODDropApply(tDoorDrop *r)
    od_control.user_security = (WORD)r->number[Level];
    bIsSysop = strcmp(r->value[Role], "sysop") == 0;
    bIsCoSysop = strcmp(r->value[Role], "cosysop") == 0;
+   bDoorDropColumns = r->seen[Columns];
+   bDoorDropRows = r->seen[Rows];
    od_control.user_screenwidth = (WORD)r->number[Columns];
    od_control.user_screen_length = (WORD)r->number[Rows];
    od_control.user_avatar = strcmp(r->value[Terminal], "avatar") == 0;

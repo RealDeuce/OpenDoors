@@ -470,6 +470,7 @@ extern INT16 nInitialRemaining;
 extern char *pszDoorDropPath;
 extern BOOL bDoorDropMute;
 extern BOOL bDoorDropMono;
+extern BOOL bDoorDropColumns, bDoorDropRows;
 extern WORD wDoorDropIdle;
 extern BOOL bLauncherSession;
 extern BOOL bLauncherDeadlineSet;

@@ -8,6 +8,8 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Added terminal geometry with a separate paging length and the source of
+  each dimension. Local queries can detect console resizes.
 - Added literal output with temporary colors, automatic plain fallback and
   live queries for color and cursor support. Added caller display labels,
   CP437 text fitting and layout checks.

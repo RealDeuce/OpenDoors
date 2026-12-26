@@ -95,6 +95,7 @@ void configuration()
     CHECK(!d.terminal().ansi && !d.terminal().rip && !c->user_avatar && c->od_cp437_to_utf8_out);
     CHECK(c->od_maxtime_deduction == 16);
     CHECK(!d.user().display_name().empty());
+    CHECK(d.geometry().row_source == size_source::supplied && d.geometry().rows == 43);
     CHECK(d.terminal().fits(132, 43) && !d.terminal().fits(132, 44));
     CHECK(d.terminal().columns == 132 && d.terminal().rows == 43);
 #ifdef ODPLAT_NIX

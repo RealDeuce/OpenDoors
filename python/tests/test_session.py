@@ -452,6 +452,31 @@ class Sessions(unittest.TestCase):
             assert p.read_text().splitlines()[10] == "3"
         """)
 
+    def test_geometry(self):
+        self.child("""
+            from opendoors import Door, SizeSource
+            with Door(local=True, silent=True) as d:
+                g = d.geometry
+                assert (g.columns, g.rows, g.page_length) == (80, 25, 23), g
+                assert g.row_source == g.page_source == SizeSource.ASSUMED
+        """)
+
+    @unittest.skipUnless(os.name == "posix", "Unix pseudoterminal")
+    def test_detect_geometry(self):
+        self.child("""
+            import os, termios
+            from opendoors import Door, SizeSource
+            master, slave = os.openpty()
+            os.dup2(slave, 1)
+            with Door(local=True, silent=True) as d:
+                for height in (23, 34):
+                    termios.tcsetwinsize(slave, (height, 111))
+                    g = d.geometry
+                    assert (g.columns, g.rows, g.page_length) == (111, height, 23), g
+                    assert g.row_source == g.column_source == SizeSource.DETECTED
+                    assert g.page_source == SizeSource.ASSUMED
+        """)
+
     def test_caller(self):
         self.child(r"""
             import os
@@ -463,6 +488,7 @@ class Sessions(unittest.TestCase):
             os.environ["BBSDEV_DRP"] = str(p.absolute())
             with Door(silent=True, node=5) as d:
                 assert d.user.name == "Renée" and d.user.id == "🔑:42".encode()
+                assert d.geometry.rows == 33 and d.geometry.row_source.name == "SUPPLIED"
                 assert d.user.display_name == "Renée" and d.terminal.fits(100,33)
                 assert d.system.node == 7 and d.terminal.rows == 33
             assert p.read_bytes() == data

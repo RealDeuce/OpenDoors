@@ -125,6 +125,13 @@ typedef enum {
 [`od_send()`](api/od_send.md) reports completion, timeout, or failure.
 Use its separate byte count to track progress across calls.
 
+### `tODGeometry`
+
+[od_get_geometry](api/od_get_geometry.md) returns `columns`, `rows` and
+`page_length` as words. The bytes `column_source`, `row_source` and
+`page_source` independently identify the [source](constants/display.md#dimension-sources)
+of each value.
+
 ### `tODCaller`
 
 Read-only [inspection](api/od_inspect_dropfile.md) result. All string

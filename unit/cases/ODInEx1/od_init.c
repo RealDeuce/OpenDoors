@@ -21,6 +21,13 @@ static BOOL utm_ODApplyLaunch(tODLaunch *launch)
    ++launch_calls;
    return launch_ok;
 }
+#define UT_CUSTOM_MOCK_ODCaptureGeometry
+static WORD ut_width, ut_height;
+static void utm_ODCaptureGeometry(WORD cols, WORD rows)
+{
+   ut_width = cols;
+   ut_height = rows;
+}
 #define UT_CUSTOM_MOCK_ODApplyOverrides
 static unsigned ut_override_calls;
 static unsigned ut_wildcat_calls;
@@ -929,12 +936,16 @@ static void preserves_configured_screen_dimensions(void)
    utt_od_init();
    UT_ASSERT_EQ_INT(132, od_control.user_screenwidth);
    UT_ASSERT_EQ_INT(50, od_control.user_screen_length);
+   UT_ASSERT_EQ_INT(132, ut_width);
+   UT_ASSERT_EQ_INT(50, ut_height);
 
    reset_init_fixture();
    od_control.user_screenwidth = 132;
    utt_od_init();
    UT_ASSERT_EQ_INT(132, od_control.user_screenwidth);
    UT_ASSERT_EQ_INT(23, od_control.user_screen_length);
+   UT_ASSERT_EQ_INT(132, ut_width);
+   UT_ASSERT_EQ_INT(0, ut_height);
 
    reset_init_fixture();
    od_control.user_screen_length = 50;

@@ -9,6 +9,7 @@ OWNERS = {
     "Sessions.test_exit_snapshot": "exit_info set_silent set_door_time_limit",
     "Sessions.test_local": "from_args user println poll",
     "Sessions.test_thread": "close hangup notify_hangup",
+    "Sessions.test_geometry": "geometry",
     "Sessions.test_data": "system terminal connection time_remaining inactivity",
     "Sessions.test_screen": "cell clear_line clear_screen cursor draw_box print scroll "
                             "set_attribute set_color set_cursor write_emulated write_encoded",
@@ -61,7 +62,7 @@ class Surface(unittest.TestCase):
             ColorWord CommMethod Communications ConfigKeyword Connection ConsolePersonality
             CustomLine CustomLogin Destination Disconnected DisplayStyle Door DoorError
             DropFileFormat DropFileInfo DropRecord EditAction EditedField EditedText Encoding EventStatus
-            ExitInfo ExitReason exit_info fit_text ExitLevels ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Graphics GraphicsMode
+            ExitInfo ExitReason exit_info fit_text ExitLevels ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Geometry SizeSource Graphics GraphicsMode
             HEADER_VERSION Inactivity InitializationError InputEvent InputMode InputSource Key
             KeyKind LaunchOverrides LaunchSettings LegacySettings LineSettings ListingColors LocalScreen LogMessage
             MenuAction MenuResult MissingFile MouseButtons MultilineOptions NativeError

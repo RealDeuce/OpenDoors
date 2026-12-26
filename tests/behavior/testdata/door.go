@@ -253,6 +253,16 @@ func main() {
 		if scenario == "bitmap" {
 			check(d.SetSilent(false))
 		}
+		if scenario == "geometry" || scenario == "identity" {
+			g := value(d.Geometry())
+			rows, columns, source := 25, 80, od.SizeAssumed
+			if scenario == "geometry" {
+				rows, columns, source = 23, 100, od.SizeSupplied
+			}
+			if g.Rows != rows || g.Columns != columns || g.PageLength != 23 || g.RowSource != source || g.ColumnSource != source || g.PageSource != source {
+				panic("size")
+			}
+		}
 		check(d.Print("Renée `%> "))
 		if scenario == "literal" || scenario == "fallback" {
 			graphics := scenario == "literal"

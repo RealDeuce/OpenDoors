@@ -118,6 +118,30 @@ fn intervals(policy: Inactivity) -> Result<(i16, i16)> {
 }
 
 impl Session {
+    pub(crate) fn geometry(&mut self) -> Result<crate::Geometry> {
+        let source = |value: u8| match u32::from(value) {
+            sys::OD_SIZE_SUPPLIED => crate::SizeSource::Supplied,
+            sys::OD_SIZE_DETECTED => crate::SizeSource::Detected,
+            _ => crate::SizeSource::Assumed,
+        };
+        self.call(|_| {
+            let mut g = std::mem::MaybeUninit::uninit();
+            // SAFETY: The function fills all fields on success and retains no pointer.
+            if unsafe { sys::od_get_geometry(g.as_mut_ptr()) } == 0 {
+                return Err(Error::SessionEnded);
+            }
+            // SAFETY: The native call succeeded.
+            let g = unsafe { g.assume_init() };
+            Ok(crate::Geometry {
+                columns: g.columns,
+                rows: g.rows,
+                page_length: g.page_length,
+                column_source: source(g.column_source),
+                row_source: source(g.row_source),
+                page_source: source(g.page_source),
+            })
+        })?
+    }
     pub(crate) fn terminal(&mut self) -> Result<Terminal> {
         // SAFETY: The active owner copies each field without taking references.
         self.call(|ptr| unsafe {

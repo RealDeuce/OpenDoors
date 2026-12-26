@@ -543,6 +543,10 @@ typedef struct
 #define OD_READ_REMOTE_CR     0x80
 
 #define OD_READ_ERROR         0
+#define OD_SIZE_DEFAULT  0
+#define OD_SIZE_SUPPLIED 1
+#define OD_SIZE_DETECTED 2
+
 #define OD_READ_OK            1
 #define OD_READ_TIMEOUT       2
 #define OD_READ_CANCELLED     3
@@ -1195,6 +1199,12 @@ typedef struct
    BOOL rip;
 } tODExitInfo;
 
+typedef struct
+{
+   WORD columns, rows, page_length;
+   BYTE column_source, row_source, page_source;
+} tODGeometry;
+
 /* The od_control external variable. */
 #ifdef __cplusplus
 extern "C" {
@@ -1342,6 +1352,7 @@ ODAPIDEF void ODCALL   od_local_bitmap_close(tODBitmap *bitmap);
 ODAPIDEF BOOL ODCALL   od_supports_color(void);
 ODAPIDEF size_t ODCALL od_fit_text(char *data, size_t length, size_t cells);
 ODAPIDEF const char * ODCALL od_display_name(void);
+ODAPIDEF BOOL ODCALL   od_get_geometry(tODGeometry *result);
 ODAPIDEF BOOL ODCALL   od_terminal_fits(WORD columns, WORD rows);
 ODAPIDEF BOOL ODCALL   od_supports_cursor(void);
 ODAPIDEF void ODCALL   od_write_literal(const char *data, INT size, INT attribute);

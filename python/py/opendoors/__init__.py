@@ -38,7 +38,7 @@ __all__ = [
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitInfo", "ExitLevels",
     "ExitReason", "exit_info", "fit_text",
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
-    "Graphics", "GraphicsMode", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode",
+    "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode",
     "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
     "ListingColors", "LocalScreen", "LogMessage", "MenuAction", "MenuResult", "MissingFile",
     "MouseButtons", "MultilineOptions", "NativeError", "Notification", "NotificationKind",
@@ -719,6 +719,22 @@ class SystemInfo:
     event_days: int = 0
     event_force: bool = False
     event_last_run: str = ""
+
+
+class SizeSource(IntEnum):
+    ASSUMED = 0
+    SUPPLIED = 1
+    DETECTED = 2
+
+
+@dataclass(frozen=True, slots=True)
+class Geometry:
+    columns: int
+    rows: int
+    page_length: int
+    column_source: SizeSource
+    row_source: SizeSource
+    page_source: SizeSource
 
 
 def fit_text(text: str, cells: int) -> str:
@@ -1415,6 +1431,12 @@ class Door:
         if not isinstance(value, SystemInfo):
             raise TypeError("system must be a SystemInfo")
         self._active.set_system(value)
+
+    @property
+    def geometry(self) -> Geometry:
+        """Estimate current terminal dimensions separately from pagination."""
+        cols, rows, page, x, y, p = self._active.geometry()
+        return Geometry(cols, rows, page, SizeSource(x), SizeSource(y), SizeSource(p))
 
     @property
     def terminal(self) -> Terminal:

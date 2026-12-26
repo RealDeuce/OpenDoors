@@ -661,6 +661,21 @@ GUI callback invoked by the Windows frame thread.
 pub type FrameHook = Box<dyn Fn() + Send + Sync + 'static>;
 ```
 
+## Geometry
+
+Effective terminal size and configured pagination. This struct is non-exhaustive.
+
+Related types · [`SizeSource`](#sizesource)
+
+| Member | Meaning |
+| --- | --- |
+| `columns: u16` | Estimated terminal width in cells. |
+| `rows: u16` | Estimated terminal height in cells. |
+| `page_length: u16` | Active line count used for pagination. |
+| `column_source: SizeSource` | Origin of the width. |
+| `row_source: SizeSource` | Origin of the height. |
+| `page_source: SizeSource` | Origin of the page length. |
+
 ## Graphics
 
 Defaults for a session without a launcher-supplied graphics mode.
@@ -1300,6 +1315,16 @@ Explicit shutdown. The default keeps the connection and supplies code zero.
 | --- | --- |
 | `code: i32` | Status supplied to the native exit routine. |
 | `hangup: bool` | Request a hangup when closing the session. |
+
+## SizeSource
+
+Origin of one terminal dimension.
+
+| Member | Meaning |
+| --- | --- |
+| `Assumed` | A conventional fallback. |
+| `Supplied` | Supplied by the application, launcher or caller record. |
+| `Detected` | Measured from the local terminal. |
 
 ## StatusLine
 

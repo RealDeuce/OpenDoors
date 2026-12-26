@@ -28,6 +28,8 @@ static void apply(void)
    r.number[Number] = 65536UL;
    r.number[Idle] = 32768UL;
    utt_ODDropApply(&r);
+   UT_ASSERT(!bDoorDropColumns && !bDoorDropRows);
+   r.seen[Columns] = r.seen[Rows] = TRUE;
    UT_ASSERT(od_control.od_force_local && od_control.od_page_pausing);
    UT_ASSERT(utm_strcmp(od_control.user_name, "Operator") == 0);
    UT_ASSERT(od_control.user_num == 0 && wDoorDropIdle == 0);
@@ -48,6 +50,7 @@ static void apply(void)
    r.number[FileUTF8] = 2;
    utt_ODDropApply(&r);
    UT_ASSERT(utm_strcmp(od_control.user_name, "Alias") == 0);
+   UT_ASSERT(bDoorDropColumns && bDoorDropRows);
    UT_ASSERT(od_control.user_ansi && !od_control.user_rip);
    UT_ASSERT(od_control.user_num == 77 && od_control.user_security == 88);
    UT_ASSERT(od_control.od_use_socket && bLauncherOpenHandleSet && input_utf8);

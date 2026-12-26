@@ -81,6 +81,7 @@ nav:
               - od_write_literal: reference/api/od_write_literal.md
               - od_supports_cursor: reference/api/od_supports_cursor.md
               - od_terminal_fits: reference/api/od_terminal_fits.md
+              - od_get_geometry: reference/api/od_get_geometry.md
               - od_supports_color: reference/api/od_supports_color.md
               - od_send: reference/api/od_send.md
               - od_enable_unsolicited_output: reference/api/od_enable_unsolicited_output.md
@@ -279,6 +280,7 @@ nav:
                   - door::user: reference/cpp/door-user.md
                   - door::system: reference/cpp/door-system.md
                   - door::terminal: reference/cpp/door-terminal.md
+                  - door::geometry: reference/cpp/door-geometry.md
                   - door::connection: reference/cpp/door-connection.md
                   - door::notify_hangup: reference/cpp/door-notify_hangup.md
                   - door::local_display_is_tty: reference/cpp/door-local_display_is_tty.md
@@ -457,6 +459,7 @@ nav:
                   - Door.Settings: reference/go/Door-Settings.md
                   - Door.UpdateSettings: reference/go/Door-UpdateSettings.md
                   - Door.Terminal: reference/go/Door-Terminal.md
+                  - Door.Geometry: reference/go/Door-Geometry.md
                   - Terminal.Fits: reference/go/Terminal-Fits.md
                   - Door.Connection: reference/go/Door-Connection.md
                   - NotifyHangup: reference/go/NotifyHangup.md
@@ -632,6 +635,7 @@ nav:
                   - Door.user: reference/python/Door-user.md
                   - Door.system: reference/python/Door-system.md
                   - Door.terminal: reference/python/Door-terminal.md
+                  - Door.geometry: reference/python/Door-geometry.md
                   - Door.connection: reference/python/Door-connection.md
                   - Door.notify_hangup: reference/python/Door-notify_hangup.md
               - Time limits:
@@ -927,6 +931,7 @@ nav:
                   - Door::window_options: reference/rust/Door-window_options.md
                   - Door::edit_system: reference/rust/Door-edit_system.md
                   - Door::terminal: reference/rust/Door-terminal.md
+                  - Door::geometry: reference/rust/Door-geometry.md
                   - Terminal::fits: reference/rust/Terminal-fits.md
                   - Terminal::fit_text: reference/rust/Terminal-fit_text.md
                   - Door::feature_enabled: reference/rust/Door-feature_enabled.md

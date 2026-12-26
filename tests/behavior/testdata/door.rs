@@ -265,6 +265,20 @@ fn main() -> Result<()> {
     if scenario == "bitmap" {
         d.set_silent(false)?;
     }
+    if scenario == "geometry" || scenario == "identity" {
+        use opendoors::SizeSource;
+        let g = d.geometry()?;
+        let want = if scenario == "geometry" {
+            (100, 23, SizeSource::Supplied)
+        } else {
+            (80, 25, SizeSource::Assumed)
+        };
+        assert_eq!((g.columns, g.rows, g.row_source), want);
+        assert_eq!(
+            (g.page_length, g.page_source, g.column_source),
+            (23, want.2, want.2)
+        );
+    }
     d.print("Renée `%> ")?;
     if scenario == "literal" || scenario == "fallback" {
         let graphics = scenario == "literal";

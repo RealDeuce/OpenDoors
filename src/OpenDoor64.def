@@ -122,3 +122,4 @@ EXPORTS
    od_fit_text @115
    od_display_name @116
    od_terminal_fits @117
+   od_get_geometry @118

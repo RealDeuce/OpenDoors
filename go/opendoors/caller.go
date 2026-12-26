@@ -99,6 +99,32 @@ func (t Terminal) Fits(columns, rows int) bool {
 	return columns > 0 && rows > 0 && columns <= t.Columns && rows <= t.Rows
 }
 
+// SizeSource describes where one dimension came from.
+type SizeSource uint8
+
+const (
+	SizeAssumed SizeSource = iota
+	SizeSupplied
+	SizeDetected
+)
+
+// Geometry separates the terminal size estimate from the active page length.
+type Geometry struct {
+	Columns, Rows, PageLength           int
+	ColumnSource, RowSource, PageSource SizeSource
+}
+
+// Geometry checks the current local size when an axis was left unspecified.
+func (d *Door) Geometry() (Geometry, error) {
+	s, err := d.enter()
+	if err != nil {
+		return Geometry{}, err
+	}
+	defer s.mu.Unlock()
+	c, r, page, x, y, p, code := native.Geometry()
+	return Geometry{c, r, page, SizeSource(x), SizeSource(y), SizeSource(p)}, s.result("geometry", code)
+}
+
 // Terminal copies the current capabilities and transport encoding.
 func (d *Door) Terminal() (Terminal, error) {
 	s, err := d.enter()

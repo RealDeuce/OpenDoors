@@ -186,6 +186,13 @@ try {
     if (scenario == "bitmap") {
         d.set_silent(false);
     }
+    if (scenario == "geometry" || scenario == "identity") {
+        auto g = d.geometry();
+        bool supplied = scenario == "geometry";
+        assert(g.columns == (supplied ? 100 : 80) && g.rows == (supplied ? 23 : 25));
+        assert(g.page_length == 23 && g.row_source == (supplied ? size_source::supplied : size_source::assumed));
+        assert(g.column_source == g.row_source && g.page_source == g.row_source);
+    }
     d.print("Renée `%> ");
     if (scenario == "literal" || scenario == "fallback") {
         bool graphics = scenario == "literal";

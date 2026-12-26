@@ -20,6 +20,7 @@ int main(void)
    unsigned char *legacy_snapshot;
    void *window;
    DWORD snapshot_size;
+   tODGeometry geometry;
    INT row;
    INT column;
    int index;
@@ -64,6 +65,9 @@ int main(void)
 
    strcpy(od_control.user_handle, "Alias");
    OD_TEST_CHECK(!strcmp(od_display_name(), "Alias"));
+   OD_TEST_CHECK(od_get_geometry(&geometry));
+   OD_TEST_CHECK(geometry.column_source == OD_SIZE_SUPPLIED && geometry.columns == 100);
+   OD_TEST_CHECK(geometry.row_source == OD_SIZE_SUPPLIED && geometry.page_length == 30);
    OD_TEST_CHECK(od_terminal_fits(100, 30) && !od_terminal_fits(100, 31));
    memcpy(readback, " \202\007Z", 4);
    OD_TEST_CHECK(od_fit_text((char *)readback, 4, 2) == 2 &&

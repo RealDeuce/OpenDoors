@@ -16,6 +16,7 @@ from build import HERE, ROOT, build
 
 # Name, graphics, username/UTF-8 override, live minutes, restored minutes.
 CASES = [
+    ("geometry", "off", False, 20, 45),
     ("literal", "avatar", False, 20, 45),
     ("fallback", "off", False, 20, 45),
     ("integer", "off", False, 20, 45),
@@ -264,7 +265,7 @@ def exercise(language, program, case, root):
             if scenario == "identity":
                 args.extend(["--time", "7"])
             else:
-                args.extend(["--columns", "100", "--rows", "40"])
+                args.extend(["--columns", "100", "--rows", "23" if scenario == "geometry" else "40"])
             if scenario not in ("stdio", "notify", "telnet"):
                 args.extend(["--handle" if scenario == "handle" else "--socket", fd])
             if utf8:
@@ -278,7 +279,7 @@ def exercise(language, program, case, root):
     name = "Guest" if utf8 else "Caller"
     lost = scenario == "lost"
     node = {"stdio": 0, "notify": 7}.get(scenario, 1)
-    dimensions = "100|40"
+    dimensions = "100|23" if scenario == "geometry" else "100|40"
     if scenario == "identity":
         name, dimensions = "Realdeuce", "80|23"
     expected = [f"@open {name}|Portland|Test BBS|{18 if lost else 0}|{node}|{dimensions}|{bits}|{live}"]

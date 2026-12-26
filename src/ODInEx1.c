@@ -91,6 +91,7 @@
 #include <locale.h>
 #include <limits.h>
 #include <termios.h>
+#include <sys/ioctl.h>
 #include <unistd.h>
 #include <sys/types.h>
 #include <pwd.h>
@@ -129,6 +130,7 @@ static BOOL ODFramingIsEightBit(const char *pszFraming);
 /* Private variables. */
 static BYTE btRAStatusToSet = 0;
 static BOOL bUserEightBit = FALSE;
+static tODGeometry initialGeometry;
 static BOOL bTelnetSocket = FALSE;
 #ifndef ODPLAT_WIN32
 static BOOL bPreset = TRUE;
@@ -1766,6 +1768,99 @@ static void ODApplyOverrides(void)
 #endif
 }
 
+/* Capture the source independently of the numeric value. In particular
+ * a supplied 23 must not be mistaken for the historical paging default. */
+static void ODCaptureGeometry(WORD columns, WORD rows)
+{
+   BYTE type = od_control.od_info_type;
+   WORD width = od_control.user_screenwidth;
+   WORD height = od_control.user_screen_length;
+   switch(type)
+   {
+      case BBSDEVDRP:
+      case CHAINTXT:
+         columns = rows = 1;
+         break;
+      case DOORDROPINI:
+         columns = bDoorDropColumns;
+         rows = bDoorDropRows;
+         break;
+      case DOORSYS_GAP:
+      case DOORSYS_WILDCAT:
+      case CALLINFO:
+         rows = 1;
+         break;
+      case RA1EXITINFO:
+      case RA2EXITINFO:
+         columns = 1;
+         break;
+   }
+   if(odOverrides.fields & OD_OVERRIDE_COLUMNS) columns = 1;
+   if(odOverrides.fields & OD_OVERRIDE_ROWS) rows = 1;
+   initialGeometry.page_length = height;
+   initialGeometry.columns = width ? width : 80;
+   initialGeometry.column_source = columns && width ? OD_SIZE_SUPPLIED : OD_SIZE_DEFAULT;
+   initialGeometry.row_source = rows && height ? OD_SIZE_SUPPLIED : OD_SIZE_DEFAULT;
+   initialGeometry.page_source = initialGeometry.row_source;
+   initialGeometry.rows = initialGeometry.row_source == OD_SIZE_SUPPLIED
+      ? height : (type == DOORDROPINI ? 24 : 25);
+}
+
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+static BOOL ODDetectGeometry(WORD *columns, WORD *rows)
+{
+#ifdef ODPLAT_NIX
+   struct winsize size;
+   if(ioctl(STDOUT_FILENO, TIOCGWINSZ, &size) != 0) return FALSE;
+   *columns = size.ws_col;
+   *rows = size.ws_row;
+#else
+   CONSOLE_SCREEN_BUFFER_INFO info;
+   if(!GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &info))
+      return FALSE;
+   *columns = (WORD)(info.srWindow.Right - info.srWindow.Left + 1);
+   *rows = (WORD)(info.srWindow.Bottom - info.srWindow.Top + 1);
+#endif
+   return *columns && *rows;
+}
+#endif
+
+ODAPIDEF BOOL ODCALL od_get_geometry(tODGeometry *result)
+{
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   WORD width, height;
+#endif
+   if(!ODSyncPublicCallAllowed() || !bODInitialized) return FALSE;
+   if(!result)
+   {
+      od_control.od_error = ERR_PARAMETER;
+      return FALSE;
+   }
+   *result = initialGeometry;
+   if(result->page_length != od_control.user_screen_length)
+   {
+      result->page_length = od_control.user_screen_length;
+      result->page_source = OD_SIZE_SUPPLIED;
+   }
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   if((od_control.od_force_local || !od_control.baud)
+      && ODDetectGeometry(&width, &height))
+   {
+      if(result->column_source == OD_SIZE_DEFAULT)
+      {
+         result->columns = width;
+         result->column_source = OD_SIZE_DETECTED;
+      }
+      if(result->row_source == OD_SIZE_DEFAULT)
+      {
+         result->rows = height;
+         result->row_source = OD_SIZE_DETECTED;
+      }
+   }
+#endif
+   return TRUE;
+}
+
 /* ----------------------------------------------------------------------------
  * od_init()
  *
@@ -1783,6 +1878,7 @@ ODAPIDEF void ODCALL od_init(void)
 {
    BYTE btCount;
    tODResult Result;
+   WORD initialColumns, initialRows;
    tODLegacyStream input, *pfDropFile=NULL;
    char *pointer;
    INT nFound = FOUND_NONE;
@@ -1961,6 +2057,9 @@ malloc_error:
    {
       od_control.od_node = od_control.od_force_local ? 0 : 1;
    }
+
+   initialColumns = od_control.user_screenwidth;
+   initialRows = od_control.user_screen_length;
 
    /* If a custom drop file format is not being used, then set certain   */
    /* od_control members to their default values. In the case where      */
@@ -3102,6 +3201,7 @@ DropFileFail:
 
 drop_ready:
    ODApplyOverrides();
+   ODCaptureGeometry(initialColumns, initialRows);
    /* Resolve node zero against the final transport. Unix serial handles
     * also use the stdio driver, even when the descriptor itself is zero. */
    if((!od_control.od_node || (odOverrides.fields & OD_OVERRIDE_LOCAL))

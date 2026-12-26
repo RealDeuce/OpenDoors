@@ -775,3 +775,8 @@ function	od_write_literal	windows,unix,dos16,dos32	adapter	Literal display and t
 function	od_fit_text	windows,unix,dos16,dos32	adapter	Fit counted text to CP437 cells	check_abi.py,codec.rs
 function	od_display_name	windows,unix,dos16,dos32	raw	Owned snapshot method	check_abi.py,caller.rs
 function	od_terminal_fits	windows,unix,dos16,dos32	raw	Owned snapshot method	check_abi.py,caller.rs
+function	od_get_geometry	windows,unix,dos16,dos32	adapter	Geometry and source of each dimension	check_abi.py,caller.rs
+constant	OD_SIZE_DEFAULT	windows,unix,dos16,dos32	adapter	Geometry and source of each dimension	check_abi.py,caller.rs
+constant	OD_SIZE_SUPPLIED	windows,unix,dos16,dos32	adapter	Geometry and source of each dimension	check_abi.py,caller.rs
+constant	OD_SIZE_DETECTED	windows,unix,dos16,dos32	adapter	Geometry and source of each dimension	check_abi.py,caller.rs
+type	tODGeometry	windows,unix,dos16,dos32	adapter	Geometry and source of each dimension	check_abi.py,caller.rs

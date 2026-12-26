@@ -85,6 +85,13 @@ struct system_info {
     unsigned node;
 };
 
+enum class size_source { assumed, supplied, detected };
+
+struct terminal_geometry {
+    unsigned columns, rows, page_length;
+    size_source column_source, row_source, page_source;
+};
+
 struct terminal_info {
     unsigned columns, rows;
     bool ansi, rip;

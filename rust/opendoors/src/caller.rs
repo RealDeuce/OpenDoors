@@ -380,6 +380,35 @@ pub enum EncodingErrors {
     Replace,
 }
 
+/// Origin of one terminal dimension.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SizeSource {
+    /// A conventional fallback.
+    Assumed,
+    /// Supplied by the application, launcher or caller record.
+    Supplied,
+    /// Measured from the local terminal.
+    Detected,
+}
+
+/// Effective terminal size and configured pagination.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct Geometry {
+    /// Estimated terminal width in cells.
+    pub columns: u16,
+    /// Estimated terminal height in cells.
+    pub rows: u16,
+    /// Active line count used for pagination.
+    pub page_length: u16,
+    /// Origin of the width.
+    pub column_source: SizeSource,
+    /// Origin of the height.
+    pub row_source: SizeSource,
+    /// Origin of the page length.
+    pub page_source: SizeSource,
+}
+
 /// BBS-reported terminal capabilities. A local window can be smaller.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[non_exhaustive]
@@ -546,6 +575,10 @@ impl Door {
     /// Copy the BBS, node and scheduled event information.
     pub fn system(&mut self) -> Result<SystemInfo> {
         self.session.system()
+    }
+    /// Estimate terminal dimensions separately from pagination.
+    pub fn geometry(&mut self) -> Result<Geometry> {
+        self.session.geometry()
     }
     /// Inspect the effective screen dimensions, graphics capabilities and encoding.
     pub fn terminal(&mut self) -> Result<Terminal> {

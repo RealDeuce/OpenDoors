@@ -5,6 +5,20 @@ the local status display, box drawing, and terminal capability detection. The
 zero-valued `*_NORMAL` definitions select default behavior and add no bits when
 combined with other flags.
 
+## Dimension sources
+
+### `OD_SIZE_DEFAULT`
+
+The library used a conventional size.
+
+### `OD_SIZE_SUPPLIED`
+
+The application, launcher or caller file supplied a value.
+
+### `OD_SIZE_DETECTED`
+
+The library measured the local console.
+
 ## Popup menu flags
 
 Combine applicable flags with bitwise OR and pass them to

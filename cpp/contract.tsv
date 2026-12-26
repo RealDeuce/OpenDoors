@@ -127,3 +127,6 @@ function	display	Literal display and terminal capabilities	od_supports_color od_
 function	codec	Fit counted text to CP437 cells	od_fit_text
 function	caller	Snapshot User::display_name	od_display_name
 function	caller	Snapshot Terminal::fits	od_terminal_fits
+function	caller	Geometry and source of each dimension	od_get_geometry
+constant	caller	Geometry and source of each dimension	OD_SIZE_DEFAULT OD_SIZE_SUPPLIED OD_SIZE_DETECTED
+type	caller	Geometry and source of each dimension	tODGeometry

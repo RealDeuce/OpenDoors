@@ -97,6 +97,7 @@ public:
 
     user_info user() const { return detail::user(native_); }
     system_info system() const { return detail::system(native_); }
+    terminal_geometry geometry() const { return detail::geometry(native_); }
     terminal_info terminal() const { return detail::terminal(native_); }
 #ifdef ODPLAT_NIX
     static void notify_hangup() noexcept { od_notify_hangup(); }

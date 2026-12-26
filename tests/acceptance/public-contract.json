@@ -4052,6 +4052,45 @@
     },
     {
       "kind": "constant",
+      "name": "OD_SIZE_DEFAULT",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_SIZE_DETECTED",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_SIZE_SUPPLIED",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
       "name": "OD_VERSION",
       "platforms": [
         "windows",
@@ -8979,6 +9018,20 @@
     },
     {
       "kind": "function",
+      "name": "od_get_geometry",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "terminal.screen"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_get_input",
       "platforms": [
         "windows",
@@ -10689,6 +10742,20 @@
       "evidence": [
         "surface.compile",
         "reservation.file"
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "tODGeometry",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.compile",
+        "surface.abi"
       ]
     },
     {

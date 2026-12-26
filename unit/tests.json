@@ -2,6 +2,9 @@
   "version": 1,
   "source_native_flags": {},
   "tests": [
+    {"source":"src/ODInEx1.c","function":"od_get_geometry","case":"unit/cases/ODInEx1/od_get_geometry.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODInEx1.c","function":"ODDetectGeometry","case":"unit/cases/ODInEx1/ODDetectGeometry.c","platforms":["unix","windows"]},
+    {"source":"src/ODInEx1.c","function":"ODCaptureGeometry","case":"unit/cases/ODInEx1/ODCaptureGeometry.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODCore.c","function":"od_terminal_fits","case":"unit/cases/ODCore/od_terminal_fits.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODInEx1.c","function":"od_display_name","case":"unit/cases/ODInEx1/od_display_name.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODCom.c","function":"od_fit_text","case":"unit/cases/ODCom/od_fit_text.c","platforms":["unix","windows","dos16","dos32"]},

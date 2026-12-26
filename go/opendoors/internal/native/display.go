@@ -43,6 +43,12 @@ func Literal(data []byte, attr byte) int {
 	return int(C.odgo_boolean(1))
 }
 
+func Geometry() (cols, rows, page int, x, y, p byte, code int) {
+	var g C.tODGeometry
+	ok := C.od_get_geometry(&g)
+	return int(g.columns), int(g.rows), int(g.page_length), byte(g.column_source), byte(g.row_source), byte(g.page_source), int(C.odgo_boolean(C.int(ok)))
+}
+
 func SupportsColor() bool  { return C.od_supports_color() != 0 }
 func SupportsCursor() bool { return C.od_supports_cursor() != 0 }
 

@@ -46,3 +46,4 @@ literal fallback	od_write_literal	AVATAR restoration and plain fallback with lit
 identity	od_fit_text	Alias preference, CP437 control removal and configured viewport
 identity	od_display_name	Alias preference, CP437 control removal and configured viewport
 identity	od_terminal_fits	Alias preference, CP437 control removal and configured viewport
+geometry identity	od_get_geometry	Distinguish an explicit 23 rows from default 23-line paging

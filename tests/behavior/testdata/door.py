@@ -178,6 +178,12 @@ with config as door:
             raise AssertionError("unexpected operator display support")
     if scenario == "bitmap":
         door.set_silent(False)
+    if scenario == "geometry" or scenario == "identity":
+        from opendoors import SizeSource
+        g = door.geometry
+        want = (100, 23, SizeSource.SUPPLIED) if scenario == "geometry" else (80, 25, SizeSource.ASSUMED)
+        assert (g.columns, g.rows, g.row_source) == want
+        assert (g.page_length, g.page_source, g.column_source) == (23, want[2], want[2])
     door.print("Renée `%> ")
     if scenario == "literal" or scenario == "fallback":
         graphics = scenario == "literal"

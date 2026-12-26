@@ -130,7 +130,7 @@ int main(int argc, char **argv)
    else
    {
       od_control.user_screenwidth = 100;
-      od_control.user_screen_length = 40;
+      od_control.user_screen_length = !strcmp(scenario, "geometry") ? 23 : 40;
    }
    od_control.user_ansi = strcmp(argv[3], "off") != 0;
    od_control.user_avatar = !strcmp(argv[3], "avatar");
@@ -300,6 +300,15 @@ int main(int argc, char **argv)
    if(!strcmp(scenario, "bitmap"))
    {
       assert(od_set_silent(FALSE));
+   }
+   if(!strcmp(scenario, "geometry") || !strcmp(scenario, "identity"))
+   {
+      tODGeometry g;
+      int supplied = !strcmp(scenario, "geometry");
+      assert(od_get_geometry(&g));
+      assert(g.columns == (supplied ? 100 : 80) && g.rows == (supplied ? 23 : 25));
+      assert(g.page_length == 23 && g.row_source == (supplied ? OD_SIZE_SUPPLIED : OD_SIZE_DEFAULT));
+      assert(g.column_source == g.row_source && g.page_source == g.row_source);
    }
    od_disp_str("Ren\202e `%> ");
    if(!strcmp(scenario, "literal") || !strcmp(scenario, "fallback"))
