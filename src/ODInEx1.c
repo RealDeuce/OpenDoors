@@ -940,7 +940,7 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath, tODLaunch *launch)
 {
    FILE *pfFile = NULL;
    char *pszFile = NULL;
-   tODBBSFields fields = { { NULL } };
+   tODBBSFields fields = { 0 };
    char **apszLine = fields.line;
    const char *issue = "file structure";
    size_t nCapacity = 512;
