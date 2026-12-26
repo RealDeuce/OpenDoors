@@ -92,6 +92,7 @@ static void search(void)
    UT_ASSERT_EQ_INT(OD_DROP_MISSING,selected.failure);
    fail = 0;
 #ifdef ODPLAT_WIN32
+   fail = 3;
    attr = FILE_ATTRIBUTE_NORMAL;
    UT_ASSERT(find("file", DOOR32SYS, &r));
    UT_ASSERT_EQ_INT(OD_DROP_IO,selected.failure);
