@@ -17,6 +17,13 @@ extern "C" BOOL ODCALL od_get_input(tODInputEvent* input, tODMilliSec, WORD)
     input->chKeyPress = static_cast<char>(s.byte);
     return true;
 }
+extern "C" BOOL ODCALL od_poll_input(tODInputEvent* input, WORD flags, DWORD* seconds, WORD* fraction)
+{
+    CHECK(flags == GETIN_RAWCTRL);
+    *seconds = 2;
+    *fraction = 17;
+    return od_get_input(input, 0, flags);
+}
 extern "C" BOOL ODCALL od_get_input_until(tODInputEvent*, DWORD, WORD, WORD)
 {
     CHECK(false);
@@ -32,7 +39,7 @@ static void interleaved_lines(door& d)
     constexpr detail::sample keys[]{
         remote_cr, local_cr, remote_lf, local_lf, {true, false, 'X'}, remote_lf,
         remote_cr, local_cr, local_lf, local_lf, remote_lf, {true, false, 'Y'},
-        local_cr, remote_cr, remote_lf, remote_lf, local_lf, {false, false, 'Z'}
+        local_cr, remote_cr, remote_lf, remote_lf, local_lf, {false, false, 'Z'}, {true, false, 'W'}
     };
     samples = keys;
     CHECK(d.read_line(8).empty());
@@ -52,6 +59,9 @@ static void interleaved_lines(door& d)
     CHECK(d.read_raw(std::span(&raw, 1), std::nullopt) == 1 && raw == std::byte{10});
     CHECK(d.read_key() == key(U'\n'));
     CHECK(d.read_key() == key(U'Z'));
+    auto timed = d.poll_input();
+    CHECK(timed && timed->event.value == key(U'W'));
+    CHECK(timed->arrival == std::chrono::milliseconds(2017));
     CHECK(samples.empty());
 }
 
