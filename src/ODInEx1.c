@@ -4400,20 +4400,21 @@ malloc_error:
 
    if(bLauncherSession && bLauncherDeadlineSet)
    {
-      time_t nCurrentTime = time(NULL);
+      DWORD elapsed;
       double dSecondsRemaining;
       INT nMinutesRemaining;
 
+      ODSessionTimeGet(&elapsed, NULL);
       if(od_control.od_info_type == DOORDROPINI)
          dSecondsRemaining = (double)ODDropRemaining();
       else
-         dSecondsRemaining = difftime(nBBSDevDeadline, nCurrentTime);
+         dSecondsRemaining = difftime(nBBSDevDeadline, time(NULL));
 
       od_control.od_disable &= ~DIS_TIMEOUT;
       if(dSecondsRemaining <= 0.0)
       {
          nMinutesRemaining = 0;
-         nNextTimeDeductTime = nCurrentTime;
+         nNextTimeDeductTime = (time_t)elapsed;
       }
       else
       {
@@ -4424,10 +4425,10 @@ malloc_error:
          if(nMinutesRemaining <= nMaxMinutes)
          {
             if(od_control.od_info_type == DOORDROPINI)
-               nNextTimeDeductTime = nCurrentTime
+               nNextTimeDeductTime = (time_t)elapsed
                   + (time_t)(((DWORD)dSecondsRemaining - 1) % 60 + 1);
             else
-               nNextTimeDeductTime = nBBSDevDeadline
+               nNextTimeDeductTime = (time_t)elapsed + (time_t)dSecondsRemaining
                   - (time_t)(nMinutesRemaining - 1) * 60L;
          }
       }

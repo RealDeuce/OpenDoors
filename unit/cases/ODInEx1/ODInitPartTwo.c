@@ -125,6 +125,13 @@ static BOOL ut_exit_expected;
 static BOOL ut_refresh_result;
 static time_t ut_now;
 
+#define UT_CUSTOM_MOCK_ODSessionTimeGet
+void utm_ODSessionTimeGet(DWORD *s, WORD *ms)
+{
+   UT_ASSERT_NULL(ms);
+   *s = 7;
+}
+
 time_t utm_time(time_t *result)
 {
    if(result != NULL)
@@ -366,7 +373,7 @@ void ODCALL utm_od_clr_scr(void)
 tODResult utm_ODKrnlInitialize(void)
 {
    ++ut_kernel_calls;
-   nNextTimeDeductTime = ut_now + 60L;
+   nNextTimeDeductTime = 7 + 60L;
    return ut_kernel_result;
 }
 
@@ -825,7 +832,7 @@ static void initializes_bbsdev_time_limit(void)
    utt_ODInitPartTwo();
    UT_ASSERT_EQ_INT(2, od_control.user_timelimit);
    UT_ASSERT_EQ_INT(88, od_control.od_inactivity);
-   UT_ASSERT_EQ_INT(101, nNextTimeDeductTime);
+   UT_ASSERT_EQ_INT(8, nNextTimeDeductTime);
    wDoorDropIdle = 300;
    reset_part_two_fixture();
    utt_ODInitPartTwo();
@@ -839,7 +846,7 @@ static void initializes_bbsdev_time_limit(void)
    utt_ODInitPartTwo();
    UT_ASSERT_EQ_INT(3, od_control.user_timelimit);
    UT_ASSERT_EQ_INT(3, nInitialRemaining);
-   UT_ASSERT_EQ_INT((time_t)101, nNextTimeDeductTime);
+   UT_ASSERT_EQ_INT((time_t)8, nNextTimeDeductTime);
    UT_ASSERT(!(od_control.od_disable & DIS_TIMEOUT));
 
    /* A shorter door limit starts with a full minute. Restore only the
@@ -854,7 +861,7 @@ static void initializes_bbsdev_time_limit(void)
    UT_ASSERT_EQ_INT(2, od_control.user_timelimit);
    UT_ASSERT_EQ_INT(3, nInitialRemaining);
    UT_ASSERT_EQ_INT(1, od_control.od_maxtime_deduction);
-   UT_ASSERT_EQ_INT((time_t)160, nNextTimeDeductTime);
+   UT_ASSERT_EQ_INT((time_t)67, nNextTimeDeductTime);
 
    /* When both balances round to two minutes the earlier deadline wins. */
    reset_part_two_fixture();
@@ -867,7 +874,7 @@ static void initializes_bbsdev_time_limit(void)
    UT_ASSERT_EQ_INT(2, od_control.user_timelimit);
    UT_ASSERT_EQ_INT(2, nInitialRemaining);
    UT_ASSERT_EQ_INT(0, od_control.od_maxtime_deduction);
-   UT_ASSERT_EQ_INT((time_t)101, nNextTimeDeductTime);
+   UT_ASSERT_EQ_INT((time_t)8, nNextTimeDeductTime);
 
    reset_part_two_fixture();
    bLauncherSession = TRUE;
@@ -878,7 +885,7 @@ static void initializes_bbsdev_time_limit(void)
    utt_ODInitPartTwo();
    UT_ASSERT_EQ_INT(0, od_control.user_timelimit);
    UT_ASSERT_EQ_INT(0, od_control.od_maxtime_deduction);
-   UT_ASSERT_EQ_INT((time_t)100, nNextTimeDeductTime);
+   UT_ASSERT_EQ_INT((time_t)7, nNextTimeDeductTime);
 
    reset_part_two_fixture();
    bLauncherSession = TRUE;
@@ -886,7 +893,7 @@ static void initializes_bbsdev_time_limit(void)
    nBBSDevDeadline = 4000000;
    utt_ODInitPartTwo();
    UT_ASSERT_EQ_INT(32767, od_control.user_timelimit);
-   UT_ASSERT_EQ_INT((time_t)2034040, nNextTimeDeductTime);
+   UT_ASSERT_EQ_INT((time_t)2033947, nNextTimeDeductTime);
 
    reset_part_two_fixture();
    bLauncherSession = TRUE;

@@ -243,6 +243,7 @@ void ODStatEndArrowUse(void)
  */
 tODResult ODKrnlInitialize(void)
 {
+   DWORD elapsed;
 #ifdef ODPLAT_NIX
    sigset_t previous;
 
@@ -260,7 +261,8 @@ tODResult ODKrnlInitialize(void)
 
    /* Initialize time of next status update and next time deduction. */
    nNextStatusUpdateTime = time(NULL) + STATUS_UPDATE_PERIOD;
-   nNextTimeDeductTime = time(NULL) + 60L;
+   ODSessionTimeGet(&elapsed, NULL);
+   nNextTimeDeductTime = (time_t)elapsed + 60L;
    bLastStatusSetting = od_control.od_status_on =
 #ifdef ODPLAT_WIN32
       !bODExpandedConsole;
@@ -1111,14 +1113,14 @@ static BOOL ODKrnlTimeUpdate(BOOL bAllowApplicationCallbacks)
    if(od_control.od_chat_active)
    {
       /* Prevent the user's time from being drained. */
-      nNextTimeDeductTime = time(NULL) + 60;
+      nNextTimeDeductTime = (time_t)sessionSeconds + 60;
    }
 
    /* Recheck a deferred warning against the current balance, even if no
     * additional minute has elapsed. Never retain a callback's text. */
    while(bODInitialized)
    {
-      if(CurrentTime >= nNextTimeDeductTime)
+      if((time_t)sessionSeconds >= nNextTimeDeductTime)
       {
          nNextTimeDeductTime += 60;
          if(bLauncherSession && !bLauncherDeadlineSet
@@ -1128,7 +1130,7 @@ static BOOL ODKrnlTimeUpdate(BOOL bAllowApplicationCallbacks)
          --od_control.user_timelimit;
          /* The door may have made no kernel calls during the transfer. */
          if((bTimeWarningPending || bResumingOutput)
-            && CurrentTime >= nNextTimeDeductTime)
+            && (time_t)sessionSeconds >= nNextTimeDeductTime)
             continue;
       }
       else if(!bTimeWarningPending || bDeferOutput)

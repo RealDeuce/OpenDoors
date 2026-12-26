@@ -180,6 +180,13 @@ void ODCALL utm_od_init(void)
 {
    if(ut_init_succeeds) bODInitialized = TRUE;
 }
+#define UT_CUSTOM_MOCK_ODSessionTimeGet
+void utm_ODSessionTimeGet(DWORD *s, WORD *ms)
+{
+   UT_ASSERT_NULL(ms);
+   *s = ut_time_index++ == 0 ? 12 : 132;
+}
+
 time_t utm_time(time_t *storage)
 { UT_ASSERT_NULL(storage); UT_ASSERT(ut_time_index < 2); return(ut_times[ut_time_index++]); }
 void utm_ODWaitDrain(tODMilliSec maximum)
@@ -369,7 +376,7 @@ static void reset_spawnvpe(void)
    ut_init_succeeds = TRUE;
    bIsShell = FALSE; nNextTimeDeductTime = 0; od_control.user_timelimit = 20;
    ut_spawn_result = 7; ut_wait_aborts = FALSE;
-   ut_times[0] = 100; ut_times[1] = 220; ut_time_index = 0;
+   ut_times[0] = 100; ut_times[1] = 800; ut_time_index = 0;
    ut_api_entry_calls = ut_api_exit_calls = ut_spawn_calls = 0;
    ut_close_calls = ut_open_calls = ut_wait_calls = 0;
    ut_reset_activity_calls = ut_clear_calls = 0;

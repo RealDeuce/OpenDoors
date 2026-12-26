@@ -29,6 +29,13 @@ static unsigned ut_unlock_calls;
 static tODWindowsSubsystem ut_subsystem;
 #endif
 
+#define UT_CUSTOM_MOCK_ODSessionTimeGet
+void utm_ODSessionTimeGet(DWORD *s, WORD *ms)
+{
+   UT_ASSERT_NULL(ms);
+   *s = 7;
+}
+
 time_t utm_time(time_t *storage)
 {
    UT_ASSERT_NULL(storage);
@@ -124,9 +131,9 @@ static void initializes_cooperative_kernel_state(void)
 {
    reset_initialization();
    UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODKrnlInitialize());
-   UT_ASSERT_EQ_UINT(2, ut_time_calls);
+   UT_ASSERT_EQ_UINT(1, ut_time_calls);
    UT_ASSERT(nNextStatusUpdateTime == 100 + STATUS_UPDATE_PERIOD);
-   UT_ASSERT(nNextTimeDeductTime == 260);
+   UT_ASSERT(nNextTimeDeductTime == 67);
    UT_ASSERT(bLastStatusSetting);
    UT_ASSERT(od_control.od_status_on);
    UT_ASSERT_EQ_UINT(0, nKrnlFuncPending);

@@ -440,7 +440,7 @@ static INT16 ODSpawnVPEInternal(INT16 nModeFlag, const char *pszPath,
    )
 {
    INT16 nToReturn;
-   time_t nStartUnixTime;
+   DWORD startSeconds, endSeconds;
    BOOL bSuspendPort = FALSE;
    BOOL bPortError = FALSE;
 #if defined(ODPLAT_WIN32) || defined(ODPLAT_NIX)
@@ -566,7 +566,7 @@ static INT16 ODSpawnVPEInternal(INT16 nModeFlag, const char *pszPath,
 #endif /* ODPLAT_DOS || ODPLAT_DOS32 */
 
    /* Remember when spawned to program was executed. */
-   nStartUnixTime = time(NULL);
+   ODSessionTimeGet(&startSeconds, NULL);
 
 #if !defined(ODPLAT_DOS) && !defined(ODPLAT_DOS32)
    if(nModeFlag != P_WAIT) goto after_wait_shutdown;
@@ -754,7 +754,8 @@ after_wait_shutdown:
          || (bLauncherSession && !bLauncherDeadlineSet
             && od_control.user_timelimit == OD_TIMELIMIT_MAX))
       {
-         nNextTimeDeductTime += time(NULL) - nStartUnixTime;
+         ODSessionTimeGet(&endSeconds, NULL);
+         nNextTimeDeductTime += (time_t)(endSeconds - startSeconds);
       }
 
       /* Reset the time of the last input activity to the current time. */

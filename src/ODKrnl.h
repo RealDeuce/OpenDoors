@@ -66,7 +66,7 @@ typedef struct
 
 /* Global kernel-related variables. */
 extern tODTimer RunKernelTimer;
-extern time_t nNextTimeDeductTime;
+extern time_t nNextTimeDeductTime; /* Session seconds, independent of civil time. */
 extern char chLastControlKey;
 extern INT nArrowUseCount;
 extern BOOL bForceStatusUpdate;

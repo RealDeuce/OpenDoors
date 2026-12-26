@@ -231,7 +231,8 @@ static void preserves_time_during_chat(void)
 {
    reset_time_update();
    od_control.od_chat_active = TRUE;
-   ut_times[1] = 125;
+   ut_elapsed = 125;
+   ut_times[1] = 850;
    ut_time_count = 2;
    UT_ASSERT(!utt_ODKrnlTimeUpdate(FALSE));
    UT_ASSERT_EQ_INT((time_t)185, nNextTimeDeductTime);
@@ -305,7 +306,8 @@ static void preserves_unlimited_time_until_the_door_sets_a_limit(void)
    UT_ASSERT_EQ_UINT(0, ut_delivery_calls);
 
    od_control.user_timelimit = 1;
-   ut_times[ut_time_count++] = 160;
+   ut_elapsed = 160;
+   ut_times[ut_time_count++] = 1;
    UT_ASSERT(utt_ODKrnlTimeUpdate(FALSE));
    UT_ASSERT_EQ_INT(0, od_control.user_timelimit);
    UT_ASSERT_EQ_UINT(ERRORLEVEL_TIMEOUT, ut_delivery_reason);
@@ -438,7 +440,8 @@ static void resume_after_two_more_elapsed_minutes(void)
    UT_ASSERT_EQ_UINT(0, ut_delivery_calls);
    bDeferOutput = FALSE;
    ut_time_index = 0;
-   ut_times[0] = 220;
+   ut_elapsed = 220;
+   ut_times[0] = 1;
    UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
    UT_ASSERT_EQ_INT(1, od_control.user_timelimit);
    UT_ASSERT_EQ_UINT(1, ut_delivery_calls);
@@ -501,13 +504,13 @@ static void door_limit(void)
    dwDoorWarningSeconds = 1;
    dwDoorStartSeconds = 20;
    wDoorStartMillis = 500;
-   nNextTimeDeductTime = 160;
+   nNextTimeDeductTime = 80;
    ut_elapsed = 20;
    ut_millis = 500;
    UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
 
-   ut_elapsed = 320;
-   ut_millis = 499;
+   ut_elapsed = 319;
+   ut_millis = 999;
    ut_times[0] = 399;
    ut_time_index = 0;
    bDeferOutput = TRUE;
@@ -517,6 +520,8 @@ static void door_limit(void)
 
    ut_time_index = 0;
    bDeferOutput = FALSE;
+   ut_elapsed = 320;
+   ut_millis = 499;
    UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
    UT_ASSERT_EQ_UINT(1, ut_delivery_calls);
    UT_ASSERT_EQ_INT(0, ut_delivery_reason);

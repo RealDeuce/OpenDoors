@@ -26,8 +26,10 @@ DOS uses the date and time services, normally advancing in roughly 55 ms
 steps. Forward clock corrections advance session time on DOS. A backward
 correction holds the previous value until the clock catches up.
 
-Use this clock for input timestamps and session deadlines. Absolute
-BBSDEV deadlines use civil time.
+Input timestamps, session deadlines and deductions from the minute
+counter use this clock. Time suspended during operator chat or a
+waited-for program also uses elapsed seconds. An absolute BBSDEV cutoff
+still checks civil time on every kernel pass.
 
 Calling this function initializes OpenDoors if necessary. Calling it after
 the session has completed follows the ordinary public-entry lifecycle rules.
