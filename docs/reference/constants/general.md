@@ -26,6 +26,31 @@ time and is not a substitute for the operating system's binary loader checks.
 The project follows the compatibility rules in
 [Versioning and compatibility](../../guides/versioning.md).
 
+## SDK feature checks
+
+The following macros expand to 1 when the installed header provides
+the feature. Use them to distinguish a development SDK from the last
+release with the same version number. The [C++ build](../cpp/index.md)
+checks all four at configuration time and links a geometry call.
+
+### `OD_HAS_DROP_INSPECTION`
+
+The SDK can [inspect a caller](../api/od_inspect_dropfile.md) before initialization.
+
+### `OD_HAS_INCREMENTAL_INPUT`
+
+The SDK supports [incremental polling](../api/od_poll_input.md).
+
+### `OD_HAS_TERMINAL_GEOMETRY`
+
+The SDK exposes [terminal geometry](../api/od_get_geometry.md).
+
+### `OD_HAS_FILE_LOCK`
+
+The SDK supports [independent file locks](../api/od_lock_file.md).
+
+## Native path definitions
+
 ### `DIRSEP`
 
 `DIRSEP` is the native directory separator as a character constant. It expands

@@ -13,6 +13,24 @@ if(MSVC AND OPENDOORS_VARIANT STREQUAL "StaticMT")
 endif()
 find_package(OpenDoors 6.4 CONFIG REQUIRED COMPONENTS ${component})
 
+# Unreleased SDKs may report the same package version as the last release.
+include(CheckCXXSourceCompiles)
+include(CMakePushCheckState)
+cmake_push_check_state(RESET)
+set(CMAKE_REQUIRED_LIBRARIES OpenDoors::${component})
+unset(OPENDOORS_SDK_FEATURES CACHE)
+check_cxx_source_compiles([=[
+    #include <OpenDoor.h>
+    #if !OD_HAS_DROP_INSPECTION || !OD_HAS_INCREMENTAL_INPUT || !OD_HAS_TERMINAL_GEOMETRY || !OD_HAS_FILE_LOCK
+    #error Missing OpenDoors SDK features
+    #endif
+    int main() { tODGeometry g; return od_get_geometry(&g); }
+]=] OPENDOORS_SDK_FEATURES)
+cmake_pop_check_state()
+if(NOT OPENDOORS_SDK_FEATURES)
+    message(FATAL_ERROR "This C++ consumer requires an SDK with drop inspection, incremental input, terminal geometry and independent file locks")
+endif()
+
 function(door_program name)
     add_executable(${name} ${ARGN})
     target_link_libraries(${name} PRIVATE OpenDoors::${component})

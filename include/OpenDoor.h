@@ -299,6 +299,12 @@ typedef char               BOOL;           /* Boolean value, at least 1 bit. */
 #define TRUE 1
 #endif /* !TRUE */
 
+/* Test individual SDK capabilities independently of the release version. */
+#define OD_HAS_DROP_INSPECTION 1
+#define OD_HAS_INCREMENTAL_INPUT 1
+#define OD_HAS_TERMINAL_GEOMETRY 1
+#define OD_HAS_FILE_LOCK 1
+
 
 /* ========================================================================= */
 /* OpenDoors complex data types and defines.                                 */

@@ -158,3 +158,4 @@ function	input	Select one page of numbered text on demand	od_select_page
 constant	input	Selection navigation	OD_READ_PAGE
 function	caller	Query local physical geometry independently	od_physical_size
 function	caller	Track output and resize per destination	od_screen_generation
+constant	native	CMake SDK feature checks	OD_HAS_DROP_INSPECTION OD_HAS_INCREMENTAL_INPUT OD_HAS_TERMINAL_GEOMETRY OD_HAS_FILE_LOCK

@@ -245,3 +245,4 @@ function	adapter	bridge	Select one page of numbered text on demand	TestInput	od_
 constant	adapter	bridge	Selection navigation	TestInput	OD_READ_PAGE
 function	adapter	bridge	Query local physical geometry independently	TestCaller	od_physical_size
 function	adapter	bridge	Track output and resize per destination	TestCaller	od_screen_generation
+constant	native	native	C header feature detection	native	OD_HAS_DROP_INSPECTION OD_HAS_INCREMENTAL_INPUT OD_HAS_TERMINAL_GEOMETRY OD_HAS_FILE_LOCK

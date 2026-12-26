@@ -3,6 +3,10 @@
 pub const OD_VERSION: u32 = 1600;
 pub const FALSE: u32 = 0;
 pub const TRUE: u32 = 1;
+pub const OD_HAS_DROP_INSPECTION: u32 = 1;
+pub const OD_HAS_INCREMENTAL_INPUT: u32 = 1;
+pub const OD_HAS_TERMINAL_GEOMETRY: u32 = 1;
+pub const OD_HAS_FILE_LOCK: u32 = 1;
 pub const OD_BITMAP_MOUSE_LEFT: u32 = 1;
 pub const OD_BITMAP_MOUSE_MIDDLE: u32 = 2;
 pub const OD_BITMAP_MOUSE_RIGHT: u32 = 4;
