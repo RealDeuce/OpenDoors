@@ -141,7 +141,8 @@ time_t utm_time(time_t *result)
 
 double utm_difftime(time_t later, time_t earlier)
 {
-   return (double)(later - earlier);
+   /* time_t can be unsigned even when the deadline has passed. */
+   return (double)later - (double)earlier;
 }
 
 #ifdef ODPLAT_NIX

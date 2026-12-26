@@ -178,6 +178,14 @@ class MockDeclarationTests(unittest.TestCase):
         self.assertEqual(explicit_mock_names(
             case, ["-D__TURBOC__=0x0201", "-D__LARGE__"]), set())
 
+    def test_dos_intercepts_explicit_difftime_header_macro(self):
+        case = "#define UT_CUSTOM_MOCK_difftime\n"
+        for compiler in ("-D__WATCOMC__=1300", "-D__TURBOC__=0x0201"):
+            self.assertEqual(explicit_mock_names(case, [compiler]), {"difftime"})
+            self.assertEqual(late_mock_names({"difftime"}, [compiler]), {"difftime"})
+            self.assertEqual(mock_declarations({"difftime"}),
+                             ["double utm_difftime(time_t, time_t);"])
+
     def test_dos_intercepts_explicit_ferror_header_macro(self):
         case = "#define UT_CUSTOM_MOCK_ferror\n"
         for compiler in ("-D__WATCOMC__=1300", "-D__TURBOC__=0x0201"):
