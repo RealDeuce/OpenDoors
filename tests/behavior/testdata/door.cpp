@@ -44,6 +44,9 @@ try {
               << t.ansi << !!d.get(fields::user_avatar) << t.rip << '|'
               << std::get<std::chrono::minutes>(d.time_remaining()).count() << '\n';
     if (scenario == "registry") {
+        auto pending = d.request_reservation("Players");
+        assert(!pending.wait_until(0ms));
+        pending.release();
         try {
             auto ticket = d.reserve("Players", 0ms);
             return 3;
@@ -106,7 +109,22 @@ try {
         d.clear_input();
         assert(!d.key_pending());
     }
+    if (scenario == "services") {
+        d.open_log("session.log");
+        d.log("Vote recorded 100%");
+        d.run_command("printf audit > child.txt; exit 3");
+        assert(d.spawn("/bin/sh", {"sh", "-c", "exit $RESULT"}, std::vector<std::string>{"RESULT=7"}) == 7);
+    }
+    if (scenario == "menu") {
+        d.send_file("banner");
+        d.send_file_section("parts.asc", "TWO");
+        d.list_files("FILES.BBS");
+    }
     d.print("Renée `%> ");
+    if (scenario == "menu") {
+        assert(d.menu_bytes("menu.asc", "Q") == 'Q');
+        assert(d.popup_menu({0, 0}, "", "^Alpha|^Beta") == popup_result{std::size_t{1}});
+    }
     if (scenario == "screen") {
         d.clear_screen();
         auto local = d.save_local_screen();

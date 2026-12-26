@@ -31,6 +31,9 @@ fn main() -> Result<()> {
     if scenario == "stdio" {
         builder = builder.port(0);
     }
+    if scenario == "services" {
+        builder = builder.deferred_log_file("session.log");
+    }
     let mut d = builder.init()?;
     assert!(d.exit_info().is_none() && d.launch_settings()?.silent);
     assert_eq!(
@@ -60,6 +63,13 @@ fn main() -> Result<()> {
         left.as_secs() / 60
     );
     if scenario == "registry" {
+        {
+            let mut ticket = d.request_reservation("Players")?;
+            assert_eq!(
+                ticket.wait_until(Duration::ZERO)?,
+                opendoors::ReservationStatus::Pending
+            );
+        }
         assert!(matches!(
             d.with_reservation("Players", Duration::ZERO, || Ok(())),
             Err(Error::Timeout)
@@ -141,7 +151,32 @@ fn main() -> Result<()> {
         d.clear_input()?;
         assert!(!d.key_pending()?);
     }
+    if scenario == "services" {
+        d.open_log()?;
+        d.log("Vote recorded 100%")?;
+        d.run_command("printf audit > child.txt; exit 3")?;
+        let program = opendoors::Program::new("/bin/sh")
+            .args(["-c", "exit $RESULT"])
+            .environment([("RESULT", "7")]);
+        assert_eq!(d.run_program(&program)?, 7);
+    }
+    if scenario == "menu" {
+        d.send_file("banner")?;
+        d.send_file_section("parts.asc", "TWO")?;
+        d.list_files("FILES.BBS")?;
+    }
     d.print("Renée `%> ")?;
+    if scenario == "menu" {
+        use opendoors::{MenuResult, MenuWait, PopupMenu, PopupResult};
+        assert_eq!(
+            d.hotkey_menu("menu.asc", b"Q", MenuWait::Wait)?,
+            MenuResult::Selected(b'Q')
+        );
+        assert_eq!(
+            d.popup_menu(PopupMenu::new(0, 0, &["^Alpha", "^Beta"]))?,
+            PopupResult::Selected(1)
+        );
+    }
     if scenario == "screen" {
         use opendoors::{Rect, WindowStyle};
         d.clear_screen()?;

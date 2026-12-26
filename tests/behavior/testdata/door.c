@@ -38,6 +38,11 @@ int main(int argc, char **argv)
    char answer;
    int registry = !strcmp(scenario, "registry");
    if(!strcmp(scenario, "holder")) return hold_ticket();
+   if(!strcmp(scenario, "services"))
+   {
+      od_control.od_logfile = INCLUDE_LOGFILE;
+      strcpy(od_control.od_logfile_name, "session.log");
+   }
    if(registry) assert(od_reserve_configure("nodes.syn"));
    assert(argc == 5 && !od_get_exit_info());
    if(!strcmp(scenario, "native"))
@@ -128,6 +133,7 @@ int main(int argc, char **argv)
    if(registry)
    {
       assert(od_reserve_request("Players"));
+      assert(od_reserve_wait_until(0, 0) == OD_RESERVE_PENDING);
       assert(od_reserve_wait(0) == OD_RESERVE_PENDING);
       assert(od_reserve_end());
    }
@@ -184,7 +190,26 @@ int main(int argc, char **argv)
       od_clear_keybuffer();
       assert(!od_key_pending());
    }
+   if(!strcmp(scenario, "services"))
+   {
+      const char *args[] = {"sh", "-c", "exit $RESULT", NULL};
+      const char *env[] = {"RESULT=7", NULL};
+      assert(od_log_open() && od_log_write("Vote recorded 100%"));
+      assert(od_spawn("printf audit > child.txt; exit 3"));
+      assert(od_spawnvpe(P_WAIT, "/bin/sh", args, env) == 7);
+   }
+   if(!strcmp(scenario, "menu"))
+   {
+      assert(od_send_file("banner"));
+      assert(od_send_file_section("parts.asc", "TWO"));
+      assert(od_list_files("FILES.BBS"));
+   }
    od_disp_str("Ren\202e `%> ");
+   if(!strcmp(scenario, "menu"))
+   {
+      assert(od_hotkey_menu("menu.asc", "Q", TRUE) == 'Q');
+      assert(od_popup_menu(NULL, "^Alpha|^Beta", 1, 1, 0, MENU_NORMAL) == 2);
+   }
    if(!strcmp(scenario, "screen"))
    {
       INT row, col;

@@ -17,6 +17,8 @@ from build import HERE, ROOT, build
 # Name, graphics, username/UTF-8 override, live minutes, restored minutes.
 CASES = [
     ("telnet", "off", False, 20, 45),
+    ("menu", "ansi", False, 20, 45),
+    ("services", "off", False, 20, 45),
     ("screen", "ansi", False, 20, 45),
     ("render", "ansi", False, 20, 45),
     ("edit", "ansi", False, 20, 45),
@@ -158,6 +160,8 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder):
             keys = b"a\bB\r\nC\r0200\rxp" if scenario == "lines" else b"xp"
             if scenario == "lf":
                 keys = b"a\nb\rp"
+            if scenario == "menu":
+                keys = b"qbp"
             if scenario == "edit":
                 keys = b"Secret\x1b[D\b\x1bYo\x1ap"
             if scenario == "events":
@@ -200,6 +204,10 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder):
 def exercise(language, program, case, root):
     scenario, graphics, utf8, live, restored = case
     path, record = dropfile(root, scenario)
+    if scenario == "menu":
+        for name, data in {"banner.asc": "Welcome", "parts.asc": "@#ONE\nskip\n@#TWO\nshow\n",
+                           "FILES.BBS": " Files\nMISSING.ZIP  Test\n", "menu.asc": "Choose"}.items():
+            (root / name).write_text(data, encoding="ascii")
     if scenario == "config":
         (root / "door.cfg").write_text("MaximumDoorTime 8\n", encoding="ascii")
     path.write_text(record, encoding="utf-8")
@@ -258,6 +266,10 @@ def exercise(language, program, case, root):
     equal("public observations", seen, expected)
     if scenario == "lines":
         equal("line editing and echo", wire, prompt + b"a\b \bB\r\nC\r\n020\r\n")
+    elif scenario == "menu":
+        for token in (b"Welcome", b"show", b"MISSING.ZIP"):
+            if token not in wire or b"skip" in wire:
+                raise AssertionError(f"menu file selection: {wire[:240]!r}")
     elif scenario == "screen":
         if not wire.startswith(prompt) or b"Box" not in wire or wire.count(b"AB") < 2:
             raise AssertionError(f"window and snapshot echo: {wire[:200]!r}")
@@ -282,6 +294,9 @@ def exercise(language, program, case, root):
         equal("RIP startup", wire, b"!|*!|w0000270M12\x1b[2J\x1b[1;1H" + prompt)
     else:
         equal("literal prompt and no answer echo", wire, prompt)
+    if scenario == "services":
+        equal("log message", (root / "session.log").read_bytes().count(b"Vote recorded 100%"), 1)
+        equal("shell command", (root / "child.txt").read_bytes(), b"audit")
     if scenario == "gap":
         fields = path.read_text(encoding="cp437").splitlines()
         equal("DOOR.SYS writeback", [fields[i] for i in (0, 3, 9, 10, 14, 17, 18, 19, 20)],

@@ -22,11 +22,11 @@ render	od_disp_emu od_emulate od_color_config od_printf od_putch od_repeat	Attri
 plain gap	od_set_attrib od_set_color	Plain terminal error with subsequent literal output and AVATAR foreground bytes. No automatic fallback.
 screen	od_get_cursor od_set_cursor od_draw_box od_scroll od_clr_line od_clr_scr	Coordinate origins, cursor, line erasure, box and upward scroll.
 screen	od_gettext od_puttext od_window_create od_window_remove od_restore_screen od_restore_screen_ex od_save_screen od_save_screen_ex od_save_screen_size	Cell copying, scoped window restoration, local snapshot and extended screen round trip beyond 80 columns.
-open	od_hotkey_menu od_popup_menu od_send_file od_send_file_section od_list_files	File fallback, paging, abort, cancellation and dynamic presentation.
+menu	od_hotkey_menu od_popup_menu od_send_file od_send_file_section od_list_files	ASCII fallback, named section, listing, lowercase hotkey and second popup choice.
 open	od_page od_chat	Paging schedule boundaries, reason prompt and chat callbacks.
-open	od_reserve_wait_until	Absolute ticket deadline, queue position and retries.
-open	ODLogEnable od_log_open od_log_write	Deferred log open, failures and flush before shutdown.
-open	od_spawn od_spawnvpe	Child exit status, environment, transport inheritance and time accounting.
+registry	od_reserve_wait_until	An already expired absolute deadline does not acquire a contended ticket.
+services	ODLogEnable od_log_open od_log_write	Native startup logging versus opening from a binding. One literal entry after exit.
+services	od_spawn od_spawnvpe	Unix shell command with nonzero exit, explicit argument vector and environment, child status and resumed input.
 open	od_local_bitmap_open od_local_bitmap_close od_local_bitmap_present od_local_bitmap_set_pointer_visible od_local_bitmap_wait	Local bitmap presentation, pointer and event behavior on available backends.
 open	ODMPSEnable od_add_personality od_set_personality od_set_statusline pdef_od_onerow pdef_opendoors pdef_pcboard pdef_ra pdef_wildcat	Personality changes, operator shortcuts and callback lifetime.
 open	ODScrnDisplayBuffer ODScrnDisplayChar ODScrnDisplayString ODScrnGetText ODScrnPrintf ODScrnPutText ODScrnSetAttribute ODScrnSetCursorPos	Personality SDK local drawing, including static console restrictions.

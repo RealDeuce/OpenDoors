@@ -77,6 +77,8 @@ Except on disconnect or timeout, the door waits for a choice from the caller. Th
 | `expired` | Setting the active 20-minute balance to zero ends a blocking read despite suppression. Reason and errorlevel are 3, with no hangup and 25 withheld minutes restored. |
 | `notify` | A host hangup after an answer ends a remote stdio session on node seven while stdin remains open. The snapshot reports carrier loss. |
 | `render` | The accent in `é雪` survives CP437 conversion while the unsupported character becomes a question mark. A literal percent, repeated accent and single byte retain the expected cells. A split ANSI cursor command places `YZ` at row 3, column 2. |
+| `menu` | A plain file supplies an ANSI caller's missing banner variant. Only the requested section appears. The file list includes a missing archive. Lowercase `q` selects uppercase `Q`, then the second popup choice is 2 in C and 1 in each binding. |
+| `services` | A literal log message appears once after shutdown. A shell command writes a file and exits 3 without a launch error. A separate Unix child receives a replacement environment and returns 7. Input works afterward. |
 | `screen` | A local snapshot round trip succeeds. After an upward scroll, opening and closing a window restores the covered cells. An extended snapshot restores erased cells at columns 91 and 92 on row 31 of a 100×40 terminal. |
 | `edit` | A masked field starts with three characters. Left and Backspace shift a masked character. Escape restores the original value. The multiline editor then returns `Yo` on Ctrl-Z and leaves the next answer intact. |
 | `events` | Raising DTR on an open socket returns native error 8. Afterward the eight-bit setting can be changed, the queue cleared and queried, and a remote 🔑, Up arrow and raw NUL read in order. |
@@ -85,7 +87,7 @@ Except on disconnect or timeout, the door waits for a choice from the caller. Th
 | `lf` | Given `a LF b CR p`, C's byte editor returns `ab`. The four decoded editors return `a`. The subsequent answer is `P` in both paths. |
 | `plain` | A plain terminal reports a color error. An explicit literal print still works and emits no color controls. |
 | `identity` | With no dimension overrides DOOR32 yields 80×23. A seven-minute startup cap wins. The test observes the processed name, alias, ID and raw name field, and clears both time adjustment keys. |
-| `registry` | A second C process holds a named ticket. A zero-time attempt fails, cancellation permits a fresh request, and the same name becomes available after the holder shuts down with its ticket outstanding. |
+| `registry` | A second C process holds a named ticket. An expired absolute deadline leaves a pending ticket. A zero-time attempt fails, cancellation permits a fresh request, and the same name becomes available after the holder shuts down with its ticket outstanding. |
 
 The portable negative cases reject `--graphics on`, `--security 65536`,
 `--rows 0`, simultaneous `--handle` and `--socket`, `--time-left 32768`

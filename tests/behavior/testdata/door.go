@@ -77,6 +77,11 @@ func main() {
 			bit(t.ANSI), bit(value(d.Settings()).Caller.Avatar != 0), bit(t.RIP != 0),
 			value(d.TimeRemaining()).Duration/time.Minute)
 		if scenario == "registry" {
+			ticket := value(d.RequestReservation("Players"))
+			if value(ticket.WaitUntil(0)) {
+				panic("contended ticket")
+			}
+			check(ticket.Close())
 			err := d.WithReservation("Players", 0, func() error { return nil })
 			if !errors.Is(err, od.ErrTimeout) {
 				panic(fmt.Sprintf("reservation: %v", err))
@@ -154,7 +159,31 @@ func main() {
 				panic("unexpected typeahead")
 			}
 		}
+		if scenario == "services" {
+			check(d.OpenLog("session.log"))
+			check(d.Log("Vote recorded 100%"))
+			check(d.RunCommand("printf audit > child.txt; exit 3"))
+			program := od.Program{Path: "/bin/sh", Args: []string{"-c", "exit $RESULT"}, Env: []string{"RESULT=7"}}
+			if value(d.RunProgram(program)) != 7 {
+				panic("child status")
+			}
+		}
+		if scenario == "menu" {
+			check(d.SendFile("banner"))
+			check(d.SendFileSection("parts.asc", "TWO"))
+			check(d.ListFiles("FILES.BBS"))
+		}
 		check(d.Print("Renée `%> "))
+		if scenario == "menu" {
+			choice, selected, err := d.HotkeyMenu("menu.asc", "Q", true)
+			check(err)
+			if !selected || choice != 'Q' {
+				panic("hotkey")
+			}
+			if value(d.Popup(od.PopupMenu{Items: []string{"^Alpha", "^Beta"}})) != 1 {
+				panic("popup")
+			}
+		}
 		if scenario == "screen" {
 			check(d.ClearScreen())
 			local := value(d.SaveLocalScreen())

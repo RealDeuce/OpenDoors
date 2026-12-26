@@ -5,7 +5,7 @@ from pathlib import Path
 import os
 import sys
 
-from opendoors import Rect, Encoding, FieldOptions, MultilineOptions, EditAction
+from opendoors import PopupMenu, Rect, Encoding, FieldOptions, MultilineOptions, EditAction
 from opendoors import InputSource, KeyKind, NativeError, TelnetBinary
 from opendoors import Color, Connection, Door, Inactivity, LaunchOverrides, OperatorKey, SessionEnded, Unsupported, exit_info, split_command_line
 
@@ -13,6 +13,8 @@ scenario = os.environ["CASE"]
 overrides = LaunchOverrides(security=18) if scenario == "lost" else LaunchOverrides()
 registry = Path("nodes.syn") if scenario == "registry" else None
 options = {"port": 0} if scenario == "stdio" else {}
+if scenario == "services":
+    options["deferred_log_file"] = Path("session.log")
 if scenario == "native":
     assert split_command_line(b'-MAXTIME "two words"') == [b"", b"-MAXTIME", b'"two', b'words"']
     options["native_args"] = ["-MAXTIME", "6"]
@@ -33,6 +35,8 @@ with config as door:
           f"{int(t.ansi)}{int(t.avatar)}{int(t.rip)}|{door.time_remaining // timedelta(minutes=1)}",
           file=sys.stderr)
     if registry:
+        with door.request_reservation("Players") as ticket:
+            assert not ticket.wait_until(timedelta())
         try:
             door.with_reservation("Players", lambda: None, timedelta())
         except TimeoutError:
@@ -85,7 +89,19 @@ with config as door:
             assert door.eight_bit == enabled
         door.clear_input()
         assert not door.key_pending()
+    if scenario == "services":
+        door.open_log()
+        door.log("Vote recorded 100%")
+        door.run_command("printf audit > child.txt; exit 3")
+        assert door.run_program(Path("/bin/sh"), ["-c", "exit $RESULT"], env={"RESULT": "7"}) == 7
+    if scenario == "menu":
+        door.send_file("banner")
+        door.send_file_section("parts.asc", "TWO")
+        door.list_files("FILES.BBS")
     door.print("Renée `%> ")
+    if scenario == "menu":
+        assert door.hotkey_menu("menu.asc", b"Q") == ord("Q")
+        assert door.popup_menu(PopupMenu(0, 0, ["^Alpha", "^Beta"])) == 1
     if scenario == "screen":
         door.clear_screen()
         door.restore_local_screen(door.save_local_screen())
