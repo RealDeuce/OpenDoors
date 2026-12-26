@@ -226,3 +226,5 @@ function	adapter	bridge	Classify an inherited stream socket before startup	TestL
 function	adapter	bridge	Preserve queue arrival through decoded input replay	TestInput	od_get_input_time
 function	adapter	bridge	Read by format or ordered discovery with structured errors	TestInspectDropFile	od_inspect_dropfile_ex
 constant	adapter	bridge	Inspection modes and failure categories	TestInspectDropFile	OD_DROP_DETECT OD_DROP_READ OD_DROP_SEARCH OD_DROP_OK OD_DROP_MISSING OD_DROP_AMBIGUOUS OD_DROP_MISMATCH OD_DROP_INVALID OD_DROP_IO
+function	adapter	bridge	Source fields before initialization and overrides	TestInspectDropFile	od_get_dropfile_source
+type	adapter	bridge	Source fields before initialization and overrides	TestInspectDropFile	tODDropSource

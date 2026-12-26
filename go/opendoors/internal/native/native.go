@@ -172,3 +172,47 @@ func Inspect(path string, mode int, formats []byte) (*Record, int, string) {
 	runtime.AddCleanup(result, func(p *C.tODCaller) { C.od_free_dropfile(p) }, r)
 	return result, 0, ""
 }
+
+type Source struct {
+	Minutes, Seconds, Deadline, Baud, LockedBaud, Port, Security, Columns, Rows, BBSName, Location *string
+	ANSI, Avatar, RIP, LocalDisplay                                                                *bool
+}
+
+func (r *Record) Source() (Source, bool) {
+	defer runtime.KeepAlive(r)
+	var s C.tODDropSource
+	if C.od_get_dropfile_source(r.ptr, &s) == 0 {
+		return Source{}, false
+	}
+	text := func(p *C.char) *string {
+		if p == nil {
+			return nil
+		}
+		out := C.GoString(p)
+		return &out
+	}
+	flag := func(n C.INT) *bool {
+		if n < 0 {
+			return nil
+		}
+		out := n != 0
+		return &out
+	}
+	return Source{
+		Minutes:      text(s.minutes),
+		Seconds:      text(s.seconds),
+		Deadline:     text(s.deadline),
+		Baud:         text(s.baud),
+		LockedBaud:   text(s.locked_baud),
+		Port:         text(s.port),
+		Security:     text(s.security),
+		Columns:      text(s.columns),
+		Rows:         text(s.rows),
+		BBSName:      text(s.bbs_name),
+		Location:     text(s.location),
+		ANSI:         flag(s.ansi),
+		Avatar:       flag(s.avatar),
+		RIP:          flag(s.rip),
+		LocalDisplay: flag(s.local_display),
+	}, true
+}

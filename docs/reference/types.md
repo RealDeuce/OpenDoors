@@ -138,6 +138,37 @@ Initialize the byte `after_cr` to zero and leave it to the library.
 `page_source` independently identify the [source](constants/display.md#dimension-sources)
 of each value.
 
+### `tODDropSource`
+
+[Saved fields](api/od_get_dropfile_source.md) supplement the caller
+record. Text uses the record encoding. NULL means absent. An empty
+string and the token `0` both count as present. The four capability
+and permission flags use -1 for absent, 0 for false and 1 for true.
+
+| Member | Meaning |
+| --- | --- |
+| `minutes` | Minutes left |
+| `seconds` | Seconds left |
+| `deadline` | Absolute deadline text |
+| **baud** | Reported connection rate |
+| `locked_baud` | Locked rate or lock indicator |
+| **port** | Port token |
+| `security` | Access level or role |
+| `columns` | Terminal columns |
+| `rows` | Screen length |
+| `bbs_name` | BBS name |
+| `location` | Caller location |
+| `ansi` | ANSI capability |
+| `avatar` | AVATAR capability |
+| `rip` | RIP capability |
+| `local_display` | Permission for local display |
+
+Values retain the file's conventions. For example, a DOOR.SYS port can
+include a transport suffix, and its locked rate can be a Y/N indicator.
+BBSDEV supplies a role and absolute deadline. DOORDROP reports time in
+seconds. A zero DOOR32 rate remains `"0"` even when startup substitutes a
+working value for polling.
+
 ### `tODCaller`
 
 Read-only [inspection](api/od_inspect_dropfile.md) result. All string

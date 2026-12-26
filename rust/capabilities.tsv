@@ -4,7 +4,7 @@ mapped	od_exit od_errorlevel od_noexit	Door::shutdown Door::exit_process DoorBui
 mapped	od_kernel	Door::poll	lifecycle.rs	Cooperative processing
 mapped	od_reset_inactivity	Door::reset_inactivity	input.rs	Restart inactivity interval
 mapped	od_sleep	Door::sleep	input.rs	Cooperative wait
-mapped	od_get_time	Door::elapsed	input.rs	Session wall time in milliseconds
+mapped	od_get_time	Door::elapsed	input.rs	Elapsed session time in milliseconds
 mapped	od_notify_hangup	Door::notify_hangup DoorBuilder::host_managed_sighup	input.rs	Unix host signal management and hangup notification
 mapped	od_carrier	Door::connection	input.rs	Local, connected and disconnected states
 mapped	od_parse_cmd_line od_parse_cmd_line_cons	DoorBuilder::native_args DoorBuilder::native_byte_args DoorBuilder::win_main_args	native_args.rs	Full native console and Windows GUI parser with owned arguments and endpoint checks
@@ -129,3 +129,4 @@ mapped	od_can_page	Door::can_page	services.rs	Live operator paging availability
 mapped	od_is_stream_socket	DoorBuilder::is_stream_socket	connection.rs	Classify an inherited stream socket before startup
 mapped	od_get_input_time	Door::poll_input	input.rs	Preserve queue arrival through decoded input replay
 mapped	od_inspect_dropfile_ex	DropRecord::detect DropRecord::read DropRecord::find	caller.rs	Read by format or ordered discovery with structured errors
+mapped	od_get_dropfile_source	DropRecord::source	caller.rs	Source fields before initialization and overrides

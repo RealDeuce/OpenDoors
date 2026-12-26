@@ -135,6 +135,37 @@ impl SavedCaller {
         }
     }
 
+    fn source(&self, py: Python<'_>) -> PyResult<Object> {
+        let s = self.0.source().map_err(translate)?;
+        let values = PyDict::new(py);
+        values.set_item("format", s.format.object(py)?)?;
+        values.set_item("encoding", s.encoding.object(py)?)?;
+        values.set_item("path", s.path)?;
+        values.set_item("name", s.name)?;
+        values.set_item("alias", s.alias)?;
+        values.set_item("id", s.id)?;
+        values.set_item("number", s.number)?;
+        values.set_item("node", s.node)?;
+        values.set_item("connection", s.connection)?;
+        values.set_item("endpoint", s.endpoint)?;
+        values.set_item("minutes", s.minutes)?;
+        values.set_item("seconds", s.seconds)?;
+        values.set_item("deadline", s.deadline)?;
+        values.set_item("baud", s.baud)?;
+        values.set_item("locked_baud", s.locked_baud)?;
+        values.set_item("port", s.port)?;
+        values.set_item("security", s.security)?;
+        values.set_item("columns", s.columns)?;
+        values.set_item("rows", s.rows)?;
+        values.set_item("bbs_name", s.bbs_name)?;
+        values.set_item("location", s.location)?;
+        values.set_item("ansi", s.ansi)?;
+        values.set_item("avatar", s.avatar)?;
+        values.set_item("rip", s.rip)?;
+        values.set_item("local_display", s.local_display)?;
+        Ok(class(py, "DropSource")?.call((), Some(&values))?.unbind())
+    }
+
     fn fields(&self, py: Python<'_>) -> PyResult<Object> {
         let r = &self.0;
         Ok((

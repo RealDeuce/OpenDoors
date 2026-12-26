@@ -148,6 +148,27 @@ modification times or take ownership of any connection.
 | Rust | [DropRecord::inspect](../reference/rust/DropRecord-inspect.md) | [drop_record](../reference/rust/DoorBuilder-drop_record.md) |
 | Python | [DropRecord.inspect](../reference/python/types.md#droprecord) | `Door(record=record)` |
 
+### Validate before opening
+
+Use [the C accessor](../reference/api/od_get_dropfile_source.md),
+`record.source()` in C++, Rust or Python, or
+[record.Source()](../reference/go/DropRecord-Source.md) in Go. For
+example, Golf can validate a DOOR32 rate before the Unix transport
+selects its polling settings. BBSDEV line 19 is a separate permission.
+Check for an explicit denial even when the field is optional.
+
+```cpp
+auto saved = caller.source();
+if (saved.baud && *saved.baud == "0") check_zero_rate_policy();
+if (saved.local_display == false) disable_local_preview();
+```
+
+Startup uses the same saved data. Editing the exported copies leaves
+that data intact. See [all source fields](../reference/types.md#toddropsource)
+for the original units and representations.
+
+### Choosing a format
+
 Search considers only recognized filenames. The first format with a
 match wins. A duplicate, malformed record or read error stops the search
 even if a later format has a usable file. An explicit read accepts any

@@ -9135,6 +9135,20 @@
     },
     {
       "kind": "function",
+      "name": "od_get_dropfile_source",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "dropfiles.all"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_get_exit_info",
       "platforms": [
         "windows",
@@ -10892,6 +10906,20 @@
     {
       "kind": "type",
       "name": "tODControl",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.compile",
+        "surface.abi"
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "tODDropSource",
       "platforms": [
         "windows",
         "unix",

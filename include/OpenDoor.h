@@ -439,6 +439,14 @@ typedef struct {
    const char *path, *name, *alias, *id, *number, *node, *connection, *endpoint;
 } tODCaller;
 
+/* Borrowed fields from an inspected file. NULL or -1 means absent.
+ * Text retains the original field spelling and the caller's file encoding. */
+typedef struct {
+   const char *minutes, *seconds, *deadline, *baud, *locked_baud, *port;
+   const char *security, *columns, *rows, *bbs_name, *location;
+   INT ansi, avatar, rip, local_display;
+} tODDropSource;
+
 /* Special value tODMilliSec value for no timeouts. */
 #ifdef ODPLAT_WIN32
 #define OD_NO_TIMEOUT INFINITE
@@ -1429,6 +1437,8 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile(const char *path,
 ODAPIDEF const char * ODCALL od_inspect_dropfile_ex(const char *path, INT mode,
                           const INT *formats, WORD count,
                           const tODCaller **result, INT *category);
+ODAPIDEF BOOL ODCALL   od_get_dropfile_source(const tODCaller *caller,
+                          tODDropSource *source);
 ODAPIDEF void ODCALL   od_free_dropfile(const tODCaller *caller);
 ODAPIDEF void ODCALL   od_init_from(const tODCaller *caller);
 ODAPIDEF INT ODCALL    od_page_chunk(tODPager *page, const char *data, INT size);

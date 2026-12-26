@@ -80,3 +80,56 @@ func inspectDropFile(path string, mode int, formats ...DropFormat) (*DropRecord,
 		ID: r.ID, Number: r.Number, Node: r.Node, Connection: r.Connection, Endpoint: r.Endpoint,
 		NameBytes: []byte(r.Name), AliasBytes: []byte(r.Alias), record: r}, nil
 }
+
+// DropSource holds independent copies of the saved fields. Optional fields
+// are nil only when absent. Numeric fields retain the spelling in the file.
+type DropSource struct {
+	Format                                                                                         DropFormat
+	Encoding                                                                                       Encoding
+	Path, Name, Alias, ID, Number, Node, Connection, Endpoint                                      string
+	Minutes, Seconds, Deadline, Baud, LockedBaud, Port, Security, Columns, Rows, BBSName, Location *string
+	ANSI, Avatar, RIP, LocalDisplay                                                                *bool
+}
+
+// Source reads the saved record independently of edits to the exported copies.
+func (d *DropRecord) Source() (DropSource, error) {
+	if d == nil || d.record == nil {
+		return DropSource{}, ErrInvalidParameter
+	}
+	r := d.record
+	s, ok := r.Source()
+	if !ok {
+		return DropSource{}, ErrInvalidParameter
+	}
+	enc := CP437
+	if r.UTF8 {
+		enc = UTF8
+	}
+	out := DropSource{Format: DropFormat(r.Format), Encoding: enc, Path: r.Path, Name: r.Name, Alias: r.Alias, ID: r.ID, Number: r.Number, Node: r.Node, Connection: r.Connection, Endpoint: r.Endpoint,
+		Minutes:      s.Minutes,
+		Seconds:      s.Seconds,
+		Deadline:     s.Deadline,
+		Baud:         s.Baud,
+		LockedBaud:   s.LockedBaud,
+		Port:         s.Port,
+		Security:     s.Security,
+		Columns:      s.Columns,
+		Rows:         s.Rows,
+		BBSName:      s.BBSName,
+		Location:     s.Location,
+		ANSI:         s.ANSI,
+		Avatar:       s.Avatar,
+		RIP:          s.RIP,
+		LocalDisplay: s.LocalDisplay,
+	}
+	for _, p := range []*string{&out.Name, &out.Alias, out.BBSName, out.Location} {
+		if p != nil {
+			text, err := enc.Decode([]byte(*p))
+			if err != nil {
+				return DropSource{}, err
+			}
+			*p = text
+		}
+	}
+	return out, nil
+}

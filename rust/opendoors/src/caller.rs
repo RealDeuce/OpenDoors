@@ -107,6 +107,62 @@ pub enum DropIssue {
     Io,
 }
 
+/// Snapshot copied from the saved caller. Optional fields distinguish
+/// absence from an explicit zero or empty string.
+#[derive(Clone, Debug)]
+pub struct DropSource {
+    /// Detected source format.
+    pub format: DropFileFormat,
+    /// Original file encoding.
+    pub encoding: Encoding,
+    /// Selected filename.
+    pub path: std::path::PathBuf,
+    /// Original caller name.
+    pub name: String,
+    /// Original alias.
+    pub alias: String,
+    /// Opaque account ID.
+    pub id: String,
+    /// Account number.
+    pub number: String,
+    /// Node number.
+    pub node: String,
+    /// Connection method.
+    pub connection: String,
+    /// Original endpoint.
+    pub endpoint: String,
+    /// Minutes left.
+    pub minutes: Option<String>,
+    /// Seconds left.
+    pub seconds: Option<String>,
+    /// Absolute deadline text.
+    pub deadline: Option<String>,
+    /// Reported connection rate.
+    pub baud: Option<String>,
+    /// Locked rate or lock indicator.
+    pub locked_baud: Option<String>,
+    /// Port token.
+    pub port: Option<String>,
+    /// Access level or role.
+    pub security: Option<String>,
+    /// Terminal columns.
+    pub columns: Option<String>,
+    /// Screen length.
+    pub rows: Option<String>,
+    /// BBS name.
+    pub bbs_name: Option<String>,
+    /// Caller location.
+    pub location: Option<String>,
+    /// ANSI capability.
+    pub ansi: Option<bool>,
+    /// AVATAR capability.
+    pub avatar: Option<bool>,
+    /// RIP capability.
+    pub rip: Option<bool>,
+    /// Permission for local display.
+    pub local_display: Option<bool>,
+}
+
 /// Original fields captured before name normalization or session overrides.
 /// Changing a public field does not modify the saved launch record.
 #[derive(Clone, Debug)]
@@ -139,6 +195,11 @@ pub struct DropRecord {
 }
 
 impl DropRecord {
+    /// Read the saved source fields independently of edits to public copies.
+    pub fn source(&self) -> Result<DropSource> {
+        self.saved.source()
+    }
+
     /// Validate a file independently of initialization. An expected format
     /// restricts the accepted source. Pass None to accept any supported type.
     pub fn inspect(

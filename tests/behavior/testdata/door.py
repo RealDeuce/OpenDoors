@@ -84,6 +84,14 @@ if scenario in ("identity", "bbsdev", "doordrop"):
     else:
         assert record.id == "ID-7"
     path.unlink()
+    saved = record.source()
+    assert saved.name == record.name and saved.security == "42" and saved.ansi is True
+    if scenario == "identity":
+        assert saved.baud == "38400" and saved.local_display is None
+    elif scenario == "bbsdev":
+        assert saved.local_display is False and saved.baud is None and saved.rows == "25"
+    else:
+        assert saved.seconds == "115" and saved.rows is None
     options["record"] = record
 if scenario in ("dorinfo", "gap"):
     from opendoors import DropRecord, DropFileFormat

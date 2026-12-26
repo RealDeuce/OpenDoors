@@ -332,6 +332,21 @@ static int TestDoor32(void)
       "Fixture Alias", "42", "60", "1", "3"
    };
    const tODCaller *record;
+   tODDropSource source;
+   static const char *const rates[] = {"0", "4000000", "4000001"};
+   const char *copy[11];
+   unsigned i;
+   memcpy(copy,lines,sizeof(copy));
+   for(i = 0; i < 3; ++i)
+   {
+      copy[2] = rates[i];
+      if(!WriteLines("door32.sys",copy,11) ||
+         od_inspect_dropfile("door32.sys", DOOR32SYS, &record) ||
+         remove("door32.sys") || !od_get_dropfile_source(record, &source) ||
+         !source.baud || strcmp(source.baud,rates[i]) ||
+         source.local_display != -1 || source.locked_baud) return 0;
+      od_free_dropfile(record);
+   }
    if(!WriteLines("door32.sys", lines, sizeof(lines) / sizeof(lines[0]))) return 0;
    if(od_inspect_dropfile("door32.sys", DOOR32SYS, &record)) return 0;
    if(strcmp(record->number, "17") || strcmp(record->alias, "Fixture Alias"))

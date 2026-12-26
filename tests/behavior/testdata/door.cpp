@@ -94,6 +94,13 @@ try {
             assert(record.id == "🔑:7" && record.charset == encoding::utf8);
         } else assert(record.id == "ID-7");
         assert(!std::remove(path));
+        auto original_name = record.name;
+        record.name = "Edited copy";
+        auto saved = record.source();
+        assert(saved.name == original_name && saved.security == "42" && saved.ansi == true);
+        if (scenario == "identity") assert(saved.baud == "38400" && !saved.local_display);
+        else if (scenario == "bbsdev") assert(saved.local_display == false && !saved.baud && saved.rows == "25");
+        else assert(saved.seconds == "115" && !saved.rows);
     }
     if (scenario == "dorinfo" || scenario == "gap") {
         bool dor = scenario == "dorinfo";

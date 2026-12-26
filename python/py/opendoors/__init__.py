@@ -34,7 +34,7 @@ __all__ = [
     "AsyncDoor", "Bitmap", "BitmapEvent", "Border", "ByteEvent", "Cell", "ChatControl", "ChatDecision",
     "Color", "ColorMarkup", "ColorWord", "CommMethod", "Communications", "ConfigKeyword",
     "Connection", "ConsolePersonality", "CustomLine", "CustomLogin", "Destination",
-    "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileError", "DropIssue", "DropFileFormat", "DropFileInfo", "DropRecord",
+    "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileError", "DropIssue", "DropFileFormat", "DropFileInfo", "DropRecord", "DropSource",
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitInfo", "ExitLevels",
     "ExitReason", "exit_info", "add_arguments", "fit_text", "is_stream_socket",
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
@@ -796,6 +796,37 @@ class Terminal:
 
 
 @dataclass(frozen=True, slots=True)
+class DropSource:
+    """Saved fields. None distinguishes absence from zero or an empty string."""
+
+    format: DropFileFormat
+    encoding: Encoding
+    path: Path
+    name: str
+    alias: str
+    id: str
+    number: str
+    node: str
+    connection: str
+    endpoint: str
+    minutes: str | None
+    seconds: str | None
+    deadline: str | None
+    baud: str | None
+    locked_baud: str | None
+    port: str | None
+    security: str | None
+    columns: str | None
+    rows: str | None
+    bbs_name: str | None
+    location: str | None
+    ansi: bool | None
+    avatar: bool | None
+    rip: bool | None
+    local_display: bool | None
+
+
+@dataclass(frozen=True, slots=True)
 class DropRecord:
     """Original source fields and the immutable record used at initialization."""
 
@@ -812,6 +843,10 @@ class DropRecord:
     connection: str
     endpoint: str
     _saved: _native.SavedCaller = field(repr=False, compare=False)
+
+    def source(self) -> DropSource:
+        """Return an immutable copy of the inspected values."""
+        return self._saved.source()
 
     @classmethod
     def inspect(cls, path: Path, expected: DropFileFormat | None = None) -> Self:

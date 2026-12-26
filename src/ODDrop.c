@@ -708,6 +708,132 @@ static const char *ODFindLaunch(const char *dir, const INT *formats,
    return error;
 }
 
+/* Keep original units and spellings, including zero, empty fields and
+ * security roles. Inspecting a saved record never touches session state. */
+ODAPIDEF BOOL ODCALL od_get_dropfile_source(const tODCaller *caller,
+   tODDropSource *source)
+{
+   const tODLaunch *launch = (const tODLaunch *)caller;
+   const tODTextRecord *r;
+   const tDoorDrop *ini;
+   char *const *bbs;
+   tODDropSource s = {0};
+   if(!caller || !source) return FALSE;
+   s.ansi = s.avatar = s.rip = s.local_display = -1;
+   r = (const tODTextRecord *)launch->storage;
+   switch(caller->format)
+   {
+      case BBSDEVDRP:
+         bbs = launch->bbs.line;
+         s.columns = bbs[5];
+         s.rows = bbs[6];
+         s.ansi = bbs[7][0] == 'Y';
+         s.rip = bbs[8][0] == 'Y';
+         s.deadline = bbs[10];
+         s.bbs_name = bbs[14];
+         s.security = bbs[16];
+         s.local_display = bbs[18][0] == 'Y';
+         break;
+      case DOORDROPINI:
+         ini = (const tDoorDrop *)launch->storage;
+         s.bbs_name = ini->value[SystemName];
+         if(ini->seen[Location]) s.location = ini->value[Location];
+         if(ini->seen[Level]) s.security = ini->value[Level];
+         if(ini->seen[Rate]) s.baud = ini->value[Rate];
+         if(ini->seen[Port]) s.port = ini->value[Port];
+         if(ini->seen[TimeLeft]) s.seconds = ini->value[TimeLeft];
+         if(ini->seen[Columns]) s.columns = ini->value[Columns];
+         if(ini->seen[Rows]) s.rows = ini->value[Rows];
+         if(ini->seen[Display]) s.local_display = ini->number[Display] != 0;
+         if(ini->seen[Terminal])
+         {
+            s.avatar = !strcmp(ini->value[Terminal], "avatar");
+            s.ansi = s.avatar || !strcmp(ini->value[Terminal], "ansi");
+            s.rip = !strcmp(ini->value[Terminal], "ansi") && *ini->value[Rip];
+         }
+         break;
+      case DOOR32SYS:
+         s.baud = r->line[2];
+         s.security = r->line[7];
+         s.minutes = r->line[8];
+         s.ansi = r->value[9] != 0;
+         s.avatar = r->value[9] == 2;
+         s.rip = r->value[9] == 3;
+         break;
+      case DORINFO1:
+         s.bbs_name = r->line[0];
+         s.port = r->line[3];
+         s.baud = r->line[4];
+         s.location = r->line[8];
+         s.ansi = r->line[9][0] != '0';
+         s.security = r->line[10];
+         s.minutes = r->line[11];
+         break;
+      case CHAINTXT:
+         s.columns = r->line[8];
+         s.rows = r->line[9];
+         s.security = r->line[10];
+         s.ansi = atoi(r->line[13]) != 0;
+         s.seconds = r->line[15];
+         s.baud = r->line[19];
+         s.port = r->line[20];
+         break;
+      case SFDOORSDAT:
+         s.baud = r->line[4];
+         s.port = r->line[5];
+         s.minutes = r->line[6];
+         s.ansi = r->line[9][0] == 'T' || r->line[9][0] == 't';
+         s.security = r->line[10];
+         s.location = r->line[31];
+         if(r->count >= 34)
+            s.rip = r->line[33][0] == 'T' || r->line[33][0] == 't';
+         break;
+      case CALLINFO:
+         s.location = r->line[2];
+         s.security = r->line[3];
+         s.minutes = r->line[4];
+         s.ansi = r->line[5][0] != 'M';
+         s.rows = r->line[22];
+         s.port = r->line[28];
+         s.baud = r->line[30];
+         break;
+      case TRIBBSSYS:
+         s.security = r->line[3];
+         s.ansi = r->line[5][0] == 'Y';
+         s.minutes = r->line[6];
+         s.location = r->line[8];
+         s.port = r->line[11];
+         s.baud = r->line[12];
+         s.locked_baud = r->line[13];
+         s.bbs_name = r->line[16];
+         s.rip = r->line[19][0] == 'Y';
+         break;
+      case DOORSYS_DRWY:
+         s.port = r->line[1];
+         s.baud = r->line[2];
+         s.minutes = r->line[3];
+         s.ansi = r->line[4][0] == 'G';
+         break;
+      case DOORSYS_GAP:
+      case DOORSYS_WILDCAT:
+         s.port = r->line[0];
+         s.baud = r->line[1];
+         s.locked_baud = r->line[4];
+         s.location = r->line[10];
+         s.security = r->line[14];
+         s.seconds = r->line[17];
+         s.minutes = r->line[18];
+         s.rip = !stricmp(r->line[19], "RIP");
+         s.ansi = s.rip || r->line[19][0] == 'G' || r->line[19][0] == 'g';
+         s.rows = r->line[20];
+         break;
+      default:
+         return FALSE;
+   }
+   *source = s;
+   return TRUE;
+}
+
 ODAPIDEF void ODCALL od_free_dropfile(const tODCaller *caller)
 {
    tODLaunch *launch = (tODLaunch *)caller;

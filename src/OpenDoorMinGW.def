@@ -127,3 +127,4 @@ EXPORTS
    od_is_stream_socket=od_is_stream_socket@4 @122
    od_get_input_time=od_get_input_time@8 @123
    od_inspect_dropfile_ex=od_inspect_dropfile_ex@24 @124
+   od_get_dropfile_source=od_get_dropfile_source@8 @125

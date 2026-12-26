@@ -798,3 +798,5 @@ constant	OD_DROP_AMBIGUOUS	windows,unix,dos16,dos32	adapter	Inspection modes and
 constant	OD_DROP_MISMATCH	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
 constant	OD_DROP_INVALID	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
 constant	OD_DROP_IO	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
+function	od_get_dropfile_source	windows,unix,dos16,dos32	adapter	Source fields before initialization and overrides	check_abi.py,caller.rs
+type	tODDropSource	windows,unix,dos16,dos32	adapter	Source fields before initialization and overrides	check_abi.py,caller.rs

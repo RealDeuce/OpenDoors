@@ -334,6 +334,16 @@ public:
     drop_issue kind() const noexcept { return issue_; }
 };
 
+// Optional fields retain zero and empty strings separately from absence.
+struct drop_source {
+    const drop_format format;
+    const encoding charset;
+    const std::string path, name, alias, id, number, node, connection, endpoint;
+    const std::optional<std::string> minutes, seconds, deadline, baud, locked_baud,
+        port, security, columns, rows, bbs_name, location;
+    const std::optional<bool> ansi, avatar, rip, local_display;
+};
+
 // Independent of session ownership. Decoded strings are UTF-8. The
 // original bytes and launch settings stay alive across copies.
 class drop_record {
@@ -374,6 +384,29 @@ public:
     static drop_record find(std::string_view directory, std::initializer_list<drop_format> order)
     {
         return find(directory, std::span(order));
+    }
+
+    drop_source source() const
+    {
+        tODDropSource s{};
+        if (!od_get_dropfile_source(record_.get(), &s))
+            throw error(errc::invalid_argument, "missing caller");
+        const auto& r = *record_;
+        auto enc = r.utf8 ? encoding::utf8 : encoding::cp437;
+        auto decode = [enc](const char* text) { return detail::decode(text, enc, encoding_errors::strict); };
+        auto field = [&](const char* text) -> std::optional<std::string> {
+            if (!text) return {};
+            return decode(text);
+        };
+        auto flag = [](INT value) -> std::optional<bool> {
+            if (value < 0) return {};
+            return value != 0;
+        };
+        return {static_cast<drop_format>(r.format), enc, r.path, decode(r.name), decode(r.alias),
+                r.id, r.number, r.node, r.connection, r.endpoint, field(s.minutes), field(s.seconds),
+                field(s.deadline), field(s.baud), field(s.locked_baud), field(s.port), field(s.security),
+                field(s.columns), field(s.rows), field(s.bbs_name), field(s.location),
+                flag(s.ansi), flag(s.avatar), flag(s.rip), flag(s.local_display)};
     }
 
 private:

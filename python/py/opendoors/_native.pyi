@@ -4,7 +4,7 @@ from pathlib import Path as FilePath
 from os import PathLike
 from . import (
     BitmapEvent, ByteEvent, Cell, ColorMarkup, ColorWord, Communications, ConfigKeyword,
-    CustomLine, DisplayStyle, DropFileFormat, DropFileInfo, EditedField, EditedText, Encoding, ExitPolicy,
+    CustomLine, DisplayStyle, DropFileFormat, DropFileInfo, DropSource, EditedField, EditedText, Encoding, ExitPolicy,
     Feature, FieldOptions, FileDisplay, InputMode, InputSource, LaunchSettings, LegacySettings,
     LineSettings, MenuAction, MenuResult, MultilineOptions, OperatorKey, OperatorKeys,
     PageKeys, Path, Personality, PopupMenu, PopupResult, ProgramInfo, Rect, SessionPolicy,
@@ -64,6 +64,7 @@ def encode(enc: Encoding, text: str, replacement: bytes | None = None) -> bytes:
 def decode(enc: Encoding, data: bytes) -> str: ...
 
 class SavedCaller:
+    def source(self) -> DropSource: ...
     def __init__(self, path: Path, mode: str, formats: Sequence[DropFileFormat]) -> None: ...
     def fields(self) -> tuple[FilePath, DropFileFormat, Encoding, str, str, bytes, bytes, str, str, str, str, str]: ...
 

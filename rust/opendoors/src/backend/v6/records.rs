@@ -350,6 +350,67 @@ impl Drop for SavedCaller {
 }
 
 impl SavedCaller {
+    pub(crate) fn source(&self) -> Result<crate::DropSource> {
+        let mut source = std::mem::MaybeUninit::uninit();
+        // SAFETY: The record stays alive under this borrow. Success fills
+        // every slot with a flag or an optional terminated string.
+        unsafe {
+            if sys::od_get_dropfile_source(self.0, source.as_mut_ptr()) == 0 {
+                return Err(Error::InvalidParameter("saved caller"));
+            }
+            let s = source.assume_init();
+            let r = &*self.0;
+            let encoding = if r.utf8 != 0 {
+                crate::Encoding::Utf8
+            } else {
+                crate::Encoding::Cp437
+            };
+            let decode = |p| encoding.decode(CStr::from_ptr(p).to_bytes());
+            let text = |p: *const c_char| (!p.is_null()).then(|| decode(p)).transpose();
+            let flag = |x: sys::INT| (x >= 0).then_some(x != 0);
+            let path = CStr::from_ptr(r.path).to_bytes();
+            Ok(crate::DropSource {
+                format: drop_format(r.format as u8),
+                encoding,
+                path: {
+                    #[cfg(unix)]
+                    {
+                        use std::os::unix::ffi::OsStrExt;
+                        std::ffi::OsStr::from_bytes(path).into()
+                    }
+                    #[cfg(windows)]
+                    {
+                        std::str::from_utf8(path)
+                            .map_err(|_| Error::Encoding)?
+                            .into()
+                    }
+                },
+                name: decode(r.name)?,
+                alias: decode(r.alias)?,
+                id: decode(r.id)?,
+                number: decode(r.number)?,
+                node: decode(r.node)?,
+                connection: decode(r.connection)?,
+                endpoint: decode(r.endpoint)?,
+                minutes: text(s.minutes)?,
+                seconds: text(s.seconds)?,
+                deadline: text(s.deadline)?,
+                baud: text(s.baud)?,
+                locked_baud: text(s.locked_baud)?,
+                port: text(s.port)?,
+                security: text(s.security)?,
+                columns: text(s.columns)?,
+                rows: text(s.rows)?,
+                bbs_name: text(s.bbs_name)?,
+                location: text(s.location)?,
+                ansi: flag(s.ansi),
+                avatar: flag(s.avatar),
+                rip: flag(s.rip),
+                local_display: flag(s.local_display),
+            })
+        }
+    }
+
     pub(crate) const DETECT: u32 = sys::OD_DROP_DETECT;
     pub(crate) const READ: u32 = sys::OD_DROP_READ;
     pub(crate) const SEARCH: u32 = sys::OD_DROP_SEARCH;

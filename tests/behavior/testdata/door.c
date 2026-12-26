@@ -160,6 +160,7 @@ int main(int argc, char **argv)
    else if(!strcmp(scenario, "identity") || !strcmp(scenario, "bbsdev") || !strcmp(scenario, "doordrop"))
    {
       const tODCaller *caller = NULL;
+      tODDropSource source;
       assert(od_inspect_dropfile(argv[1], DORINFO1, &caller) && !caller);
       if(!strcmp(scenario, "identity"))
       {
@@ -198,6 +199,13 @@ int main(int argc, char **argv)
       }
       else assert(caller->format == DOORDROPINI && !strcmp(caller->id, "ID-7"));
       assert(!remove(argv[1]));
+      assert(od_get_dropfile_source(caller, &source));
+      assert(!strcmp(source.security, "42") && source.ansi);
+      if(caller->format == DOOR32SYS)
+         assert(!strcmp(source.baud, "38400") && source.local_display == -1);
+      else if(caller->format == BBSDEVDRP)
+         assert(!source.baud && source.local_display == 0 && !strcmp(source.rows, "25"));
+      else assert(!strcmp(source.seconds,"115") && !source.rows);
       od_init_from(caller);
       od_free_dropfile(caller);
    }

@@ -362,6 +362,25 @@ pub struct tODCaller {
     pub connection: *const ::std::os::raw::c_char,
     pub endpoint: *const ::std::os::raw::c_char,
 }
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct tODDropSource {
+    pub minutes: *const ::std::os::raw::c_char,
+    pub seconds: *const ::std::os::raw::c_char,
+    pub deadline: *const ::std::os::raw::c_char,
+    pub baud: *const ::std::os::raw::c_char,
+    pub locked_baud: *const ::std::os::raw::c_char,
+    pub port: *const ::std::os::raw::c_char,
+    pub security: *const ::std::os::raw::c_char,
+    pub columns: *const ::std::os::raw::c_char,
+    pub rows: *const ::std::os::raw::c_char,
+    pub bbs_name: *const ::std::os::raw::c_char,
+    pub location: *const ::std::os::raw::c_char,
+    pub ansi: INT,
+    pub avatar: INT,
+    pub rip: INT,
+    pub local_display: INT,
+}
 pub const FORMAT_PARAGRAPH_BREAKS: tODEditTextFormat = 0;
 pub const FORMAT_LINE_BREAKS: tODEditTextFormat = 1;
 pub const FORMAT_FTSC_MESSAGE: tODEditTextFormat = 2;
@@ -989,6 +1008,9 @@ unsafe extern "C" {
         result: *mut *const tODCaller,
         category: *mut INT,
     ) -> *const ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    pub fn od_get_dropfile_source(caller: *const tODCaller, source: *mut tODDropSource) -> BOOL;
 }
 unsafe extern "C" {
     pub fn od_free_dropfile(caller: *const tODCaller);

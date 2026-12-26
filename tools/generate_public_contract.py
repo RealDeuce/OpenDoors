@@ -90,6 +90,7 @@ def function_evidence(name: str) -> list[str]:
         "od_init_from": "dropfiles.all",
         "od_free_dropfile": "dropfiles.all",
         "od_inspect_dropfile": "dropfiles.all",
+        "od_get_dropfile_source": "dropfiles.all",
         "od_inspect_dropfile_ex": "dropfiles.all",
         "od_unlock_file": "reservation.file",
         "od_lock_file": "reservation.file",

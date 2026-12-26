@@ -374,6 +374,15 @@ reasons an inspection could fail.
 A `ValueError` with a `kind` from [DropIssue](#dropissue) and a `detail`
 string for diagnostics.
 
+## DropSource
+
+`record.source()` returns a frozen snapshot containing `format`, `encoding`,
+`path`, `name`, `alias`, `id`, `number`, `node`, `connection` and `endpoint`.
+Optional [source fields](../types.md#toddropsource) use `None` for absence.
+
+`minutes`, `seconds`, `deadline`, **baud**, `locked_baud`, **port**, `security`, `columns`, `rows`, `bbs_name`, `location` are strings.
+`ansi`, `avatar`, `rip`, `local_display` are booleans.
+
 ## DropRecord
 
 `DropRecord.detect(path, expected=None)` is equivalent to `inspect`.

@@ -294,6 +294,10 @@ func TestInspectDropFile(t *testing.T) {
 	if r.Name != "Renée" || string(r.NameBytes) != "Ren\x82e" || r.Number != "2147483647" || r.Alias != "RealDeuce" || r.Connection != "local" {
 		t.Fatal(r)
 	}
+	saved, err := r.Source()
+	if err != nil || *saved.Baud != "0" || saved.LocalDisplay != nil {
+		t.Fatal(saved, err)
+	}
 	if err := (od.ConfigEx{Record: &od.DropRecord{}}).Validate(); !errors.Is(err, od.ErrInvalidParameter) {
 		t.Fatal(err)
 	}

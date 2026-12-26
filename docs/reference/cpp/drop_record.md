@@ -5,6 +5,7 @@ Validate a caller file without starting a session or adopting a handle.
 ## Synopsis
 
 ```cpp
+drop_source source() const;
 explicit drop_record(std::string_view filename, drop_format expected = drop_format::none);
 static drop_record detect(std::string_view path, drop_format expected = drop_format::none);
 static drop_record read(std::string_view path, drop_format format);
@@ -27,6 +28,13 @@ describe the source file before session overrides. See [Inspecting a caller](../
 ## Return value
 
 Copies share the saved record. Public fields are copies.
+
+`source()` returns an owning `drop_source` with const members and optional values for absent fields.
+
+The snapshot uses the saved record even after the file has been removed.
+Editing copies of the public fields has no effect on startup. Use launch
+overrides to request changes. Preserve original units when interpreting
+[source values](../types.md#toddropsource).
 
 ## Errors
 

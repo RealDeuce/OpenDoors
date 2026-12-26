@@ -72,3 +72,5 @@ struct-field	tODGeometry.columns tODGeometry.rows tODGeometry.page_length tODGeo
 type	tODPager	od_page_chunk	Incremental CP437 pagination.
 struct-field	tODPager.rows tODPager.lines tODPager.after_cr	od_page_chunk	Incremental CP437 pagination.
 constant	OD_DROP_DETECT OD_DROP_READ OD_DROP_SEARCH OD_DROP_OK OD_DROP_MISSING OD_DROP_AMBIGUOUS OD_DROP_MISMATCH OD_DROP_INVALID OD_DROP_IO	od_inspect_dropfile_ex	Inspection modes and failure categories.
+type	tODDropSource	od_get_dropfile_source	Source fields before initialization and overrides.
+struct-field	tODDropSource.minutes tODDropSource.seconds tODDropSource.deadline tODDropSource.baud tODDropSource.locked_baud tODDropSource.port tODDropSource.security tODDropSource.columns tODDropSource.rows tODDropSource.bbs_name tODDropSource.location tODDropSource.ansi tODDropSource.avatar tODDropSource.rip tODDropSource.local_display	od_get_dropfile_source	Source fields before initialization and overrides.

@@ -407,7 +407,7 @@ Reason that inspecting a caller file failed. Include a wildcard arm when matchin
 
 Original fields captured before name normalization or session overrides. Changing a public field does not modify the saved launch record.
 
-Methods · [`detect`](DropRecord-detect.md) · [`find`](DropRecord-find.md) · [`inspect`](DropRecord-inspect.md) · [`read`](DropRecord-read.md)
+Methods · [`detect`](DropRecord-detect.md) · [`find`](DropRecord-find.md) · [`inspect`](DropRecord-inspect.md) · [`read`](DropRecord-read.md) · [`source`](DropRecord-source.md)
 
 Related types · [`DropFileFormat`](#dropfileformat) · [`Encoding`](#encoding)
 
@@ -425,6 +425,40 @@ Related types · [`DropFileFormat`](#dropfileformat) · [`Encoding`](#encoding)
 | `node: String` | Source node as written. |
 | `connection: String` | Transport specified in the file. |
 | `endpoint: String` | Unadopted endpoint text. |
+
+## DropSource
+
+Snapshot copied from the saved caller. Optional fields distinguish absence from an explicit zero or empty string.
+
+Related types · [`DropFileFormat`](#dropfileformat) · [`Encoding`](#encoding)
+
+| Member | Meaning |
+| --- | --- |
+| `format: DropFileFormat` | Detected source format. |
+| `encoding: Encoding` | Original file encoding. |
+| `path: std::path::PathBuf` | Selected filename. |
+| `name: String` | Original caller name. |
+| `alias: String` | Original alias. |
+| `id: String` | Opaque account ID. |
+| `number: String` | Account number. |
+| `node: String` | Node number. |
+| `connection: String` | Connection method. |
+| `endpoint: String` | Original endpoint. |
+| `minutes: Option<String>` | Minutes left. |
+| `seconds: Option<String>` | Seconds left. |
+| `deadline: Option<String>` | Absolute deadline text. |
+| `baud: Option<String>` | Reported connection rate. |
+| `locked_baud: Option<String>` | Locked rate or lock indicator. |
+| `port: Option<String>` | Port token. |
+| `security: Option<String>` | Access level or role. |
+| `columns: Option<String>` | Terminal columns. |
+| `rows: Option<String>` | Screen length. |
+| `bbs_name: Option<String>` | BBS name. |
+| `location: Option<String>` | Caller location. |
+| `ansi: Option<bool>` | ANSI capability. |
+| `avatar: Option<bool>` | AVATAR capability. |
+| `rip: Option<bool>` | RIP capability. |
+| `local_display: Option<bool>` | Permission for local display. |
 
 ## EditAction
 

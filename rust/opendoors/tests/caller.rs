@@ -398,6 +398,7 @@ fn inspect_before_init() -> Result<()> {
     fs::write(&renamed, text)?;
     let explicit = DropRecord::read(&renamed, DropFileFormat::Door32)?;
     assert_eq!(explicit.number, "2147483647");
+    assert_eq!(explicit.source()?.baud.as_deref(), Some("0"));
     assert_eq!(DropRecord::find(&f.0, &order)?.path, path);
     assert!(matches!(
         DropRecord::detect(&path, Some(DropFileFormat::BbsDev)),

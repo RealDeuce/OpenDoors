@@ -111,6 +111,26 @@ func main() {
 			}
 		}
 		check(os.Remove(path))
+		originalName := r.Name
+		r.Name = "Edited copy"
+		saved := value(r.Source())
+		if saved.Name != originalName || *saved.Security != "42" || !*saved.ANSI {
+			panic("source")
+		}
+		switch scenario {
+		case "identity":
+			if *saved.Baud != "38400" || saved.LocalDisplay != nil {
+				panic("source rate")
+			}
+		case "bbsdev":
+			if *saved.LocalDisplay || saved.Baud != nil || *saved.Rows != "25" {
+				panic("source display")
+			}
+		default:
+			if *saved.Seconds != "115" || saved.Rows != nil {
+				panic("source time")
+			}
+		}
 		cfg.Record = r
 	}
 	if scenario == "dorinfo" || scenario == "gap" {

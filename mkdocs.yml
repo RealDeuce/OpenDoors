@@ -70,6 +70,7 @@ nav:
               - od_init_from: reference/api/od_init_from.md
               - od_free_dropfile: reference/api/od_free_dropfile.md
               - od_inspect_dropfile: reference/api/od_inspect_dropfile.md
+              - od_get_dropfile_source: reference/api/od_get_dropfile_source.md
               - od_inspect_dropfile_ex: reference/api/od_inspect_dropfile_ex.md
               - od_control_get: reference/api/od_control_get.md
               - od_get_exit_info: reference/api/od_get_exit_info.md
@@ -448,6 +449,7 @@ nav:
                   - Config.Validate: reference/go/Config-Validate.md
                   - Config.Run: reference/go/Config-Run.md
                   - InspectDropFile: reference/go/InspectDropFile.md
+                  - DropRecord.Source: reference/go/DropRecord-Source.md
                   - FindDropFile: reference/go/FindDropFile.md
                   - ReadDropFile: reference/go/ReadDropFile.md
                   - Config.RunWith: reference/go/Config-RunWith.md
@@ -871,6 +873,7 @@ nav:
                   - DoorBuilder::drop_file: reference/rust/DoorBuilder-drop_file.md
                   - DoorBuilder::drop_record: reference/rust/DoorBuilder-drop_record.md
                   - DropRecord::inspect: reference/rust/DropRecord-inspect.md
+                  - DropRecord::source: reference/rust/DropRecord-source.md
                   - DropRecord::detect: reference/rust/DropRecord-detect.md
                   - DropRecord::find: reference/rust/DropRecord-find.md
                   - DropRecord::read: reference/rust/DropRecord-read.md

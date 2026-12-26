@@ -82,7 +82,7 @@ fn main() -> Result<()> {
         use opendoors::{DropFileFormat, DropRecord, Encoding};
         let path = std::env::args_os().nth(3).unwrap();
         assert!(DropRecord::inspect(&path, Some(DropFileFormat::DorInfo)).is_err());
-        let r = if scenario == "identity" {
+        let mut r = if scenario == "identity" {
             assert!(
                 matches!(DropRecord::inspect(".",None),Err(Error::InvalidParameter(reason)) if reason.contains("ambiguous"))
             );
@@ -140,6 +140,22 @@ fn main() -> Result<()> {
             assert_eq!(r.id, "ID-7");
         }
         std::fs::remove_file(path).unwrap();
+        let original = std::mem::take(&mut r.name);
+        let saved = r.source()?;
+        assert_eq!(saved.name, original);
+        assert_eq!(saved.security.as_deref(), Some("42"));
+        assert_eq!(saved.ansi, Some(true));
+        if scenario == "identity" {
+            assert_eq!(saved.baud.as_deref(), Some("38400"));
+            assert_eq!(saved.local_display, None);
+        } else if scenario == "bbsdev" {
+            assert_eq!(saved.local_display, Some(false));
+            assert_eq!(saved.baud, None);
+            assert_eq!(saved.rows.as_deref(), Some("25"));
+        } else {
+            assert_eq!(saved.seconds.as_deref(), Some("115"));
+            assert_eq!(saved.rows, None);
+        }
         builder = builder.drop_record(r);
     }
     if matches!(scenario.as_str(), "dorinfo" | "gap") {
