@@ -1005,6 +1005,7 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile_detailed(const char *path, INT 
    const char *error;
    char *copy;
    BOOL valid = FALSE;
+   BOOL selected = FALSE;
    BOOL allowBlankAccount = (mode & OD_DROP_ALLOW_BLANK_ACCOUNT) != 0;
    if(failed && capacity) *failed = 0;
    if(reason) *reason = 0;
@@ -1056,6 +1057,7 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile_detailed(const char *path, INT 
          launch->issue = error;
          goto failed;
       }
+      selected = TRUE;
       type = launch->info.format;
       format = launch->expected;
       launch->failure = OD_DROP_IO;
@@ -1125,7 +1127,9 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile_detailed(const char *path, INT 
    }
 failed:
    saved = errno;
-   *category = launch->failure;
+   /* A dangling or vanished winning entry must stop fallback. */
+   *category = selected && launch->failure == OD_DROP_MISSING
+      ? OD_DROP_IO : launch->failure;
    if(failed && capacity > strlen(path)) strcpy(failed, path);
    if(reason && (*category == OD_DROP_IO || *category == OD_DROP_MISSING))
       *reason = saved;

@@ -127,6 +127,9 @@ static void inspect(void)
    UT_ASSERT_EQ_INT(OD_DROP_MISSING, category);
    UT_ASSERT_EQ_INT(ENOENT,ut_errno_value);
    UT_ASSERT(reason == ENOENT && !utm_strcmp(failed,"x"));
+   UT_ASSERT(probe("d",OD_DROP_SEARCH,&format,1,&p,&category));
+   UT_ASSERT_EQ_INT(OD_DROP_IO, category);
+   UT_ASSERT(reason == ENOENT && !utm_strcmp(failed,"selected"));
    open_error = EACCES;
    UT_ASSERT(probe("d",OD_DROP_SEARCH,&format,1,&p,&category));
    UT_ASSERT(!utm_strcmp(failed,"selected"));
