@@ -26,11 +26,12 @@ void utm_ODSyncAPIExit(void)
 #define UT_CUSTOM_MOCK_time
 #define UT_CUSTOM_MOCK_difftime
 static DWORD left;
+static BOOL distant;
 DWORD utm_ODDropRemaining(void) {return 12;}
 static DWORD utm_ODDoorSecondsLeft(DWORD now,WORD ms)
 {UT_ASSERT(now==100 && ms==850);return left;}
 time_t utm_time(time_t *p){UT_ASSERT_NULL(p);return 800;}
-double utm_difftime(time_t later,time_t earlier){return (double)later-earlier;}
+double utm_difftime(time_t later,time_t earlier){return distant ? 4294967297.0 : (double)later-earlier;}
 void utm_ODSessionTimeGet(DWORD *s, WORD *ms){*s=100;*ms=850;}
 static void expect(INT kind,DWORD seconds)
 {
@@ -68,6 +69,13 @@ static void exercise(void)
    od_control.od_info_type=BBSDEVDRP;
    nBBSDevDeadline=820;
    expect(OD_TIME_STARTUP,12);
+   /* A distant BBSDEV date must not wrap to a one-second deadline. */
+   distant=TRUE;
+   expect(OD_TIME_STARTUP,12);
+   od_control.od_disable=DIS_TIMEOUT;
+   expect(OD_TIME_HOST,0xffffffffUL);
+   od_control.od_disable=0;
+   distant=FALSE;
    nBBSDevDeadline=799;
    expect(OD_TIME_HOST,0);
    nBBSDevDeadline=809;

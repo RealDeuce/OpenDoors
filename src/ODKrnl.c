@@ -1118,7 +1118,11 @@ ODAPIDEF INT ODCALL od_effective_time(DWORD *seconds)
       else
       {
          double delta = difftime(nBBSDevDeadline, time(NULL));
-         candidate = delta > 0 ? (DWORD)delta : 0;
+         /* A four-digit BBSDEV year can exceed a DWORD of seconds. */
+         if(delta > 4294967295.0)
+            candidate = 0xffffffffUL;
+         else
+            candidate = delta > 0 ? (DWORD)delta : 0;
       }
       if(source == OD_TIME_UNLIMITED || candidate <= left)
       {

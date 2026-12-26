@@ -114,10 +114,7 @@ Use [`od_open_handle`](../control/connection.md#od_open_handle) and [`od_use_soc
 
 Run locally. The default node is zero. An explicit path may supply a local caller record.
 
-## Effective time
-
-[Compare active time limits](../api/od_effective_time.md) before deciding
-whether to start another round.
+## Canvas destinations and capabilities
 
 ### `OD_CANVAS_REMOTE`
 
@@ -135,6 +132,8 @@ Allow two-cell characters with UTF-8. See [od_canvas_present](../api/od_canvas_p
 
 Use 256-color foreground and background indices. See [od_canvas_present](../api/od_canvas_present.md).
 
+## File locking strategies
+
 ### `OD_LOCK_PORTABLE`
 
 Select the historical OpenDoors byte ranges in [od_lock_file_ex](../api/od_lock_file_ex.md).
@@ -143,6 +142,11 @@ Select the historical OpenDoors byte ranges in [od_lock_file_ex](../api/od_lock_
 
 Select Unix `flock` or a Windows shared or exclusive first byte in
 [od_lock_file_ex](../api/od_lock_file_ex.md).
+
+## Effective time
+
+[Compare active time limits](../api/od_effective_time.md) before deciding
+whether to start another round.
 
 ### `OD_TIME_ERROR`
 
@@ -162,7 +166,9 @@ The live minute balance while a startup cap withholds time.
 
 ### `OD_TIME_HOST`
 
-The DOORDROP seconds allowance or BBSDEV cutoff.
+The DOORDROP seconds allowance or BBSDEV cutoff. A host deadline
+more than 4,294,967,295 seconds away reports that maximum duration when
+no shorter limit applies. The actual host timestamp remains unchanged.
 
 ### `OD_TIME_DOOR`
 
