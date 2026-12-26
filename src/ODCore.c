@@ -779,6 +779,26 @@ ODAPIDEF void ODCALL od_repeat(char chValue, BYTE btTimes)
 }
 
 
+/* Query only the schedule. od_page checks again after collecting a reason. */
+ODAPIDEF BOOL ODCALL od_can_page(void)
+{
+   time_t now;
+   struct tm *clock_time;
+   INT minute;
+   INT start = od_control.od_pagestartmin;
+   INT end = od_control.od_pageendmin;
+
+   if(od_control.od_okaytopage == PAGE_ENABLE) return TRUE;
+   if(od_control.od_okaytopage == PAGE_DISABLE) return FALSE;
+   now = time(NULL);
+   clock_time = localtime(&now);
+   if(!clock_time) return FALSE;
+   minute = 60 * clock_time->tm_hour + clock_time->tm_min;
+   if(start < end) return minute >= start && minute < end;
+   if(start > end) return minute >= start || minute < end;
+   return TRUE;
+}
+
 /* ----------------------------------------------------------------------------
  * od_page()
  *
@@ -792,10 +812,6 @@ ODAPIDEF void ODCALL od_page(void)
 {
    INT16 nCount;
    tODTimer Timer;
-   time_t nUnixTime;
-   struct tm *TimeBlock;
-   INT16 nMinute;
-   BOOL bFailed = FALSE;
    INT16 nOriginalAttrib;
 
    /* Log function entry if running in trace mode. */
@@ -837,49 +853,7 @@ ODAPIDEF void ODCALL od_page(void)
    {
       /* Indicate that the user wants to chat. */
       od_control.user_wantchat = TRUE;
-      /* Determine whether or not sysop paging should be permitted at */
-      /* the current time.                                            */
-      nUnixTime = time(NULL);
-      TimeBlock = localtime(&nUnixTime);
-      if(TimeBlock == NULL)
-      {
-         bFailed = TRUE;
-      }
-      else
-      {
-         nMinute = (60 * TimeBlock->tm_hour) + TimeBlock->tm_min;
-         if(od_control.od_pagestartmin < od_control.od_pageendmin)
-         {
-            if(nMinute < od_control.od_pagestartmin
-               || nMinute >= od_control.od_pageendmin)
-            {
-               bFailed = TRUE;
-            }
-         }
-         else if(od_control.od_pagestartmin > od_control.od_pageendmin)
-         {
-            if(nMinute < od_control.od_pagestartmin
-               && nMinute >= od_control.od_pageendmin)
-            {
-               bFailed = TRUE;
-            }
-         }
-         else
-         {
-            bFailed = FALSE;
-         }
-      }
-
-      /* If paging is set to PAGE_ENABLE, meaning that sysop paging should */
-      /* be permitted regardless of the time of day, then allow paging.    */
-      if(od_control.od_okaytopage == PAGE_ENABLE)
-      {
-         bFailed = FALSE;
-      }
-
-      /* If paging is explicitly disable by PAGE_DISABLE, or the current */
-      /* time of the day is not normally permitted for paging.           */
-      if(od_control.od_okaytopage == PAGE_DISABLE || bFailed)
+      if(!od_can_page())
       {
          /* Indicate this to user. */
          od_disp_str("\r\n");

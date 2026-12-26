@@ -2351,6 +2351,10 @@ class Door:
             self._after_cr.clear()
         return choice
 
+    def can_page(self) -> bool:
+        """Check the current operator paging schedule without prompting."""
+        return self._active.can_page()
+
     def page_sysop(self) -> None:
         """Prompt the caller for a reason and request an operator page."""
         self._active.page_sysop()

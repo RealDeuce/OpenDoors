@@ -1176,6 +1176,9 @@ impl Session {
         self.call(py, |d| d.menu(path, &choices))
     }
 
+    fn can_page(&self, py: Python<'_>) -> PyResult<bool> {
+        self.call(py, Door::can_page)
+    }
     fn page_sysop(&self, py: Python<'_>) -> PyResult<()> {
         self.call(py, Door::page_sysop)
     }

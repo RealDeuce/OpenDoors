@@ -46,6 +46,11 @@ inline void door::log(std::string_view message)
     native_.checked("write log", [&] { return od_log_write(bytes.c_str()); });
 }
 
+inline bool door::can_page() const
+{
+    return native_.call([](auto&) { return od_can_page() != 0; });
+}
+
 inline void door::page_sysop()
 {
     native_.check_active();

@@ -167,6 +167,7 @@ fn child() -> Result<()> {
             peer.write_all(b"b")?;
             assert_eq!(d.menu("menu", "AB")?, Some('B'));
             peer.write_all(b"\r")?;
+            d.can_page()?;
             d.page_sysop()?;
             peer.write_all(b"\xc3")?;
             assert!(d.read_event_timeout(Duration::from_millis(30))?.is_none());

@@ -127,3 +127,4 @@ EXPORTS
    od_pause @120
    od_select @121
    od_page_chunk @122
+   od_can_page @123

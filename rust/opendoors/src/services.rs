@@ -201,6 +201,11 @@ impl Door {
         self.session.chat_active()
     }
 
+    /// Check the current operator paging schedule without prompting.
+    pub fn can_page(&mut self) -> Result<bool> {
+        self.session.can_page()
+    }
+
     /// Ask the caller for a reason, then page the operator under V6 policy.
     /// Enter cancels at the prompt.
     pub fn page_sysop(&mut self) -> Result<()> {

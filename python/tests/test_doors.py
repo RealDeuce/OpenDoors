@@ -479,6 +479,7 @@ from opendoors import Door
 
 with Door() as door:
     assert door.menu("choice", "AB") == "B"
+    assert isinstance(door.can_page(), bool)
     door.print("cancel page")
     door.page_sysop()
     door.print("returned")

@@ -125,6 +125,7 @@ the [console personality SDK](../personality/index.md). For other languages,
 
 ### Door activity and command lines
 
+[`od_can_page`](od_can_page.md),
 [`od_page`](od_page.md),
 [`od_spawn`](od_spawn.md),
 [`od_spawnvpe`](od_spawnvpe.md),

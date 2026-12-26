@@ -37,7 +37,7 @@ OWNERS = {
     "Sessions.test_socket": "read_event_until read_byte_event poll_key_byte read_byte read_key_byte "
                             "last_key_source answer_byte read_line_bytes hotkey_menu edit_field "
                             "edit_multiline popup_menu popup",
-    "Doors.test_menu": "menu page_sysop",
+    "Doors.test_menu": "menu can_page page_sysop",
     "Doors.test_wire": "save_screen restore_screen write_raw read_raw",
     "Doors.test_binary": "suppress_unsolicited_output telnet_binary",
 }

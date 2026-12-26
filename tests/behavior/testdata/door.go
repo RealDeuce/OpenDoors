@@ -394,6 +394,18 @@ func main() {
 			}))
 		}
 		if scenario == "chat" {
+			check(d.UpdateSettings(func(s *od.Settings) error { s.Options.Paging = od.PageDisabled; return nil }))
+			if value(d.CanPage()) {
+				panic("disabled")
+			}
+			check(d.UpdateSettings(func(s *od.Settings) error {
+				s.Options.Paging = od.PageDuringHours
+				s.Options.PageEndMinute = s.Options.PageStartMinute
+				return nil
+			}))
+			if !value(d.CanPage()) {
+				panic("all day")
+			}
 			check(d.PageSysop())
 			check(d.Chat())
 			if chatEvents != "startend" || value(d.Settings()).State.ChatActive {

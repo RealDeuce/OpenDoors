@@ -79,6 +79,8 @@ func Menu(path, choices string, wait bool) (byte, int) {
 	return byte(key), int(code)
 }
 
+func CanPage() bool { return C.od_can_page() != 0 }
+
 func Page() int {
 	C.od_page()
 	return int(C.odgo_boolean(1))

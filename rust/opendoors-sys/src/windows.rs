@@ -1061,6 +1061,9 @@ unsafe extern "system" {
     ) -> INT;
 }
 unsafe extern "system" {
+    pub fn od_can_page() -> BOOL;
+}
+unsafe extern "system" {
     pub fn od_page();
 }
 unsafe extern "system" {

@@ -265,6 +265,7 @@ public:
 
     std::vector<notification> drain_notifications() { return native_.drain(); }
     void log(std::string_view message);
+    bool can_page() const;
     void page_sysop();
     std::optional<char> menu(std::string_view path, std::string_view choices);
     [[nodiscard]] reservation reserve(std::string_view name, std::optional<duration> timeout = {});

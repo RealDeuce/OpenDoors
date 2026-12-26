@@ -428,6 +428,11 @@ int main(int argc, char **argv)
    }
    if(!strcmp(scenario, "chat"))
    {
+      od_control.od_okaytopage = PAGE_DISABLE;
+      assert(!od_can_page());
+      od_control.od_okaytopage = PAGE_USE_HOURS;
+      od_control.od_pageendmin = od_control.od_pagestartmin;
+      assert(od_can_page());
       od_page();
       assert(!od_control.user_wantchat);
       od_chat();

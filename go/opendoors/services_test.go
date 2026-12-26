@@ -94,6 +94,8 @@ func TestServices(t *testing.T) {
 						}
 						afterPrompt()
 						beforePrompt("\r")
+						_, pageErr := d.CanPage()
+						must(t, pageErr)
 						must(t, d.PageSysop())
 						afterPrompt()
 						send(t, peer, "\xc3")

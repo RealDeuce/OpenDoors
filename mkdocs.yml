@@ -141,6 +141,7 @@ nav:
               - od_key_pending: reference/api/od_key_pending.md
           - Door activity and command lines:
               - od_page: reference/api/od_page.md
+              - od_can_page: reference/api/od_can_page.md
               - od_spawn: reference/api/od_spawn.md
               - od_spawnvpe: reference/api/od_spawnvpe.md
               - od_log_open: reference/api/od_log_open.md
@@ -387,6 +388,7 @@ nav:
                   - door::drain_notifications: reference/cpp/door-drain_notifications.md
                   - door::menu: reference/cpp/door-menu.md
                   - door::page_sysop: reference/cpp/door-page_sysop.md
+                  - door::can_page: reference/cpp/door-can_page.md
                   - door::chat: reference/cpp/door-chat.md
                   - door::menu_bytes: reference/cpp/door-menu_bytes.md
               - Logging and reservations:
@@ -585,6 +587,7 @@ nav:
                   - Door.DrainNotifications: reference/go/Door-DrainNotifications.md
                   - Door.Menu: reference/go/Door-Menu.md
                   - Door.PageSysop: reference/go/Door-PageSysop.md
+                  - Door.CanPage: reference/go/Door-CanPage.md
                   - Door.Chat: reference/go/Door-Chat.md
                   - Door.SetStatusLine: reference/go/Door-SetStatusLine.md
                   - Door.SetPersonality: reference/go/Door-SetPersonality.md
@@ -702,6 +705,7 @@ nav:
                   - Door.drain_notifications: reference/python/Door-drain_notifications.md
                   - Door.menu: reference/python/Door-menu.md
                   - Door.page_sysop: reference/python/Door-page_sysop.md
+                  - Door.can_page: reference/python/Door-can_page.md
               - Logging and reservations:
                   - Door.log: reference/python/Door-log.md
                   - Door.with_reservation: reference/python/Door-with_reservation.md
@@ -1122,6 +1126,7 @@ nav:
                   - ChatControl::is_active: reference/rust/ChatControl-is_active.md
                   - ChatControl::end: reference/rust/ChatControl-end.md
                   - Door::page_sysop: reference/rust/Door-page_sysop.md
+                  - Door::can_page: reference/rust/Door-can_page.md
               - Command lines and programs:
                   - Door::split_command_line: reference/rust/Door-split_command_line.md
                   - Program::new: reference/rust/Program-new.md

@@ -484,11 +484,6 @@ ODAPIDEF void ODCALLBACK pdef_ra(BYTE btOperation)
  */
 static void ODRADisplayPageInfo(void)
 {
-   time_t nUnixTime;
-   struct tm *TimeBlock;
-   BOOL bFailed = FALSE;
-   INT nMinute;
-
    ODScrnSetCursorPos(60, 24);
 
    switch(od_control.od_okaytopage)
@@ -506,34 +501,7 @@ static void ODRADisplayPageInfo(void)
          break;
 
       case PAGE_USE_HOURS:
-         nUnixTime = time(NULL);
-         TimeBlock = localtime(&nUnixTime);
-         nMinute = (60 * TimeBlock->tm_hour) + TimeBlock->tm_min;
-         if(od_control.od_pagestartmin < od_control.od_pageendmin)
-         {
-            if(nMinute < od_control.od_pagestartmin
-               || nMinute >= od_control.od_pageendmin)
-            {
-               bFailed = TRUE;
-            }
-         }
-         else
-         {
-            if(nMinute < od_control.od_pagestartmin
-               && nMinute >= od_control.od_pageendmin)
-            {
-               bFailed=TRUE;
-            }
-         }
-
-         if(bFailed)
-         {
-            ODScrnDisplayString("(PAGE OFF)");
-         }
-         else
-         {
-            ODScrnDisplayString("(PAGE ON) ");
-         }
+         ODScrnDisplayString(od_can_page() ? "(PAGE ON) " : "(PAGE OFF)");
    }
 }
 

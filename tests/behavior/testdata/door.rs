@@ -385,6 +385,14 @@ fn main() -> Result<()> {
         bitmap.wait(opendoors::InputWait::Poll)?;
     }
     if scenario == "chat" {
+        let mut policy = d.session_policy()?;
+        policy.page.policy = opendoors::PagePolicy::Never;
+        d.set_session_policy(policy)?;
+        assert!(!d.can_page()?);
+        policy.page.policy = opendoors::PagePolicy::Hours;
+        policy.page.end_minute = policy.page.start_minute;
+        d.set_session_policy(policy)?;
+        assert!(d.can_page()?);
         d.page_sysop()?;
         d.chat()?;
         assert_eq!(*chat_events.lock().unwrap(), "startend");

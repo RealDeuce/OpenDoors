@@ -274,6 +274,11 @@ try {
         (void)bitmap.wait(0ms);
     }
     if (scenario == "chat") {
+        d.set(fields::okaytopage, paging::disabled);
+        assert(!d.can_page());
+        d.set(fields::okaytopage, paging::hours);
+        d.set(fields::pageendmin, d.get(fields::pagestartmin));
+        assert(d.can_page());
         d.page_sysop();
         d.chat();
         assert(chat_events == "startend" && !d.get(fields::chat_active));

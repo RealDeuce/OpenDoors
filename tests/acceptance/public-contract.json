@@ -8668,6 +8668,20 @@
     },
     {
       "kind": "function",
+      "name": "od_can_page",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "input.interactive"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_carrier",
       "platforms": [
         "windows",

@@ -1037,6 +1037,9 @@ unsafe extern "C" {
     ) -> INT;
 }
 unsafe extern "C" {
+    pub fn od_can_page() -> BOOL;
+}
+unsafe extern "C" {
     pub fn od_page();
 }
 unsafe extern "C" {

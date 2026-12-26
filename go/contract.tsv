@@ -220,3 +220,4 @@ function	adapter	bridge	Incremental translated events with arrival times	TestInp
 function	adapter	bridge	Any-key and Enter pauses and paged selection	TestInput	od_pause od_select
 function	adapter	bridge	Incremental CP437 pagination	TestOutput	od_page_chunk
 type	adapter	bridge	Incremental CP437 pagination	TestOutput	tODPager
+function	adapter	bridge	Live operator paging availability	TestServices	od_can_page

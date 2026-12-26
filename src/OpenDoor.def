@@ -243,3 +243,5 @@ EXPORTS
    od_select=_od_select@20 @237
    _od_page_chunk@12=_od_page_chunk@12 @238
    od_page_chunk=_od_page_chunk@12 @239
+   _od_can_page@0=_od_can_page@0 @240
+   od_can_page=_od_can_page@0 @241

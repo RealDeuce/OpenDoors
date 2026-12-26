@@ -125,3 +125,4 @@ mapped	od_get_geometry	Door::geometry	caller.rs	Geometry and source of each dime
 mapped	od_poll_input	Door::poll_input	input.rs	Incremental translated events with arrival times
 mapped	od_pause od_select	Door::pause Door::select	input.rs	Any-key and Enter pauses and paged selection
 mapped	od_page_chunk	Door::page_chunk	output.rs	Incremental CP437 pagination
+mapped	od_can_page	Door::can_page	services.rs	Live operator paging availability

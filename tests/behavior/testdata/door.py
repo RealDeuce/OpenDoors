@@ -253,6 +253,12 @@ with config as door:
             bitmap.set_pointer_visible(True)
             bitmap.wait(timedelta())
     if scenario == "chat":
+        from opendoors import PagePolicy, Paging
+        policy = door.session_policy
+        door.session_policy = replace(policy, page=Paging(PagePolicy.NEVER))
+        assert not door.can_page()
+        door.session_policy = replace(policy, page=Paging(start_minute=0, end_minute=0))
+        assert door.can_page()
         door.page_sysop()
         door.chat()
         assert chat_events == ["start", "end"] and not door.chat_active

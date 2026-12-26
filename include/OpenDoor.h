@@ -1294,6 +1294,7 @@ od_control;
  *    od_key_pending()        - Returns TRUE if a key is waiting to be processed
  *
  * COMMON DOOR ACTIVITY FUNCTIONS
+ *    od_can_page()          - Checks paging policy without prompting
  *    od_page()               - Allows user to page sysop
  *    od_spawn()              - Suspends OpenDoors & starts another program
  *    od_spawnvpe()           - Like od_spawn, but with more options
@@ -1430,6 +1431,7 @@ ODAPIDEF BOOL ODCALL   od_list_files(char *pszFileSpec);
 ODAPIDEF BOOL ODCALL   od_log_write(const char *pszMessage);
 ODAPIDEF INT ODCALL    od_multiline_edit(char *pszBufferToEdit,
                           UINT unBufferSize, tODEditOptions *pEditOptions);
+ODAPIDEF BOOL ODCALL   od_can_page(void);
 ODAPIDEF void ODCALL   od_page(void);
 #ifdef ODPLAT_WIN32
 ODAPIDEF void ODCALL   od_parse_cmd_line(LPSTR pszCmdLine);

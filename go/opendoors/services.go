@@ -163,6 +163,17 @@ func (d *Door) Menu(path, choices string) (rune, bool, error) {
 	return rune(key), key != 0, nil
 }
 
+// CanPage checks the current operator paging schedule without prompting.
+// PageSysop checks again after reading a reason.
+func (d *Door) CanPage() (bool, error) {
+	s, err := d.enter()
+	if err != nil {
+		return false, err
+	}
+	defer s.mu.Unlock()
+	return native.CanPage(), nil
+}
+
 // PageSysop asks for a reason and pages the operator. Enter cancels.
 func (d *Door) PageSysop() error {
 	s, err := d.enter()

@@ -51,3 +51,4 @@ frame	od_poll_input	Split Escape sequence across frames and report enqueue time
 choices	od_pause	Any key including Up, Enter only, trailing CRLF
 choices	od_select	Numbered navigation, original index and cancellation
 pager	od_page_chunk	Header, split CRLF, form feed, custom prompts, abort and nonstop
+chat	od_can_page	Check disabled and all-day hours before prompting

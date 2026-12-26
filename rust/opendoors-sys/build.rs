@@ -201,6 +201,7 @@ const REQUIRED_SYMBOLS: &[&str] = &[
     "od_get_exit_info",
     "od_set_silent",
     "od_set_door_time_limit",
+    "od_can_page",
     "od_page_chunk",
     "od_select",
     "od_pause",

@@ -2,6 +2,7 @@
   "version": 1,
   "source_native_flags": {},
   "tests": [
+    {"source":"src/ODCore.c","function":"od_can_page","case":"unit/cases/ODCore/od_can_page.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODCore.c","function":"od_page_chunk","case":"unit/cases/ODCore/od_page_chunk.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODGetIn.c","function":"od_select","case":"unit/cases/ODGetIn/od_select.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODGetIn.c","function":"od_pause","case":"unit/cases/ODGetIn/od_pause.c","platforms":["unix","windows","dos16","dos32"]},

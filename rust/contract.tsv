@@ -785,3 +785,4 @@ function	od_pause	windows,unix,dos16,dos32	adapter	Any-key and Enter pauses and 
 function	od_select	windows,unix,dos16,dos32	adapter	Any-key and Enter pauses and paged selection	check_abi.py,input.rs
 function	od_page_chunk	windows,unix,dos16,dos32	adapter	Incremental CP437 pagination	check_abi.py,output.rs
 type	tODPager	windows,unix,dos16,dos32	adapter	Incremental CP437 pagination	check_abi.py,output.rs
+function	od_can_page	windows,unix,dos16,dos32	adapter	Live operator paging availability	check_abi.py,services.rs

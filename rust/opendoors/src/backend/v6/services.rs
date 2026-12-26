@@ -141,6 +141,11 @@ impl Session {
         }
     }
 
+    pub(crate) fn can_page(&mut self) -> Result<bool> {
+        // SAFETY: Query the live policy on the owning thread.
+        self.call(|_| unsafe { sys::od_can_page() != 0 })
+    }
+
     pub(crate) fn page(&mut self) -> Result<()> {
         self.decoder.require_idle()?;
         self.decoder.after_cr = [false; 2];

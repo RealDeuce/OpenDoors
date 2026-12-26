@@ -1,27 +1,18 @@
 #define UT_CUSTOM_MOCK_ODScrnDisplayString
 #define UT_CUSTOM_MOCK_ODScrnSetAttribute
 #define UT_CUSTOM_MOCK_ODScrnSetCursorPos
-#define UT_CUSTOM_MOCK_localtime
-#define UT_CUSTOM_MOCK_time
-
-static struct tm ut_time_record;
+#define UT_CUSTOM_MOCK_od_can_page
+static BOOL ut_allowed;
 static char ut_text[16];
 static unsigned ut_text_calls;
 static unsigned ut_cursor_calls;
 static BYTE ut_attributes[4];
 static unsigned ut_attribute_calls;
 
-time_t utm_time(time_t *storage)
+BOOL ODCALL utm_od_can_page(void)
 {
-   UT_ASSERT(storage == NULL);
-   return (time_t)123;
-}
-
-struct tm *utm_localtime(const time_t *value)
-{
-   UT_ASSERT(value != NULL);
-   UT_ASSERT_EQ_INT(123, *value);
-   return &ut_time_record;
+   UT_ASSERT_EQ_INT(PAGE_USE_HOURS, od_control.od_okaytopage);
+   return ut_allowed;
 }
 
 void ODCALL utm_ODScrnSetCursorPos(BYTE column, BYTE row)
@@ -45,11 +36,9 @@ void ODCALL utm_ODScrnDisplayString(const char *text)
    ++ut_text_calls;
 }
 
-static void reset_page(INT mode, int minute)
+static void reset_page(INT mode, int allowed)
 {
-   memset(&ut_time_record, 0, sizeof(ut_time_record));
-   ut_time_record.tm_hour = minute / 60;
-   ut_time_record.tm_min = minute % 60;
+   ut_allowed = allowed;
    od_control.od_okaytopage = mode;
    ut_text[0] = '\0';
    ut_text_calls = 0;
@@ -57,9 +46,9 @@ static void reset_page(INT mode, int minute)
    ut_attribute_calls = 0;
 }
 
-static void expect_page(INT mode, int minute, const char *expected)
+static void expect_page(INT mode, int allowed, const char *expected)
 {
-   reset_page(mode, minute);
+   reset_page(mode, allowed);
    utt_ODRADisplayPageInfo();
    UT_ASSERT_EQ_UINT(1, ut_cursor_calls);
    UT_ASSERT_EQ_UINT(1, ut_text_calls);
@@ -77,26 +66,11 @@ static void displays_explicit_page_states(void)
    UT_ASSERT_EQ_UINT(2, ut_attribute_calls);
 }
 
-static void applies_a_nonwrapping_page_window(void)
+static void displays_the_live_schedule(void)
 {
-   od_control.od_pagestartmin = 100;
-   od_control.od_pageendmin = 200;
-   expect_page(PAGE_USE_HOURS, 99, "(PAGE OFF)");
-   expect_page(PAGE_USE_HOURS, 200, "(PAGE OFF)");
-   expect_page(PAGE_USE_HOURS, 150, "(PAGE ON) ");
-}
-
-static void applies_a_midnight_wrapping_page_window(void)
-{
-   od_control.od_pagestartmin = 1200;
-   od_control.od_pageendmin = 400;
-   expect_page(PAGE_USE_HOURS, 500, "(PAGE OFF)");
-   expect_page(PAGE_USE_HOURS, 300, "(PAGE ON) ");
-   expect_page(PAGE_USE_HOURS, 1300, "(PAGE ON) ");
-
-   od_control.od_pagestartmin = 500;
-   od_control.od_pageendmin = 500;
-   expect_page(PAGE_USE_HOURS, 500, "(PAGE ON) ");
+   expect_page(PAGE_USE_HOURS, FALSE, "(PAGE OFF)");
+   expect_page(PAGE_USE_HOURS, TRUE, "(PAGE ON) ");
+   UT_ASSERT_EQ_UINT(0, ut_attribute_calls);
 }
 
 static void ignores_an_unknown_page_mode(void)
@@ -110,7 +84,6 @@ static void ignores_an_unknown_page_mode(void)
 
 static const UTTestCase ut_cases[] = {
    {"explicit states", displays_explicit_page_states},
-   {"ordinary hours", applies_a_nonwrapping_page_window},
-   {"midnight hours", applies_a_midnight_wrapping_page_window},
+   {"scheduled result", displays_the_live_schedule},
    {"unknown mode", ignores_an_unknown_page_mode}
 };

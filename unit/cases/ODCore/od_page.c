@@ -3,7 +3,7 @@
 #define UT_CUSTOM_MOCK_ODSyncAPIExit
 #define UT_CUSTOM_MOCK_ODTimerElapsed
 #define UT_CUSTOM_MOCK_ODTimerStart
-#define UT_CUSTOM_MOCK_localtime
+#define UT_CUSTOM_MOCK_od_can_page
 #define UT_CUSTOM_MOCK_od_clr_scr
 #define UT_CUSTOM_MOCK_od_disp_str
 #define UT_CUSTOM_MOCK_od_get_answer
@@ -13,7 +13,6 @@
 #define UT_CUSTOM_MOCK_od_repeat
 #define UT_CUSTOM_MOCK_od_set_attrib
 #define UT_CUSTOM_MOCK_strlen
-#define UT_CUSTOM_MOCK_time
 #ifdef OD_THREAD_SUPPORT
 #define UT_CUSTOM_MOCK_od_sleep
 #endif
@@ -31,8 +30,7 @@ static char ut_no_sysop[] = "No sysop";
 static char ut_press_key[] = "Press";
 static char ut_paging[] = "Paging";
 static char ut_no_response[] = "No response";
-static struct tm ut_time_block;
-static BOOL ut_localtime_fails;
+static BOOL ut_allowed;
 static unsigned ut_init_calls;
 static unsigned ut_entries;
 static unsigned ut_exits;
@@ -144,16 +142,10 @@ void ODCALL utm_od_putch(char value)
    if(ut_putch_calls == ut_chat_on_putch) bChatted = TRUE;
 }
 
-time_t utm_time(time_t *storage)
+BOOL ODCALL utm_od_can_page(void)
 {
-   UT_ASSERT(storage == NULL);
-   return (time_t)123;
-}
-
-struct tm *utm_localtime(const time_t *value)
-{
-   UT_ASSERT(value != NULL && *value == (time_t)123);
-   return ut_localtime_fails ? NULL : &ut_time_block;
+   UT_ASSERT(od_control.user_wantchat);
+   return ut_allowed;
 }
 
 void utm_ODTimerStart(tODTimer *timer, tODMilliSec duration)
@@ -223,9 +215,7 @@ static void reset_page(void)
    bChatted = FALSE;
    pfLogWrite = NULL;
    ut_reason[0] = '\0';
-   ut_localtime_fails = FALSE;
-   ut_time_block.tm_hour = 2;
-   ut_time_block.tm_min = 30;
+   ut_allowed = TRUE;
    ut_init_calls = ut_entries = ut_exits = 0;
    ut_clear_calls = ut_attribute_calls = ut_display_calls = 0;
    ut_denied_calls = ut_paging_calls = ut_no_response_calls = 0;
@@ -263,12 +253,6 @@ static void set_reason(const char *reason)
    ut_copy(ut_reason, reason);
 }
 
-static void set_minute(INT minute)
-{
-   ut_time_block.tm_hour = minute / 60;
-   ut_time_block.tm_min = minute % 60;
-}
-
 static void blank_reasons_use_each_line_style_and_stop(void)
 {
    reset_page();
@@ -294,55 +278,14 @@ static void blank_reasons_use_each_line_style_and_stop(void)
    UT_ASSERT_EQ_UINT(0xc4, (unsigned char)ut_repeat_character);
 }
 
-static BOOL run_window(INT start, INT end, INT minute, INT policy)
+static void denied_page_skips_signalling(void)
 {
    reset_page();
    set_reason("why");
-   od_control.od_pagestartmin = start;
-   od_control.od_pageendmin = end;
-   od_control.od_okaytopage = policy;
-   set_minute(minute);
-   utt_od_page();
-   return ut_denied_calls != 0;
-}
-
-static void daytime_windows_cover_before_inside_and_after(void)
-{
-   UT_ASSERT_EQ_INT(TRUE, run_window(100, 200, 50, PAGE_USE_HOURS));
-   UT_ASSERT_EQ_INT(FALSE, run_window(100, 200, 150, PAGE_USE_HOURS));
-   UT_ASSERT_EQ_INT(TRUE, run_window(100, 200, 250, PAGE_USE_HOURS));
-}
-
-static void overnight_windows_cover_both_allowed_sides_and_the_gap(void)
-{
-   UT_ASSERT_EQ_INT(FALSE, run_window(200, 100, 50, PAGE_USE_HOURS));
-   UT_ASSERT_EQ_INT(TRUE, run_window(200, 100, 150, PAGE_USE_HOURS));
-   UT_ASSERT_EQ_INT(FALSE, run_window(200, 100, 250, PAGE_USE_HOURS));
-}
-
-static void explicit_page_policy_overrides_or_disables_hours(void)
-{
-   UT_ASSERT_EQ_INT(FALSE, run_window(100, 200, 50, PAGE_ENABLE));
-   UT_ASSERT_EQ_INT(TRUE, run_window(100, 100, 100, PAGE_DISABLE));
-   UT_ASSERT_EQ_INT(FALSE, run_window(100, 100, 100, PAGE_USE_HOURS));
-}
-
-static void handles_a_failed_local_time_conversion(void)
-{
-   reset_page();
-   set_reason("why");
-   ut_localtime_fails = TRUE;
+   ut_allowed = FALSE;
    utt_od_page();
    UT_ASSERT_EQ_UINT(1, ut_denied_calls);
    UT_ASSERT_EQ_UINT(0, ut_paging_calls);
-
-   reset_page();
-   set_reason("why");
-   ut_localtime_fails = TRUE;
-   od_control.od_okaytopage = PAGE_ENABLE;
-   utt_od_page();
-   UT_ASSERT_EQ_UINT(0, ut_denied_calls);
-   UT_ASSERT_EQ_UINT(1, ut_paging_calls);
 }
 
 static void successful_paging_updates_hooks_status_and_timeout_message(void)
@@ -449,10 +392,7 @@ static void shutdown_during_the_timer_wait_exits_without_cleanup(void)
 
 static const UTTestCase ut_cases[] = {
    {"blank reason", blank_reasons_use_each_line_style_and_stop},
-   {"daytime hours", daytime_windows_cover_before_inside_and_after},
-   {"overnight hours", overnight_windows_cover_both_allowed_sides_and_the_gap},
-   {"page policy", explicit_page_policy_overrides_or_disables_hours},
-   {"local time failure", handles_a_failed_local_time_conversion},
+   {"page denied", denied_page_skips_signalling},
    {"successful page", successful_paging_updates_hooks_status_and_timeout_message},
 #ifdef OD_PERSONALITY_SUPPORT
    {"page status condition",
