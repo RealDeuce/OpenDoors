@@ -83,6 +83,38 @@ For a split arrow sequence, use `Reply(b"\x1b[A", interval=0.03)`.
 The interval applies between individual bytes, including UTF-8 continuation
 bytes. A stalled event raises `CallerTimeout` and the child is reaped.
 
+### Synchronize a disconnect
+
+Hold a caller at a prompt while another operation runs. An empty reply
+signals the event without submitting a keystroke. The next step matches
+an empty prompt immediately after the wait and closes the socket. The
+door can then record the interrupted attempt.
+
+```python
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+from opendoors.testing import Reply, run_door
+
+ready, disconnect = Event(), Event()
+steps = [(b"play?", Reply(b"", signal=ready, wait_for=disconnect)),
+         (b"", None)]
+with ThreadPoolExecutor() as pool:
+    caller = pool.submit(run_door, command, steps, node=1, timeout=15)
+    try:
+        assert ready.wait(5)
+        # Run the competing node or check a lock here.
+        assert not caller.done()
+    finally:
+        disconnect.set()
+    result = caller.result()
+    assert result.returncode == 0, result.stderr
+```
+
+Set `command` to the argument list for a door that prompts with `play?`
+and handles disconnects with status zero. Adjust the expected status for
+a door that returns the carrier-loss errorlevel. Give competing nodes the
+same disposable `cwd`, separate node numbers and explicit caller IDs.
+
 ## Type-2 DOOR32
 
 ```python

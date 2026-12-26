@@ -30,8 +30,26 @@ Requires an active session on the owning thread.
 
 ## Example
 
+For a door launched either directly or by a drop file, distinguish a
+standalone game from a BBS caller playing at the console. This example
+uses the import alias `od`. A local connection can have a drop file and
+a nonzero node. The decision to rate a game belongs to the application.
+
 ```go
-original, err := d.LaunchInfo()
+func classify(d *od.Door) (string, error) {
+    launch, err := d.LaunchInfo()
+    if err != nil {
+        return "", err
+    }
+    switch {
+    case launch.Local && launch.Format == od.DropNone:
+        return "standalone", nil
+    case launch.Local:
+        return "BBS console", nil
+    default:
+        return "remote", nil
+    }
+}
 ```
 
 ## See also
