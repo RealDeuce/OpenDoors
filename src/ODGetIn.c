@@ -903,6 +903,67 @@ invalid:
    return OD_READ_ERROR;
 }
 
+ODAPIDEF INT ODCALL od_read_integer(INT32 *result, INT32 minimum,
+   INT32 maximum, const char *invalid, const tODReadOptions *options)
+{
+   tODReadOptions line;
+   char text[12], *p;
+   INT status;
+   BOOL negative;
+   INT32 value;
+   DWORD magnitude, limit;
+
+   if(!result || !options || minimum > maximum ||
+      ((options->flags & OD_READ_DEFAULT)
+       && (options->default_value < minimum || options->default_value > maximum)))
+   {
+      od_control.od_error = ERR_PARAMETER;
+      return OD_READ_ERROR;
+   }
+
+   line = *options;
+   line.flags &= ~(OD_READ_DEFAULT | OD_READ_UTF8);
+   for(;;)
+   {
+      status = od_read_prompt(text, sizeof(text), NULL, &line);
+      line.flags &= ~(OD_READ_LOCAL_CR | OD_READ_REMOTE_CR);
+      if(status == OD_READ_INVALID) goto retry;
+      if(status != OD_READ_OK) return status;
+
+      p = text;
+      if(!*p && (options->flags & OD_READ_DEFAULT))
+      {
+         *result = options->default_value;
+         return OD_READ_OK;
+      }
+
+      negative = *p == '-';
+      if(negative || *p == '+') ++p;
+      if(!*p) goto retry;
+      magnitude = 0;
+      limit = negative ? 2147483648UL : 2147483647UL;
+      while(*p)
+      {
+         if(*p < '0' || *p > '9') goto retry;
+         if(magnitude > (limit - (*p - '0')) / 10) goto retry;
+         magnitude = magnitude * 10 + (*p++ - '0');
+      }
+      /* No signed negation or narrowing conversion of 2147483648. */
+      if(magnitude == 2147483648UL) value = -2147483647L - 1;
+      else value = negative ? -(INT32)magnitude : (INT32)magnitude;
+      if(value >= minimum && value <= maximum)
+      {
+         *result = value;
+         return OD_READ_OK;
+      }
+
+retry:
+      if(!invalid) return OD_READ_INVALID;
+      if(*invalid) od_disp_str(invalid);
+      if(eODLifecycleState != kODLifecycleActive) return OD_READ_ERROR;
+   }
+}
+
 /* ----------------------------------------------------------------------------
  * ODLongestFullCode()                                 *** PRIVATE FUNCTION ***
  *

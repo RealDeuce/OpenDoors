@@ -133,6 +133,19 @@ pub struct ReadOptions {
 }
 
 impl Door {
+    /// Read a bounded decimal integer. Empty input selects the optional
+    /// default. Supply an invalid-input message to retry under the same
+    /// deadline, or None to return [Error::InvalidInput].
+    pub fn read_int(
+        &mut self,
+        range: std::ops::RangeInclusive<i32>,
+        default: Option<i32>,
+        invalid: Option<&str>,
+        options: ReadOptions,
+    ) -> Result<Option<i32>> {
+        self.session.read_int(range, default, invalid, options)
+    }
+
     /// Read up to capacity UTF-8 bytes. Cancellation yields None, expiration
     /// yields [Error::Timeout] and an overlong line yields [Error::InvalidInput].
     pub fn read_line_with(
@@ -148,7 +161,8 @@ impl Door {
 
     /// Read up to capacity CP437 bytes. Reject an unmappable response.
     pub fn read_cp437(&mut self, capacity: usize, options: ReadOptions) -> Result<Option<Vec<u8>>> {
-        self.session.read_prompt(capacity, None, false, None, options)
+        self.session
+            .read_prompt(capacity, None, false, None, options)
     }
 
     /// Skip extended keys. Return a printable character or CR, or None on cancellation.

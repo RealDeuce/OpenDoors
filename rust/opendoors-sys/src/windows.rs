@@ -914,6 +914,15 @@ unsafe extern "system" {
     pub fn od_init();
 }
 unsafe extern "system" {
+    pub fn od_read_integer(
+        result: *mut INT32,
+        minimum: INT32,
+        maximum: INT32,
+        invalid: *const ::std::os::raw::c_char,
+        options: *const tODReadOptions,
+    ) -> INT;
+}
+unsafe extern "system" {
     pub fn od_read_prompt(
         buffer: *mut ::std::os::raw::c_char,
         size: WORD,

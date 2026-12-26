@@ -791,7 +791,14 @@ class Sessions(unittest.TestCase):
                 assert d.read_line(1) == "d"
                 assert d.read_char() == "x"
                 assert d.answer("PQ", default="Q") == "Q"
-        """)], input=b"ac\x08bd\rya\r\nb\r\nc\r\nd\r\nx\r", capture_output=True,
+                try:
+                    d.read_int(5,20)
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError("accepted truncated number")
+                assert d.read_int(0,20,default=0) == 0
+        """)], input=b"ac\x08bd\rya\r\nb\r\nc\r\nd\r\nx\r0200\r\n\r\n", capture_output=True,
             env=env, cwd=self.root, timeout=5)
         self.assertEqual(result.returncode, 0, result)
 

@@ -143,6 +143,11 @@ try {
         d.set_silent(false);
     }
     d.print("Renée `%> ");
+    if (scenario == "integer") {
+        assert(d.read_int(5, 20, {}, "!") == 18);
+        assert(d.read_int(5, 20, 11) == 11);
+        assert(d.read_int(INT32_MIN, 0) == INT32_MIN);
+    }
     if (scenario == "prompt") {
         read_options o;
         o.deadline = 0ms;

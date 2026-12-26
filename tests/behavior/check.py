@@ -16,6 +16,7 @@ from build import HERE, ROOT, build
 
 # Name, graphics, username/UTF-8 override, live minutes, restored minutes.
 CASES = [
+    ("integer", "off", False, 20, 45),
     ("prompt", "off", True, 20, 45),
     ("limit", "off", False, 20, 40),
     ("hostcut", "off", False, 1, 0),
@@ -167,6 +168,8 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder):
                 raise ValueError("excessive caller output")
         if prompt in output:
             keys = b"a\bB\r\nC\r0200\rxp" if scenario == "lines" else b"xp"
+            if scenario == "integer":
+                keys = b"0200\r\n9999999999999999\n12x\r19\b8\r\n\r\n-2147483648\np"
             if scenario == "prompt":
                 peer.sendall(b"pass\bS\r")
                 # Hold back LF until the first read has actually returned.
@@ -285,6 +288,8 @@ def exercise(language, program, case, root):
     equal("public observations", seen, expected)
     if scenario == "lines":
         equal("line editing and echo", wire, prompt + b"a\b \bB\r\nC\r\n020\r\n")
+    elif scenario == "integer":
+        equal("whole-number rejection and retry", wire, prompt + b"!!!")
     elif scenario == "prompt":
         equal("prompt echo", wire, prompt + b"|**\b \bP\r\n")
     elif scenario in ("limit", "hostcut"):

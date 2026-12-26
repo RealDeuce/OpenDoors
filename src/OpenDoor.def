@@ -209,3 +209,5 @@ EXPORTS
    od_set_door_time_limit=_od_set_door_time_limit@8 @203
    _od_read_prompt@16=_od_read_prompt@16 @204
    od_read_prompt=_od_read_prompt@16 @205
+   _od_read_integer@20=_od_read_integer@20 @206
+   od_read_integer=_od_read_integer@20 @207

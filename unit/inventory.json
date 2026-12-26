@@ -2911,10 +2911,23 @@
           "test": null
         },
         {
-          "name": "ODLongestFullCode",
+          "name": "od_read_integer",
           "signature_line": 904,
-          "body_line": 917,
-          "end_line": 939,
+          "body_line": 908,
+          "end_line": 965,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODLongestFullCode",
+          "signature_line": 965,
+          "body_line": 978,
+          "end_line": 1000,
           "platforms": [
             "unix",
             "windows",
@@ -2925,9 +2938,9 @@
         },
         {
           "name": "ODHaveStartOfSequence",
-          "signature_line": 939,
-          "body_line": 951,
-          "end_line": 972,
+          "signature_line": 1000,
+          "body_line": 1012,
+          "end_line": 1033,
           "platforms": [
             "unix",
             "windows",
@@ -2938,9 +2951,9 @@
         },
         {
           "name": "ODGetCodeIfLongest",
-          "signature_line": 972,
-          "body_line": 985,
-          "end_line": 1016,
+          "signature_line": 1033,
+          "body_line": 1046,
+          "end_line": 1077,
           "platforms": [
             "unix",
             "windows",
@@ -2951,9 +2964,9 @@
         },
         {
           "name": "ODShiftSeq",
-          "signature_line": 1016,
-          "body_line": 1028,
-          "end_line": 1043,
+          "signature_line": 1077,
+          "body_line": 1089,
+          "end_line": 1104,
           "platforms": [
             "unix",
             "windows",

@@ -2126,6 +2126,26 @@ class Door:
             finally:
                 self._after_cr.clear()
 
+    def read_int(self, minimum: int, maximum: int, *, default: int | None = None,
+                 invalid: str | None = None, echo: bool = False, newline: bool = False,
+                 edit: bool = True, cancel: int = 0, deadline: timedelta | None = None) -> int | None:
+        """Read a bounded integer. Pass invalid text to retry after a bad response."""
+        _number("minimum", minimum, -(2**31), 2**31 - 1)
+        _number("maximum", maximum, minimum, 2**31 - 1)
+        if default is not None:
+            _number("default", default, minimum, maximum)
+        if deadline is not None and not isinstance(deadline, timedelta):
+            raise TypeError("deadline must be a timedelta")
+        if deadline is not None and deadline < timedelta():
+            raise ValueError("negative deadline")
+        display = (echo, newline, not edit, 0, _number("cancel", cancel, 0, 255),
+                   InputSource.LOCAL in self._after_cr, InputSource.REMOTE in self._after_cr)
+        with self._operation() as session:
+            try:
+                return session.read_int((minimum, maximum), display, default, invalid, deadline)
+            finally:
+                self._after_cr.clear()
+
     def read_line_with(self, capacity: int, *, echo: bool = False, newline: bool = False,
                        edit: bool = True, mask: bytes | None = None, cancel: int = 0,
                        deadline: timedelta | None = None) -> str | None:

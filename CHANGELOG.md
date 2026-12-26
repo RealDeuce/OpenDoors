@@ -8,6 +8,8 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Added bounded decimal input with an optional Enter default and retry
+  message. The reader rejects a whole overlong response.
 - Added configurable line, character and answer prompts with silent or
   masked echo, optional newline, editing, deadlines, cancellation and
   CRLF pairing. Doors can request Unicode text or exact CP437 bytes.

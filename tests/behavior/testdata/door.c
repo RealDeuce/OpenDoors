@@ -240,6 +240,17 @@ int main(int argc, char **argv)
       assert(od_set_silent(FALSE));
    }
    od_disp_str("Ren\202e `%> ");
+   if(!strcmp(scenario, "integer"))
+   {
+      tODReadOptions o = {0};
+      INT32 value;
+      assert(od_read_integer(&value, 5, 20, "!", &o) == OD_READ_OK && value == 18);
+      o.default_value = 11;
+      o.flags = OD_READ_DEFAULT;
+      assert(od_read_integer(&value, 5, 20, NULL, &o) == OD_READ_OK && value == 11);
+      o.flags = 0;
+      assert(od_read_integer(&value, -2147483647L-1, 0, NULL, &o) == OD_READ_OK && value == -2147483647L-1);
+   }
    if(!strcmp(scenario, "prompt"))
    {
       tODReadOptions o = {0};

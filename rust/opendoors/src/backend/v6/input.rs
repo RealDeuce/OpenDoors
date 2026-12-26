@@ -142,22 +142,13 @@ impl Wait {
 }
 
 impl Session {
-    pub(crate) fn read_prompt(
-        &mut self,
-        capacity: usize,
-        choices: Option<&str>,
-        utf8: bool,
-        default: Option<char>,
+    fn prepare_read(
+        &self,
         options: crate::ReadOptions,
-    ) -> Result<Option<Vec<u8>>> {
+        utf8: bool,
+        default: Option<i32>,
+    ) -> Result<sys::tODReadOptions> {
         self.decoder.require_idle()?;
-        if !(1..=65534).contains(&capacity) {
-            return Err(Error::InvalidParameter("prompt capacity"));
-        }
-        let keys = choices
-            .map(std::ffi::CString::new)
-            .transpose()
-            .map_err(|_| Error::InvalidParameter("choices"))?;
         let mut flags = 0;
         if utf8 {
             flags |= sys::OD_READ_UTF8;
@@ -193,8 +184,73 @@ impl Session {
             cancel: options.cancel,
             seconds,
             milliseconds,
-            default_value: default.map_or(0, |c| c as i32),
+            default_value: default.unwrap_or(0),
         };
+        Ok(o)
+    }
+
+    fn completed_read(&mut self, status: u32, code: i16) -> Result<bool> {
+        if status == sys::OD_READ_ERROR {
+            return Err(failure("prompt", code));
+        }
+        self.decoder.after_cr = [false; 2];
+        match status {
+            sys::OD_READ_CANCELLED => Ok(false),
+            sys::OD_READ_TIMEOUT => Err(Error::Timeout),
+            sys::OD_READ_OK => Ok(true),
+            _ => Err(Error::InvalidInput),
+        }
+    }
+
+    pub(crate) fn read_int(
+        &mut self,
+        range: std::ops::RangeInclusive<i32>,
+        default: Option<i32>,
+        invalid: Option<&str>,
+        options: crate::ReadOptions,
+    ) -> Result<Option<i32>> {
+        let o = self.prepare_read(options, false, default)?;
+        let message = invalid
+            .map(|s| {
+                std::ffi::CString::new(text::encode(s, self.errors)?)
+                    .map_err(|_| Error::InvalidParameter("retry message"))
+            })
+            .transpose()?;
+        let mut value = 0;
+        // SAFETY: The output slot and immutable options and message remain
+        // valid until the synchronous read returns on the owning thread.
+        let (status, code) = self.call(|ptr| unsafe {
+            (*ptr).od_error = 0;
+            sys::od_set_input_utf8((*ptr).od_cp437_to_utf8_out);
+            let result = sys::od_read_integer(
+                &mut value,
+                *range.start(),
+                *range.end(),
+                message.as_ref().map_or(std::ptr::null(), |s| s.as_ptr()),
+                &o,
+            );
+            sys::od_set_input_utf8(0);
+            (result as u32, (*ptr).od_error)
+        })?;
+        Ok(self.completed_read(status, code)?.then_some(value))
+    }
+
+    pub(crate) fn read_prompt(
+        &mut self,
+        capacity: usize,
+        choices: Option<&str>,
+        utf8: bool,
+        default: Option<char>,
+        options: crate::ReadOptions,
+    ) -> Result<Option<Vec<u8>>> {
+        if !(1..=65534).contains(&capacity) {
+            return Err(Error::InvalidParameter("prompt capacity"));
+        }
+        let keys = choices
+            .map(std::ffi::CString::new)
+            .transpose()
+            .map_err(|_| Error::InvalidParameter("choices"))?;
+        let o = self.prepare_read(options, utf8, default.map(|c| c as i32))?;
         let mut buf = vec![0u8; capacity + 1];
         // SAFETY: Exclusive live session. The buffer includes the terminator,
         // keys and options live through the call, and the native decoder
@@ -211,23 +267,15 @@ impl Session {
             sys::od_set_input_utf8(0);
             (result as u32, (*ptr).od_error)
         })?;
-        if status == sys::OD_READ_ERROR {
-            return Err(failure("prompt", code));
+        if !self.completed_read(status, code)? {
+            return Ok(None);
         }
-        self.decoder.after_cr = [false; 2];
-        match status {
-            sys::OD_READ_CANCELLED => Ok(None),
-            sys::OD_READ_TIMEOUT => Err(Error::Timeout),
-            sys::OD_READ_OK => {
-                buf.truncate(
-                    buf.iter()
-                        .position(|b| *b == 0)
-                        .ok_or(Error::InvalidInput)?,
-                );
-                Ok(Some(buf))
-            }
-            _ => Err(Error::InvalidInput),
-        }
+        buf.truncate(
+            buf.iter()
+                .position(|b| *b == 0)
+                .ok_or(Error::InvalidInput)?,
+        );
+        Ok(Some(buf))
     }
 
     fn clock(&mut self) -> Result<(u32, u16)> {

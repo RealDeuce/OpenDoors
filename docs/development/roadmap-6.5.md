@@ -43,7 +43,7 @@ differences before marking an item complete.
 | Order | Deliverable | Status |
 | --- | --- | --- |
 | 1 | Runtime deadlines, warnings and independent balance accounting | Verified in `limit` and `hostcut` |
-| 2 | Configurable character, line, answer and bounded integer readers | Planned |
+| 2 | Configurable character, line, answer and bounded integer readers | Verified in `prompt` and `integer` |
 | 3 | Session-independent reservations, multiple tickets and shared or exclusive access | Planned |
 | 4 | Standalone drop-file inspection, original caller metadata and initialization from the inspected record | Planned |
 | 5 | Literal colored output, terminal capabilities and safe display text | Planned |

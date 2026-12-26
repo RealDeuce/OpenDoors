@@ -70,6 +70,8 @@ class door {
     bool previous_output_{};
 
     void require_idle();
+    tODReadOptions prepare_read(read_options options);
+    bool completed_read(int status);
     std::optional<std::string> prompt(std::size_t capacity, const char* choices, bool utf8,
                                       std::optional<char> fallback, read_options options);
     std::optional<byte_event> byte_input(detail::wait limit, input_mode mode);
@@ -225,6 +227,9 @@ public:
     std::string read_line(std::size_t capacity);
     std::optional<std::string> read_line_with(std::size_t capacity, read_options options = {});
     std::optional<std::string> read_cp437(std::size_t capacity, read_options options = {});
+    std::optional<std::int32_t> read_int(std::int32_t minimum, std::int32_t maximum,
+        std::optional<std::int32_t> fallback = {}, std::optional<std::string_view> invalid = {},
+        read_options options = {});
     std::optional<char32_t> read_char(read_options options = {});
     std::optional<char> answer_with(std::string_view choices, std::optional<char> fallback = {},
                                     read_options options = {});

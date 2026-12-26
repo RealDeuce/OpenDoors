@@ -116,6 +116,20 @@ struct LocalScreen(od::LocalScreen);
 fn cells(values: &Value<'_>) -> PyResult<Vec<od::Cell>> {
     values.try_iter()?.map(|x| od::Cell::read(&x?)).collect()
 }
+fn read_options(
+    display: (bool, bool, bool, u8, u8, bool, bool),
+    deadline: Option<Duration>,
+) -> od::ReadOptions {
+    let mut options = od::ReadOptions::default();
+    let (echo, newline, no_edit, mask, cancel, local, remote) = display;
+    options.echo = echo;
+    options.newline = newline;
+    options.no_edit = no_edit;
+    options.mask = mask;
+    options.cancel = cancel;
+    options.deadline = deadline;
+    od::binding::after_cr(options, local, remote)
+}
 fn wait(timeout: Option<Duration>, until: Option<Duration>) -> od::InputWait {
     use od::InputWait::*;
     match (timeout, until) {
@@ -728,6 +742,21 @@ impl Session {
     fn last_key_source(&self, py: Python<'_>) -> PyResult<Object> {
         source(py, self.call(py, Door::last_key_source)?)
     }
+    #[pyo3(signature = (bounds, display, default, invalid, deadline))]
+    fn read_int(
+        &self,
+        py: Python<'_>,
+        bounds: (i32, i32),
+        display: (bool, bool, bool, u8, u8, bool, bool),
+        default: Option<i32>,
+        invalid: Option<&str>,
+        deadline: Option<Duration>,
+    ) -> PyResult<Option<i32>> {
+        let options = read_options(display, deadline);
+        self.call(py, |d| {
+            d.read_int(bounds.0..=bounds.1, default, invalid, options)
+        })
+    }
     #[pyo3(signature = (capacity, utf8, display, keys, default, deadline))]
     #[allow(clippy::too_many_arguments)]
     fn read_prompt(
@@ -740,15 +769,7 @@ impl Session {
         default: Option<char>,
         deadline: Option<Duration>,
     ) -> PyResult<Option<Vec<u8>>> {
-        let mut options = od::ReadOptions::default();
-        let (echo, newline, no_edit, mask, cancel, local, remote) = display;
-        options.echo = echo;
-        options.newline = newline;
-        options.no_edit = no_edit;
-        options.mask = mask;
-        options.cancel = cancel;
-        options.deadline = deadline;
-        let options = od::binding::after_cr(options, local, remote);
+        let options = read_options(display, deadline);
         self.call(py, |d| match keys {
             Some("") => Ok(d.read_char(options)?.map(|c| c.to_string().into_bytes())),
             Some(keys) => Ok(d

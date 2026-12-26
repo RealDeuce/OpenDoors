@@ -1320,6 +1320,7 @@
       "platforms": ["unix", "windows", "dos16", "dos32"]
     },
     {"source":"src/ODGetIn.c","function":"od_read_prompt","case":"unit/cases/ODGetIn/od_read_prompt.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODGetIn.c","function":"od_read_integer","case":"unit/cases/ODGetIn/od_read_integer.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODGetIn.c","function":"ODPromptEncode","case":"unit/cases/ODGetIn/ODPromptEncode.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODGetIn.c","function":"ODPromptExcess","case":"unit/cases/ODGetIn/ODPromptExcess.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODGetIn.c","function":"ODPromptChoice","case":"unit/cases/ODGetIn/ODPromptChoice.c","platforms":["unix","windows","dos16","dos32"]},

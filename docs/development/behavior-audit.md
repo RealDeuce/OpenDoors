@@ -205,6 +205,12 @@ requested newline. The binding tests also alternate legacy and configurable
 line readers. Local standard input must use the local CRLF state even if
 it arrived through the communications queue.
 
+The `integer` clients reject `0200` for 5 through 20, an overlong line
+and trailing junk. After three literal retry messages, editing, an Enter
+default and the minimum signed integer all work. The next menu answer
+remains in the queue. Each binding also tests a zero default and the
+non-retrying invalid-input path.
+
 Plain color errors are recoverable, but the examples still implement their
 own fallback. Literal printing leaves control characters active. A printable
 name and a markup-free print operation solve different problems. Keep opaque

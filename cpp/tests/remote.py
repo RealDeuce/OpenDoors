@@ -98,7 +98,7 @@ def input_case(directory, program, case):
 
         if case == "keys":
             peer.sendall(b"Z\x82\x1b[A\x1b[24~\x05\x00\x4bD")
-            exchange(b"ready", b"ab\x08cde\rxya\r\nb\r\nc\r\nd\r\nxq")
+            exchange(b"ready", b"ab\x08cde\rxya\r\nb\r\nc\r\nd\r\nxq0200\r\n\r\n")
         elif case == "lines":
             peer.sendall(b"first\r\nsecond\r\n\r\nlast\none\r")
             until(peer, b"split")

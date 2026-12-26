@@ -25,6 +25,72 @@ type ReadOptions struct {
 	_                     struct{}
 }
 
+// IntOptions configures a decimal prompt. A nil Invalid returns ErrInvalidInput.
+// Otherwise the prompt prints the supplied message and retries under the
+// original deadline. A nil Default rejects an empty response.
+type IntOptions struct {
+	ReadOptions
+	Default *int32
+	Invalid *string
+	_       struct{}
+}
+
+// ReadInt accepts an optional sign and decimal digits in the inclusive range.
+func (d *Door) ReadInt(minimum, maximum int32, o IntOptions) (int32, error) {
+	s, err := d.enter()
+	if err != nil {
+		return 0, err
+	}
+	defer s.mu.Unlock()
+	opts, err := s.prepareRead(o.ReadOptions)
+	if err != nil {
+		return 0, err
+	}
+	var invalid *string
+	if o.Invalid != nil {
+		msg, err := s.encoded(*o.Invalid)
+		if err != nil {
+			return 0, err
+		}
+		invalid = &msg
+	}
+	value, status, code := native.Integer(minimum, maximum, o.Default, invalid, opts)
+	return value, s.promptResult(status, code)
+}
+
+func (s *session) prepareRead(o ReadOptions) (native.PromptOptions, error) {
+	var err error
+	if s.pendingCharacter() {
+		return native.PromptOptions{}, ErrUnsupported
+	}
+	opts := native.PromptOptions{Echo: o.Echo, Newline: o.Newline, NoEdit: o.NoEdit, Mask: o.Mask, Cancel: o.Cancel,
+		AfterCR: s.decoder.afterCR}
+	if o.Deadline != nil {
+		opts.End, err = absolute(*o.Deadline)
+		if err != nil {
+			return native.PromptOptions{}, err
+		}
+	}
+	return opts, nil
+}
+
+func (s *session) promptResult(status, code int) error {
+	if err := s.result("prompt", code); err != nil {
+		return err
+	}
+	s.decoder.afterCR = [2]bool{}
+	switch status {
+	case native.ReadOK:
+		return nil
+	case native.ReadInvalid:
+		return ErrInvalidInput
+	case native.ReadTimeout:
+		return ErrTimeout
+	default:
+		return ErrCancelled
+	}
+}
+
 func (d *Door) readPrompt(capacity int, choices *string, asText bool, fallback rune, o ReadOptions) ([]byte, error) {
 	if capacity < 1 || capacity > 65534 {
 		return nil, ErrInvalidParameter
@@ -34,32 +100,16 @@ func (d *Door) readPrompt(capacity int, choices *string, asText bool, fallback r
 		return nil, err
 	}
 	defer s.mu.Unlock()
-	if s.pendingCharacter() {
-		return nil, ErrUnsupported
-	}
-	opts := native.PromptOptions{Echo: o.Echo, Newline: o.Newline, NoEdit: o.NoEdit, Mask: o.Mask, Cancel: o.Cancel,
-		UTF8: asText, Default: fallback, AfterCR: s.decoder.afterCR}
-	if o.Deadline != nil {
-		opts.End, err = absolute(*o.Deadline)
-		if err != nil {
-			return nil, err
-		}
-	}
-	data, status, code := native.Prompt(capacity, choices, opts)
-	if err := s.result("prompt", code); err != nil {
+	opts, err := s.prepareRead(o)
+	if err != nil {
 		return nil, err
 	}
-	s.decoder.afterCR = [2]bool{}
-	switch status {
-	case native.ReadOK:
-		return data, nil
-	case native.ReadInvalid:
-		return nil, ErrInvalidInput
-	case native.ReadTimeout:
-		return nil, ErrTimeout
-	default:
-		return nil, ErrCancelled
+	opts.UTF8, opts.Default = asText, fallback
+	data, status, code := native.Prompt(capacity, choices, opts)
+	if err := s.promptResult(status, code); err != nil {
+		return nil, err
 	}
+	return data, nil
 }
 
 // ReadLineWith reads a line of up to capacity UTF-8 bytes (1 through 65534).

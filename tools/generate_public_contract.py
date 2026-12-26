@@ -72,6 +72,7 @@ def function_evidence(name: str) -> list[str]:
         "od_get_answer": "input.interactive",
         "od_get_input": "input.interactive",
         "od_get_input_until": "input.interactive",
+        "od_read_integer": "input.interactive",
         "od_read_prompt": "input.interactive",
         "od_unicode_to_cp437": "surface.compile",
         "od_cp437_to_unicode": "surface.compile",

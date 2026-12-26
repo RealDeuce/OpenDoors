@@ -7,7 +7,10 @@ package native
 */
 import "C"
 
-import "unsafe"
+import (
+	"bytes"
+	"unsafe"
+)
 
 const (
 	ReadOK        = C.OD_READ_OK
@@ -24,7 +27,7 @@ type PromptOptions struct {
 	End                         Wait
 }
 
-func Prompt(capacity int, choices *string, options PromptOptions) ([]byte, int, int) {
+func (options PromptOptions) native() C.tODReadOptions {
 	var o C.tODReadOptions
 	if options.Echo {
 		o.flags |= C.OD_READ_ECHO
@@ -53,6 +56,37 @@ func Prompt(capacity int, choices *string, options PromptOptions) ([]byte, int, 
 		o.flags |= C.OD_READ_DEADLINE
 		o.seconds, o.milliseconds = options.End.seconds, options.End.fraction
 	}
+	return o
+}
+
+func Integer(minimum, maximum int32, fallback *int32, invalid *string, options PromptOptions) (int32, int, int) {
+	o := options.native()
+	if fallback != nil {
+		o.flags |= C.OD_READ_DEFAULT
+		o.default_value = C.INT32(*fallback)
+	}
+	var value C.INT32
+	var msg *C.char
+	if invalid != nil {
+		msg = C.CString(*invalid)
+		defer C.free(unsafe.Pointer(msg))
+	}
+	if code := Flush(); code != 0 {
+		return 0, 0, code
+	}
+	_, _, _, _, utf := Terminal()
+	C.odgo_begin()
+	C.od_set_input_utf8(C.BOOL(flag(utf)))
+	status := C.od_read_integer(&value, C.INT32(minimum), C.INT32(maximum), msg, &o)
+	C.od_set_input_utf8(0)
+	if status == C.OD_READ_ERROR {
+		return 0, 0, int(C.odgo_boolean(0))
+	}
+	return int32(value), int(status), int(C.odgo_boolean(1))
+}
+
+func Prompt(capacity int, choices *string, options PromptOptions) ([]byte, int, int) {
+	o := options.native()
 	var keys *C.char
 	if choices != nil {
 		keys = C.CString(*choices)
@@ -71,5 +105,5 @@ func Prompt(capacity int, choices *string, options PromptOptions) ([]byte, int, 
 	if status == C.OD_READ_ERROR {
 		return nil, 0, int(C.odgo_boolean(0))
 	}
-	return buf[:len(C.GoString(out))], int(status), int(C.odgo_boolean(1))
+	return buf[:bytes.IndexByte(buf, 0)], int(status), int(C.odgo_boolean(1))
 }

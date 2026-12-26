@@ -9359,6 +9359,20 @@
     },
     {
       "kind": "function",
+      "name": "od_read_integer",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "input.interactive"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_read_prompt",
       "platforms": [
         "windows",

@@ -124,6 +124,10 @@ with config as door:
     if scenario == "bitmap":
         door.set_silent(False)
     door.print("Renée `%> ")
+    if scenario == "integer":
+        assert door.read_int(minimum=5,maximum=20,invalid="!") == 18
+        assert door.read_int(minimum=5,maximum=20,default=11) == 11
+        assert door.read_int(minimum=-(2**31),maximum=0) == -(2**31)
     if scenario == "prompt":
         try:
             door.read_line_with(8, deadline=timedelta())

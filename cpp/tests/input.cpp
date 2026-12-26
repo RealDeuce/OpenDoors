@@ -135,6 +135,8 @@ int main(int argc, char** argv)
         CHECK(d.read_line(1) == "d");
         CHECK(d.read_char() == U'x');
         CHECK(d.answer_with("PQ") == 'Q');
+        expect(errc::invalid_input, [&] { d.read_int(5,20); });
+        CHECK(d.read_int(0,20,0) == 0);
     } else if (test == "lines") {
         for (auto expected : {"first", "second", "", "last"})
             CHECK(d.read_line(20) == expected);

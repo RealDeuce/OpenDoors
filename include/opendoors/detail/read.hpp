@@ -39,16 +39,12 @@ inline void door::reset_inactivity()
     native_.checked("reset inactivity", [] { return od_reset_inactivity(); });
 }
 
-inline std::optional<std::string> door::prompt(std::size_t capacity, const char* choices, bool utf8,
-                                                std::optional<char> fallback, read_options options)
+inline tODReadOptions door::prepare_read(read_options options)
 {
     require_idle();
-    if (!capacity || capacity > 65534)
-        throw error(errc::invalid_argument, "prompt capacity");
     tODReadOptions o{};
     o.mask = options.mask;
     o.cancel = options.cancel;
-    if (utf8) o.flags |= OD_READ_UTF8;
     if (options.echo) o.flags |= OD_READ_ECHO;
     if (options.newline) o.flags |= OD_READ_NEWLINE;
     if (options.no_edit) o.flags |= OD_READ_NO_EDIT;
@@ -58,12 +54,54 @@ inline std::optional<std::string> door::prompt(std::size_t capacity, const char*
         o.seconds = end.seconds;
         o.milliseconds = end.fraction;
     }
+    if (input_.after_cr[0]) o.flags |= OD_READ_LOCAL_CR;
+    if (input_.after_cr[1]) o.flags |= OD_READ_REMOTE_CR;
+    return o;
+}
+
+inline bool door::completed_read(int status)
+{
+    if (status == OD_READ_ERROR)
+        throw error(errc::invalid_argument, "prompt");
+    input_.after_cr = {};
+    if (status == OD_READ_TIMEOUT) throw error(errc::timeout, "prompt");
+    if (status == OD_READ_INVALID) throw error(errc::invalid_input, "prompt");
+    return status != OD_READ_CANCELLED;
+}
+
+inline std::optional<std::int32_t> door::read_int(std::int32_t minimum, std::int32_t maximum,
+    std::optional<std::int32_t> fallback, std::optional<std::string_view> invalid, read_options options)
+{
+    auto o = prepare_read(options);
     if (fallback) {
         o.flags |= OD_READ_DEFAULT;
         o.default_value = *fallback;
     }
-    if (input_.after_cr[0]) o.flags |= OD_READ_LOCAL_CR;
-    if (input_.after_cr[1]) o.flags |= OD_READ_REMOTE_CR;
+    auto message = invalid ? detail::encode(*invalid, native_.policy) : std::string{};
+    if (message.find('\0') != std::string::npos)
+        throw error(errc::invalid_argument, "retry message");
+    INT32 value{};
+    auto status = native_.call([&](auto& c) {
+        od_set_input_utf8(c.od_cp437_to_utf8_out);
+        auto rc = od_read_integer(&value, minimum, maximum, invalid ? message.c_str() : nullptr, &o);
+        od_set_input_utf8(false);
+        return rc;
+    });
+    if (!completed_read(status)) return {};
+    return value;
+}
+
+inline std::optional<std::string> door::prompt(std::size_t capacity, const char* choices, bool utf8,
+                                                std::optional<char> fallback, read_options options)
+{
+    auto o = prepare_read(options);
+    if (!capacity || capacity > 65534)
+        throw error(errc::invalid_argument, "prompt capacity");
+    if (utf8) o.flags |= OD_READ_UTF8;
+    if (fallback) {
+        o.flags |= OD_READ_DEFAULT;
+        o.default_value = *fallback;
+    }
     std::string result(capacity + 1, '\0');
     auto status = native_.call([&](auto& c) {
         od_set_input_utf8(c.od_cp437_to_utf8_out);
@@ -71,12 +109,7 @@ inline std::optional<std::string> door::prompt(std::size_t capacity, const char*
         od_set_input_utf8(false);
         return rc;
     });
-    if (status == OD_READ_ERROR)
-        throw error(errc::invalid_argument, "prompt");
-    input_.after_cr = {};
-    if (status == OD_READ_TIMEOUT) throw error(errc::timeout, "prompt");
-    if (status == OD_READ_INVALID) throw error(errc::invalid_input, "prompt");
-    if (status == OD_READ_CANCELLED) return {};
+    if (!completed_read(status)) return {};
     result.resize(result.find('\0'));
     return result;
 }

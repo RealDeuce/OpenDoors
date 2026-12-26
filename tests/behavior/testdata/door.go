@@ -192,6 +192,18 @@ func main() {
 			check(d.SetSilent(false))
 		}
 		check(d.Print("Renée `%> "))
+		if scenario == "integer" {
+			retry, defaultPrice := "!", int32(11)
+			if value(d.ReadInt(5, 20, od.IntOptions{Invalid: &retry})) != 18 {
+				panic("retry")
+			}
+			if value(d.ReadInt(5, 20, od.IntOptions{Default: &defaultPrice})) != 11 {
+				panic("default")
+			}
+			if value(d.ReadInt(-1<<31, 0, od.IntOptions{})) != -1<<31 {
+				panic("range")
+			}
+		}
 		if scenario == "prompt" {
 			var zero time.Duration
 			if _, err := d.ReadLineWith(8, od.ReadOptions{Deadline: &zero}); !errors.Is(err, od.ErrTimeout) {

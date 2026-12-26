@@ -197,6 +197,12 @@ fn main() -> Result<()> {
         d.set_silent(false)?;
     }
     d.print("Renée `%> ")?;
+    if scenario == "integer" {
+        let o = opendoors::ReadOptions::default();
+        assert_eq!(d.read_int(5..=20, None, Some("!"), o)?, Some(18));
+        assert_eq!(d.read_int(5..=20, Some(11), None, o)?, Some(11));
+        assert_eq!(d.read_int(i32::MIN..=0, None, None, o)?, Some(i32::MIN));
+    }
     if scenario == "prompt" {
         use opendoors::ReadOptions;
         let mut o = ReadOptions::default();

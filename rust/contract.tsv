@@ -761,3 +761,4 @@ constant	OD_READ_INVALID	windows,unix,dos16,dos32	adapter	Configurable line and 
 constant	OD_READ_LOCAL_CR	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
 constant	OD_READ_REMOTE_CR	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
 type	tODReadOptions	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
+function	od_read_integer	windows,unix,dos16,dos32	adapter	Bounded integer input	check_abi.py,input.rs

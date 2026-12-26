@@ -121,6 +121,14 @@ func TestInput(t *testing.T) {
 						if q, err := d.AnswerWith("PQ", 0, o); q != 'Q' || err != nil {
 							t.Fatal(q, err)
 						}
+						send(t, peer, "0200\r\n\r\n")
+						if _, err := d.ReadInt(5, 20, od.IntOptions{}); !errors.Is(err, od.ErrInvalidInput) {
+							t.Fatal(err)
+						}
+						zero := int32(0)
+						if n, err := d.ReadInt(0, 20, od.IntOptions{Default: &zero}); n != 0 || err != nil {
+							t.Fatal(n, err)
+						}
 					case "lines":
 						line := func(want string) {
 							t.Helper()
