@@ -1,6 +1,8 @@
 #ifndef OPENDOORS_DETAIL_SERVICES_HPP
 #define OPENDOORS_DETAIL_SERVICES_HPP
 
+#include <filesystem>
+
 namespace opendoors {
 
 inline bool is_stream_socket(std::uintptr_t handle)
@@ -8,6 +10,7 @@ inline bool is_stream_socket(std::uintptr_t handle)
     return od_is_stream_socket(handle) != 0;
 }
 
+enum class lock_strategy { portable, native };
 enum class lock_mode { exclusive, shared };
 
 class file_lock {
@@ -23,6 +26,23 @@ public:
         auto ms = timeout ? detail::milliseconds(*timeout) : tODMilliSec(OD_NO_TIMEOUT);
         auto rc = od_lock_file(std::string(path).c_str(), mode == lock_mode::shared, ms, &ticket_);
         if (rc == OD_RESERVE_PENDING) throw error(errc::timeout, "file lock");
+        if (rc != OD_RESERVE_ACQUIRED) throw error(errc::native, "file lock");
+    }
+    file_lock(const std::filesystem::path& path, lock_mode mode,
+              std::optional<duration> timeout, lock_strategy strategy)
+    {
+        if (path.empty() || path.native().find(std::filesystem::path::value_type{}) != path.native().npos ||
+            (mode != lock_mode::exclusive && mode != lock_mode::shared) ||
+            (strategy != lock_strategy::portable && strategy != lock_strategy::native))
+            throw error(errc::invalid_argument, "file lock");
+        auto ms = timeout ? detail::milliseconds(*timeout) : tODMilliSec(OD_NO_TIMEOUT);
+        tODLockError reason{};
+        auto rc = od_lock_file_ex(path.c_str(), mode == lock_mode::shared, ms,
+            strategy == lock_strategy::native ? OD_LOCK_NATIVE : OD_LOCK_PORTABLE, &ticket_, &reason);
+        if (rc == OD_RESERVE_PENDING) throw error(errc::timeout, "file lock");
+        if (reason.code)
+            throw std::filesystem::filesystem_error(reason.operation, path,
+                std::error_code(static_cast<int>(reason.code), std::system_category()));
         if (rc != OD_RESERVE_ACQUIRED) throw error(errc::native, "file lock");
     }
     file_lock(const file_lock&) = delete;

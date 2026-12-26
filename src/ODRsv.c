@@ -1,5 +1,16 @@
 /* Cooperative named reservations backed by a shared fixed-record file. */
 
+/* Request the BSD flock interface alongside POSIX record locks. */
+#ifdef __FreeBSD__
+#undef _POSIX_C_SOURCE
+#endif
+#if defined(__APPLE__) && !defined(_DARWIN_C_SOURCE)
+#define _DARWIN_C_SOURCE
+#endif
+#if defined(__linux__) && !defined(_DEFAULT_SOURCE)
+#define _DEFAULT_SOURCE
+#endif
+
 #define BUILDING_OPENDOORS
 
 #include <errno.h>
@@ -22,6 +33,7 @@
 #ifdef ODPLAT_NIX
 #include <unistd.h>
 #include <pthread.h>
+#include <sys/file.h>
 #endif
 #ifdef ODPLAT_WIN32
 #include <io.h>
@@ -1088,6 +1100,10 @@ struct ODFileLock
    int file;
    BOOL shared;
    long slot;
+   BOOL native;
+#ifdef ODPLAT_WIN32
+   HANDLE handle;
+#endif
 #ifdef ODPLAT_NIX
    dev_t device;
    ino_t inode;
@@ -1124,47 +1140,167 @@ static tODReserveResult ODFileLockRange(tODFileLock *ticket)
    return OD_RESERVE_PENDING;
 }
 
+#ifdef ODPLAT_WIN32
+/* Use a synchronous, non-inheritable wide handle. Portable readers
+ * take exclusive slots, native readers share byte zero. */
+static tODReserveResult ODWinLockTry(const tODPathChar *path, BOOL shared,
+   INT strategy, tODFileLock **result, tODLockError *error)
+{
+   tODFileLock *ticket = (tODFileLock *)malloc(sizeof(*ticket));
+   DWORD flags = LOCKFILE_FAIL_IMMEDIATELY;
+   DWORD count = 1, slots = 1, code;
+   OVERLAPPED offset = {0};
+
+   if(!ticket)
+   {
+      error->operation = "allocate";
+      error->code = ERROR_NOT_ENOUGH_MEMORY;
+      return OD_RESERVE_ERROR;
+   }
+   ticket->handle = CreateFileW(path, GENERIC_READ | GENERIC_WRITE,
+      FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_ALWAYS,
+      FILE_ATTRIBUTE_NORMAL, NULL);
+   if(ticket->handle == INVALID_HANDLE_VALUE)
+   {
+      error->code = GetLastError();
+      error->operation = "open";
+      free(ticket);
+      return OD_RESERVE_ERROR;
+   }
+   ticket->shared = shared;
+   ticket->native = strategy == OD_LOCK_NATIVE;
+   if(!ticket->native)
+   {
+      flags |= LOCKFILE_EXCLUSIVE_LOCK;
+      if(shared) slots = OD_FILE_LOCK_SLOTS;
+      else count = OD_FILE_LOCK_SLOTS;
+   }
+   else if(!shared) flags |= LOCKFILE_EXCLUSIVE_LOCK;
+
+   for(offset.Offset = 0; offset.Offset < slots; ++offset.Offset)
+   {
+      if(LockFileEx(ticket->handle, flags, 0, count, 0, &offset))
+      {
+         ticket->slot = (long)offset.Offset;
+         *result = ticket;
+         return OD_RESERVE_ACQUIRED;
+      }
+      code = GetLastError();
+      if(code != ERROR_LOCK_VIOLATION)
+      {
+         error->operation = "LockFileEx";
+         error->code = code;
+         CloseHandle(ticket->handle);
+         free(ticket);
+         return OD_RESERVE_ERROR;
+      }
+   }
+   CloseHandle(ticket->handle);
+   free(ticket);
+   return OD_RESERVE_PENDING;
+}
+#endif
+
 static tODReserveResult ODFileLockTry(const char *path, BOOL shared,
-   tODFileLock **result)
+   INT strategy, tODFileLock **result, tODLockError *error)
 {
    tODFileLock *ticket;
    int flags = O_RDWR | O_CREAT | O_BINARY;
    tODReserveResult rc = OD_RESERVE_ERROR;
 #ifdef ODPLAT_NIX
    struct stat info;
+   int lookup = 0;
    flags |= O_CLOEXEC;
+   if(strategy == OD_LOCK_NATIVE)
+   {
+#if defined(LOCK_SH) && defined(O_NOFOLLOW)
+      flags |= O_NOFOLLOW;
+      lookup = AT_SYMLINK_NOFOLLOW;
+#else
+      error->operation = "flock";
+      error->code = ENOTSUP;
+      return OD_RESERVE_ERROR;
+#endif
+   }
    if(fileLocks)
    {
-      if(fstatat(AT_FDCWD, path, &info, 0) == 0)
+      if(fstatat(AT_FDCWD, path, &info, lookup) == 0)
       {
          for(ticket = fileLocks; ticket; ticket = ticket->next)
          {
             if(ticket->device != info.st_dev || ticket->inode != info.st_ino)
                continue;
+            /* Opening and closing another fd could release our POSIX lock. */
+            if(ticket->native != (strategy == OD_LOCK_NATIVE))
+            {
+               error->operation = "strategy";
+               error->code = EINVAL;
+               return OD_RESERVE_ERROR;
+            }
             if(!shared || !ticket->shared) return OD_RESERVE_PENDING;
-            if(ticket->refs == UINT_MAX) return OD_RESERVE_ERROR;
+            if(ticket->refs == UINT_MAX)
+            {
+               error->operation = "reference";
+               error->code = EOVERFLOW;
+               return OD_RESERVE_ERROR;
+            }
             ++ticket->refs;
             *result = ticket;
             return OD_RESERVE_ACQUIRED;
          }
       }
-      else if(errno != ENOENT) return OD_RESERVE_ERROR;
+      else if(errno != ENOENT)
+      {
+         error->operation = "stat";
+         error->code = errno;
+         return OD_RESERVE_ERROR;
+      }
    }
 #elif defined(ODPLAT_WIN32)
    flags |= _O_NOINHERIT;
 #endif
    ticket = (tODFileLock *)malloc(sizeof(*ticket));
-   if(!ticket) return OD_RESERVE_ERROR;
+   if(!ticket)
+   {
+      error->operation = "allocate";
+      error->code = ENOMEM;
+      return OD_RESERVE_ERROR;
+   }
    ticket->file = OD_RESERVE_OPEN(path, flags, S_IREAD | S_IWRITE);
-   if(ticket->file < 0) goto failed;
+   if(ticket->file < 0)
+   {
+      error->operation = "open";
+      goto failed;
+   }
    ticket->shared = shared;
+   ticket->native = strategy == OD_LOCK_NATIVE;
+#ifdef ODPLAT_WIN32
+   ticket->handle = NULL;
+#endif
 #ifdef ODPLAT_NIX
-   if(fstat(ticket->file, &info) != 0) goto close_file;
+   if(fstat(ticket->file, &info) != 0)
+   {
+      error->operation = "fstat";
+      goto close_file;
+   }
    ticket->device = info.st_dev;
    ticket->inode = info.st_ino;
    ticket->refs = 1;
+#if defined(LOCK_SH) && defined(O_NOFOLLOW)
+   if(ticket->native)
+   {
+      if(flock(ticket->file, (shared ? LOCK_SH : LOCK_EX) | LOCK_NB) == 0)
+         rc = OD_RESERVE_ACQUIRED;
+      else if(errno == EWOULDBLOCK) rc = OD_RESERVE_PENDING;
+      else error->operation = "flock";
+   }
+   else
 #endif
-   rc = ODFileLockRange(ticket);
+#endif
+   {
+      rc = ODFileLockRange(ticket);
+      if(rc == OD_RESERVE_ERROR) error->operation = "lock";
+   }
    if(rc != OD_RESERVE_ACQUIRED) goto close_file;
 #ifdef ODPLAT_NIX
    ticket->next = fileLocks;
@@ -1174,14 +1310,19 @@ static tODReserveResult ODFileLockTry(const char *path, BOOL shared,
    return rc;
 
 close_file:
+   if(rc == OD_RESERVE_ERROR) error->code = errno;
    OD_RESERVE_CLOSE(ticket->file);
+   free(ticket);
+   return rc;
 failed:
+   error->code = errno;
    free(ticket);
    return rc;
 }
 
-ODAPIDEF tODReserveResult ODCALL od_lock_file(const char *path, BOOL shared,
-   tODMilliSec timeout, tODFileLock **result)
+static tODReserveResult ODFileLockWait(const char *legacy,
+   const tODPathChar *path, BOOL shared, tODMilliSec timeout, INT strategy,
+   tODFileLock **result, tODLockError *error)
 {
    tODReserveResult rc;
    tODTimer timer;
@@ -1189,16 +1330,18 @@ ODAPIDEF tODReserveResult ODCALL od_lock_file(const char *path, BOOL shared,
 #ifdef ODPLAT_NIX
    struct timespec delay;
 #endif
-   if(!result) return OD_RESERVE_ERROR;
-   *result = NULL;
-   if(!path || !*path) return OD_RESERVE_ERROR;
    if(timeout && timeout != OD_NO_TIMEOUT) ODTimerStart(&timer, timeout);
    for(;;)
    {
 #ifdef ODPLAT_NIX
       pthread_mutex_lock(&fileLockMutex);
 #endif
-      rc = ODFileLockTry(path, shared, result);
+#ifdef ODPLAT_WIN32
+      if(path) rc = ODWinLockTry(path, shared, strategy, result, error);
+      else rc = ODFileLockTry(legacy, shared, strategy, result, error);
+#else
+      rc = ODFileLockTry(legacy ? legacy : path, shared, strategy, result, error);
+#endif
 #ifdef ODPLAT_NIX
       pthread_mutex_unlock(&fileLockMutex);
 #endif
@@ -1215,6 +1358,34 @@ ODAPIDEF tODReserveResult ODCALL od_lock_file(const char *path, BOOL shared,
       Sleep(left < 10 ? left : 10);
 #endif
    }
+}
+
+ODAPIDEF tODReserveResult ODCALL od_lock_file(const char *path, BOOL shared,
+   tODMilliSec timeout, tODFileLock **result)
+{
+   tODLockError error;
+   if(!result) return OD_RESERVE_ERROR;
+   *result = NULL;
+   if(!path || !*path) return OD_RESERVE_ERROR;
+   return ODFileLockWait(path, NULL, shared, timeout, OD_LOCK_PORTABLE, result, &error);
+}
+
+ODAPIDEF tODReserveResult ODCALL od_lock_file_ex(const tODPathChar *path,
+   BOOL shared, tODMilliSec timeout, INT strategy, tODFileLock **result,
+   tODLockError *error)
+{
+   tODLockError ignored;
+   if(!error) error = &ignored;
+   error->operation = NULL;
+   error->code = 0;
+   if(!result) return OD_RESERVE_ERROR;
+   *result = NULL;
+   if(!path || !*path || (strategy != OD_LOCK_PORTABLE && strategy != OD_LOCK_NATIVE))
+      return OD_RESERVE_ERROR;
+#if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
+   if(strategy == OD_LOCK_NATIVE) return OD_RESERVE_ERROR;
+#endif
+   return ODFileLockWait(NULL, path, shared, timeout, strategy, result, error);
 }
 
 ODAPIDEF BOOL ODCALL od_unlock_file(tODFileLock *ticket)
@@ -1235,8 +1406,23 @@ ODAPIDEF BOOL ODCALL od_unlock_file(tODFileLock *ticket)
    while(*link != ticket) link = &(*link)->next;
    *link = ticket->next;
 #endif
-   ok = ODReserveRangeUnlock(ticket->file, ticket->slot,
-      ticket->shared ? 1L : OD_FILE_LOCK_SLOTS);
+#ifdef ODPLAT_WIN32
+   if(ticket->handle)
+   {
+      ok = UnlockFile(ticket->handle, (DWORD)ticket->slot, 0,
+         ticket->native || ticket->shared ? 1 : OD_FILE_LOCK_SLOTS, 0);
+      if(!CloseHandle(ticket->handle)) ok = FALSE;
+      free(ticket);
+      return ok;
+   }
+#endif
+#ifdef ODPLAT_NIX
+   /* A flock is released with the final descriptor. */
+   if(ticket->native) ok = TRUE;
+   else
+#endif
+      ok = ODReserveRangeUnlock(ticket->file, ticket->slot,
+         ticket->shared ? 1L : OD_FILE_LOCK_SLOTS);
    if(OD_RESERVE_CLOSE(ticket->file) != 0) ok = FALSE;
    free(ticket);
 #ifdef ODPLAT_NIX

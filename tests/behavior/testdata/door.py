@@ -18,6 +18,8 @@ if scenario == "handle":
     assert is_stream_socket(int(sys.argv[-1])) and not is_stream_socket(2)
 if scenario == "lost":
     from opendoors import FileLock
+    with FileLock("Ω.lck", shared=True, timeout=timedelta(), native=True):
+        pass
     with FileLock("game.lck", shared=True, timeout=timedelta()):
         pass
     try:

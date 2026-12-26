@@ -126,6 +126,7 @@ nav:
               - od_get_key: reference/api/od_get_key.md
               - od_get_input: reference/api/od_get_input.md
               - od_poll_input: reference/api/od_poll_input.md
+              - od_lock_file_ex: reference/api/od_lock_file_ex.md
               - od_screen_generation: reference/api/od_screen_generation.md
               - od_physical_size: reference/api/od_physical_size.md
               - od_select_page: reference/api/od_select_page.md
@@ -645,6 +646,7 @@ nav:
                   - Reservation.Close: reference/go/Reservation-Close.md
                   - FileLock.Close: reference/go/FileLock-Close.md
                   - LockFile: reference/go/LockFile.md
+                  - LockFileWith: reference/go/LockFileWith.md
               - Child programs:
                   - Door.RunProgram: reference/go/Door-RunProgram.md
                   - Door.StartProgram: reference/go/Door-StartProgram.md
@@ -1234,6 +1236,7 @@ nav:
                   - Reservation::end: reference/rust/Reservation-end.md
                   - FileLock::release: reference/rust/FileLock-release.md
                   - FileLock::acquire: reference/rust/FileLock-acquire.md
+                  - FileLock::acquire_with: reference/rust/FileLock-acquire_with.md
           - Raw C bindings: reference/rust/sys.md
   - Development:
       - Threading and session ownership: development/threading.md

@@ -8,6 +8,11 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Added native paths, Unix flock and Windows byte-zero locking as
+  explicit choices. File-lock diagnostics preserve OS errors.
+- Added Go launcher flag inspection, C++ scoped startup from a record
+  and a public C++ UTF-8 scalar encoder. SDK consumers can check feature
+  macros before the next release.
 - Added independent physical console sizing and local and remote
   screen generation counters.
 - Added literal output batches, temporary pause colors, optional inline

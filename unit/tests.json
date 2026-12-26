@@ -2,6 +2,9 @@
   "version": 1,
   "source_native_flags": {},
   "tests": [
+    {"source":"src/ODRsv.c","function":"ODWinLockTry","case":"unit/cases/ODReserve/ODWinLockTry.c","platforms":["windows"]},
+    {"source":"src/ODRsv.c","function":"od_lock_file_ex","case":"unit/cases/ODReserve/od_lock_file_ex.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODRsv.c","function":"ODFileLockWait","case":"unit/cases/ODReserve/ODFileLockWait.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODInEx1.c","function":"od_physical_size","case":"unit/cases/ODInEx1/od_physical_size.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODInEx1.c","function":"od_screen_generation","case":"unit/cases/ODInEx1/od_screen_generation.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODGetIn.c","function":"od_select_page","case":"unit/cases/ODGetIn/od_select_page.c","platforms":["unix","windows","dos16","dos32"]},

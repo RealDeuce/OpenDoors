@@ -273,3 +273,5 @@ EXPORTS
    od_physical_size=_od_physical_size@8 @267
    _od_screen_generation@4=_od_screen_generation@4 @268
    od_screen_generation=_od_screen_generation@4 @269
+   _od_lock_file_ex@24=_od_lock_file_ex@24 @270
+   od_lock_file_ex=_od_lock_file_ex@24 @271

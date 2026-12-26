@@ -261,6 +261,22 @@ func waitFile(t *testing.T, path string) {
 }
 
 func TestFileLock(t *testing.T) {
+	missing := filepath.Join(t.TempDir(), "absent", "Ω.lock")
+	_, err := od.LockFile(missing, od.SharedLock, 0)
+	var problem *os.PathError
+	if !errors.As(err, &problem) || problem.Op != "open" || problem.Path != missing || !errors.Is(err, os.ErrNotExist) || !errors.Is(err, od.ErrNative) {
+		t.Fatalf("missing lock: %v", err)
+	}
+	name := filepath.Join(t.TempDir(), "Ω.lock")
+	reader, err := od.LockFileWith(name, od.SharedLock, 0, od.NativeLock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reader.Close()
+	if _, err := od.LockFileWith(name, od.ExclusiveLock, 0, od.NativeLock); !errors.Is(err, od.ErrTimeout) {
+		t.Fatal(err)
+	}
+
 	path := filepath.Join(t.TempDir(), "game.lock")
 	first, err := od.LockFile(path, od.SharedLock, 0)
 	if err != nil {

@@ -47,6 +47,14 @@ class Sessions(unittest.TestCase):
         self.child("""
             from datetime import timedelta
             from opendoors import FileLock
+            with FileLock("Ω.lock", native=True):
+                pass
+            try:
+                FileLock("missing/Ω.lock", native=True)
+            except OSError as error:
+                assert error.filename == "missing/Ω.lock" and error.errno and "open" in str(error)
+            else:
+                raise AssertionError("missing parent")
             with FileLock("test.lck", shared=True) as first:
                 with FileLock("test.lck", shared=True):
                     first.close()

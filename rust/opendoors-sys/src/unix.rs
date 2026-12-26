@@ -12,6 +12,8 @@ pub const OD_BITMAP_MOUSE_MIDDLE: u32 = 2;
 pub const OD_BITMAP_MOUSE_RIGHT: u32 = 4;
 pub const OD_BITMAP_MOUSE_X1: u32 = 8;
 pub const OD_BITMAP_MOUSE_X2: u32 = 16;
+pub const OD_LOCK_PORTABLE: u32 = 0;
+pub const OD_LOCK_NATIVE: u32 = 1;
 pub const OD_DROP_DETECT: u32 = 0;
 pub const OD_DROP_READ: u32 = 1;
 pub const OD_DROP_SEARCH: u32 = 2;
@@ -367,6 +369,13 @@ pub struct ODFileLock {
     _unused: [u8; 0],
 }
 pub type tODFileLock = ODFileLock;
+pub type tODPathChar = ::std::os::raw::c_char;
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct tODLockError {
+    pub operation: *const ::std::os::raw::c_char,
+    pub code: DWORD,
+}
 #[repr(C)]
 #[derive(Copy, Clone)]
 pub struct tODCaller {
@@ -1201,6 +1210,16 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     pub fn od_repeat(chValue: ::std::os::raw::c_char, btTimes: BYTE);
+}
+unsafe extern "C" {
+    pub fn od_lock_file_ex(
+        path: *const tODPathChar,
+        shared: BOOL,
+        timeout: tODMilliSec,
+        strategy: INT,
+        result: *mut *mut tODFileLock,
+        error: *mut tODLockError,
+    ) -> tODReserveResult;
 }
 unsafe extern "C" {
     pub fn od_lock_file(

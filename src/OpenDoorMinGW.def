@@ -138,3 +138,4 @@ EXPORTS
    od_select_page=od_select_page@20 @133
    od_physical_size=od_physical_size@8 @134
    od_screen_generation=od_screen_generation@4 @135
+   od_lock_file_ex=od_lock_file_ex@24 @136

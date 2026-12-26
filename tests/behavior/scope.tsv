@@ -66,3 +66,4 @@ identity	od_fit_utf8	Fit decomposed UTF-8 labels with optional substitution
 on-demand	od_select_page	Select one page of numbered text on demand
 bbsdev	od_physical_size	Query local physical geometry independently
 bbsdev	od_screen_generation	Track output and resize per destination
+lost	od_lock_file_ex	Native lock strategy and operating system failures

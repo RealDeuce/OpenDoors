@@ -119,6 +119,15 @@ Run locally. The default node is zero. An explicit path may supply a local calle
 [Compare active time limits](../api/od_effective_time.md) before deciding
 whether to start another round.
 
+### `OD_LOCK_PORTABLE`
+
+Select the historical OpenDoors byte ranges in [od_lock_file_ex](../api/od_lock_file_ex.md).
+
+### `OD_LOCK_NATIVE`
+
+Select Unix `flock` or a Windows shared or exclusive first byte in
+[od_lock_file_ex](../api/od_lock_file_ex.md).
+
 ### `OD_TIME_ERROR`
 
 Invalid destination or inactive session.

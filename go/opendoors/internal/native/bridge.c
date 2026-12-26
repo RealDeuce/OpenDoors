@@ -148,6 +148,7 @@ int odgo_start(const odgo_config *cfg)
     REQUIRE_API(od_select);
     REQUIRE_API(od_pause);
     REQUIRE_API(od_poll_input);
+    REQUIRE_API(od_lock_file_ex);
     REQUIRE_API(od_screen_generation);
     REQUIRE_API(od_physical_size);
     REQUIRE_API(od_select_page);

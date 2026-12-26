@@ -367,6 +367,19 @@ fn standalone_file_locks() -> Result<()> {
     let fixture = Fixture::new("file-lock");
     let path = fixture.0.join("game.lock");
     let poll = Some(Duration::ZERO);
+    use opendoors::LockStrategy;
+    let missing = fixture.0.join("absent/Ω.lock");
+    assert!(
+        matches!(FileLock::acquire_with(&missing,LockMode::Shared,poll,LockStrategy::Native),
+      Err(opendoors::Error::FileLock { operation:"open",path,source }) if path==missing && source.kind()==std::io::ErrorKind::NotFound)
+    );
+    FileLock::acquire_with(
+        fixture.0.join("Ω.lock"),
+        LockMode::Shared,
+        poll,
+        LockStrategy::Native,
+    )?
+    .release()?;
     let first = FileLock::acquire(&path, LockMode::Shared, poll)?;
     let second = FileLock::acquire(&path, LockMode::Shared, poll)?;
     first.release()?;

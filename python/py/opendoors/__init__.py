@@ -2728,11 +2728,11 @@ class _Resource:
 class FileLock:
     """Own a separate lock file before, during or after a door session."""
 
-    def __init__(self, path: Path, *, shared: bool = False,
+    def __init__(self, path: Path, *, shared: bool = False, native: bool = False,
                  timeout: timedelta | None = None) -> None:
         if timeout is not None:
             _milliseconds(timeout)
-        self._lock: _native.FileLock | None = _native.FileLock(path, shared, timeout)
+        self._lock: _native.FileLock | None = _native.FileLock(path, shared, timeout, native)
 
     def __enter__(self) -> Self:
         if self._lock is None:

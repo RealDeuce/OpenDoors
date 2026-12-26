@@ -159,3 +159,7 @@ constant	input	Selection navigation	OD_READ_PAGE
 function	caller	Query local physical geometry independently	od_physical_size
 function	caller	Track output and resize per destination	od_screen_generation
 constant	native	CMake SDK feature checks	OD_HAS_DROP_INSPECTION OD_HAS_INCREMENTAL_INPUT OD_HAS_TERMINAL_GEOMETRY OD_HAS_FILE_LOCK
+function	services	Native lock strategy and operating system failures	od_lock_file_ex
+type	services	Native lock paths and failure information	tODPathChar
+type	services	Native lock paths and failure information	tODLockError
+constant	services	File locking strategy	OD_LOCK_PORTABLE OD_LOCK_NATIVE

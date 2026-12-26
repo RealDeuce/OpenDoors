@@ -271,6 +271,15 @@ pub enum LockMode {
     Shared,
 }
 
+/// The locking convention used by all participants for a given path.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LockStrategy {
+    /// Original OpenDoors byte ranges.
+    Portable,
+    /// Unix flock or a Windows shared or exclusive lock on byte zero.
+    Native,
+}
+
 /// A file reservation independent of any terminal session. Drop releases it.
 #[must_use]
 pub struct FileLock {
@@ -288,6 +297,25 @@ impl FileLock {
     ) -> Result<Self> {
         let ticket =
             crate::backend::FileTicket::acquire(path.as_ref(), mode == LockMode::Shared, timeout)?;
+        Ok(Self {
+            ticket: Some(ticket),
+        })
+    }
+
+    /// Acquire using an OS path and an explicit convention. OS failures
+    /// retain the operation, path and underlying [std::io::Error].
+    pub fn acquire_with(
+        path: impl AsRef<Path>,
+        mode: LockMode,
+        timeout: Option<Duration>,
+        strategy: LockStrategy,
+    ) -> Result<Self> {
+        let ticket = crate::backend::FileTicket::acquire_with(
+            path.as_ref(),
+            mode == LockMode::Shared,
+            timeout,
+            strategy == LockStrategy::Native,
+        )?;
         Ok(Self {
             ticket: Some(ticket),
         })

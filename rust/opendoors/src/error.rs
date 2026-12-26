@@ -51,6 +51,15 @@ pub enum Error {
         /// Native diagnostic number reported by the library.
         code: i32,
     },
+    /// An independent lock request failed at the operating system boundary.
+    FileLock {
+        /// Failed operation.
+        operation: &'static str,
+        /// Path supplied to the request.
+        path: std::path::PathBuf,
+        /// Original OS error.
+        source: io::Error,
+    },
     /// An underlying I/O operation failed. Inspect the wrapped error for details.
     Io(io::Error),
     /// The application and the following release or shutdown both failed.
@@ -83,6 +92,11 @@ impl fmt::Display for Error {
             Self::Native { operation, code } => {
                 write!(f, "{operation} failed with OpenDoors error {code}")
             }
+            Self::FileLock {
+                operation,
+                path,
+                source,
+            } => write!(f, "{operation} {}: {source}", path.display()),
             Self::Io(source) => source.fmt(f),
             Self::Cleanup {
                 application,
@@ -95,7 +109,7 @@ impl fmt::Display for Error {
 impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
-            Self::Io(error) => Some(error),
+            Self::Io(error) | Self::FileLock { source: error, .. } => Some(error),
             Self::Cleanup { application, .. } => Some(application.as_ref()),
             _ => None,
         }

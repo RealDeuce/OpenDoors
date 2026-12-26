@@ -278,6 +278,29 @@ supplied dimensions.
   Verify a consumer can reject a missing feature at configuration time
   while the shared version remains unchanged.
 
+#### Integration verification
+
+The stage 1 command initially lacked the lock strategy, diagnostics and
+new owners. The five common owners passed on all four targets. The
+Windows-specific owner passed under Wine. Building the file lock
+acceptance target initially lacked the extended entry point. The
+FreeBSD and MinGW64/Wine tests now pass with an independent process,
+reader coexistence, writer contention and recovery after forced exit.
+Unix also exercised a non-UTF-8 name and rejected a symlink. Repeat
+on native Windows and Linux before migrating shared data.
+
+The five public probes initially lacked explicit strategy selection.
+The focused disconnect run passed 38 checks. Go, Rust and Python lock
+tests checked missing parent diagnostics. The Python test also caught a
+path object replacing the original string in the exception.
+
+`go test ./go/opendoors -run TestLauncherFlags` initially lacked both
+flag queries. The Go tests now distinguish explicit false and zero
+values. C++ syntax checks initially lacked the scoped startup, physical
+measurement and encoding helpers. All 12 focused CTests passed. Configuring
+the C++ consumer against the previous SDK failed at the feature check
+and passed with the new headers and library at the same version.
+
 ### 7. Share terminal services and retained rendering
 
 * Query physical local dimensions independently of supplied geometry

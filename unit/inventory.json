@@ -5767,9 +5767,9 @@
       "functions": [
         {
           "name": "ODReserveRangeLock",
-          "signature_line": 151,
-          "body_line": 156,
-          "end_line": 216,
+          "signature_line": 163,
+          "body_line": 168,
+          "end_line": 228,
           "platforms": [
             "unix",
             "windows",
@@ -5780,9 +5780,9 @@
         },
         {
           "name": "ODReserveRangeUnlock",
-          "signature_line": 216,
-          "body_line": 219,
-          "end_line": 245,
+          "signature_line": 228,
+          "body_line": 231,
+          "end_line": 257,
           "platforms": [
             "unix",
             "windows",
@@ -5793,9 +5793,9 @@
         },
         {
           "name": "ODReservePause",
-          "signature_line": 245,
-          "body_line": 248,
-          "end_line": 253,
+          "signature_line": 257,
+          "body_line": 260,
+          "end_line": 265,
           "platforms": [
             "unix",
             "windows",
@@ -5806,9 +5806,9 @@
         },
         {
           "name": "ODReserveAcquire",
-          "signature_line": 253,
-          "body_line": 257,
-          "end_line": 278,
+          "signature_line": 265,
+          "body_line": 269,
+          "end_line": 290,
           "platforms": [
             "unix",
             "windows",
@@ -5819,9 +5819,9 @@
         },
         {
           "name": "ODReserveTransfer",
-          "signature_line": 278,
-          "body_line": 282,
-          "end_line": 305,
+          "signature_line": 290,
+          "body_line": 294,
+          "end_line": 317,
           "platforms": [
             "unix",
             "windows",
@@ -5832,9 +5832,9 @@
         },
         {
           "name": "ODReserveAccess",
-          "signature_line": 305,
-          "body_line": 312,
-          "end_line": 342,
+          "signature_line": 317,
+          "body_line": 324,
+          "end_line": 354,
           "platforms": [
             "unix",
             "windows",
@@ -5845,9 +5845,9 @@
         },
         {
           "name": "ODReserveCountRecords",
-          "signature_line": 342,
-          "body_line": 345,
-          "end_line": 357,
+          "signature_line": 354,
+          "body_line": 357,
+          "end_line": 369,
           "platforms": [
             "unix",
             "windows",
@@ -5858,9 +5858,9 @@
         },
         {
           "name": "ODReserveSnapshotRecords",
-          "signature_line": 357,
-          "body_line": 361,
-          "end_line": 372,
+          "signature_line": 369,
+          "body_line": 373,
+          "end_line": 384,
           "platforms": [
             "unix",
             "windows",
@@ -5871,9 +5871,9 @@
         },
         {
           "name": "ODReserveReadLiveRecord",
-          "signature_line": 372,
-          "body_line": 377,
-          "end_line": 413,
+          "signature_line": 384,
+          "body_line": 389,
+          "end_line": 425,
           "platforms": [
             "unix",
             "windows",
@@ -5884,9 +5884,9 @@
         },
         {
           "name": "ODReserveWriteOwn",
-          "signature_line": 413,
-          "body_line": 417,
-          "end_line": 448,
+          "signature_line": 425,
+          "body_line": 429,
+          "end_line": 460,
           "platforms": [
             "unix",
             "windows",
@@ -5897,9 +5897,9 @@
         },
         {
           "name": "ODReserveDetach",
-          "signature_line": 448,
-          "body_line": 451,
-          "end_line": 465,
+          "signature_line": 460,
+          "body_line": 463,
+          "end_line": 477,
           "platforms": [
             "unix",
             "windows",
@@ -5910,9 +5910,9 @@
         },
         {
           "name": "ODReserveNameValid",
-          "signature_line": 465,
-          "body_line": 468,
-          "end_line": 486,
+          "signature_line": 477,
+          "body_line": 480,
+          "end_line": 498,
           "platforms": [
             "unix",
             "windows",
@@ -5923,9 +5923,9 @@
         },
         {
           "name": "ODReserveTicketGreater",
-          "signature_line": 486,
-          "body_line": 490,
-          "end_line": 493,
+          "signature_line": 498,
+          "body_line": 502,
+          "end_line": 505,
           "platforms": [
             "unix",
             "windows",
@@ -5936,9 +5936,9 @@
         },
         {
           "name": "ODReserveTicketPrecedes",
-          "signature_line": 493,
-          "body_line": 497,
-          "end_line": 503,
+          "signature_line": 505,
+          "body_line": 509,
+          "end_line": 515,
           "platforms": [
             "unix",
             "windows",
@@ -5949,9 +5949,9 @@
         },
         {
           "name": "ODReserveOpenRegistry",
-          "signature_line": 503,
-          "body_line": 506,
-          "end_line": 536,
+          "signature_line": 515,
+          "body_line": 518,
+          "end_line": 548,
           "platforms": [
             "unix",
             "windows",
@@ -5962,9 +5962,9 @@
         },
         {
           "name": "ODReservePrepareHeader",
-          "signature_line": 536,
-          "body_line": 540,
-          "end_line": 603,
+          "signature_line": 548,
+          "body_line": 552,
+          "end_line": 615,
           "platforms": [
             "unix",
             "windows",
@@ -5975,9 +5975,9 @@
         },
         {
           "name": "ODReserveSetIdentity",
-          "signature_line": 603,
-          "body_line": 606,
-          "end_line": 614,
+          "signature_line": 615,
+          "body_line": 618,
+          "end_line": 626,
           "platforms": [
             "unix",
             "windows",
@@ -5988,9 +5988,9 @@
         },
         {
           "name": "ODReserveCheckIdentities",
-          "signature_line": 614,
-          "body_line": 617,
-          "end_line": 673,
+          "signature_line": 626,
+          "body_line": 629,
+          "end_line": 685,
           "platforms": [
             "unix",
             "windows",
@@ -6001,9 +6001,9 @@
         },
         {
           "name": "ODReserveAppendParticipant",
-          "signature_line": 673,
-          "body_line": 677,
-          "end_line": 716,
+          "signature_line": 685,
+          "body_line": 689,
+          "end_line": 728,
           "platforms": [
             "unix",
             "windows",
@@ -6014,9 +6014,9 @@
         },
         {
           "name": "ODReserveSessionInitialize",
-          "signature_line": 716,
-          "body_line": 719,
-          "end_line": 761,
+          "signature_line": 728,
+          "body_line": 731,
+          "end_line": 773,
           "platforms": [
             "unix",
             "windows",
@@ -6027,9 +6027,9 @@
         },
         {
           "name": "ODReserveSessionShutdown",
-          "signature_line": 761,
-          "body_line": 764,
-          "end_line": 776,
+          "signature_line": 773,
+          "body_line": 776,
+          "end_line": 788,
           "platforms": [
             "unix",
             "windows",
@@ -6040,9 +6040,9 @@
         },
         {
           "name": "od_reserve_configure",
-          "signature_line": 776,
-          "body_line": 779,
-          "end_line": 800,
+          "signature_line": 788,
+          "body_line": 791,
+          "end_line": 812,
           "platforms": [
             "unix",
             "windows",
@@ -6053,9 +6053,9 @@
         },
         {
           "name": "od_reserve_request",
-          "signature_line": 800,
-          "body_line": 803,
-          "end_line": 887,
+          "signature_line": 812,
+          "body_line": 815,
+          "end_line": 899,
           "platforms": [
             "unix",
             "windows",
@@ -6066,9 +6066,9 @@
         },
         {
           "name": "ODReserveWaitCore",
-          "signature_line": 887,
-          "body_line": 890,
-          "end_line": 933,
+          "signature_line": 899,
+          "body_line": 902,
+          "end_line": 945,
           "platforms": [
             "unix",
             "windows",
@@ -6079,9 +6079,9 @@
         },
         {
           "name": "od_reserve_wait",
-          "signature_line": 933,
-          "body_line": 936,
-          "end_line": 981,
+          "signature_line": 945,
+          "body_line": 948,
+          "end_line": 993,
           "platforms": [
             "unix",
             "windows",
@@ -6092,9 +6092,9 @@
         },
         {
           "name": "od_reserve_wait_until",
-          "signature_line": 981,
-          "body_line": 985,
-          "end_line": 1050,
+          "signature_line": 993,
+          "body_line": 997,
+          "end_line": 1062,
           "platforms": [
             "unix",
             "windows",
@@ -6105,9 +6105,9 @@
         },
         {
           "name": "od_reserve_end",
-          "signature_line": 1050,
-          "body_line": 1053,
-          "end_line": 1082,
+          "signature_line": 1062,
+          "body_line": 1065,
+          "end_line": 1094,
           "platforms": [
             "unix",
             "windows",
@@ -6118,9 +6118,9 @@
         },
         {
           "name": "ODFileLockRange",
-          "signature_line": 1103,
-          "body_line": 1111,
-          "end_line": 1125,
+          "signature_line": 1119,
+          "body_line": 1127,
+          "end_line": 1141,
           "platforms": [
             "unix",
             "windows",
@@ -6130,10 +6130,33 @@
           "test": null
         },
         {
+          "name": "ODWinLockTry",
+          "signature_line": 1141,
+          "body_line": 1148,
+          "end_line": 1201,
+          "platforms": [
+            "windows"
+          ],
+          "test": null
+        },
+        {
           "name": "ODFileLockTry",
-          "signature_line": 1125,
-          "body_line": 1129,
-          "end_line": 1181,
+          "signature_line": 1201,
+          "body_line": 1206,
+          "end_line": 1321,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODFileLockWait",
+          "signature_line": 1321,
+          "body_line": 1326,
+          "end_line": 1361,
           "platforms": [
             "unix",
             "windows",
@@ -6144,9 +6167,22 @@
         },
         {
           "name": "od_lock_file",
-          "signature_line": 1181,
-          "body_line": 1185,
-          "end_line": 1218,
+          "signature_line": 1361,
+          "body_line": 1365,
+          "end_line": 1371,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "od_lock_file_ex",
+          "signature_line": 1371,
+          "body_line": 1376,
+          "end_line": 1389,
           "platforms": [
             "unix",
             "windows",
@@ -6157,9 +6193,9 @@
         },
         {
           "name": "od_unlock_file",
-          "signature_line": 1218,
-          "body_line": 1221,
-          "end_line": 1246,
+          "signature_line": 1389,
+          "body_line": 1392,
+          "end_line": 1432,
           "platforms": [
             "unix",
             "windows",

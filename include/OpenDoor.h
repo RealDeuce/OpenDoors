@@ -426,6 +426,20 @@ typedef enum
 
 /* A successful acquisition owns one reference until od_unlock_file(). */
 typedef struct ODFileLock tODFileLock;
+#ifdef ODPLAT_WIN32
+typedef wchar_t tODPathChar;
+#else
+typedef char tODPathChar;
+#endif
+typedef struct
+{
+   const char *operation;
+   DWORD code;
+} tODLockError;
+
+#define OD_LOCK_PORTABLE          0
+#define OD_LOCK_NATIVE            1
+
 
 #define OD_DROP_DETECT            0
 #define OD_DROP_READ              1
@@ -1386,6 +1400,7 @@ od_control;
  *    od_sleep()              - Yield to other processes
  *    od_get_time()           - Gets elapsed session time
  *    od_is_stream_socket()  - Probes a borrowed inherited handle
+ *    od_lock_file_ex()       - Uses native paths with a chosen lock strategy
  *    od_lock_file()          - Acquires a session-independent file lock
  *    od_unlock_file()        - Releases a session-independent file lock
  *    od_reserve_configure()  - Selects a shared reservation registry
@@ -1535,6 +1550,9 @@ ODAPIDEF void ODCALL   od_putch(char chToDisplay);
 ODAPIDEF BOOL ODCALL   od_puttext(INT nLeft, INT nTop, INT nRight,
                           INT nBottom, void *pBlock);
 ODAPIDEF void ODCALL   od_repeat(char chValue, BYTE btTimes);
+ODAPIDEF tODReserveResult ODCALL od_lock_file_ex(const tODPathChar *path, BOOL shared,
+                          tODMilliSec timeout, INT strategy, tODFileLock **result,
+                          tODLockError *error);
 ODAPIDEF tODReserveResult ODCALL od_lock_file(const char *path, BOOL shared,
                           tODMilliSec timeout, tODFileLock **result);
 ODAPIDEF BOOL ODCALL   od_unlock_file(tODFileLock *ticket);

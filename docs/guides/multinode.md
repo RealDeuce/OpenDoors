@@ -14,6 +14,24 @@ player's lock file. A maintenance tool takes an exclusive lock on
 order. Keep a ticket until the protected data is flushed and closed,
 even if the caller disconnects during an update.
 
+All processes must agree on **strategy** too. Existing doors default to
+portable byte ranges. Unix `flock` can be independent of `fcntl` locks
+even on the same file. Windows portable readers can take different slots
+while native readers share byte zero. Change strategy with all participants
+stopped. Check network filesystem behavior separately.
+
+Use one convention for every participant. Portable locks retain OpenDoors
+byte ranges. Native locks use `flock` and reject a final symlink on Unix.
+On Windows they lock the first byte in shared or exclusive mode.
+Use a dedicated persistent file per resource. A poll waits zero milliseconds.
+No session starts or receives service while waiting.
+
+Use [od_lock_file_ex](../reference/api/od_lock_file_ex.md),
+[C++ file_lock](../reference/cpp/file_lock.md),
+[LockFileWith](../reference/go/LockFileWith.md),
+[FileLock::acquire_with](../reference/rust/FileLock-acquire_with.md)
+or [Python FileLock](../reference/python/types.md#filelock) for native paths.
+
 Use a **separate persistent file** per resource. Never delete or replace
 a lock file while in use. Never use the data file or a named reservation
 registry as the lock file. The two facilities do not coordinate with each

@@ -3857,6 +3857,32 @@
     },
     {
       "kind": "constant",
+      "name": "OD_LOCK_NATIVE",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_LOCK_PORTABLE",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
       "name": "OD_MULTIEDIT_ERROR",
       "platforms": [
         "windows",
@@ -9842,6 +9868,20 @@
     },
     {
       "kind": "function",
+      "name": "od_lock_file_ex",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "reservation.file"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_log_open",
       "platforms": [
         "windows",
@@ -11460,6 +11500,20 @@
     },
     {
       "kind": "type",
+      "name": "tODLockError",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.compile",
+        "surface.abi"
+      ]
+    },
+    {
+      "kind": "type",
       "name": "tODMilliSec",
       "platforms": [
         "windows",
@@ -11475,6 +11529,20 @@
     {
       "kind": "type",
       "name": "tODPager",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.compile",
+        "surface.abi"
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "tODPathChar",
       "platforms": [
         "windows",
         "unix",

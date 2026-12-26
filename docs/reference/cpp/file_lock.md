@@ -7,6 +7,8 @@ Acquire a standalone file lock.
 ```cpp
 explicit file_lock(std::string_view path, lock_mode mode = lock_mode::exclusive,
                    std::optional<duration> timeout = {});
+file_lock(const std::filesystem::path& path, lock_mode mode,
+          std::optional<duration> timeout, lock_strategy strategy);
 ```
 
 ## Description
@@ -18,6 +20,9 @@ shutdown. The wait never starts or services a door session.
 Use lock_mode::shared for readers. Omit the timeout for an unbounded wait
 or supply a zero duration to poll once. Destruction releases the lock.
 
+For native paths pass an explicit `lock_strategy::portable` or
+`lock_strategy::native`. Use one convention for all participants.
+
 ## Return value
 
 Construction creates a move-only guard.
@@ -25,6 +30,8 @@ Construction creates a move-only guard.
 ## Errors
 
 Contention at expiry gives errc::timeout. Invalid arguments and filesystem failures throw error.
+The path overload reports OS failures with `std::filesystem::filesystem_error`,
+including the operation, path and system error code.
 
 ## Example
 

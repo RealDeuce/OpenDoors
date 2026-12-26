@@ -165,7 +165,7 @@ class Surface(unittest.TestCase):
             "Terminal.fit_text": "fit_text",
             "Encoding.encode": "Encoding.encode_text", "Encoding.decode": "Encoding.decode_bytes",
             "Encoding.encode_with": "Encoding.encode_text",
-            "FileLock.acquire": "FileLock", "FileLock.release": "FileLock.close",
+            "FileLock.acquire": "FileLock", "FileLock.acquire_with": "FileLock", "FileLock.release": "FileLock.close",
             "Reservation.wait_timeout": "Reservation.wait", "Reservation.end": "Door.request_reservation",
             "Bitmap.close": "Door.bitmap", "UserId.as_bytes": "User.id",
             "BitmapMode.new": "Door.bitmap", "BitmapMode.aspect": "Door.bitmap",

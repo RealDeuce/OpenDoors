@@ -24,6 +24,16 @@ int utm_pthread_mutex_lock(pthread_mutex_t *m) { ++depth; return 0; }
 int utm_pthread_mutex_unlock(pthread_mutex_t *m) { --depth; return 0; }
 #endif
 #ifdef ODPLAT_WIN32
+#define UT_CUSTOM_MOCK_UnlockFile
+#define UT_CUSTOM_MOCK_CloseHandle
+static BOOL win_ok;
+BOOL WINAPI utm_UnlockFile(HANDLE h,DWORD lo,DWORD hi,DWORD len,DWORD upper)
+{
+   UT_ASSERT(h==(HANDLE)1 && lo==0 && hi==0 && !upper);
+   UT_ASSERT_EQ_UINT(ticket.native||ticket.shared ? 1 : 256,len);
+   return TRUE;
+}
+BOOL WINAPI utm_CloseHandle(HANDLE h) {return win_ok;}
 #define UT_CUSTOM_MOCK__close
 int utm__close(int fd)
 #else
@@ -73,5 +83,19 @@ static void release(void)
    UT_ASSERT(!utt_od_unlock_file(&ticket));
    UT_ASSERT_EQ_INT(3,closes);
    UT_ASSERT_EQ_INT(3,frees);
+#ifdef ODPLAT_NIX
+   ticket.native=TRUE; ticket.refs=1;
+   fileLocks=&ticket; close_result=0; unlock_ok=FALSE;
+   UT_ASSERT(utt_od_unlock_file(&ticket));
+#elif defined(ODPLAT_WIN32)
+   ticket.handle=(HANDLE)1;
+   win_ok=TRUE;
+   ticket.shared=FALSE; ticket.native=TRUE;
+   UT_ASSERT(utt_od_unlock_file(&ticket));
+   ticket.native=FALSE;
+   UT_ASSERT(utt_od_unlock_file(&ticket));
+   ticket.shared=TRUE; win_ok=FALSE;
+   UT_ASSERT(!utt_od_unlock_file(&ticket));
+#endif
 }
 static const UTTestCase ut_cases[] = {{"last reader and errors",release}};

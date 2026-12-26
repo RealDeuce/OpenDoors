@@ -198,6 +198,16 @@ pointers refer to terminated strings. Missing source fields are empty.
 | `node` | Original node text |
 | `connection`, `endpoint` | Requested transport and unadopted endpoint text |
 
+### `tODPathChar`
+
+A filesystem path unit for [od_lock_file_ex](api/od_lock_file_ex.md).
+Use `wchar_t` on Windows and `char` elsewhere.
+
+### `tODLockError`
+
+The `operation` field points to a static string or is null. `code` holds
+the OS error number or zero when unavailable. See [od_lock_file_ex](api/od_lock_file_ex.md).
+
 ### `tODFileLock`
 
 Opaque ticket returned by [od_lock_file](api/od_lock_file.md). Release each

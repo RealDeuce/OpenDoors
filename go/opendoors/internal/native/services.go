@@ -7,7 +7,11 @@ package native
 */
 import "C"
 
-import "unsafe"
+import (
+	"runtime"
+	"unicode/utf16"
+	"unsafe"
+)
 
 const (
 	ChatStart   = C.OD_GO_CHAT_START
@@ -93,12 +97,23 @@ func Page() int {
 // FileTicket is independent of the owner thread and the terminal session.
 type FileTicket struct{ ptr *C.tODFileLock }
 
-func LockFile(path string, shared bool, ms uint32) (FileTicket, bool) {
-	p := C.CString(path)
-	defer C.free(unsafe.Pointer(p))
+func LockFile(path string, shared bool, ms uint32, native bool) (FileTicket, bool, string, uint32) {
+	var p *C.tODPathChar
+	if runtime.GOOS == "windows" {
+		wide := utf16.Encode([]rune(path + "\x00"))
+		p = (*C.tODPathChar)(unsafe.Pointer(&wide[0]))
+	} else {
+		bytes := []byte(path + "\x00")
+		p = (*C.tODPathChar)(unsafe.Pointer(&bytes[0]))
+	}
+	strategy := C.INT(C.OD_LOCK_PORTABLE)
+	if native {
+		strategy = C.OD_LOCK_NATIVE
+	}
+	var reason C.tODLockError
 	var ticket FileTicket
-	status := C.od_lock_file(p, C.BOOL(flag(shared)), C.tODMilliSec(ms), &ticket.ptr)
-	return ticket, status == C.OD_RESERVE_PENDING
+	status := C.od_lock_file_ex(p, C.BOOL(flag(shared)), C.tODMilliSec(ms), strategy, &ticket.ptr, &reason)
+	return ticket, status == C.OD_RESERVE_PENDING, C.GoString(reason.operation), uint32(reason.code)
 }
 
 func (t FileTicket) Valid() bool { return t.ptr != nil }

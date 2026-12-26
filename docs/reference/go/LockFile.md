@@ -23,7 +23,7 @@ One owned ticket on success.
 
 ## Errors
 
-Contention returns ErrTimeout. Invalid inputs and system errors return an error.
+Contention returns ErrTimeout. System errors return an `*os.PathError` matching `ErrNative`. See [LockFileWith](LockFileWith.md) to change strategy.
 
 ## Example
 

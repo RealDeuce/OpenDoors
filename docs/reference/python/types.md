@@ -1028,7 +1028,7 @@ Inclusive zero-based window coordinates. Operations validate the bounds.
 
 ## FileLock
 
-`FileLock(path, *, shared=False, timeout=None)` acquires a dedicated file
+`FileLock(path, *, shared=False, native=False, timeout=None)` acquires a dedicated file
 before, during or after a session. Pass a `timedelta` for a bounded wait,
 zero to poll or None to wait indefinitely. Contention at expiry raises
 `TimeoutError`. Use a context manager or call `close()` to release once.
@@ -1037,6 +1037,10 @@ zero to poll or None to wait indefinitely. Contention at expiry raises
 with FileLock("game.lck", shared=True), FileLock("player.lck"):
     save_player()
 ```
+
+The default uses portable byte ranges. Pass `native=True` for Unix `flock`
+or Windows byte-zero locking. `OSError` preserves the operation, filename
+and system error. All participants must agree on strategy.
 
 See [independent file locks](../../guides/multinode.md#independent-file-locks).
 

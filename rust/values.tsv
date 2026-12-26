@@ -84,3 +84,7 @@ type	tODChoicePage	od_select_page	Current selection page and prompts.
 struct-field	tODChoicePage.first tODChoicePage.total tODChoicePage.size tODChoicePage.label_attribute tODChoicePage.prompt_attribute tODChoicePage.previous tODChoicePage.next tODChoicePage.quit	od_select_page	Current selection page and prompts.
 constant	OD_READ_PAGE	od_select_page	Selection navigation.
 constant	OD_HAS_DROP_INSPECTION OD_HAS_INCREMENTAL_INPUT OD_HAS_TERMINAL_GEOMETRY OD_HAS_FILE_LOCK	-	Native header features. The Rust crate builds against the same sources.
+type	tODPathChar	od_lock_file_ex	Native lock paths and failure information.
+type	tODLockError	od_lock_file_ex	Native lock paths and failure information.
+struct-field	tODLockError.operation tODLockError.code	od_lock_file_ex	Native lock paths and failure information.
+constant	OD_LOCK_PORTABLE OD_LOCK_NATIVE	od_lock_file_ex	File locking strategy.

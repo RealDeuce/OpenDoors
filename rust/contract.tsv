@@ -831,3 +831,8 @@ constant	OD_HAS_DROP_INSPECTION	windows,unix,dos16,dos32	native	Native header fe
 constant	OD_HAS_INCREMENTAL_INPUT	windows,unix,dos16,dos32	native	Native header feature detection	surface.constants
 constant	OD_HAS_TERMINAL_GEOMETRY	windows,unix,dos16,dos32	native	Native header feature detection	surface.constants
 constant	OD_HAS_FILE_LOCK	windows,unix,dos16,dos32	native	Native header feature detection	surface.constants
+function	od_lock_file_ex	windows,unix,dos16,dos32	adapter	Native lock strategy and operating system failures	check_abi.py,services.rs
+type	tODPathChar	windows,unix,dos16,dos32	adapter	Native lock paths and failure information	check_abi.py,services.rs
+type	tODLockError	windows,unix,dos16,dos32	adapter	Native lock paths and failure information	check_abi.py,services.rs
+constant	OD_LOCK_PORTABLE	windows,unix,dos16,dos32	adapter	File locking strategy	check_abi.py,services.rs
+constant	OD_LOCK_NATIVE	windows,unix,dos16,dos32	adapter	File locking strategy	check_abi.py,services.rs

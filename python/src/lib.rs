@@ -35,6 +35,14 @@ create_exception!(opendoors, SectionNotFound, DoorError);
 fn translate(e: Error) -> PyErr {
     let message = e.to_string();
     match e {
+        Error::FileLock { source, path, .. } => {
+            let code = source.raw_os_error().unwrap_or_default();
+            let path = path.into_os_string();
+            #[cfg(windows)]
+            return PyOSError::new_err((0, message, path, code));
+            #[cfg(unix)]
+            PyOSError::new_err((code, message, path))
+        }
         Error::AlreadyInitialized => OwnershipError::new_err(message),
         Error::Initialization => InitializationError::new_err(message),
         Error::SessionEnded => SessionEnded::new_err(message),
@@ -194,19 +202,25 @@ struct FileLock(std::sync::Mutex<Option<od::FileLock>>);
 #[pymethods]
 impl FileLock {
     #[new]
-    #[pyo3(signature = (path, shared, timeout))]
+    #[pyo3(signature = (path, shared, timeout, native))]
     fn new(
         py: Python<'_>,
         path: PathBuf,
         shared: bool,
         timeout: Option<Duration>,
+        native: bool,
     ) -> PyResult<Self> {
         let mode = if shared {
             od::LockMode::Shared
         } else {
             od::LockMode::Exclusive
         };
-        py.detach(move || od::FileLock::acquire(path, mode, timeout))
+        let strategy = if native {
+            od::LockStrategy::Native
+        } else {
+            od::LockStrategy::Portable
+        };
+        py.detach(move || od::FileLock::acquire_with(path, mode, timeout, strategy))
             .map(|ticket| Self(std::sync::Mutex::new(Some(ticket))))
             .map_err(translate)
     }

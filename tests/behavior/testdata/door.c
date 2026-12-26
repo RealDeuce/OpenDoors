@@ -56,6 +56,13 @@ int main(int argc, char **argv)
    tODFileLock *held = NULL, *other = NULL, *temp = NULL;
    if(!strcmp(scenario, "lockholder"))
    {
+#ifdef _WIN32
+      const tODPathChar *file = L"\x03a9.lck";
+#else
+      const tODPathChar *file = "\xce\xa9.lck";
+#endif
+      assert(od_lock_file_ex(file, TRUE, 0, OD_LOCK_NATIVE, &temp, NULL) == OD_RESERVE_ACQUIRED);
+      assert(od_unlock_file(temp));
       assert(od_lock_file("game.lck", TRUE, 0, &held) == OD_RESERVE_ACQUIRED);
       fputs("ready\n", stderr);
       getchar();

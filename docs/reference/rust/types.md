@@ -566,6 +566,10 @@ Related types · [`DropIssue`](#dropissue)
 | `Native` | An operation failed with a native diagnostic. |
 | `Native.operation: &'static str` | Name of the operation that failed. |
 | `Native.code: i32` | Native diagnostic number reported by the library. |
+| `FileLock` | An independent lock request failed at the operating system boundary. |
+| `FileLock.operation: &'static str` | Failed operation. |
+| `FileLock.path: std::path::PathBuf` | Path supplied to the request. |
+| `FileLock.source: io::Error` | Original OS error. |
 | `Io(io::Error)` | An underlying I/O operation failed. Inspect the wrapped error for details. |
 | `Cleanup` | The application and the following release or shutdown both failed. |
 | `Cleanup.application: Box<Error>` | Original failure from the application or operation. |
@@ -709,7 +713,7 @@ Related types · [`ListingColors`](#listingcolors)
 
 A file reservation independent of any terminal session. Drop releases it.
 
-Methods · [`acquire`](FileLock-acquire.md) · [`release`](FileLock-release.md)
+Methods · [`acquire`](FileLock-acquire.md) · [`acquire_with`](FileLock-acquire_with.md) · [`release`](FileLock-release.md)
 
 ## FlowControl
 
@@ -962,6 +966,15 @@ Admission policy for a dedicated lock file.
 | --- | --- |
 | `Exclusive` | Admit a single writer. |
 | `Shared` | Admit concurrent readers. |
+
+## LockStrategy
+
+The locking convention used by all participants for a given path.
+
+| Member | Meaning |
+| --- | --- |
+| `Portable` | Original OpenDoors byte ranges. |
+| `Native` | Unix flock or a Windows shared or exclusive lock on byte zero. |
 
 ## LogMessage
 

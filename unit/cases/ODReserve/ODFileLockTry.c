@@ -1,3 +1,12 @@
+#ifdef __WATCOMC__
+#define UT_CUSTOM_MOCK___get_errno_ptr
+static int ut_errno;
+int *utm___get_errno_ptr(void) { return &ut_errno; }
+#elif defined(ODPLAT_WIN32)
+#define UT_CUSTOM_MOCK__errno
+static int ut_errno;
+int *utm__errno(void) { return &ut_errno; }
+#endif
 #define UT_CUSTOM_MOCK_malloc
 #define UT_CUSTOM_MOCK_free
 #define UT_CUSTOM_MOCK_ODFileLockRange
@@ -78,7 +87,38 @@ int utm_close(int file)
    return 0;
 }
 
-#define TRY(s) utt_ODFileLockTry("game.lck",s,&p)
+static tODLockError error;
+#define TRY(s) utt_ODFileLockTry("game.lck",s,OD_LOCK_PORTABLE,&p,&error)
+#ifdef ODPLAT_NIX
+#define UT_CUSTOM_MOCK_flock
+static int lock_failure;
+int utm_flock(int file, int mode)
+{
+   UT_ASSERT(file==fd && (mode & LOCK_NB));
+   stat_error=lock_failure;
+   return lock_failure ? -1 : 0;
+}
+static void native(void)
+{
+   tODFileLock *p=NULL;
+   fd=10;
+   fileLocks=NULL;
+   lock_failure=EWOULDBLOCK;
+   UT_ASSERT_EQ_INT(OD_RESERVE_PENDING,utt_ODFileLockTry("game.lck",TRUE,OD_LOCK_NATIVE,&p,&error));
+   lock_failure=EIO;
+   UT_ASSERT_EQ_INT(OD_RESERVE_ERROR,utt_ODFileLockTry("game.lck",FALSE,OD_LOCK_NATIVE,&p,&error));
+   UT_ASSERT(error.code==EIO && !strcmp(error.operation,"flock"));
+   lock_failure=0;
+   UT_ASSERT_EQ_INT(OD_RESERVE_ACQUIRED,utt_ODFileLockTry("game.lck",FALSE,OD_LOCK_NATIVE,&p,&error));
+   UT_ASSERT(ticket.native);
+   fileLocks=NULL;
+   UT_ASSERT_EQ_INT(OD_RESERVE_ACQUIRED,utt_ODFileLockTry("game.lck",FALSE,OD_LOCK_NATIVE,&p,&error));
+   UT_ASSERT_EQ_INT(OD_RESERVE_ERROR,TRY(TRUE));
+   UT_ASSERT_EQ_UINT(EINVAL,error.code);
+   UT_ASSERT_EQ_INT(OD_RESERVE_PENDING,utt_ODFileLockTry("game.lck",TRUE,OD_LOCK_NATIVE,&p,&error));
+   fileLocks=NULL;
+}
+#endif
 static void failures(void)
 {
    tODFileLock *p = NULL;
@@ -95,6 +135,9 @@ static void failures(void)
    fd_error = 0;
    closed = 0;
 #endif
+   outcome = OD_RESERVE_ERROR;
+   UT_ASSERT_EQ_INT(OD_RESERVE_ERROR,TRY(FALSE));
+   closed=0;
    outcome = OD_RESERVE_PENDING;
    UT_ASSERT_EQ_INT(OD_RESERVE_PENDING,TRY(FALSE));
    UT_ASSERT_EQ_INT(1,closed);
@@ -141,4 +184,8 @@ static void acquire(void)
    fileLocks = NULL;
 #endif
 }
-static const UTTestCase ut_cases[] = {{"open errors",failures},{"acquire",acquire}};
+static const UTTestCase ut_cases[] = {{"open errors",failures},{"acquire",acquire}
+#ifdef ODPLAT_NIX
+   ,{"native",native}
+#endif
+};

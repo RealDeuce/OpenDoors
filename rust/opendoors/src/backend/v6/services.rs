@@ -161,6 +161,70 @@ pub(crate) struct FileTicket(std::ptr::NonNull<sys::tODFileLock>);
 unsafe impl Send for FileTicket {}
 
 impl FileTicket {
+    pub(crate) fn acquire_with(
+        path: &Path,
+        shared: bool,
+        timeout: Option<std::time::Duration>,
+        native: bool,
+    ) -> Result<Self> {
+        #[cfg(windows)]
+        let mut name = {
+            use std::os::windows::ffi::OsStrExt;
+            path.as_os_str().encode_wide().collect::<Vec<_>>()
+        };
+        #[cfg(unix)]
+        let mut name = {
+            use std::os::unix::ffi::OsStrExt;
+            path.as_os_str().as_bytes().to_vec()
+        };
+        if name.is_empty() || name.contains(&0) {
+            return Err(Error::InvalidParameter("path"));
+        }
+        name.push(0);
+        let ms = timeout
+            .map(super::milliseconds)
+            .transpose()?
+            .unwrap_or(sys::OD_NO_TIMEOUT);
+        let strategy = if native {
+            sys::OD_LOCK_NATIVE
+        } else {
+            sys::OD_LOCK_PORTABLE
+        };
+        let mut ticket = std::ptr::null_mut();
+        let mut reason = sys::tODLockError {
+            operation: std::ptr::null(),
+            code: 0,
+        };
+        // SAFETY: Name has native units and a terminator. Both output slots live through the call.
+        let status = unsafe {
+            sys::od_lock_file_ex(
+                name.as_ptr().cast(),
+                shared.into(),
+                ms,
+                strategy as _,
+                &mut ticket,
+                &mut reason,
+            )
+        };
+        if status == sys::OD_RESERVE_PENDING {
+            return Err(Error::Timeout);
+        }
+        if !reason.operation.is_null() {
+            // SAFETY: Diagnostics point to static, terminated strings in the native library.
+            let operation = unsafe { std::ffi::CStr::from_ptr(reason.operation) }
+                .to_str()
+                .unwrap_or("lock");
+            return Err(Error::FileLock {
+                operation,
+                path: path.into(),
+                source: std::io::Error::from_raw_os_error(reason.code as _),
+            });
+        }
+        std::ptr::NonNull::new(ticket)
+            .map(Self)
+            .ok_or_else(|| failure("file lock", 0))
+    }
+
     pub(crate) fn acquire(
         path: &Path,
         shared: bool,
