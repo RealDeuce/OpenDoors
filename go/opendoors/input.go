@@ -206,6 +206,9 @@ func (s *session) readUntil(wait native.Wait) (Event, bool, error) {
 			sample = next
 		}
 		if event, ok, err := s.decoder.accept(sample, utf, local, s.policy); ok || err != nil {
+			if wait.Arrival != nil {
+				*wait.Arrival = sample.Arrival
+			}
 			return event, ok, err
 		}
 	}

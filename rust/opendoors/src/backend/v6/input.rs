@@ -27,6 +27,7 @@ pub(super) fn extended(code: u8) -> Key {
 
 #[derive(Clone, Copy)]
 struct Sample {
+    arrival: Duration,
     remote: bool,
     extended: bool,
     byte: u8,
@@ -65,6 +66,7 @@ impl Decoder {
         Some(Sample {
             remote: true,
             extended: false,
+            arrival: Duration::ZERO,
             byte: self.utf8.remove(0),
         })
     }
@@ -434,14 +436,15 @@ impl Session {
     }
 
     fn sample(&mut self, wait: Wait, flags: u16) -> Result<Option<Sample>> {
-        self.timed_sample(wait, flags, None)
+        self.timed_sample(wait, flags, false)
     }
     fn timed_sample(
         &mut self,
         wait: Wait,
         flags: u16,
-        arrival: Option<&mut Duration>,
+        incremental: bool,
     ) -> Result<Option<Sample>> {
+        let (mut seconds, mut ms) = (0, 0);
         let mut event = sys::tODInputEvent {
             EventType: sys::EVENT_CHARACTER,
             bFromRemote: 0,
@@ -453,16 +456,17 @@ impl Session {
         // The global diagnostic slot remains allocated even after nested exit.
         let (ok, code) = self.call(|ptr| unsafe {
             (*ptr).od_error = 0;
-            if let Some(out) = arrival {
-                let (mut s, mut ms) = (0, 0);
-                let ok = sys::od_poll_input(&mut event, flags, &mut s, &mut ms);
-                *out = Duration::from_secs(s.into()) + Duration::from_millis(ms.into());
+            if incremental {
+                let ok = sys::od_poll_input(&mut event, flags, &mut seconds, &mut ms);
                 return (ok, (*ptr).od_error);
             }
             let ok = match wait {
                 Wait::Until(s, ms) => sys::od_get_input_until(&mut event, s, ms, flags),
                 Wait::Relative(ms) => sys::od_get_input(&mut event, ms, flags),
             };
+            if ok != 0 {
+                sys::od_get_input_time(&mut seconds, &mut ms);
+            }
             (ok, (*ptr).od_error)
         })?;
         if ok == 0 {
@@ -475,6 +479,7 @@ impl Session {
             return Ok(None);
         }
         Ok(Some(Sample {
+            arrival: Duration::from_secs(seconds.into()) + Duration::from_millis(ms.into()),
             remote: event.bFromRemote != 0,
             extended: event.EventType == sys::EVENT_EXTENDED_KEY,
             byte: event.chKeyPress as u8,
@@ -674,11 +679,14 @@ impl Session {
             }
             let sample = match self.decoder.replay.take() {
                 Some(s) => s,
-                None => match self.timed_sample(wait, flags as u16, arrival.as_deref_mut())? {
+                None => match self.timed_sample(wait, flags as u16, arrival.is_some())? {
                     Some(s) => s,
                     None => return Ok(None),
                 },
             };
+            if let Some(out) = arrival.as_deref_mut() {
+                *out = sample.arrival;
+            }
             if cp437 {
                 self.decoder.after_cr[sample.source(local) as usize] = false;
             }
@@ -703,6 +711,7 @@ mod tests {
                 Sample {
                     remote,
                     extended,
+                    arrival: Duration::ZERO,
                     byte,
                 },
                 true,

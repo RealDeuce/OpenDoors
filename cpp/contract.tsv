@@ -136,3 +136,4 @@ function	display	Incremental CP437 pagination	od_page_chunk
 type	display	Incremental CP437 pagination	tODPager
 function	services	Live operator paging availability	od_can_page
 function	caller	Classify an inherited stream socket before startup	od_is_stream_socket
+function	input	Preserve queue arrival through decoded input replay	od_get_input_time

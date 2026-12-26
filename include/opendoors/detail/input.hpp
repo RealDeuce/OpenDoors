@@ -57,25 +57,25 @@ inline wait absolute_wait(std::chrono::milliseconds elapsed)
 }
 
 struct sample {
-    bool remote, extended;
+    bool remote : 1;
+    bool extended : 1;
     unsigned char byte;
+    WORD fraction{};
+    DWORD seconds{};
 };
 
 inline std::optional<sample> read_sample(const session& native, wait limit, WORD flags)
 {
     tODInputEvent input{};
+    DWORD seconds{};
+    WORD fraction{};
     auto [ok, code] = native.call([&](auto& c) {
         c.od_error = 0;
-        if (limit.arrival) {
-            DWORD seconds{};
-            WORD fraction{};
-            auto status = od_poll_input(&input, flags, &seconds, &fraction);
-            *limit.arrival = std::chrono::seconds(seconds) + std::chrono::milliseconds(fraction);
-            return std::pair{status, int(c.od_error)};
-        }
-        auto status = limit.absolute
-            ? od_get_input_until(&input, limit.seconds, limit.fraction, flags)
+        auto status = limit.arrival ? od_poll_input(&input, flags, &seconds, &fraction)
+            : limit.absolute ? od_get_input_until(&input, limit.seconds, limit.fraction, flags)
             : od_get_input(&input, limit.relative, flags);
+        if (status && !limit.arrival)
+            od_get_input_time(&seconds, &fraction);
         return std::pair{status, int(c.od_error)};
     });
     if (!ok) {
@@ -86,18 +86,17 @@ inline std::optional<sample> read_sample(const session& native, wait limit, WORD
         return {};
     }
     return sample{input.bFromRemote != 0, input.EventType == EVENT_EXTENDED_KEY,
-                  static_cast<unsigned char>(input.chKeyPress)};
+                  static_cast<unsigned char>(input.chKeyPress), fraction, seconds};
 }
 
 class decoder {
     std::array<char, 4> prefix_{};
-    unsigned length_{};
+    unsigned char length_{};
 
 public:
+    // Keep the decoder's original size and alignment with a timestamped replay.
+    std::array<unsigned char, 2> after_cr{};
     std::optional<sample> replay;
-    // Either keyboard can have a CR awaiting its matching LF. Two unsigned
-    // flags keep the storage and alignment of the former optional origin.
-    std::array<unsigned, 2> after_cr{};
 
     bool idle() const noexcept { return !length_ && !replay; }
 
@@ -191,8 +190,11 @@ public:
             if (std::exchange(after_cr[static_cast<unsigned>(source)], 0)
                 && !s->extended && s->byte == '\n')
                 continue;
-            if (auto result = accept(*s, utf8, local_mode, native.policy))
+            if (auto result = accept(*s, utf8, local_mode, native.policy)) {
+                if (limit.arrival)
+                    *limit.arrival = std::chrono::seconds(s->seconds) + std::chrono::milliseconds(s->fraction);
                 return result;
+            }
         }
     }
 };

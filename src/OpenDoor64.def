@@ -129,3 +129,4 @@ EXPORTS
    od_page_chunk @122
    od_can_page @123
    od_is_stream_socket @124
+   od_get_input_time @125

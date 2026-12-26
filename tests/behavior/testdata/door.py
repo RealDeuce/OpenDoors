@@ -240,6 +240,13 @@ with config as door:
             door.poll()
         for c in "\x1b[A":
             assert door.poll_input().event.key.char == c
+        try:
+            door.poll_input()
+            raise AssertionError("expected an interrupted character")
+        except UnicodeError:
+            pass
+        e = door.poll_input()
+        assert e.event.key.char == "X" and e.arrival >= timedelta(milliseconds=250)
     if scenario == "literal" or scenario == "fallback":
         graphics = scenario == "literal"
         assert door.supports_color == door.supports_cursor == graphics

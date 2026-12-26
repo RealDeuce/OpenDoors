@@ -9060,6 +9060,20 @@
     },
     {
       "kind": "function",
+      "name": "od_get_input_time",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "input.interactive"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_get_input_until",
       "platforms": [
         "windows",

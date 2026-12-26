@@ -378,6 +378,12 @@ int main(int argc, char **argv)
          assert(od_poll_input(&event, GETIN_UNICODE, &s, &ms));
          assert(event.EventType == EVENT_CHARACTER && event.chKeyPress == "\033[A"[now]);
       }
+      assert(od_poll_input(&event, GETIN_UNICODE, &s, &ms));
+      assert(event.btFlags == OD_INPUT_MALFORMED);
+      assert(od_poll_input(&event, GETIN_UNICODE, &s, &ms));
+      assert(event.chKeyPress == 'X' && s * 1000 + ms >= 250);
+      od_get_input_time(&now, &tick);
+      assert(s == now && ms == tick);
    }
    if(!strcmp(scenario, "literal") || !strcmp(scenario, "fallback"))
    {

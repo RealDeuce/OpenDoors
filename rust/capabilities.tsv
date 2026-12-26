@@ -127,3 +127,4 @@ mapped	od_pause od_select	Door::pause Door::select	input.rs	Any-key and Enter pa
 mapped	od_page_chunk	Door::page_chunk	output.rs	Incremental CP437 pagination
 mapped	od_can_page	Door::can_page	services.rs	Live operator paging availability
 mapped	od_is_stream_socket	DoorBuilder::is_stream_socket	connection.rs	Classify an inherited stream socket before startup
+mapped	od_get_input_time	Door::poll_input	input.rs	Preserve queue arrival through decoded input replay

@@ -27,6 +27,7 @@ const (
 )
 
 type Sample struct {
+	Arrival          uint64
 	Byte             byte
 	Extended, Remote bool
 }
@@ -92,11 +93,10 @@ func InputMode(wait Wait, mode int) (Sample, bool, int) {
 	var event C.tODInputEvent
 	var ok C.BOOL
 	C.odgo_begin()
+	var seconds C.DWORD
+	var ms C.WORD
 	if wait.Arrival != nil {
-		var seconds C.DWORD
-		var ms C.WORD
 		ok = C.od_poll_input(&event, flags, &seconds, &ms)
-		*wait.Arrival = uint64(seconds)*1000 + uint64(ms)
 	} else if wait.timed {
 		ok = C.od_get_input_until(&event, wait.seconds, wait.fraction, flags)
 	} else {
@@ -105,7 +105,10 @@ func InputMode(wait Wait, mode int) (Sample, bool, int) {
 	if ok == 0 {
 		return Sample{}, false, int(C.odgo_result())
 	}
-	return Sample{Byte: byte(event.chKeyPress), Extended: event.EventType == C.EVENT_EXTENDED_KEY, Remote: event.bFromRemote != 0}, true, int(C.odgo_boolean(1))
+	if wait.Arrival == nil {
+		C.od_get_input_time(&seconds, &ms)
+	}
+	return Sample{Arrival: uint64(seconds)*1000 + uint64(ms), Byte: byte(event.chKeyPress), Extended: event.EventType == C.EVENT_EXTENDED_KEY, Remote: event.bFromRemote != 0}, true, int(C.odgo_boolean(1))
 }
 
 func Pending() (bool, int) {

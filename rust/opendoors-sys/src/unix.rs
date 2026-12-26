@@ -890,6 +890,9 @@ unsafe extern "C" {
     pub fn od_get_user_id() -> *const ::std::os::raw::c_char;
 }
 unsafe extern "C" {
+    pub fn od_get_input_time(seconds: *mut DWORD, milliseconds: *mut WORD);
+}
+unsafe extern "C" {
     pub fn od_poll_input(
         event: *mut tODInputEvent,
         flags: WORD,

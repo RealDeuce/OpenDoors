@@ -99,6 +99,24 @@ the public interfaces have been exercised.
   a continuation. Preserve late bytes for the next read. Verify both
   slow polling and slow typing.
 
+#### Timing verification
+
+Run `python3 unit/tools/run.py --coverage --function NAME` with a
+private `--build` directory. The clock mocks first failed in
+`ODSessionTimeInitialize` and `ODSessionTimeGet` on civil-time calls.
+`ODInQueueAddEvent`, `ODInQueueAddEvents`, `ODInQueueCommitReservedEvent`,
+`ODInQueueResetLastActivity` and `ODKrnlTimeUpdate` showed that a clock
+correction could also change inactivity. The delayed suffix failed in
+`ODGetInputCore` and the new `od_get_input_time` owner initially had no
+definition. These and the sequence, buffer and reset tests passed on
+FreeBSD, MinGW under Wine and Watcom DOS16 and DOS32 under DOSBox.
+
+In the `frame` scenario of `python3 tests/behavior/check.py`, all five
+consumers initially returned Up for the late suffix. All four bindings
+then failed the replay timestamp check. The focused run passes in all
+five languages. The C++ `native_failure interleaved` test also checks
+zero, nonzero and mixed ordinary and incremental reads.
+
 ### 2. Make launch inspection and writeback independent
 
 * Round-trip the DoorWay `-1` local marker through inspection and ordinary

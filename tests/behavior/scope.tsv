@@ -53,3 +53,4 @@ choices	od_select	Numbered navigation, original index and cancellation
 pager	od_page_chunk	Header, split CRLF, form feed, custom prompts, abort and nonstop
 chat	od_can_page	Check disabled and all-day hours before prompting
 handle	od_is_stream_socket	Probe a borrowed stream and pipe before explicit device startup
+frame	od_get_input_time	Preserve queue arrival through decoded input replay

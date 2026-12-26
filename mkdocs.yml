@@ -124,6 +124,7 @@ nav:
               - od_get_key: reference/api/od_get_key.md
               - od_get_input: reference/api/od_get_input.md
               - od_poll_input: reference/api/od_poll_input.md
+              - od_get_input_time: reference/api/od_get_input_time.md
               - od_get_input_until: reference/api/od_get_input_until.md
               - od_set_input_utf8: reference/api/od_set_input_utf8.md
               - od_unicode_to_cp437: reference/api/od_unicode_to_cp437.md

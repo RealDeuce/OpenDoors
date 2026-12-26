@@ -25,7 +25,9 @@ The shared release target for the C library and all four bindings is 6.5.0.
   navigation and cancellation on plain terminals.
 - Added incremental key polling with queue arrival times. Split escape
   sequences can span animation frames. Polling compares the arrival
-  times of queued bytes to keep late keystrokes separate.
+  times of queued bytes to keep late keystrokes separate. Keys replayed
+  after interrupted UTF-8 keep their timestamps. C callers can query
+  the time of an ordinary event read with `od_get_input_time()`.
 - Added terminal geometry with a separate paging length and the source of
   each dimension. Local queries can detect console resizes.
 - Added literal output with temporary colors, automatic plain fallback and

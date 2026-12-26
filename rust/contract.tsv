@@ -787,3 +787,4 @@ function	od_page_chunk	windows,unix,dos16,dos32	adapter	Incremental CP437 pagina
 type	tODPager	windows,unix,dos16,dos32	adapter	Incremental CP437 pagination	check_abi.py,output.rs
 function	od_can_page	windows,unix,dos16,dos32	adapter	Live operator paging availability	check_abi.py,services.rs
 function	od_is_stream_socket	windows,unix,dos16,dos32	adapter	Classify an inherited stream socket before startup	check_abi.py,connection.rs
+function	od_get_input_time	windows,unix,dos16,dos32	adapter	Preserve queue arrival through decoded input replay	check_abi.py,input.rs

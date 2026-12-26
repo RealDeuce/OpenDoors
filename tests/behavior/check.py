@@ -191,7 +191,7 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder):
                 if not select.select([peer], [], [], 2)[0]:
                     raise TimeoutError("late suffix")
                 output.extend(peer.recv(1))
-                keys = b"[Ap"
+                keys = b"[A\xc3Xp"
             if scenario == "pager":
                 keys = b"x=qp"
             if scenario == "choices":

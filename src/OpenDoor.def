@@ -247,3 +247,5 @@ EXPORTS
    od_can_page=_od_can_page@0 @241
    _od_is_stream_socket@4=_od_is_stream_socket@4 @242
    od_is_stream_socket=_od_is_stream_socket@4 @243
+   _od_get_input_time@8=_od_get_input_time@8 @244
+   od_get_input_time=_od_get_input_time@8 @245

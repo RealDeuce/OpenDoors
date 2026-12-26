@@ -252,6 +252,10 @@ try {
         for (int i = 0; i < 10; ++i) { d.sleep(10ms); d.poll(); }
         for (auto c : std::u32string_view(U"\x1b[A"))
             assert(d.poll_input().value().event.value == key(c));
+        try { (void)d.poll_input(); assert(false); }
+        catch (const error& ex) { assert(ex.code() == errc::encoding); }
+        e = d.poll_input();
+        assert(e && e->event.value == key(U'X') && e->arrival >= 250ms);
     }
     if (scenario == "literal" || scenario == "fallback") {
         bool graphics = scenario == "literal";

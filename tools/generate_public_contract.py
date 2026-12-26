@@ -79,6 +79,7 @@ def function_evidence(name: str) -> list[str]:
         "od_select": "input.interactive",
         "od_pause": "input.interactive",
         "od_poll_input": "input.interactive",
+        "od_get_input_time": "input.interactive",
         "od_get_geometry": "terminal.screen",
         "od_terminal_fits": "terminal.screen",
         "od_display_name": "terminal.screen",

@@ -2,11 +2,13 @@
 #include <thread>
 
 using namespace opendoors;
+static_assert(sizeof(detail::decoder) == 20 && alignof(detail::decoder) == alignof(unsigned));
 static tODControl control{};
 static std::string_view scenario;
 static int exits, starts;
 
 static std::span<const detail::sample> samples;
+static DWORD stamp = 2;
 extern "C" BOOL ODCALL od_get_input(tODInputEvent* input, tODMilliSec, WORD)
 {
     CHECK(!samples.empty());
@@ -20,9 +22,14 @@ extern "C" BOOL ODCALL od_get_input(tODInputEvent* input, tODMilliSec, WORD)
 extern "C" BOOL ODCALL od_poll_input(tODInputEvent* input, WORD flags, DWORD* seconds, WORD* fraction)
 {
     CHECK(flags == GETIN_RAWCTRL);
-    *seconds = 2;
-    *fraction = 17;
+    *seconds = stamp;
+    *fraction = stamp ? 17 : 0;
     return od_get_input(input, 0, flags);
+}
+extern "C" void ODCALL od_get_input_time(DWORD* seconds, WORD* fraction)
+{
+    *seconds = stamp;
+    *fraction = stamp ? 17 : 0;
 }
 extern "C" BOOL ODCALL od_get_input_until(tODInputEvent*, DWORD, WORD, WORD)
 {
@@ -63,6 +70,24 @@ static void interleaved_lines(door& d)
     CHECK(timed && timed->event.value == key(U'W'));
     CHECK(timed->arrival == std::chrono::milliseconds(2017));
     CHECK(samples.empty());
+
+    control.od_cp437_to_utf8_out = TRUE;
+    constexpr detail::sample broken[]{{true, false, 0xc3}, {true, false, 'X'}};
+    for (auto at : {2u, 0u, 3u}) {
+        stamp = at;
+        samples = broken;
+        try {
+            if (at == 3) (void)d.poll_event();
+            else (void)d.poll_input();
+            CHECK(false);
+        }
+        catch (const error& e) { CHECK(e.code() == errc::encoding); }
+        stamp = 9;
+        timed = d.poll_input();
+        CHECK(timed && timed->event.value == key(U'X'));
+        CHECK(timed->arrival == std::chrono::milliseconds(at ? at * 1000 + 17 : 0));
+        CHECK(samples.empty());
+    }
 }
 
 extern "C" tODControl* ODCALL od_control_get() { return &control; }

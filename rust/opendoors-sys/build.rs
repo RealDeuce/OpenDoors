@@ -207,6 +207,7 @@ const REQUIRED_SYMBOLS: &[&str] = &[
     "od_select",
     "od_pause",
     "od_poll_input",
+    "od_get_input_time",
     "od_get_geometry",
     "od_terminal_fits",
     "od_display_name",

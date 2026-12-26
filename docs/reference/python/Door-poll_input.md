@@ -21,8 +21,8 @@ Clear input to discard unfinished sequences.
 Arrival uses the session clock and records when OpenDoors queued the
 last byte of a key. The kernel must run to observe incoming data. This
 time can precede consumption and can follow transmission by the caller.
-A byte replayed entirely from the binding after malformed UTF-8 can
-have a zero timestamp. A completed UTF-8 character uses its final byte.
+A key replayed after malformed UTF-8 keeps its original arrival time.
+Zero is a valid arrival time at the start of a session.
 
 ## Return value
 

@@ -354,6 +354,14 @@ func main() {
 					panic("late continuation")
 				}
 			}
+			if _, _, err := d.PollInput(); !errors.Is(err, od.ErrEncoding) {
+				panic("interrupted character")
+			}
+			e, ok, err = d.PollInput()
+			check(err)
+			if !ok || e.Event.Key.Rune != 'X' || e.Arrival < 250*time.Millisecond {
+				panic("replay timestamp")
+			}
 		}
 		if scenario == "literal" || scenario == "fallback" {
 			graphics := scenario == "literal"

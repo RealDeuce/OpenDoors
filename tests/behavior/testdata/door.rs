@@ -363,6 +363,10 @@ fn main() -> Result<()> {
         for c in "\x1b[A".chars() {
             assert_eq!(d.poll_input()?.unwrap().event.key, opendoors::Key::Char(c));
         }
+        assert!(matches!(d.poll_input(), Err(opendoors::Error::Encoding)));
+        let e = d.poll_input()?.unwrap();
+        assert_eq!(e.event.key, opendoors::Key::Char('X'));
+        assert!(e.arrival >= Duration::from_millis(250));
     }
     if scenario == "literal" || scenario == "fallback" {
         let graphics = scenario == "literal";

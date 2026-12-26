@@ -749,6 +749,14 @@ BOOL ODReadInput(tODInputEvent *event,
    return TRUE;
 }
 
+/* Copy immediately after a successful event read, before consuming more
+ * input. Never poll the kernel or disturb the diagnostic from that read. */
+ODAPIDEF void ODCALL od_get_input_time(DWORD *seconds, WORD *milliseconds)
+{
+   if(seconds) *seconds = odInputArrival.dwSeconds;
+   if(milliseconds) *milliseconds = odInputArrival.wMilliseconds;
+}
+
 ODAPIDEF BOOL ODCALL od_poll_input(tODInputEvent *event, WORD flags,
    DWORD *seconds, WORD *milliseconds)
 {
