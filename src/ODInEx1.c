@@ -2637,8 +2637,8 @@ read_dorinfox:
           if(szIFTemp[0]=='C' && szIFTemp[1]=='O' && szIFTemp[2]=='M' && szIFTemp[4]==':')
           {                            /* GAP style DOOR.SYS */
              BOOL bComplete;
-#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
              ODStringCopy(szOriginalCommLine, szIFTemp, sizeof(szOriginalCommLine));
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
              if(!bInherited)
 #endif
              {
