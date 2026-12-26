@@ -49,10 +49,13 @@ for an executable in any of these languages.
 
 ## Sherlock
 
-* Calculate the game's allowance after login. A positive allowance installs
-  the door timer. **Zero clears it.** Refuse play directly when the player has
-  already used today's allowance. A warning threshold of five minutes fires
-  on the next check if fewer than five minutes are available.
+* Sherlock's deadline is relative to session startup. Subtract
+  [elapsed session time](../reference/go/Door-Elapsed.md) before setting
+  the [door timer](../reference/go/Door-SetDoorTimeLimit.md), which starts
+  when set. Use whole seconds. Refuse play if the allowance is exhausted
+  or less than one whole second remains. **Zero clears the timer.**
+  For Sherlock's warning policy, pass a zero warning threshold when
+  five minutes or less remain to avoid an immediate warning.
 * Try expiry inside `PageSysop`. Check `LastExitInfo` for `ReasonDoorLimit`.
   After five charged minutes from a 45-minute file with a 20-minute cap,
   expect 40 minutes back. Use `SetTimeRemaining` only for actual balance changes.
@@ -65,6 +68,8 @@ for an executable in any of these languages.
 * Test a disconnect during an investigation. Protect the post-session rating
   update with a [dedicated lock file](multinode.md#independent-file-locks).
   All cooperating programs need to use the same locking convention.
+  Repeat the [BBSDEV caller trials](../development/behavior-audit.md#scripted-caller-results)
+  alongside the separate DOOR32 tests for Telnet negotiation.
 * Use `ConfigEx.RegisterFlags` on the application's flag set. Probe an
   untyped numeric endpoint only if the launcher guarantees it is a device
   or a connected stream. The probe cannot tell raw data from Telnet.

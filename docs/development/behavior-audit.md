@@ -284,8 +284,13 @@ The port identified three follow-ups for review under the
 
 #### Phase 3 feedback from Sherlock
 
-Sherlock's first Go report covers `dcc9001e982c` on FreeBSD/amd64 with
-Go 1.26.12. The game pins that revision and its local workspace points
+Sherlock reports that all seven original requests have public APIs.
+The port adopted independent locks and handle detection. It tried the
+door timer, input readers and pager separately and still uses its own
+timing and input code in play.
+
+The Go trial covers `dcc9001e982c` on FreeBSD/amd64 with Go 1.26.12.
+The game pins that revision and its local workspace points
 to the OpenDoors checkout. The port removed four platform files and 82
 production lines. It reports identical instruction and menu transcripts
 to its 6.4.0 build for local and DOOR32 callers. The migrated game still
@@ -302,7 +307,19 @@ uses its own input deadlines and records an unfinished rated case on expiry.
   launch choices independently of program defaults. A local BBS caller
   with a drop file still plays a rated game.
 
-The port separately tried a two-second [door allowance](../reference/go/Door-SetDoorTimeLimit.md)
+##### Adoption priorities
+
+The first two changes need testing together. Sherlock currently ends a
+read to print its warning. Starting a new read loses the partial line.
+The trial should deliver the warning inside the original read, accept
+more input and return the complete answer without echoing hidden text.
+
+1. Customize door warning and expiry messages during native operations.
+2. Allow permissive CP437 editing while the door timer remains active.
+3. Allow pauses without a newline and preserve Telnet CRLF in the pager.
+4. Exercise type-2 DOOR32 callers with the shared testing harness.
+
+The port tried a two-second [door allowance](../reference/go/Door-SetDoorTimeLimit.md)
 with a five-minute warning. It warned immediately and expired inside the
 operator page prompt with `ReasonDoorLimit`, errorlevel 3 and all 45 BBS
 minutes intact. Sherlock needs custom warning and expiry text during
@@ -320,7 +337,27 @@ line so it can erase the prompt. Review this alongside Potshop's color request.
 Sherlock counts the first line after a pause differently. With six rows
 and four header lines, the library pauses after lines 2 and 8 and Sherlock
 after 2 and 9. The game owns that convention, its TIM schedule's inclusive
-closing second and the case menu's editor command.
+closing second and the case menu's editor command. Its case descriptions
+also accept an edited, echoed line at a pause, even after the final page.
+The game keeps its screen wrapper, CP437 formatting, batched editor
+output and post-session logging.
+
+##### Scripted caller results
+
+Sherlock used Python's [`run_door`](../reference/python/testing.md) to
+drive the Go executable with `--node 1` and a BBSDEV caller at security
+50 using ANSI and IBM437. The port reported the following results.
+
+| Trial | Rating | Saved state |
+| --- | --- | --- |
+| Solve case 1 | 1000 | One 174-byte player record, case 1 marked, bulletin updated |
+| Disconnect at the first investigation prompt | 0 | One 174-byte player record, case 1 marked, bulletin updated |
+
+Retain the separate Go subprocess tests until the harness can launch
+both a type-2 DOOR32 file and the same caller with a positional handle.
+The latter requires passing the actual inherited socket number in the
+game's arguments. Check for the opening `FF FD 05` in the raw transcript.
+An explicit `--socket` would suppress Telnet and invalidate this test.
 
 ##### Telnet pager reproduction
 
