@@ -55,6 +55,15 @@ void utm_ODApplyOverrides(void)
 #define UT_CUSTOM_MOCK_ODInitReadBBSDevDropFile
 #define UT_CUSTOM_MOCK_ODInitReadExitInfo
 #define UT_CUSTOM_MOCK_ODInitReadSFDoorsDAT
+#ifdef ODPLAT_NIX
+#define UT_CUSTOM_MOCK_ODExitCompanion
+static BOOL ut_no_companion;
+static BOOL utm_ODExitCompanion(char *path)
+{
+   UT_ASSERT_NOT_NULL(path);
+   return !ut_no_companion;
+}
+#endif
 #define UT_CUSTOM_MOCK_ODBuildDropPath
 #define UT_CUSTOM_MOCK_ODConfiguredDropPath
 #define UT_CUSTOM_MOCK_ODStoreDropPath
@@ -1930,6 +1939,14 @@ static void reads_exitinfo_and_sf_variants(void)
 
    prepare_dorinfo();
    ut_found = FOUND_EXITINFO_BBS;
+#ifdef ODPLAT_NIX
+   ut_no_companion = TRUE;
+   utt_od_init();
+   UT_ASSERT_EQ_INT(NO_DOOR_FILE, od_control.od_info_type);
+   ut_no_companion = FALSE;
+   prepare_dorinfo();
+   ut_found = FOUND_EXITINFO_BBS;
+#endif
    ut_exitinfo_succeeds = FALSE;
    utt_od_init();
    UT_ASSERT_EQ_UINT(1, ut_exitinfo_calls);

@@ -221,11 +221,10 @@ Verify the transport, node, caller fields, EOF handling, reservation
 identity and writeback.
 
 The follow-up identified a DoorWay round-trip defect. The native writer
-emits `-1` for a zero-baud port. Inspection requires a leading digit and
-ordinary startup subtracts the character `1` from the first byte. Exercise
-both readers against the writer's output and check for a local session.
-Also test a Unix EXITINFO.BBS with a mixed-case DORINFO1.DEF in the same
-directory. The current lookup constructs a lowercase basename.
+emits `-1` for a zero-baud port. Both startup paths now check for a local
+session and inspect the writer's output in the DoorWay acceptance tests.
+The EXITINFO.BBS test uses a mixed-case DORINFO1.DEF. Unix owner tests
+also exercise missing and duplicate companions and directory errors.
 
 Iron Ox wants to retain its DOS byte-range locking, nested save loop,
 keyboard dispatch and freshness rules. Its remaining library requests

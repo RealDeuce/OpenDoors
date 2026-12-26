@@ -8,6 +8,8 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Unix now resolves the DORINFO1.DEF companion of EXITINFO.BBS
+  case-insensitively and rejects ambiguous matches.
 - Fixed DoorWay DOOR.SYS inspection and startup for the local port
   marker `-1` written by OpenDoors.
 - Switched the session clock on Unix and Windows to monotonic time for

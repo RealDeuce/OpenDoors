@@ -53,6 +53,10 @@ different working directory should accept the information path from the BBS
 launch command or configuration rather than assuming that the BBS directory is
 current.
 
+An `EXITINFO.BBS` record requires a `DORINFO1.DEF` companion in its own
+directory. Unix accepts mixed-case spellings. A missing companion or two
+case variants of its name follow the ordinary drop-file failure path.
+
 After reading `DOOR.SYS`, OpenDoors checks the same directory for a
 [Wildcat companion file](../../guides/launcher-options.md#wildcat-companion-files)
 before applying [explicit overrides](od_set_overrides.md) and opening the

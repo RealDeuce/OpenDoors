@@ -411,7 +411,7 @@ static int TestExitInfoSize(size_t size, BYTE expected_type)
    FILE *file;
    unsigned char calls[4];
    if(!WriteCanonicalExitInfo(size) ||
-      !WriteLines("dorinfo1.def", dorinfo,
+      !WriteLines(expected_type == EXITINFO ? "DorInfo1.DeF" : "dorinfo1.def", dorinfo,
          sizeof(dorinfo) / sizeof(dorinfo[0])))
       return(0);
    result = RunDropFile("exitinfo.bbs", expected_type, "Fixture Caller",
@@ -463,6 +463,7 @@ static void Cleanup(void)
    remove("SYSINFO.DAT");
    remove("USERINFO.DAT");
    remove("dorinfo1.def");
+   remove("DorInfo1.DeF");
    remove("chain.txt");
    remove("sfdoors.dat");
    remove("door.sys");

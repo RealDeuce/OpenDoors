@@ -88,6 +88,8 @@
 
 #include "OpenDoor.h"
 #ifdef ODPLAT_NIX
+#include <dirent.h>
+#include <errno.h>
 #include <locale.h>
 #include <limits.h>
 #include <termios.h>
@@ -1652,6 +1654,42 @@ static tODLegacyStream *ODLegacyOpen(tODLegacyStream *s, const char *path)
 
 /* The existing readers expect text-mode lines including LF. Consume a
  * complete saved field even if the legacy destination is shorter. */
+#ifdef ODPLAT_NIX
+/* EXITINFO.BBS and DORINFO1.DEF have equal length basenames. Resolve
+ * only this sibling and reject case collisions even with an exact match. */
+static BOOL ODExitCompanion(char *path)
+{
+   char *name = path + strlen(path) - 12;
+   DIR *dir;
+   struct dirent *entry;
+   BOOL found = FALSE;
+
+   *name = '\0';
+   dir = opendir(*path ? path : ".");
+   if(!dir) return FALSE;
+   for(;;)
+   {
+      errno = 0;
+      entry = readdir(dir);
+      if(!entry)
+      {
+         if(errno) found = FALSE;
+         break;
+      }
+      if(stricmp(entry->d_name, "dorinfo1.def")) continue;
+      if(found)
+      {
+         found = FALSE;
+         break;
+      }
+      strcpy(name, entry->d_name);
+      found = TRUE;
+   }
+   closedir(dir);
+   return found;
+}
+#endif
+
 static char *ODLegacyGets(char *out, int size, tODLegacyStream *s)
 {
    const char *field;
@@ -2311,7 +2349,11 @@ read_legacy:
 
          /* EXITINFO.BBS and its companion have equal length basenames. */
          szDropFilePath = ODBuildDropPath("", szExitinfoBBSPath);
+#ifdef ODPLAT_NIX
+         if(!ODExitCompanion(szDropFilePath)) goto DropFileFail;
+#else
          strcpy(szDropFilePath + strlen(szDropFilePath) - 12, "dorinfo1.def");
+#endif
          if((pfDropFile = ODLegacyOpen(&input, szDropFilePath)) == NULL)
          {
             goto DropFileFail;
