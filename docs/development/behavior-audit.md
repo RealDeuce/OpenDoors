@@ -184,7 +184,91 @@ For example, Python's `with_reservation` defaults to a poll and C++'s
 The port reports describe the checkout each maintainer tried. The
 [updated migration examples](../guides/porting-6.5.md) and
 [verification results](roadmap-6.5.md#handoff-for-phase-3) cover subsequent
-changes. The application trials remain open.
+changes. See the [latest reports](#trials-of-67fda28) for results from
+the subsequent round.
+
+### Trials of 67fda28
+
+The following FreeBSD results come from the maintainers. Windows
+remains unverified. The CHAIN.TXT fix in `b26d927` follows these trials.
+
+**Iron Ox** passed 43 tests. Enrollment and returning-player transcripts
+matched byte for byte. Both socket formats preserved quit and disconnect
+behavior. The game removed temporary links and environment changes,
+adopted the RIP, stdio and Wildcat controls, and confirmed that disabling
+writeback preserves the files and exit snapshot. TriBBS now writes a
+reusable 20-line record.
+
+* The `chain` and `inspect-chain` native acceptance tests reproduced
+  rejection of line 16 after writeback. They now verify padded
+  `2760.00` and the eight characters of `01/01/80` on line 8. Repeat
+  with Iron Ox's own file. No recovery of previously truncated dates
+  is possible from the shortened field alone.
+* A DOOR32 type-1 descriptor is outside the stdio option's contract.
+  Review a separate way to classify an inherited Unix serial connection
+  as local before reservations start. Preserve the descriptor for I/O,
+  leave the caller and node intact and check EOF, writeback and
+  descriptor ownership. Keep remote sockets and Telnet unaffected.
+* Strict DOOR32 inspection requires eleven lines and an account number.
+  Evaluate opt-in compatibility with trailing lines or a blank number
+  separately. A missing identifier must remain distinguishable from
+  account zero. Keep freshness, DOS conversions, byte-range locking,
+  selective writeback and the save loop in Iron Ox.
+
+**Sherlock** removed its timer and input wrapper. Trials confirmed the
+300 versus 301 second warning boundary, uninterrupted editing, hidden
+passwords and expiry during the paging prompt. Both DOOR32 launch forms
+negotiated Telnet. All tested CRLF splits passed, including repeated
+finish after a bare CR. The game keeps its line counting and form feed
+rules. Missing and unwritable directories produced OS errors, while
+contention produced a timeout.
+
+The maintainer reported no blocker. The probe `08 7F 1B 5B 41 01 5A`
+returned `08 01 5A` on BBSDEV and DOOR32. The decoder turns DEL and Up
+into extended keys. The [character reader](../reference/go/Door-ReadChar.md)
+skips both. Review an opt-in CP437 character filter that skips
+unrepresentable input before echo, preserves the deadline and leaves
+Unicode reads and bounded integer validation unchanged.
+
+**Potshop** passed 63 tests on Python 3.12. All five changes were
+adopted. The title went from 58 to 26 ANSI color commands. Color
+restoration, visible text and plain output matched expectations.
+
+| ANSI transcript bytes | Original | First port | 67fda28 |
+| --- | ---: | ---: | ---: |
+| Title and quit | 1,645 | 1,932 | 1,642 |
+| Play and quit | 3,200 | 3,868 | 3,214 |
+| Play, help and quit | 6,310 | 7,376 | 6,370 |
+
+The game fetched eight rivals at a time and verified index 65,537 on a
+short final page, navigation and Escape. The [extra-row technique](../reference/python/Door-select_page.md#example)
+avoids a separate count. Both spellings of Renée rendered correctly.
+The game chose Player for an unrepresentable name. The decoded transcript
+checks include a DOOR32 Telnet caller. The maintainer reported no blocker.
+
+**BBSGolf32** removed 274 net lines including the Unix editor terminal
+implementation. The FreeBSD trial passed 13 installation checks,
+all four courses, saved rounds, scoring, economy, three rendering modes,
+split arrows during animation, eight simultaneous callers, crash
+recovery, maintenance exclusion and editor handoff. Linux, Windows and
+PostgreSQL remain unverified.
+
+* Both `inspect-gap` and `inspect-wildcat` reproduced rejection when the
+  other DOOR.SYS layout came first. The selected filename now accepts
+  any requested layout. A single-format mismatch remains an error.
+* The standalone Unix terminal now recognizes split SS3 End. Tests
+  exercise DEL and Ctrl-H as the terminal's erase setting and check
+  forward Delete separately. A public C++ probe checked both the
+  discovery and standalone input paths.
+* Golf's indexed clubhouse took 4,613 bytes at 80×24 and 8,400 at
+  160×48. Test an explicit canvas origin with the same logical grid,
+  including moves, clipping, resize and ownership of the old area.
+  Compare bytes for initial and incremental frames separately.
+* Consider exposing the active presentation backend's color and
+  character capabilities. Windows direct cell fallback uses classic
+  colors. Confirm the chosen mode on a real console. For a C++
+  `try_lock` convenience, only contention should yield an empty
+  result. Filesystem errors must remain distinguishable.
 
 ### Session-independent file locks
 

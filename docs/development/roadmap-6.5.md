@@ -64,19 +64,22 @@ implemented, documented and verified across the applicable interfaces.
 This includes small refinements even when the reporting door can ship
 without them.
 
-| Port | Feedback | Focus of the next trial |
+The [latest trials](behavior-audit.md#trials-of-67fda28) used `67fda28`
+on FreeBSD. All four maintainers have reported back.
+
+| Port | Status | Remaining review |
 | --- | --- | --- |
-| [Iron Ox](behavior-audit.md#phase-3-feedback-from-the-rust-port) (Rust) | Follow-up received | Keep the stdio caller, choose local behavior explicitly and control companion files, RIP startup and writeback. |
-| [Sherlock](behavior-audit.md#phase-3-feedback-from-sherlock) (Go) | Follow-up received | Replace the game timer and most input handling together. Compare Telnet transcripts, ratings and lock diagnostics. |
-| [Potshop](behavior-audit.md#phase-3-feedback-from-the-python-port) (Python) | Follow-up received | Measure color output, try styled prompts and lazy menus, check names, numeric validation and multiplayer transcripts. |
-| [BBSGolf32](behavior-audit.md#phase-3-feedback-from-bbsgolf32) (C++) | Follow-up received | Validate timing before relying on it for shots. Try inspected launch, compatible locks, retained rendering and standalone terminal ownership. |
+| [Iron Ox](behavior-audit.md#phase-3-feedback-from-the-rust-port) | 43 tests passed | Retry CHAIN.TXT after `b26d927`. Review inherited Unix serial classification and optional DOOR32 compatibility. |
+| [Sherlock](behavior-audit.md#phase-3-feedback-from-sherlock) | No blocker reported | Remote DEL behavior documented. Consider optional CP437 filtering for single characters. |
+| [Potshop](behavior-audit.md#phase-3-feedback-from-the-python-port) | 63 tests passed, no blocker reported | Lower-bound totals documented and tested. |
+| [BBSGolf32](behavior-audit.md#phase-3-feedback-from-bbsgolf32) | Gameplay and local handoff passed | Retry DOOR.SYS ordering and editor keys. Review canvas origin, effective capabilities and C++ lock contention. |
 
 ## Phase 3 implementation plan
 
 All eight stages have implementations and local verification for the
 [next feedback round](#handoff-for-phase-3). Each stage records the
-initial failures and the checks that passed. Installation on target
-systems and acceptance in the four applications remain open.
+initial failures and the checks that passed. Target-specific verification
+and review of the latest port feedback remain open.
 
 Preserve public layouts, defaults and existing entry points. Prefer
 additive accessors and explicit options. Verify shared behavior through
@@ -381,7 +384,7 @@ with and without a positional handle, decoded text and timeout cleanup.
 Use the [porting guide](../guides/porting-6.5.md) to try the same revision
 in Iron Ox, Sherlock, Potshop and BBSGolf32. Record the revision, platform,
 which workarounds remain and any changed transcripts or file values.
-Keep all four application reviews open until the maintainers report back.
+Review outstanding items in the [trial table](#phase-3-release-criteria) before release preparation.
 
 ### Phase 3 library checks
 

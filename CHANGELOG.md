@@ -8,6 +8,11 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Fixed ordered DOOR.SYS discovery when the first requested layout
+  differs from another allowed layout in the file.
+- Added SS3 End recognition. The Unix standalone editor treats DEL as
+  Backspace when configured as the terminal erase character. Remote
+  DEL continues to decode as extended Delete.
 - Fixed CHAIN.TXT round trips. Inspection accepts the writer's padded
   whole seconds ending in `.00`, startup preserves the full eight-character
   date and 16-bit builds convert time using long arithmetic.

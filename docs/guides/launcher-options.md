@@ -156,7 +156,9 @@ Use this option only when the application already knows that standard
 I/O is local. A zero rate alone can mean an unknown stream speed.
 The reservation uses local identity even on a numbered node. Input
 continues over the pipe. The default for a numbered port still treats
-EOF as a disconnect. Carrier notification remains available.
+EOF as a disconnect. Carrier notification remains available. A DOOR32 type-1 caller supplies
+an inherited serial descriptor. The stdio option rejects that connection
+even at zero baud.
 
 ## Inspecting a caller
 
@@ -182,6 +184,11 @@ modification times or take ownership of any connection.
 
 ### Validate before opening
 
+DOOR32 inspection requires exactly eleven lines and a decimal account
+number. Legacy startup can ignore trailing lines and interpret an empty
+account number as zero. A door that depends on a stable account identity
+should check the original number before admitting the caller.
+
 Use [the C accessor](../reference/api/od_get_dropfile_source.md),
 `record.source()` in C++, Rust or Python, or
 [record.Source()](../reference/go/DropRecord-Source.md) in Go. For
@@ -201,9 +208,12 @@ for the original units and representations.
 
 ### Choosing a format
 
-Search considers only recognized filenames. The first format with a
-match wins. A duplicate, malformed record or read error stops the search
-even if a later format has a usable file. An explicit read accepts any
+Search ranks recognized filenames by the first matching format.
+GAP, Wildcat and DoorWay share DOOR.SYS. The first of those formats
+in the list ranks the filename. The parsed layout can match any
+requested format. For example, requesting GAP then Wildcat accepts
+a Wildcat file. Requesting only GAP rejects it. A duplicate at the
+winning rank, malformed record or read error stops the search. An explicit read accepts any
 basename and validates the requested layout. A nonstandard DORINFO
 filename supplies no node.
 
