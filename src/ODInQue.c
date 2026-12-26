@@ -37,6 +37,7 @@
 
 #define BUILDING_OPENDOORS
 
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -50,8 +51,8 @@
 #include "ODSync.h"
 
 
-/* The queue holds the byte event prefix only. ODReadInput decodes the
- * character on removal, so dwCodePoint needs no space in the DOS ring. */
+/* Only copy the common byte prefix. Decoding happens after dequeue.
+ * The private stamp belongs to the ring slot, never to the public ABI. */
 typedef struct
 {
    tODInputEventType EventType;
@@ -59,10 +60,15 @@ typedef struct
    char chKeyPress;
 } tQueuedEvent;
 
+tODInputDeadline odInputArrival;
+
 /* Input queue handle structure. */
 typedef struct
 {
    tQueuedEvent *paEvents;
+   /* Keep each allocation within the original DOS segment limit. */
+   DWORD *seconds;
+   WORD *millis;
    INT nQueueEntries;
    INT nInIndex;
    INT nOutIndex;
@@ -115,6 +121,8 @@ tODResult ODInQueueAlloc(tODInQueueHandle *phInQueue, INT nInitialQueueSize)
    tQueuedEvent *pInputQueue = NULL;
    tODResult Result = kODRCNoMemory;
    size_t nQueueBytes;
+   DWORD *seconds = NULL;
+   WORD *millis = NULL;
 
    ASSERT(phInQueue != NULL);
 
@@ -142,6 +150,14 @@ tODResult ODInQueueAlloc(tODInQueueHandle *phInQueue, INT nInitialQueueSize)
    pInputQueue = calloc(1, nQueueBytes);
    if(pInputQueue == NULL) goto CleanUp;
 
+   /* Checking the larger array also bounds the WORD allocation. */
+   if(!ODSizeMultiply((size_t)nInitialQueueSize, sizeof(DWORD), &nQueueBytes))
+      goto CleanUp;
+   seconds = calloc((size_t)nInitialQueueSize, sizeof(DWORD));
+   if(!seconds) goto CleanUp;
+   millis = calloc((size_t)nInitialQueueSize, sizeof(WORD));
+   if(!millis) goto CleanUp;
+
    /* Create semaphores if this is a multithreaded platform. */
 #ifdef OD_THREAD_SUPPORT
    if(ODSemaphoreAlloc(&pInputQueueInfo->hItemCountSemaphore, 0,
@@ -158,6 +174,8 @@ tODResult ODInQueueAlloc(tODInQueueHandle *phInQueue, INT nInitialQueueSize)
 
    /* Initialize input queue information structure. */
    pInputQueueInfo->paEvents = pInputQueue;
+   pInputQueueInfo->seconds = seconds;
+   pInputQueueInfo->millis = millis;
    pInputQueueInfo->nQueueEntries = nInitialQueueSize;
    pInputQueueInfo->nInIndex = 0;
    pInputQueueInfo->nOutIndex = 0;
@@ -183,8 +201,10 @@ CleanUp:
 #endif /* OD_THREAD_SUPPORT */
 
 #ifdef OD_THREAD_SUPPORT
-      if(pInputQueue != NULL) free(pInputQueue);
+      if(millis) free(millis);
 #endif
+      if(seconds) free(seconds);
+      if(pInputQueue != NULL) free(pInputQueue);
       if(pInputQueueInfo != NULL) free(pInputQueueInfo);
       *phInQueue = ODPTR2HANDLE(NULL, tInputQueueInfo);
    }
@@ -219,6 +239,8 @@ void ODInQueueFree(tODInQueueHandle hInQueue)
    /* Deallocate the input queue itself. */
    ASSERT(pInputQueueInfo->paEvents != NULL);
    free(pInputQueueInfo->paEvents);
+   free(pInputQueueInfo->seconds);
+   free(pInputQueueInfo->millis);
 
    /* Deallocate port information structure. */
    free(pInputQueueInfo);
@@ -299,8 +321,10 @@ tODResult ODInQueueAddEvent(tODInQueueHandle hInQueue,
 
    /* Otherwise, add the new event to the input queue. */
    memcpy(&pInputQueueInfo->paEvents[pInputQueueInfo->nInIndex], pEvent,
-      sizeof(tQueuedEvent));
+      offsetof(tODInputEvent, btFlags));
 
+   ODSessionTimeGet(&pInputQueueInfo->seconds[pInputQueueInfo->nInIndex],
+      &pInputQueueInfo->millis[pInputQueueInfo->nInIndex]);
    OD_IN_QUEUE_RECORD_CONTROL_KEY(pEvent);
 
    /* Update queue in index. */
@@ -350,7 +374,9 @@ tODResult ODInQueueAddEvents(tODInQueueHandle hInQueue,
    for(nEvent = 0; nEvent < nEvents; ++nEvent)
    {
       memcpy(&pInputQueueInfo->paEvents[pInputQueueInfo->nInIndex],
-         &paEvents[nEvent], sizeof(tQueuedEvent));
+         &paEvents[nEvent], offsetof(tODInputEvent, btFlags));
+      ODSessionTimeGet(&pInputQueueInfo->seconds[pInputQueueInfo->nInIndex],
+         &pInputQueueInfo->millis[pInputQueueInfo->nInIndex]);
       OD_IN_QUEUE_RECORD_CONTROL_KEY(&paEvents[nEvent]);
       pInputQueueInfo->nInIndex = (pInputQueueInfo->nInIndex + 1)
          % pInputQueueInfo->nQueueEntries;
@@ -429,7 +455,9 @@ tODResult ODInQueueCommitReservedEvent(tODInQueueHandle hInQueue,
    --pInputQueueInfo->nReservedEntries;
    pInputQueueInfo->nLastActivityTime = time(NULL);
    memcpy(&pInputQueueInfo->paEvents[pInputQueueInfo->nInIndex], pEvent,
-      sizeof(tQueuedEvent));
+      offsetof(tODInputEvent, btFlags));
+   ODSessionTimeGet(&pInputQueueInfo->seconds[pInputQueueInfo->nInIndex],
+      &pInputQueueInfo->millis[pInputQueueInfo->nInIndex]);
    OD_IN_QUEUE_RECORD_CONTROL_KEY(pEvent);
    pInputQueueInfo->nInIndex = (pInputQueueInfo->nInIndex + 1)
       % pInputQueueInfo->nQueueEntries;
@@ -616,7 +644,9 @@ tODResult ODInQueueGetNextEvent(tODInQueueHandle hInQueue,
 #endif
    /* Copy next input event from the queue into the caller's structure. */
    memcpy(pEvent, &pInputQueueInfo->paEvents[pInputQueueInfo->nOutIndex],
-      sizeof(tQueuedEvent));
+      offsetof(tODInputEvent, btFlags));
+   odInputArrival.dwSeconds = pInputQueueInfo->seconds[pInputQueueInfo->nOutIndex];
+   odInputArrival.wMilliseconds = pInputQueueInfo->millis[pInputQueueInfo->nOutIndex];
    pEvent->btFlags = 0;
    pEvent->dwCodePoint = 0;
 

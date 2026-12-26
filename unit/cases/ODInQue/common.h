@@ -1,5 +1,7 @@
 static tInputQueueInfo ut_queue;
 static tQueuedEvent ut_events[4];
+static DWORD ut_seconds[4];
+static WORD ut_millis[4];
 #ifdef OD_THREAD_SUPPORT
 static char ut_semaphore_token;
 #endif
@@ -9,6 +11,8 @@ static tODInQueueHandle ut_queue_handle(INT entries, INT input, INT output)
    memset(&ut_queue, 0, sizeof(ut_queue));
    memset(ut_events, 0, sizeof(ut_events));
    ut_queue.paEvents = ut_events;
+   ut_queue.seconds = ut_seconds;
+   ut_queue.millis = ut_millis;
    ut_queue.nQueueEntries = entries;
    ut_queue.nInIndex = input;
    ut_queue.nOutIndex = output;

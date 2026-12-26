@@ -14,6 +14,7 @@
 
 static tInputQueueInfo ut_info_storage;
 static tQueuedEvent ut_event_storage[8];
+static unsigned ut_calls, ut_failure, ut_seconds_frees, ut_millis_frees;
 static BOOL ut_size_fails;
 static BOOL ut_info_allocation_fails;
 static BOOL ut_event_allocation_fails;
@@ -31,6 +32,7 @@ static void reset_alloc_fixture(void)
 {
    memset(&ut_info_storage, 0xa5, sizeof(ut_info_storage));
    memset(ut_event_storage, 0xa5, sizeof(ut_event_storage));
+   ut_calls = ut_failure = ut_seconds_frees = ut_millis_frees = 0;
    ut_size_fails = FALSE;
    ut_info_allocation_fails = FALSE;
    ut_event_allocation_fails = FALSE;
@@ -48,13 +50,13 @@ static void reset_alloc_fixture(void)
 int utm_ODSizeMultiply(size_t left, size_t right, size_t *result)
 {
    UT_ASSERT_EQ_UINT(4, left);
-   UT_ASSERT_EQ_UINT(sizeof(tQueuedEvent), right);
+   UT_ASSERT(right == sizeof(tQueuedEvent) || right == sizeof(DWORD));
    UT_ASSERT(right < sizeof(tODInputEvent));
 #ifdef ODPLAT_DOS
    UT_ASSERT(right <= 4);
 #endif
    UT_ASSERT_NOT_NULL(result);
-   if(ut_size_fails) return FALSE;
+   if(ut_size_fails || (ut_failure == 9 && ut_calls)) return FALSE;
    *result = left * right;
    return TRUE;
 }
@@ -67,6 +69,14 @@ void *utm_malloc(size_t size)
 
 void *utm_calloc(size_t count, size_t size)
 {
+   ++ut_calls;
+   if(ut_calls == ut_failure) return NULL;
+   if(ut_calls > 1)
+   {
+      UT_ASSERT_EQ_UINT(4, count);
+      UT_ASSERT_EQ_UINT(ut_calls == 2 ? sizeof(DWORD) : sizeof(WORD), size);
+      return ut_calls == 2 ? (void *)ut_seconds : (void *)ut_millis;
+   }
    UT_ASSERT_EQ_UINT(1, count);
    UT_ASSERT_EQ_UINT(4 * sizeof(tQueuedEvent), size);
    if(ut_event_allocation_fails) return NULL;
@@ -76,7 +86,9 @@ void *utm_calloc(size_t count, size_t size)
 
 void utm_free(void *memory)
 {
-   if(memory == &ut_info_storage)
+   if(memory == ut_seconds) ++ut_seconds_frees;
+   else if(memory == ut_millis) ++ut_millis_frees;
+   else if(memory == &ut_info_storage)
       ++ut_info_frees;
    else if(memory == ut_event_storage)
       ++ut_event_frees;
@@ -201,7 +213,31 @@ static void initializes_a_queue(void)
 #endif
 }
 
+static void arrival_storage(void)
+{
+   tODInQueueHandle handle;
+   reset_alloc_fixture();
+   ut_failure = 9;
+   UT_ASSERT_EQ_INT(kODRCNoMemory, utt_ODInQueueAlloc(&handle, 4));
+   UT_ASSERT_EQ_INT(1, ut_info_frees);
+   reset_alloc_fixture();
+   ut_failure = 2;
+   UT_ASSERT_EQ_INT(kODRCNoMemory, utt_ODInQueueAlloc(&handle, 4));
+   UT_ASSERT_EQ_INT(1, ut_event_frees);
+   UT_ASSERT_EQ_INT(1, ut_info_frees);
+   reset_alloc_fixture();
+   ut_failure = 3;
+   UT_ASSERT_EQ_INT(kODRCNoMemory, utt_ODInQueueAlloc(&handle, 4));
+   UT_ASSERT_EQ_INT(1, ut_event_frees);
+   UT_ASSERT_EQ_INT(1, ut_seconds_frees);
+   UT_ASSERT_EQ_INT(0, ut_millis_frees);
+   reset_alloc_fixture();
+   UT_ASSERT_EQ_INT(kODRCSuccess, utt_ODInQueueAlloc(&handle, 4));
+   UT_ASSERT_EQ_PTR(ut_seconds,ut_info_storage.seconds);
+   UT_ASSERT_EQ_PTR(ut_millis,ut_info_storage.millis);
+}
 static const UTTestCase ut_cases[] = {
+   {"arrival storage", arrival_storage},
    {"invalid arguments", rejects_invalid_arguments},
    {"allocation failures", reports_allocation_failures_and_cleans_up},
 #ifdef OD_THREAD_SUPPORT

@@ -1,3 +1,10 @@
+#include <stddef.h>
+#define UT_CUSTOM_MOCK_ODSessionTimeGet
+void utm_ODSessionTimeGet(DWORD *seconds, WORD *ms)
+{
+   *seconds = 23;
+   *ms = 987;
+}
 #define UT_CUSTOM_MOCK_memcpy
 #define UT_CUSTOM_MOCK_time
 #define UT_CUSTOM_MOCK_ODPlatRingBell
@@ -26,7 +33,7 @@ void *utm_memcpy(void *output, const void *input, size_t size)
    unsigned char *destination = output;
    const unsigned char *source = input;
    size_t index;
-   UT_ASSERT_EQ_UINT(sizeof(tQueuedEvent), size);
+   UT_ASSERT_EQ_UINT(offsetof(tODInputEvent, btFlags), size);
    for(index = 0; index < size; ++index) destination[index] = source[index];
    ++ut_copy_calls;
    return(output);
@@ -94,6 +101,8 @@ static void appends_and_wraps_the_complete_group(void)
       utt_ODInQueueAddEvents(handle, events, 2));
    UT_ASSERT_EQ_INT(1, ut_queue.nInIndex);
    UT_ASSERT_EQ_INT('x', ut_events[3].chKeyPress);
+   UT_ASSERT_EQ_INT(23,ut_seconds[3]);
+   UT_ASSERT_EQ_INT(987,ut_millis[3]);
    UT_ASSERT_EQ_INT('P', ut_events[0].chKeyPress);
    UT_ASSERT_EQ_INT('p', chLastControlKey);
    UT_ASSERT_EQ_UINT(2, ut_copy_calls);

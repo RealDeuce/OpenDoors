@@ -1,3 +1,4 @@
+#include <stddef.h>
 #define UT_CUSTOM_MOCK_memcpy
 #ifdef OD_THREAD_SUPPORT
 #define UT_CUSTOM_MOCK_ODPlatGetWindowsSubsystem
@@ -30,7 +31,7 @@ void *utm_memcpy(void *output, const void *input, size_t size)
    unsigned char *destination = output;
    const unsigned char *source = input;
    size_t index;
-   UT_ASSERT_EQ_UINT(sizeof(tQueuedEvent), size);
+   UT_ASSERT_EQ_UINT(offsetof(tODInputEvent, btFlags), size);
    for(index = 0; index < size; ++index) destination[index] = source[index];
    ++ut_copy_calls;
    return output;
@@ -152,6 +153,8 @@ static void removes_event_after_semaphore_wait(void)
    tODInQueueHandle handle = ut_queue_handle(4, 0, 3);
    ut_events[3].EventType = EVENT_EXTENDED_KEY;
    ut_events[3].bFromRemote = TRUE;
+   ut_seconds[3] = 19;
+   ut_millis[3] = 941;
    ut_events[3].chKeyPress = 'q';
    output.btFlags = 0xff;
    output.dwCodePoint = 0xffffffffUL;
@@ -159,6 +162,8 @@ static void removes_event_after_semaphore_wait(void)
    ut_semaphore_result = kODRCSuccess;
    UT_ASSERT_EQ_INT(kODRCSuccess,
       utt_ODInQueueGetNextEvent(handle, &output, OD_NO_TIMEOUT));
+   UT_ASSERT_EQ_INT(19,odInputArrival.dwSeconds);
+   UT_ASSERT_EQ_INT(941,odInputArrival.wMilliseconds);
    UT_ASSERT_EQ_INT('q', output.chKeyPress);
    UT_ASSERT_EQ_INT(EVENT_EXTENDED_KEY, output.EventType);
    UT_ASSERT(output.bFromRemote);
@@ -486,12 +491,16 @@ static void removes_immediately_waiting_event_and_wraps(void)
    tODInQueueHandle handle = ut_queue_handle(4, 0, 3);
    ut_events[3].EventType = EVENT_EXTENDED_KEY;
    ut_events[3].bFromRemote = TRUE;
+   ut_seconds[3] = 19;
+   ut_millis[3] = 941;
    ut_events[3].chKeyPress = 'q';
    output.btFlags = 0xff;
    output.dwCodePoint = 0xffffffffUL;
    reset_wait_mocks();
    UT_ASSERT_EQ_INT(kODRCSuccess,
       utt_ODInQueueGetNextEvent(handle, &output, 0));
+   UT_ASSERT_EQ_INT(19,odInputArrival.dwSeconds);
+   UT_ASSERT_EQ_INT(941,odInputArrival.wMilliseconds);
    UT_ASSERT_EQ_INT('q', output.chKeyPress);
    UT_ASSERT_EQ_INT(EVENT_EXTENDED_KEY, output.EventType);
    UT_ASSERT(output.bFromRemote);

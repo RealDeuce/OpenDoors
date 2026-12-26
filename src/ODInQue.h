@@ -62,6 +62,7 @@ typedef struct
    DWORD dwSeconds;
    WORD wMilliseconds;
 } tODInputDeadline;
+extern tODInputDeadline odInputArrival;
 
 BOOL ODReadInput(tODInputEvent *event,
    tODMilliSec timeout, WORD flags, const tODInputDeadline *deadline,
