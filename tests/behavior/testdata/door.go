@@ -34,6 +34,15 @@ func bit(b bool) int {
 
 func main() {
 	scenario := os.Getenv("CASE")
+	var held, other *od.FileLock
+	if scenario == "lost" {
+		check(value(od.LockFile("game.lck", od.SharedLock, 0)).Close())
+		if _, err := od.LockFile("game.lck", od.ExclusiveLock, 25*time.Millisecond); !errors.Is(err, od.ErrTimeout) {
+			panic(err)
+		}
+		held = value(od.LockFile("player.lck", od.ExclusiveLock, 0))
+		other = value(od.LockFile("scores.lck", od.ExclusiveLock, 0))
+	}
 	var cfg od.ConfigEx
 	cfg.RegisterFlags(flag.CommandLine)
 	flag.Parse()
@@ -420,6 +429,14 @@ func main() {
 		}
 		return nil
 	}))
+	if held != nil {
+		if _, err := od.LockFile("player.lck", od.SharedLock, 0); !errors.Is(err, od.ErrTimeout) {
+			panic(err)
+		}
+		check(value(od.LockFile("game.lck", od.ExclusiveLock, 250*time.Millisecond)).Close())
+		check(held.Close())
+		check(other.Close())
+	}
 	x, ok := od.LastExitInfo()
 	if !ok {
 		panic("no snapshot")

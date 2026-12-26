@@ -211,3 +211,7 @@ EXPORTS
    od_read_prompt=_od_read_prompt@16 @205
    _od_read_integer@20=_od_read_integer@20 @206
    od_read_integer=_od_read_integer@20 @207
+   _od_lock_file@16=_od_lock_file@16 @208
+   od_lock_file=_od_lock_file@16 @209
+   _od_unlock_file@4=_od_unlock_file@4 @210
+   od_unlock_file=_od_unlock_file@4 @211

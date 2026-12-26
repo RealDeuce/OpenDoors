@@ -8,6 +8,15 @@ try {
     using namespace opendoors;
     using namespace std::chrono_literals;
     std::string scenario = std::getenv("CASE");
+    std::optional<file_lock> held, other;
+    if (scenario == "lost") {
+        using enum lock_mode;
+        file_lock("game.lck", shared, 0ms).release();
+        try { file_lock("game.lck", exclusive, 25ms); assert(false); }
+        catch (const error& e) { assert(e.code() == errc::timeout); }
+        held.emplace("player.lck", exclusive, 0ms);
+        other.emplace("scores.lck", exclusive, 0ms);
+    }
     launch_overrides overrides;
     if (scenario == "lost")
         overrides.security = 18;
@@ -303,6 +312,13 @@ try {
     }
     d.finish();
     auto x = door::exit_info().value();
+    if (held) {
+        try { file_lock("player.lck", lock_mode::shared, 0ms); assert(false); }
+        catch (const error& e) { assert(e.code() == errc::timeout); }
+        file_lock("game.lck", lock_mode::exclusive, 250ms).release();
+        held->release();
+        other->release();
+    }
     std::cerr << "@exit " << int(x.reason) << '|' << x.errorlevel << '|' << x.hangup
               << '|' << x.minutes_remaining << '|' << x.ansi << x.rip << '\n';
 } catch (const std::exception& e) {

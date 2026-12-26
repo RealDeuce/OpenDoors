@@ -201,6 +201,8 @@ const REQUIRED_SYMBOLS: &[&str] = &[
     "od_get_exit_info",
     "od_set_silent",
     "od_set_door_time_limit",
+    "od_unlock_file",
+    "od_lock_file",
     "od_read_integer",
     "od_read_prompt",
     "od_set_overrides",

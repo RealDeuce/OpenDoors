@@ -13,6 +13,18 @@ from opendoors import (
 )
 
 scenario = os.environ["CASE"]
+if scenario == "lost":
+    from opendoors import FileLock
+    with FileLock("game.lck", shared=True, timeout=timedelta()):
+        pass
+    try:
+        FileLock("game.lck", timeout=timedelta(milliseconds=25))
+    except TimeoutError:
+        pass
+    else:
+        raise AssertionError("exclusive lock bypassed C reader")
+    player = FileLock("player.lck", timeout=timedelta())
+    scores = FileLock("scores.lck", timeout=timedelta())
 overrides = LaunchOverrides(security=18) if scenario == "lost" else LaunchOverrides()
 registry = Path("nodes.syn") if scenario == "registry" else None
 options = {"port": 0} if scenario == "stdio" else {}
@@ -259,6 +271,18 @@ with config as door:
             door.with_reservation("Players", lambda: None, timedelta())
         if scenario == "gap":
             door.time_remaining = timedelta(minutes=15)
+
+if scenario == "lost":
+    try:
+        FileLock("player.lck", shared=True, timeout=timedelta())
+    except TimeoutError:
+        pass
+    else:
+        raise AssertionError("lost independent lock")
+    with FileLock("game.lck", timeout=timedelta(milliseconds=250)):
+        pass
+    player.close()
+    scores.close()
 
 x = exit_info()
 assert x is not None

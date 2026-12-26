@@ -359,3 +359,20 @@ fn competing_nodes() {
         holder.join().unwrap();
     });
 }
+
+#[test]
+fn standalone_file_locks() -> Result<()> {
+    use opendoors::{FileLock, LockMode};
+    let fixture = Fixture::new("file-lock");
+    let path = fixture.0.join("game.lock");
+    let poll = Some(Duration::ZERO);
+    let first = FileLock::acquire(&path, LockMode::Shared, poll)?;
+    let second = FileLock::acquire(&path, LockMode::Shared, poll)?;
+    first.release()?;
+    assert!(matches!(
+        FileLock::acquire(&path, LockMode::Exclusive, poll),
+        Err(Error::Timeout)
+    ));
+    drop(second);
+    FileLock::acquire(&path, LockMode::Exclusive, poll)?.release()
+}

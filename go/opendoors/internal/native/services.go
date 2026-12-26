@@ -83,3 +83,18 @@ func Page() int {
 	C.od_page()
 	return int(C.odgo_boolean(1))
 }
+
+// FileTicket is independent of the owner thread and the terminal session.
+type FileTicket struct{ ptr *C.tODFileLock }
+
+func LockFile(path string, shared bool, ms uint32) (FileTicket, bool) {
+	p := C.CString(path)
+	defer C.free(unsafe.Pointer(p))
+	var ticket FileTicket
+	status := C.od_lock_file(p, C.BOOL(flag(shared)), C.tODMilliSec(ms), &ticket.ptr)
+	return ticket, status == C.OD_RESERVE_PENDING
+}
+
+func (t FileTicket) Valid() bool { return t.ptr != nil }
+
+func (t FileTicket) Release() bool { return C.od_unlock_file(t.ptr) != 0 }

@@ -125,6 +125,11 @@ typedef enum {
 [`od_send()`](api/od_send.md) reports completion, timeout, or failure.
 Use its separate byte count to track progress across calls.
 
+### `tODFileLock`
+
+Opaque ticket returned by [od_lock_file](api/od_lock_file.md). Release each
+successful acquisition once with [od_unlock_file](api/od_unlock_file.md).
+
 ### `tODReserveResult`
 
 ```c

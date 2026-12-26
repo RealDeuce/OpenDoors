@@ -256,3 +256,48 @@ impl Door {
         combine(result, ticket.end())
     }
 }
+
+/// Admission policy for a dedicated lock file.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum LockMode {
+    /// Admit a single writer.
+    Exclusive,
+    /// Admit concurrent readers.
+    Shared,
+}
+
+/// A file reservation independent of any terminal session. Drop releases it.
+#[must_use]
+pub struct FileLock {
+    ticket: Option<crate::backend::FileTicket>,
+}
+
+impl FileLock {
+    /// Lock a dedicated file without initializing a session. Use None for
+    /// indefinite waiting or Some(Duration::ZERO) to poll. Contention at
+    /// expiry returns [Error::Timeout].
+    pub fn acquire(
+        path: impl AsRef<Path>,
+        mode: LockMode,
+        timeout: Option<Duration>,
+    ) -> Result<Self> {
+        let ticket =
+            crate::backend::FileTicket::acquire(path.as_ref(), mode == LockMode::Shared, timeout)?;
+        Ok(Self {
+            ticket: Some(ticket),
+        })
+    }
+
+    /// Release early and report any cleanup error.
+    pub fn release(mut self) -> Result<()> {
+        self.ticket.take().expect("owned file lock").release()
+    }
+}
+
+impl Drop for FileLock {
+    fn drop(&mut self) {
+        if let Some(ticket) = self.ticket.take() {
+            let _ = ticket.release();
+        }
+    }
+}

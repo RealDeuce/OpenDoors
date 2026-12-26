@@ -3,6 +3,22 @@ use std::time::Duration;
 
 fn main() -> Result<()> {
     let scenario = std::env::var("CASE").unwrap();
+    use opendoors::{FileLock, LockMode::*};
+    let lock =
+        |path: &str, mode, ms| FileLock::acquire(path, mode, Some(Duration::from_millis(ms)));
+    let held = if scenario == "lost" {
+        lock("game.lck", Shared, 0)?.release()?;
+        assert!(matches!(
+            lock("game.lck", Exclusive, 25),
+            Err(Error::Timeout)
+        ));
+        Some((
+            lock("player.lck", Exclusive, 0)?,
+            lock("scores.lck", Exclusive, 0)?,
+        ))
+    } else {
+        None
+    };
     let mut overrides = LaunchOverrides::default();
     if scenario == "lost" {
         overrides.security = Some(18);
@@ -404,6 +420,12 @@ fn main() -> Result<()> {
     }
     d.finish()?;
     let x = opendoors::exit_info().unwrap();
+    if let Some((player, scores)) = held {
+        assert!(matches!(lock("player.lck", Shared, 0), Err(Error::Timeout)));
+        lock("game.lck", Exclusive, 250)?.release()?;
+        player.release()?;
+        drop(scores);
+    }
     eprintln!(
         "@exit {}|{}|{}|{}|{}{}",
         x.reason as u8,

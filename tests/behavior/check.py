@@ -126,13 +126,13 @@ def child_env(scenario):
 
 @contextmanager
 def ticket_holder(root, scenario):
-    if scenario != "registry":
+    if scenario not in ("registry", "lost"):
         yield None
         return
     # The remote client polls while a separate local C session owns the ticket.
     with subprocess.Popen([root.parent / "c"], cwd=root, stdin=subprocess.PIPE,
                           stderr=subprocess.PIPE, stdout=subprocess.DEVNULL,
-                          env=child_env("holder")) as holder:
+                          env=child_env("lockholder" if scenario == "lost" else "holder")) as holder:
         try:
             if not select.select([holder.stderr], [], [], 5)[0]:
                 raise TimeoutError("C ticket holder")
@@ -190,7 +190,11 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder):
             if scenario == "telnet":
                 # WILL STATUS, STATUS IS WILL BINARY, WONT STATUS, then user input.
                 keys = bytes([255, 251, 5, 255, 250, 5, 0, 251, 0, 255, 240, 255, 252, 5]) + b"p"
-            if holder:
+            if scenario == "lost":
+                # The C maintenance process exits without releasing its shared lock.
+                holder.kill()
+                holder.wait(timeout=5)
+            elif holder:
                 holder.communicate(b"x", timeout=5)
                 equal("holder shutdown", holder.returncode, 0)
             if scenario == "lost":

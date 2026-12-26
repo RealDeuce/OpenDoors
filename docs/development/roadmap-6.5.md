@@ -44,7 +44,7 @@ differences before marking an item complete.
 | --- | --- | --- |
 | 1 | Runtime deadlines, warnings and independent balance accounting | Verified in `limit` and `hostcut` |
 | 2 | Configurable character, line, answer and bounded integer readers | Verified in `prompt` and `integer` |
-| 3 | Session-independent reservations, multiple tickets and shared or exclusive access | Planned |
+| 3 | Session-independent reservations, multiple tickets and shared or exclusive access | Verified in `lost` and `acceptance.file_lock` |
 | 4 | Standalone drop-file inspection, original caller metadata and initialization from the inspected record | Planned |
 | 5 | Literal colored output, terminal capabilities and safe display text | Planned |
 | 6 | Terminal geometry with provenance and nonblocking incremental input | Planned |

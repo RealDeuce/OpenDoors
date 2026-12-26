@@ -89,7 +89,9 @@ pub use policy::{
 pub use popup::{Border, DisplayStyle, Popup, PopupMenu, PopupResult};
 pub use process::Program;
 pub use screen::{Cell, Color, LocalScreen, Rect, SavedScreen, ScrollMode, WindowStyle};
-pub use services::{MenuResult, MenuWait, Notification, Reservation, ReservationStatus};
+pub use services::{
+    FileLock, LockMode, MenuResult, MenuWait, Notification, Reservation, ReservationStatus,
+};
 pub use transport::{SuppressedDoor, TelnetBinary, TelnetStatus};
 
 /// Major, minor and patch of the OpenDoors header used by this binding.

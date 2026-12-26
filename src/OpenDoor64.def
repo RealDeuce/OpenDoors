@@ -111,3 +111,5 @@ EXPORTS
    od_set_door_time_limit @104
    od_read_prompt @105
    od_read_integer @106
+   od_lock_file @107
+   od_unlock_file @108

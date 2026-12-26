@@ -44,7 +44,7 @@ __all__ = [
     "MouseButtons", "MultilineOptions", "NativeError", "Notification", "NotificationKind",
     "OperatorKey", "OperatorKeys", "OwnershipError", "PageKeys", "PagePolicy", "Paging",
     "Personality", "PersonalityContext", "PersonalityEvent", "Popup", "PopupMenu", "PopupResult",
-    "ProgramInfo", "Prompt", "Rect", "Reservation", "SavedScreen", "Secret", "SectionNotFound",
+    "ProgramInfo", "Prompt", "Rect", "Reservation", "FileLock", "SavedScreen", "Secret", "SectionNotFound",
     "SendError", "SerialOptions", "SessionEnded", "SessionPolicy", "StatusLine", "SystemInfo",
     "TelnetBinary", "TelnetStatus", "Terminal", "TextFormat", "TimeExpired", "TimeRemaining",
     "Unsupported", "USAGE", "User", "WindowIcon", "WindowOptions", "WindowShow", "WindowStyle",
@@ -2356,6 +2356,30 @@ class _Resource:
         if not scopes or scopes[-1]._value is not self:
             raise OwnershipError("resource is closed or hidden by an inner scope")
         return session
+
+
+class FileLock:
+    """Own a separate lock file before, during or after a door session."""
+
+    def __init__(self, path: Path, *, shared: bool = False,
+                 timeout: timedelta | None = None) -> None:
+        if timeout is not None:
+            _milliseconds(timeout)
+        self._lock: _native.FileLock | None = _native.FileLock(path, shared, timeout)
+
+    def __enter__(self) -> Self:
+        if self._lock is None:
+            raise ValueError("closed file lock")
+        return self
+
+    def close(self) -> None:
+        """Release this acquisition once."""
+        if self._lock is not None:
+            self._lock.close()
+            self._lock = None
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
 
 
 class Reservation(_Resource):

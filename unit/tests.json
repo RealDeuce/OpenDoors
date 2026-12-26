@@ -2389,6 +2389,10 @@
       "case": "unit/cases/ODScrn/ODScrnConsoleCopyLocalRow.c",
       "platforms": ["windows"]
     },
+    {"source":"src/ODRsv.c","function":"ODFileLockRange","case":"unit/cases/ODReserve/ODFileLockRange.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODRsv.c","function":"ODFileLockTry","case":"unit/cases/ODReserve/ODFileLockTry.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODRsv.c","function":"od_lock_file","case":"unit/cases/ODReserve/od_lock_file.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODRsv.c","function":"od_unlock_file","case":"unit/cases/ODReserve/od_unlock_file.c","platforms":["unix","windows","dos16","dos32"]},
     {
       "source": "src/ODRsv.c", "function": "ODReserveRangeLock",
       "case": "unit/cases/ODReserve/ODReserveRangeLock.c",

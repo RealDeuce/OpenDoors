@@ -145,6 +145,8 @@ the [console personality SDK](../personality/index.md). For other languages,
 
 ### Reservations
 
+[`od_lock_file`](od_lock_file.md),
+[`od_unlock_file`](od_unlock_file.md),
 [`od_reserve_configure`](od_reserve_configure.md),
 [`od_reserve_request`](od_reserve_request.md),
 [`od_reserve_wait`](od_reserve_wait.md),

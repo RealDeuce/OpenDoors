@@ -418,6 +418,9 @@ typedef enum
    OD_RESERVE_ACQUIRED = 1
 } tODReserveResult;
 
+/* A successful acquisition owns one reference until od_unlock_file(). */
+typedef struct ODFileLock tODFileLock;
+
 /* Special value tODMilliSec value for no timeouts. */
 #ifdef ODPLAT_WIN32
 #define OD_NO_TIMEOUT INFINITE
@@ -1287,6 +1290,8 @@ od_control;
  *    od_chat()               - Manually starts chat mode
  *    od_sleep()              - Yield to other processes
  *    od_get_time()           - Gets elapsed session wall-clock time
+ *    od_lock_file()          - Acquires a session-independent file lock
+ *    od_unlock_file()        - Releases a session-independent file lock
  *    od_reserve_configure()  - Selects a shared reservation registry
  *    od_reserve_request()    - Enters a named reservation queue
  *    od_reserve_wait()       - Waits for a relative reservation timeout
@@ -1395,6 +1400,9 @@ ODAPIDEF void ODCALL   od_putch(char chToDisplay);
 ODAPIDEF BOOL ODCALL   od_puttext(INT nLeft, INT nTop, INT nRight,
                           INT nBottom, void *pBlock);
 ODAPIDEF void ODCALL   od_repeat(char chValue, BYTE btTimes);
+ODAPIDEF tODReserveResult ODCALL od_lock_file(const char *path, BOOL shared,
+                          tODMilliSec timeout, tODFileLock **result);
+ODAPIDEF BOOL ODCALL   od_unlock_file(tODFileLock *ticket);
 ODAPIDEF BOOL ODCALL   od_reserve_configure(const char *pszPath);
 ODAPIDEF BOOL ODCALL   od_reserve_request(const char *pszName);
 ODAPIDEF tODReserveResult ODCALL od_reserve_wait(tODMilliSec Milliseconds);

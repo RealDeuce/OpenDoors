@@ -43,6 +43,7 @@ TESTS = {
     "unix.hangup": {"tier": "push", "description": "Host-managed stdio carrier loss"},
     "windows.control": {"tier": "push", "description": "Windows-only public control fields"},
     "terminal.bitmap": {"tier": "extended", "description": "Local indexed bitmap presentation, input, and text restoration"},
+    "reservation.file": {"tier": "push", "description": "Independent shared and exclusive file locks"},
     "reservation.named": {"tier": "push", "description": "Named filesystem reservation lifecycle"},
 }
 
@@ -72,6 +73,8 @@ def function_evidence(name: str) -> list[str]:
         "od_get_answer": "input.interactive",
         "od_get_input": "input.interactive",
         "od_get_input_until": "input.interactive",
+        "od_unlock_file": "reservation.file",
+        "od_lock_file": "reservation.file",
         "od_read_integer": "input.interactive",
         "od_read_prompt": "input.interactive",
         "od_unicode_to_cp437": "surface.compile",
@@ -162,6 +165,8 @@ def entry(kind: str, name: str) -> dict[str, object]:
         evidence = ["surface.constants"]
     elif kind == "compatibility-alias":
         evidence = ["surface.aliases"]
+    elif kind == "type" and name == "tODFileLock":
+        evidence = ["surface.compile", "reservation.file"]
     elif kind == "type":
         evidence = ["surface.compile", "surface.abi"]
     elif kind == "global":

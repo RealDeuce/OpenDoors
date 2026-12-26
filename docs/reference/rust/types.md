@@ -614,6 +614,12 @@ Related types · [`ListingColors`](#listingcolors)
 | `simulate_modem: bool` | Pace emulated output to simulate the modem rate. |
 | `colors: ListingColors` | IBM text attributes used for FILES.BBS listings. |
 
+## FileLock
+
+A file reservation independent of any terminal session. Drop releases it.
+
+Methods · [`acquire`](FileLock-acquire.md) · [`release`](FileLock-release.md)
+
 ## FlowControl
 
 Hardware flow control for a numbered serial port.
@@ -841,6 +847,15 @@ IBM-PC attributes used by [`Door::list_files`](Door-list_files.md).
 ## LocalScreen
 
 A legacy snapshot of the operator's 80-column text window. Restore it with [`Door::restore_local_screen`](Door-restore_local_screen.md).
+
+## LockMode
+
+Admission policy for a dedicated lock file.
+
+| Member | Meaning |
+| --- | --- |
+| `Exclusive` | Admit a single writer. |
+| `Shared` | Admit concurrent readers. |
 
 ## LogMessage
 

@@ -69,6 +69,12 @@ foreach(link_package IN LISTS expected_packages)
     endif()
     separate_arguments(pkg_config_flags NATIVE_COMMAND "${pkg_config_flags}")
 
+    list(FIND pkg_config_flags "-pthread" thread_flag)
+    if(OPENDOORS_NATIVE_UNIX AND link_package STREQUAL "opendoors-static"
+       AND thread_flag EQUAL -1)
+        message(FATAL_ERROR "Static consumers need pthread for independent file locks")
+    endif()
+
     set(consumer "${test_prefix}/${link_package}-smoke")
     execute_process(
         COMMAND "${OPENDOORS_C_COMPILER}" "${OPENDOORS_SOURCE}"

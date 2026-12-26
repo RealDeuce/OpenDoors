@@ -3,6 +3,7 @@
 #define BUILDING_OPENDOORS
 
 #include <errno.h>
+#include <limits.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,6 +21,7 @@
 
 #ifdef ODPLAT_NIX
 #include <unistd.h>
+#include <pthread.h>
 #endif
 #ifdef ODPLAT_WIN32
 #include <io.h>
@@ -1077,4 +1079,168 @@ ODAPIDEF BOOL ODCALL od_reserve_end(void)
    }
    OD_API_EXIT();
    return(bResult);
+}
+
+/* A separate, persistent lock file per resource. No dependency on a
+ * configured registry, participant identity or terminal lifecycle. */
+struct ODFileLock
+{
+   int file;
+   BOOL shared;
+   long slot;
+#ifdef ODPLAT_NIX
+   dev_t device;
+   ino_t inode;
+   unsigned refs;
+   tODFileLock *next;
+#endif
+};
+
+#ifdef ODPLAT_NIX
+/* Closing ANY descriptor for an inode drops the process's POSIX record
+ * locks on it. Share one descriptor for all readers, including aliases. */
+static pthread_mutex_t fileLockMutex = PTHREAD_MUTEX_INITIALIZER;
+static tODFileLock *fileLocks;
+#endif
+
+/* DOS and Windows support exclusive byte locks. A writer needs the
+ * entire region. A reader needs just one slot. Unix readers can share
+ * a slot as well. No participant writes data into the locked region. */
+#define OD_FILE_LOCK_SLOTS 256L
+static tODReserveResult ODFileLockRange(tODFileLock *ticket)
+{
+   tODReserveLockResult rc;
+   for(ticket->slot = 0; ticket->slot < OD_FILE_LOCK_SLOTS; ++ticket->slot)
+   {
+      rc = ODReserveRangeLock(ticket->file, ticket->slot,
+         ticket->shared ? 1L : OD_FILE_LOCK_SLOTS, !ticket->shared);
+#if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
+      if(bODReserveDOSLocksUnavailable) return OD_RESERVE_ERROR;
+#endif
+      if(rc == kODReserveLockAcquired) return OD_RESERVE_ACQUIRED;
+      if(rc == kODReserveLockError) return OD_RESERVE_ERROR;
+      if(!ticket->shared) break;
+   }
+   return OD_RESERVE_PENDING;
+}
+
+static tODReserveResult ODFileLockTry(const char *path, BOOL shared,
+   tODFileLock **result)
+{
+   tODFileLock *ticket;
+   int flags = O_RDWR | O_CREAT | O_BINARY;
+   tODReserveResult rc = OD_RESERVE_ERROR;
+#ifdef ODPLAT_NIX
+   struct stat info;
+   flags |= O_CLOEXEC;
+   if(fileLocks)
+   {
+      if(fstatat(AT_FDCWD, path, &info, 0) == 0)
+      {
+         for(ticket = fileLocks; ticket; ticket = ticket->next)
+         {
+            if(ticket->device != info.st_dev || ticket->inode != info.st_ino)
+               continue;
+            if(!shared || !ticket->shared) return OD_RESERVE_PENDING;
+            if(ticket->refs == UINT_MAX) return OD_RESERVE_ERROR;
+            ++ticket->refs;
+            *result = ticket;
+            return OD_RESERVE_ACQUIRED;
+         }
+      }
+      else if(errno != ENOENT) return OD_RESERVE_ERROR;
+   }
+#elif defined(ODPLAT_WIN32)
+   flags |= _O_NOINHERIT;
+#endif
+   ticket = (tODFileLock *)malloc(sizeof(*ticket));
+   if(!ticket) return OD_RESERVE_ERROR;
+   ticket->file = OD_RESERVE_OPEN(path, flags, S_IREAD | S_IWRITE);
+   if(ticket->file < 0) goto failed;
+   ticket->shared = shared;
+#ifdef ODPLAT_NIX
+   if(fstat(ticket->file, &info) != 0) goto close_file;
+   ticket->device = info.st_dev;
+   ticket->inode = info.st_ino;
+   ticket->refs = 1;
+#endif
+   rc = ODFileLockRange(ticket);
+   if(rc != OD_RESERVE_ACQUIRED) goto close_file;
+#ifdef ODPLAT_NIX
+   ticket->next = fileLocks;
+   fileLocks = ticket;
+#endif
+   *result = ticket;
+   return rc;
+
+close_file:
+   OD_RESERVE_CLOSE(ticket->file);
+failed:
+   free(ticket);
+   return rc;
+}
+
+ODAPIDEF tODReserveResult ODCALL od_lock_file(const char *path, BOOL shared,
+   tODMilliSec timeout, tODFileLock **result)
+{
+   tODReserveResult rc;
+   tODTimer timer;
+   tODMilliSec left;
+#ifdef ODPLAT_NIX
+   struct timespec delay;
+#endif
+   if(!result) return OD_RESERVE_ERROR;
+   *result = NULL;
+   if(!path || !*path) return OD_RESERVE_ERROR;
+   if(timeout && timeout != OD_NO_TIMEOUT) ODTimerStart(&timer, timeout);
+   for(;;)
+   {
+#ifdef ODPLAT_NIX
+      pthread_mutex_lock(&fileLockMutex);
+#endif
+      rc = ODFileLockTry(path, shared, result);
+#ifdef ODPLAT_NIX
+      pthread_mutex_unlock(&fileLockMutex);
+#endif
+      if(rc != OD_RESERVE_PENDING || !timeout) return rc;
+      left = timeout == OD_NO_TIMEOUT ? timeout : ODTimerLeft(&timer);
+      if(!left) return OD_RESERVE_PENDING;
+
+      /* od_sleep and the session wait helpers can implicitly run od_init. */
+#ifdef ODPLAT_NIX
+      delay.tv_sec = 0;
+      delay.tv_nsec = (long)(left < 10 ? left : 10) * 1000000L;
+      nanosleep(&delay, NULL);
+#elif defined(ODPLAT_WIN32)
+      Sleep(left < 10 ? left : 10);
+#endif
+   }
+}
+
+ODAPIDEF BOOL ODCALL od_unlock_file(tODFileLock *ticket)
+{
+   BOOL ok;
+#ifdef ODPLAT_NIX
+   tODFileLock **link;
+#endif
+   if(!ticket) return FALSE;
+#ifdef ODPLAT_NIX
+   pthread_mutex_lock(&fileLockMutex);
+   if(--ticket->refs)
+   {
+      pthread_mutex_unlock(&fileLockMutex);
+      return TRUE;
+   }
+   link = &fileLocks;
+   while(*link != ticket) link = &(*link)->next;
+   *link = ticket->next;
+#endif
+   ok = ODReserveRangeUnlock(ticket->file, ticket->slot,
+      ticket->shared ? 1L : OD_FILE_LOCK_SLOTS);
+   if(OD_RESERVE_CLOSE(ticket->file) != 0) ok = FALSE;
+   free(ticket);
+#ifdef ODPLAT_NIX
+   pthread_mutex_unlock(&fileLockMutex);
+#endif
+   return ok;
 }

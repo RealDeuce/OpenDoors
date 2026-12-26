@@ -3,6 +3,36 @@
 
 namespace opendoors {
 
+enum class lock_mode { exclusive, shared };
+
+class file_lock {
+    tODFileLock* ticket_{};
+
+public:
+    explicit file_lock(std::string_view path, lock_mode mode = lock_mode::exclusive,
+                       std::optional<duration> timeout = {})
+    {
+        detail::check_path(path);
+        if (mode != lock_mode::exclusive && mode != lock_mode::shared)
+            throw error(errc::invalid_argument, "lock mode");
+        auto ms = timeout ? detail::milliseconds(*timeout) : tODMilliSec(OD_NO_TIMEOUT);
+        auto rc = od_lock_file(std::string(path).c_str(), mode == lock_mode::shared, ms, &ticket_);
+        if (rc == OD_RESERVE_PENDING) throw error(errc::timeout, "file lock");
+        if (rc != OD_RESERVE_ACQUIRED) throw error(errc::native, "file lock");
+    }
+    file_lock(const file_lock&) = delete;
+    file_lock& operator=(const file_lock&) = delete;
+    file_lock(file_lock&& other) noexcept : ticket_(std::exchange(other.ticket_, nullptr)) {}
+    ~file_lock() { if (ticket_) od_unlock_file(ticket_); }
+
+    void release()
+    {
+        if (ticket_ && !od_unlock_file(std::exchange(ticket_, nullptr)))
+            throw error(errc::native, "release file lock");
+    }
+};
+
+
 inline void door::log(std::string_view message)
 {
     native_.check_active();

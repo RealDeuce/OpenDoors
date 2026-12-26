@@ -52,6 +52,22 @@ int main(int argc, char **argv)
    char first[4], second[4], number[4];
    char answer;
    int registry = !strcmp(scenario, "registry");
+   tODFileLock *held = NULL, *other = NULL, *temp = NULL;
+   if(!strcmp(scenario, "lockholder"))
+   {
+      assert(od_lock_file("game.lck", TRUE, 0, &held) == OD_RESERVE_ACQUIRED);
+      fputs("ready\n", stderr);
+      getchar();
+      return 1;
+   }
+   if(lost)
+   {
+      assert(od_lock_file("game.lck", TRUE, 0, &held) == OD_RESERVE_ACQUIRED);
+      assert(od_unlock_file(held));
+      assert(od_lock_file("game.lck", FALSE, 25, &temp) == OD_RESERVE_PENDING && !temp);
+      assert(od_lock_file("player.lck", FALSE, 0, &held) == OD_RESERVE_ACQUIRED);
+      assert(od_lock_file("scores.lck", FALSE, 0, &other) == OD_RESERVE_ACQUIRED);
+   }
    if(!strcmp(scenario, "holder")) return hold_ticket();
    if(!strcmp(scenario, "services"))
    {
@@ -447,6 +463,12 @@ int main(int argc, char **argv)
    }
    info = od_get_exit_info();
    assert(info);
+   if(lost)
+   {
+      assert(od_lock_file("player.lck", TRUE, 0, &temp) == OD_RESERVE_PENDING);
+      assert(od_lock_file("game.lck", FALSE, 250, &temp) == OD_RESERVE_ACQUIRED);
+      assert(od_unlock_file(temp) && od_unlock_file(other) && od_unlock_file(held));
+   }
    fprintf(stderr, "@exit %d|%d|%d|%d|%d%d\n", info->reason, info->errorlevel,
       !!info->hangup, info->minutes_remaining, !!info->ansi, !!info->rip);
    return 0;

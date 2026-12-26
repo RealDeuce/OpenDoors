@@ -77,6 +77,10 @@
       "tier": "extended",
       "description": "Local indexed bitmap presentation, input, and text restoration"
     },
+    "reservation.file": {
+      "tier": "push",
+      "description": "Independent shared and exclusive file locks"
+    },
     "reservation.named": {
       "tier": "push",
       "description": "Named filesystem reservation lifecycle"
@@ -9211,6 +9215,20 @@
     },
     {
       "kind": "function",
+      "name": "od_lock_file",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "reservation.file"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_log_open",
       "platforms": [
         "windows",
@@ -9875,6 +9893,20 @@
     },
     {
       "kind": "function",
+      "name": "od_unlock_file",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "reservation.file"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_utf8_to_cp437",
       "platforms": [
         "windows",
@@ -10503,6 +10535,20 @@
       "evidence": [
         "surface.compile",
         "surface.abi"
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "tODFileLock",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.compile",
+        "reservation.file"
       ]
     },
     {

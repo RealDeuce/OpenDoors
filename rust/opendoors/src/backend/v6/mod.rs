@@ -23,6 +23,7 @@ mod screen;
 #[cfg(feature = "binding")]
 pub(crate) use screen::WindowHandle;
 mod services;
+pub(crate) use services::FileTicket;
 mod text;
 
 use crate::{

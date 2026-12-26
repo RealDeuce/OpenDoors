@@ -979,6 +979,20 @@ Inclusive zero-based window coordinates. Operations validate the bounds.
 | `right: int` | Last column included. Range 0 to 65,535. |
 | `bottom: int` | Last row included. Range 0 to 65,535. |
 
+## FileLock
+
+`FileLock(path, *, shared=False, timeout=None)` acquires a dedicated file
+before, during or after a session. Pass a `timedelta` for a bounded wait,
+zero to poll or None to wait indefinitely. Contention at expiry raises
+`TimeoutError`. Use a context manager or call `close()` to release once.
+
+```python
+with FileLock("game.lck", shared=True), FileLock("player.lck"):
+    save_player()
+```
+
+See [independent file locks](../../guides/multinode.md#independent-file-locks).
+
 ## Reservation
 
 One queued or acquired ticket. See [reservation methods](resources.md#reservation).

@@ -6,6 +6,41 @@ current node through
 application remains responsible for choosing node-specific temporary files and
 protecting shared application data.
 
+## Independent file locks
+
+A game can take a shared lock on `GAME.LCK` and an exclusive one on a
+player's lock file. A maintenance tool takes an exclusive lock on
+`GAME.LCK`. All participants must agree on file names and acquisition
+order. Keep a ticket until the protected data is flushed and closed,
+even if the caller disconnects during an update.
+
+Use a **separate persistent file** per resource. Never delete or replace
+a lock file while in use. Never use the data file or a named reservation
+registry as the lock file. The two facilities do not coordinate with each
+other. On Unix closing any descriptor for that inode drops the process's
+record locks. Leave all opens and closes to one copy of OpenDoors and
+avoid using inherited locks after fork.
+
+These calls can run before initialization and after shutdown. They make
+no kernel calls to service the door. During play, poll with a zero timeout
+and service the session between attempts. A timeout bounds retry delays,
+but a stalled filesystem call can take longer. Acquisition order is not
+guaranteed. Never try to upgrade a held reader in place.
+
+| Language | Acquire and release |
+| --- | --- |
+| C | [od_lock_file](../reference/api/od_lock_file.md) and [od_unlock_file](../reference/api/od_unlock_file.md) |
+| C++ | [file_lock](../reference/cpp/file_lock.md) guard |
+| Go | [LockFile](../reference/go/LockFile.md) and [Close](../reference/go/FileLock-Close.md) |
+| Rust | [FileLock::acquire](../reference/rust/FileLock-acquire.md) guard |
+| Python | [FileLock](../reference/python/types.md#filelock) context manager |
+
+The operating system releases locks when a process exits. The filesystem
+must enforce byte-range locks across all participating hosts. Windows and
+DOS readers occupy one of 256 slots. Unix readers can share a slot.
+DOS requires SHARE or equivalent locking support. Test the actual network
+redirector before relying on it for concurrent access.
+
 ## Named reservations
 
 OpenDoors provides portable, cooperative filesystem-backed reservations for

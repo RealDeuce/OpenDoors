@@ -205,3 +205,5 @@ function	adapter	bridge	ReadLineWith, ReadCP437, ReadChar, AnswerWith	TestInput	
 constant	adapter	bridge	ReadLineWith, ReadCP437, ReadChar, AnswerWith	TestInput	OD_READ_ECHO OD_READ_NEWLINE OD_READ_NO_EDIT OD_READ_UTF8 OD_READ_DEADLINE OD_READ_DEFAULT OD_READ_ERROR OD_READ_OK OD_READ_TIMEOUT OD_READ_CANCELLED OD_READ_INVALID OD_READ_LOCAL_CR OD_READ_REMOTE_CR
 type	adapter	bridge	ReadLineWith, ReadCP437, ReadChar, AnswerWith	TestInput	tODReadOptions
 function	adapter	bridge	ReadInt	TestInput	od_read_integer
+function	adapter	bridge	LockFile and FileLock.Close	TestFileLock	od_lock_file od_unlock_file
+type	adapter	bridge	LockFile and FileLock.Close	TestFileLock	tODFileLock

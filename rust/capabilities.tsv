@@ -115,3 +115,4 @@ mapped	od_com_address od_com_fifo_trigger od_com_flow_control od_com_irq od_com_
 mapped	od_com_method od_open_handle od_use_socket	DoorBuilder::socket DoorBuilder::serial_handle Door::communications	communications.rs	Owned connections with automatic shutdown and transport reporting
 mapped	od_read_prompt	Door::read_line_with Door::read_cp437 Door::read_char Door::answer_with	input.rs	Configurable line and character input
 mapped	od_read_integer	Door::read_int	input.rs	Bounded integer input
+mapped	od_lock_file od_unlock_file	FileLock::acquire FileLock::release	services.rs	Session-independent file reservations

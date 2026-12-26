@@ -32,6 +32,23 @@ class Sessions(unittest.TestCase):
         self.assertEqual(result.returncode, status, result)
         return result
 
+    def test_file_lock(self):
+        self.child("""
+            from datetime import timedelta
+            from opendoors import FileLock
+            with FileLock("test.lck", shared=True) as first:
+                with FileLock("test.lck", shared=True):
+                    first.close()
+                    try:
+                        FileLock("test.lck", timeout=timedelta())
+                    except TimeoutError:
+                        pass
+                    else:
+                        raise AssertionError("released second reader")
+            with FileLock("test.lck", timeout=timedelta()):
+                pass
+        """)
+
     def test_local(self):
         self.child("""
             from opendoors import Door, OwnershipError

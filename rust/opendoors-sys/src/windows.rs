@@ -345,6 +345,12 @@ pub const OD_RESERVE_ERROR: tODReserveResult = -1;
 pub const OD_RESERVE_PENDING: tODReserveResult = 0;
 pub const OD_RESERVE_ACQUIRED: tODReserveResult = 1;
 pub type tODReserveResult = ::std::os::raw::c_int;
+#[repr(C)]
+#[derive(Debug)]
+pub struct ODFileLock {
+    _unused: [u8; 0],
+}
+pub type tODFileLock = ODFileLock;
 pub const FORMAT_PARAGRAPH_BREAKS: tODEditTextFormat = 0;
 pub const FORMAT_LINE_BREAKS: tODEditTextFormat = 1;
 pub const FORMAT_FTSC_MESSAGE: tODEditTextFormat = 2;
@@ -990,6 +996,17 @@ unsafe extern "system" {
 }
 unsafe extern "system" {
     pub fn od_repeat(chValue: ::std::os::raw::c_char, btTimes: BYTE);
+}
+unsafe extern "system" {
+    pub fn od_lock_file(
+        path: *const ::std::os::raw::c_char,
+        shared: BOOL,
+        timeout: tODMilliSec,
+        result: *mut *mut tODFileLock,
+    ) -> tODReserveResult;
+}
+unsafe extern "system" {
+    pub fn od_unlock_file(ticket: *mut tODFileLock) -> BOOL;
 }
 unsafe extern "system" {
     pub fn od_reserve_configure(pszPath: *const ::std::os::raw::c_char) -> BOOL;

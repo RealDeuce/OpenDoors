@@ -155,6 +155,8 @@ nav:
               - od_set_statusline: reference/api/od_set_statusline.md
           - Reservations:
               - od_reserve_configure: reference/api/od_reserve_configure.md
+              - od_unlock_file: reference/api/od_unlock_file.md
+              - od_lock_file: reference/api/od_lock_file.md
               - od_reserve_request: reference/api/od_reserve_request.md
               - od_reserve_wait: reference/api/od_reserve_wait.md
               - od_reserve_wait_until: reference/api/od_reserve_wait_until.md
@@ -366,6 +368,8 @@ nav:
                   - door::log: reference/cpp/door-log.md
                   - door::reserve: reference/cpp/door-reserve.md
                   - reservation::release: reference/cpp/reservation-release.md
+                  - file_lock::release: reference/cpp/file_lock-release.md
+                  - file_lock: reference/cpp/file_lock.md
                   - door::open_log: reference/cpp/door-open_log.md
                   - door::request_reservation: reference/cpp/door-request_reservation.md
                   - reservation::wait: reference/cpp/reservation-wait.md
@@ -555,6 +559,8 @@ nav:
                   - Reservation.Wait: reference/go/Reservation-Wait.md
                   - Reservation.WaitUntil: reference/go/Reservation-WaitUntil.md
                   - Reservation.Close: reference/go/Reservation-Close.md
+                  - FileLock.Close: reference/go/FileLock-Close.md
+                  - LockFile: reference/go/LockFile.md
               - Child programs:
                   - Door.RunProgram: reference/go/Door-RunProgram.md
                   - Door.StartProgram: reference/go/Door-StartProgram.md
@@ -1082,6 +1088,8 @@ nav:
                   - Reservation::wait_timeout: reference/rust/Reservation-wait_timeout.md
                   - Reservation::door: reference/rust/Reservation-door.md
                   - Reservation::end: reference/rust/Reservation-end.md
+                  - FileLock::release: reference/rust/FileLock-release.md
+                  - FileLock::acquire: reference/rust/FileLock-acquire.md
           - Raw C bindings: reference/rust/sys.md
   - Development:
       - Threading and session ownership: development/threading.md

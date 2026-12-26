@@ -257,3 +257,41 @@ func waitFile(t *testing.T, path string) {
 	}
 	t.Fatal("timed out", path)
 }
+
+func TestFileLock(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "game.lock")
+	first, err := od.LockFile(path, od.SharedLock, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer first.Close()
+	second, err := od.LockFile(path, od.SharedLock, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer second.Close()
+	alias := *first
+	if err := alias.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := first.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := od.LockFile(path, od.ExclusiveLock, 0); !errors.Is(err, od.ErrTimeout) {
+		t.Fatal(err)
+	}
+	result := make(chan error, 1)
+	go func() {
+		writer, err := od.LockFile(path, od.ExclusiveLock, 2*time.Second)
+		if err == nil {
+			err = writer.Close()
+		}
+		result <- err
+	}()
+	if err := second.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-result; err != nil {
+		t.Fatal(err)
+	}
+}

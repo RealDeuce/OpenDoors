@@ -67,7 +67,7 @@ class Surface(unittest.TestCase):
             MenuAction MenuResult MissingFile MouseButtons MultilineOptions NativeError
             Notification NotificationKind OperatorKey OperatorKeys OwnershipError PageKeys
             PagePolicy Paging Personality PersonalityContext PersonalityEvent Popup PopupMenu
-            PopupResult ProgramInfo Prompt Rect Reservation SavedScreen Secret SectionNotFound
+            PopupResult ProgramInfo Prompt Rect FileLock Reservation SavedScreen Secret SectionNotFound
             SendError SerialOptions SessionEnded SessionPolicy StatusLine SystemInfo TelnetBinary
             TelnetStatus Terminal TextFormat TimeExpired TimeRemaining Unsupported USAGE User WindowIcon
             WindowOptions WindowShow WindowStyle split_command_line
@@ -153,6 +153,7 @@ class Surface(unittest.TestCase):
             "DoorBuilder.split_command_line": "split_command_line",
             "Encoding.encode": "Encoding.encode_text", "Encoding.decode": "Encoding.decode_bytes",
             "Encoding.encode_with": "Encoding.encode_text",
+            "FileLock.acquire": "FileLock", "FileLock.release": "FileLock.close",
             "Reservation.wait_timeout": "Reservation.wait", "Reservation.end": "Door.request_reservation",
             "Bitmap.close": "Door.bitmap", "UserId.as_bytes": "User.id",
             "BitmapMode.new": "Door.bitmap", "BitmapMode.aspect": "Door.bitmap",

@@ -110,6 +110,37 @@ impl Session {
     }
 }
 
+#[pyclass(module = "opendoors._native")]
+struct FileLock(std::sync::Mutex<Option<od::FileLock>>);
+
+#[pymethods]
+impl FileLock {
+    #[new]
+    #[pyo3(signature = (path, shared, timeout))]
+    fn new(
+        py: Python<'_>,
+        path: PathBuf,
+        shared: bool,
+        timeout: Option<Duration>,
+    ) -> PyResult<Self> {
+        let mode = if shared {
+            od::LockMode::Shared
+        } else {
+            od::LockMode::Exclusive
+        };
+        py.detach(move || od::FileLock::acquire(path, mode, timeout))
+            .map(|ticket| Self(std::sync::Mutex::new(Some(ticket))))
+            .map_err(translate)
+    }
+
+    fn close(&mut self) -> PyResult<()> {
+        if let Some(ticket) = self.0.get_mut().unwrap_or_else(|e| e.into_inner()).take() {
+            ticket.release().map_err(translate)?;
+        }
+        Ok(())
+    }
+}
+
 #[pyclass(frozen, module = "opendoors")]
 struct LocalScreen(od::LocalScreen);
 
@@ -1151,6 +1182,7 @@ fn split_command_line(command: &[u8]) -> PyResult<Vec<Vec<u8>>> {
 #[pymodule]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Session>()?;
+    m.add_class::<FileLock>()?;
     m.add_class::<worker::Worker>()?;
     m.add_class::<LocalScreen>()?;
     m.add_class::<ChatControl>()?;

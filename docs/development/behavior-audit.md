@@ -168,7 +168,17 @@ For example, Python's `with_reservation` defaults to a poll and C++'s
 
 ## Port findings
 
-### Iron Ox
+### Session-independent file locks
+
+In `lost`, a separate C process admits a shared reader from each language
+before door initialization and blocks an exclusive waiter. The door retains
+two exclusive locks across carrier loss. After the helper is killed the
+door acquires its file exclusively, without reinitializing. The same-process
+reader lifetime test also runs as `acceptance.file_lock` on Unix and Windows.
+DOS has isolated range tests. Cross-host locking depends on the filesystem
+and needs separate testing on the target network.
+
+## Iron Ox
 
 Use the [shutdown snapshot](../reference/api/od_get_exit_info.md) after
 automatic termination to distinguish carrier loss from other shutdowns.
