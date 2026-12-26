@@ -166,7 +166,7 @@ values with bitwise OR. The complete behavioral definitions are in
 | [`EDIT_FLAG_FIELD_MODE`](../constants/input.md#edit_flag_field_mode) | Permit previous-field and next-field results. |
 | [`EDIT_FLAG_EDIT_STRING`](../constants/input.md#edit_flag_edit_string) | Edit the initial value instead of starting empty. |
 | [`EDIT_FLAG_STRICT_INPUT`](../constants/input.md#edit_flag_strict_input) | Disable insertion, Delete, and middle-of-string Backspace so positions remain aligned with different format classes. |
-| [`EDIT_FLAG_PASSWORD_MODE`](../constants/input.md#edit_flag_password_mode) | Display `chBlank` instead of the stored characters. |
+| [`EDIT_FLAG_PASSWORD_MODE`](../constants/input.md#edit_flag_password_mode) | Display `chBlank` for stored characters, including those shifted left by Delete or Backspace. |
 | [`EDIT_FLAG_ALLOW_CANCEL`](../constants/input.md#edit_flag_allow_cancel) | Let Escape restore the starting value and return a cancel result. |
 | [`EDIT_FLAG_FILL_STRING`](../constants/input.md#edit_flag_fill_string) | Require every represented position, including literals, to be present before acceptance. |
 | [`EDIT_FLAG_AUTO_ENTER`](../constants/input.md#edit_flag_auto_enter) | Attempt acceptance automatically when the field reaches its maximum stored length. |

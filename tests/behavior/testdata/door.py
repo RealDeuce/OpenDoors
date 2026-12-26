@@ -5,6 +5,7 @@ from pathlib import Path
 import os
 import sys
 
+from opendoors import FieldOptions, MultilineOptions, EditAction
 from opendoors import InputSource, KeyKind, NativeError, TelnetBinary
 from opendoors import Color, Connection, Door, Inactivity, LaunchOverrides, OperatorKey, SessionEnded, Unsupported, exit_info, split_command_line
 
@@ -85,6 +86,11 @@ with config as door:
         door.clear_input()
         assert not door.key_pending()
     door.print("Renée `%> ")
+    if scenario == "edit":
+        opts = FieldOptions(row=2, password=True, blank="*", allow_cancel=True)
+        field = door.edit_field("??????", b"old", opts)
+        assert field.action == EditAction.CANCELLED and field.bytes == b"old"
+        assert door.edit_multiline(options=MultilineOptions(capacity=128)).bytes == b"Yo"
     if scenario == "events":
         event = door.read_event(timedelta(seconds=1))
         assert event.source == InputSource.REMOTE and event.key.char == "🔑"

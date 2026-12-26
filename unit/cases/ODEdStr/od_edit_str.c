@@ -41,6 +41,7 @@ static unsigned ut_attrib_calls;
 static unsigned ut_disp_calls;
 static unsigned ut_repeat_calls;
 static unsigned ut_putch_calls;
+static char ut_putch_bytes[8];
 static BOOL ut_init_succeeds;
 
 void ODCALL utm_od_init(void)
@@ -111,7 +112,8 @@ void ODCALL utm_od_repeat(char character, BYTE count)
 }
 void ODCALL utm_od_putch(char character)
 {
-   (void)character;
+   if(ut_putch_calls < sizeof(ut_putch_bytes))
+      ut_putch_bytes[ut_putch_calls] = character;
    ++ut_putch_calls;
 }
 
@@ -469,6 +471,23 @@ static void deletes_at_cursor_and_with_backspace(void)
       utt_od_edit_str(input, "???", 1, 1, 1, 2, '.',
          EDIT_FLAG_EDIT_STRING | EDIT_FLAG_NO_REDRAW));
    UT_ASSERT(strcmp(input, "bc") == 0);
+}
+
+static void deletion_redraws_only_password_masks(void)
+{
+   char input[8] = "abcd";
+   reset_editor();
+   queue_extended(OD_KEY_HOME);
+   queue_extended(OD_KEY_DELETE);
+   queue_extended(OD_KEY_RIGHT);
+   queue_character(8);
+   queue_character(13);
+   UT_ASSERT_EQ_INT(EDIT_RETURN_ACCEPT,
+      utt_od_edit_str(input, "????", 1, 1, 1, 2, '*',
+         EDIT_FLAG_EDIT_STRING | EDIT_FLAG_PASSWORD_MODE | EDIT_FLAG_NO_REDRAW));
+   UT_ASSERT(strcmp(input, "cd") == 0);
+   UT_ASSERT_EQ_UINT(7, ut_putch_calls);
+   UT_ASSERT(memcmp(ut_putch_bytes, "*** ** ", 7) == 0);
 }
 
 static void backspace_skips_permanent_literals(void)
@@ -945,6 +964,7 @@ static const UTTestCase ut_cases[] = {
    {"password edits", exercises_password_insert_and_overwrite_output},
    {"strict edits", strict_and_permanent_modes_disable_insert_and_delete},
    {"delete and backspace", deletes_at_cursor_and_with_backspace},
+   {"masked deletion", deletion_redraws_only_password_masks},
    {"permaliteral backspace", backspace_skips_permanent_literals},
    {"line clearing", control_y_and_auto_delete_clear_existing_text},
    {"escape", escape_is_ignored_or_restores_the_original_value},

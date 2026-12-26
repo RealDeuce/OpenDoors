@@ -12,7 +12,7 @@ config	ODConfigInit	Required file supplies a time cap before a caller session.
 isolated	od_parse_cmd_line_cons	Windows console dispatch and GUI mismatch in unit/cases/ODCmdLn/od_parse_cmd_line_cons.c. No shared Windows run.
 legacy	od_control_get od_get_dropfile_path	Active native control and owned long-path readback. Bindings return values rather than a C pointer.
 events idle expired	od_get_input od_get_key od_set_input_utf8 od_clear_keybuffer od_key_pending	Empty queue, UTF-8 scalar, extended key, raw NUL and blocking shutdown. Excludes source interleaving.
-open	od_edit_str od_multiline_edit	Field editing, cancellation, capacity and cursor movement.
+edit	od_edit_str od_multiline_edit	Masked field with cursor movement and cancellation, followed by multiline Ctrl-Z and an answer.
 legacy idle expired	od_sleep od_reset_inactivity od_enable_unsolicited_output	Yield, reset, previous suppression state, explicit output and resumed kernel. Inactivity and time exhaustion terminate a blocking read even with output suppressed.
 legacy notify	od_carrier od_notify_hangup	Live socket and stdio, retained carrier on socket after a Unix host hangup, stdio shutdown with stdin open.
 telnet	od_get_telnet_binary od_set_telnet_binary_fallback	Fallback, CR, doubled IAC and STATUS changing the reported BINARY mode. No send pressure.

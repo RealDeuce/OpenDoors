@@ -155,6 +155,16 @@ func main() {
 			}
 		}
 		check(d.Print("Renée `%> "))
+		if scenario == "edit" {
+			field, action, err := d.EditField(od.Field{Row: 2, Format: "??????", Value: "old", Normal: 7, Highlight: 14, Blank: '*', Options: od.Password | od.AllowCancel})
+			check(err)
+			if action != od.EditCancel || field != "old" {
+				panic("cancel")
+			}
+			if value(d.EditText("", od.TextEditor{Capacity: 128})) != "Yo" {
+				panic("multiline")
+			}
+		}
 		if scenario == "events" {
 			event, ok, err := d.ReadEventTimeout(time.Second)
 			check(err)

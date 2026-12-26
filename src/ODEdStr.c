@@ -480,8 +480,9 @@ pressed_delete:
                chCurrentValue = strlen(pszCurrentInput) - 1;
                for(nCount = nCursorPos; nCount < chCurrentValue; ++nCount)
                {
-                  od_putch(
-                     pszCurrentInput[nCount] = pszCurrentInput[nCount + 1]);
+                  pszCurrentInput[nCount] = pszCurrentInput[nCount + 1];
+                  od_putch((nFlags & EDIT_FLAG_PASSWORD_MODE)
+                     ? chBlank : pszCurrentInput[nCount]);
                }
 
                /* Erase the last character. */

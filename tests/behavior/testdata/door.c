@@ -185,6 +185,16 @@ int main(int argc, char **argv)
       assert(!od_key_pending());
    }
    od_disp_str("Ren\202e `%> ");
+   if(!strcmp(scenario, "edit"))
+   {
+      char value[7] = "old";
+      char text[128] = "";
+      assert(od_edit_str(value, "??????", 3, 1, 7, 14, '*',
+         EDIT_FLAG_EDIT_STRING | EDIT_FLAG_PASSWORD_MODE | EDIT_FLAG_ALLOW_CANCEL) == EDIT_RETURN_CANCEL);
+      assert(!strcmp(value, "old"));
+      assert(od_multiline_edit(text, sizeof(text), NULL) == OD_MULTIEDIT_SUCCESS);
+      assert(!strcmp(text, "Yo"));
+   }
    if(!strcmp(scenario, "legacy"))
       assert(!od_enable_unsolicited_output(TRUE));
    if(!strcmp(scenario, "events"))

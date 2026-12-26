@@ -142,6 +142,29 @@ fn main() -> Result<()> {
         assert!(!d.key_pending()?);
     }
     d.print("Renée `%> ")?;
+    if scenario == "edit" {
+        let field = d.edit_field(
+            "??????",
+            Some(b"old"),
+            opendoors::FieldOptions {
+                row: 2,
+                blank: '*',
+                password: true,
+                allow_cancel: true,
+                ..Default::default()
+            },
+        )?;
+        assert_eq!(field.action, opendoors::EditAction::Cancelled);
+        assert_eq!(field.bytes, b"old");
+        let text = d.edit_multiline(
+            b"",
+            opendoors::MultilineOptions {
+                capacity: 128,
+                ..Default::default()
+            },
+        )?;
+        assert_eq!(text.bytes, b"Yo");
+    }
     if scenario == "events" {
         let wait = Duration::from_secs(1);
         let event = d.read_event_timeout(wait)?.unwrap();

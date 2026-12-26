@@ -107,6 +107,12 @@ try {
         assert(!d.key_pending());
     }
     d.print("Renée `%> ");
+    if (scenario == "edit") {
+        auto result = d.edit_field({2, 0}, "??????", "old",
+            {.highlight = 14, .blank = '*', .password = true, .cancel = true});
+        assert(result.action == edit_action::cancelled && result.text == "old");
+        assert(d.edit_multiline("", {.capacity = 128}) == "Yo");
+    }
     if (scenario == "events") {
         auto e = d.read_event_for(1s);
         assert(e && e->source == origin::remote && e->value == key(U'🔑'));

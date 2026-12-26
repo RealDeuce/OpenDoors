@@ -2392,7 +2392,7 @@
           "name": "od_edit_str",
           "signature_line": 77,
           "body_line": 113,
-          "end_line": 954,
+          "end_line": 955,
           "platforms": [
             "unix",
             "windows",
@@ -2403,9 +2403,9 @@
         },
         {
           "name": "ODEditIsCharValidForPos",
-          "signature_line": 954,
-          "body_line": 974,
-          "end_line": 1150,
+          "signature_line": 955,
+          "body_line": 975,
+          "end_line": 1151,
           "platforms": [
             "unix",
             "windows",
@@ -2416,9 +2416,9 @@
         },
         {
           "name": "ODEditAsCharForPos",
-          "signature_line": 1150,
-          "body_line": 1172,
-          "end_line": 1222,
+          "signature_line": 1151,
+          "body_line": 1173,
+          "end_line": 1223,
           "platforms": [
             "unix",
             "windows",
@@ -2429,9 +2429,9 @@
         },
         {
           "name": "ODEditDisplayPermaliteral",
-          "signature_line": 1222,
-          "body_line": 1237,
-          "end_line": 1270,
+          "signature_line": 1223,
+          "body_line": 1238,
+          "end_line": 1271,
           "platforms": [
             "unix",
             "windows",
@@ -2442,9 +2442,9 @@
         },
         {
           "name": "ODEditGetWindowSize",
-          "signature_line": 1270,
-          "body_line": 1279,
-          "end_line": 1295,
+          "signature_line": 1271,
+          "body_line": 1280,
+          "end_line": 1296,
           "platforms": [
             "unix",
             "windows",

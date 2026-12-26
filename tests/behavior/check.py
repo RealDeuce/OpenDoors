@@ -17,6 +17,7 @@ from build import HERE, ROOT, build
 # Name, graphics, username/UTF-8 override, live minutes, restored minutes.
 CASES = [
     ("telnet", "off", False, 20, 45),
+    ("edit", "ansi", False, 20, 45),
     ("events", "off", True, 20, 45),
     ("native", "off", False, 6, 45),
     ("config", "off", False, 8, 45),
@@ -155,6 +156,8 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder):
             keys = b"a\bB\r\nC\r0200\rxp" if scenario == "lines" else b"xp"
             if scenario == "lf":
                 keys = b"a\nb\rp"
+            if scenario == "edit":
+                keys = b"Secret\x1b[D\b\x1bYo\x1ap"
             if scenario == "events":
                 keys = "🔑\x1b[A\x00p".encode()
             if scenario == "telnet":
@@ -253,6 +256,10 @@ def exercise(language, program, case, root):
     equal("public observations", seen, expected)
     if scenario == "lines":
         equal("line editing and echo", wire, prompt + b"a\b \bB\r\nC\r\n020\r\n")
+    elif scenario == "edit":
+        if (not wire.startswith(prompt) or b"\x1b[3;5H* " not in wire
+                or b"***" not in wire or b"Yo" not in wire):
+            raise AssertionError(f"masked field and multiline echo: {wire[:250]!r}")
     elif scenario == "stdio":
         equal("terminal detection over pipes", wire, b"\x1b[6n\r    \r\r\x1b[!\r   \r" + prompt)
     elif scenario == "telnet":
