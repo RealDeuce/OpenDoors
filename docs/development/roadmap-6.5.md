@@ -74,6 +74,30 @@ on FreeBSD. All four maintainers have reported back.
 | [Potshop](behavior-audit.md#phase-3-feedback-from-the-python-port) | 63 tests passed, no blocker reported | Lower-bound totals documented and tested. |
 | [BBSGolf32](behavior-audit.md#phase-3-feedback-from-bbsgolf32) | Gameplay and local handoff passed | Retry DOOR.SYS ordering and editor keys. Review canvas origin, effective capabilities and C++ lock contention. |
 
+### Follow-up to the four trials
+
+Complete these six refinements under Unreleased. Then ask all four
+maintainers to repeat the [port checks](../guides/porting-6.5.md).
+Keep the remote DEL interpretation and strict numeric input.
+
+1. Extend explicit Unix local classification to inherited non-socket
+   streams. Preserve descriptor ownership, session identity and writeback.
+2. Accept trailing DOOR32 lines and offer an explicit blank-account
+   option. Preserve the difference between an absent number and zero.
+3. Filter unmappable characters before echo on request, with one deadline.
+4. Position a clipped canvas independently on each destination.
+5. Report effective color and glyph capabilities before presentation.
+6. Make immediate lock contention an ordinary result in the bindings.
+
+#### Follow-up checks
+
+* Unix streams. Running `python3 unit/tools/run.py --coverage --function`
+  with `od_init` and `ODInitPartTwo` reproduced node zero becoming one
+  and rejection before reservation. Running `ctest -R stdio_eof_serial`
+  in the acceptance build reproduced the startup error with a real pipe.
+  Both owners and the pipe test passed after the fix. Retry local and
+  remote reservation identities and EOF in Iron Ox.
+
 ## Phase 3 implementation plan
 
 All eight stages have implementations and local verification for the

@@ -10,7 +10,7 @@ pub fn local_stdio(self, enabled: bool) -> Self
 
 ## Description
 
-Unix only. Pass `true` to opt in. Treat an existing Unix stdio connection as local before registering the session. Keep its stream, numbered port, node and caller. EOF no longer implies carrier loss. Explicit ports, handles, sockets and other platforms are incompatible.
+Unix only. Pass `true` to opt in. Treat an existing Unix stdio connection as local before registering the session. Keep its stream, numbered port, node and caller. EOF no longer implies carrier loss. A Unix inherited non-socket descriptor (including DOOR32 type 1) remains open and caller-owned. Forced ports, sockets, Telnet and other platforms are incompatible.
 
 ## Return value
 

@@ -288,7 +288,8 @@ impl DoorBuilder {
         self.initial_rip_clear = Some(enabled);
         self
     }
-    /// Classify existing Unix standard I/O as local while retaining caller data and the stream. Defaults to false.
+    /// Classify Unix stdio or an inherited non-socket stream as local.
+    /// Preserve the caller, node and descriptor ownership. Defaults to false.
     #[cfg(unix)]
     pub fn local_stdio(mut self, enabled: bool) -> Self {
         self.local_stdio = Some(enabled);

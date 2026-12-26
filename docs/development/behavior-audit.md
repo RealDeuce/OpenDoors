@@ -204,8 +204,8 @@ reusable 20-line record.
   `2760.00` and the eight characters of `01/01/80` on line 8. Repeat
   with Iron Ox's own file. No recovery of previously truncated dates
   is possible from the shortened field alone.
-* A DOOR32 type-1 descriptor is outside the stdio option's contract.
-  Review a separate way to classify an inherited Unix serial connection
+* At this revision a DOOR32 type-1 descriptor was outside the stdio
+  option's contract. The follow-up allows classifying a Unix stream
   as local before reservations start. Preserve the descriptor for I/O,
   leave the caller and node intact and check EOF, writeback and
   descriptor ownership. Keep remote sockets and Telnet unaffected.

@@ -966,11 +966,21 @@ static void run_expecting_fatal_exit(void)
    UT_ASSERT_NOT_NULL(ut_error_text);
 }
 
+#ifdef ODPLAT_NIX
+#include <sys/stat.h>
+#define UT_CUSTOM_MOCK_fstat
+int utm_fstat(int fd, struct stat *info)
+{
+   UT_ASSERT(fd == (int)od_control.od_open_handle);
+   info->st_mode = fd == 8 ? 0140000 : 0020000;
+   return fd == 9 ? -1 : 0;
+}
+#endif
 static void local_stdio_policy(void)
 {
 #ifdef ODPLAT_NIX
    int mode;
-   for(mode = 0; mode < 10; ++mode)
+   for(mode = 0; mode < 13; ++mode)
    {
       reset_part_two_fixture();
       od_control.od_disable |= DIS_REMOTE_STDIO;
@@ -988,8 +998,11 @@ static void local_stdio_policy(void)
          case 7: bLauncherSession = TRUE; nLauncherComMethod = kComMethodUART; break;
          case 8: od_control.od_com_method = COM_SOCKET; break;
          case 9: od_control.baud = 38400; break;
+         case 10: od_control.od_open_handle = 8; break;
+         case 11: od_control.od_open_handle = 9; break;
+         case 12: od_control.od_open_handle = (DWORD_PTR)-1; break;
       }
-      if(mode > 2 && mode < 9)
+      if(mode == 4 || (mode >= 6 && mode < 9) || mode >= 10)
       {
          run_expecting_fatal_exit();
          UT_ASSERT_EQ_UINT(0, ut_reserve_calls);
@@ -1000,6 +1013,7 @@ static void local_stdio_policy(void)
       UT_ASSERT_EQ_UINT(1,ut_alloc_calls);
       UT_ASSERT_EQ_INT(COM_STDIO,od_control.od_com_method);
       UT_ASSERT_EQ_INT(3,od_control.od_node);
+      UT_ASSERT_EQ_UINT(mode == 3 || mode == 5, ut_existing_calls);
       UT_ASSERT_EQ_UINT(mode == 9 ? 38400 : 1,od_control.baud);
    }
 #else

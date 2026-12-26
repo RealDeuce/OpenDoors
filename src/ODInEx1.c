@@ -96,6 +96,7 @@
 #include <sys/ioctl.h>
 #include <unistd.h>
 #include <sys/types.h>
+#include <sys/stat.h>
 #include <pwd.h>
 #endif
 #include "ODStr.h"
@@ -3308,6 +3309,12 @@ drop_ready:
    if((!od_control.od_node || (odOverrides.fields & OD_OVERRIDE_LOCAL))
       && !od_control.od_force_local)
    {
+#ifdef ODPLAT_NIX
+      /* ODInitPartTwo validates the stream before registration. */
+      if(od_control.od_disable & DIS_REMOTE_STDIO)
+         od_control.od_force_local = TRUE;
+      else
+#endif
       if(bLauncherSession)
       {
          if(nLauncherComMethod == kComMethodStdIO && !bLauncherOpenHandleSet)
@@ -4115,13 +4122,20 @@ static void ODInitPartTwo(void)
 #endif
 
    /* Classify an existing stream before reserving its identity. A
-    * numbered port in a legacy file is metadata on Unix. Never adopt
-    * an inherited descriptor or redirect a remote transport here. */
+    * numbered port in a legacy file is metadata on Unix. The stdio
+    * driver keeps an inherited descriptor open and owned by its caller. */
    if(od_control.od_disable & DIS_REMOTE_STDIO)
    {
 #ifdef ODPLAT_NIX
-      if(od_control.od_open_handle || bLauncherOpenHandleSet
-         || od_control.od_use_socket || nForcedPort != -1
+      struct stat info;
+      BOOL invalid = FALSE;
+      if(od_control.od_open_handle || bLauncherOpenHandleSet)
+      {
+         invalid = od_control.od_open_handle > (DWORD_PTR)INT_MAX
+            || fstat((int)od_control.od_open_handle, &info) != 0
+            || S_ISSOCK(info.st_mode);
+      }
+      if(invalid || od_control.od_use_socket || nForcedPort != -1
          || (bLauncherSession && nLauncherComMethod != kComMethodStdIO)
          || (od_control.od_com_method && od_control.od_com_method != COM_STDIO))
 #endif

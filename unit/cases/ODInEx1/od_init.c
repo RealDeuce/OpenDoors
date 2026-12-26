@@ -1741,6 +1741,14 @@ static void reads_door32_and_switch_variants(void)
    static const INT communication[] = {0, 1, 2, 9};
    static const INT terminals[] = {0, 1, 2, 3, 9};
    unsigned index;
+#ifdef ODPLAT_NIX
+   prepare_door32();
+   od_control.od_disable |= DIS_REMOTE_STDIO;
+   ut_set_line(10, "0\n");
+   utt_od_init();
+   UT_ASSERT_EQ_INT(0, od_control.od_node);
+   UT_ASSERT_EQ_UINT(123, od_control.od_open_handle);
+#endif
    prepare_door32();
    odOverrides.fields = OD_OVERRIDE_LOCAL | OD_OVERRIDE_NODE | OD_OVERRIDE_DROP;
    odOverrides.path = "door32.sys";

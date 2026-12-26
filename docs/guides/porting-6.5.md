@@ -42,7 +42,8 @@ for an executable in any of these languages.
   graphics flags in effect at exit.
 * For an existing Unix stdio stream that the game classifies as local,
   set [local_stdio(true)](../reference/rust/DoorBuilder-local_stdio.md).
-  Compare a numbered COM port with zero baud, COM0 and a remote caller.
+  Compare a numbered COM port with zero baud, COM0, a DOOR32 type-1
+  descriptor and a remote caller.
   Check node, reservation identity, EOF and pipe prompt delivery. This
   choice preserves the stream and caller. Use
   [set_silent](../reference/rust/Door-set_silent.md) for local display.

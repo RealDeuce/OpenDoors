@@ -152,13 +152,17 @@ let door = opendoors::Door::builder()
     .init()?;
 ```
 
-Use this option only when the application already knows that standard
-I/O is local. A zero rate alone can mean an unknown stream speed.
+Use this option only when the application already knows the stream
+is local. A zero rate alone can mean an unknown stream speed.
 The reservation uses local identity even on a numbered node. Input
 continues over the pipe. The default for a numbered port still treats
-EOF as a disconnect. Carrier notification remains available. A DOOR32 type-1 caller supplies
-an inherited serial descriptor. The stdio option rejects that connection
-even at zero baud.
+EOF as a disconnect. Carrier notification remains available.
+
+For a DOOR32 type-1 caller on Unix, the same option retains the
+inherited serial descriptor for I/O. The launcher owns the descriptor
+and OpenDoors leaves it open at shutdown. Explicit sockets, Telnet,
+socket descriptors passed as serial handles and forced COM ports
+are incompatible. A redirected stdin remains ordinary standard I/O.
 
 ## Inspecting a caller
 
