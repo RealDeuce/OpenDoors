@@ -14,6 +14,19 @@ def program(source):
 
 
 class Callers(unittest.TestCase):
+    def test_plain_clear_after_color(self):
+        child = program(r"""
+            from opendoors import Door
+            with Door.from_args(silent=True) as door:
+                door.write_emulated(b"\x1b[0;37;40mText")
+                door.clear_screen()
+        """)
+        for fmt in ("bbsdev", "door32"):
+            args = ["--drop", "{drop}"] if fmt == "door32" else []
+            result = run_door(child + args, drop_format=fmt)
+            self.assertTrue(result.transcript.endswith(b"\x1b[0;37;40mText\x0c"))
+            self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_script(self):
         with tempfile.TemporaryDirectory() as directory:
             child = program("""

@@ -64,6 +64,8 @@ static void reset_clear_screen(void)
    od_control.od_info_type = 0;
    od_control.user_rip = FALSE;
    od_control.od_default_rip_win = FALSE;
+   bDoorDropMono = FALSE;
+   od_control.user_avatar = FALSE;
    od_control.user_ansi = FALSE;
    od_control.od_cur_attrib = 0x1e;
    ut_init_calls = 0;
@@ -143,9 +145,16 @@ static void ordinary_sessions_clear_even_without_overrides(void)
    UT_ASSERT_EQ_INT(1, ut_disp_sizes[0]);
    UT_ASSERT_EQ_UINT(12, (unsigned char)ut_disp_text[0][0]);
    UT_ASSERT_EQ_UINT(1, ut_local_clears);
+   UT_ASSERT_EQ_UINT(0, ut_attrib_calls);
+   UT_ASSERT_EQ_INT(0x1e, od_control.od_cur_attrib);
+   od_control.user_avatar = TRUE;
+   utt_od_clr_scr();
    UT_ASSERT_EQ_UINT(1, ut_attrib_calls);
    UT_ASSERT_EQ_INT(0x1e, ut_seen_attrib);
    UT_ASSERT_EQ_INT(-1, od_control.od_cur_attrib);
+   bDoorDropMono = TRUE;
+   utt_od_clr_scr();
+   UT_ASSERT_EQ_UINT(1, ut_attrib_calls);
 }
 
 static void rip_and_ansi_clear_the_virtual_session_screen(void)

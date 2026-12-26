@@ -394,15 +394,14 @@ ODAPIDEF void ODCALL od_clr_scr(void)
       ODScrnClear();
    }
 
-   /* Get color set prior to screen clear. */
-   nOriginalAttrib = od_control.od_cur_attrib;
-
-   /* Current color state is unknown. */
-   od_control.od_cur_attrib = -1;
-
-   /* Set color to original value. This gurantees that local and */
-   /* remote systems both have the same current color set.       */
-   od_set_attrib(nOriginalAttrib);
+   /* A plain form feed has no color to restore on the wire. Keep the
+    * emulated attribute for subsequent local output in that case. */
+   if((od_control.user_ansi || od_control.user_avatar) && !bDoorDropMono)
+   {
+      nOriginalAttrib = od_control.od_cur_attrib;
+      od_control.od_cur_attrib = -1;
+      od_set_attrib(nOriginalAttrib);
+   }
 
    OD_API_EXIT();
 }
