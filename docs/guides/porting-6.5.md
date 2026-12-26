@@ -4,6 +4,11 @@ Build the library and bindings from the same checkout. These additions are
 under **Unreleased**. The version files still say 6.4.0. An older installed
 library lacks the new entry points.
 
+For the next trial, use SDK revision 2 and the matching library. Compare
+against `d01fb004ddbb` with disposable copies of the same caller records.
+Test normal exit and disconnect. Record unexpected changes to both the
+caller transcript and the returned file.
+
 ## Where to start
 
 The links below describe the synchronous APIs. C uses one configurable reader
@@ -28,6 +33,7 @@ for an executable in any of these languages.
 | Literal color | [od_write_literal](../reference/api/od_write_literal.md) | [print_literal](../reference/cpp/door-print_literal.md) | [PrintLiteral](../reference/go/Door-PrintLiteral.md) | [print_literal](../reference/rust/Door-print_literal.md) | [print](../reference/python/Door-print.md) |
 | Fit text | [od_fit_text](../reference/api/od_fit_text.md) | [fit_text](../reference/cpp/fit_text.md) | [FitText](../reference/go/FitText.md) | [fit_text](../reference/rust/Terminal-fit_text.md) | [fit_text](../reference/python/types.md#fit_text) |
 | Color support | [od_supports_color](../reference/api/od_supports_color.md) | [supports_color](../reference/cpp/door-supports_color.md) | [SupportsColor](../reference/go/Door-SupportsColor.md) | [supports_color](../reference/rust/Door-supports_color.md) | [supports_color](../reference/python/Door-supports_color.md) |
+| Optional cursor placement | [od_try_set_cursor](../reference/api/od_try_set_cursor.md) | [try_set_cursor](../reference/cpp/door-try_set_cursor.md) | [TrySetCursor](../reference/go/Door-TrySetCursor.md) | [try_set_cursor](../reference/rust/Door-try_set_cursor.md) | [try_set_cursor](../reference/python/Door-try_set_cursor.md) |
 | Cursor support | [od_supports_cursor](../reference/api/od_supports_cursor.md) | [supports_cursor](../reference/cpp/door-supports_cursor.md) | [SupportsCursor](../reference/go/Door-SupportsCursor.md) | [supports_cursor](../reference/rust/Door-supports_cursor.md) | [supports_cursor](../reference/python/Door-supports_cursor.md) |
 | Geometry | [od_get_geometry](../reference/api/od_get_geometry.md) | [geometry](../reference/cpp/door-geometry.md) | [Geometry](../reference/go/Door-Geometry.md) | [geometry](../reference/rust/Door-geometry.md) | [geometry](../reference/python/Door-geometry.md) |
 | Frame input | [od_poll_input](../reference/api/od_poll_input.md) | [poll_input](../reference/cpp/door-poll_input.md) | [PollInput](../reference/go/Door-PollInput.md) | [poll_input](../reference/rust/Door-poll_input.md) | [poll_input](../reference/python/Door-poll_input.md) |
@@ -38,6 +44,13 @@ for an executable in any of these languages.
 | Operator hours | [od_can_page](../reference/api/od_can_page.md) | [can_page](../reference/cpp/door-can_page.md) | [CanPage](../reference/go/Door-CanPage.md) | [can_page](../reference/rust/Door-can_page.md) | [can_page](../reference/python/Door-can_page.md) |
 
 ## Iron Ox
+
+Inspect TriBBS ports `00` and `01`. Expect local and serial respectively,
+with the original endpoint spelling. On Unix use
+[`disconnect_on_eof(true)`](../reference/rust/DoorBuilder-disconnect_on_eof.md)
+alongside local stdio for a type-1 raw socket. Send a last key, then close
+the peer's write side. Expect the key before carrier-loss shutdown. Repeat
+with the option omitted and confirm the local session remains active.
 
 Repeat direct and inspected DOOR32 and TriBBS launches with 33 through
 35 bytes in each name and CRLF endings. Check node, time and writeback.
@@ -124,8 +137,10 @@ callback. See the [Rust trial](../development/behavior-audit.md#phase-3-feedback
 Check that a plain clear after emulated SGR succeeds and sends a form feed.
 Use `budget, at, err := d.SampleTime()` to associate remaining seconds
 with the session clock, and `d.LaunchInfo()` to get locality and format.
-Try [paced replies](../reference/python/testing.md#coordinate-and-pace-replies)
-for timing and concurrent disconnect tests.
+Check [standalone versus BBS console](../reference/go/Door-LaunchInfo.md#example)
+and [rounded time comparisons](../reference/go/Door-SampleTime.md#example).
+Try a [synchronized disconnect](../reference/python/testing.md#synchronize-a-disconnect)
+during an investigation and verify the interrupted attempt is saved once.
 
 Sherlock's allowance starts at session initialization. Pass the original
 allowance directly to [SetDoorDeadline](../reference/go/Door-SetDoorDeadline.md).
@@ -189,6 +204,12 @@ duration. Test a shorter BBSDEV deadline and a DOORDROP limit in seconds.
 
 ## Potshop
 
+Compare line 26 before launch and after exit for GAP and Wildcat DOOR.SYS.
+Include `00017`, `65535`, `65536` and `65578` in direct and inspected
+launches. The original account text should survive an unchanged session.
+Keep existing save keys. For [DOOR32 fixtures](../reference/python/testing.md#type-2-door32)
+compare `user_id=""`, `user_id="0"` and the node default.
+
 ```python
 from opendoors import Color, fit_text
 
@@ -228,6 +249,13 @@ Use [one argument parser](../reference/python/Door-from_namespace.md) to
 show help or run maintenance without opening a session.
 
 ## BBSGolf32
+
+Shrink the local console between measuring it and parking the cursor.
+If [try_set_cursor](../reference/cpp/door-try_set_cursor.md) returns false,
+recenter on the next frame. Check repeated rapid resizes. On Unix put a
+preferred BBSDEV.DRP next to a valid DOOR32.SYS. If the process cannot
+read the preferred record, expect an I/O error. If group permissions
+allow it to read the file, expect the BBSDEV caller.
 
 Enlarge a local console from 80×24 to 96×30 and park the cursor in the
 new area. Shrink and repeat. Confirm application subwindows keep their

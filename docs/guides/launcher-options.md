@@ -156,8 +156,11 @@ let door = opendoors::Door::builder()
 Use this option only when the application already knows the stream
 is local. A zero rate alone can mean an unknown stream speed.
 The reservation uses local identity even on a numbered node. Input
-continues over the pipe. The default for a numbered port still treats
-EOF as a disconnect. Carrier notification remains available.
+continues over the pipe. Local sessions normally stay active after EOF.
+Add [`disconnect_on_eof(true)`](../reference/rust/DoorBuilder-disconnect_on_eof.md)
+to end the session after the final queued key. This works independently
+of carrier detection. Without local classification, a numbered Unix port
+normally disconnects on EOF when carrier detection is enabled.
 
 For a DOOR32 type-1 caller on Unix, the same option retains the
 inherited descriptor for I/O. A raw stream socket supplied by the

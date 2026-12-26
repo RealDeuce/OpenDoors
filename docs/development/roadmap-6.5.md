@@ -64,10 +64,25 @@ implemented, documented and verified across the applicable interfaces.
 This includes small refinements even when the reporting door can ship
 without them.
 
-The [latest trials](behavior-audit.md#trials-of-2ae99de) used `2ae99de`.
-All six groups below are implemented under Unreleased. Use the
-[same checkout for all four doors](../guides/porting-6.5.md) before
-deciding whether to stabilize.
+The [latest trials](behavior-audit.md#trials-of-d01fb00) used
+`d01fb004ddbb`. The following changes are under Unreleased in SDK
+revision 2. Use the [same checkout for all four doors](../guides/porting-6.5.md)
+before deciding whether to stabilize.
+
+| Change | Regression evidence |
+| --- | --- |
+| Preserve unedited account text across GAP, Wildcat, CHAIN, TriBBS and SFDOORS | `ctest -R 'dropfiles.*(chain|gap|wildcat|sfdoors|tribbs)'` first failed 14 direct and inspected launches. Numbers wrapped at 65536 or lost padding. The exit owner also checks a deliberate change. |
+| Rank Unix files before deciding read access | `ctest -R 'dropfiles.*door32'` selected the wrong caller. The `ODFindLaunch` owner first excluded files lacking the owner read bit. |
+| Classify padded numeric ports | The `ODDescribeLegacy` owner first classified 01, 001 and 02 as local. |
+| Disconnect on Unix stdio EOF when requested | The kernel owner and `python3 tests/behavior/check.py --case local-eof` first lacked the option. The native acceptance case checks queued input and descriptor ownership. |
+| Optional cursor placement | The new [cursor owner](../reference/api/od_try_set_cursor.md) first had no definition. The screen acceptance binary failed to link. The Python pseudoterminal case shrinks the window between measurement and placement. |
+| Blank DOOR32 fixtures | `python -m unittest python.tests.test_testing.Callers.test_door32_accounts` initially raised ValueError for an empty account. |
+| Three Sherlock examples | Run the [launch classification](../reference/go/Door-LaunchInfo.md#example), [deadline comparison](../reference/go/Door-SampleTime.md#example) and [synchronized disconnect](../reference/python/testing.md#synchronize-a-disconnect) examples. These are documentation changes. |
+
+### Previous trials of 2ae99de
+
+The [previous reports](behavior-audit.md#trials-of-2ae99de) led to six
+groups of changes in `d01fb004ddbb`.
 
 1. Legacy fields, historical Wildcat layout, connection writeback,
    signed CHAIN, endpoint encoding and directory errors.
@@ -482,6 +497,27 @@ Use the [porting guide](../guides/porting-6.5.md) to try the same revision
 in Iron Ox, Sherlock, Potshop and BBSGolf32. Record the revision, platform,
 which workarounds remain and any changed transcripts or file values.
 Review outstanding items in the [trial table](#phase-3-release-criteria) before release preparation.
+
+### Checks after d01fb00
+
+The FreeBSD headless audit passed 318 checks, including 285 sessions.
+Native CTest passed 171 cases and the installed C++ suite passed 92.
+The C++ SDK probe rejected both revision 1 and a revision 2 header paired
+with the previous library. The Go tests and vet passed. Python ran 132
+tests with three skips and passed strict type checking. The Rust ABI probe
+matched 787 layout and constant checks. Rust output, binding, screen,
+transport, documentation and contract tests passed.
+
+The isolated owner workflow uses
+`python3 unit/tools/run.py --coverage --function NAME`. Selected owners
+passed on FreeBSD, MinGW64 under Wine and both Open Watcom DOS targets
+under DOSBox. Before the cursor change, generation for the new function
+found no definition and `cmake --build BUILD --target opendoors_acceptance_screen`
+failed to link. The Windows Rust manual test first expected Unix-only
+builder methods. Both MinGW DLLs now export the new cursor operation.
+Under Wine, 20 MinGW64 screen, public surface and drop-file checks passed.
+Native Windows and Linux, physical serial hardware and network filesystems
+remain outside these results. Application trials remain with the maintainers.
 
 ### Checks after 2ae99de
 

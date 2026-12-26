@@ -185,8 +185,24 @@ For example, Python's `with_reservation` defaults to a poll and C++'s
 The port reports describe the checkout each maintainer tried. The
 [updated migration examples](../guides/porting-6.5.md) and
 [verification results](roadmap-6.5.md#handoff-for-phase-3) cover subsequent
-changes. See the [latest reports](#trials-of-67fda28) for results from
-the subsequent round.
+changes. See the [latest reports](#trials-of-d01fb00) for the current trial results.
+
+### Trials of d01fb00
+
+All four maintainers tried `d01fb004ddbb` on FreeBSD. These results
+precede the SDK revision 2 changes.
+
+| Door | Reported results | Follow-up |
+| --- | --- | --- |
+| Iron Ox | 56 tests and 200 name-width combinations passed. The last control-block write was removed. | Inspect padded ports and try automatic EOF shutdown on a locally classified type-1 socket. |
+| Potshop | 72 tests passed and eight transcripts matched. A clean exit changed DOOR.SYS account 65578 to 42. | Compare original and returned account text. Generate a blank DOOR32 account. |
+| Sherlock | All 1,918 budget samples agreed with the configured deadline. Launch queries dropped from 306 allocations to six. | Try the documented launch, rounding and disconnect examples. |
+| BBSGolf32 | Normal resizing, SDK detection and lock transfer passed. A rapid shrink could invalidate a cursor move. Unix discovery skipped a preferred file with mode 000. | Try optional cursor placement and check that access failure stops discovery. |
+
+The new `local-eof` scenario runs a local DOOR32 type-1 connection on a
+socket, closes the peer's write side and checks the disconnect snapshot.
+The `screen` scenario checks a position outside the output window before a
+successful move. Both use all five public interfaces.
 
 ### Trials of 2ae99de
 
