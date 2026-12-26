@@ -68,6 +68,9 @@ BOOL ODReadInput(tODInputEvent *event,
    tODMilliSec timeout, WORD flags, const tODInputDeadline *deadline,
    BOOL literal);
 BOOL ODGetInputBuffered(void);
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+BOOL ODInputPending(void);
+#endif
 #ifdef ODPLAT_NIX
 BOOL ODInputExhausted(void);
 #endif

@@ -26,6 +26,12 @@ only after setting
 [`od_control.od_disable`](../control/customization.md#od_disable), thereby
 taking responsibility for connection-loss handling.
 
+On raw and Telnet sockets the peer can close its sending side while
+input is still queued. This query can already return false. Automatic
+shutdown waits for queued events and [decoder replay](od_set_input_pending.md)
+to drain. A connection reset or another shutdown reason can end the session
+immediately.
+
 For a serial or FOSSIL connection, the result represents the carrier-detect
 signal. For a socket it represents whether the peer still appears connected;
 for Door32 it reflects the offline event. On Unix, standard I/O reports loss

@@ -254,7 +254,7 @@ static void reports_socket_carrier_state(void)
       utt_ODComCarrier(ODPTR2HANDLE(&ut_port, tPortInfo), &carrier));
    UT_ASSERT_EQ_INT(TRUE, carrier);
    ut_recv_result = 0;
-   UT_ASSERT_EQ_INT(kODRCSuccess,
+   UT_ASSERT_EQ_INT(kODRCEndOfFile,
       utt_ODComCarrier(ODPTR2HANDLE(&ut_port, tPortInfo), &carrier));
    UT_ASSERT_EQ_INT(FALSE, carrier);
    ut_select_result = 2;
@@ -299,7 +299,7 @@ static void reports_socket_carrier_state(void)
       utt_ODComCarrier(ODPTR2HANDLE(&ut_port, tPortInfo), &carrier));
    UT_ASSERT_EQ_INT(TRUE, carrier);
    ut_recv_result = 0;
-   UT_ASSERT_EQ_INT(kODRCSuccess,
+   UT_ASSERT_EQ_INT(kODRCEndOfFile,
       utt_ODComCarrier(ODPTR2HANDLE(&ut_port, tPortInfo), &carrier));
    UT_ASSERT_EQ_INT(FALSE, carrier);
 #endif

@@ -52,7 +52,23 @@ int main(int argc, char **argv)
    OD_TEST_CHECK(od_get_input(&event, 1000, GETIN_RAW) && event.chKeyPress == 'B');
    OD_TEST_CHECK(od_get_telnet_binary(&rx, &tx, &reported));
    OD_TEST_CHECK(!rx && tx && reported);
-   od_exit(0, FALSE);
+   /* The peer can finish sending before the application processes its
+    * last command. Force the kernel to observe FIN between reads. */
+   od_control.od_disable &= ~DIS_CARRIERDETECT;
+   OD_TEST_CHECK(write(fd[1], "xq", 2) == 2);
+   OD_TEST_CHECK(shutdown(fd[1], SHUT_WR) == 0);
+   od_kernel();
+   od_kernel();
+   OD_TEST_CHECK(!od_get_exit_info());
+   OD_TEST_CHECK(od_get_input(&event, 1000, GETIN_RAW) && event.chKeyPress == 'x');
+   od_kernel();
+   OD_TEST_CHECK(od_get_input(&event, 1000, GETIN_RAW) && event.chKeyPress == 'q');
+   od_set_input_pending(TRUE);
+   od_kernel();
+   OD_TEST_CHECK(!od_get_exit_info());
+   od_set_input_pending(FALSE);
+   od_kernel();
+   OD_TEST_CHECK(od_get_exit_info() && od_get_exit_info()->reason == OD_EXIT_CARRIER_LOST);
    OD_TEST_CHECK(!od_get_telnet_binary(&rx, &tx, &reported));
    OD_TEST_CHECK(od_control.od_error == ERR_GENERALFAILURE);
    close(fd[1]);

@@ -695,6 +695,7 @@ ODAPIDEF BOOL ODCALL od_carrier(void)
  */
 BOOL ODCoreCarrierResult(tODResult Result, BOOL bIsCarrier)
 {
+   if(Result == kODRCEndOfFile) return FALSE;
    if(Result != kODRCSuccess)
    {
       od_control.od_error = ERR_GENERALFAILURE;

@@ -2329,7 +2329,8 @@ tODResult ODComClose(tPortHandle hPort)
  *             pbIsCarrier - Location to store result. Set to TRUE if carrier
  *                           detect signal is high, FALSE if it is low.
  *
- *     Return: kODRCSuccess on success, or an error code on failure.
+ *     Return: kODRCEndOfFile for an orderly socket close, kODRCSuccess
+ *             for other carrier states, or an error code on failure.
  */
 tODResult ODComCarrier(tPortHandle hPort, BOOL *pbIsCarrier)
 {
@@ -2422,11 +2423,13 @@ tODResult ODComCarrier(tPortHandle hPort, BOOL *pbIsCarrier)
 			tv.tv_sec=0;
 			tv.tv_usec=0;
 			i=select(pPortInfo->socket+1,&socket_set,NULL,NULL,&tv);
-			if(i==0 
-				|| (i==1 && recv(pPortInfo->socket,&ch,1,MSG_PEEK)==1))
-				*pbIsCarrier = TRUE;
-			else
-				*pbIsCarrier = FALSE;
+			*pbIsCarrier = i == 0;
+			if(i == 1)
+			{
+				i = recv(pPortInfo->socket, &ch, 1, MSG_PEEK);
+				if(i == 0) return kODRCEndOfFile;
+				*pbIsCarrier = i == 1;
+			}
 #else
 			int i;
 			char		ch;
@@ -2445,6 +2448,7 @@ tODResult ODComCarrier(tPortHandle hPort, BOOL *pbIsCarrier)
 			{
 				i = recv(pPortInfo->socket, &ch, 1, MSG_PEEK);
 				*pbIsCarrier = i == 1 || (i < 0 && (errno == EINTR || errno == EAGAIN));
+				if(i == 0) return kODRCEndOfFile;
 			}
 #endif
 			break;

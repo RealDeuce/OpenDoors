@@ -1,30 +1,18 @@
 #define UT_CUSTOM_MOCK_ODStdioEOF
-#define UT_CUSTOM_MOCK_ODGetInputBuffered
-#define UT_CUSTOM_MOCK_ODInQueueWaiting
-static BOOL ut_eof, ut_buffered, ut_waiting;
+#define UT_CUSTOM_MOCK_ODInputPending
+static BOOL ut_eof, ut_pending;
 BOOL utm_ODStdioEOF(void) { return ut_eof; }
-BOOL utm_ODGetInputBuffered(void) { return ut_buffered; }
-BOOL utm_ODInQueueWaiting(tODInQueueHandle queue)
-{
-   UT_ASSERT(queue == hODInputQueue);
-   return ut_waiting;
-}
+BOOL utm_ODInputPending(void) { return ut_pending; }
 
-static void waits_for_both_buffers(void)
+static void stream_exhausted(void)
 {
    UT_ASSERT(!utt_ODInputExhausted());
-   ut_eof = ut_waiting = TRUE;
+   ut_eof = ut_pending = TRUE;
    UT_ASSERT(!utt_ODInputExhausted());
-   ut_waiting = FALSE;
-   ut_buffered = TRUE;
-   UT_ASSERT(!utt_ODInputExhausted());
-   ut_buffered = FALSE;
-   bindingPending = TRUE;
-   UT_ASSERT(!utt_ODInputExhausted());
-   bindingPending = FALSE;
+   ut_pending = FALSE;
    UT_ASSERT(utt_ODInputExhausted());
 }
 
 static const UTTestCase ut_cases[] = {
-   {"stream and buffers", waits_for_both_buffers}
+   {"stream and buffers", stream_exhausted}
 };

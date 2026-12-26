@@ -446,8 +446,12 @@ ODAPIDEF void ODCALL od_kernel(void)
       /* the carrier detect signal is no longer high.                */
       if(!(od_control.od_disable&DIS_CARRIERDETECT))
       {
-         ODComCarrier(hSerialPort, &bCarrier);
+         InputResult = ODComCarrier(hSerialPort, &bCarrier);
          if(!bCarrier
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+            /* An orderly socket close can follow queued data in one poll. */
+            && (InputResult != kODRCEndOfFile || !ODInputPending())
+#endif
 #ifdef ODPLAT_NIX
             /* Handle stream EOF below, after any final queued bytes. */
             && !ODStdioEOF()

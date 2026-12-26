@@ -96,6 +96,11 @@ static unsigned ut_exec_calls;
 static BOOL ut_exec_ends_session;
 static BOOL ut_exec_uninitializes_session;
 static BOOL ut_carrier;
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+#define UT_CUSTOM_MOCK_ODInputPending
+static BOOL ut_pending, ut_socket_eof;
+BOOL utm_ODInputPending(void) { return ut_pending; }
+#endif
 static unsigned ut_carrier_calls;
 static char ut_remote_bytes[4];
 static unsigned ut_remote_count;
@@ -188,6 +193,9 @@ tODResult utm_ODComCarrier(tPortHandle handle, BOOL *carrier)
    UT_ASSERT(carrier != NULL);
    ++ut_carrier_calls;
    *carrier = ut_carrier;
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   if(ut_socket_eof) return kODRCEndOfFile;
+#endif
    return(kODRCSuccess);
 }
 
@@ -611,6 +619,18 @@ static void applies_carrier_detection_policy_in_remote_mode(void)
    reset_kernel();
    od_control.baud = 38400L;
    ut_carrier = FALSE;
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   ut_socket_eof = ut_pending = TRUE;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(0, ut_shutdown_calls);
+   ut_pending = FALSE;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(1, ut_shutdown_calls);
+   ut_socket_eof = FALSE;
+   reset_kernel();
+   od_control.baud = 38400L;
+   ut_carrier = FALSE;
+#endif
    utt_od_kernel();
    UT_ASSERT_EQ_UINT(1, ut_shutdown_calls);
    UT_ASSERT_EQ_UINT(ERRORLEVEL_NOCARRIER, ut_shutdown_reason);

@@ -212,12 +212,18 @@ BOOL ODGetInputBuffered(void)
       || ePendingDoorwayPrefix != kNoDoorwayPrefix || deferred;
 }
 
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+/* Drain the queue, sequence decoder and any binding replay before EOF. */
+BOOL ODInputPending(void)
+{
+   return ODInQueueWaiting(hODInputQueue) || ODGetInputBuffered() || bindingPending;
+}
+#endif
+
 #ifdef ODPLAT_NIX
-/* A final byte may already be in the queue or the sequence parser. */
 BOOL ODInputExhausted(void)
 {
-   return ODStdioEOF() && !ODInQueueWaiting(hODInputQueue)
-      && !ODGetInputBuffered() && !bindingPending;
+   return ODStdioEOF() && !ODInputPending();
 }
 #endif
 

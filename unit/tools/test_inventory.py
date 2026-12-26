@@ -163,12 +163,15 @@ void second(void) { }
     def test_discovers_every_odgetin_definition(self):
         source = (ROOT / "src" / "ODGetIn.c").read_text(encoding="latin-1")
         self.assertEqual([item.name for item in scan_c(source)], [
-            "od_set_input_utf8", "ODGetInputBuffered", "ODInputExhausted",
+            "od_set_input_pending", "od_set_input_utf8", "ODGetInputBuffered",
+            "ODInputPending", "ODInputExhausted",
             "ODGetInputReset", "ODGetInputWait", "ODGetInputDeadlineSlice",
-            "ODGetInputWaitUntil", "ODGetInputCore",
-            "ODReadInput", "od_get_input",
-            "od_get_input_until", "ODLongestFullCode",
+            "ODGetInputWaitUntil", "ODSequenceRecent", "ODTerminalKey", "ODGetInputCore",
+            "ODReadInput", "od_get_input_time", "od_poll_input", "od_get_input",
+            "od_get_input_until", "ODPromptEncode", "ODPromptChoice", "ODPromptExcess",
+            "od_read_prompt", "od_read_integer", "od_read_integer_styled", "ODLongestFullCode",
             "ODHaveStartOfSequence", "ODGetCodeIfLongest", "ODShiftSeq",
+            "od_pause", "od_select_page", "od_select",
         ])
 
 
