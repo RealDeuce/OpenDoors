@@ -132,6 +132,7 @@ mapped	od_is_stream_socket	DoorBuilder::is_stream_socket	connection.rs	Classify 
 mapped	od_get_input_time	Door::poll_input	input.rs	Preserve queue arrival through decoded input replay
 mapped	od_inspect_dropfile_ex	DropRecord::detect DropRecord::read DropRecord::find	caller.rs	Read by format or ordered discovery with structured errors
 mapped	od_get_dropfile_source	DropRecord::source	caller.rs	Source fields before initialization and overrides
+mapped	od_get_dropfile_transport	DropRecord::transport DropRecord::handle DropRecord::baud_rate	caller.rs	Typed transport before overrides
 mapped	od_set_door_deadline	Door::set_door_deadline	policy.rs	Set an absolute door deadline
 mapped	od_clear_door_deadline	Door::clear_door_deadline	policy.rs	Remove a runtime deadline
 mapped	od_set_door_messages	Door::set_door_messages	policy.rs	Copy custom door warning and expiry messages

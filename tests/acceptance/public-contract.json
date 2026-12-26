@@ -4598,6 +4598,136 @@
     },
     {
       "kind": "constant",
+      "name": "OD_TRANSPORT_FOSSIL",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_TRANSPORT_HANDLE",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_TRANSPORT_LOCAL",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_TRANSPORT_SERIAL",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_TRANSPORT_SOCKET",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_TRANSPORT_STDIO",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_TRANSPORT_TELNET",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_TRANSPORT_UART",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_TRANSPORT_UNKNOWN",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_TRANSPORT_WINSERIAL",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
       "name": "OD_VERSION",
       "platforms": [
         "windows",
@@ -9693,6 +9823,20 @@
     },
     {
       "kind": "function",
+      "name": "od_get_dropfile_transport",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "dropfiles.all"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_get_exit_info",
       "platforms": [
         "windows",
@@ -11940,6 +12084,20 @@
     {
       "kind": "type",
       "name": "tODTerminal",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.compile",
+        "surface.abi"
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "tODTransport",
       "platforms": [
         "windows",
         "unix",

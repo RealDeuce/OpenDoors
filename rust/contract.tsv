@@ -792,6 +792,16 @@ function	od_is_stream_socket	windows,unix,dos16,dos32	adapter	Classify an inheri
 function	od_get_input_time	windows,unix,dos16,dos32	adapter	Preserve queue arrival through decoded input replay	check_abi.py,input.rs
 function	od_inspect_dropfile_ex	windows,unix,dos16,dos32	adapter	Read by format or ordered discovery with structured errors	check_abi.py,caller.rs
 constant	OD_DROP_DETECT	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
+constant	OD_TRANSPORT_UNKNOWN	windows,unix,dos16,dos32	adapter	Transport codes	check_abi.py,caller.rs
+constant	OD_TRANSPORT_LOCAL	windows,unix,dos16,dos32	adapter	Transport codes	check_abi.py,caller.rs
+constant	OD_TRANSPORT_STDIO	windows,unix,dos16,dos32	adapter	Transport codes	check_abi.py,caller.rs
+constant	OD_TRANSPORT_SERIAL	windows,unix,dos16,dos32	adapter	Transport codes	check_abi.py,caller.rs
+constant	OD_TRANSPORT_WINSERIAL	windows,unix,dos16,dos32	adapter	Transport codes	check_abi.py,caller.rs
+constant	OD_TRANSPORT_SOCKET	windows,unix,dos16,dos32	adapter	Transport codes	check_abi.py,caller.rs
+constant	OD_TRANSPORT_TELNET	windows,unix,dos16,dos32	adapter	Transport codes	check_abi.py,caller.rs
+constant	OD_TRANSPORT_HANDLE	windows,unix,dos16,dos32	adapter	Transport codes	check_abi.py,caller.rs
+constant	OD_TRANSPORT_UART	windows,unix,dos16,dos32	adapter	Transport codes	check_abi.py,caller.rs
+constant	OD_TRANSPORT_FOSSIL	windows,unix,dos16,dos32	adapter	Transport codes	check_abi.py,caller.rs
 constant	OD_DROP_READ	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
 constant	OD_DROP_SEARCH	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
 constant	OD_DROP_OK	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
@@ -801,7 +811,9 @@ constant	OD_DROP_MISMATCH	windows,unix,dos16,dos32	adapter	Inspection modes and 
 constant	OD_DROP_INVALID	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
 constant	OD_DROP_IO	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
 function	od_get_dropfile_source	windows,unix,dos16,dos32	adapter	Source fields before initialization and overrides	check_abi.py,caller.rs
+function	od_get_dropfile_transport	windows,unix,dos16,dos32	adapter	Typed transport before overrides	check_abi.py,caller.rs
 type	tODDropSource	windows,unix,dos16,dos32	adapter	Source fields before initialization and overrides	check_abi.py,caller.rs
+type	tODTransport	windows,unix,dos16,dos32	adapter	Typed transport before overrides	check_abi.py,caller.rs
 constant	DIS_WILDCAT	windows,unix,dos16,dos32	adapter	Independent startup and writeback switches	check_abi.py,policy.rs
 constant	DIS_WRITEBACK	windows,unix,dos16,dos32	adapter	Independent startup and writeback switches	check_abi.py,policy.rs
 constant	DIS_RIP_CLEAR	windows,unix,dos16,dos32	adapter	Independent startup and writeback switches	check_abi.py,policy.rs

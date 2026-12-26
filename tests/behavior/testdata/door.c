@@ -203,6 +203,7 @@ int main(int argc, char **argv)
    {
       const tODCaller *caller = NULL;
       tODDropSource source;
+      tODTransport transport;
       assert(od_inspect_dropfile(argv[1], DORINFO1, &caller) && !caller);
       if(!strcmp(scenario, "identity"))
       {
@@ -248,6 +249,10 @@ int main(int argc, char **argv)
       else assert(caller->format == DOORDROPINI && !strcmp(caller->id, "ID-7"));
       assert(!remove(argv[1]));
       assert(od_get_dropfile_source(caller, &source));
+      assert(od_get_dropfile_transport(caller, &transport));
+      if(caller->format == DOOR32SYS)
+         assert(transport.method == OD_TRANSPORT_TELNET && transport.has_handle &&
+            !transport.handle && transport.has_baud && transport.baud == 38400);
       assert(!strcmp(source.security, "42") && source.ansi);
       if(caller->format == DOOR32SYS)
          assert(!strcmp(source.baud, "38400") && source.local_display == -1);
@@ -299,6 +304,10 @@ int main(int argc, char **argv)
    }
    if(!strcmp(scenario, "identity"))
    {
+      BOOL local;
+      const char *id, *number;
+      assert(od_get_launch_info(&local, &id, &number) == DOOR32SYS);
+      assert(!local && !strcmp(id,"65553") && !strcmp(number,id));
       char utf[]="Rene\314\201e\346\235\216";
       assert(od_fit_utf8(utf,sizeof(utf)-1,6,'?')==6);
       assert(!memcmp(utf,"Ren\202e?",6));
@@ -553,7 +562,7 @@ int main(int argc, char **argv)
    {
       tODReadOptions o = {0};
       INT32 value;
-      assert(od_read_integer(&value, 5, 20, "!", &o) == OD_READ_OK && value == 18);
+      assert(od_read_integer_styled(&value, 5, 20, "!", &o, 14) == OD_READ_OK && value == 18);
       o.default_value = 11;
       o.flags = OD_READ_DEFAULT;
       assert(od_read_integer(&value, 5, 20, NULL, &o) == OD_READ_OK && value == 11);
@@ -749,7 +758,9 @@ int main(int argc, char **argv)
          assert(od_set_door_deadline(seconds+2,ms,1));
       }
       else assert(od_set_door_time_limit(limit ? 2 : 10, 1));
-      assert(od_effective_time(&seconds) == (limit ? OD_TIME_DOOR : OD_TIME_HOST));
+      DWORD sample;
+      assert(od_sample_time(&seconds, &sample, &ms) == (limit ? OD_TIME_DOOR : OD_TIME_HOST));
+      assert(ms < 1000);
       assert(seconds == (limit ? 2 : 1));
       assert(od_control.user_timelimit == (limit ? 20 : 1));
       if(limit) od_control.user_timelimit = 15;

@@ -24,7 +24,11 @@ check_cxx_source_compiles([=[
     #if !defined(OD_API_REVISION) || OD_API_REVISION < 1
     #error Missing OpenDoors SDK features
     #endif
-    int main() { DWORD s; return od_sample_time(&s, nullptr, nullptr); }
+    int main() {
+        DWORD s;
+        tODTransport info;
+        return od_get_dropfile_transport(nullptr, &info) + od_sample_time(&s, nullptr, nullptr);
+    }
 ]=] OPENDOORS_SDK_FEATURES)
 cmake_pop_check_state()
 if(NOT OPENDOORS_SDK_FEATURES)

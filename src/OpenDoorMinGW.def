@@ -153,3 +153,4 @@ EXPORTS
    od_sample_time=od_sample_time@12 @148
    od_get_launch_info=od_get_launch_info@12 @149
    od_read_integer_styled=od_read_integer_styled@24 @150
+   od_get_dropfile_transport=od_get_dropfile_transport@8 @151

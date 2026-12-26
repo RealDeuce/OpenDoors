@@ -477,6 +477,25 @@ typedef struct {
    INT ansi, avatar, rip, local_display;
 } tODDropSource;
 
+#define OD_TRANSPORT_UNKNOWN      0
+#define OD_TRANSPORT_LOCAL        1
+#define OD_TRANSPORT_STDIO        2
+#define OD_TRANSPORT_SERIAL       3
+#define OD_TRANSPORT_WINSERIAL    4
+#define OD_TRANSPORT_SOCKET       5
+#define OD_TRANSPORT_TELNET       6
+#define OD_TRANSPORT_HANDLE       7
+#define OD_TRANSPORT_UART         8
+#define OD_TRANSPORT_FOSSIL       9
+
+/* Original transport before overrides. Handle and baud can both be zero. */
+typedef struct {
+   INT method;
+   BOOL has_handle, has_baud;
+   DWORD_PTR handle;
+   DWORD baud;
+} tODTransport;
+
 /* Special value tODMilliSec value for no timeouts. */
 #ifdef ODPLAT_WIN32
 #define OD_NO_TIMEOUT INFINITE
@@ -1545,6 +1564,8 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile_ex(const char *path, INT mode,
                           const tODCaller **result, INT *category);
 ODAPIDEF BOOL ODCALL   od_get_dropfile_source(const tODCaller *caller,
                           tODDropSource *source);
+ODAPIDEF BOOL ODCALL   od_get_dropfile_transport(const tODCaller *caller,
+                          tODTransport *transport);
 ODAPIDEF void ODCALL   od_free_dropfile(const tODCaller *caller);
 ODAPIDEF void ODCALL   od_init_from(const tODCaller *caller);
 ODAPIDEF BOOL ODCALL   od_print_batch(const tODLiteralRun *runs, INT count);

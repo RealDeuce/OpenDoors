@@ -394,6 +394,7 @@ static int TestDoor32(void)
    };
    const tODCaller *record;
    tODDropSource source;
+   tODTransport transport;
    static const char *const rates[] = {"0", "4000000", "4000001"};
    const char *copy[11];
    unsigned i;
@@ -404,6 +405,9 @@ static int TestDoor32(void)
       if(!WriteLines("door32.sys",copy,11) ||
          od_inspect_dropfile("door32.sys", DOOR32SYS, &record) ||
          remove("door32.sys") || !od_get_dropfile_source(record, &source) ||
+         !od_get_dropfile_transport(record, &transport) ||
+         transport.method != OD_TRANSPORT_LOCAL || transport.has_handle ||
+         !transport.has_baud || transport.baud != strtoul(rates[i],NULL,10) ||
          !source.baud || strcmp(source.baud,rates[i]) ||
          source.local_display != -1 || source.locked_baud) return 0;
       od_free_dropfile(record);

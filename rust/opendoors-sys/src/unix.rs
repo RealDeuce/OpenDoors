@@ -31,6 +31,16 @@ pub const OD_DROP_AMBIGUOUS: u32 = 2;
 pub const OD_DROP_MISMATCH: u32 = 3;
 pub const OD_DROP_INVALID: u32 = 4;
 pub const OD_DROP_IO: u32 = 5;
+pub const OD_TRANSPORT_UNKNOWN: u32 = 0;
+pub const OD_TRANSPORT_LOCAL: u32 = 1;
+pub const OD_TRANSPORT_STDIO: u32 = 2;
+pub const OD_TRANSPORT_SERIAL: u32 = 3;
+pub const OD_TRANSPORT_WINSERIAL: u32 = 4;
+pub const OD_TRANSPORT_SOCKET: u32 = 5;
+pub const OD_TRANSPORT_TELNET: u32 = 6;
+pub const OD_TRANSPORT_HANDLE: u32 = 7;
+pub const OD_TRANSPORT_UART: u32 = 8;
+pub const OD_TRANSPORT_FOSSIL: u32 = 9;
 pub const OD_NO_TIMEOUT: u32 = 4294967295;
 pub const EFLAG_NORMAL: u32 = 0;
 pub const EFLAG_CP437: u32 = 1;
@@ -417,6 +427,15 @@ pub struct tODDropSource {
     pub avatar: INT,
     pub rip: INT,
     pub local_display: INT,
+}
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct tODTransport {
+    pub method: INT,
+    pub has_handle: BOOL,
+    pub has_baud: BOOL,
+    pub handle: DWORD_PTR,
+    pub baud: DWORD,
 }
 pub const FORMAT_PARAGRAPH_BREAKS: tODEditTextFormat = 0;
 pub const FORMAT_LINE_BREAKS: tODEditTextFormat = 1;
@@ -1191,6 +1210,12 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     pub fn od_get_dropfile_source(caller: *const tODCaller, source: *mut tODDropSource) -> BOOL;
+}
+unsafe extern "C" {
+    pub fn od_get_dropfile_transport(
+        caller: *const tODCaller,
+        transport: *mut tODTransport,
+    ) -> BOOL;
 }
 unsafe extern "C" {
     pub fn od_free_dropfile(caller: *const tODCaller);

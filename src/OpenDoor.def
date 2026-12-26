@@ -303,3 +303,5 @@ EXPORTS
    od_get_launch_info=_od_get_launch_info@12 @297
    _od_read_integer_styled@24=_od_read_integer_styled@24 @298
    od_read_integer_styled=_od_read_integer_styled@24 @299
+   _od_get_dropfile_transport@8=_od_get_dropfile_transport@8 @300
+   od_get_dropfile_transport=_od_get_dropfile_transport@8 @301

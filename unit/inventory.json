@@ -2281,10 +2281,23 @@
           "test": null
         },
         {
-          "name": "od_free_dropfile",
+          "name": "od_get_dropfile_transport",
           "signature_line": 878,
-          "body_line": 881,
-          "end_line": 887,
+          "body_line": 884,
+          "end_line": 939,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "od_free_dropfile",
+          "signature_line": 939,
+          "body_line": 942,
+          "end_line": 948,
           "platforms": [
             "unix",
             "windows",
@@ -2295,9 +2308,9 @@
         },
         {
           "name": "od_inspect_dropfile",
-          "signature_line": 887,
-          "body_line": 891,
-          "end_line": 893,
+          "signature_line": 948,
+          "body_line": 952,
+          "end_line": 954,
           "platforms": [
             "unix",
             "windows",
@@ -2308,9 +2321,9 @@
         },
         {
           "name": "od_inspect_dropfile_ex",
-          "signature_line": 893,
-          "body_line": 897,
-          "end_line": 1019,
+          "signature_line": 954,
+          "body_line": 958,
+          "end_line": 1080,
           "platforms": [
             "unix",
             "windows",
@@ -2321,9 +2334,9 @@
         },
         {
           "name": "ODWildcatPath",
-          "signature_line": 1040,
-          "body_line": 1044,
-          "end_line": 1063,
+          "signature_line": 1101,
+          "body_line": 1105,
+          "end_line": 1124,
           "platforms": [
             "unix",
             "windows",
@@ -2334,9 +2347,9 @@
         },
         {
           "name": "ODWildcatLine",
-          "signature_line": 1063,
-          "body_line": 1069,
-          "end_line": 1099,
+          "signature_line": 1124,
+          "body_line": 1130,
+          "end_line": 1160,
           "platforms": [
             "unix",
             "windows",
@@ -2347,9 +2360,9 @@
         },
         {
           "name": "ODWildcatNumber",
-          "signature_line": 1099,
-          "body_line": 1103,
-          "end_line": 1112,
+          "signature_line": 1160,
+          "body_line": 1164,
+          "end_line": 1173,
           "platforms": [
             "unix",
             "windows",
@@ -2360,9 +2373,9 @@
         },
         {
           "name": "ODReadWildcat",
-          "signature_line": 1112,
-          "body_line": 1115,
-          "end_line": 1198,
+          "signature_line": 1173,
+          "body_line": 1176,
+          "end_line": 1259,
           "platforms": [
             "unix",
             "windows",
@@ -2373,9 +2386,9 @@
         },
         {
           "name": "ODWildcatCopy",
-          "signature_line": 1198,
-          "body_line": 1203,
-          "end_line": 1239,
+          "signature_line": 1259,
+          "body_line": 1264,
+          "end_line": 1300,
           "platforms": [
             "unix",
             "windows",
@@ -2386,9 +2399,9 @@
         },
         {
           "name": "ODWriteWildcat",
-          "signature_line": 1239,
-          "body_line": 1242,
-          "end_line": 1288,
+          "signature_line": 1300,
+          "body_line": 1303,
+          "end_line": 1349,
           "platforms": [
             "unix",
             "windows",
@@ -7036,9 +7049,7 @@
           "end_line": 3207,
           "platforms": [
             "unix",
-            "windows",
-            "dos16",
-            "dos32"
+            "windows"
           ],
           "test": null
         },

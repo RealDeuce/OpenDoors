@@ -877,6 +877,67 @@ ODAPIDEF BOOL ODCALL od_get_dropfile_source(const tODCaller *caller,
    return TRUE;
 }
 
+/* Project the inspected values only. A COM port is not an inherited
+ * descriptor. Local DOOR32 endpoints can contain arbitrary placeholders. */
+ODAPIDEF BOOL ODCALL od_get_dropfile_transport(const tODCaller *caller,
+   tODTransport *transport)
+{
+   static const char * const names[] = {
+      "", "local", "stdio", "serial", "winserial", "socket", "telnet",
+      "handle", "uart", "fossil"
+   };
+   tODTransport result = {0};
+   tODDropSource source;
+   const char *p;
+   DWORD n = 0;
+   INT i;
+
+   if(!caller || !transport) return FALSE;
+   if(!od_get_dropfile_source(caller, &source)) return FALSE;
+   for(i = 1; i < (INT)DIM(names); ++i)
+   {
+      if(!strcmp(caller->connection, names[i]))
+      {
+         result.method = i;
+         break;
+      }
+   }
+   if(result.method == OD_TRANSPORT_WINSERIAL ||
+      result.method == OD_TRANSPORT_SOCKET ||
+      result.method == OD_TRANSPORT_TELNET ||
+      result.method == OD_TRANSPORT_HANDLE ||
+      (result.method == OD_TRANSPORT_SERIAL &&
+       (caller->format == DOOR32SYS || caller->format == DOORDROPINI ||
+        caller->format == BBSDEVDRP)))
+      result.has_handle = ODParseOpenHandle(caller->endpoint, &result.handle);
+
+   /* Some legacy rate fields are padded or include line settings. Only
+    * project a complete decimal field, leaving other spellings available. */
+   p = source.baud;
+   if(p)
+   {
+      while(*p == ' ' || *p == '\t') ++p;
+      if(*p >= '0' && *p <= '9')
+      {
+         do
+         {
+            DWORD digit = *p - '0';
+            if(n > (0xffffffffUL - digit) / 10) break;
+            n = 10*n + digit;
+            ++p;
+         } while(*p >= '0' && *p <= '9');
+         while(*p == ' ' || *p == '\t') ++p;
+         if(!*p)
+         {
+            result.baud = n;
+            result.has_baud = TRUE;
+         }
+      }
+   }
+   *transport = result;
+   return TRUE;
+}
+
 ODAPIDEF void ODCALL od_free_dropfile(const tODCaller *caller)
 {
    tODLaunch *launch = (tODLaunch *)caller;

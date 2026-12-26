@@ -286,7 +286,7 @@ def reference_symbols(
         "tODPathChar",
         "tODChoicePage",
         "tODLiteralRun",
-        "tODDropSource",
+        "tODDropSource", "tODTransport",
         "tODFileLock",
         "tODReadOptions",
         "tODEditOptions",
