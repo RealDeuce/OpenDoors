@@ -373,6 +373,11 @@
       "platforms": ["unix", "windows", "dos16", "dos32"]
     },
     {
+      "source": "src/ODScrn.c", "function": "ODScrnSyncLocal",
+      "case": "unit/cases/ODScrn/ODScrnSyncLocal.c",
+      "platforms": ["unix", "windows"]
+    },
+    {
       "source": "src/ODScrn.c", "function": "ODSessionScreenGetInfo",
       "case": "unit/cases/ODScrn/ODSessionScreenGetInfo.c",
       "platforms": ["unix", "windows", "dos16", "dos32"]

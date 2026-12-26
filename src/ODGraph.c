@@ -189,6 +189,10 @@ ODAPIDEF void ODCALL od_set_cursor(INT nRow, INT nColumn)
       return;
    }
 
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   if(od_control.od_force_local || !od_control.baud) ODScrnSyncLocal();
+#endif
+
    /* Obtain the dimensions of the active output window. */
    if(ODSessionScreenAvailable())
    {

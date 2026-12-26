@@ -1,4 +1,15 @@
 #include "common.h"
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+#define UT_CUSTOM_MOCK_ODScrnSyncLocal
+static int syncs;
+void utm_ODScrnSyncLocal(void)
+{
+   if(syncs < 0) return;
+   ++syncs;
+   ut_session_info.winright = 96;
+   ut_session_info.winbottom = 30;
+}
+#endif
 
 static void rejects_each_nonpositive_coordinate(void)
 {
@@ -15,6 +26,24 @@ static void rejects_each_nonpositive_coordinate(void)
 
 static void rejects_each_out_of_window_coordinate(void)
 {
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   reset_graph_fixture();
+   od_control.baud = 1;
+   od_control.user_ansi = TRUE;
+   ut_session_available = TRUE;
+   syncs = 0;
+   utt_od_set_cursor(30,96);
+   UT_ASSERT_EQ_UINT(0, syncs);
+   od_control.od_force_local = TRUE;
+   utt_od_set_cursor(30,96);
+   UT_ASSERT_EQ_UINT(1, syncs);
+   UT_ASSERT_EQ_UINT(1, ut_session_cursor_calls);
+   od_control.od_force_local = FALSE;
+   od_control.baud = 0;
+   utt_od_set_cursor(30,96);
+   UT_ASSERT_EQ_UINT(2, syncs);
+   syncs = -1;
+#endif
    reset_graph_fixture();
    utt_od_set_cursor(1, 81);
    UT_ASSERT_EQ_INT(ERR_PARAMETER, od_control.od_error);

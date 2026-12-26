@@ -17,6 +17,9 @@ typedef struct
    BOOL scrolling;
 } tODVScreenInfo;
 
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+void ODScrnSyncLocal(void);
+#endif
 void ODSessionScreenInitialize(INT nMinimumWidth, INT nMinimumHeight);
 void ODSessionScreenShutdown(void);
 BOOL ODSessionScreenAvailable(void);

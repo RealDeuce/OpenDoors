@@ -534,6 +534,29 @@ class Sessions(unittest.TestCase):
         """)
 
     @unittest.skipUnless(os.name == "posix", "Unix pseudoterminal")
+    def test_cursor_resize(self):
+        self.child("""
+            import os, termios
+            from opendoors import Door
+            master, slave = os.openpty()
+            os.dup2(slave, 1)
+            termios.tcsetwinsize(slave, (24, 80))
+            with Door(local=True, silent=True) as d:
+                d.set_cursor(2, 3)
+                for height, width in [(30,96), (24,80), (48,160)]:
+                    termios.tcsetwinsize(slave, (height, width))
+                    assert d.physical_size == (width, height)
+                    d.set_cursor(height - 1, width - 1)
+                    assert d.cursor == (height - 1, width - 1), d.cursor
+                    try:
+                        d.set_cursor(height, width)
+                    except ValueError:
+                        pass
+                    else:
+                        raise AssertionError("cursor outside resized window")
+        """)
+
+    @unittest.skipUnless(os.name == "posix", "Unix pseudoterminal")
     def test_supplied_physical_size(self):
         self.child("""
             import os, termios

@@ -3118,6 +3118,95 @@ static void ODSessionScreenMarkDirty(INT nLeft, INT nTop, INT nRight,
       SessionScreen.nDirtyBottom = nBottom;
 }
 
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+/* Follow the physical console for a full local window. Keep the overlap,
+ * the active color and the independent BBS page length. The classic local
+ * backing store must still accommodate the 80x25 operator screen. */
+void ODScrnSyncLocal(void)
+{
+   static INT lastRight = -1, lastBottom = -1;
+   WORD columns, rows;
+   INT width, height, oldWidth, oldHeight, x, y;
+   BYTE *old, *cells, color;
+   if(!od_physical_size(&columns, &rows)) return;
+   if(bSessionScreenAvailable)
+   {
+      oldWidth = SessionScreen.nWidth;
+      oldHeight = SessionScreen.nHeight;
+      if(SessionScreen.nLeft || SessionScreen.nTop ||
+         SessionScreen.nRight != oldWidth - 1 || SessionScreen.nBottom != oldHeight - 1)
+         return;
+      /* Bound allocations for implausible console sizes. */
+      if((DWORD)columns * rows > 16777216UL) return;
+      width = columns;
+      height = rows;
+      old = SessionScreen.pCells;
+      color = SessionScreen.btAttribute;
+   }
+   else
+   {
+#ifdef ODPLAT_WIN32
+      if(pDisplayBuffer) return; /* GUI owns a fixed-size presentation buffer. */
+#endif
+      oldWidth = nODScrnWidth;
+      oldHeight = nODScrnHeight;
+      if(btLeftBoundary || btTopBoundary ||
+         (btRightBoundary != oldWidth - 1 && btRightBoundary != lastRight) ||
+         (btBottomBoundary != oldHeight - 1 && btBottomBoundary != lastBottom
+#ifdef ODPLAT_WIN32
+          && (bODExpandedConsole || btBottomBoundary != 22)
+#endif
+         )) return;
+      width = ODLocalTextWidth(columns);
+      height = ODLocalTextHeight(rows);
+      old = (BYTE *)pScrnBuffer;
+      color = btCurrentAttribute;
+   }
+   cells = old;
+   if(width != oldWidth || height != oldHeight)
+   {
+      cells = (BYTE *)malloc((size_t)width * height * 2);
+      if(!cells) return;
+      for(y = 0; y < height; ++y)
+      {
+         BYTE *row = cells + (size_t)y * width * 2;
+         x = y < oldHeight ? MIN(width, oldWidth) : 0;
+         if(x) memcpy(row, old + (size_t)y * oldWidth * 2, (size_t)x * 2);
+         for(; x < width; ++x)
+         {
+            row[2*x] = ' ';
+            row[2*x+1] = color;
+         }
+      }
+      free(old);
+      ++dwODLocalGeneration;
+   }
+   if(bSessionScreenAvailable)
+   {
+      SessionScreen.pCells = cells;
+      SessionScreen.nWidth = width;
+      SessionScreen.nHeight = height;
+      SessionScreen.nRight = width - 1;
+      SessionScreen.nBottom = height - 1;
+      SessionScreen.nCursorColumn = MIN(SessionScreen.nCursorColumn, width - 1);
+      SessionScreen.nCursorRow = MIN(SessionScreen.nCursorRow, height - 1);
+   }
+   else
+   {
+      pScrnBuffer = cells;
+#ifdef ODPLAT_NIX
+      pAllocatedBufferMemory = cells;
+#endif
+      nODScrnWidth = width;
+      nODScrnHeight = height;
+      lastRight = btRightBoundary = (BYTE)(MIN(columns, UCHAR_MAX) - 1);
+      lastBottom = btBottomBoundary = (BYTE)(MIN(rows, UCHAR_MAX) - 1);
+      btCursorColumn = MIN(btCursorColumn, btRightBoundary);
+      btCursorRow = MIN(btCursorRow, btBottomBoundary);
+   }
+}
+#endif
+
 void ODSessionScreenInitialize(INT nMinimumWidth, INT nMinimumHeight)
 {
    INT nWidth;
