@@ -65,38 +65,173 @@ implemented, documented and verified across the applicable interfaces.
 This includes small refinements even when the reporting door can ship
 without them.
 
-| Port | Feedback | Open questions |
+| Port | Feedback | Focus of the next trial |
 | --- | --- | --- |
-| [Iron Ox](behavior-audit.md#phase-3-feedback-from-the-rust-port) (Rust) | Received | Can the game service lock waits with the existing safe API? Which zero-baud Unix callers should be local? |
-| [Potshop](behavior-audit.md#phase-3-feedback-from-the-python-port) (Python) | Received | How should pause colors, selection styling and on-demand pages work? |
-| [Sherlock](behavior-audit.md#phase-3-feedback-from-sherlock) (Go) | Received | Test custom door messages and permissive editing together. Review pause without newline, Telnet CRLF, DOOR32 harness support and inspection of launcher flags. |
-| [BBSGolf32](behavior-audit.md#phase-3-feedback-from-bbsgolf32) (C++) | Received | Review retained rendering, standalone terminals, inspected baud and display permission, format ordering, native paths and locks, physical size and C++ scalar encoding. |
+| [Iron Ox](behavior-audit.md#phase-3-feedback-from-the-rust-port) (Rust) | Follow-up received | Keep the stdio caller, choose local behavior explicitly and control companion files, RIP startup and writeback. |
+| [Sherlock](behavior-audit.md#phase-3-feedback-from-sherlock) (Go) | Follow-up received | Replace the game timer and most input handling together. Compare Telnet transcripts, ratings and lock diagnostics. |
+| [Potshop](behavior-audit.md#phase-3-feedback-from-the-python-port) (Python) | Follow-up received | Measure color output, try styled prompts and lazy menus, check names, numeric validation and multiplayer transcripts. |
+| [BBSGolf32](behavior-audit.md#phase-3-feedback-from-bbsgolf32) (C++) | Follow-up received | Validate timing before relying on it for shots. Try inspected launch, compatible locks, retained rendering and standalone terminal ownership. |
 
 ## Phase 3 implementation plan
 
-All four ports have reported. Work in dependency order so each change
-can be tried independently. Each row needs a failing example first,
-implementation, verification through the public APIs, documentation and
-another trial by the affected doors. Keep the existing interfaces and
-defaults available. Use the same behavior in all five languages where
-applicable. Record platform limits alongside the results.
+All eight stages below are planned for the next feedback round. The
+[phase 2 results](#handoff-for-phase-3) are the baseline. Work in small
+commits. Start each behavior change with a failing public scenario and
+the affected isolated native tests. Capture the command and failure,
+then verify the fix, example and documentation. Build test fixtures as
+soon as a stage needs them, including the DOOR32 caller for stage 4.
 
-| Order | Deliverable | Acceptance test for the next trial |
-| --- | --- | --- |
-| 1 | Caller harness and launcher inspection | Run a type-2 DOOR32 caller in isolation, including a positional inherited socket. Observe Telnet negotiation. Let Go distinguish explicit launch flags from program defaults. |
-| 2 | Pagination and prompts | Compare LF, CRLF, split CRLF and bare CR on raw and Telnet streams. Pause with temporary colors, optional newline and plain fallback. Fetch one page of choices at a time, customize navigation and preserve record indices. |
-| 3 | Timer and input | Deliver custom warnings during an active edit without losing a partial answer or exposing hidden text. Expire during operator paging. Allow opt-in discard of excess and unmappable input while keeping numeric reads strict. |
-| 4 | Caller inspection and Unix stream policy | Retrieve source baud and BBSDEV display permission before startup. Select in caller-defined format order, reject ties and initialize from the saved record. Distinguish implicit legacy stdio from an explicit remote transport for Iron Ox. |
-| 5 | Independent locks | Keep portable locking as the default. Offer native paths and explicit compatibility with existing locks. Exercise contention in both directions, symlinks, cleanup and safe servicing of a Rust save loop. |
-| 6 | Geometry and encoding | Query physical console dimensions independently of launcher values and pagination. Encode a validated Unicode scalar from public C++ code. |
-| 7 | Retained screen and standalone terminal | Implement the [presentation and terminal trials](terminal-services.md). Compare changed runs, color and glyph fallback, invalidation and independent destinations. Restore local terminal state before a normal door launch. |
-| 8 | Verification and handoff | Repeat the public scenarios, native checks and binding suites. Give each port concrete migration steps, evidence and remaining platform checks. Keep the release blocked pending follow-up. |
+Preserve public layouts, defaults and existing entry points. Prefer
+additive accessors and explicit options. Verify shared behavior through
+C, C++, Go, Rust and Python wherever applicable. For language conveniences
+test the actual consumer idiom. Treat the names below as proposals until
+the public interfaces have been exercised.
 
-Keep game rules in the doors. Sherlock owns its inclusive closing second,
-page counting and rating policy. Potshop owns its SQL and artwork. Golf
-owns format preferences, baud bounds, palette choices and editor commands.
-Iron Ox controls the mutable borrow during a save. The library must let
-these policies run without requiring direct writes to private state.
+### 1. Establish the session clock and input timing
+
+* Start with the [three timing regressions](behavior-audit.md#frame-timing).
+  Use monotonic elapsed time for arrival stamps, relative waits, inactivity,
+  animation and session deadlines. Keep absolute host timestamps and
+  schedules on civil time. Test clock corrections without changing the
+  machine clock. Document resolution, wrap and fallback on older targets.
+* Carry each byte's arrival time through decoding, partial input and
+  replay. Zero is valid. Check gaps between queued bytes before accepting
+  a continuation. Preserve late bytes for the next read. Verify both
+  slow polling and slow typing.
+
+### 2. Make launch inspection and writeback independent
+
+* Round-trip the DoorWay `-1` local marker through inspection and ordinary
+  startup. On Unix resolve EXITINFO.BBS's DORINFO1.DEF case-insensitively
+  in the same directory. Test missing and ambiguous companions.
+* Separate filename detection from reading a named format at any path.
+  Retain the existing format filter. Support caller-ordered discovery and
+  advance only on a missing match. Return a structured category plus
+  diagnostic detail for absence, ambiguity, format mismatch, invalid
+  fields and I/O errors. A broken preferred file must stop discovery.
+* Offer an immutable view of saved source values. Preserve existing copies
+  and use launch overrides for intentional changes. Cover original time,
+  ANSI, AVATAR, RIP, connection and locked baud, serial port, security,
+  dimensions, BBS name, caller location and BBSDEV display permission
+  where present. Distinguish missing fields from false, zero or empty.
+  Remove the original file before opening the inspected record to prove
+  that validation and startup use the same saved data.
+* Allow primary input with Wildcat companion discovery disabled. Separately
+  let the application own all exit-file updates. Check byte-identical
+  primary and companion files after normal exit, disconnect and expiry
+  with writeback off. Verify restored exit state and legacy writeback with
+  defaults. Keep freshness, preferred order and baud bounds in the door.
+
+### 3. Separate session policy, deadlines and BBS accounting
+
+* Allow explicit local classification of an existing Unix stdio caller
+  before reservation and EOF policy take effect. Preserve transport,
+  numbered node and caller data. Keep the default for zero baud and
+  reject incompatible remote transports. Allow suppressing just the
+  initial RIP clear while retaining detection and later RIP output.
+* Add an absolute session deadline and a separate clear operation.
+  A reached deadline expires immediately, including zero. Preserve the
+  relative allowance API where zero clears the cap. Compare deadlines
+  in the same time domain as input and avoid whole-second conversion
+  by the caller.
+* Report effective remaining time to the second and the limiting source,
+  including an unlimited state. Compare the BBS balance, startup cap,
+  runtime deadline and host cutoff. Define ties and rounding. Keep the
+  native minute counter, writeback and restored balance independent of
+  this query. Verify the earlier host cutoff still wins.
+* Support custom warning and expiry messages from the kernel without
+  callback reentry. Run [Sherlock's boundary cases](behavior-audit.md#follow-up-checks-for-sherlock)
+  and expire inside operator paging. Use stage 4 to check a warning in
+  the middle of both visible and masked input.
+
+### 4. Finish input and pagination semantics
+
+* Offer opt-in discard of excess or unrepresentable free-form input.
+  Backspace edits the last accepted byte. Preserve partial answers
+  through warnings without revealing masked or silent input. Keep
+  whole-response numeric validation strict, including Potshop's `0200`.
+* Let a character read accept controls including Backspace while ignoring
+  extended keys. Retain per-source CRLF pairing, cancellation and timeout
+  behavior. Keep existing character and pause defaults.
+* Fix the [Telnet pager regression](behavior-audit.md#telnet-pager-reproduction).
+  Keep complete CRLF together. Give streaming callers an explicit finish
+  operation to flush a final CR once, without another prompt. Test every
+  split point, empty chunks, form feeds, exact page boundaries and repeat
+  finish in raw, NVT and binary modes. Document compatibility for callers
+  that currently send a bare CR without finalizing.
+* Let a pause omit its newline independently of text, key policy and
+  color. Keep Sherlock's header counting and closing-second rules in
+  the game.
+
+### 5. Reduce output overhead and expose invalidation
+
+* Measure [Potshop's color trials](behavior-audit.md#temporary-color-and-text-trials).
+  Batch literal runs, avoid redundant attribute changes and restore the
+  original attribute on completion or failure. Compare bytes, transitions,
+  rendered cells and plain fallback. Verify prompts reach the caller
+  before blocking. Keep ordinary writes immediately observable.
+* Give pauses temporary colors. Allow configurable choice prompts and
+  colors with one page of labels fetched at a time. Test navigation,
+  cancellation and stable record indices beyond the current collection
+  limit without holding an entire database result in memory.
+* Fit canonically equivalent names consistently where normalization is
+  available. Document NFC preparation and platform differences. Offer a
+  replacement policy for unmappable characters, preserve display bounds
+  and leave the fallback name to the application.
+* Expose a screen generation counter independently of the canvas. Specify
+  which destination changed and how callers establish a new baseline.
+  Test chat, warnings, resize, restoration and unsolicited output between
+  frames. An unchanged poll must not force a repaint.
+
+### 6. Integrate locking, launch helpers and feature detection
+
+* Keep portable locking as the default. Add native paths and explicit
+  strategy selection. Run the [mixed-process trials](behavior-audit.md#paths-and-locks)
+  in both directions. Preserve operation, path and underlying OS errors
+  where available, including Go error unwrapping. Keep timeouts distinct
+  from failed opens and unsupported locking.
+* Expose Go's explicit launcher choices separately from program defaults
+  and final overrides. Pair C++ opening from a record with scoped
+  `run_from` cleanup. Check simultaneous application and cleanup failures.
+  Add a validated public C++ Unicode scalar encoder.
+* Provide compile-time feature identification for downstream builds,
+  including inspection, incremental input, geometry and file locks.
+  Verify a consumer can reject a missing feature at configuration time
+  while the shared version remains unchanged.
+
+### 7. Share terminal services and retained rendering
+
+* Query physical local dimensions independently of supplied geometry
+  and page length. Exercise resize, redirected streams and absence of
+  a console without disturbing the remote session.
+* Prototype and implement the [terminal design](terminal-services.md)
+  using the stage 1 decoder and stage 5 invalidation rules. Present an
+  independently owned Unicode grid with classic and indexed colors to
+  local and remote destinations. Test changed runs, explicit invalidation,
+  clipping, fallback, partial writes and unchanged frames.
+* Open an independent local terminal before door startup. Restore console
+  state and handle ownership on failure, cancellation and close. Reopen
+  and then start a normal caller session. Keep Golf's artwork, palette
+  choices, editor commands and record validation in Golf.
+
+### 8. Complete caller testing and handoff
+
+* Extend the Python harness to launch type-2 DOOR32 records with the
+  actual inherited socket available for positional arguments. Assert
+  negotiation and preserve raw bytes. Provide decoded transcript text
+  with optional ANSI removal and document encoding and Telnet limits.
+  Show two players on one node with explicit IDs. Preserve the existing
+  BBSDEV default identity and explain its reuse across launches.
+* Repeat the [verification commands](#reproducing-the-checks), targeted
+  native platform tests, binding suites, ABI checks and strict documentation
+  builds. Report which tests ran on real targets, which used emulation
+  and what remains unverified. Publish no packages during these trials.
+* Update the porting guide with tested examples and a checklist for each
+  door. Iron Ox retains DOS byte-range locks, nested servicing, custom
+  input and freshness rules. Demonstrate safe servicing from the game's
+  retry loop. Leave all four application migrations to their maintainers.
+  Keep the release blocked until the ports have tried the agreed changes
+  and the results have been reviewed.
 
 ## Handoff for phase 3
 
