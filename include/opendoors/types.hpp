@@ -13,7 +13,16 @@
 namespace opendoors {
 
 // Version of these C++ headers, independent of the selected C SDK.
-inline constexpr unsigned api_revision = 6;
+inline constexpr unsigned api_revision = 7;
+
+enum class writeback_issue { none, stale, io };
+
+struct writeback_info {
+    int code;
+    writeback_issue issue;
+    std::string path;
+    int system_error;
+};
 
 enum class exit_reason {
     explicit_exit, carrier_lost, hangup, time_expired, inactivity, return_to_bbs, door_limit

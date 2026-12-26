@@ -342,6 +342,15 @@ public:
             return std::nullopt;
         return detail::saved_exit;
     }
+    static std::optional<opendoors::writeback_info> writeback_info()
+    {
+        const char* path{};
+        INT issue{}, reason{};
+        const auto code = od_get_writeback_info(&path, &issue, &reason);
+        if (code < 0) return std::nullopt;
+        return opendoors::writeback_info{code, static_cast<writeback_issue>(issue),
+                                         path ? path : "", reason};
+    }
     static std::optional<int> writeback_error() noexcept
     {
         const int code = od_get_writeback_error();
