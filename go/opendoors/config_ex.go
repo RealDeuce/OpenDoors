@@ -226,6 +226,13 @@ func (cfg ConfigEx) resolve() (Config, LaunchOverrides, error) {
 	v.LocalStdio = o.LocalStdio
 	if v.LocalStdio {
 		method := cfg.Record.Transport()
+		path := cmp.Or(v.DropFile, c.DropFile)
+		if cfg.Record == nil && path != "" && !v.Local && v.Handle == 0 && v.Socket == 0 {
+			// Only preflight recognizable transports. Native legacy readers can be more permissive.
+			if record, err := (DropOptions{AllowBlankAccount: true}).Detect(path, DropNone); err == nil {
+				method = record.Transport()
+			}
+		}
 		if runtime.GOOS == "windows" || v.Socket != 0 || (v.Handle == 0 && (method == TransportTelnet || method == TransportSocket)) {
 			return c, v, ErrInvalidParameter
 		}

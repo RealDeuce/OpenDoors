@@ -337,7 +337,18 @@ impl DoorBuilder {
         }
         #[cfg(unix)]
         if self.local_stdio == Some(true) {
-            let method = self.record.as_ref().map(crate::DropRecord::transport);
+            let mut method = self.record.as_ref().map(crate::DropRecord::transport);
+            if method.is_none() && self.endpoint.is_none() && v.inherited.is_none() {
+                // Preserve native acceptance of legacy files outside strict inspection.
+                if let Some(path) = &self.drop_file {
+                    if let Ok(record) = crate::DropOptions::default()
+                        .allow_blank_account(true)
+                        .detect(path, None)
+                    {
+                        method = Some(record.transport());
+                    }
+                }
+            }
             if matches!(self.endpoint, Some(Endpoint::Socket(_)))
                 || matches!(v.inherited, Some((_, true)))
                 || (self.endpoint.is_none()
@@ -523,8 +534,10 @@ mod launch_tests {
     use super::*;
     #[test]
     fn resolution_precedes_claim() {
-        let mut policy = LaunchOverrides::default();
-        policy.local = true;
+        let policy = LaunchOverrides {
+            local: true,
+            ..Default::default()
+        };
         let config = DoorBuilder::default()
             .args(["--drop", "other.sys"])
             .unwrap()
@@ -537,9 +550,17 @@ mod launch_tests {
     #[test]
     fn reject_local_telnet_before_claim() {
         let f = std::env::temp_dir().join(format!("od-telnet-{}", std::process::id()));
+        std::fs::create_dir(&f).unwrap();
+        let f = f.join("DOOR32.SYS");
         std::fs::write(&f, b"2\n7\n57600\nBBS\n17\nAda\nAda\n42\n60\n1\n3\n").unwrap();
         let record = crate::DropRecord::read(&f, crate::DropFileFormat::Door32).unwrap();
-        std::fs::remove_file(f).unwrap();
+        let direct = DoorBuilder::default()
+            .drop_file(&f)
+            .local_stdio(true)
+            .resolve();
+        std::fs::remove_file(&f).unwrap();
+        std::fs::remove_dir(f.parent().unwrap()).unwrap();
+        assert!(matches!(direct, Err(Error::InvalidParameter(_))));
         assert!(matches!(
             DoorBuilder::default()
                 .drop_record(record)

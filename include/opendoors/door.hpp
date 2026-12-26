@@ -682,7 +682,7 @@ class door_builder {
     std::optional<std::string> drop_;
     detail::setup options_;
 
-    detail::setup prepare() const
+    detail::setup prepare(bool saved = false) const
     {
         auto cfg = options_;
         auto v = resolved();
@@ -700,6 +700,15 @@ class door_builder {
             cfg.local = !drop;
             v.node = 0;
             v.drop = drop;
+        }
+        if (local_stdio_ && !saved && drop && !v.handle) {
+            try {
+                auto method = drop_record::detect(*drop, drop_format::none, {true}).transport();
+                if (method == drop_transport::telnet || method == drop_transport::socket)
+                    throw error(errc::invalid_argument, "local stdio with socket transport");
+            } catch (const drop_error&) {
+                // Preserve native acceptance of files outside strict inspection.
+            }
         }
         if (v.max_time) cfg.maximum = *v.max_time;
         if (v.charset) cfg.charset = v.charset;
@@ -1003,7 +1012,7 @@ public:
         if (local_stdio_ && !v.handle &&
             (caller.transport() == drop_transport::telnet || caller.transport() == drop_transport::socket))
             throw error(errc::invalid_argument, "local stdio with socket transport");
-        return door(prepare(), record.get());
+        return door(prepare(true), record.get());
     }
 
     template<class F>

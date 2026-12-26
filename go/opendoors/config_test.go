@@ -4,6 +4,8 @@ import (
 	"errors"
 	"flag"
 	"io"
+	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
@@ -256,6 +258,17 @@ func TestLocalEncoding(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestDirectLocalTelnet(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "DOOR32.SYS")
+	if err := os.WriteFile(file, []byte("2\n7\n57600\nBBS\n17\nAda\nAda\n42\n60\n1\n3\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	cfg := ConfigEx{Config: Config{DropFile: file}, Overrides: LaunchOverrides{LocalStdio: true}}
+	if !errors.Is(cfg.Validate(), ErrInvalidParameter) {
+		t.Fatal("accepted local Telnet")
 	}
 }
 
