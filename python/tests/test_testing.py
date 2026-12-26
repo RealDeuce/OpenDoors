@@ -53,6 +53,23 @@ class Callers(unittest.TestCase):
             self.assertTrue(result.stderr.startswith(b"!" * 200000))
             self.assertFalse(list(Path(directory).glob("*.drp")))
 
+    def test_door_sys(self):
+        child = program("""
+            from opendoors import Door
+            with Door.from_args(silent=True) as d:
+                assert d.user.number == 17
+                assert d.launch_info.source_number == "0"*252+"17"
+                assert not d.launch_info.has_source_key
+                d.print("Ready")
+        """)
+        for fmt, count in (("gap",31),("wildcat",52)):
+            result = run_door(child + ["--drop","{drop}","--socket","{handle}"],
+                              drop_format=fmt, user_id="17".zfill(254))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(b"Ready",result.transcript)
+            self.assertEqual(len(result.returned_drop.splitlines()),count)
+            self.assertEqual(result.returned_drop.splitlines()[25], b"17".zfill(254))
+
     def test_door32_accounts(self):
         child = program("""
             import sys
