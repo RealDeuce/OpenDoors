@@ -72,8 +72,9 @@ func (cfg *Config) registerFlags(fs *flag.FlagSet, args *LaunchOverrides) {
 		localFlag = v
 		cfg.Local = v || nodeZero
 		if args != nil {
-			args.Local, args.LocalSet = v, true
+			args.Mode = LaunchDiscover
 			if v {
+				args.Mode = LaunchStandalone
 				args.DropFile = ""
 			}
 		}
@@ -90,7 +91,7 @@ func (cfg *Config) registerFlags(fs *flag.FlagSet, args *LaunchOverrides) {
 		cfg.Local = nodeZero
 		cfg.DropFile = arg
 		if args != nil {
-			args.Local, args.LocalSet, args.DropFile = false, false, arg
+			args.Mode, args.DropFile = LaunchDiscover, arg
 		}
 		return nil
 	}
@@ -199,7 +200,9 @@ func (cfg Config) prepare() (native.Config, error) {
 	}
 	c.Local, c.Silent = cfg.Local, cfg.Silent
 	c.Notifications = cfg.Notifications
-	c.DropFile = cfg.DropFile
+	if !cfg.Local {
+		c.DropFile = cfg.DropFile
+	}
 	c.LogFile, c.Registry = cfg.LogFile, cfg.Registry
 	for _, field := range []struct {
 		name, value string

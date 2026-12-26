@@ -32,6 +32,15 @@ const (
 	GraphicsRIP    // RIP with ANSI support.
 )
 
+// LaunchMode chooses how to obtain a caller, independently of transport.
+type LaunchMode uint8
+
+const (
+	LaunchInherit    LaunchMode = iota // Keep the lower-priority choice.
+	LaunchDiscover                     // Allow caller discovery, including a local BBS caller.
+	LaunchStandalone                   // Ignore lower-priority paths and inherited connections.
+)
+
 // LaunchOverrides describes explicit startup choices. Nil pointers, empty
 // strings and zero identifiers inherit the corresponding lower-priority value.
 // A socket is adopted by OpenDoors. A device handle stays with its owner.
@@ -44,8 +53,7 @@ type LaunchOverrides struct {
 	Graphics                    GraphicsMode
 	Silent                      *bool
 	Handle, Socket              uintptr
-	Local                       bool
-	LocalSet                    bool // Explicit false when set with Local false. Local true is always explicit.
+	Mode                        LaunchMode
 	LocalStdio                  bool // Classify Unix stdio as local without discarding the caller.
 	DropFile                    string
 	Node                        *uint16
@@ -194,7 +202,7 @@ func (v LaunchOverrides) validate() error {
 	if v.Columns != nil && *v.Columns == 0 || v.Rows != nil && *v.Rows == 0 {
 		return ErrInvalidParameter
 	}
-	if v.Graphics > GraphicsRIP || v.Local && (v.Handle != 0 || v.Socket != 0 || v.DropFile != "") {
+	if v.Graphics > GraphicsRIP || v.Mode > LaunchStandalone || v.Mode == LaunchStandalone && (v.Handle != 0 || v.Socket != 0 || v.DropFile != "") {
 		return ErrInvalidParameter
 	}
 	if d := v.TimeLeft; d != nil && (*d < 0 || *d > 32767*time.Minute || *d%time.Minute != 0) {
@@ -213,21 +221,21 @@ func (cfg ConfigEx) resolve() (Config, LaunchOverrides, error) {
 			return c, v, err
 		}
 	}
-	if o.Local {
-		v.Local, v.LocalSet, v.Socket, v.Handle, v.DropFile = true, true, 0, 0, ""
-	} else if o.LocalSet || o.DropFile != "" {
-		v.Local, v.LocalSet = false, o.LocalSet
+	if o.Mode == LaunchStandalone {
+		v.Mode, v.Socket, v.Handle, v.DropFile = LaunchStandalone, 0, 0, ""
+	} else if o.Mode == LaunchDiscover || o.DropFile != "" || o.Socket != 0 || o.Handle != 0 {
+		v.Mode = LaunchDiscover
 	}
 	v.Node = cmp.Or(o.Node, v.Node)
 	if o.Socket != 0 || o.Handle != 0 {
-		v.Socket, v.Handle, v.Local = o.Socket, o.Handle, false
+		v.Socket, v.Handle = o.Socket, o.Handle
 	}
 	v.DropFile = cmp.Or(o.DropFile, v.DropFile)
 	v.LocalStdio = o.LocalStdio
 	if v.LocalStdio {
 		method := cfg.Record.Transport()
 		path := cmp.Or(v.DropFile, c.DropFile)
-		if cfg.Record == nil && path != "" && !v.Local && v.Handle == 0 && v.Socket == 0 {
+		if cfg.Record == nil && path != "" && v.Mode != LaunchStandalone && v.Handle == 0 && v.Socket == 0 {
 			// Only preflight recognizable transports. Native legacy readers can be more permissive.
 			if record, err := (DropOptions{AllowBlankAccount: true}).Detect(path, DropNone); err == nil {
 				method = record.Transport()
@@ -237,7 +245,7 @@ func (cfg ConfigEx) resolve() (Config, LaunchOverrides, error) {
 			return c, v, ErrInvalidParameter
 		}
 	}
-	if cfg.Record != nil && v.Local {
+	if cfg.Record != nil && v.Mode == LaunchStandalone {
 		return c, v, ErrInvalidParameter
 	}
 	if v.Node != nil && *v.Node == 0 && (v.Socket != 0 || v.Handle != 0) {
@@ -256,9 +264,9 @@ func (cfg ConfigEx) resolve() (Config, LaunchOverrides, error) {
 	v.Encoding = cmp.Or(o.Encoding, v.Encoding)
 	v.TelnetBinary = cmp.Or(o.TelnetBinary, v.TelnetBinary)
 
-	if v.Local || v.Node != nil && *v.Node == 0 {
+	if v.Mode == LaunchStandalone || v.Node != nil && *v.Node == 0 {
 		c.Local, c.DropFile = true, v.DropFile
-	} else if v.LocalSet || v.DropFile != "" || v.Socket != 0 || v.Handle != 0 {
+	} else if v.Mode == LaunchDiscover || v.DropFile != "" || v.Socket != 0 || v.Handle != 0 {
 		c.Local = false
 	}
 	c.DropFile = cmp.Or(v.DropFile, c.DropFile)
@@ -287,7 +295,12 @@ func (cfg ConfigEx) resolve() (Config, LaunchOverrides, error) {
 			return c, v, ErrInvalidParameter
 		}
 	}
-	return c, v, c.Validate()
+	// A local node can still take caller data from an explicit path.
+	setup := c
+	if v.DropFile != "" {
+		setup.Local = false
+	}
+	return c, v, setup.Validate()
 }
 
 // Validate checks the resolved values before claiming the process.
@@ -325,7 +338,7 @@ func (v LaunchOverrides) apply(policy EncodingErrors) error {
 		if v.LocalStdio {
 			s.Options.Disabled |= DisableRemoteStdio
 		}
-		if v.Local {
+		if v.Mode == LaunchStandalone {
 			mask |= native.OverrideLocal
 		}
 		if v.DropFile != "" {

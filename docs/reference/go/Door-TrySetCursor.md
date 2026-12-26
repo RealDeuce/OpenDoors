@@ -22,7 +22,7 @@ Returns `true, nil` on success and `false, nil` if the position does not fit.
 
 ## Errors
 
-Coordinates outside 0 through 65535 report `ErrInvalidParameter`. A terminal without cursor support reports `ErrNoANSI`.
+Coordinates outside 0 through 65535 report `ErrInvalidParameter`. OpenDoors checks the window bounds first. An in-bounds request without cursor support reports `ErrNoANSI`.
 Session errors still propagate.
 
 ## Example

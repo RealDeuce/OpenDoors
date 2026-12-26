@@ -16,6 +16,9 @@ Set `Echo`, `Newline`, `Mask`, `NoEdit`, `Cancel` and `Deadline` in `ReadOptions
 
 Set `ReadOptions.Discard` to ignore excess and unrepresentable input. Backspace edits the last accepted character. Integer prompts remain strict.
 
+Unmasked echo uses CP437. On UTF-8 input the result can contain
+Unicode characters that echo as `?`. For example, `雪` echoes as `?`.
+
 ## Return value
 
 Returns the response and a nil error on success. Cancellation returns `ErrCancelled`.

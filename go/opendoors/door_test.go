@@ -13,7 +13,7 @@ import (
 )
 
 func TestLifecycle(t *testing.T) {
-	for _, scenario := range []string{"return", "panic", "hangup", "scope", "flush", "error", "race", "fatal"} {
+	for _, scenario := range []string{"legacy-file", "legacy-missing", "return", "panic", "hangup", "scope", "flush", "error", "race", "fatal"} {
 		t.Run(scenario, func(t *testing.T) {
 			if scenario == "flush" && runtime.GOOS == "windows" {
 				t.Skip("POSIX stdio transport")
@@ -58,6 +58,23 @@ func TestLifecycle(t *testing.T) {
 
 func lifecycle(t *testing.T, scenario string) {
 	cfg := opendoors.Config{Local: true, Silent: true}
+	if scenario == "legacy-file" || scenario == "legacy-missing" {
+		cfg.DropFile = "door32.sys"
+		if scenario == "legacy-file" {
+			must(t, os.WriteFile(cfg.DropFile, []byte("0\n0\n0\nBBS\n17\nAda\nAlias\n10\n30\n1\n4\n"), 0600))
+		} else {
+			cfg.Node = 4
+		}
+		defer func() { must(t, os.WriteFile("done", nil, 0600)) }()
+		must(t, cfg.Run(func(d *opendoors.Door) error {
+			info, err := d.LaunchInfo()
+			if err == nil && (!info.Local || info.Format != opendoors.DropNone) {
+				t.Errorf("expected standalone, got %+v", info)
+			}
+			return err
+		}))
+		return
+	}
 	if scenario == "flush" {
 		must(t, os.Unsetenv("OPENDOORS_LOCAL_DISPLAY"))
 		cfg.EncodingErrors = opendoors.Replace

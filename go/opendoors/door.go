@@ -89,19 +89,6 @@ func (cfg Config) runWith(options Setup, fn func(*Door) error, overrides *Launch
 	if err := options.apply(cfg.EncodingErrors); err != nil {
 		return initializationError(err)
 	}
-	// Config has no presence bit for Node. Local records an explicit
-	// zero and may be paired with a file supplying the caller.
-	if cfg.Local && cfg.DropFile != "" {
-		if overrides == nil {
-			overrides = &LaunchOverrides{}
-		}
-		overrides.DropFile = cfg.DropFile
-		if cfg.Node != 0 {
-			overrides.Local = true
-		} else if overrides.Node == nil {
-			overrides.Node = new(uint16)
-		}
-	}
 	if overrides != nil {
 		if err := overrides.apply(cfg.EncodingErrors); err != nil {
 			return initializationError(err)

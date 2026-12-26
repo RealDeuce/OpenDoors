@@ -27,7 +27,7 @@ The flag distinguishes a launcher key from an account-number fallback.
 
 ## Errors
 
-Requires an active session on the owning thread.
+Requires an active session. The binding serializes calls from different goroutines.
 
 ## Example
 

@@ -24,6 +24,9 @@ Skipped input leaves the absolute deadline unchanged. The filter
 operates independently of control-key acceptance. It leaves line,
 choice and numeric validation unchanged.
 
+Unmasked echo uses CP437. On UTF-8 input the result can contain
+Unicode characters that echo as `?`. For example, `雪` echoes as `?`.
+
 ## Return value
 
 Returns the response and a nil error on success. Cancellation returns `ErrCancelled`.

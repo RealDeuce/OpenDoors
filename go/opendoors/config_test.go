@@ -83,7 +83,7 @@ func TestLocalOverrides(t *testing.T) {
 			t.Fatal(err)
 		}
 		c, v, err := cfg.resolve()
-		if err != nil || !c.Local || c.DropFile != "door32.sys" || v.Local || v.Node == nil || *v.Node != 0 {
+		if err != nil || !c.Local || c.DropFile != "door32.sys" || v.Mode == LaunchStandalone || v.Node == nil || *v.Node != 0 {
 			t.Fatal(c, v, err)
 		}
 	}
@@ -119,7 +119,7 @@ func TestLauncherFlags(t *testing.T) {
 		t.Fatal("not a launcher")
 	}
 	v := c.LauncherFlags()
-	if v.Username != "Alice" || v.Socket != 0 || v.Local || v.Node != nil || *v.Security != 0 || *v.MaxTime != 0 || *v.Silent {
+	if v.Username != "Alice" || v.Socket != 0 || v.Mode == LaunchStandalone || v.Node != nil || *v.Security != 0 || *v.MaxTime != 0 || *v.Silent {
 		t.Fatal(v)
 	}
 	if err := fs.Parse([]string{"--node", "0", "--drop", "door.sys"}); err != nil {
@@ -278,7 +278,7 @@ func TestExplicitLaunchPriority(t *testing.T) {
 		args := []string{"--local=false"}
 		if local {
 			args = []string{"--drop", "lower.sys"}
-			cfg.Overrides.Local = true
+			cfg.Overrides.Mode = LaunchStandalone
 		}
 		fs := flag.NewFlagSet("door", flag.ContinueOnError)
 		cfg.RegisterFlags(fs)
@@ -288,6 +288,40 @@ func TestExplicitLaunchPriority(t *testing.T) {
 		c, v, err := cfg.resolve()
 		if err != nil || c.Local != local || v.DropFile != "" || c.DropFile != "" {
 			t.Errorf("%v resolved to %+v %+v %v", args, c, v, err)
+		}
+	}
+}
+
+func TestLegacyLocalIgnoresDropFile(t *testing.T) {
+	for _, node := range []uint16{0, 4} {
+		for _, path := range []string{"door32.sys", "invalid\x00path"} {
+			c, err := (Config{Local: true, Silent: true, Node: node, DropFile: path}).prepare()
+			if err != nil || !c.Local || c.DropFile != "" {
+				t.Errorf("node %d path %q prepared %q: %v", node, path, c.DropFile, err)
+			}
+		}
+	}
+}
+
+func TestLaunchMode(t *testing.T) {
+	cfg := ConfigEx{Config: Config{Local: true, DropFile: "default.sys"}}
+	cfg.Overrides.Mode = LaunchDiscover
+	if c, v, err := cfg.resolve(); err != nil || c.Local || c.DropFile != "default.sys" || v.Mode != LaunchDiscover {
+		t.Fatalf("discovery: %+v %+v %v", c, v, err)
+	}
+	cfg.Overrides.Mode = LaunchInherit
+	fs := flag.NewFlagSet("door", flag.ContinueOnError)
+	cfg.RegisterFlags(fs)
+	if err := fs.Parse([]string{"--local=false"}); err != nil || cfg.LauncherFlags().Mode != LaunchDiscover {
+		t.Fatal(cfg.LauncherFlags(), err)
+	}
+	cfg.Overrides.Mode = LaunchStandalone
+	if c, _, err := cfg.resolve(); err != nil || !c.Local || c.DropFile != "" {
+		t.Fatalf("standalone: %+v %v", c, err)
+	}
+	for _, v := range []LaunchOverrides{{Mode: 99}, {Mode: LaunchStandalone, DropFile: "conflict"}, {Mode: LaunchStandalone, Socket: 7}, {Node: new(uint16), DropFile: "bad\x00path"}} {
+		if err := (ConfigEx{Overrides: v}).Validate(); err == nil {
+			t.Errorf("accepted %+v", v)
 		}
 	}
 }

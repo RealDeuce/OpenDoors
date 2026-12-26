@@ -140,10 +140,12 @@ including `--node` and `--drop` as defaults.
 | `--silent` | Suppress the name prompt and request silent local presentation. |
 | `--telnet-binary` | Supply an inherited fallback of `none`, `rx`, `tx` or `both`. |
 
-In `ConfigEx`, `--local=false` clears a local default. An explicit
-`Overrides.Local = true` clears lower-priority connection and path options.
-Set `Overrides.LocalSet = true` with `Local = false` to request a remote
-launch explicitly. To retain the caller and classify a Unix stream
+As in 6.4.0, `Config{Local: true}` ignores `DropFile` on every node.
+Use `ConfigEx` for an explicit `--node 0 --drop file` combination.
+Its `Overrides.Mode` defaults to `LaunchInherit`. Set `LaunchStandalone`
+to clear lower-priority connections and paths. Set `LaunchDiscover`
+to clear a local default, like `--local=false`. Discovery can still select
+a local caller. To retain the caller and classify a Unix stream
 as local, use `Overrides.LocalStdio`. Call `Validate()` before `Run()`.
 
 Use [`ConfigEx`](../reference/go/index.md#configex) to register [additional launcher options](launcher-options.md)
