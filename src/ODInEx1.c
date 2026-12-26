@@ -1740,6 +1740,9 @@ static char *ODLegacyGets(char *out, int size, tODLegacyStream *s)
          }
          if(!ch) return NULL;
          if(i < size - 2) out[i++] = (char)ch;
+         /* Small legacy display fields may clip. A complete text record
+          * (including an account number) must fit without truncation. */
+         else if(size == sizeof(szIFTemp)) return NULL;
       }
    }
    else
@@ -2465,7 +2468,7 @@ read_legacy:
 
 read_dorinfox:
           /* If not able to read first line. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL)
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL)
           {
              goto DropFileFail;
           }
@@ -2475,12 +2478,12 @@ read_dorinfox:
           od_control.system_name[39] = '\0';
 
           /* get sysop name from DORINFO1.DEF */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           ODStringToName(szIFTemp);
           safe_strcpy(od_control.sysop_name, szIFTemp, 19);
 
                                           /* get sysop's last name */
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           ODStringToName(szIFTemp);
           if(strlen(szIFTemp))
           {
@@ -2488,7 +2491,7 @@ read_dorinfox:
              safe_strcat(od_control.sysop_name,szIFTemp,19);
           }
                                    /* get com port that modem is connected to */
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           od_control.port=szIFTemp[3]-'1';
                                           /* determine BPS rate of connection */
           if(ODLegacyGets((char *)apszDropFileInfo[0],80,pfDropFile)==NULL) goto DropFileFail;
@@ -2502,11 +2505,11 @@ read_dorinfox:
           od_set_user_8bit(ODFramingIsEightBit(apszDropFileInfo[1]));
 
                                           /* get user's first name */
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           ODStringToName(szIFTemp);
           safe_strcpy(od_control.user_name,szIFTemp,17);
                                           /* get user's last name */
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           ODStringToName(szIFTemp);
           if(strlen(szIFTemp))
           {
@@ -2514,18 +2517,18 @@ read_dorinfox:
              safe_strcat(od_control.user_name,szIFTemp,17);
           }
                                           /* get user's location */
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           ODStringToName(szIFTemp);
           safe_strcpy(od_control.user_location,szIFTemp,25);
                                           /* get ANSI mode settings */
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           if(szIFTemp[0]=='0') od_control.user_ansi=FALSE;
           else od_control.user_ansi=TRUE;
                                           /* get user security level */
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           od_control.user_security=atoi(szIFTemp);
                                           /* get time left in door */
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           od_control.user_timelimit=atoi(szIFTemp);
           ODLegacyClose(pfDropFile);
        }
@@ -2536,7 +2539,7 @@ read_dorinfox:
 
           od_control.od_info_type=CHAINTXT;
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
           strcpy(odSourceNumber, szIFTemp);
           od_control.user_num=atoi(szIFTemp);
@@ -2558,37 +2561,37 @@ read_dorinfox:
 
           if(ODLegacyGets((char *)apszDropFileInfo[0],80,pfDropFile)==NULL) goto DropFileFail;
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           od_control.user_sex=szIFTemp[0];
 
           if(ODLegacyGets((char *)apszDropFileInfo[1],80,pfDropFile)==NULL) goto DropFileFail;
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           szIFTemp[strcspn(szIFTemp, "\r\n")] = '\0';
           safe_strcpy(od_control.user_lastdate, szIFTemp,
              sizeof(od_control.user_lastdate));
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           od_control.user_screenwidth=(WORD)atol(szIFTemp);
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           od_control.user_screen_length=atoi(szIFTemp);
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           od_control.user_security=atoi(szIFTemp);
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           bIsSysop=atoi(szIFTemp);
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           bIsCoSysop=atoi(szIFTemp);
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           od_control.user_ansi=atoi(szIFTemp);
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;    /* non-zero if remote */
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;    /* non-zero if remote */
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           od_control.user_timelimit = (INT16)(atol(szIFTemp) / 60L);
 
           if(ODLegacyGets((char *)apszDropFileInfo[3],80,pfDropFile)==NULL) goto DropFileFail;
@@ -2597,7 +2600,7 @@ read_dorinfox:
 
           if(ODLegacyGets((char *)apszDropFileInfo[5],80,pfDropFile)==NULL) goto DropFileFail;
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           if(strcmp(szIFTemp,"KB")==0)
           {
 #ifdef ODPLAT_NIX
@@ -2611,7 +2614,7 @@ read_dorinfox:
              od_control.baud=atol(szIFTemp);
           }
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           od_control.port=atoi(szIFTemp)-1;
 
           if(ODLegacyGets((char *)apszDropFileInfo[6],80,pfDropFile)==NULL) goto DropFileFail;
@@ -2652,7 +2655,7 @@ read_dorinfox:
           if((pfDropFile=ODLegacyOpen(&input, szDropFilePath))==NULL) goto DropFileFail;
 
           /* Read line 1. */
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
 
           if(szIFTemp[0]=='C' && szIFTemp[1]=='O' && szIFTemp[2]=='M' && szIFTemp[4]==':')
           {                            /* GAP style DOOR.SYS */
@@ -2692,11 +2695,11 @@ read_dorinfox:
              od_set_user_8bit(ODFramingIsEightBit(apszDropFileInfo[1]));
 
              /* Read line 4. */
-             if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
              od_control.od_node = atoi(szIFTemp);
 
              /* Read line 5. */
-             if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
              strupr(szIFTemp);
              if(strchr(szIFTemp, 'N') != NULL)
              {
@@ -2732,58 +2735,58 @@ read_dorinfox:
              if(ODLegacyGets((char *)apszDropFileInfo[22],80,pfDropFile)==NULL) goto DropFileFail;
 
              /* Read line 10. */
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              szIFTemp[35]='\0';
              ODStringToName(szIFTemp);
              strcpy(od_control.user_name,szIFTemp);
 
              /* Read line 11. */
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              szIFTemp[25]='\0';
              szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
              strcpy(od_control.user_location,szIFTemp);
 
              /* Read line 12. */
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              szIFTemp[15]='\0';
              ODStringToName(szIFTemp);
              strcpy(od_control.user_homephone,szIFTemp);
 
              /* Read line 13. */
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              szIFTemp[15]='\0';
              ODStringToName(szIFTemp);
              strcpy(od_control.user_dataphone,szIFTemp);
 
              /* Read line 14. */
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              szIFTemp[15]='\0';
              szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
              strcpy(od_control.user_password,szIFTemp);
 
              /* Read line 15. */
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              od_control.user_security=atoi(szIFTemp);
 
              /* Read line 16. */
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              od_control.user_numcalls=atoi(szIFTemp);
 
              /* Read line 17. */
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              szIFTemp[15]='\0';
              ODStringToName(szIFTemp);
              strcpy(od_control.user_lastdate,szIFTemp);
 
              /* Read line 18. */
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
 
              /* Read line 19. */
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              od_control.user_timelimit=atoi(szIFTemp);
 
              /* Read line 20. */
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              ODStringNormalizeLine(szIFTemp, &bComplete);
              strupr(szIFTemp);
              if(!strcmp(szIFTemp,"RIP"))
@@ -2803,7 +2806,7 @@ read_dorinfox:
              }
 
              /* Read line 21. */
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              od_control.user_screen_length=atoi(szIFTemp);
 
              /* Read line 22. */
@@ -2811,19 +2814,33 @@ read_dorinfox:
 
              /* Read line 23. */
              if(ODLegacyGets((char *)apszDropFileInfo[9],80,pfDropFile)==NULL) goto DropFileFail;
-             /* Read line 24. */
-again:
-             if(ODLegacyGets((char *)apszDropFileInfo[10],80,pfDropFile)==NULL) goto DropFileFail;
-             if(strchr(apszDropFileInfo[10],',')!=NULL) goto again;
+             /* Field 24 may span several physical lines. Keep the entire
+              * sequence for writeback, including its final protocol line. */
+             {
+                unsigned used = 0, lines = 0;
+                char *field;
+                do
+                {
+                   if(!ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile))
+                      goto DropFileFail;
+                   if(++lines > 34) goto DropFileFail;
+                   field = (char *)realloc(apszDropFileInfo[10],
+                      used + strlen(szIFTemp) + 1);
+                   if(!field) goto DropFileFail;
+                   apszDropFileInfo[10] = field;
+                   strcpy(field + used,szIFTemp);
+                   used += strlen(szIFTemp);
+                } while(strchr(szIFTemp,','));
+             }
 
              /* Read line 25. */
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              szIFTemp[15]='\0';
              ODStringToName(szIFTemp);
              strcpy(od_control.user_subdate,szIFTemp);
 
              /* Read line 26. */
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
              strcpy(odSourceNumber, szIFTemp);
              od_control.user_num=atoi(szIFTemp);
@@ -2832,15 +2849,15 @@ again:
              if(ODLegacyGets((char *)apszDropFileInfo[6],80,pfDropFile)==NULL) goto DropFileFail;
 
              /* Read line 28. */
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              od_control.user_uploads=atoi(szIFTemp);
 
              /* Read line 29. */
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              od_control.user_downloads=atoi(szIFTemp);
 
              /* Read line 30. */
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              od_control.user_todayk=atoi(szIFTemp);
 
              /* Read line 31. */
@@ -2879,13 +2896,13 @@ again:
                 ODStringToName(od_control.user_handle);
 
                 /* Field 37 */
-                if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto finished;
+                if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto finished;
                 szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
                 strncpy(od_control.event_starttime, szIFTemp, 5);
                 od_control.event_starttime[5] = '\0';
 
                 /* Field 38 */
-                if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto finished;
+                if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto finished;
                 if(szIFTemp[0]=='y' || szIFTemp[0]=='Y')
                    od_control.user_error_free=TRUE;
                 else
@@ -2903,13 +2920,13 @@ again:
                 if(ODLegacyGets((char *)apszDropFileInfo[16],80,pfDropFile)==NULL) goto finished;
 
                 /* Field 44 */
-                if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto finished;
+                if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto finished;
                 szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
                 strncpy(od_control.user_logintime,szIFTemp,5);
                 od_control.user_logintime[5]='\0';
 
                 /* Field 45 */
-                if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto finished;
+                if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto finished;
                 szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
                 strncpy(od_control.user_lasttime,szIFTemp,5);
                 od_control.user_lasttime[5]='\0';
@@ -2921,15 +2938,15 @@ again:
                 if(ODLegacyGets((char *)apszDropFileInfo[19],80,pfDropFile)==NULL) goto finished;
 
                 /* Field 48 */
-                if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto finished;
+                if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto finished;
                 od_control.user_upk=atoi(szIFTemp);
 
                 /* Field 49 */
-                if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto finished;
+                if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto finished;
                 od_control.user_downk=atoi(szIFTemp);
 
                 /* Field 50 */
-                if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto finished;
+                if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto finished;
                 strncpy(od_control.user_comment,szIFTemp,79);
                 od_control.user_comment[79]='\0';
                 od_control.user_comment[strcspn(od_control.user_comment, "\r\n")] = 0;
@@ -2938,7 +2955,7 @@ again:
                 if(ODLegacyGets((char *)apszDropFileInfo[20],80,pfDropFile)==NULL) goto finished;
 
                 /* Field 52 */
-                if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto finished;
+                if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto finished;
                 od_control.user_messages=atoi(szIFTemp);
 
 
@@ -2969,12 +2986,12 @@ again:
              ODStringToName(szIFTemp);
              strcpy(od_control.user_name,szIFTemp);
 
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              ODStringNormalizeLine(szIFTemp, &complete);
              localMarker = strcmp(szIFTemp, "-1") == 0;
              od_control.port = localMarker ? -1 : szIFTemp[0]-'1';
 
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              /* Retain the native writer's zero rate for the next exit. */
              if(localMarker)
                 od_control.baud = 0L;
@@ -2991,10 +3008,10 @@ again:
                 od_control.baud=atol(szIFTemp);
              }
 
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              od_control.user_timelimit=atoi(szIFTemp);
 
-             if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+             if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
              if(szIFTemp[0]=='G')
              {
                 od_control.user_ansi=TRUE;
@@ -3017,25 +3034,25 @@ finished:
 
           od_control.od_info_type=CALLINFO;
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           szIFTemp[35]='\0';
           ODStringToName(szIFTemp);
           strcpy(od_control.user_name,szIFTemp);
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           szIFTemp[25]='\0';
           ODStringToName(szIFTemp);
           strcpy(od_control.user_location,szIFTemp);
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           od_control.user_security=atoi(szIFTemp);
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           od_control.user_timelimit=atoi(szIFTemp);
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           if(szIFTemp[0]=='M')
           {
              od_control.user_ansi=FALSE;
@@ -3045,47 +3062,47 @@ finished:
              od_control.user_ansi=TRUE;
           }
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           szIFTemp[15]='\0';
           ODStringToName(szIFTemp);
           strcpy(od_control.user_password,szIFTemp);
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           szIFTemp[15]='\0';
           ODStringToName(szIFTemp);
           strcpy(od_control.user_homephone,szIFTemp);
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           od_control.user_screen_length=atoi(szIFTemp);
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           od_control.port=szIFTemp[3]-'1';
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
 
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           od_control.baud=atol(szIFTemp);
 
           ODLegacyClose(pfDropFile);
@@ -3104,7 +3121,7 @@ finished:
           od_control.od_info_type = TRIBBSSYS;
 
           /* Read line 1: User's number. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
           strcpy(odSourceNumber, szIFTemp);
           od_control.user_num = atoi(szIFTemp);
@@ -3116,59 +3133,59 @@ finished:
           ODStringToName(od_control.user_name);
 
           /* Read line 3: User's password. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           szIFTemp[strcspn(szIFTemp, "\r\n")] = '\0';
           ODStringCopy(od_control.user_password, szIFTemp, sizeof(od_control.user_password));
 
           /* Read line 4: User's security level. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           od_control.user_security = atoi(szIFTemp);
 
           /* Read line 5: "Y" for expert mode, "N" for novice mode. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           od_control.user_expert = (szIFTemp[0] == 'Y');
 
           /* Read line 6: "Y" for ANSI, "N" for TTY. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           od_control.user_ansi = (szIFTemp[0] == 'Y');
 
           /* Read line 7: Minutes remaining for this call. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           od_control.user_timelimit = atoi(szIFTemp);
 
           /* Read line 8: User's phone number. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           szIFTemp[15] = '\0';
           ODStringToName(szIFTemp);
           strcpy(od_control.user_homephone, szIFTemp);
 
           /* Read line 9: User's location. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           ODStringToName(szIFTemp);
           safe_strcpy(od_control.user_location, szIFTemp, 25);
 
           /* Read line 10: User's birthday. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           strncpy(od_control.user_birthday, szIFTemp, 8);
           od_control.user_birthday[8] = '\0';
           od_control.user_birthday[2] = '-';
           od_control.user_birthday[5] = '-';
 
           /* Read line 11: Node number. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           od_control.od_node = atoi(szIFTemp);
 
           /* Read line 12: Serial port. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           od_control.port = atoi(szIFTemp) - 1;
 
           /* Read line 13: Baud rate. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           od_control.od_connect_speed =
              (od_control.port == -1) ? 0 : atol(szIFTemp);
 
           /* Read line 14: Locked baud rate or 0 for unlocked port. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           od_control.baud = atol(szIFTemp);
           if(od_control.baud == 0)
           {
@@ -3176,21 +3193,21 @@ finished:
           }
 
           /* Read line 15: "Y" for RTS/CTS handshaking, "N" for none. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           od_control.od_com_flow_control = (szIFTemp[0] == 'Y')
              ? COM_RTSCTS_FLOW : COM_NO_FLOW;
 
           /* Read line 16: "Y" for error free connection, "N" otherwise. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           od_control.user_error_free = (szIFTemp[0] == 'Y');
 
           /* Read line 17: BBS name. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           ODStringCopy(od_control.system_name, szIFTemp, 40);
           ODStringToName(od_control.system_name);
 
           /* Read line 18: Sysop's name. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           ODStringCopy(od_control.sysop_name, szIFTemp, 40);
           ODStringToName(od_control.sysop_name);
 
@@ -3201,7 +3218,7 @@ finished:
           ODStringToName(od_control.user_handle);
 
           /* Read line 20: "Y" for RIP mode, "N" for no RIP mode. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           od_control.user_rip = (szIFTemp[0] == 'Y');
 
           /* Now, close the TRIBBS.SYS file. */
@@ -3225,9 +3242,9 @@ finished:
 
           /* Lines 1 and 2: comm type and handle. Local launchers may
            * supply a placeholder, which must never select a descriptor. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           nCommType = atoi(szIFTemp);
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           ODStringNormalizeLine(szIFTemp, &bComplete);
           if(!bComplete) goto DropFileFail;
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
@@ -3261,10 +3278,10 @@ finished:
 #endif
 
 			 /* Read line 4: BBS Software name and version - unused. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
 
           /* Read line 5: User's number. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
           strcpy(odSourceNumber, szIFTemp);
           od_control.user_num = atoi(szIFTemp);
@@ -3282,15 +3299,15 @@ finished:
           ODStringToName(od_control.user_handle);
 
           /* Read line 8: User's security level */
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
           od_control.user_security=atoi(szIFTemp);
 
           /* Read line 9: Minutes remaining for this call. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           od_control.user_timelimit = atoi(szIFTemp);
 
           /* Read line 10: User's Terminal type  */
-          if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto DropFileFail;
     		 od_control.user_ansi=TRUE;
 			 switch(atoi(szIFTemp)) {
 					case 0: /* ASCII */
@@ -3308,7 +3325,7 @@ finished:
 			 }
 
           /* Read line 11: Current Node number. */
-          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp,sizeof(szIFTemp), pfDropFile) == NULL) goto DropFileFail;
           od_control.od_node = atoi(szIFTemp);
 
           /* Now, close the DOOR32.SYS file. */
@@ -3429,19 +3446,19 @@ static BOOL ODInitReadSFDoorsDAT(void)
    if((pfDropFile=ODLegacyOpen(&input, szDropFilePath))==NULL) return(FALSE);
 
    /* Line 1: User number. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
    strcpy(odSourceNumber, szIFTemp);
    od_control.user_num=atoi(szIFTemp);
 
    /* Line 2: User name. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    szIFTemp[35]='\0';
    ODStringToName(szIFTemp);
    strcpy(od_control.user_name,szIFTemp);
 
    /* Line 3: User password. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    szIFTemp[15]='\0';
    ODStringToName(szIFTemp);
    strcpy(od_control.user_password,szIFTemp);
@@ -3450,15 +3467,15 @@ static BOOL ODInitReadSFDoorsDAT(void)
    if(ODLegacyGets((char *)apszDropFileInfo[0],80,pfDropFile)==NULL) goto ReadFailure;
 
    /* Line 5: Modem <-> Serial port bps rate. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    od_control.baud=atol(szIFTemp);
 
    /* Line 6: Serial port number. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    od_control.port=atoi(szIFTemp)-1;
 
    /* Line 7: User's time remaining. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    od_control.user_timelimit=atoi(szIFTemp);
 
    /* Line 8: Unused. */
@@ -3468,20 +3485,20 @@ static BOOL ODInitReadSFDoorsDAT(void)
    if(ODLegacyGets((char *)apszDropFileInfo[14],80,pfDropFile)==NULL) goto ReadFailure;
 
    /* Line 10: User's ANSI mode setting. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    strupr(szIFTemp);
    od_control.user_ansi=(szIFTemp[0]=='T');
 
    /* Line 11: User's security level. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    od_control.user_security=atoi(szIFTemp);
 
    /* Line 12: User's upload count. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    od_control.user_uploads=atoi(szIFTemp);
 
    /* Line 13: User's download count. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    od_control.user_downloads=atoi(szIFTemp);
 
    /* Line 14: Unused. */
@@ -3503,7 +3520,7 @@ static BOOL ODInitReadSFDoorsDAT(void)
    if(ODLegacyGets((char *)apszDropFileInfo[3],80,pfDropFile)==NULL) goto ReadFailure;
 
    /* Line 17: Sysop next flag. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    strupr(szIFTemp);
    od_control.sysop_next=(szIFTemp[0]=='T');
 
@@ -3517,20 +3534,20 @@ static BOOL ODInitReadSFDoorsDAT(void)
    if(ODLegacyGets((char *)apszDropFileInfo[6],80,pfDropFile)==NULL) goto ReadFailure;
 
    /* Line 21: Error free connection flag. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    strupr(szIFTemp);
    od_control.user_error_free=(szIFTemp[0]=='T');
 
    /* Line 22: Current message area. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    od_control.user_msg_area=atoi(szIFTemp);
 
    /* Line 23: Current file area. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    od_control.user_file_area=atoi(szIFTemp);
 
    /* Line 24: Current node number. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    od_control.od_node=atoi(szIFTemp);
 
    /* Line 25: Unused. */
@@ -3543,25 +3560,25 @@ static BOOL ODInitReadSFDoorsDAT(void)
    if(ODLegacyGets((char *)apszDropFileInfo[12],80,pfDropFile)==NULL) goto ReadFailure;
 
    /* Line 28: Kilobytes downloaded today. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    od_control.user_todayk=atoi(szIFTemp);
 
    /* Line 29: Kilobytes uploaded in total. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    od_control.user_upk=atoi(szIFTemp);
 
    /* Line 30: Kilobytes downloaded in total. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    od_control.user_downk=atoi(szIFTemp);
 
    /* Line 31: User's home phone number. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    szIFTemp[15]='\0';
    ODStringToName(szIFTemp);
    strcpy(od_control.user_homephone,szIFTemp);
 
    /* Line 32: User's home location. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto ReadFailure;
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile)==NULL) goto ReadFailure;
    szIFTemp[25]='\0';
    ODStringToName(szIFTemp);
    strcpy(od_control.user_location,szIFTemp);
@@ -3573,14 +3590,14 @@ static BOOL ODInitReadSFDoorsDAT(void)
    }
 
    /* Line 34: RIP mode. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile) != NULL)
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile) != NULL)
    {
       strupr(szIFTemp);
       od_control.user_rip = (szIFTemp[0] == 'T');
    }
 
    /* line 35: User wants chat. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile) != NULL)
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile) != NULL)
    {
       strupr(szIFTemp);
       od_control.user_wantchat = (szIFTemp[0] == 'T');
@@ -3593,13 +3610,13 @@ static BOOL ODInitReadSFDoorsDAT(void)
    }
 
    /* Line 37: IRQ number. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile) != NULL)
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile) != NULL)
    {
       od_control.od_com_irq = atoi(szIFTemp);
    }
 
    /* Line 38: Serial port address. */
-   if(ODLegacyGets(szIFTemp,255,pfDropFile) != NULL)
+   if(ODLegacyGets(szIFTemp,sizeof(szIFTemp),pfDropFile) != NULL)
    {
       od_control.od_com_address = atoi(szIFTemp);
    }

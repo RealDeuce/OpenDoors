@@ -520,6 +520,15 @@ time_t utm_time(time_t *destination)
    return *destination;
 }
 
+#define UT_CUSTOM_MOCK_realloc
+static BOOL fail_resize;
+void *utm_realloc(void *old, size_t n)
+{
+   UT_ASSERT_EQ_PTR(old,ut_allocations[10]);
+   UT_ASSERT(n <= 81);
+   return fail_resize ? NULL : old;
+}
+
 void *utm_malloc(size_t size)
 {
    unsigned index = ut_malloc_count++;
@@ -643,6 +652,7 @@ static tODLegacyStream *utm_ODLegacyOpen(tODLegacyStream *s, const char *p)
 }
 static char *utm_ODLegacyGets(char *d, int n, tODLegacyStream *s)
 {
+   if(d == szIFTemp) UT_ASSERT_EQ_UINT(sizeof(szIFTemp),n);
    return utm_fgets(d, n, s->file);
 }
 static void utm_ODLegacyClose(tODLegacyStream *s) { utm_fclose(s->file); }
@@ -2326,8 +2336,21 @@ static void handles_gap_long_and_repeated_lines(void)
    utt_od_init();
    UT_ASSERT_NULL(odWildcat.tail);
    prepare_gap();
+   fail_resize = TRUE;
+   utt_od_init();
+   UT_ASSERT_EQ_INT(NO_DOOR_FILE, od_control.od_info_type);
+   fail_resize = FALSE;
+   prepare_gap();
+   {
+      unsigned i;
+      for(i=23; i<=57; ++i) ut_set_line(i,",\n");
+   }
+   utt_od_init();
+   UT_ASSERT_EQ_INT(NO_DOOR_FILE, od_control.od_info_type);
+   prepare_gap();
    ut_set_line(23, "skip,this\n");
    utt_od_init();
+   UT_ASSERT(!utm_strcmp(apszDropFileInfo[10], "skip,this\n01/01/30\n"));
    UT_ASSERT_EQ_INT(DOORSYS_WILDCAT, od_control.od_info_type);
 }
 #endif

@@ -3,6 +3,7 @@
 #include "test_support.h"
 #ifdef ODPLAT_NIX
 #include <sys/stat.h>
+#include <unistd.h>
 #endif
 
 static int WriteLines(const char *name, const char *const *lines, size_t count)
@@ -21,6 +22,7 @@ static int WriteLines(const char *name, const char *const *lines, size_t count)
    return(fclose(file) == 0);
 }
 
+static char padded[255];
 static int inspect, doorway_marker, extended, negative;
 
 static int RunDropFile(const char *name, BYTE type, const char *user,
@@ -82,6 +84,16 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
       od_exit(0, FALSE);
       return(0);
    }
+   if(*padded)
+   {
+      const char *account;
+      if(od_get_launch_info(NULL,NULL,&account) != type ||
+         strcmp(account,padded) || od_control.user_num != 17)
+      {
+         fprintf(stderr,"padded 17 became %u\n",od_control.user_num);
+         return 0;
+      }
+   }
    if(type == DOORSYS_WILDCAT && (strcmp(od_control.user_handle,"Fixture Alias") ||
       strcmp(od_control.sysop_name,"Test Sysop") ||
       strcmp(od_control.user_comment,"Fixture comment") ||
@@ -124,7 +136,7 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
       type == DOORSYS_GAP || type == DOORSYS_WILDCAT)
    {
       const tODCaller *written;
-      const char *expected = type == TRIBBSSYS ? "65536" :
+      const char *expected = *padded ? padded : type == TRIBBSSYS ? "65536" :
          type == CHAINTXT ? "00017" : "65578";
       if(od_inspect_dropfile(name, type, &written)) return 0;
       if(strcmp(written->number, expected))
@@ -244,7 +256,7 @@ static void FillGap(const char **lines, size_t count)
    lines[20] = "30";
    lines[23] = "plain protocol";
    lines[24] = "01-02-24";
-   lines[25] = "65578";
+   lines[25] = *padded ? padded : "65578";
 }
 
 static int TestSysInfo(void)
@@ -338,7 +350,7 @@ static int TestGap(void)
 
 static int TestWildcat(void)
 {
-   const char *lines[55];
+   const char *lines[57];
    static const char *const suffix[] = {
       "01-02-90","main","gen","Test Sysop","Fixture Alias","23:30","Y","N",
       "Y","14","-4","07/07/90","12:34","11:22","6","3","100","200",
@@ -351,12 +363,19 @@ static int TestWildcat(void)
    FillGap(lines, 31);
    lines[17] = "3600";
    memcpy(lines + 31, suffix, sizeof(suffix));
+   if(extended)
+   {
+      memmove(lines+25,lines+23,(count-23)*sizeof(*lines));
+      lines[23] = "1,3,4";
+      lines[24] = "5,6";
+      count += 2;
+   }
    if(!WriteLines("door.sys", lines, count) ||
       !RunDropFile("door.sys", DOORSYS_WILDCAT, "Fixture Caller", TRUE)) return 0;
    file = fopen("door.sys","r");
    if(!file) return 0;
    lines[9] = "FIXTURE CALLER";
-   lines[35] = "FIXTURE ALIAS";
+   lines[extended ? 37 : 35] = "FIXTURE ALIAS";
    for(i = 0; i < count; ++i)
    {
       if(!fgets(line,sizeof(line),file)) break;
@@ -429,9 +448,11 @@ static int TestDoor32(void)
          source.local_display != -1 || source.locked_baud) return 0;
       od_free_dropfile(record);
    }
-   if(!WriteLines("door32.sys", lines, sizeof(lines) / sizeof(lines[0]))) return 0;
+   memcpy(copy,lines,sizeof(copy));
+   if(*padded) copy[4] = padded;
+   if(!WriteLines("door32.sys", copy, 11)) return 0;
    if(od_inspect_dropfile("door32.sys", DOOR32SYS, &record)) return 0;
-   if(strcmp(record->number, "17") || strcmp(record->alias, "Fixture Alias"))
+   if(strcmp(record->number, copy[4]) || strcmp(record->alias, "Fixture Alias"))
       return 0;
    od_free_dropfile(record);
    {
@@ -694,7 +715,13 @@ int main(int argc, char **argv)
    negative = argc > 1 && !strcmp(argv[1],"chain-negative");
    doorway_marker = argc > 1 && !strcmp(argv[1], "doorway-local");
    inspect = argc == 3 && !strcmp(argv[2], "inspect");
-   if(argc != 2 && !inspect)
+   if(argc == 4 && !strcmp(argv[3],"boundary"))
+   {
+      memset(padded,'0',252);
+      strcpy(padded+252,"17");
+      inspect = !strcmp(argv[2],"inspect");
+   }
+   else if(argc != 2 && !inspect)
       return(2);
    Cleanup();
    for(index = 0; index < sizeof(cases) / sizeof(cases[0]); ++index)

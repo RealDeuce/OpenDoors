@@ -14,7 +14,11 @@ static void lines(void)
    static tODTextRecord record;
    tODLegacyStream stream;
    char line[8];
+   static char full[256], over[256];
    stream.file = (FILE *)&record;
+   memset(over,'0',255);
+   bytes = over;
+   UT_ASSERT_NULL(utt_ODLegacyGets(full,sizeof(full),&stream));
    bytes = "too many bytes\r\n\nthird\r\n123456\nlast";
    UT_ASSERT(utt_ODLegacyGets(line, 8, &stream) && !strcmp(line,"too ma\n"));
    UT_ASSERT(utt_ODLegacyGets(line, 8, &stream) && !strcmp(line,"\n"));

@@ -223,6 +223,15 @@ set_target_properties(opendoors_acceptance_dropfiles PROPERTIES
     C_STANDARD 90
     C_STANDARD_REQUIRED TRUE
     C_EXTENSIONS TRUE)
+foreach(format IN ITEMS gap wildcat door32)
+    foreach(mode IN ITEMS direct inspect)
+        set(test "acceptance.dropfiles.boundary-${format}-${mode}")
+        add_test(NAME "${test}" COMMAND opendoors_acceptance_dropfiles ${format} ${mode} boundary)
+        set_tests_properties("${test}" PROPERTIES TIMEOUT 20 RESOURCE_LOCK opendoors-dropfiles)
+        opendoors_acceptance_library_path("${test}")
+    endforeach()
+endforeach()
+
 foreach(format IN ITEMS door32 tribbs)
     foreach(mode IN ITEMS direct saved)
         foreach(width IN ITEMS 32 33 34 35 42)

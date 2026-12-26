@@ -29,6 +29,7 @@ static tODLegacyStream *utm_ODLegacyOpen(tODLegacyStream *s, const char *p)
 }
 static char *utm_ODLegacyGets(char *d, int n, tODLegacyStream *s)
 {
+   if(d == szIFTemp) UT_ASSERT_EQ_UINT(sizeof(szIFTemp),n);
    return utm_fgets(d, n, s->file);
 }
 static void utm_ODLegacyClose(tODLegacyStream *s) { utm_fclose(s->file); }
