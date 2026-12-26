@@ -82,7 +82,7 @@ mapped	od_force_local	DoorBuilder::local	lifecycle.rs	Force local mode
 mapped	od_prog_name od_prog_version od_silent_mode	DoorBuilder::program DoorBuilder::silent	config.rs	Startup metadata and silent mode
 mapped	od_chat_active	Door::chat_active Door::chat_control ChatControl::is_active ChatControl::end	hooks.rs	Live owner-thread chat status and callback termination
 mapped	od_cafter_shell od_cbefore_shell od_config_callback od_help_callback od_ker_exec od_local_input od_no_file_func od_before_exit od_cbefore_chat od_cafter_chat od_time_msg_func	DoorBuilder::hooks Door::check_callbacks Door::chat_active	hooks.rs	Owned synchronous callbacks, missing-file login, chat cancellation, frame-thread dispatch and panic capture
-mapped	od_disable	DoorBuilder::enable DoorBuilder::disable Door::feature_enabled Door::set_feature_enabled	policy.rs	Nine startup controls and mutable live switches
+mapped	od_disable	DoorBuilder::enable DoorBuilder::disable DoorBuilder::wildcat_companions DoorBuilder::drop_file_writeback DoorBuilder::initial_rip_clear DoorBuilder::local_stdio Door::feature_enabled Door::set_feature_enabled	policy.rs	Startup controls and mutable live switches
 mapped	od_error	Door::last_diagnostic Door::take_diagnostic	policy.rs	Read and explicitly clear V6 diagnostics
 mapped	od_info_type od_extended_info od_ra_info	Door::drop_file_info	caller.rs	Read-only active file format, extended record and RemoteAccess reports
 mapped	od_maxtime_deduction	Door::withheld_time	caller.rs	Read-only time held back by startup cap

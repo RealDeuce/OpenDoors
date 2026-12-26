@@ -126,6 +126,38 @@ If a companion is incomplete or invalid, OpenDoors reports the error,
 keeps the fields already read and leaves both files untouched. It does
 not try the other companion. See [Wildcat writeback](../reference/api/od_exit.md#wildcat-writeback).
 
+## Startup policy
+
+Set these switches before opening the session. C uses the
+[disable mask](../reference/constants/session.md#dis_wildcat).
+C++ uses `fields::disable` with `disabled_features`. Go combines flags
+in `Setup.BeforeInit` with `s.Options.Disabled |= ...`. Rust uses builder
+methods and Python accepts the same names as keyword arguments.
+
+| C bit | C++ feature | Go flag | Rust method | Python keyword |
+| --- | --- | --- | --- | --- |
+| [`DIS_WILDCAT`](../reference/constants/session.md#dis_wildcat) | `wildcat` | `DisableWildcat` | [`wildcat_companions(false)`](../reference/rust/DoorBuilder-wildcat_companions.md) | `wildcat_companions=False` |
+| [`DIS_WRITEBACK`](../reference/constants/session.md#dis_writeback) | `writeback` | `DisableWriteback` | [`drop_file_writeback(false)`](../reference/rust/DoorBuilder-drop_file_writeback.md) | `drop_file_writeback=False` |
+| [`DIS_RIP_CLEAR`](../reference/constants/session.md#dis_rip_clear) | `rip_clear` | `DisableRIPClear` | [`initial_rip_clear(false)`](../reference/rust/DoorBuilder-initial_rip_clear.md) | `initial_rip_clear=False` |
+| [`DIS_REMOTE_STDIO`](../reference/constants/session.md#dis_remote_stdio) | `remote_stdio` | `DisableRemoteStdio` | [`local_stdio(true)`](../reference/rust/DoorBuilder-local_stdio.md) | `local_stdio=True` |
+
+For example, a Unix door with a legacy numbered port in its caller
+record can retain the stdio connection and own exit updates.
+
+```rust
+let door = opendoors::Door::builder()
+    .drop_file("TRIBBS.SYS")
+    .local_stdio(true)
+    .drop_file_writeback(false)
+    .init()?;
+```
+
+Use this option only when the application already knows that standard
+I/O is local. A zero rate alone can mean an unknown stream speed.
+The reservation uses local identity even on a numbered node. Input
+continues over the pipe. The default for a numbered port still treats
+EOF as a disconnect. Carrier notification remains available.
+
 ## Inspecting a caller
 
 Applications can inspect a launcher record before deciding whether to

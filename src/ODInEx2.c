@@ -354,6 +354,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
    static BOOL bExiting = FALSE;
    BOOL bNestedAPI;
    BOOL bReturnToCaller;
+   BOOL bWriteDropFiles;
 #ifdef OD_THREAD_SUPPORT
    unsigned nSavedAPILevel;
 #endif
@@ -488,11 +489,12 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
    }
 
    ODRestoreOverrides();
-   if(odWildcat.lines)
+   bWriteDropFiles = !(od_control.od_disable & DIS_WRITEBACK);
+   if(bWriteDropFiles && odWildcat.lines)
       ODWriteWildcat(bTermCall, nDoorEndTime);
    if(od_control.od_extended_info)     /* Update EXITINFO.BBS, if applicable */
    {
-      if(ODDropFileOpen(&BinaryDropFile, szExitinfoBBSPath, "r+b"))
+      if(bWriteDropFiles && ODDropFileOpen(&BinaryDropFile, szExitinfoBBSPath, "r+b"))
       {
          switch(od_control.od_info_type)
          {
@@ -674,7 +676,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
    }
 
 
-   switch(od_control.od_info_type)
+   switch(bWriteDropFiles ? od_control.od_info_type : NO_DOOR_FILE)
    {
       case DOORSYS_GAP:
       case DOORSYS_WILDCAT:

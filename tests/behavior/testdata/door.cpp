@@ -53,7 +53,13 @@ try {
         builder.native_command_line("-MAXTIME 6");
     }
     if (scenario == "config") builder.configuration("door.cfg");
-    if (scenario == "stdio") builder.port(0);
+    std::string policy = std::getenv("OD_TEST_POLICY");
+    if (policy == "primary") builder.set(fields::disable, disabled_features(feature::wildcat));
+    if (policy.starts_with("readonly"))
+        builder.set(fields::disable, disabled_features(feature::writeback) | feature::rip_clear);
+    if (policy == "local-stream")
+        builder.set(fields::disable, disabled_features(feature::remote_stdio) | feature::writeback);
+    else if (scenario == "stdio") builder.port(0);
     std::string chat_events;
     if (scenario == "chat") {
         hooks h;

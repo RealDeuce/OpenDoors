@@ -31,6 +31,13 @@ if scenario == "lost":
 overrides = LaunchOverrides(security=18) if scenario == "lost" else LaunchOverrides()
 registry = Path("nodes.syn") if scenario == "registry" else None
 options = {"port": 0} if scenario == "stdio" else {}
+policy = os.getenv("OD_TEST_POLICY", "")
+if policy == "primary":
+    options.update(wildcat_companions=False)
+if policy.startswith("readonly"):
+    options.update(drop_file_writeback=False, initial_rip_clear=False)
+if policy == "local-stream":
+    options = dict(local_stdio=True, drop_file_writeback=False)
 if scenario == "chat":
     chat_events = []
 

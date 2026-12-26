@@ -522,6 +522,18 @@ static void run_text(BYTE type)
 static void covers_text_drop_file_formats(void)
 {
    reset_exit(); od_control.od_info_type = DOORSYS_GAP;
+   od_control.od_disable |= DIS_WRITEBACK;
+   od_control.od_extended_info = TRUE;
+   odWildcat.path = "SYSINFO.DAT"; odWildcat.lines = 19;
+   utt_od_exit(2, TRUE);
+   UT_ASSERT_EQ_UINT(0, ut_wildcat_writes);
+   UT_ASSERT_EQ_UINT(0, ut_primary_opens);
+   UT_ASSERT_EQ_UINT(1, ut_restored);
+   reset_exit(); od_control.od_info_type = DOORSYS_GAP;
+   od_control.od_disable |= DIS_WRITEBACK;
+   utt_od_exit(2, FALSE);
+   UT_ASSERT_EQ_UINT(0, ut_primary_opens);
+   reset_exit(); od_control.od_info_type = DOORSYS_GAP;
    odWildcat.path = "SYSINFO.DAT"; odWildcat.lines = 19;
    utt_od_exit(2, TRUE);
    UT_ASSERT_EQ_UINT(1, ut_wildcat_writes);

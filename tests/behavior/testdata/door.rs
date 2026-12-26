@@ -59,7 +59,14 @@ fn main() -> Result<()> {
     if scenario == "config" {
         builder = builder.config_file(opendoors::ConfigFile::Required("door.cfg".into()));
     }
-    if scenario == "stdio" {
+    let policy = std::env::var("OD_TEST_POLICY").unwrap_or_default();
+    if policy == "primary" {
+        builder = builder.wildcat_companions(false);
+    } else if policy.starts_with("readonly") {
+        builder = builder.drop_file_writeback(false).initial_rip_clear(false);
+    } else if policy == "local-stream" {
+        builder = builder.local_stdio(true).drop_file_writeback(false);
+    } else if scenario == "stdio" {
         builder = builder.port(0);
     }
     if scenario == "services" {

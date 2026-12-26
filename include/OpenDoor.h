@@ -838,6 +838,11 @@ typedef void(ODFAR OD_PERSONALITY_PROC)(BYTE);
 #define DIS_NAME_PROMPT       0x0100
 #define DIS_SIGHUP            0x0200  /* Unix: host manages SIGHUP from startup */
 
+#define DIS_WILDCAT               0x0400
+#define DIS_WRITEBACK             0x0800
+#define DIS_RIP_CLEAR             0x1000
+#define DIS_REMOTE_STDIO          0x2000
+
 /* Fields captured by od_set_overrides() before initialization. */
 #define OD_OVERRIDE_USERNAME       0x0001
 #define OD_OVERRIDE_LOCATION       0x0002

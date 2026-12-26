@@ -15,10 +15,12 @@ int main(int argc, char **argv)
    tODInputEvent event;
    DWORD seconds;
    WORD ms;
-   BOOL manual, tribbs;
+   BOOL manual, tribbs, numbered, local;
 
    OD_TEST_CHECK(argc == 2);
-   tribbs = strcmp(argv[1], "tribbs") == 0;
+   numbered = !strncmp(argv[1], "numbered", 8);
+   local = !strcmp(argv[1], "numbered_local");
+   tribbs = numbered || strcmp(argv[1], "tribbs") == 0;
    manual = strcmp(argv[1], "manual") == 0;
    OD_TEST_CHECK(pipe(fd) == 0);
    OD_TEST_CHECK(dup2(fd[0], STDIN_FILENO) == STDIN_FILENO);
@@ -28,7 +30,7 @@ int main(int argc, char **argv)
    if(tribbs)
    {
       fprintf(drop, "17\nFixture Caller\nsecret\n42\nY\nY\n60\n555-1212\nTest Lab\n"
-         "01/02/90\n3\n0\n0\n0\nN\nY\nFixture BBS\nTest Sysop\nAlias\nN\n");
+         "01/02/90\n3\n%d\n0\n0\nN\nY\nFixture BBS\nTest Sysop\nAlias\nN\n", numbered ? 2 : 0);
       strcpy(od_control.info_path, "tribbs.sys");
    }
    else
@@ -37,6 +39,7 @@ int main(int argc, char **argv)
    OD_TEST_CHECK(fclose(drop) == 0);
    od_control.od_disable = DIS_NAME_PROMPT | DIS_TIMEOUT | DIS_BPS_SETTING
       | DIS_LOCAL_INPUT;
+   if(local) od_control.od_disable |= DIS_REMOTE_STDIO;
    if(manual) od_control.od_disable |= DIS_CARRIERDETECT;
    od_control.od_silent_mode = TRUE;
    od_control.od_nocopyright = TRUE;
@@ -47,6 +50,12 @@ int main(int argc, char **argv)
    od_init();
    OD_TEST_CHECK(od_control.od_info_type == (tribbs ? TRIBBSSYS : BBSDEVDRP));
    OD_TEST_CHECK(od_control.od_com_method == COM_STDIO);
+   if(tribbs)
+   {
+      OD_TEST_CHECK(!strcmp(od_control.user_name, "Fixture Caller"));
+      OD_TEST_CHECK(od_control.od_node == 3 && od_control.port == (numbered ? 1 : -1));
+      OD_TEST_CHECK(!!od_control.od_force_local == (!numbered || local));
+   }
    OD_TEST_CHECK(od_carrier());
    OD_TEST_CHECK(write(fd[1], "\0yX", 3) == 3);
    close(fd[1]);
@@ -61,6 +70,12 @@ int main(int argc, char **argv)
    {
       char line[80];
       int i;
+      if(numbered && !local)
+      {
+         OD_TEST_CHECK(exits == 1);
+         remove("tribbs.sys");
+         return 0;
+      }
       OD_TEST_CHECK(od_control.od_force_local && od_control.od_node == 3);
       OD_TEST_CHECK(od_control.baud == 1 && od_control.od_connect_speed == 0);
       OD_TEST_CHECK(exits == 0);
@@ -68,7 +83,10 @@ int main(int argc, char **argv)
       drop = fopen("tribbs.sys", "r");
       OD_TEST_CHECK(drop != NULL);
       for(i = 0; i < 14; ++i)
+      {
          OD_TEST_CHECK(fgets(line, sizeof line, drop) != NULL);
+         if(i == 11) OD_TEST_CHECK(atoi(line) == (numbered ? 2 : 0));
+      }
       OD_TEST_CHECK(strcmp(line, "0\n") == 0);
       fclose(drop);
       remove("tribbs.sys");

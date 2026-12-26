@@ -1688,6 +1688,32 @@
     },
     {
       "kind": "constant",
+      "name": "DIS_REMOTE_STDIO",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "DIS_RIP_CLEAR",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
       "name": "DIS_SIGHUP",
       "platforms": [
         "windows",
@@ -1715,6 +1741,32 @@
     {
       "kind": "constant",
       "name": "DIS_TIMEOUT",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "DIS_WILDCAT",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "DIS_WRITEBACK",
       "platforms": [
         "windows",
         "unix",

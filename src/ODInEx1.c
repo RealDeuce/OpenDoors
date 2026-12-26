@@ -2914,7 +2914,8 @@ again:
           }
 finished:
           ODLegacyClose(pfDropFile);
-          if(!od_control.od_extended_info && !pendingLaunch)
+          if(!od_control.od_extended_info && !pendingLaunch
+             && !(od_control.od_disable & DIS_WILDCAT))
              ODReadWildcat();
        }
 
@@ -3022,10 +3023,9 @@ finished:
           ODStringToName(od_control.user_name);
 
           /* Read line 3: User's password. */
-          if(ODLegacyGets((char *)&od_control.user_password, 15, pfDropFile) == NULL)
-          {
-             goto DropFileFail;
-          }
+          if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
+          szIFTemp[strcspn(szIFTemp, "\r\n")] = '\0';
+          ODStringCopy(od_control.user_password, szIFTemp, sizeof(od_control.user_password));
 
           /* Read line 4: User's security level. */
           if(ODLegacyGets(szIFTemp, 255, pfDropFile) == NULL) goto DropFileFail;
@@ -4070,6 +4070,27 @@ static void ODInitPartTwo(void)
    }
 #endif
 
+   /* Classify an existing stream before reserving its identity. A
+    * numbered port in a legacy file is metadata on Unix. Never adopt
+    * an inherited descriptor or redirect a remote transport here. */
+   if(od_control.od_disable & DIS_REMOTE_STDIO)
+   {
+#ifdef ODPLAT_NIX
+      if(od_control.od_open_handle || bLauncherOpenHandleSet
+         || od_control.od_use_socket || nForcedPort != -1
+         || (bLauncherSession && nLauncherComMethod != kComMethodStdIO)
+         || (od_control.od_com_method && od_control.od_com_method != COM_STDIO))
+#endif
+      {
+         ODInitError("Local standard I/O requires a Unix stdio connection.");
+         exit(od_control.od_errorlevel[1]);
+      }
+#ifdef ODPLAT_NIX
+      od_control.od_force_local = TRUE;
+      od_control.od_com_method = COM_STDIO;
+#endif
+   }
+
    if(ODReserveSessionInitialize() != kODRCSuccess)
    {
       ODInitError("Unable to initialize shared reservations.");
@@ -4424,7 +4445,7 @@ malloc_error:
 
    /* RIP setup sends output through od_disp(), which may run the kernel.
     * Initialize the clock and resolve the caller's balance first. */
-   if(od_control.user_rip)
+   if(od_control.user_rip && !(od_control.od_disable & DIS_RIP_CLEAR))
       od_clr_scr();
 
 #ifdef ODPLAT_NIX

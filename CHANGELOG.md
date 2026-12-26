@@ -8,6 +8,10 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Added independent control of Wildcat companions, exit-file updates,
+  the initial RIP clear and Unix stdio caller classification.
+- Fixed an extra line in TriBBS writeback that shifted the port, rate
+  and other fields after the password.
 - Exposed saved source fields in all five APIs, including the original
   baud rate, time, capabilities and local display permission.
 - Added ordered drop-file discovery, explicit formats for arbitrary

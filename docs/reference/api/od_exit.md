@@ -114,6 +114,8 @@ return when [`od_noexit`](../control/customization.md#od_noexit) is set, when a 
 is deferred to an outer API boundary, or when it is running as part of an
 already active process-exit handler.
 
+For application-managed files set [`DIS_WRITEBACK`](../constants/session.md#dis_writeback) before startup. This skips both binary and text file updates while preserving normal cleanup.
+
 ## Wildcat writeback
 
 When OpenDoors opens a [Wildcat companion file](../../guides/launcher-options.md#wildcat-companion-files)

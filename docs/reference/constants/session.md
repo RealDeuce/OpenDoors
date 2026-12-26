@@ -456,6 +456,22 @@ entire session. Changing the bit later has no effect. Report a disconnect
 with [`od_notify_hangup()`](../api/od_notify_hangup.md). Standard I/O still
 detects end of stream independently. This bit has no effect on other platforms.
 
+### `DIS_WILDCAT`
+
+Ignore automatic Wildcat companions. Read and update the primary DOOR.SYS normally. Opening a saved inspection result already skips companion discovery.
+
+### `DIS_WRITEBACK`
+
+Leave primary and companion files untouched on exit, including disconnect and timeout. The exit snapshot still includes restored minutes. The application owns any BBS updates.
+
+### `DIS_RIP_CLEAR`
+
+Skip only the initial RIP screen clear. Detection, reported capabilities and subsequent output remain enabled.
+
+### `DIS_REMOTE_STDIO`
+
+Treat an existing Unix stdio connection as local before registering the session. Keep its stream, numbered port, node and caller. EOF no longer implies carrier loss. Explicit ports, handles, sockets and other platforms are incompatible.
+
 ## BBS event status
 
 [`od_control.event_status`](../control/caller.md#event_status) uses these

@@ -52,6 +52,12 @@ fn child() -> Result<()> {
         let _ = builder.init();
         panic!("startup should fail");
     }
+    let builder = builder
+        .wildcat_companions(false)
+        .drop_file_writeback(false)
+        .initial_rip_clear(false);
+    #[cfg(unix)]
+    let builder = builder.local_stdio(false);
     if case == "snapshot" {
         let peer = socket::pair(true, "IBM437", true);
         let mut overrides = opendoors::LaunchOverrides::default();

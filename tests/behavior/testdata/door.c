@@ -46,6 +46,7 @@ int main(int argc, char **argv)
       | OD_OVERRIDE_SECURITY | OD_OVERRIDE_NODE | OD_OVERRIDE_GRAPHICS
       | OD_OVERRIDE_COLUMNS | OD_OVERRIDE_ROWS | OD_OVERRIDE_BBSNAME
       | OD_OVERRIDE_LOCATION;
+   const char *policy = getenv("OD_TEST_POLICY");
    int lost = !strcmp(scenario, "lost");
    int notify = !strcmp(scenario, "notify");
    int stream = !strcmp(scenario, "stdio") || notify;
@@ -106,7 +107,10 @@ int main(int argc, char **argv)
    od_control.od_noexit = TRUE;
    od_control.od_silent_mode = TRUE;
    assert(od_set_dropfile_path(argv[1]));
-   if(!strcmp(scenario, "stdio")) assert(od_set_port(0));
+   if(!strcmp(policy, "primary")) od_control.od_disable |= DIS_WILDCAT;
+   if(!strncmp(policy, "readonly", 8)) od_control.od_disable |= DIS_WRITEBACK | DIS_RIP_CLEAR;
+   if(!strcmp(policy, "local-stream")) od_control.od_disable |= DIS_REMOTE_STDIO | DIS_WRITEBACK;
+   else if(!strcmp(scenario, "stdio")) assert(od_set_port(0));
    if(!strcmp(scenario, "telnet"))
       assert(od_set_telnet_binary_fallback(TRUE, TRUE));
    else if(!stream)
@@ -124,7 +128,7 @@ int main(int argc, char **argv)
    strcpy(od_control.system_name, "Test BBS");
    strcpy(od_control.user_location, "Portland");
    od_control.user_timelimit = 20;
-   od_control.od_node = notify ? 7 : 0;
+   od_control.od_node = notify || !strcmp(policy, "local-stream") ? 7 : 0;
    od_control.user_security = 0;
    if(!strcmp(scenario, "identity"))
    {

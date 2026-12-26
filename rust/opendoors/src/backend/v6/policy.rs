@@ -57,6 +57,19 @@ pub(super) unsafe fn startup(ptr: *mut sys::tODControl, config: &DoorBuilder) {
         if config.host_managed_sighup {
             (*ptr).od_disable |= sys::DIS_SIGHUP as u16;
         }
+        if config.wildcat_companions == Some(false) {
+            (*ptr).od_disable |= sys::DIS_WILDCAT as u16;
+        }
+        if config.drop_file_writeback == Some(false) {
+            (*ptr).od_disable |= sys::DIS_WRITEBACK as u16;
+        }
+        if config.initial_rip_clear == Some(false) {
+            (*ptr).od_disable |= sys::DIS_RIP_CLEAR as u16;
+        }
+        #[cfg(unix)]
+        if config.local_stdio == Some(true) {
+            (*ptr).od_disable |= sys::DIS_REMOTE_STDIO as u16;
+        }
         for &(feature, on) in &config.features {
             (*ptr).od_disable = toggle((*ptr).od_disable, feature, on);
         }

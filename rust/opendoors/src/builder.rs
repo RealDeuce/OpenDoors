@@ -88,6 +88,11 @@ pub struct DoorBuilder {
     pub(crate) hooks: crate::Hooks,
     #[cfg(unix)]
     pub(crate) host_managed_sighup: bool,
+    pub(crate) wildcat_companions: Option<bool>,
+    pub(crate) drop_file_writeback: Option<bool>,
+    pub(crate) initial_rip_clear: Option<bool>,
+    #[cfg(unix)]
+    pub(crate) local_stdio: Option<bool>,
     pub(crate) features: Vec<(crate::Feature, bool)>,
     pub(crate) exit: crate::ExitPolicy,
     pub(crate) capacity: Option<u16>,

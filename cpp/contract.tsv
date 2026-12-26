@@ -141,3 +141,4 @@ function	caller	Read by format or ordered discovery with structured errors	od_in
 constant	caller	Inspection modes and failure categories	OD_DROP_DETECT OD_DROP_READ OD_DROP_SEARCH OD_DROP_OK OD_DROP_MISSING OD_DROP_AMBIGUOUS OD_DROP_MISMATCH OD_DROP_INVALID OD_DROP_IO
 function	caller	Source fields before initialization and overrides	od_get_dropfile_source
 type	caller	Source fields before initialization and overrides	tODDropSource
+constant	caller	Independent startup and writeback switches	DIS_WILDCAT DIS_WRITEBACK DIS_RIP_CLEAR DIS_REMOTE_STDIO

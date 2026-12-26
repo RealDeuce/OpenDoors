@@ -128,6 +128,7 @@ class Surface(unittest.TestCase):
 
         root = Path(__file__).resolve().parents[2]
         startup = set(opendoors._Startup.__annotations__)
+        self.assertTrue({"wildcat_companions", "drop_file_writeback", "initial_rip_clear", "local_stdio"} <= startup)
         options = startup | set(inspect.signature(opendoors.Door).parameters)
         manual = (root / "docs/reference/python/startup.md").read_text(encoding="utf-8")
         for name in startup:

@@ -1,5 +1,5 @@
 cases	native functions	Boundary of shared evidence or missing comparison
-legacy handle identity gap bbsdev doordrop stdio lost	od_set_dropfile_path od_set_overrides od_init	Explicit long paths, connection, node, caller, time and graphics. C supplies the equivalent settings in code.
+primary readonly readonly-lost readonly-limit local-stream legacy handle identity gap bbsdev doordrop stdio lost	od_set_dropfile_path od_set_overrides od_init	Explicit long paths, connection, node, caller, time and graphics. C supplies the equivalent settings in code.
 identity bbsdev	od_get_user_id	Lossy legacy ID versus opaque launcher ID despite a display override.
 limit hostcut	od_set_door_time_limit	A warning, expiry in paging, restored minutes and an earlier host cutoff.
 legacy lost gap	od_get_exit_info od_exit od_kernel od_set_silent	Returning explicit exit, carrier loss, silent state, restored time and final graphics. Excludes terminating exit and callback order.

@@ -247,6 +247,27 @@ impl DoorBuilder {
         self.features.push((feature, false));
         self
     }
+    /// Read SYSINFO.DAT or USERINFO.DAT alongside a directly opened DOOR.SYS. Defaults to true.
+    pub fn wildcat_companions(mut self, enabled: bool) -> Self {
+        self.wildcat_companions = Some(enabled);
+        self
+    }
+    /// Let OpenDoors update drop files on exit, including automatic shutdown. Defaults to true.
+    pub fn drop_file_writeback(mut self, enabled: bool) -> Self {
+        self.drop_file_writeback = Some(enabled);
+        self
+    }
+    /// Clear the RIP screen at startup when RIP is active. Defaults to true.
+    pub fn initial_rip_clear(mut self, enabled: bool) -> Self {
+        self.initial_rip_clear = Some(enabled);
+        self
+    }
+    /// Classify existing Unix standard I/O as local while retaining caller data and the stream. Defaults to false.
+    #[cfg(unix)]
+    pub fn local_stdio(mut self, enabled: bool) -> Self {
+        self.local_stdio = Some(enabled);
+        self
+    }
     /// Usable entries, excluding the native ring's extra slot. Range 1..=65534.
     pub fn input_capacity(mut self, capacity: u16) -> Self {
         self.capacity = Some(capacity);

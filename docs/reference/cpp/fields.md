@@ -58,6 +58,11 @@ in [`OpenDoor.h`](../api/index.md). For enum fields, supply the named type from 
 | `drop_format` | `dorinfo`, `exitinfo`, `ra1`, `chain`, `sfdoors`, `callinfo`, `gap`, `doorway`, `quickbbs`, `custom`, `wildcat`, `ra2`, `tribbs`, `door32`, `bbsdev`, `doordrop`, `none` |
 | `feature` | `info_file`, `carrier_detection`, `timeout`, `local_override`, `baud_setting`, `local_input`, `sysop_keys`, `dtr_disable`, `name_prompt`, `sighup` |
 
+* `feature::wildcat` — Ignore automatic Wildcat companions. Read and update the primary DOOR.SYS normally. Opening a saved inspection result already skips companion discovery.
+* `feature::writeback` — Leave primary and companion files untouched on exit, including disconnect and timeout. The exit snapshot still includes restored minutes. The application owns any BBS updates.
+* `feature::rip_clear` — Skip only the initial RIP screen clear. Detection, reported capabilities and subsequent output remain enabled.
+* `feature::remote_stdio` — Treat an existing Unix stdio connection as local before registering the session. Keep its stream, numbered port, node and caller. EOF no longer implies carrier loss. Explicit ports, handles, sockets and other platforms are incompatible.
+
 Set `feature::sighup` on the builder to manage Unix hangups yourself and
 forward them with [`door::notify_hangup`](door-notify_hangup.md). Changes to
 this bit after startup have no effect.

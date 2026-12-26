@@ -305,7 +305,11 @@ const (
 	DisableSysopKeys
 	DisableDTR
 	DisableNamePrompt
-	DisableSIGHUP // Unix only. Set in BeforeInit to manage SIGHUP in the application.
+	DisableSIGHUP      // Unix only. Set in BeforeInit to manage SIGHUP in the application.
+	DisableWildcat     // Skip automatic DOOR.SYS companion discovery.
+	DisableWriteback   // Leave all primary and companion updates to the door.
+	DisableRIPClear    // Keep RIP capabilities but omit the startup clear.
+	DisableRemoteStdio // Unix only. Classify the standard streams as local.
 )
 
 // CommunicationMethod identifies the session transport.

@@ -140,6 +140,25 @@ zero, nonzero and mixed ordinary and incremental reads.
   with writeback off. Verify restored exit state and legacy writeback with
   defaults. Keep freshness, preferred order and baud bounds in the door.
 
+#### Launch verification
+
+`ctest -R acceptance.dropfiles` first reproduced the rejected DoorWay
+marker and missing mixed-case EXITINFO companion. The new inspection
+calls and source fields first failed to compile. The native tests also
+caught differences in legacy graphics parsing. `ctest -R acceptance.stdio_eof`
+exposed a second newline after the TriBBS password that shifted the port
+and baud fields on writeback. All 33 drop-file and EOF tests pass on
+FreeBSD.
+
+With the same isolated command as stage 1, `od_init` initially kept
+looking for companions, `od_exit` still opened files for writing and
+`ODInitPartTwo` cleared RIP and reserved the numbered stream as remote.
+All three now pass on FreeBSD, Wine and DOSBox. The five public probes
+in `tests/behavior/check.py` initially lacked the new APIs. The inspection
+and policy runs passed 58 and 73 checks respectively, including help,
+rejection and example cases shared between runs. The policy run covers
+the first two startup choices in stage 3 as well.
+
 ### 3. Separate session policy, deadlines and BBS accounting
 
 * Allow explicit local classification of an existing Unix stdio caller

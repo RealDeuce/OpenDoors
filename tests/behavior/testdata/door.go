@@ -151,7 +151,19 @@ func main() {
 		setup.Hooks.BeforeChat = func(*od.HookContext) bool { chatEvents += "start"; return false }
 		setup.Hooks.AfterChat = func(*od.HookContext) { chatEvents += "end" }
 	}
-	if scenario == "stdio" {
+	policy := os.Getenv("OD_TEST_POLICY")
+	setup.BeforeInit = func(s *od.Settings) error {
+		switch policy {
+		case "primary":
+			s.Options.Disabled |= od.DisableWildcat
+		case "readonly", "readonly-lost", "readonly-limit":
+			s.Options.Disabled |= od.DisableWriteback | od.DisableRIPClear
+		case "local-stream":
+			s.Options.Disabled |= od.DisableRemoteStdio | od.DisableWriteback
+		}
+		return nil
+	}
+	if scenario == "stdio" && policy == "" {
 		setup.Port = new(uint8)
 	}
 	if scenario == "native" {

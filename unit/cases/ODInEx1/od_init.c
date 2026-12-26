@@ -75,6 +75,7 @@ static BOOL utm_ODExitCompanion(char *path)
 #define UT_CUSTOM_MOCK_ODPlatGetWindowsSubsystem
 #endif
 #define UT_CUSTOM_MOCK_ODSearchForDropFile
+#define UT_CUSTOM_MOCK_strcspn
 #define UT_CUSTOM_MOCK_ODStringCopy
 #define UT_CUSTOM_MOCK_ODStringHasTail
 #define UT_CUSTOM_MOCK_ODStringToName
@@ -425,6 +426,13 @@ void utm_ODStringToName(char *text)
       text[length - 1] == '\n' || text[length - 1] == ' '))
       --length;
    text[length] = '\0';
+}
+
+size_t utm_strcspn(const char *s, const char *chars)
+{
+   size_t n = 0;
+   while(s[n] && !utm_strchr(chars,s[n])) ++n;
+   return n;
 }
 
 void utm_ODStringCopy(char *destination, const char *source, INT size)
@@ -1677,6 +1685,7 @@ static void reads_tribbs_and_each_required_line_failure(void)
    prepare_tribbs();
    utt_od_init();
    UT_ASSERT_EQ_INT(TRIBBSSYS, od_control.od_info_type);
+   UT_ASSERT(!utm_strcmp("password",od_control.user_password));
    UT_ASSERT_EQ_INT(TRUE, od_control.user_expert);
    UT_ASSERT_EQ_INT(TRUE, od_control.user_ansi);
    UT_ASSERT_EQ_INT(COM_RTSCTS_FLOW, od_control.od_com_flow_control);
@@ -1685,6 +1694,7 @@ static void reads_tribbs_and_each_required_line_failure(void)
    UT_ASSERT_EQ_INT(38400, od_control.baud);
 
    prepare_tribbs();
+   ut_set_line(2, "MiXeD  \r\n");
    ut_set_line(4, "N\n");
    ut_set_line(5, "N\n");
    ut_set_line(11, "0\n");
@@ -1693,6 +1703,7 @@ static void reads_tribbs_and_each_required_line_failure(void)
    ut_set_line(15, "N\n");
    ut_set_line(19, "N\n");
    utt_od_init();
+   UT_ASSERT(!utm_strcmp("MiXeD  ",od_control.user_password));
    UT_ASSERT_EQ_INT(FALSE, od_control.user_expert);
    UT_ASSERT_EQ_INT(FALSE, od_control.user_ansi);
    UT_ASSERT_EQ_INT(-1, od_control.port);
@@ -2107,6 +2118,12 @@ static void reads_gap_required_and_optional_lines(void)
    od_control.od_extended_info = TRUE;
    utt_od_init();
    UT_ASSERT_EQ_UINT(0, ut_wildcat_calls);
+
+   prepare_gap();
+   od_control.od_disable |= DIS_WILDCAT;
+   utt_od_init();
+   UT_ASSERT_EQ_UINT(0, ut_wildcat_calls);
+   UT_ASSERT_EQ_INT(DOORSYS_WILDCAT, od_control.od_info_type);
 
    exercise_open_failure(prepare_gap);
    exercise_required_line_failures(prepare_gap, 31);

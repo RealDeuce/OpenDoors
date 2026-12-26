@@ -94,9 +94,21 @@ pub fn configure(
         serial: od::SerialOptions, port: u8, baud: u32, connect_speed: u32, eight_bit: bool,
         disable_dtr_command: String, inactivity: od::Inactivity, input_capacity: u16,
         graphics: od::Graphics, session_policy: od::SessionPolicy, exit_policy: od::ExitPolicy,
+        wildcat_companions: bool, drop_file_writeback: bool, initial_rip_clear: bool,
         logging_enabled: bool, deferred_log_file: PathBuf, display_style: od::DisplayStyle,
         native_help: String, win_main_args: Vec<u8>, multiple_personalities: bool,
     );
+    if let Some(v) = opts.get_item("local_stdio")? {
+        let enabled = bool::read(&v)?;
+        #[cfg(unix)]
+        {
+            b = b.local_stdio(enabled);
+        }
+        #[cfg(not(unix))]
+        if enabled {
+            return Err(crate::Unsupported::new_err("local_stdio requires Unix"));
+        }
+    }
     if let Some(v) = opts.get_item("host_managed_sighup")? {
         let enabled = bool::read(&v)?;
         #[cfg(unix)]

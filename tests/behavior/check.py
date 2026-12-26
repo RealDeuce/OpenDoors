@@ -24,6 +24,11 @@ CASES = [
     ("choices", "off", False, 20, 45),
     ("integer", "off", False, 20, 45),
     ("prompt", "off", True, 20, 45),
+    ("primary", "off", False, 20, 45),
+    ("readonly", "off", False, 20, 27),
+    ("readonly-lost", "rip", False, 20, 27),
+    ("readonly-limit", "off", False, 20, 22),
+    ("local-stream", "off", False, 20, 45),
     ("limit", "off", False, 20, 40),
     ("hostcut", "off", False, 1, 0),
     ("telnet", "off", False, 20, 45),
@@ -155,8 +160,8 @@ def ticket_holder(root, scenario):
                 holder.kill()
 
 
-def exchange(cmd, root, scenario, stream, peer, prompt, holder):
-    env = dict(child_env(scenario), EXPECT_PATH=str(root / "door32.sys"), BBSDEV_DRP="invalid-relative-path", TASK="9")
+def exchange(cmd, root, scenario, stream, peer, prompt, holder, policy):
+    env = dict(child_env(scenario), OD_TEST_POLICY=policy, EXPECT_PATH=str(root / "door32.sys"), BBSDEV_DRP="invalid-relative-path", TASK="9")
     if scenario == "telnet":
         env["LC_ALL"] = "C.UTF-8"
     stdio = scenario in ("stdio", "notify")
@@ -256,7 +261,19 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder):
 
 def exercise(language, program, case, root):
     scenario, graphics, utf8, live, restored = case
-    path, record = dropfile(root, scenario)
+    policy = scenario if scenario in ("primary", "readonly", "readonly-lost", "readonly-limit", "local-stream") else ""
+    if policy:
+        path, record = dropfile(root, "gap")
+        if policy == "local-stream":
+            scenario = "stdio"
+            record = record.replace("COM0:STDIO", "COM2:")
+        else:
+            scenario = {"readonly-lost": "lost", "readonly-limit": "limit"}.get(policy, "plain")
+            sidecar = root / "SYSINFO.DAT"
+            extra = b"Station\n38400\n03\nN\nY\n027\n0014\n08\n9\n010\n0091\n65535\n-2\nY\n\n016\n017\n018\n"
+            sidecar.write_bytes(extra)
+    else:
+        path, record = dropfile(root, scenario)
     if scenario == "menu":
         for name, data in {"banner.asc": "Welcome", "parts.asc": "@#ONE\nskip\n@#TWO\nshow\n",
                            "FILES.BBS": " Files\nMISSING.ZIP  Test\n", "menu.asc": "Choose"}.items():
@@ -280,7 +297,7 @@ def exercise(language, program, case, root):
         if language == "C":
             args = [path, fd, graphics, str(int(utf8))]
         else:
-            args = ["--silent", "--drop", path, "--node", ("7" if scenario == "notify" else "0"), "--time-left", "20",
+            args = ["--silent", "--drop", path, "--node", ("7" if scenario == "notify" or policy == "local-stream" else "0"), "--time-left", "20",
                     "--security", "0",
                     "--location", "Portland", "--bbs-name", "Test BBS", "--graphics", graphics]
             if scenario in ("legacy", "telnet"):
@@ -296,12 +313,14 @@ def exercise(language, program, case, root):
         with ticket_holder(root, scenario) as holder:
             # Synchronize on ASCII so a wrong locale gives a byte mismatch, not a timeout.
             marker = b"\x60%> " if scenario == "telnet" else prompt
-            wire, seen = exchange(program + args, root, scenario, stream, peer, marker, holder)
+            wire, seen = exchange(program + args, root, scenario, stream, peer, marker, holder, policy)
 
     bits = FLAGS[graphics]
     name = "Guest" if utf8 else "Caller"
     lost = scenario == "lost"
     node = {"stdio": 0, "notify": 7}.get(scenario, 1)
+    if policy == "local-stream":
+        node = 7
     dimensions = "100|23" if scenario == "geometry" else "100|40"
     if scenario == "identity":
         name, dimensions = "Realdeuce", "80|23"
@@ -375,6 +394,8 @@ def exercise(language, program, case, root):
         equal("LF termination", wire, prompt + line.encode() + b"\r\n")
     elif graphics == "avatar":
         equal("AVATAR yellow foreground", wire, b"\x16\x01\x0e" + prompt)
+    elif policy == "readonly-lost":
+        equal("skip initial RIP clear", wire, prompt)
     elif graphics == "rip":
         # od_clr_scr resets the RIP text window and homes the ANSI cursor.
         equal("RIP startup", wire, b"!|*!|w0000270M12\x1b[2J\x1b[1;1H" + prompt)
@@ -383,7 +404,13 @@ def exercise(language, program, case, root):
     if scenario == "services":
         equal("log message", (root / "session.log").read_bytes().count(b"Vote recorded 100%"), 1)
         equal("shell command", (root / "child.txt").read_bytes(), b"audit")
-    if scenario in ("gap", "limit"):
+    if policy and policy != "local-stream":
+        equal("companion unchanged", sidecar.read_bytes(), extra)
+    if policy == "primary":
+        equal("primary writeback", path.read_text().splitlines()[9], "CALLER")
+    elif policy:
+        equal("unchanged primary", path.read_bytes(), record.encode())
+    elif scenario in ("gap", "limit"):
         fields = path.read_text(encoding="cp437").splitlines()
         equal("DOOR.SYS writeback", [fields[i] for i in (0, 3, 9, 10, 14, 17, 18, 19, 20)],
               ["COM0:STDIO", "7", "CALLER", "Home", "42", "2400", "40", "GR", "30"])

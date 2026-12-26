@@ -318,6 +318,10 @@ tODResult utm_ODScrnInitialize(void)
 
 tODResult utm_ODReserveSessionInitialize(void)
 {
+#ifdef ODPLAT_NIX
+   if(od_control.od_disable & DIS_REMOTE_STDIO)
+      UT_ASSERT(od_control.od_force_local && od_control.od_com_method == COM_STDIO);
+#endif
    ++ut_reserve_calls;
    return ut_reserve_result;
 }
@@ -926,6 +930,12 @@ static void clears_rip_and_invokes_the_log_component(void)
 {
    reset_part_two_fixture();
    od_control.user_rip = TRUE;
+   od_control.od_disable |= DIS_RIP_CLEAR;
+   utt_ODInitPartTwo();
+   UT_ASSERT_EQ_UINT(0, ut_clear_calls);
+   UT_ASSERT(od_control.user_rip);
+   reset_part_two_fixture();
+   od_control.user_rip = TRUE;
    od_control.user_timelimit = 45;
    od_control.od_maxtime = 15;
    od_control.od_logfile = ut_log_callback;
@@ -946,6 +956,50 @@ static void run_expecting_fatal_exit(void)
    UT_ASSERT_EQ_UINT(1, ut_exit_calls);
    UT_ASSERT_EQ_UINT(1, ut_error_calls);
    UT_ASSERT_NOT_NULL(ut_error_text);
+}
+
+static void local_stdio_policy(void)
+{
+#ifdef ODPLAT_NIX
+   int mode;
+   for(mode = 0; mode < 10; ++mode)
+   {
+      reset_part_two_fixture();
+      od_control.od_disable |= DIS_REMOTE_STDIO;
+      od_control.baud = 0;
+      od_control.od_node = 3;
+      od_control.od_info_type = TRIBBSSYS;
+      switch(mode)
+      {
+         case 1: od_control.od_com_method = COM_STDIO; break;
+         case 2: bLauncherSession = TRUE; nLauncherComMethod = kComMethodStdIO; break;
+         case 3: od_control.od_open_handle = 7; break;
+         case 4: od_control.od_use_socket = TRUE; break;
+         case 5: bLauncherOpenHandleSet = TRUE; break;
+         case 6: nForcedPort = 1; break;
+         case 7: bLauncherSession = TRUE; nLauncherComMethod = kComMethodUART; break;
+         case 8: od_control.od_com_method = COM_SOCKET; break;
+         case 9: od_control.baud = 38400; break;
+      }
+      if(mode > 2 && mode < 9)
+      {
+         run_expecting_fatal_exit();
+         UT_ASSERT_EQ_UINT(0, ut_reserve_calls);
+         UT_ASSERT_EQ_UINT(0, ut_alloc_calls);
+         continue;
+      }
+      utt_ODInitPartTwo();
+      UT_ASSERT_EQ_UINT(1,ut_alloc_calls);
+      UT_ASSERT_EQ_INT(COM_STDIO,od_control.od_com_method);
+      UT_ASSERT_EQ_INT(3,od_control.od_node);
+      UT_ASSERT_EQ_UINT(mode == 9 ? 38400 : 1,od_control.baud);
+   }
+#else
+   reset_part_two_fixture();
+   od_control.od_disable |= DIS_REMOTE_STDIO;
+   run_expecting_fatal_exit();
+   UT_ASSERT_EQ_UINT(0,ut_reserve_calls);
+#endif
 }
 
 static void exercises_forced_local_name_and_bps_decisions(void)
@@ -1606,6 +1660,7 @@ static void expanded_console_keeps_its_application_boundary(void)
 #endif
 
 static const UTTestCase ut_cases[] = {
+   {"classify local stdio", local_stdio_policy},
 #ifdef ODPLAT_WIN32
    {"expanded console boundary", expanded_console_keeps_its_application_boundary},
 #endif
