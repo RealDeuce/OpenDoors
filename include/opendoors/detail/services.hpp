@@ -10,6 +10,53 @@ inline bool is_stream_socket(std::uintptr_t handle)
     return od_is_stream_socket(handle) != 0;
 }
 
+class local_terminal {
+    tODTerminal* handle_{};
+public:
+    local_terminal()
+    {
+        if (detail::claimed.exchange(true))
+            throw error(errc::already_initialized, "terminal in use");
+        handle_ = od_terminal_open();
+        if (!handle_) {
+            detail::claimed.store(false);
+            throw error(errc::unsupported, "open terminal");
+        }
+    }
+    local_terminal(const local_terminal&) = delete;
+    local_terminal& operator=(const local_terminal&) = delete;
+    ~local_terminal()
+    {
+        if (handle_) {
+            od_terminal_close(handle_);
+            detail::claimed.store(false);
+        }
+    }
+    void close()
+    {
+        if (!handle_) return;
+        bool restored = od_terminal_close(std::exchange(handle_, nullptr)) != 0;
+        detail::claimed.store(false);
+        if (!restored) throw error(errc::native, "restore terminal");
+    }
+    std::pair<unsigned,unsigned> size() const
+    {
+        WORD w{}, h{};
+        if (!od_terminal_size(handle_, &w, &h)) throw error(errc::native, "terminal size");
+        return {w,h};
+    }
+    std::optional<key> poll()
+    {
+        DWORD code{};
+        BOOL extended{};
+        auto result = od_terminal_poll(handle_, &code, &extended);
+        if (result < 0) throw error(errc::native, "terminal input");
+        if (!result) return {};
+        if (extended) return key(static_cast<extended_key>(code));
+        return key(static_cast<char32_t>(code));
+    }
+};
+
 enum class lock_strategy { portable, native };
 enum class lock_mode { exclusive, shared };
 

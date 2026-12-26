@@ -17,6 +17,7 @@ from build import HERE, ROOT, build
 
 # Name, graphics, username/UTF-8 override, live minutes, restored minutes.
 CASES = [
+    ("editor", "off", False, 0, 0),
     ("frame", "off", True, 20, 45),
     ("geometry", "off", False, 20, 45),
     ("batch", "ansi", False, 20, 45),
@@ -286,6 +287,11 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder, policy):
 
 def exercise(language, program, case, root):
     scenario, graphics, utf8, live, restored = case
+    if scenario == "editor":
+        import runpy
+        terminal = runpy.run_path(str(HERE.parent / "acceptance/terminal.py"))
+        terminal["exercise"](program, cwd=root, env=child_env(scenario))
+        return
     policy = scenario if scenario in ("primary", "readonly", "readonly-lost", "readonly-limit", "local-stream") else ""
     if policy:
         path, record = dropfile(root, "gap")

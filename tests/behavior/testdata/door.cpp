@@ -9,6 +9,18 @@ try {
     using namespace opendoors;
     using namespace std::chrono_literals;
     std::string scenario = std::getenv("CASE");
+    if (scenario=="editor") {
+        local_terminal t;
+        assert((t.size()==std::pair<unsigned,unsigned>{80,24}));
+        auto read = [&]() { for (;;) if (auto k=t.poll()) return *k; };
+        assert(read()==key(extended_key::up));
+        assert(read()==key(U'é'));
+        t.close();
+        { local_terminal again; }
+        assert(std::cin.get()=='X');
+        door::builder().local().silent().open().finish();
+        return 0;
+    }
     std::optional<file_lock> held, other;
     if (scenario == "lost") {
         using enum lock_mode;

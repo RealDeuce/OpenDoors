@@ -275,3 +275,11 @@ EXPORTS
    od_screen_generation=_od_screen_generation@4 @269
    _od_lock_file_ex@24=_od_lock_file_ex@24 @270
    od_lock_file_ex=_od_lock_file_ex@24 @271
+   _od_terminal_open@0=_od_terminal_open@0 @272
+   od_terminal_open=_od_terminal_open@0 @273
+   _od_terminal_close@4=_od_terminal_close@4 @274
+   od_terminal_close=_od_terminal_close@4 @275
+   _od_terminal_size@12=_od_terminal_size@12 @276
+   od_terminal_size=_od_terminal_size@12 @277
+   _od_terminal_poll@12=_od_terminal_poll@12 @278
+   od_terminal_poll=_od_terminal_poll@12 @279

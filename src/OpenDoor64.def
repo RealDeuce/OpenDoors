@@ -143,3 +143,7 @@ EXPORTS
    od_physical_size @136
    od_screen_generation @137
    od_lock_file_ex @138
+   od_terminal_open @139
+   od_terminal_close @140
+   od_terminal_size @141
+   od_terminal_poll @142

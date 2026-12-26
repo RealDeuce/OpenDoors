@@ -35,6 +35,7 @@ set(OPENDOORS_SOURCES
     ODStat.c
     ODStr.c
     ODSync.c
+    ODTerm.c
     ODUtil.c
     ODWCat.c
     ODWin.c

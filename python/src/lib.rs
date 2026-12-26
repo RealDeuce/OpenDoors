@@ -197,6 +197,47 @@ impl SavedCaller {
 }
 
 #[pyclass(module = "opendoors._native")]
+struct LocalTerminal(std::sync::Mutex<Option<od::LocalTerminal>>);
+
+type ConsoleKey = (&'static str, Option<char>, Option<u8>);
+
+#[pymethods]
+impl LocalTerminal {
+    #[new]
+    fn new() -> PyResult<Self> {
+        Ok(Self(std::sync::Mutex::new(Some(
+            od::LocalTerminal::open().map_err(translate)?,
+        ))))
+    }
+    fn size(&mut self) -> PyResult<(u16, u16)> {
+        self.0
+            .get_mut()
+            .unwrap_or_else(|e| e.into_inner())
+            .as_ref()
+            .ok_or_else(|| PyValueError::new_err("closed terminal"))?
+            .size()
+            .map_err(translate)
+    }
+    fn poll(&mut self) -> PyResult<Option<ConsoleKey>> {
+        self.0
+            .get_mut()
+            .unwrap_or_else(|e| e.into_inner())
+            .as_mut()
+            .ok_or_else(|| PyValueError::new_err("closed terminal"))?
+            .poll()
+            .map_err(translate)?
+            .map(key)
+            .transpose()
+    }
+    fn close(&mut self) -> PyResult<()> {
+        if let Some(t) = self.0.get_mut().unwrap_or_else(|e| e.into_inner()).take() {
+            t.close().map_err(translate)?;
+        }
+        Ok(())
+    }
+}
+
+#[pyclass(module = "opendoors._native")]
 struct FileLock(std::sync::Mutex<Option<od::FileLock>>);
 
 #[pymethods]
@@ -1438,6 +1479,7 @@ fn split_command_line(command: &[u8]) -> PyResult<Vec<Vec<u8>>> {
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Session>()?;
     m.add_class::<SavedCaller>()?;
+    m.add_class::<LocalTerminal>()?;
     m.add_class::<FileLock>()?;
     m.add_class::<worker::Worker>()?;
     m.add_class::<LocalScreen>()?;

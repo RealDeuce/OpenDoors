@@ -94,8 +94,8 @@ pub use popup::{Border, DisplayStyle, Popup, PopupMenu, PopupResult};
 pub use process::Program;
 pub use screen::{Cell, Color, LocalScreen, Rect, SavedScreen, ScrollMode, WindowStyle};
 pub use services::{
-    FileLock, LockMode, LockStrategy, MenuResult, MenuWait, Notification, Reservation,
-    ReservationStatus,
+    FileLock, LocalTerminal, LockMode, LockStrategy, MenuResult, MenuWait, Notification,
+    Reservation, ReservationStatus,
 };
 pub use transport::{SuppressedDoor, TelnetBinary, TelnetStatus};
 

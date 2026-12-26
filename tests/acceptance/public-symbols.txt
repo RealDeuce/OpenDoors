@@ -88,6 +88,10 @@ od_page_chunk
 od_select
 od_pause
 od_poll_input
+od_terminal_poll
+od_terminal_size
+od_terminal_close
+od_terminal_open
 od_lock_file_ex
 od_screen_generation
 od_physical_size

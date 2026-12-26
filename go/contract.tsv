@@ -251,3 +251,8 @@ function	adapter	bridge	Native lock strategy and operating system failures	TestF
 type	adapter	bridge	Native lock paths and failure information	TestFileLock	tODPathChar
 type	adapter	bridge	Native lock paths and failure information	TestFileLock	tODLockError
 constant	adapter	bridge	File locking strategy	TestFileLock	OD_LOCK_PORTABLE OD_LOCK_NATIVE
+function	adapter	bridge	Independent local terminal open	TestServices	od_terminal_open
+function	adapter	bridge	Independent local terminal close	TestServices	od_terminal_close
+function	adapter	bridge	Independent local terminal size	TestServices	od_terminal_size
+function	adapter	bridge	Independent local terminal poll	TestServices	od_terminal_poll
+type	adapter	bridge	Exclusive pre-session console	TestServices	tODTerminal

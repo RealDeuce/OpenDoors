@@ -119,3 +119,21 @@ func LockFile(path string, shared bool, ms uint32, native bool) (FileTicket, boo
 func (t FileTicket) Valid() bool { return t.ptr != nil }
 
 func (t FileTicket) Release() bool { return C.od_unlock_file(t.ptr) != 0 }
+
+// Editor is a console acquired before door initialization.
+type Editor struct{ ptr *C.tODTerminal }
+
+func OpenEditor() Editor     { return Editor{C.od_terminal_open()} }
+func (t Editor) Valid() bool { return t.ptr != nil }
+func (t Editor) Size() (int, int, bool) {
+	var w, h C.WORD
+	ok := C.od_terminal_size(t.ptr, &w, &h) != 0
+	return int(w), int(h), ok
+}
+func (t Editor) Close() bool { return C.od_terminal_close(t.ptr) != 0 }
+func (t Editor) Poll() (rune, bool, int) {
+	var k C.DWORD
+	var extended C.BOOL
+	rc := C.od_terminal_poll(t.ptr, &k, &extended)
+	return rune(k), extended != 0, int(rc)
+}

@@ -88,3 +88,4 @@ type	tODPathChar	od_lock_file_ex	Native lock paths and failure information.
 type	tODLockError	od_lock_file_ex	Native lock paths and failure information.
 struct-field	tODLockError.operation tODLockError.code	od_lock_file_ex	Native lock paths and failure information.
 constant	OD_LOCK_PORTABLE OD_LOCK_NATIVE	od_lock_file_ex	File locking strategy.
+type	tODTerminal	od_terminal_open	Exclusive pre-session console.

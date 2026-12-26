@@ -24,7 +24,7 @@ mod screen;
 pub(crate) use screen::WindowHandle;
 mod services;
 pub(crate) use records::SavedCaller;
-pub(crate) use services::FileTicket;
+pub(crate) use services::{Editor, FileTicket};
 mod text;
 
 use crate::{

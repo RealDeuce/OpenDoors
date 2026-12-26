@@ -48,6 +48,13 @@
 
 /* OpenDoors global initialized flag. */
 extern BOOL bODInitialized;
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+BOOL ODTerminalClaim(BOOL acquire);
+#ifdef ODPLAT_NIX
+int ODTerminalKey(const BYTE *data, unsigned count,
+   const tODInputDeadline *stamp, DWORD *key, BOOL *extended);
+#endif
+#endif
 
 /* Global serial port object handle. */
 extern tPortHandle hSerialPort;

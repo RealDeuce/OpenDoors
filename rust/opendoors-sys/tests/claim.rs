@@ -11,6 +11,9 @@ fn cannot_reclaim_the_same_native_instance() {
         Some(false)
     );
     assert!(std::panic::catch_unwind(|| try_with_preinit(|| panic!("cancel"))).is_err());
+    let claim = opendoors_sys::try_preinit_guard().unwrap();
+    assert!(!try_claim_session());
+    drop(claim);
     assert!(try_claim_session());
     assert!(!try_claim_session());
     assert!(try_with_preinit(|| ()).is_none());

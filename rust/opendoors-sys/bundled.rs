@@ -9,7 +9,7 @@ const COMMON: &str = "ODAuto.c ODBitmap.c ODBlock.c ODCFile.c ODCmdLn.c ODCom.c
     ODCore.c ODDrBox.c ODDrop.c ODEdit.c ODEdStr.c ODEmu.c ODFormat.c ODFmtFB.c
     ODGetIn.c ODGraph.c ODInEx1.c ODInEx2.c ODInQue.c ODKrnl.c ODList.c
     ODLog.c ODMulti.c ODPlat.c ODPCB.c ODPopup.c ODPrntf.c ODRA.c ODRsv.c
-    ODSafe.c ODScrn.c ODSpawn.c ODStand.c ODStat.c ODStr.c ODSync.c ODUtil.c
+    ODSafe.c ODScrn.c ODSpawn.c ODStand.c ODStat.c ODStr.c ODSync.c ODTerm.c ODUtil.c
     ODWCat.c ODWin.c";
 const WINDOWS: &str = "ODConsole.c ODFrame.c ODRes.rc";
 const WINDOWS_LIBS: &str = "ws2_32 user32 gdi32 advapi32 shell32 uuid comctl32";

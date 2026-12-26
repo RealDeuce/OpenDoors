@@ -373,6 +373,46 @@ static BOOL ODSequenceRecent(const tODInputDeadline *start,
    return seconds * 1000UL + ms < (DWORD)start->wMilliseconds + MAX_CHARACTER_LATENCY;
 }
 
+#ifdef ODPLAT_NIX
+/* Standalone editors share the session key table and inter-byte timeout.
+ * The editor owns its buffer and never enters the door input queue. */
+int ODTerminalKey(const BYTE *data, unsigned count,
+   const tODInputDeadline *stamp, DWORD *key, BOOL *extended)
+{
+   int n;
+   unsigned i, length, best = 0;
+   BOOL partial = FALSE;
+   *extended = FALSE;
+   if(data[0] >= 128)
+   {
+      n = ODDecodeUTF8(data, count, key);
+      if(n > 0) return n;
+      if(!n && ODSequenceRecent(stamp, NULL)) return 0;
+      *key = 0xfffd;
+      return n ? -n : (int)count;
+   }
+
+   *key = data[0];
+   for(i = 0; i < DIM(aKeySequences); ++i)
+   {
+      const tODKeySequence *seq = &aKeySequences[i];
+      if(seq->bIsControlKey) continue;
+      length = (unsigned)strlen(seq->pszSequence);
+      if(memcmp(data, seq->pszSequence, count < length ? count : length)) continue;
+      if(count < length)
+         partial = TRUE;
+      else if(length > best)
+      {
+         *extended = TRUE;
+         *key = (BYTE)seq->chExtendedKey;
+         best = length;
+      }
+   }
+   if(partial && ODSequenceRecent(stamp, NULL)) return 0;
+   return best ? (int)best : 1;
+}
+#endif
+
 /* Common input translation for relative and absolute public waits. */
 static BOOL ODGetInputCore(tODInputEvent *pInputEvent,
    tODMilliSec TimeToWait, WORD wFlags,

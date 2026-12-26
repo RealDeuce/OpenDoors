@@ -66,7 +66,7 @@ class Surface(unittest.TestCase):
             DropFileError DropIssue DropFileFormat DropFileInfo DropRecord DropSource EditAction EditedField EditedText Encoding EventStatus
             ExitInfo ExitReason TimeSource TimeBudget exit_info add_arguments fit_text is_stream_socket ExitLevels ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Geometry SizeSource Graphics GraphicsMode
             HEADER_VERSION Inactivity InitializationError InputEvent InputMode InputSource Key
-            KeyKind LaunchOverrides LaunchSettings LegacySettings LineSettings ListingColors LocalScreen LogMessage
+            KeyKind LaunchOverrides LaunchSettings LegacySettings LineSettings ListingColors LocalScreen LocalTerminal LogMessage
             MenuAction MenuResult MissingFile MouseButtons MultilineOptions NativeError
             Notification NotificationKind OperatorKey OperatorKeys OwnershipError PageKeys
             ChoicePage Pager PagePolicy Paging Personality PersonalityContext PersonalityEvent Popup PopupMenu
@@ -165,6 +165,7 @@ class Surface(unittest.TestCase):
             "Terminal.fit_text": "fit_text",
             "Encoding.encode": "Encoding.encode_text", "Encoding.decode": "Encoding.decode_bytes",
             "Encoding.encode_with": "Encoding.encode_text",
+            "LocalTerminal.open": "LocalTerminal",
             "FileLock.acquire": "FileLock", "FileLock.acquire_with": "FileLock", "FileLock.release": "FileLock.close",
             "Reservation.wait_timeout": "Reservation.wait", "Reservation.end": "Door.request_reservation",
             "Bitmap.close": "Door.bitmap", "UserId.as_bytes": "User.id",

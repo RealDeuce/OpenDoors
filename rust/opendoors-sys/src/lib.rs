@@ -30,17 +30,24 @@ static CLAIMED: AtomicBool = AtomicBool::new(false);
 /// callers cannot start or enter another helper until the closure returns.
 #[doc(hidden)]
 pub fn try_with_preinit<T>(work: impl FnOnce() -> T) -> Option<T> {
-    struct Release;
-    impl Drop for Release {
-        fn drop(&mut self) {
-            CLAIMED.store(false, Ordering::Release);
-        }
-    }
-    if !try_claim_session() {
-        return None;
-    }
-    let _release = Release;
+    let _release = try_preinit_guard()?;
     Some(work())
+}
+
+/// A bounded claim that cannot start a door while it is held.
+#[doc(hidden)]
+pub struct PreinitGuard(());
+
+impl Drop for PreinitGuard {
+    fn drop(&mut self) {
+        CLAIMED.store(false, Ordering::Release);
+    }
+}
+
+/// Reserve pre-session access for a scoped editor.
+#[doc(hidden)]
+pub fn try_preinit_guard() -> Option<PreinitGuard> {
+    try_claim_session().then(|| PreinitGuard(()))
 }
 
 /// Claim the single initialization attempt shared by all wrappers in this

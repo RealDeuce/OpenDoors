@@ -1452,6 +1452,11 @@ ODAPIDEF size_t ODCALL od_fit_utf8(char *data, size_t length, size_t cells,
 ODAPIDEF size_t ODCALL od_fit_text(char *data, size_t length, size_t cells);
 ODAPIDEF const char * ODCALL od_display_name(void);
 ODAPIDEF BOOL ODCALL   od_is_stream_socket(DWORD_PTR handle);
+typedef struct ODTerminal tODTerminal;
+ODAPIDEF tODTerminal * ODCALL od_terminal_open(void);
+ODAPIDEF INT ODCALL    od_terminal_poll(tODTerminal *terminal, DWORD *key, BOOL *extended);
+ODAPIDEF BOOL ODCALL   od_terminal_close(tODTerminal *terminal);
+ODAPIDEF BOOL ODCALL   od_terminal_size(tODTerminal *terminal, WORD *columns, WORD *rows);
 ODAPIDEF BOOL ODCALL   od_physical_size(WORD *columns, WORD *rows);
 ODAPIDEF DWORD ODCALL  od_screen_generation(BOOL remote);
 ODAPIDEF BOOL ODCALL   od_get_geometry(tODGeometry *result);

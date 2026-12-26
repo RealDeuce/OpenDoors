@@ -917,6 +917,32 @@ unsafe extern "C" {
 unsafe extern "C" {
     pub fn od_is_stream_socket(handle: DWORD_PTR) -> BOOL;
 }
+#[repr(C)]
+#[derive(Debug)]
+pub struct ODTerminal {
+    _unused: [u8; 0],
+}
+pub type tODTerminal = ODTerminal;
+unsafe extern "C" {
+    pub fn od_terminal_open() -> *mut tODTerminal;
+}
+unsafe extern "C" {
+    pub fn od_terminal_poll(
+        terminal: *mut tODTerminal,
+        key: *mut DWORD,
+        extended: *mut BOOL,
+    ) -> INT;
+}
+unsafe extern "C" {
+    pub fn od_terminal_close(terminal: *mut tODTerminal) -> BOOL;
+}
+unsafe extern "C" {
+    pub fn od_terminal_size(
+        terminal: *mut tODTerminal,
+        columns: *mut WORD,
+        rows: *mut WORD,
+    ) -> BOOL;
+}
 unsafe extern "C" {
     pub fn od_physical_size(columns: *mut WORD, rows: *mut WORD) -> BOOL;
 }

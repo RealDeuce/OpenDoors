@@ -3,6 +3,19 @@ use std::time::Duration;
 
 fn main() -> Result<()> {
     let scenario = std::env::var("CASE").unwrap();
+    if scenario=="editor" {
+        use std::io::Read;
+        use opendoors::{LocalTerminal,Key};
+        let mut t=LocalTerminal::open()?;
+        assert_eq!(t.size()?,(80,24));
+        for expected in [Key::Up, Key::Char('é')] {
+            loop { if let Some(k)=t.poll()? {assert_eq!(k,expected);break;} }
+        }
+        t.close()?;
+        drop(LocalTerminal::open()?);
+        std::io::stdin().read_exact(&mut [0])?;
+        return Door::builder().local().silent().init()?.finish()
+    }
     if scenario == "handle" {
         let fd = std::env::args().next_back().unwrap().parse().unwrap();
         assert!(opendoors::DoorBuilder::is_stream_socket(fd));

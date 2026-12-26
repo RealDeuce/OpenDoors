@@ -42,6 +42,32 @@ func main() {
 			panic("handle type")
 		}
 	}
+	if scenario == "editor" {
+		t := value(od.OpenLocalTerminal())
+		w, h, e := t.Size()
+		if e != nil || w != 80 || h != 24 {
+			panic("size")
+		}
+		read := func() od.Key {
+			for {
+				k, ready, e := t.Poll()
+				check(e)
+				if ready {
+					return k
+				}
+			}
+		}
+		if read().Code != od.KeyUp || read().Rune != 'é' {
+			panic("key")
+		}
+		check(t.Close())
+		check(value(od.OpenLocalTerminal()).Close())
+		if _, err := os.Stdin.Read(make([]byte, 1)); err != nil {
+			panic(err)
+		}
+		check((od.Config{Local: true, Silent: true}).Run(func(*od.Door) error { return nil }))
+		return
+	}
 	var held, other *od.FileLock
 	if scenario == "lost" {
 		check(value(od.LockFileWith("Ω.lck", od.SharedLock, 0, od.NativeLock)).Close())

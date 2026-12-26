@@ -126,6 +126,10 @@ nav:
               - od_get_key: reference/api/od_get_key.md
               - od_get_input: reference/api/od_get_input.md
               - od_poll_input: reference/api/od_poll_input.md
+              - od_terminal_poll: reference/api/od_terminal_poll.md
+              - od_terminal_size: reference/api/od_terminal_size.md
+              - od_terminal_close: reference/api/od_terminal_close.md
+              - od_terminal_open: reference/api/od_terminal_open.md
               - od_lock_file_ex: reference/api/od_lock_file_ex.md
               - od_screen_generation: reference/api/od_screen_generation.md
               - od_physical_size: reference/api/od_physical_size.md
@@ -425,6 +429,10 @@ nav:
                   - reservation::release: reference/cpp/reservation-release.md
                   - file_lock::release: reference/cpp/file_lock-release.md
                   - file_lock: reference/cpp/file_lock.md
+                  - local_terminal::close: reference/cpp/local_terminal-close.md
+                  - local_terminal::size: reference/cpp/local_terminal-size.md
+                  - local_terminal::poll: reference/cpp/local_terminal-poll.md
+                  - local_terminal: reference/cpp/local_terminal.md
                   - door::open_log: reference/cpp/door-open_log.md
                   - door::request_reservation: reference/cpp/door-request_reservation.md
                   - reservation::wait: reference/cpp/reservation-wait.md
@@ -646,6 +654,10 @@ nav:
                   - Reservation.Close: reference/go/Reservation-Close.md
                   - FileLock.Close: reference/go/FileLock-Close.md
                   - LockFile: reference/go/LockFile.md
+                  - LocalTerminal.Close: reference/go/LocalTerminal-Close.md
+                  - LocalTerminal.Size: reference/go/LocalTerminal-Size.md
+                  - LocalTerminal.Poll: reference/go/LocalTerminal-Poll.md
+                  - OpenLocalTerminal: reference/go/OpenLocalTerminal.md
                   - LockFileWith: reference/go/LockFileWith.md
               - Child programs:
                   - Door.RunProgram: reference/go/Door-RunProgram.md
@@ -1236,6 +1248,10 @@ nav:
                   - Reservation::end: reference/rust/Reservation-end.md
                   - FileLock::release: reference/rust/FileLock-release.md
                   - FileLock::acquire: reference/rust/FileLock-acquire.md
+                  - LocalTerminal::close: reference/rust/LocalTerminal-close.md
+                  - LocalTerminal::size: reference/rust/LocalTerminal-size.md
+                  - LocalTerminal::poll: reference/rust/LocalTerminal-poll.md
+                  - LocalTerminal::open: reference/rust/LocalTerminal-open.md
                   - FileLock::acquire_with: reference/rust/FileLock-acquire_with.md
           - Raw C bindings: reference/rust/sys.md
   - Development:

@@ -93,6 +93,7 @@ set(OPENDOORS_DOS_SOURCES
     ODStand.c
     ODStat.c
     ODSync.c
+    ODTerm.c
     ODUtil.c
     ODWCat.c
     ODWin.c

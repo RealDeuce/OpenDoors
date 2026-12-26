@@ -256,3 +256,49 @@ impl FileTicket {
         }
     }
 }
+
+pub(crate) struct Editor {
+    ptr: std::ptr::NonNull<sys::tODTerminal>,
+    _claim: sys::PreinitGuard,
+}
+
+// SAFETY: No thread-local terminal state is used. The exclusive claim travels
+// with the owner and mutable access serializes all input and restoration.
+unsafe impl Send for Editor {}
+
+impl Editor {
+    pub(crate) fn open() -> Result<Self> {
+        let claim = sys::try_preinit_guard().ok_or(Error::AlreadyInitialized)?;
+        // SAFETY: The pre-session claim excludes all other terminal and session owners.
+        let ptr = std::ptr::NonNull::new(unsafe { sys::od_terminal_open() })
+            .ok_or(Error::Unsupported("local console"))?;
+        Ok(Self { ptr, _claim: claim })
+    }
+    pub(crate) fn size(&self) -> Result<(u16, u16)> {
+        let (mut w, mut h) = (0, 0);
+        // SAFETY: Both outputs are writable and the claim owns a live terminal.
+        if unsafe { sys::od_terminal_size(self.ptr.as_ptr(), &mut w, &mut h) } == 0 {
+            return Err(failure("terminal size", 0));
+        }
+        Ok((w, h))
+    }
+    pub(crate) fn poll(&mut self) -> Result<Option<crate::Key>> {
+        let (mut code, mut scan) = (0, 0);
+        // SAFETY: The editor is borrowed exclusively and both outputs are valid.
+        match unsafe { sys::od_terminal_poll(self.ptr.as_ptr(), &mut code, &mut scan) } {
+            0 => Ok(None),
+            1 if scan != 0 => Ok(Some(super::input::extended(code as u8))),
+            1 => Ok(Some(crate::Key::Char(
+                char::from_u32(code).ok_or(Error::Encoding)?,
+            ))),
+            _ => Err(failure("terminal input", 0)),
+        }
+    }
+    pub(crate) fn close(self) -> Result<()> {
+        // SAFETY: Consume the unique acquisition before releasing its claim.
+        if unsafe { sys::od_terminal_close(self.ptr.as_ptr()) } == 0 {
+            return Err(failure("restore terminal", 0));
+        }
+        Ok(())
+    }
+}

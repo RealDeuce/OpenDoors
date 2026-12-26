@@ -334,3 +334,38 @@ impl Drop for FileLock {
         }
     }
 }
+
+/// An exclusive console for local editing before door startup.
+#[must_use]
+pub struct LocalTerminal {
+    editor: Option<crate::backend::Editor>,
+}
+
+impl LocalTerminal {
+    /// Acquire the controlling terminal, independently of redirected streams.
+    pub fn open() -> Result<Self> {
+        Ok(Self {
+            editor: Some(crate::backend::Editor::open()?),
+        })
+    }
+    /// Read the current viewport as (columns, rows).
+    pub fn size(&self) -> Result<(u16, u16)> {
+        self.editor.as_ref().expect("active editor").size()
+    }
+    /// Try one key without waiting for incomplete input.
+    pub fn poll(&mut self) -> Result<Option<crate::Key>> {
+        self.editor.as_mut().expect("active editor").poll()
+    }
+    /// Restore terminal state and report any cleanup failure.
+    pub fn close(mut self) -> Result<()> {
+        self.editor.take().expect("active editor").close()
+    }
+}
+
+impl Drop for LocalTerminal {
+    fn drop(&mut self) {
+        if let Some(t) = self.editor.take() {
+            let _ = t.close();
+        }
+    }
+}

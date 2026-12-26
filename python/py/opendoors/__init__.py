@@ -41,7 +41,7 @@ __all__ = [
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
     "ChoicePage", "Pager", "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
     "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
-    "ListingColors", "LocalScreen", "LogMessage", "MenuAction", "MenuResult", "MissingFile",
+    "ListingColors", "LocalScreen", "LocalTerminal", "LogMessage", "MenuAction", "MenuResult", "MissingFile",
     "MouseButtons", "MultilineOptions", "NativeError", "Notification", "NotificationKind",
     "OperatorKey", "OperatorKeys", "OwnershipError", "PageKeys", "PagePolicy", "Paging",
     "Personality", "PersonalityContext", "PersonalityEvent", "Popup", "PopupMenu", "PopupResult",
@@ -2723,6 +2723,35 @@ class _Resource:
         if not scopes or scopes[-1]._value is not self:
             raise OwnershipError("resource is closed or hidden by an inner scope")
         return session
+
+
+class LocalTerminal:
+    """Own a local console before starting a caller session."""
+
+    def __init__(self) -> None:
+        self._editor = _native.LocalTerminal()
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
+
+    def close(self) -> None:
+        """Restore the original console and report any failure."""
+        self._editor.close()
+
+    def size(self) -> tuple[int, int]:
+        """Measure the current viewport in columns and rows."""
+        return self._editor.size()
+
+    def poll(self) -> Key | None:
+        """Return a complete key or None without blocking."""
+        value = self._editor.poll()
+        if value is None:
+            return None
+        kind, char, number = value
+        return Key(KeyKind(kind), char, number)
 
 
 class FileLock:

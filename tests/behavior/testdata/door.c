@@ -54,6 +54,28 @@ int main(int argc, char **argv)
    char answer;
    int registry = !strcmp(scenario, "registry");
    tODFileLock *held = NULL, *other = NULL, *temp = NULL;
+   if(!strcmp(scenario, "editor"))
+   {
+      tODTerminal *t = od_terminal_open();
+      WORD w,h;
+      BOOL ex;
+      DWORD key;
+      int i,rc;
+      assert(t && od_terminal_size(t,&w,&h) && w==80 && h==24);
+      for(i=0;i<2;++i)
+      {
+         do { rc=od_terminal_poll(t,&key,&ex); } while(!rc);
+         assert(rc==1 && (i ? !ex && key==233 : ex && key==OD_KEY_UP));
+      }
+      assert(od_terminal_close(t));
+      assert(od_terminal_close(od_terminal_open()));
+      assert(getchar()=='X');
+      od_control.od_force_local = od_control.od_silent_mode = od_control.od_noexit = TRUE;
+      od_control.od_disable = DIS_INFOFILE | DIS_NAME_PROMPT | DIS_LOCAL_INPUT;
+      od_init();
+      od_exit(0,FALSE);
+      return 0;
+   }
    if(!strcmp(scenario, "lockholder"))
    {
 #ifdef _WIN32

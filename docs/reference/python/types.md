@@ -1026,6 +1026,22 @@ Inclusive zero-based window coordinates. Operations validate the bounds.
 | `right: int` | Last column included. Range 0 to 65,535. |
 | `bottom: int` | Last row included. Range 0 to 65,535. |
 
+## LocalTerminal
+
+Acquire the controlling console before entering a door session. Use a
+context manager to restore it on cancellation. `size()` returns columns
+and rows. `poll()` returns a Key or None without waiting. `close()`
+reports restoration errors. Ownership conflicts raise OwnershipError.
+Opening without a console raises Unsupported.
+
+```python
+with LocalTerminal() as editor:
+    columns, rows = editor.size()
+    key = editor.poll()
+```
+
+See [standalone terminals](../../development/terminal-services.md).
+
 ## FileLock
 
 `FileLock(path, *, shared=False, native=False, timeout=None)` acquires a dedicated file

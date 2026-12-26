@@ -316,6 +316,22 @@ and passed with the new headers and library at the same version.
   and then start a normal caller session. Keep Golf's artwork, palette
   choices, editor commands and record validation in Golf.
 
+#### Terminal verification
+
+The isolated `od_init` test initially entered session setup while an
+editor held the console. The stage 1 command also found no owners for
+acquisition, cleanup, measurement or input. The affected owners passed
+on FreeBSD, MinGW64 under Wine and both DOS targets where applicable.
+DOS provides explicit unavailable results. The Rust `--test claim` run
+initially lacked a scoped pre-session guard and now passes.
+
+`ctest -R acceptance.terminal` passed on FreeBSD and Wine. The Unix
+driver waits for both alternate screen restores before letting the child
+exit because FreeBSD can discard unread pseudoterminal output at exit.
+The isolated tests inject failure at each acquisition step. All five
+FreeBSD consumers decoded a split Up sequence and UTF-8 accent, closed,
+reopened, and started a door in the same process. Repeat on native Windows.
+
 ### 8. Complete caller testing and handoff
 
 The installed `python3 -m unittest test_testing` suite first lacked

@@ -67,3 +67,7 @@ on-demand	od_select_page	Select one page of numbered text on demand
 bbsdev	od_physical_size	Query local physical geometry independently
 bbsdev	od_screen_generation	Track output and resize per destination
 lost	od_lock_file_ex	Native lock strategy and operating system failures
+editor	od_terminal_open	Independent local terminal open
+editor	od_terminal_close	Independent local terminal close
+editor	od_terminal_size	Independent local terminal size
+editor	od_terminal_poll	Independent local terminal poll

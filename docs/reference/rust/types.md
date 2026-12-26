@@ -958,6 +958,12 @@ IBM-PC attributes used by [`Door::list_files`](Door-list_files.md).
 
 A legacy snapshot of the operator's 80-column text window. Restore it with [`Door::restore_local_screen`](Door-restore_local_screen.md).
 
+## LocalTerminal
+
+An exclusive console for local editing before door startup.
+
+Methods · [`close`](LocalTerminal-close.md) · [`open`](LocalTerminal-open.md) · [`poll`](LocalTerminal-poll.md) · [`size`](LocalTerminal-size.md)
+
 ## LockMode
 
 Admission policy for a dedicated lock file.

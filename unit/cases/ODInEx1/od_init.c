@@ -1,5 +1,15 @@
 #include <setjmp.h>
 
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+#define UT_CUSTOM_MOCK_ODTerminalClaim
+static BOOL console_busy;
+BOOL utm_ODTerminalClaim(BOOL acquire)
+{
+   UT_ASSERT(acquire);
+   return !console_busy;
+}
+#endif
+
 #ifndef UT_TURBO_SHARD
 #define UT_TURBO_SHARD 0
 #endif
@@ -856,6 +866,15 @@ static void run_expecting_fatal_exit(void)
 #if UT_TURBO_SHARD == 0 || UT_TURBO_SHARD == 1
 static void honors_entry_guards_and_sync_failure(void)
 {
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+   reset_init_fixture();
+   console_busy = TRUE;
+   utt_od_init();
+   UT_ASSERT_EQ_UINT(0,ut_sync_calls);
+   UT_ASSERT_EQ_INT(ERR_GENERALFAILURE,od_control.od_error);
+   UT_ASSERT(!bODInitialized);
+   console_busy = FALSE;
+#endif
    reset_init_fixture();
    bIsCallbackActive = TRUE;
    utt_od_init();

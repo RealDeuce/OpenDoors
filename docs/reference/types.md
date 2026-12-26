@@ -208,6 +208,11 @@ Use `wchar_t` on Windows and `char` elsewhere.
 The `operation` field points to a static string or is null. `code` holds
 the OS error number or zero when unavailable. See [od_lock_file_ex](api/od_lock_file_ex.md).
 
+### `tODTerminal`
+
+Opaque exclusive editor console. Acquire with [od_terminal_open](api/od_terminal_open.md)
+before starting a door. All references expire at close.
+
 ### `tODFileLock`
 
 Opaque ticket returned by [od_lock_file](api/od_lock_file.md). Release each

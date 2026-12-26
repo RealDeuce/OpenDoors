@@ -163,3 +163,8 @@ function	services	Native lock strategy and operating system failures	od_lock_fil
 type	services	Native lock paths and failure information	tODPathChar
 type	services	Native lock paths and failure information	tODLockError
 constant	services	File locking strategy	OD_LOCK_PORTABLE OD_LOCK_NATIVE
+function	services	Independent local terminal open	od_terminal_open
+function	services	Independent local terminal close	od_terminal_close
+function	services	Independent local terminal size	od_terminal_size
+function	services	Independent local terminal poll	od_terminal_poll
+type	services	Exclusive pre-session console	tODTerminal

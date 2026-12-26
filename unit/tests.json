@@ -2,6 +2,13 @@
   "version": 1,
   "source_native_flags": {},
   "tests": [
+    {"source":"src/ODTerm.c","function":"od_terminal_poll","case":"unit/cases/ODTerm/od_terminal_poll.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODGetIn.c","function":"ODTerminalKey","case":"unit/cases/ODGetIn/ODTerminalKey.c","platforms":["unix"]},
+    {"source":"src/ODTerm.c","function":"ODTerminalWrite","case":"unit/cases/ODTerm/ODTerminalWrite.c","platforms":["unix"]},
+    {"source":"src/ODTerm.c","function":"od_terminal_size","case":"unit/cases/ODTerm/od_terminal_size.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODTerm.c","function":"od_terminal_close","case":"unit/cases/ODTerm/od_terminal_close.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODTerm.c","function":"od_terminal_open","case":"unit/cases/ODTerm/od_terminal_open.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODTerm.c","function":"ODTerminalClaim","case":"unit/cases/ODTerm/ODTerminalClaim.c","platforms":["unix","windows"]},
     {"source":"src/ODRsv.c","function":"ODWinLockTry","case":"unit/cases/ODReserve/ODWinLockTry.c","platforms":["windows"]},
     {"source":"src/ODRsv.c","function":"od_lock_file_ex","case":"unit/cases/ODReserve/od_lock_file_ex.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODRsv.c","function":"ODFileLockWait","case":"unit/cases/ODReserve/ODFileLockWait.c","platforms":["unix","windows","dos16","dos32"]},

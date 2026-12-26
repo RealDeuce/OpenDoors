@@ -36,6 +36,16 @@ fn child() -> Result<()> {
     match case.as_str() {
         "notify" => {
             let mut d = builder.local().notifications().init()?;
+            match opendoors::LocalTerminal::open() {
+                Err(Error::AlreadyInitialized) => (),
+                Ok(mut t) => {
+                    let _ = t.size();
+                    let _ = t.poll();
+                    t.close()?;
+                    panic!("overlapping terminal")
+                }
+                Err(e) => return Err(e),
+            }
             // SAFETY: No concurrent API access, callbacks are registered
             // for this process and only invoked within their native lifetime.
             unsafe {

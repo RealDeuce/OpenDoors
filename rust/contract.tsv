@@ -836,3 +836,8 @@ type	tODPathChar	windows,unix,dos16,dos32	adapter	Native lock paths and failure 
 type	tODLockError	windows,unix,dos16,dos32	adapter	Native lock paths and failure information	check_abi.py,services.rs
 constant	OD_LOCK_PORTABLE	windows,unix,dos16,dos32	adapter	File locking strategy	check_abi.py,services.rs
 constant	OD_LOCK_NATIVE	windows,unix,dos16,dos32	adapter	File locking strategy	check_abi.py,services.rs
+function	od_terminal_open	windows,unix,dos16,dos32	adapter	Independent local terminal open	check_abi.py,services.rs
+function	od_terminal_close	windows,unix,dos16,dos32	adapter	Independent local terminal close	check_abi.py,services.rs
+function	od_terminal_size	windows,unix,dos16,dos32	adapter	Independent local terminal size	check_abi.py,services.rs
+function	od_terminal_poll	windows,unix,dos16,dos32	adapter	Independent local terminal poll	check_abi.py,services.rs
+type	tODTerminal	windows,unix,dos16,dos32	adapter	Exclusive pre-session console	check_abi.py,services.rs

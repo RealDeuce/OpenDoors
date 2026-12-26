@@ -13,6 +13,21 @@ from opendoors import (
 )
 
 scenario = os.environ["CASE"]
+if scenario == "editor":
+    from opendoors import LocalTerminal
+    with LocalTerminal() as t:
+        assert t.size() == (80, 24)
+        def read():
+            while (k := t.poll()) is None:
+                pass
+            return k
+        assert read().kind == KeyKind.UP
+        assert read().char == "é"
+    LocalTerminal().close()
+    assert sys.stdin.read(1) == "X"
+    with Door(local=True, silent=True):
+        pass
+    sys.exit(0)
 if scenario == "handle":
     from opendoors import is_stream_socket
     assert is_stream_socket(int(sys.argv[-1])) and not is_stream_socket(2)

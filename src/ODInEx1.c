@@ -1990,6 +1990,13 @@ ODAPIDEF void ODCALL od_init(void)
       /* If OpenDoors has already been initialized, then return without */
       /* doing anything.                                                */
       if(bODInitialized) return;
+#if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
+      if(!ODTerminalClaim(TRUE))
+      {
+         od_control.od_error = ERR_GENERALFAILURE;
+         return;
+      }
+#endif
 
       bTelnetSocket = FALSE;
       bLauncherSession = FALSE;
