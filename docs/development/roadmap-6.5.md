@@ -72,12 +72,31 @@ without them.
 | [Sherlock](behavior-audit.md#phase-3-feedback-from-sherlock) (Go) | Received | Test custom door messages and permissive editing together. Review pause without newline, Telnet CRLF, DOOR32 harness support and inspection of launcher flags. |
 | [BBSGolf32](behavior-audit.md#phase-3-feedback-from-bbsgolf32) (C++) | Received | Review retained rendering, standalone terminals, inspected baud and display permission, format ordering, native paths and locks, physical size and C++ scalar encoding. |
 
-All four ports have reported. The open questions above still require
-decisions and the resulting changes need verification before release.
+## Phase 3 implementation plan
 
-For each open item, record the agreed OpenDoors change and its verification
-or explain why it belongs in the application. Check the result with the
-affected port before closing the item.
+All four ports have reported. Work in dependency order so each change
+can be tried independently. Each row needs a failing example first,
+implementation, verification through the public APIs, documentation and
+another trial by the affected doors. Keep the existing interfaces and
+defaults available. Use the same behavior in all five languages where
+applicable. Record platform limits alongside the results.
+
+| Order | Deliverable | Acceptance test for the next trial |
+| --- | --- | --- |
+| 1 | Caller harness and launcher inspection | Run a type-2 DOOR32 caller in isolation, including a positional inherited socket. Observe Telnet negotiation. Let Go distinguish explicit launch flags from program defaults. |
+| 2 | Pagination and prompts | Compare LF, CRLF, split CRLF and bare CR on raw and Telnet streams. Pause with temporary colors, optional newline and plain fallback. Fetch one page of choices at a time, customize navigation and preserve record indices. |
+| 3 | Timer and input | Deliver custom warnings during an active edit without losing a partial answer or exposing hidden text. Expire during operator paging. Allow opt-in discard of excess and unmappable input while keeping numeric reads strict. |
+| 4 | Caller inspection and Unix stream policy | Retrieve source baud and BBSDEV display permission before startup. Select in caller-defined format order, reject ties and initialize from the saved record. Distinguish implicit legacy stdio from an explicit remote transport for Iron Ox. |
+| 5 | Independent locks | Keep portable locking as the default. Offer native paths and explicit compatibility with existing locks. Exercise contention in both directions, symlinks, cleanup and safe servicing of a Rust save loop. |
+| 6 | Geometry and encoding | Query physical console dimensions independently of launcher values and pagination. Encode a validated Unicode scalar from public C++ code. |
+| 7 | Retained screen and standalone terminal | Implement the [presentation and terminal trials](terminal-services.md). Compare changed runs, color and glyph fallback, invalidation and independent destinations. Restore local terminal state before a normal door launch. |
+| 8 | Verification and handoff | Repeat the public scenarios, native checks and binding suites. Give each port concrete migration steps, evidence and remaining platform checks. Keep the release blocked pending follow-up. |
+
+Keep game rules in the doors. Sherlock owns its inclusive closing second,
+page counting and rating policy. Potshop owns its SQL and artwork. Golf
+owns format preferences, baud bounds, palette choices and editor commands.
+Iron Ox controls the mutable borrow during a save. The library must let
+these policies run without requiring direct writes to private state.
 
 ## Handoff for phase 3
 
