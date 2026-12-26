@@ -64,6 +64,27 @@ implemented, documented and verified across the applicable interfaces.
 This includes small refinements even when the reporting door can ship
 without them.
 
+### SDK revision 5
+
+The [revision 4 trials](behavior-audit.md#trials-of-207fc6c) and the
+historical review prompted this pass. Repeat the [consumer trials](../guides/porting-6.5.md#updating-from-sdk-revision-4)
+before deciding on stabilization. The table records the initial failures.
+For a named native owner, run `python3 unit/tools/run.py --coverage --function NAME --build PRIVATE_BUILD`.
+
+| First failing check | Finding |
+| --- | --- |
+| [`od_exit`](../reference/api/od_exit.md) | A failed DTR operation still incurred the modem wait. Short QBBS returns omitted the hangup byte. |
+| `go test ./go/opendoors -run 'TestLaunchPreflight\|TestStandaloneSetup'` | Inspected remote CP437 changed to UTF-8, validation followed the wrong environment handoff and standalone retained a setup socket. |
+| `c++ -std=c++20 -Iinclude -Icpp/tests -fsyntax-only cpp/tests/caller.cpp` and `codec.cpp` | Temporary record strings were borrowed. Scalar helpers and revision 5 were absent. A configure probe also accepted a revision 4 `door.hpp` alone. |
+| `python -m unittest discover -s python/tests -p test_testing.py` | Missing DOORDROP, continuation and half-close options. The initial fixture also accepted a name line or account outside native limits. |
+| [`od_init`](../reference/api/od_init.md), `ODDescribeLegacy`, `ODLaunchDoor32`, `ODApplyDoor32`, `ODInitReadSFDoorsDAT` | DORINFO node suffixes, COM tokens, padded numbers, partial tails, alias-only names, emulation 4 and oversized time values disagreed across startup paths. |
+| `ODLegacyOpen`, `ODExitCompanion`, `ODSearchInDir`, `ODInitReadExitInfo` | Selected files lacked validation, Unix case handling missed files and invalid Pascal lengths were accepted. |
+| `ODReadWildcat`, `ODWildcatLine`, `ODWildcatCopy`, `ODWriteWildcat` | Incomplete and conflicting overlays applied. The maximum normalized line needed another byte for the terminator. The copy test also failed under AddressSanitizer. |
+| `ODDropFileOpen`, `ODDropFileClose`, `ODWriteExitInfoPrimitive` | Opening a return could truncate a live file and the serializer lacked an initial comparison state. |
+| `ODHostRead`, `ODHostMatches`, `ODHostSame`, `ODCommitReturn`, `ODMergeReturn`, `ODCheckPrimary`, `ODLegacyPort`, `ODLegacyNumber`, `ODLegacySeconds` and [`od_local_stdio_compatible`](../reference/api/od_local_stdio_compatible.md) | Missing native owners. Follow-up checks caught DOS EOF handling and Unix replacement permissions. |
+| `ctest --test-dir BUILD -R 'chain\|wildcat\|sysinfo'` and `ctest --test-dir BUILD -R inspect-chain` | Fractional balances were discarded even on a one-minute edit. |
+| `python3 tests/behavior/check.py` and `python -m unittest discover -s python/tests -p test_session.py` | Older fixtures expected a short primary to trigger an overlay, a missing writable primary to be recreated or untouched fields to be reformatted. Updated expectations follow the preservation policy. |
+
 ### SDK revision 4
 
 The [four revision 3 trials](behavior-audit.md#trials-of-c6120e2) led to

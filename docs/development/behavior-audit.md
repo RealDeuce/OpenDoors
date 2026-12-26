@@ -9,6 +9,37 @@ This audit covers the unreleased 6.5.0 checkout. The starting examples are
 Iron Ox (Rust), Sherlock (Go), Potshop (Python) and BBSGolf32 (C++).
 The fixtures are synthetic. Running them requires neither game sources nor a BBS.
 
+## Trials of 207fc6c
+
+All four consumers reported passing FreeBSD gameplay tests against revision
+4. Iron Ox and Golf confirmed delivery of commands immediately before
+orderly socket EOF. Golf's carrier-first loop still discarded queued keys
+until the game switched to input-driven shutdown. Sherlock isolated three
+launcher defects. Potshop demonstrated that signed conversion overflow
+could select a different legacy account even with an intact source number.
+
+[Revision 5](roadmap-6.5.md#sdk-revision-5) addresses those cases. The
+cross-language comparison passed 318 checks, including 285 session
+scenarios. A writable GAP file stays present through the saved launch.
+Separate tests replace it while the door is running and require a shutdown
+error without any change to the replacement.
+
+### Limits of historical evidence
+
+The 26 December review supplied 273 generated fixtures. These include
+reconstructions from producer code, published examples with substituted
+personal data and synthetic boundary cases. The review's own trials and
+our replay used private files. No complete original BBS ran. Synchronet
+demonstrates one compatibility profile and cannot establish a format's
+original definition. A matching width or filename alone cannot identify a
+producer. In particular, a SYSINFO overlay cannot authenticate a caller.
+
+Keep published DOOR32 minutes even when another producer may use seconds.
+Preserve unknown fields without inferring permission to edit them. Use the
+[host update policy](../reference/api/od_exit.md#host-updates) for supported
+changes. Captures and return-reader evidence from original GAP, Wildcat,
+WWIV, TriBBS, SPITFIRE, QBBS and RemoteAccess releases remain valuable.
+
 ## Trials of c6120e2
 
 All four doors passed their ordinary FreeBSD trials. Sherlock found that
@@ -24,7 +55,7 @@ settings. The SDK probe accepted matching files and rejected revision 3,
 stale C++ headers, a stale C header and a stale library in separate builds.
 The FreeBSD headless comparison passed 318 checks. The new Rust loopback
 test failed on Telnet with revision 3 and passed on Telnet and raw
-sockets with revision 4. The next consumer trials are pending.
+sockets with revision 4.
 
 ## Trials of 7c4370f
 
@@ -636,8 +667,8 @@ key after releasing the original record in C and C++.
 The `dorinfo` clients read a mixed-case name from DorInfoA.Def, remove
 the file and start on node 10. The `gap` clients verify the saved DOOR.SYS
 record and write back to the selected path. The native
-`acceptance.dropfiles.inspect-*` tests remove each legacy primary text
-file before initialization.
+`acceptance.dropfiles.inspect-*` cases keep writable primaries present.
+The DOOR32 case removes its read-only file before initialization.
 
 A C++ door can release only the default local Up and Down assignments
 after personality initialization. A subsequent personality change can

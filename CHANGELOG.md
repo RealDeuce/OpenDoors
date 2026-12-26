@@ -8,6 +8,17 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- SDK revision 5 aligns saved and direct launch validation, encoding and
+  local stream selection. Standalone Go overrides clear setup endpoints.
+- Preserve full legacy decimal accounts and consistently project the low
+  16 bits. [Check existing save keys](docs/guides/porting-6.5.md#account-and-return-compatibility)
+  for callers whose numbers previously overflowed.
+- Validate legacy layouts and companion identities before use. Preserve
+  unchanged fields, fractional time and extensions on host updates. Refuse
+  stale returns. Full Wildcat layouts check companions on both startup paths.
+- C++ temporary records return owning strings. Added CP437 scalar conversions,
+  DOORDROP and half-close caller tests, and wrapped DOOR.SYS fixtures.
+- Skip the carrier wait when a transport cannot lower DTR.
 - SDK revision 4 restores standalone Go `Config` launches with a drop path.
   Use `LaunchOverrides.Mode` for explicit `ConfigEx` launcher selection.
 - Added `od_get_launch_info_ex` for explicit key provenance. DOORDROP callers

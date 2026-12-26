@@ -4,10 +4,45 @@ Build the library and bindings from the same checkout. These additions are
 under **Unreleased**. The version files still say 6.4.0. An older installed
 library lacks the new entry points.
 
-For the next trial, use SDK revision 4 and the matching library. Compare
-against `c6120e275a20` with disposable copies of the same caller records.
+For the next trial, use SDK revision 5 and the matching library. Compare
+against `207fc6c1fb3e` with disposable copies of the same caller records.
 Test normal exit and disconnect. Record unexpected changes to both the
 caller transcript and the returned file.
+
+## Updating from SDK revision 4
+
+* **Sherlock** — compare direct and saved remote DOOR32 launches with node
+  zero in a UTF-8 locale. Both should use CP437 by default. Test both
+  directions of a `BBSDEV_DRP` conflict with the default file and a
+  `BeforeInit` socket followed by `LaunchStandalone`. Confirm ordinary
+  validation failures leave the initialization opportunity available.
+* **Potshop** — try `9223372036854775850` in GAP and Wildcat. Expect the
+  complete source number and a legacy number of 42. Check no-op, edited,
+  disconnected and stale-file returns. Try [scripted DOORDROP and half-close](../reference/python/testing.md#doordrop-and-orderly-eof).
+* **Iron Ox** — repeat type-1 socket hangup, padded and explicitly positive
+  ports, CHAIN fractional or signed seconds, and 19- and 20-line TriBBS.
+  Rely on input processing to drain queued commands after carrier loss.
+* **BBSGolf32** — check the [installed SDK](cpp.md#build-hello), temporary
+  record strings, moved-from records and single-character CP437 conversions.
+  Compare old and new saves with the same launcher and account policy.
+
+### Account and return compatibility
+
+Legacy decimal fields in GAP, Wildcat, CHAIN, TriBBS and SFDOORS retain
+up to 254 digits. The historical account field takes the low 16 bits
+even when the number exceeds the host's signed integer range. This can
+**change a legacy save key** that depended on overflow. For example,
+an old projection of 65535 can become 42. Check existing records and
+resolve collisions explicitly before migrating. Leading zeros remain
+part of the source number. DOOR32 retains its published range of
+0 through 2147483647 and uses minutes, including when a producer may have
+used a placeholder account or a different time unit.
+
+Exercise [companion discovery](launcher-options.md#wildcat-companion-files)
+on both startup paths. Preserve a copy of each input and compare every byte
+after an unchanged session. Repeat with a single deliberate edit and with
+a host replacement during play. The last case must leave the replacement
+alone. For application-owned returns, disable writeback.
 
 ## Updating from SDK revision 3
 
