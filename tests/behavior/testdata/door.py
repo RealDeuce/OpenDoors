@@ -231,6 +231,15 @@ with config as door:
         assert e.event.key.kind == KeyKind.UP
         assert e.arrival + timedelta(milliseconds=30) <= door.elapsed
         assert door.poll_input().event.key.char == "🔑"
+        for _ in range(30):
+            door.sleep(timedelta(milliseconds=10))
+            door.poll()
+        door.print("?")
+        for _ in range(10):
+            door.sleep(timedelta(milliseconds=10))
+            door.poll()
+        for c in "\x1b[A":
+            assert door.poll_input().event.key.char == c
     if scenario == "literal" or scenario == "fallback":
         graphics = scenario == "literal"
         assert door.supports_color == door.supports_cursor == graphics

@@ -7,6 +7,9 @@ static void buffered(void)
    ePendingDoorwayPrefix = kRemoteDoorwayPrefix;
    UT_ASSERT(utt_ODGetInputBuffered());
    ePendingDoorwayPrefix = kNoDoorwayPrefix;
+   deferred = TRUE;
+   UT_ASSERT(utt_ODGetInputBuffered());
+   deferred = FALSE;
    bDoorwaySequence = TRUE;
    UT_ASSERT(utt_ODGetInputBuffered());
 }

@@ -370,6 +370,14 @@ int main(int argc, char **argv)
       assert(now * 1000 + tick >= s * 1000 + ms + 30);
       assert(od_poll_input(&event, GETIN_UNICODE, &s, &ms));
       assert(event.dwCodePoint == 0x1f511);
+      for(now = 0; now < 30; ++now) { od_sleep(10); od_kernel(); }
+      od_disp("?", 1, TRUE);
+      for(now = 0; now < 10; ++now) { od_sleep(10); od_kernel(); }
+      for(now = 0; now < 3; ++now)
+      {
+         assert(od_poll_input(&event, GETIN_UNICODE, &s, &ms));
+         assert(event.EventType == EVENT_CHARACTER && event.chKeyPress == "\033[A"[now]);
+      }
    }
    if(!strcmp(scenario, "literal") || !strcmp(scenario, "fallback"))
    {

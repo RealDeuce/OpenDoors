@@ -351,6 +351,18 @@ fn main() -> Result<()> {
             d.poll_input()?.unwrap().event.key,
             opendoors::Key::Char('🔑')
         );
+        for _ in 0..30 {
+            d.sleep(Duration::from_millis(10))?;
+            d.poll()?;
+        }
+        d.print("?")?;
+        for _ in 0..10 {
+            d.sleep(Duration::from_millis(10))?;
+            d.poll()?;
+        }
+        for c in "\x1b[A".chars() {
+            assert_eq!(d.poll_input()?.unwrap().event.key, opendoors::Key::Char(c));
+        }
     }
     if scenario == "literal" || scenario == "fallback" {
         let graphics = scenario == "literal";

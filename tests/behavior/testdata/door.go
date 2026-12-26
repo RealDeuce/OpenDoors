@@ -338,6 +338,22 @@ func main() {
 			if !ok || e.Event.Key.Rune != '🔑' {
 				panic("Unicode")
 			}
+			for i := 0; i < 30; i++ {
+				check(d.Sleep(10 * time.Millisecond))
+				check(d.Poll())
+			}
+			check(d.Print("?"))
+			for i := 0; i < 10; i++ {
+				check(d.Sleep(10 * time.Millisecond))
+				check(d.Poll())
+			}
+			for _, c := range "\x1b[A" {
+				e, ok, err = d.PollInput()
+				check(err)
+				if !ok || e.Event.Key.Rune != c {
+					panic("late continuation")
+				}
+			}
 		}
 		if scenario == "literal" || scenario == "fallback" {
 			graphics := scenario == "literal"

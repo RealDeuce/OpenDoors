@@ -12,7 +12,9 @@ func (d *Door) PollInput() (TimedInput, bool, error)
 
 An incomplete escape sequence stays buffered across polls. When no
 continuation is queued, a poll returns without waiting for another byte.
-After 250 ms a lone Escape can be read as a character. Kernel servicing
+A gap of 250 ms or more ends the sequence, even if both bytes are
+queued before the next poll. A late byte starts the next event. An arrow
+typed promptly still decodes as one key when polled late. Kernel servicing
 and application callbacks still run. Keep them short for animation.
 Clear input to discard unfinished sequences.
 

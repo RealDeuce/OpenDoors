@@ -247,6 +247,11 @@ try {
         assert(e && e->event.value == key(extended_key::up));
         assert(e->arrival + 30ms <= d.elapsed());
         assert(d.poll_input()->event.value == key(U'🔑'));
+        for (int i = 0; i < 30; ++i) { d.sleep(10ms); d.poll(); }
+        d.print("?");
+        for (int i = 0; i < 10; ++i) { d.sleep(10ms); d.poll(); }
+        for (auto c : std::u32string_view(U"\x1b[A"))
+            assert(d.poll_input().value().event.value == key(c));
     }
     if (scenario == "literal" || scenario == "fallback") {
         bool graphics = scenario == "literal";

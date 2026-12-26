@@ -12,9 +12,10 @@
 #include "common.h"
 #define UT_CUSTOM_MOCK_ODSequenceRecent
 static BOOL recent, incremental;
-static BOOL utm_ODSequenceRecent(const tODInputDeadline *d)
+static BOOL utm_ODSequenceRecent(const tODInputDeadline *d, const tODInputDeadline *at)
 {
    UT_ASSERT_NOT_NULL(d);
+   if(at) UT_ASSERT_EQ_PTR(&odInputArrival, at);
    return recent;
 }
 
@@ -455,6 +456,51 @@ static void literal_local_nul(void)
    UT_ASSERT_EQ_INT(0, output.chKeyPress);
 }
 
+static void delayed_suffix(void)
+{
+   tODInputEvent event;
+   reset_input_fixture();
+   incremental = TRUE;
+   recent = FALSE;
+   ut_have_results[0] = ut_have_results[1] = TRUE;
+   ut_have_count = 3;
+   ut_code_results[0] = ut_code_results[1] = NO_MATCH;
+   ut_longest_results[0] = ut_longest_results[1] = NO_MATCH;
+   ut_code_results[2] = 15;
+   ut_code_count = 3;
+   ut_longest_count = 1;
+   queue_input(kODRCSuccess,27,TRUE);
+   queue_input(kODRCSuccess,'[',TRUE);
+   queue_input(kODRCSuccess,'A',TRUE);
+   UT_ASSERT(utt_od_get_input(&event,0,OD_INCREMENTAL));
+   UT_ASSERT_EQ_INT(27,event.chKeyPress);
+   UT_ASSERT_EQ_UINT(2,ut_wait_index);
+   /* Any remaining prefix must drain before the saved suffix. */
+   ut_set_sequence("\033");
+   ++ut_longest_count;
+   UT_ASSERT(utt_od_get_input(&event,0,OD_INCREMENTAL));
+   UT_ASSERT_EQ_INT(27,event.chKeyPress);
+   UT_ASSERT_EQ_UINT(2,ut_wait_index);
+   UT_ASSERT(utt_od_get_input(&event,0,GETIN_RAW));
+   UT_ASSERT_EQ_INT('[',event.chKeyPress);
+   UT_ASSERT_EQ_UINT(22,odInputArrival.dwSeconds);
+   UT_ASSERT(utt_od_get_input(&event,0,GETIN_RAW));
+   UT_ASSERT_EQ_INT('A',event.chKeyPress);
+
+   reset_input_fixture();
+   incremental = TRUE;
+   ut_code_results[0] = NO_MATCH;
+   ut_code_count = 1;
+   queue_input(kODRCSuccess,0,FALSE);
+   queue_input(kODRCSuccess,'x',TRUE);
+   UT_ASSERT(utt_od_get_input(&event,0,OD_INCREMENTAL));
+   UT_ASSERT_EQ_INT(0,event.chKeyPress);
+   UT_ASSERT(!event.bFromRemote);
+   UT_ASSERT(utt_od_get_input(&event,0,GETIN_RAW));
+   UT_ASSERT_EQ_INT('x',event.chKeyPress);
+   UT_ASSERT(event.bFromRemote);
+}
+
 static void frames(void)
 {
    tODInputEvent event;
@@ -518,6 +564,7 @@ static void frames(void)
 
 static const UTTestCase ut_cases[] = {
    {"incremental frames", frames},
+   {"delayed suffix", delayed_suffix},
    {"literal key local NUL", literal_local_nul},
    {"invalid output", rejects_null_output},
    {"initial timeout", initial_wait_can_fail},

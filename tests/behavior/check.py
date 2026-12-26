@@ -186,7 +186,12 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder):
                 if not select.select([peer], [], [], 1)[0]:
                     raise TimeoutError("frame on partial Escape")
                 output.extend(peer.recv(1))
-                keys = "[A🔑p".encode()
+                peer.sendall("[A🔑\x1b".encode())
+                # The second ESC and the late suffix must be queued before polling.
+                if not select.select([peer], [], [], 2)[0]:
+                    raise TimeoutError("late suffix")
+                output.extend(peer.recv(1))
+                keys = b"[Ap"
             if scenario == "pager":
                 keys = b"x=qp"
             if scenario == "choices":
@@ -320,7 +325,7 @@ def exercise(language, program, case, root):
     if scenario == "lines":
         equal("line editing and echo", wire, prompt + b"a\b \bB\r\nC\r\n020\r\n")
     elif scenario == "frame":
-        equal("frame before continuation", wire, prompt + b"!")
+        equal("frame before continuation", wire, prompt + b"!?")
     elif scenario == "literal":
         equal("temporary color", wire, prompt + b"\x16\x01\x0e" + b"\x16\x01\x04" + b"\x60red\x60%\x82" + b"\x16\x01\x0e!")
     elif scenario == "fallback":

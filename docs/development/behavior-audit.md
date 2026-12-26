@@ -588,13 +588,14 @@ validation. Each library change we adopt needs a trial in Golf.
 In `frame`, the simulated caller sends Escape and holds the continuation
 until the door sends a new frame marker. The clients service the kernel
 before consuming Up and a UTF-8 key. They check that at least 30 ms passed
-between queue arrival and consumption. The two-slot native UTF-8 test also
+between queue arrival and consumption. The caller also sends another
+Escape and waits for a second frame marker after the 250 ms cutoff.
+All five clients used to decode the queued suffix as part of Up.
+They now check for three distinct characters. The two-slot native UTF-8 test also
 polls separately after Escape, left bracket and A, then times out a lone
 Escape. Older event reads keep their existing wait semantics.
 
-Golf's follow-up raised three timing questions from code review. The
-existing scenario does not establish the answers. Reproduce these cases
-before treating them as confirmed failures.
+Golf's follow-up adds three timing checks.
 
 * Move civil time forward and backward in isolated clock tests. Check
   elapsed time, relative waits, inactivity and arrival time against a

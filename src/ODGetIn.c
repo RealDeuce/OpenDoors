@@ -166,6 +166,10 @@ tODKeySequence aKeySequences[] =
 static tODInputDeadline sequenceTimes[SEQUENCE_BUFFER_SIZE];
 static tODInputDeadline utf8Times[4], doorwayTime;
 static BOOL doorwayRemote;
+/* A late continuation belongs to the next event, even for a raw read. */
+static BOOL deferred;
+static tODInputEvent deferredEvent;
+static tODInputDeadline deferredTime;
 
 /* Current control sequence received state. */
 static char szCurrentSequence[SEQUENCE_BUFFER_SIZE] = "";
@@ -196,7 +200,7 @@ ODAPIDEF void ODCALL od_set_input_utf8(BOOL enabled)
 BOOL ODGetInputBuffered(void)
 {
    return szCurrentSequence[0] || bDoorwaySequence
-      || ePendingDoorwayPrefix != kNoDoorwayPrefix;
+      || ePendingDoorwayPrefix != kNoDoorwayPrefix || deferred;
 }
 
 #ifdef ODPLAT_NIX
@@ -226,6 +230,7 @@ static BOOL ODGetInputCore(tODInputEvent *pInputEvent,
 /* Drop lookahead that has already left the common input queue. */
 void ODGetInputReset(void)
 {
+   deferred = FALSE;
    nUTF8 = 0;
    abPromptCR[0] = abPromptCR[1] = FALSE;
    szCurrentSequence[0] = '\0';
@@ -351,11 +356,18 @@ static tODResult ODGetInputWaitUntil(tODInputEvent *pEvent,
 
 /* Use the session clock so a delayed consumer can distinguish a lone
  * Escape from a prefix that has only just arrived. */
-static BOOL ODSequenceRecent(const tODInputDeadline *start)
+static BOOL ODSequenceRecent(const tODInputDeadline *start,
+   const tODInputDeadline *end)
 {
    DWORD seconds;
    WORD ms;
-   ODSessionTimeGet(&seconds, &ms);
+   if(end)
+   {
+      seconds = end->dwSeconds;
+      ms = end->wMilliseconds;
+   }
+   else
+      ODSessionTimeGet(&seconds, &ms);
    seconds -= start->dwSeconds;
    if(seconds > 1) return FALSE;
    return seconds * 1000UL + ms < (DWORD)start->wMilliseconds + MAX_CHARACTER_LATENCY;
@@ -415,7 +427,12 @@ static BOOL ODGetInputCore(tODInputEvent *pInputEvent,
 
    /* If no pending input string, wait for the first keystroke */
    if((!szCurrentSequence[0]) && (!bDoorwaySequence)) {
-      if((pDeadline == NULL
+      if(deferred) {
+         LastInputEvent = deferredEvent;
+         odInputArrival = deferredTime;
+         deferred = FALSE;
+      }
+      else if((pDeadline == NULL
             ? ODGetInputWait(&LastInputEvent, TimeToWait)
             : ODGetInputWaitUntil(&LastInputEvent, pDeadline, TimeToWait))
             != kODRCSuccess) {
@@ -472,6 +489,8 @@ static BOOL ODGetInputCore(tODInputEvent *pInputEvent,
       return(TRUE);
    }
 
+   if(deferred) goto fallback;
+
    /* Now, continue adding chars, waiting at MOST MAX_CHARACTER_LATENCY between them */
    CALL_KERNEL_IF_NEEDED();
    while((ePendingDoorwayPrefix == kNoDoorwayPrefix)
@@ -480,6 +499,16 @@ static BOOL ODGetInputCore(tODInputEvent *pInputEvent,
                : ODGetInputWaitUntil(&LastInputEvent, pDeadline,
                   MAX_CHARACTER_LATENCY))
             == kODRCSuccess)) {
+      /* Match queued bytes by their arrival gap, independent of poll rate. */
+      if(incremental && !ODSequenceRecent(bDoorwaySequence ? &doorwayTime
+            : &sequenceTimes[nSequenceLen-1], &odInputArrival)) {
+         deferredEvent = LastInputEvent;
+         deferredTime = odInputArrival;
+         deferred = TRUE;
+         LastInputEvent.bFromRemote = TRUE;
+         goto fallback;
+      }
+
       /* If you are looking for a doorway sequence, any char completes it (honest!) */
       /* Further, thanks to some lack of planning, it's EXACTLY THE SAME as the char,
        * only it's extended.
@@ -532,7 +561,7 @@ static BOOL ODGetInputCore(tODInputEvent *pInputEvent,
    }
 
    if(incremental && ePendingDoorwayPrefix == kNoDoorwayPrefix
-      && ODSequenceRecent(bDoorwaySequence ? &doorwayTime : &sequenceTimes[nSequenceLen-1]))
+      && ODSequenceRecent(bDoorwaySequence ? &doorwayTime : &sequenceTimes[nSequenceLen-1], NULL))
       return FALSE;
 
 fallback:
