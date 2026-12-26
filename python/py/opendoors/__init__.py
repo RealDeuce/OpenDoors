@@ -1958,13 +1958,31 @@ class Door:
                 raise TimeoutError("reservation timed out")
             yield
 
-    def print(self, text: str) -> None:
-        """Display literal text on both screens."""
-        self._active.display(text)
+    @property
+    def supports_color(self) -> bool:
+        """Whether the caller supports color changes."""
+        return self._active.supports_color()
 
-    def println(self, text: str = "") -> None:
+    @property
+    def supports_cursor(self) -> bool:
+        """Whether the caller supports cursor positioning."""
+        return self._active.supports_cursor()
+
+    def print(self, text: str, *, fg: Color | None = None, bg: Color = Color.BLACK) -> None:
+        """Display literal text on both screens."""
+        if fg is None:
+            if bg != Color.BLACK:
+                raise ValueError("a background requires a foreground")
+            self._active.display(text)
+            return
+        for name, value in (("fg", fg), ("bg", bg)):
+            if not isinstance(value, Color):
+                _number(name, value, 0, 15)
+        self._active.literal(text, int(fg) | (int(bg) << 4))
+
+    def println(self, text: str = "", *, fg: Color | None = None, bg: Color = Color.BLACK) -> None:
         """Display literal text followed by CR LF."""
-        self.print(text + "\r\n")
+        self.print(text + "\r\n", fg=fg, bg=bg)
 
     @staticmethod
     def notify_hangup() -> None:

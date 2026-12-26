@@ -175,6 +175,13 @@ with config as door:
     if scenario == "bitmap":
         door.set_silent(False)
     door.print("Renée `%> ")
+    if scenario == "literal" or scenario == "fallback":
+        graphics = scenario == "literal"
+        assert door.supports_color == door.supports_cursor == graphics
+        if graphics:
+            door.set_attribute(14)
+        door.print("\x60red\x60%é", fg=Color.RED)
+        door.print("!")
     if scenario == "integer":
         assert door.read_int(minimum=5,maximum=20,invalid="!") == 18
         assert door.read_int(minimum=5,maximum=20,default=11) == 11

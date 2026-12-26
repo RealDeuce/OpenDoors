@@ -2,6 +2,9 @@
   "version": 1,
   "source_native_flags": {},
   "tests": [
+    {"source":"src/ODCore.c","function":"od_write_literal","case":"unit/cases/ODCore/od_write_literal.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODCore.c","function":"od_supports_cursor","case":"unit/cases/ODCore/od_supports_cursor.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODCore.c","function":"od_supports_color","case":"unit/cases/ODCore/od_supports_color.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODDrop.c","function":"ODDescribeLegacy","case":"unit/cases/ODDrop/ODDescribeLegacy.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODDrop.c","function":"ODLaunchMatch","case":"unit/cases/ODDrop/ODLaunchMatch.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODDrop.c","function":"ODLaunchNode","case":"unit/cases/ODDrop/ODLaunchNode.c","platforms":["unix","windows","dos16","dos32"]},

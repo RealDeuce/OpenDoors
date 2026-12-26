@@ -151,6 +151,22 @@ impl Session {
         // SAFETY: V6 accepts one display byte and a BYTE count by value.
         self.call(|_| unsafe { sys::od_repeat(byte as _, count) })
     }
+    pub(crate) fn supports_color(&mut self) -> Result<bool> {
+        // SAFETY: Read-only inquiry within an active session.
+        self.call(|_| unsafe { sys::od_supports_color() != 0 })
+    }
+    pub(crate) fn supports_cursor(&mut self) -> Result<bool> {
+        // SAFETY: Read-only inquiry within an active session.
+        self.call(|_| unsafe { sys::od_supports_cursor() != 0 })
+    }
+    pub(crate) fn print_literal(&mut self, value: &str, attribute: u8) -> Result<()> {
+        let bytes = text::encode(value, self.errors)?;
+        let size = count(&bytes)?;
+        // SAFETY: The checked byte slice stays live for the synchronous call.
+        self.call(|_| unsafe {
+            sys::od_write_literal(bytes.as_ptr().cast(), size, attribute.into())
+        })
+    }
     pub(crate) fn print(&mut self, value: &str) -> Result<()> {
         self.display(&text::encode(value, self.errors)?, Destination::Both)
     }

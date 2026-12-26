@@ -62,6 +62,15 @@ int main(void)
    OD_TEST_CHECK(!od_gettext(2, 2, 1, 2, readback));
    OD_TEST_CHECK(od_control.od_error == ERR_PARAMETER);
 
+   OD_TEST_CHECK(od_supports_color() && od_supports_cursor());
+   od_set_cursor(1, 1);
+   od_set_attrib(14);
+   od_write_literal("%", 1, 4);
+   od_disp("!", 1, TRUE);
+   OD_TEST_CHECK(od_gettext(1, 1, 2, 1, readback));
+   OD_TEST_CHECK(readback[0] == '%' && readback[1] == 4 &&
+      readback[2] == '!' && readback[3] == 14);
+
    od_set_cursor(5, 100);
    od_get_cursor(&row, &column);
    OD_TEST_CHECK(row == 5 && column == 100);

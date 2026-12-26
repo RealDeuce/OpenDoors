@@ -186,6 +186,9 @@ public:
     void set_personality(std::string_view name);
     void set_status_line(status_line line);
 
+    bool supports_color() const;
+    bool supports_cursor() const;
+    void print_literal(std::string_view text, color foreground, color background = color::black);
     void print(std::string_view text);
     void println(std::string_view text = {});
 #if defined(__cpp_lib_format) && __cpp_lib_format >= 202106L

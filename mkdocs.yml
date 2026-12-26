@@ -77,6 +77,9 @@ nav:
               - od_printf: reference/api/od_printf.md
               - od_disp_str: reference/api/od_disp_str.md
               - od_disp: reference/api/od_disp.md
+              - od_write_literal: reference/api/od_write_literal.md
+              - od_supports_cursor: reference/api/od_supports_cursor.md
+              - od_supports_color: reference/api/od_supports_color.md
               - od_send: reference/api/od_send.md
               - od_enable_unsolicited_output: reference/api/od_enable_unsolicited_output.md
               - od_disp_emu: reference/api/od_disp_emu.md
@@ -296,6 +299,9 @@ nav:
               - Overview: reference/cpp/terminal.md
               - Text and encoding:
                   - door::print: reference/cpp/door-print.md
+                  - door::print_literal: reference/cpp/door-print_literal.md
+                  - door::supports_cursor: reference/cpp/door-supports_cursor.md
+                  - door::supports_color: reference/cpp/door-supports_color.md
                   - door::println: reference/cpp/door-println.md
                   - from_utf8: reference/cpp/from_utf8.md
                   - encode_cp437: reference/cpp/encode_cp437.md
@@ -467,6 +473,9 @@ nav:
               - Overview: reference/go/terminal.md
               - Text and encoding:
                   - Door.Print: reference/go/Door-Print.md
+                  - Door.PrintLiteral: reference/go/Door-PrintLiteral.md
+                  - Door.SupportsCursor: reference/go/Door-SupportsCursor.md
+                  - Door.SupportsColor: reference/go/Door-SupportsColor.md
                   - Door.Println: reference/go/Door-Println.md
                   - Door.Printf: reference/go/Door-Printf.md
                   - Door.PrintMarkup: reference/go/Door-PrintMarkup.md
@@ -626,6 +635,8 @@ nav:
               - Overview: reference/python/terminal.md
               - Text and encoding:
                   - Door.print: reference/python/Door-print.md
+                  - Door.supports_cursor: reference/python/Door-supports_cursor.md
+                  - Door.supports_color: reference/python/Door-supports_color.md
                   - Door.println: reference/python/Door-println.md
               - Display streams and files:
                   - Door.write_encoded: reference/python/Door-write_encoded.md
@@ -792,6 +803,7 @@ nav:
                   - AsyncDoor::reset_inactivity: reference/rust/AsyncDoor-reset_inactivity.md
                   - AsyncDoor::drain_notifications: reference/rust/AsyncDoor-drain_notifications.md
                   - AsyncDoor::print: reference/rust/AsyncDoor-print.md
+                  - AsyncDoor::print_literal: reference/rust/AsyncDoor-print_literal.md
                   - AsyncDoor::println: reference/rust/AsyncDoor-println.md
                   - AsyncDoor::clear_screen: reference/rust/AsyncDoor-clear_screen.md
                   - AsyncDoor::sleep: reference/rust/AsyncDoor-sleep.md
@@ -938,6 +950,9 @@ nav:
               - Overview: reference/rust/terminal.md
               - Text and encoding:
                   - Door::print: reference/rust/Door-print.md
+                  - Door::print_literal: reference/rust/Door-print_literal.md
+                  - Door::supports_cursor: reference/rust/Door-supports_cursor.md
+                  - Door::supports_color: reference/rust/Door-supports_color.md
                   - Door::println: reference/rust/Door-println.md
                   - Door::print_colored: reference/rust/Door-print_colored.md
                   - Door::write_colored: reference/rust/Door-write_colored.md

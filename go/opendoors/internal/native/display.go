@@ -28,6 +28,16 @@ func Display(data []byte, echo bool) int {
 	return int(C.odgo_boolean(1))
 }
 
+func Literal(data []byte, attr byte) int {
+	if len(data) > 0 {
+		C.od_write_literal((*C.char)(unsafe.Pointer(&data[0])), C.INT(len(data)), C.INT(attr))
+	}
+	return int(C.odgo_boolean(1))
+}
+
+func SupportsColor() bool  { return C.od_supports_color() != 0 }
+func SupportsCursor() bool { return C.od_supports_cursor() != 0 }
+
 func Flush() int { return int(C.odgo_flush()) }
 
 func Emulate(data []byte, echo bool) int {

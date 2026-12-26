@@ -1308,6 +1308,12 @@ class Sessions(unittest.TestCase):
             opts = dict(color_names={ColorWord.RED:"rouge"}, prompts={Prompt.PRESS_KEY:"go"})
             with Door(local=True, silent=True, **opts) as d:
                 d.ansi = True
+                assert d.supports_color and d.supports_cursor
+                d.set_attribute(14)
+                d.println("%", fg=Color.RED)
+                d.print("!")
+                assert d.cell(0, 0).attribute == 4 and d.cell(1, 0).attribute == 14
+                d.clear_screen()
                 assert d.prompt(Prompt.PRESS_KEY) == "go"
                 d.set_prompt(Prompt.day(0), "Sun")
                 assert d.prompt(Prompt.day(0)) == "Sun"

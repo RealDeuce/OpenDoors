@@ -207,6 +207,18 @@ impl std::error::Error for SendError<'_> {
 }
 
 impl Door {
+    /// Whether text attributes can be changed for this caller.
+    pub fn supports_color(&mut self) -> Result<bool> {
+        self.session.supports_color()
+    }
+    /// Whether cursor positioning is available.
+    pub fn supports_cursor(&mut self) -> Result<bool> {
+        self.session.supports_cursor()
+    }
+    /// Display literal text in a temporary PC attribute when supported.
+    pub fn print_literal(&mut self, text: impl fmt::Display, attribute: u8) -> Result<()> {
+        self.session.print_literal(&text.to_string(), attribute)
+    }
     /// Format first, then display literal text on both screens. Percent signs
     /// and backticks are ordinary characters. Control characters are retained.
     /// V6 uses CP437 cells, including with UTF-8 transport. By default a

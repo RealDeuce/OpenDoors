@@ -260,6 +260,16 @@ fn main() -> Result<()> {
         d.set_silent(false)?;
     }
     d.print("Renée `%> ")?;
+    if scenario == "literal" || scenario == "fallback" {
+        let graphics = scenario == "literal";
+        assert_eq!(d.supports_color()?, graphics);
+        assert_eq!(d.supports_cursor()?, graphics);
+        if graphics {
+            d.set_attribute(14)?;
+        }
+        d.print_literal("\x60red\x60%é", 4)?;
+        d.print("!")?;
+    }
     if scenario == "integer" {
         let o = opendoors::ReadOptions::default();
         assert_eq!(d.read_int(5..=20, None, Some("!"), o)?, Some(18));

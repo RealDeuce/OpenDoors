@@ -251,6 +251,21 @@ func main() {
 			check(d.SetSilent(false))
 		}
 		check(d.Print("Renée `%> "))
+		if scenario == "literal" || scenario == "fallback" {
+			graphics := scenario == "literal"
+			hasColor, err := d.SupportsColor()
+			check(err)
+			cursor, err := d.SupportsCursor()
+			check(err)
+			if hasColor != graphics || cursor != graphics {
+				panic("graphics")
+			}
+			if graphics {
+				check(d.SetAttribute(14))
+			}
+			check(d.PrintLiteral("\x60red\x60%é", od.Red, od.Black))
+			check(d.Print("!"))
+		}
 		if scenario == "integer" {
 			retry, defaultPrice := "!", int32(11)
 			if value(d.ReadInt(5, 20, od.IntOptions{Invalid: &retry})) != 18 {

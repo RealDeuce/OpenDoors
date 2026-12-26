@@ -374,6 +374,15 @@ impl Session {
         self.call(py, Door::poll)
     }
 
+    fn supports_color(&self, py: Python<'_>) -> PyResult<bool> {
+        self.call(py, Door::supports_color)
+    }
+    fn supports_cursor(&self, py: Python<'_>) -> PyResult<bool> {
+        self.call(py, Door::supports_cursor)
+    }
+    fn literal(&self, py: Python<'_>, text: String, attribute: u8) -> PyResult<()> {
+        self.call(py, |d| d.print_literal(text, attribute))
+    }
     fn display(&self, py: Python<'_>, text: String) -> PyResult<()> {
         self.call(py, |d| d.print(text))
     }

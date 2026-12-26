@@ -194,6 +194,11 @@ impl AsyncDoor {
         let text = text.into();
         self.call(move |d| d.print(text)).await
     }
+    /// Display literal text in a temporary PC attribute when supported.
+    pub async fn print_literal(&mut self, text: impl Into<String>, attribute: u8) -> Result<()> {
+        let text = text.into();
+        self.call(move |d| d.print_literal(text, attribute)).await
+    }
     /// Write a line of text.
     pub async fn println(&mut self, text: impl Into<String>) -> Result<()> {
         let text = text.into();

@@ -769,3 +769,6 @@ function	od_inspect_dropfile	windows,unix,dos16,dos32	adapter	Standalone launch 
 function	od_free_dropfile	windows,unix,dos16,dos32	adapter	Standalone launch record and original fields	check_abi.py,caller.rs
 function	od_init_from	windows,unix,dos16,dos32	adapter	Standalone launch record and original fields	check_abi.py,caller.rs
 type	tODCaller	windows,unix,dos16,dos32	adapter	Standalone launch record and original fields	check_abi.py,caller.rs
+function	od_supports_color	windows,unix,dos16,dos32	adapter	Literal display and terminal capabilities	check_abi.py,output.rs
+function	od_supports_cursor	windows,unix,dos16,dos32	adapter	Literal display and terminal capabilities	check_abi.py,output.rs
+function	od_write_literal	windows,unix,dos16,dos32	adapter	Literal display and terminal capabilities	check_abi.py,output.rs

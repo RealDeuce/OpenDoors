@@ -40,7 +40,45 @@ func (d *Door) print(text string) error {
 	return s.text(text, false)
 }
 
+// SupportsColor reports whether the session can change text attributes.
+func (d *Door) SupportsColor() (bool, error) {
+	s, err := d.enter()
+	if err != nil {
+		return false, err
+	}
+	defer s.mu.Unlock()
+	return native.SupportsColor(), nil
+}
+
+// SupportsCursor reports whether cursor positioning is available.
+func (d *Door) SupportsCursor() (bool, error) {
+	s, err := d.enter()
+	if err != nil {
+		return false, err
+	}
+	defer s.mu.Unlock()
+	return native.SupportsCursor(), nil
+}
+
+// PrintLiteral displays text in temporary colors where supported.
+func (d *Door) PrintLiteral(text string, fg, bg Color) error {
+	s, err := d.enter()
+	if err != nil {
+		return err
+	}
+	defer s.mu.Unlock()
+	if fg > White || bg > White {
+		return ErrInvalidParameter
+	}
+	attr := byte(fg | bg<<4)
+	return s.displayText(text, false, &attr)
+}
+
 func (s *session) text(text string, previousCR bool) error {
+	return s.displayText(text, previousCR, nil)
+}
+
+func (s *session) displayText(text string, previousCR bool, attr *byte) error {
 	encoded, err := encode437(text, s.policy)
 	if err != nil {
 		return err
@@ -55,6 +93,9 @@ func (s *session) text(text string, previousCR bool) error {
 	}
 	if len(data) > math.MaxInt32 {
 		return ErrInvalidParameter
+	}
+	if attr != nil {
+		return s.result("print literal", native.Literal(data, *attr))
 	}
 	return s.result("print", native.Display(data, true))
 }

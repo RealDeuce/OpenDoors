@@ -16,6 +16,8 @@ from build import HERE, ROOT, build
 
 # Name, graphics, username/UTF-8 override, live minutes, restored minutes.
 CASES = [
+    ("literal", "avatar", False, 20, 45),
+    ("fallback", "off", False, 20, 45),
     ("integer", "off", False, 20, 45),
     ("prompt", "off", True, 20, 45),
     ("limit", "off", False, 20, 40),
@@ -300,6 +302,10 @@ def exercise(language, program, case, root):
     equal("public observations", seen, expected)
     if scenario == "lines":
         equal("line editing and echo", wire, prompt + b"a\b \bB\r\nC\r\n020\r\n")
+    elif scenario == "literal":
+        equal("temporary color", wire, prompt + b"\x16\x01\x0e" + b"\x16\x01\x04" + b"\x60red\x60%\x82" + b"\x16\x01\x0e!")
+    elif scenario == "fallback":
+        equal("literal fallback", wire, prompt + b"\x60red\x60%\x82!")
     elif scenario == "integer":
         equal("whole-number rejection and retry", wire, prompt + b"!!!")
     elif scenario == "prompt":

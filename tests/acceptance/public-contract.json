@@ -9921,6 +9921,34 @@
     },
     {
       "kind": "function",
+      "name": "od_supports_color",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "terminal.screen"
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "od_supports_cursor",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "terminal.screen"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_unicode_to_cp437",
       "platforms": [
         "windows",
@@ -9978,6 +10006,20 @@
     {
       "kind": "function",
       "name": "od_window_remove",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "terminal.screen"
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "od_write_literal",
       "platforms": [
         "windows",
         "unix",

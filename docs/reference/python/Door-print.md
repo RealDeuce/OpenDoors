@@ -5,10 +5,17 @@ Display literal text on both screens without appending a newline.
 ## Synopsis
 
 ```python
-door.print(text: str) -> None
+door.print(text: str, *, fg: Color | None = None, bg: Color = Color.BLACK) -> None
 ```
 
 ## Description
+
+Supply a foreground to use temporary colors, for example
+`door.println("100%", fg=Color.YELLOW)`. The background defaults to black.
+Percent signs and color markup pass through literally. Control characters
+still have their terminal effects. The previous text attribute is restored
+after the write. If it was unknown, the library selects light gray on black
+(attribute 7). Monochrome and plain callers receive just the text.
 
 Pass a Python `str`. Use an f-string to insert values. The binding keeps any newline
 characters already present. The next write continues at the resulting cursor position.
@@ -23,6 +30,7 @@ Returns `None` on success.
 
 ## Errors
 
+An explicit nonblack background requires a foreground.
 In strict mode, text outside CP437 reports `UnicodeError` before any part of this
 display block is sent. Replacement mode writes `?` for each unavailable glyph. An
 operation that triggers native shutdown reports `SessionEnded`.

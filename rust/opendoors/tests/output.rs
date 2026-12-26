@@ -12,6 +12,11 @@ fn screen(d: &mut Door) -> Result<()> {
     assert_eq!(d.cursor()?, (0, 9));
     assert_eq!(d.cell(0, 2)?.character, '%');
     assert_eq!(d.cell(0, 3)?.attribute, 0x1e);
+    assert!(d.supports_color()? && d.supports_cursor()?);
+    d.print_literal("%", 4)?;
+    d.print("!")?;
+    assert_eq!(d.cell(0, 9)?.attribute, 4);
+    assert_eq!(d.cell(0, 10)?.attribute, 0x1e);
     d.set_attribute(7)?;
     d.set_cursor(1, 0)?;
     d.println("é┌─┐")?;

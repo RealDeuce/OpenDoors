@@ -142,6 +142,9 @@ int odgo_start(const odgo_config *cfg)
     REQUIRE_API(od_get_exit_info);
     REQUIRE_API(od_set_silent);
     REQUIRE_API(od_set_door_time_limit);
+    REQUIRE_API(od_write_literal);
+    REQUIRE_API(od_supports_cursor);
+    REQUIRE_API(od_supports_color);
     REQUIRE_API(od_init_from);
     REQUIRE_API(od_free_dropfile);
     REQUIRE_API(od_inspect_dropfile);

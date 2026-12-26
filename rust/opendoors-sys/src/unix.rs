@@ -788,6 +788,15 @@ unsafe extern "C" {
     pub fn od_local_bitmap_close(bitmap: *mut tODBitmap);
 }
 unsafe extern "C" {
+    pub fn od_supports_color() -> BOOL;
+}
+unsafe extern "C" {
+    pub fn od_supports_cursor() -> BOOL;
+}
+unsafe extern "C" {
+    pub fn od_write_literal(data: *const ::std::os::raw::c_char, size: INT, attribute: INT);
+}
+unsafe extern "C" {
     pub fn od_disp(pachBuffer: *const ::std::os::raw::c_char, nSize: INT, bLocalEcho: BOOL);
 }
 unsafe extern "C" {

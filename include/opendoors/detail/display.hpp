@@ -33,6 +33,28 @@ inline DWORD snapshot_size(const session& native)
 
 namespace opendoors {
 
+inline bool door::supports_color() const
+{
+    return native_.call([](auto&) { return od_supports_color() != 0; });
+}
+
+inline bool door::supports_cursor() const
+{
+    return native_.call([](auto&) { return od_supports_cursor() != 0; });
+}
+
+inline void door::print_literal(std::string_view text, color foreground, color background)
+{
+    native_.check_active();
+    if (int(foreground) > 15 || int(background) > 15)
+        throw error(errc::invalid_argument, "color");
+    auto bytes = detail::encode(text, native_.policy);
+    auto size = detail::byte_count(bytes.size());
+    native_.call([&](auto&) {
+        od_write_literal(bytes.data(), size, int(foreground) | (int(background) << 4));
+    });
+}
+
 inline void door::print(std::string_view text)
 {
     native_.check_active();

@@ -1339,6 +1339,9 @@ ODAPIDEF int ODCALL    od_local_bitmap_wait(tODBitmap *bitmap,
 ODAPIDEF int ODCALL    od_local_bitmap_set_pointer_visible(
                                          tODBitmap *bitmap, BOOL visible);
 ODAPIDEF void ODCALL   od_local_bitmap_close(tODBitmap *bitmap);
+ODAPIDEF BOOL ODCALL   od_supports_color(void);
+ODAPIDEF BOOL ODCALL   od_supports_cursor(void);
+ODAPIDEF void ODCALL   od_write_literal(const char *data, INT size, INT attribute);
 ODAPIDEF void ODCALL   od_disp(const char *pachBuffer, INT nSize, BOOL bLocalEcho);
 ODAPIDEF void ODCALL   od_disp_emu(const char *pszToDisplay, BOOL bRemoteEcho);
 ODAPIDEF void ODCALL   od_disp_str(const char *pszToDisplay);

@@ -221,3 +221,9 @@ EXPORTS
    od_free_dropfile=_od_free_dropfile@4 @215
    _od_init_from@4=_od_init_from@4 @216
    od_init_from=_od_init_from@4 @217
+   _od_supports_color@0=_od_supports_color@0 @218
+   od_supports_color=_od_supports_color@0 @219
+   _od_supports_cursor@0=_od_supports_cursor@0 @220
+   od_supports_cursor=_od_supports_cursor@0 @221
+   _od_write_literal@12=_od_write_literal@12 @222
+   od_write_literal=_od_write_literal@12 @223

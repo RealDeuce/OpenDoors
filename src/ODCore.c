@@ -979,6 +979,41 @@ cleanup:
 }
 
 
+ODAPIDEF BOOL ODCALL od_supports_cursor(void)
+{
+   if(!ODSyncPublicCallAllowed()) return FALSE;
+   return od_control.user_ansi || od_control.user_avatar;
+}
+
+ODAPIDEF BOOL ODCALL od_supports_color(void)
+{
+   if(!ODSyncPublicCallAllowed()) return FALSE;
+   return !bDoorDropMono && (od_control.user_ansi || od_control.user_avatar);
+}
+
+/* The counted display path interprets neither printf nor color markup. */
+ODAPIDEF void ODCALL od_write_literal(const char *data, INT size, INT attribute)
+{
+   INT saved;
+   BOOL color;
+   if(!ODSyncPublicCallAllowed()) return;
+   if(!data || size < 0 || attribute < 0 || attribute > 255)
+   {
+      od_control.od_error = ERR_PARAMETER;
+      return;
+   }
+   if(!size) return;
+   if(!bODInitialized) od_init();
+   OD_RETURN_VOID_IF_SESSION_ENDED();
+   OD_API_ENTRY();
+   color = od_supports_color();
+   saved = od_control.od_cur_attrib;
+   if(color) od_set_attrib(attribute);
+   od_disp(data, size, TRUE);
+   if(color) od_set_attrib(saved < 0 ? 7 : saved);
+   OD_API_EXIT();
+}
+
 /* ----------------------------------------------------------------------------
  * od_disp()
  *

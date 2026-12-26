@@ -297,6 +297,14 @@ int main(int argc, char **argv)
       assert(od_set_silent(FALSE));
    }
    od_disp_str("Ren\202e `%> ");
+   if(!strcmp(scenario, "literal") || !strcmp(scenario, "fallback"))
+   {
+      BOOL graphics = !strcmp(scenario, "literal");
+      assert(!!od_supports_color() == graphics && !!od_supports_cursor() == graphics);
+      if(graphics) od_set_attrib(14);
+      od_write_literal("\140red\140%\202", 7, 4);
+      od_disp("!", 1, TRUE);
+   }
    if(!strcmp(scenario, "integer"))
    {
       tODReadOptions o = {0};

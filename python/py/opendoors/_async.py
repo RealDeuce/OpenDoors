@@ -11,7 +11,7 @@ from types import TracebackType
 from typing import Any, Never, Self, TypeVar, Unpack, overload
 
 from . import (
-    Connection, Door, Encoding, ExitInfo, Inactivity, InputEvent, Key, Notification, OwnershipError,
+    Color, Connection, Door, Encoding, ExitInfo, Inactivity, InputEvent, Key, Notification, OwnershipError,
     Path, SystemInfo, TelnetBinary, Terminal, TimeRemaining, User, _ErrorPolicy, _Line,
     _Startup, _milliseconds, _native, _number, exit_info,
 )
@@ -254,13 +254,13 @@ class AsyncDoor:
         async with self._lock:
             return await self._post(Door.drain_notifications, check=False)
 
-    async def print(self, text: str) -> None:
+    async def print(self, text: str, *, fg: Color | None = None, bg: Color = Color.BLACK) -> None:
         """Write literal text."""
-        await self.call(lambda d: d.print(text))
+        await self.call(lambda d: d.print(text, fg=fg, bg=bg))
 
-    async def println(self, text: str = "") -> None:
+    async def println(self, text: str = "", *, fg: Color | None = None, bg: Color = Color.BLACK) -> None:
         """Write a line of literal text."""
-        await self.call(lambda d: d.println(text))
+        await self.call(lambda d: d.println(text, fg=fg, bg=bg))
 
     async def clear_screen(self) -> None:
         """Clear the terminal."""

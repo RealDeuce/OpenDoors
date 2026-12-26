@@ -112,3 +112,6 @@ EXPORTS
    od_inspect_dropfile=od_inspect_dropfile@12 @107
    od_free_dropfile=od_free_dropfile@4 @108
    od_init_from=od_init_from@4 @109
+   od_supports_color=od_supports_color@0 @110
+   od_supports_cursor=od_supports_cursor@0 @111
+   od_write_literal=od_write_literal@12 @112

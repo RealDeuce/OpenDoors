@@ -135,6 +135,17 @@ func TestOutput(t *testing.T) {
 }
 
 func testScreen(t *testing.T, d *od.Door) {
+	graphics, err := d.SupportsColor()
+	must(t, err)
+	cursorKeys, err := d.SupportsCursor()
+	must(t, err)
+	if !graphics || !cursorKeys {
+		t.Fatal("local graphics")
+	}
+	must(t, d.PrintLiteral("%", od.Yellow, od.Blue))
+	if !errors.Is(d.PrintLiteral("", 16, 0), od.ErrInvalidParameter) {
+		t.Fatal("invalid foreground")
+	}
 	cell := func(row, col int) od.Cell {
 		v, err := d.Cell(row, col)
 		must(t, err)

@@ -183,6 +183,13 @@ try {
         d.set_silent(false);
     }
     d.print("Renée `%> ");
+    if (scenario == "literal" || scenario == "fallback") {
+        bool graphics = scenario == "literal";
+        assert(d.supports_color() == graphics && d.supports_cursor() == graphics);
+        if (graphics) d.set_attribute(14);
+        d.print_literal("\140red\140%é", color::red);
+        d.print("!");
+    }
     if (scenario == "integer") {
         assert(d.read_int(5, 20, {}, "!") == 18);
         assert(d.read_int(5, 20, 11) == 11);
