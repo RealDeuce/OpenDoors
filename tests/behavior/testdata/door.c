@@ -828,6 +828,7 @@ int main(int argc, char **argv)
       od_exit(0, FALSE);
    }
    assert(od_get_writeback_error() == ERR_NONE);
+   assert(od_get_writeback_info(NULL,NULL,NULL) == ERR_NONE);
    info = od_get_exit_info();
    assert(info);
    if(lost)

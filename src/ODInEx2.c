@@ -164,6 +164,12 @@ BOOL ODCALL ODGetElapsedMinutes(DWORD *pdwMinutes, time_t nStartTime,
 }
 
 
+/* All three candidate paths are owned allocations. On failure transfer
+ * the affected one to the process-lifetime result before releasing paths. */
+INT odPrimaryReason;
+static const char *writebackPath;
+static INT writebackIssue, writebackReason;
+
 /* The host may already have reused the node directory. Check both the
  * primary and the actual return target, including every opaque byte. */
 BOOL ODHostSame(const char *path, const tODHostImage *image)
@@ -171,11 +177,16 @@ BOOL ODHostSame(const char *path, const tODHostImage *image)
    FILE *file = fopen(path,"rb");
    size_t i;
    BOOL same;
+   INT reason;
    if(!file) return FALSE;
+   errno = 0;
    for(i = 0; i < image->size; ++i)
       if(fgetc(file) != image->data[i]) break;
-   same = i == image->size && fgetc(file) == EOF && !ferror(file);
+   same = i == image->size && fgetc(file) == EOF;
+   reason = ferror(file) ? (errno ? errno : EIO) : 0;
    fclose(file);
+   errno = reason;
+   if(reason) return FALSE;
    return same;
 }
 
@@ -246,7 +257,9 @@ BOOL ODCommitReturn(const char *path, const tODHostImage *image,
 {
    char *temp;
    FILE *output;
-   INT result;
+   INT result, reason;
+   const char *changed = NULL;
+   errno = 0;
    if(fseek(before,0,SEEK_SET) || fseek(after,0,SEEK_SET)) return FALSE;
    temp = (char *)malloc(strlen(path)+10);
    if(!temp) return FALSE;
@@ -263,7 +276,7 @@ BOOL ODCommitReturn(const char *path, const tODHostImage *image,
 #else
    output = fopen(temp,"wbx");
 #endif
-   if(!output) { free(temp); return FALSE; }
+   if(!output) { reason = errno; free(temp); errno = reason; return FALSE; }
 #ifdef ODPLAT_NIX
    {
       struct stat original;
@@ -278,10 +291,14 @@ BOOL ODCommitReturn(const char *path, const tODHostImage *image,
 #else
    result = ODMergeReturn(image,before,after,output,binary);
 #endif
-   if(fclose(output)) result = -1;
-   if(!ODHostSame(szDropFilePath,&odPrimary) ||
-      (image != &odPrimary && !ODHostSame(path,image)))
+   reason = errno;
+   if(fclose(output)) { reason = errno; result = -1; }
+   if(!ODHostSame(szDropFilePath,&odPrimary)) changed = szDropFilePath;
+   else if(image != &odPrimary && !ODHostSame(path,image)) changed = path;
+   if(changed)
    {
+      reason = errno;
+      writebackPath = changed;
       od_control.od_error = ERR_FILEOPEN;
       result = -1;
    }
@@ -304,9 +321,11 @@ BOOL ODCommitReturn(const char *path, const tODHostImage *image,
          free(backup);
       }
 #endif
+      reason = errno;
    }
    if(result <= 0) remove(temp);
    free(temp);
+   errno = reason;
    return result >= 0;
 }
 
@@ -406,7 +425,11 @@ BOOL ODCALL ODDropFileClose(tODDropFileWriter *pWriter)
       if(!initialProjection || !ODCommitReturn(binary ? szExitinfoBBSPath : szDropFilePath,
          binary ? &odCompanion : &odPrimary, initialProjection, pWriter->pFile, binary))
       {
-         if(od_control.od_error == ERR_FILEOPEN) pWriter->nErrorCode = ERR_FILEOPEN;
+         if(od_control.od_error == ERR_FILEOPEN)
+         {
+            pWriter->nErrorCode = ERR_FILEOPEN;
+            pWriter->nRuntimeError = errno;
+         }
          else ODDropFileRecordWriteFailure(pWriter);
       }
    }
@@ -465,6 +488,16 @@ ODAPIDEF INT ODCALL od_get_writeback_error(void)
 #else
    return writebackError;
 #endif
+}
+
+ODAPIDEF INT ODCALL od_get_writeback_info(const char **path, INT *issue, INT *reason)
+{
+   INT code = od_get_writeback_error();
+   if(code < 0) return code;
+   if(path) *path = writebackPath;
+   if(issue) *issue = writebackIssue;
+   if(reason) *reason = writebackReason;
+   return code;
 }
 
 ODAPIDEF const tODExitInfo * ODCALL od_get_exit_info(void)
@@ -680,6 +713,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
    ODRestoreOverrides();
    priorError = od_control.od_error;
    od_control.od_error = ERR_NONE;
+   errno = 0;
    /* Preserve the full source field, including padding, unless the door
     * changed the legacy WORD. Do not alter the launch snapshot. */
    if(odWildcat.lines && !(od_control.od_disable & DIS_WRITEBACK))
@@ -1184,6 +1218,29 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
 
       if(odWriteState == &od_control) break;
       odWriteState = &od_control;
+   }
+   if(od_control.od_error != ERR_NONE)
+   {
+      writebackReason = errno;
+      if(!odHostControl)
+      {
+         writebackPath = szDropFilePath;
+         writebackReason = odPrimaryReason;
+      }
+      else if(odWildcat.path && od_control.od_error == ERR_FILEOPEN)
+         writebackPath = odWildcat.path;
+      if(writebackPath)
+         writebackIssue = writebackReason && writebackReason != ENOENT ?
+            OD_WRITEBACK_IO : OD_WRITEBACK_STALE;
+      else
+      {
+         writebackIssue = OD_WRITEBACK_IO;
+         writebackPath = odWildcat.path ? odWildcat.path :
+            (od_control.od_extended_info ? szExitinfoBBSPath : szDropFilePath);
+      }
+      if(writebackPath == szDropFilePath) szDropFilePath = NULL;
+      else if(writebackPath == odWildcat.path) odWildcat.path = NULL;
+      else szExitinfoBBSPath = NULL;
    }
 #ifdef ODPLAT_WIN32
    InterlockedExchange(&writebackError, od_control.od_error);

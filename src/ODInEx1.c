@@ -1685,10 +1685,13 @@ static tODLegacyStream *ODLegacyOpen(tODLegacyStream *s, const char *path)
    FILE *file = fopen(path, "rb");
    if(pendingLaunch)
    {
-      if(file)
+      odPrimaryReason = 0;
+      if(!file) odPrimaryReason = errno;
+      else
       {
-         if(ODHostRead(file,&odPrimary) &&
-            !ODHostMatches(&odPrimary,(const tODTextRecord *)pendingLaunch->storage))
+         errno = 0;
+         if(!ODHostRead(file,&odPrimary)) odPrimaryReason = errno;
+         else if(!ODHostMatches(&odPrimary,(const tODTextRecord *)pendingLaunch->storage))
          {
             free(odPrimary.data);
             odPrimary.data = NULL;

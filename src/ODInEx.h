@@ -539,6 +539,7 @@ typedef struct {
 } tODHostImage;
 extern tODHostImage odPrimary, odCompanion;
 extern tODControl *odHostControl;
+extern INT odPrimaryReason;
 BOOL ODHostSame(const char *path, const tODHostImage *image);
 INT ODMergeReturn(const tODHostImage *image, FILE *before, FILE *after,
    FILE *output, BOOL binary);

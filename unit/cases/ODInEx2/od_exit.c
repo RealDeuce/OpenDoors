@@ -1,3 +1,4 @@
+#include "../ODLog/errno_mock.h"
 #include "../output_mock.h"
 #ifdef ODPLAT_WIN32
 #define UT_CUSTOM_MOCK_InterlockedExchange
@@ -69,13 +70,15 @@ void utm_ODRestoreOverrides(void) { ++ut_restored; }
 
 #define UT_CUSTOM_MOCK_ODWriteWildcat
 static unsigned ut_wildcat_writes, ut_primary_opens;
+static int fail_return;
 void utm_ODWriteWildcat(BOOL hangup, time_t end)
 {
    UT_ASSERT_EQ_UINT(1, ut_restored);
    UT_ASSERT_EQ_UINT(0, ut_primary_opens);
    UT_ASSERT(hangup);
    UT_ASSERT_EQ_INT(100, end);
-   od_control.od_error = ERR_FILEOPEN;
+   od_control.od_error = fail_return==2 ? ERR_GENERALFAILURE : ERR_FILEOPEN;
+   errno = fail_return==3 ? ENOENT : 0;
    ++ut_wildcat_writes;
 }
 static BOOL ut_drop_open;
@@ -169,6 +172,7 @@ BOOL ODCALL utm_ODDropFileOpen(tODDropFileWriter *writer, const char *path, cons
 {
    if(!strcmp(mode, "r+b")) UT_ASSERT(!strcmp(path, "node/exitinfo.bbs"));
    else UT_ASSERT_EQ_PTR(szDropFilePath, path);
+   if(fail_return) od_control.od_error = ERR_GENERALFAILURE;
    ++ut_primary_opens;
    writer->pFile = (FILE *)&ut_now;
    return ut_drop_open;
@@ -297,6 +301,10 @@ static BOOL ODCALL ut_log_close(INT errorlevel)
 static void reset_exit(void)
 {
    unsigned index;
+   fail_return=0;
+   odPrimaryReason=0;
+   writebackPath=NULL;
+   writebackIssue=writebackReason=0;
    ut_restored = ut_wildcat_writes = ut_primary_opens = 0;
    bExitInfoReady = FALSE;
    btExitReason = 0;
@@ -587,6 +595,31 @@ static void run_text(BYTE type)
 
 static void covers_text_drop_file_formats(void)
 {
+   static tODControl original;
+   int i;
+   for(i=1;i<=4;++i)
+   {
+      reset_exit();
+      od_control.od_info_type=DOORSYS_GAP;
+      odWildcat.path="SYSINFO.DAT"; odWildcat.lines=19;
+      fail_return=i;
+      if(i==1) odPrimaryReason=13;
+      else odHostControl=&original;
+      utt_od_exit(2,TRUE);
+      UT_ASSERT_EQ_INT(i<3 ? OD_WRITEBACK_IO : OD_WRITEBACK_STALE,writebackIssue);
+      UT_ASSERT_EQ_INT(i==1?13:i==3?ENOENT:0,writebackReason);
+      UT_ASSERT(!strcmp(writebackPath,i==1 ? "node/selected":"SYSINFO.DAT"));
+   }
+   for(i=0;i<2;++i)
+   {
+      reset_exit(); od_control.od_info_type=DOORSYS_GAP;
+      od_control.od_extended_info=i;
+      fail_return=1; ut_drop_open=FALSE;
+      odHostControl=&original;
+      utt_od_exit(7,FALSE);
+      UT_ASSERT_EQ_INT(OD_WRITEBACK_IO,writebackIssue);
+      UT_ASSERT(!strcmp(writebackPath,i ? "node/exitinfo.bbs":"node/selected"));
+   }
    reset_exit(); od_control.od_info_type = DOORSYS_GAP;
    od_control.od_disable |= DIS_WRITEBACK;
    od_control.od_extended_info = TRUE;
@@ -604,6 +637,8 @@ static void covers_text_drop_file_formats(void)
    odWildcat.path = "SYSINFO.DAT"; odWildcat.lines = 19;
    utt_od_exit(2, TRUE);
    UT_ASSERT_EQ_INT(ERR_FILEOPEN,writebackError);
+   UT_ASSERT_EQ_INT(OD_WRITEBACK_STALE,writebackIssue);
+   UT_ASSERT(!strcmp(writebackPath,"node/selected"));
    UT_ASSERT_EQ_UINT(1, ut_wildcat_writes);
    UT_ASSERT_EQ_UINT(0, ut_primary_opens);
    reset_exit(); od_control.od_info_type = DOORSYS_DRWY;

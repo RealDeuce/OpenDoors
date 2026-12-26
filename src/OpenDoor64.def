@@ -165,3 +165,4 @@ EXPORTS
    od_local_stdio_compatible @158
    od_get_writeback_error @159
    od_check_wildcat @160
+   od_get_writeback_info @161

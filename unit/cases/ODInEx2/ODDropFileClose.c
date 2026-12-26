@@ -98,8 +98,8 @@ static void records_close_failure(void)
 #define UT_CUSTOM_MOCK_ODDropFileRecordWriteFailure
 static BOOL commit_ok;
 BOOL utm_ODCommitReturn(const char *p,const tODHostImage *image,FILE *a,FILE *b,BOOL binary)
-{ return commit_ok; }
-static void utm_ODDropFileRecordWriteFailure(tODDropFileWriter *p) { p->nErrorCode=ERR_GENERALFAILURE; }
+{ errno=13; return commit_ok; }
+static void utm_ODDropFileRecordWriteFailure(tODDropFileWriter *p) { p->nErrorCode=ERR_GENERALFAILURE; p->nRuntimeError=errno; }
 static void stage(void)
 {
    tODDropFileWriter writer;
@@ -112,7 +112,9 @@ static void stage(void)
    odWriteState = &od_control;
    ut_close_result = 0;
    writer.pFile=(FILE *)&writer;
+   od_control.od_error=ERR_FILEOPEN;
    UT_ASSERT(!utt_ODDropFileClose(&writer));
+   UT_ASSERT_EQ_INT(13,errno);
    commit_ok=TRUE;
    od_control.od_extended_info=TRUE;
    writer.nErrorCode=ERR_NONE;
@@ -122,6 +124,7 @@ static void stage(void)
    writer.nErrorCode=ERR_FILEOPEN;
    UT_ASSERT(!utt_ODDropFileClose(&writer));
    initialProjection = NULL;
+   od_control.od_error=ERR_NONE;
    writer.nErrorCode=ERR_NONE;
    writer.pFile=(FILE *)&writer;
    UT_ASSERT(!utt_ODDropFileClose(&writer));

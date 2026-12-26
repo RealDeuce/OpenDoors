@@ -1,3 +1,4 @@
+#include "../ODLog/errno_mock.h"
 #define UT_CUSTOM_MOCK_ODHostSame
 #define UT_CUSTOM_MOCK_ODMergeReturn
 #define UT_CUSTOM_MOCK_fclose
@@ -42,13 +43,13 @@ char *utm_strcpy(char *d,const char *s)
    while((*p++=*s++)!=0) {}
    return d;
 }
-BOOL utm_ODHostSame(const char *p,const tODHostImage *i) { return fail!=1 && !(fail==10 && i==&other); }
+BOOL utm_ODHostSame(const char *p,const tODHostImage *i) { errno=fail==1?ENOENT:0;return fail!=1 && !(fail==10 && i==&other); }
 INT utm_ODMergeReturn(const tODHostImage *h,FILE *a,FILE *b,FILE *out,BOOL bin)
 { return fail==2 ? -1 : fail==3 ? 0 : 1; }
 int utm_fclose(FILE *f) { return fail==4; }
 FILE *utm_fopen(const char *p,const char *m) { return fail==5 ? NULL : (FILE *)temp; }
 int utm_fseek(FILE *f,long n,int w) { return fail==6 || (fail==9 && ++seeks==2); }
-int utm_remove(const char *p) { return 0; }
+int utm_remove(const char *p) { errno=24; return 0; }
 int utm_rename(const char *a,const char *b) { if(a==temp) { ++replaced; return fail==7; }
    return fail==17; }
 void *utm_malloc(size_t n) {if(n<=8) return fail==18 ? NULL : backup;
@@ -66,10 +67,19 @@ int utm_sprintf(char *d,const char *fmt,...)
 static void commit(void)
 {
    FILE *f=(FILE *)temp;
+   szDropFilePath="primary";
    for(fail=0;fail<=11;++fail)
    {
       replaced=0;
       UT_ASSERT_EQ_INT(!fail||fail==3||fail==11,utt_ODCommitReturn("a.bbs",fail>=10 ? &other : &odPrimary,f,f,FALSE));
+      if(fail==1) {
+         UT_ASSERT_EQ_PTR(szDropFilePath,writebackPath);
+         UT_ASSERT_EQ_INT(ENOENT,errno);
+      }
+      if(fail==10) {
+         UT_ASSERT(!strcmp(writebackPath,"a.bbs"));
+         UT_ASSERT_EQ_INT(0,errno);
+      }
       UT_ASSERT_EQ_INT(!fail||fail==7||fail==11,replaced);
    }
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)

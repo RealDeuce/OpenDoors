@@ -1,3 +1,4 @@
+#include "../ODLog/errno_mock.h"
 #include <setjmp.h>
 static jmp_buf on_error;
 static int fail;
@@ -21,6 +22,7 @@ static unsigned attempts;
 FILE *utm_fopen(const char *p, const char *mode)
 {
    UT_ASSERT(strcmp(mode, "rb") == 0);
+   errno=ENOENT;
    return attempts++ ? NULL : (FILE *)&token;
 }
 static void open_stream(void)
@@ -34,6 +36,7 @@ static void open_stream(void)
    pendingLaunch = &launch;
    UT_ASSERT_EQ_PTR(&stream, utt_ODLegacyOpen(&stream, "gone"));
    UT_ASSERT_NULL(stream.file);
+   UT_ASSERT_EQ_INT(ENOENT,odPrimaryReason);
    UT_ASSERT_EQ_PTR(launch.storage, stream.record);
    UT_ASSERT_EQ_UINT(0, stream.line);
    UT_ASSERT_EQ_UINT(3, attempts);

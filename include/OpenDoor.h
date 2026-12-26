@@ -305,7 +305,7 @@ typedef char               BOOL;           /* Boolean value, at least 1 bit. */
 #define OD_HAS_TERMINAL_GEOMETRY 1
 #define OD_HAS_FILE_LOCK 1
 /* Cumulative SDK surface, independent of the release version. */
-#define OD_API_REVISION 6
+#define OD_API_REVISION 7
 
 
 /* ========================================================================= */
@@ -460,6 +460,10 @@ typedef struct
 #define OD_DROP_MISMATCH          3
 #define OD_DROP_INVALID           4
 #define OD_DROP_IO                5
+
+#define OD_WRITEBACK_OK           0
+#define OD_WRITEBACK_STALE        1
+#define OD_WRITEBACK_IO           2
 
 /* Read-only view of an inspected drop file, owned until od_free_dropfile().
  * All strings are non-NULL. Numeric fields retain the source spelling. */
@@ -1464,6 +1468,8 @@ ODAPIDEF tODControl *  ODCALL od_control_get(void);
 ODAPIDEF const tODExitInfo * ODCALL od_get_exit_info(void);
 /* -1 until host returns finish, ERR_NONE or the native writeback error. */
 ODAPIDEF INT ODCALL od_get_writeback_error(void);
+/* Same result with optional outputs. The path is owned by OpenDoors. */
+ODAPIDEF INT ODCALL od_get_writeback_info(const char **path, INT *issue, INT *reason);
 ODAPIDEF BOOL ODCALL   od_set_door_deadline(DWORD seconds, WORD millis, DWORD warningSeconds);
 ODAPIDEF BOOL ODCALL   od_clear_door_deadline(void);
 ODAPIDEF BOOL ODCALL   od_set_door_messages(const char *warning, const char *expiry);

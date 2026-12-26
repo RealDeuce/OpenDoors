@@ -7,6 +7,7 @@ static int sleep_kernel_calls;
 
 static void ODCALLBACK BeforeExit(void)
 {
+   if(od_get_writeback_info(NULL,NULL,NULL) != -1) ++before_exit_calls;
    if(od_get_writeback_error() != -1) ++before_exit_calls;
    observed = od_get_exit_info();
    ++before_exit_calls;

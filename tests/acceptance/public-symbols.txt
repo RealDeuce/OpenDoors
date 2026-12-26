@@ -36,6 +36,7 @@ od_get_user_id
 od_get_launch_info
 od_get_launch_info_ex
 od_get_writeback_error
+od_get_writeback_info
 od_local_stdio_compatible
 od_gettext
 od_hotkey_menu

@@ -1638,7 +1638,12 @@ void ODWriteWildcat(BOOL hangup, time_t end)
 {
    FILE *input, *before, *after;
    BOOL ok;
-   if(!odHostControl) { od_control.od_error = ERR_FILEOPEN; return; }
+   INT reason;
+   if(!odHostControl || !ODHostSame(odWildcat.path,&odCompanion))
+   {
+      od_control.od_error = ERR_FILEOPEN;
+      return;
+   }
    input = fopen(odWildcat.path,"rb");
    if(!input) { od_control.od_error = ERR_FILEOPEN; return; }
    before = tmpfile();
@@ -1649,7 +1654,12 @@ void ODWriteWildcat(BOOL hangup, time_t end)
       ODWildcatCopy(input,after,hangup,end,&od_control);
    if(fclose(input)) ok = FALSE;
    if(ok) ok = ODCommitReturn(odWildcat.path,&odCompanion,before,after,FALSE);
+   reason = errno;
    if(before) fclose(before);
    if(after) fclose(after);
-   if(!ok) od_control.od_error = ERR_GENERALFAILURE;
+   if(!ok)
+   {
+      od_control.od_error = ERR_GENERALFAILURE;
+      errno = reason;
+   }
 }

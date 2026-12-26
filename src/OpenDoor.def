@@ -319,3 +319,5 @@ EXPORTS
    od_get_writeback_error=_od_get_writeback_error@0 @313
    _od_check_wildcat@24=_od_check_wildcat@24 @314
    od_check_wildcat=_od_check_wildcat@24 @315
+   _od_get_writeback_info@12=_od_get_writeback_info@12 @316
+   od_get_writeback_info=_od_get_writeback_info@12 @317
