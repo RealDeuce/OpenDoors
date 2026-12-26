@@ -56,6 +56,11 @@ palette changes, interruption and resumption. Compare local and remote
 results independently, including a CP437-only operator watching a UTF-8
 caller. A trace of intended bytes cannot establish Windows console behavior.
 
-Both proposals require target-specific prototypes before choosing public
-types. For the current roadmap, keep frame composition and standalone
-editor ownership in the application.
+## Port review
+
+Both proposals remain open for the [6.5.0 review](roadmap-6.5.md#phase-3-release-criteria).
+Use the [Golf scenarios](behavior-audit.md#phase-3-feedback-from-bbsgolf32)
+to evaluate target-specific prototypes before choosing public types.
+The renderer can be tried in a caller session independently of the local
+terminal. The terminal can be tested for safe handoff to a caller session
+without implementing a full editor.

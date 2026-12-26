@@ -331,6 +331,28 @@ Telnet framing still applies. Raw output bypasses the local display and
 virtual screen. A door that also draws through the virtual screen must
 account for that divergence. The shared case exercises a raw socket only.
 
+#### Phase 3 feedback from BBSGolf32
+
+Golf is keeping its renderer and local editor for the initial migration.
+The porting guide advised this because neither proposed API exists in
+the checkout. These two needs remain untested by the port. The rest of
+the migration report is pending.
+
+Review the [terminal proposals](terminal-services.md) separately before
+closing the port review. Golf can supply a representative frame and the
+sequence of actions from editor startup to game launch. OpenDoors can
+use those cases to test two independent capabilities.
+
+* Present the same grid locally and remotely, then change one cell.
+  Check indexed color and Unicode output, classic fallback and whether
+  presenting the unchanged frame sends any more drawing commands.
+* Open a local terminal, cancel editing, restore the console and then
+  start a normal caller session in the same process. Check the same
+  restoration after a failed terminal setup.
+
+Golf retains its artwork, palette choices, editor commands and record
+validation. Each library change we adopt needs a trial in Golf.
+
 ## Frame timing
 
 In `frame`, the simulated caller sends Escape and holds the continuation

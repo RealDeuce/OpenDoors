@@ -70,7 +70,7 @@ without them.
 | [Iron Ox](behavior-audit.md#phase-3-feedback-from-the-rust-port) (Rust) | Received | Can the game service lock waits with the existing safe API? Which zero-baud Unix callers should be local? |
 | [Potshop](behavior-audit.md#phase-3-feedback-from-the-python-port) (Python) | Received | How should pause colors, selection styling and on-demand pages work? |
 | Sherlock (Go) | Awaiting migration results | |
-| BBSGolf32 (C++) | Awaiting migration results | |
+| [BBSGolf32](behavior-audit.md#phase-3-feedback-from-bbsgolf32) (C++) | Partial feedback | Decide separately on retained rendering and standalone terminal access. Both lack a public API for Golf to try. |
 
 For each open item, record the agreed OpenDoors change and its verification
 or explain why it belongs in the application. Check the result with the

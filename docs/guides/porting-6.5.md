@@ -105,9 +105,12 @@ byte. A raw remote UTF-8 frame can use [write_raw](../reference/cpp/door-write_r
 It bypasses the virtual screen. See the [shortcut example](../development/behavior-audit.md#bbsgolf32)
 for releasing the default time adjustment keys.
 
-Standalone local editing and a retained Unicode canvas are
-[design proposals](../development/terminal-services.md). Keep the existing
-local editor and frame differencing during these trials.
+The current checkout lacks public APIs for standalone terminal access and
+retained rendering. Use Golf's existing implementations as a baseline for
+the [two open trials](../development/behavior-audit.md#phase-3-feedback-from-bbsgolf32).
+Report the other migration results independently. For the renderer, save
+an example frame and a small update. For the editor, record the console
+state that must survive cancellation and subsequent game startup.
 
 ## Feedback for phase 3
 
