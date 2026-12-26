@@ -35,6 +35,12 @@ enum class time_source {
     unlimited = OD_TIME_UNLIMITED, bbs = OD_TIME_BBS, startup = OD_TIME_STARTUP,
     host = OD_TIME_HOST, door = OD_TIME_DOOR
 };
+struct launch_info {
+    drop_format format;
+    bool local;
+    std::string id, number;
+};
+
 struct time_budget {
     std::chrono::seconds remaining;
     time_source source;
@@ -299,6 +305,9 @@ public:
     std::optional<std::int32_t> read_int(std::int32_t minimum, std::int32_t maximum,
         std::optional<std::int32_t> fallback = {}, std::optional<std::string_view> invalid = {},
         read_options options = {});
+    std::optional<std::int32_t> read_int_styled(std::int32_t minimum, std::int32_t maximum,
+        std::optional<std::int32_t> fallback, std::optional<std::string_view> invalid,
+        int attribute, read_options options = {});
     std::optional<char32_t> read_char(read_options options = {});
     std::optional<std::string> read_line_with(std::size_t capacity, read_options options, line_policy policy);
     std::optional<std::string> read_cp437(std::size_t capacity, read_options options, line_policy policy);
@@ -367,6 +376,29 @@ public:
             return od_set_door_messages(warning ? w.c_str() : nullptr, expiry ? e.c_str() : nullptr);
         });
     }
+    opendoors::launch_info launch_info() const
+    {
+        BOOL local{};
+        const char *id{}, *number{};
+        INT format{};
+        native_.checked("launch info", [&] {
+            format = od_get_launch_info(&local, &id, &number);
+            return format >= 0;
+        });
+        return {static_cast<drop_format>(format), local != 0, id, number};
+    }
+    std::pair<time_budget, duration> sample_time() const
+    {
+        DWORD seconds{}, now{};
+        WORD ms{};
+        INT source{};
+        native_.checked("sample time", [&] {
+            source = od_sample_time(&seconds, &now, &ms);
+            return source != OD_TIME_ERROR;
+        });
+        return {{std::chrono::seconds(seconds), static_cast<time_source>(source)},
+                std::chrono::seconds(now) + duration(ms)};
+    }
     time_budget effective_time() const
     {
         DWORD seconds{};
@@ -417,6 +449,19 @@ struct drop_options {
     bool allow_blank_account = false;
 };
 
+enum class drop_transport {
+    unknown = OD_TRANSPORT_UNKNOWN,
+    local = OD_TRANSPORT_LOCAL,
+    stdio = OD_TRANSPORT_STDIO,
+    serial = OD_TRANSPORT_SERIAL,
+    winserial = OD_TRANSPORT_WINSERIAL,
+    socket = OD_TRANSPORT_SOCKET,
+    telnet = OD_TRANSPORT_TELNET,
+    handle = OD_TRANSPORT_HANDLE,
+    uart = OD_TRANSPORT_UART,
+    fossil = OD_TRANSPORT_FOSSIL
+};
+
 struct drop_source {
     const drop_format format;
     const encoding charset;
@@ -431,6 +476,14 @@ struct drop_source {
 class drop_record {
     friend class door_builder;
     std::shared_ptr<const tODCaller> record_;
+
+    tODTransport original_transport() const
+    {
+        tODTransport info{};
+        if (!od_get_dropfile_transport(record_.get(), &info))
+            throw error(errc::invalid_argument, "saved caller");
+        return info;
+    }
 
 public:
     drop_format format;
@@ -486,6 +539,23 @@ public:
     static drop_record find(std::string_view directory, std::initializer_list<drop_format> order, drop_options options)
     {
         return find(directory, std::span(order), options);
+    }
+
+    drop_transport transport() const
+    {
+        return static_cast<drop_transport>(original_transport().method);
+    }
+    std::optional<std::uintptr_t> handle() const
+    {
+        auto t = original_transport();
+        if (!t.has_handle) return {};
+        return t.handle;
+    }
+    std::optional<std::uint32_t> baud_rate() const
+    {
+        auto t = original_transport();
+        if (!t.has_baud) return {};
+        return t.baud;
     }
 
     drop_source source() const

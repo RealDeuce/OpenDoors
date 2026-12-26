@@ -33,7 +33,11 @@ try {
         catch (const std::filesystem::filesystem_error& e) { assert(e.path1()=="absent/n" && e.code()); }
         auto lock = file_lock::try_lock(std::filesystem::path(u8"Ω.lck"), shared, lock_strategy::native);
         assert(lock && !file_lock::try_lock(std::filesystem::path(u8"Ω.lck"), exclusive, lock_strategy::native));
+        lock = file_lock::try_lock("transfer.lck");
+        assert(lock && !file_lock::try_lock("transfer.lck"));
+        assert(file_lock::try_lock(std::filesystem::path(u8"Ω.lck"), exclusive, lock_strategy::native));
         lock->release();
+        assert(file_lock::try_lock("transfer.lck"));
         assert(file_lock::try_lock("game.lck", shared));
         assert(!file_lock::try_lock("game.lck", exclusive));
         try { (void)file_lock::try_lock("absent/n"); assert(false); }
@@ -132,6 +136,8 @@ try {
         auto original_name = record.name;
         record.name = "Edited copy";
         auto saved = record.source();
+        if (scenario == "identity")
+            assert(record.transport() == drop_transport::telnet && record.handle() == 0 && record.baud_rate() == 38400);
         assert(saved.name == original_name && saved.security == "42" && saved.ansi == true);
         if (scenario == "identity") assert(saved.baud == "38400" && !saved.local_display);
         else if (scenario == "bbsdev") assert(saved.local_display == false && !saved.baud && saved.rows == "25");
@@ -178,6 +184,8 @@ try {
         assert(u.display_name() == "Mixedcase");
         assert(t.fits(80, 23) && !t.fits(80, 24));
         std::cerr << "@identity " << u.id.value() << '|' << u.name_bytes << '|' << u.alias << '\n';
+        auto info = d.launch_info();
+        assert(info.format == drop_format::door32 && !info.local && info.number == "65553" && info.id == info.number);
         assert(d.get(fields::info_type) == drop_format::door32);
         d.set(fields::key_moretime, 0);
         d.set(fields::key_lesstime, 0);
@@ -380,7 +388,7 @@ try {
         d.print("!");
     }
     if (scenario == "integer") {
-        assert(d.read_int(5, 20, {}, "!") == 18);
+        assert(d.read_int_styled(5, 20, {}, "!", 14) == 18);
         assert(d.read_int(5, 20, 11) == 11);
         assert(d.read_int(INT32_MIN, 0) == INT32_MIN);
     }
@@ -517,7 +525,8 @@ try {
             d.set_door_messages("5% left", "Out!");
             d.set_door_deadline(d.elapsed() + 2s, 1s);
         } else d.set_door_time_limit(limit ? 2s : 10s, 1s);
-        auto budget = d.effective_time();
+        auto [budget, at] = d.sample_time();
+        assert(at <= d.elapsed());
         assert(budget.source == (limit ? time_source::door : time_source::host));
         assert(budget.remaining == (limit ? 2s : 1s));
         assert(std::get<std::chrono::minutes>(d.time_remaining()) == (limit ? 20min : 1min));

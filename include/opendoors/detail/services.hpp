@@ -206,6 +206,14 @@ public:
     file_lock(const file_lock&) = delete;
     file_lock& operator=(const file_lock&) = delete;
     file_lock(file_lock&& other) noexcept : ticket_(std::exchange(other.ticket_, nullptr)) {}
+    file_lock& operator=(file_lock&& other) noexcept
+    {
+        if (this != &other) {
+            if (ticket_) od_unlock_file(ticket_);
+            ticket_ = std::exchange(other.ticket_, nullptr);
+        }
+        return *this;
+    }
     ~file_lock() { if (ticket_) od_unlock_file(ticket_); }
 
     void release()
