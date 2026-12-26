@@ -13,6 +13,9 @@ from opendoors import (
 )
 
 scenario = os.environ["CASE"]
+if scenario == "handle":
+    from opendoors import is_stream_socket
+    assert is_stream_socket(int(sys.argv[-1])) and not is_stream_socket(2)
 if scenario == "lost":
     from opendoors import FileLock
     with FileLock("game.lck", shared=True, timeout=timedelta()):

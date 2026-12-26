@@ -79,6 +79,10 @@ func Menu(path, choices string, wait bool) (byte, int) {
 	return byte(key), int(code)
 }
 
+func IsStreamSocket(handle uintptr) bool {
+	return C.od_is_stream_socket(C.DWORD_PTR(handle)) != 0
+}
+
 func CanPage() bool { return C.od_can_page() != 0 }
 
 func Page() int {

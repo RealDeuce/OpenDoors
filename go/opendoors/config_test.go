@@ -33,6 +33,9 @@ func TestCP437(t *testing.T) {
 }
 
 func TestLaunchFlags(t *testing.T) {
+	if IsStreamSocket(^uintptr(0)) {
+		t.Fatal("invalid socket")
+	}
 	var cfg Config
 	fs := flag.NewFlagSet("door", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)

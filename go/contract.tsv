@@ -221,3 +221,4 @@ function	adapter	bridge	Any-key and Enter pauses and paged selection	TestInput	o
 function	adapter	bridge	Incremental CP437 pagination	TestOutput	od_page_chunk
 type	adapter	bridge	Incremental CP437 pagination	TestOutput	tODPager
 function	adapter	bridge	Live operator paging availability	TestServices	od_can_page
+function	adapter	bridge	Classify an inherited stream socket before startup	TestLaunchFlags	od_is_stream_socket

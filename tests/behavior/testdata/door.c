@@ -81,6 +81,11 @@ int main(int argc, char **argv)
    }
    if(registry) assert(od_reserve_configure("nodes.syn"));
    assert(argc == 5 && !od_get_exit_info());
+   if(!strcmp(scenario, "handle"))
+   {
+      assert(od_is_stream_socket(strtoul(argv[2], NULL, 10)));
+      assert(!od_is_stream_socket(2));
+   }
    if(!strcmp(scenario, "native"))
    {
       INT count;

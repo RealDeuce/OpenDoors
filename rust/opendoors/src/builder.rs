@@ -117,6 +117,13 @@ pub struct DoorBuilder {
 }
 
 impl DoorBuilder {
+    /// Probe a numeric handle before startup without adopting it. A failed
+    /// query, device or datagram socket returns false. This does not establish
+    /// connection state, ownership or the safety of using inherited handles.
+    pub fn is_stream_socket(handle: usize) -> bool {
+        backend::is_stream_socket(handle)
+    }
+
     /// Initialize from this inspected record instead of discovering a file.
     /// Session overrides still apply after its original values.
     pub fn drop_record(mut self, record: crate::DropRecord) -> Self {

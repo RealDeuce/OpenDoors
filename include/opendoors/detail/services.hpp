@@ -3,6 +3,11 @@
 
 namespace opendoors {
 
+inline bool is_stream_socket(std::uintptr_t handle)
+{
+    return od_is_stream_socket(handle) != 0;
+}
+
 enum class lock_mode { exclusive, shared };
 
 class file_lock {

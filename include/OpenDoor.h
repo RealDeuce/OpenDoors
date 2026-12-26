@@ -1319,6 +1319,7 @@ od_control;
  *    od_chat()               - Manually starts chat mode
  *    od_sleep()              - Yield to other processes
  *    od_get_time()           - Gets elapsed session wall-clock time
+ *    od_is_stream_socket()  - Probes a borrowed inherited handle
  *    od_lock_file()          - Acquires a session-independent file lock
  *    od_unlock_file()        - Releases a session-independent file lock
  *    od_reserve_configure()  - Selects a shared reservation registry
@@ -1363,6 +1364,7 @@ ODAPIDEF void ODCALL   od_local_bitmap_close(tODBitmap *bitmap);
 ODAPIDEF BOOL ODCALL   od_supports_color(void);
 ODAPIDEF size_t ODCALL od_fit_text(char *data, size_t length, size_t cells);
 ODAPIDEF const char * ODCALL od_display_name(void);
+ODAPIDEF BOOL ODCALL   od_is_stream_socket(DWORD_PTR handle);
 ODAPIDEF BOOL ODCALL   od_get_geometry(tODGeometry *result);
 ODAPIDEF BOOL ODCALL   od_terminal_fits(WORD columns, WORD rows);
 ODAPIDEF BOOL ODCALL   od_supports_cursor(void);

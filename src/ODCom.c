@@ -4937,3 +4937,30 @@ try_again:
    if(pConvertedBuffer != NULL) free(pConvertedBuffer);
    return(kODRCSuccess);
 }
+
+/* A launcher may pass a numeric handle before any communications setup.
+ * Do not adopt it or change its blocking mode to learn its type. */
+ODAPIDEF BOOL ODCALL od_is_stream_socket(DWORD_PTR handle)
+{
+#ifdef INCLUDE_SOCKET_COM
+   int type = 0;
+   int result;
+#ifdef ODPLAT_WIN32
+   WSADATA data;
+   int size = sizeof(type);
+   if(WSAStartup(MAKEWORD(1,1), &data)) return FALSE;
+#else
+   socklen_t size = sizeof(type);
+   if(handle > INT_MAX) return FALSE;
+#endif
+   result = getsockopt((SOCKET)handle, SOL_SOCKET, SO_TYPE,
+                       (char *)&type, &size);
+#ifdef ODPLAT_WIN32
+   WSACleanup();
+#endif
+   return result == 0 && type == SOCK_STREAM;
+#else
+   (void)handle;
+   return FALSE;
+#endif
+}

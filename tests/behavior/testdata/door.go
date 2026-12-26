@@ -9,6 +9,7 @@ import (
 	"image/color"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -35,6 +36,12 @@ func bit(b bool) int {
 
 func main() {
 	scenario := os.Getenv("CASE")
+	if scenario == "handle" {
+		fd := value(strconv.Atoi(os.Args[len(os.Args)-1]))
+		if !od.IsStreamSocket(uintptr(fd)) || od.IsStreamSocket(2) {
+			panic("handle type")
+		}
+	}
 	var held, other *od.FileLock
 	if scenario == "lost" {
 		check(value(od.LockFile("game.lck", od.SharedLock, 0)).Close())

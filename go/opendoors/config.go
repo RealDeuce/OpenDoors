@@ -13,6 +13,13 @@ import (
 	"github.com/RealDeuce/OpenDoors/v6/go/opendoors/internal/native"
 )
 
+// IsStreamSocket reports whether an inherited handle identifies a stream
+// socket. It neither adopts the handle nor verifies that it is connected.
+// Devices, datagram sockets and failed queries return false.
+func IsStreamSocket(handle uintptr) bool {
+	return native.IsStreamSocket(handle)
+}
+
 // TelnetBinary selects the inherited BINARY directions from the door's perspective.
 // Setting it supplies a fallback and does not negotiate with the peer.
 type TelnetBinary uint8

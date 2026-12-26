@@ -38,6 +38,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 pub(crate) use text::{character, cp437_byte, encode, fit_text};
 
 const VERSION: u32 = sys::OD_VERSION;
+pub(crate) fn is_stream_socket(handle: usize) -> bool {
+    // SAFETY: The query takes a numeric handle by value, has no session
+    // dependency and retains neither resources nor pointers.
+    unsafe { sys::od_is_stream_socket(handle) != 0 }
+}
+
 pub(crate) const HEADER_VERSION: (u8, u8, u8) = (
     ((VERSION >> 8) & 15) as u8,
     ((VERSION >> 4) & 15) as u8,

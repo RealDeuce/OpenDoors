@@ -9226,6 +9226,20 @@
     },
     {
       "kind": "function",
+      "name": "od_is_stream_socket",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "terminal.socket"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_kernel",
       "platforms": [
         "windows",

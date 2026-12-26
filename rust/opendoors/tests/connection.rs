@@ -7,6 +7,19 @@ use std::io::{Read, Write};
 use support::{success, Fixture};
 
 #[test]
+fn borrowed_socket() -> std::io::Result<()> {
+    let socket = std::net::TcpListener::bind("127.0.0.1:0")?;
+    #[cfg(unix)]
+    let raw = std::os::fd::AsRawFd::as_raw_fd(&socket) as usize;
+    #[cfg(windows)]
+    let raw = std::os::windows::io::AsRawSocket::as_raw_socket(&socket) as usize;
+    assert!(opendoors::DoorBuilder::is_stream_socket(raw));
+    assert!(!opendoors::DoorBuilder::is_stream_socket(usize::MAX));
+    socket.local_addr()?;
+    Ok(())
+}
+
+#[test]
 fn child() -> Result<()> {
     let Ok(case) = std::env::var("RUST_DOOR_SCENARIO") else {
         return Ok(());

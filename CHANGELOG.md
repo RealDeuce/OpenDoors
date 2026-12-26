@@ -8,7 +8,7 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
-- Added a paging availability query with the same overnight schedule and\n  exclusive closing minute as operator paging.\n- Added incremental pagination of CP437 files and buffers. Doors control
+- Added a pre-startup stream socket query for launchers that pass an\n  untyped numeric handle. Explicit device and socket options are unchanged.\n- Added a paging availability query with the same overnight schedule and\n  exclusive closing minute as operator paging.\n- Added incremental pagination of CP437 files and buffers. Doors control
   prompts, cancellation and nonstop mode between chunks.
 - Added any-key and Enter pauses and numbered selection menus with page
   navigation and cancellation on plain terminals.

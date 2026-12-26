@@ -142,6 +142,7 @@ int odgo_start(const odgo_config *cfg)
     REQUIRE_API(od_get_exit_info);
     REQUIRE_API(od_set_silent);
     REQUIRE_API(od_set_door_time_limit);
+    REQUIRE_API(od_is_stream_socket);
     REQUIRE_API(od_can_page);
     REQUIRE_API(od_page_chunk);
     REQUIRE_API(od_select);

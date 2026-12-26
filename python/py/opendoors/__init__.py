@@ -36,7 +36,7 @@ __all__ = [
     "Connection", "ConsolePersonality", "CustomLine", "CustomLogin", "Destination",
     "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileFormat", "DropFileInfo", "DropRecord",
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitInfo", "ExitLevels",
-    "ExitReason", "exit_info", "fit_text",
+    "ExitReason", "exit_info", "fit_text", "is_stream_socket",
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
     "Pager", "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
     "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
@@ -749,6 +749,11 @@ class Geometry:
     column_source: SizeSource
     row_source: SizeSource
     page_source: SizeSource
+
+
+def is_stream_socket(handle: int) -> bool:
+    """Probe a borrowed numeric handle before startup without adopting it."""
+    return _native.is_stream_socket(_number("handle", handle, 0, 2 * sys.maxsize + 1))
 
 
 def fit_text(text: str, cells: int) -> str:

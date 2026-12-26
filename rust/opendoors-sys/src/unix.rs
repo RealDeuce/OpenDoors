@@ -817,6 +817,9 @@ unsafe extern "C" {
     pub fn od_display_name() -> *const ::std::os::raw::c_char;
 }
 unsafe extern "C" {
+    pub fn od_is_stream_socket(handle: DWORD_PTR) -> BOOL;
+}
+unsafe extern "C" {
     pub fn od_get_geometry(result: *mut tODGeometry) -> BOOL;
 }
 unsafe extern "C" {

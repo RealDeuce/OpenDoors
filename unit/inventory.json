@@ -1205,6 +1205,19 @@
             "dos32"
           ],
           "test": null
+        },
+        {
+          "name": "od_is_stream_socket",
+          "signature_line": 4939,
+          "body_line": 4944,
+          "end_line": 4966,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
         }
       ]
     },

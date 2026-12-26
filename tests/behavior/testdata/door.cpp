@@ -18,6 +18,10 @@ try {
         held.emplace("player.lck", exclusive, 0ms);
         other.emplace("scores.lck", exclusive, 0ms);
     }
+    if (scenario == "handle") {
+        assert(is_stream_socket(std::stoull(argv[argc-1])));
+        assert(!is_stream_socket(2));
+    }
     launch_overrides overrides;
     if (scenario == "lost")
         overrides.security = 18;

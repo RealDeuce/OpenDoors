@@ -1141,6 +1141,14 @@ Effective Telnet BINARY directions and their source.
 | `mode: TelnetBinary` | Effective BINARY directions, including any fallback before a report. |
 | `reported: bool` | True once the peer has supplied a valid STATUS snapshot. |
 
+## is_stream_socket
+
+`is_stream_socket(handle: int) -> bool` checks a borrowed unsigned native handle
+before startup. It returns true for stream sockets, including listeners.
+Devices, datagrams and failed probes return false. The query leaves ownership
+and blocking mode alone. A launcher supplying a valid untyped endpoint can
+use `"--socket" if is_stream_socket(fd) else "--handle"`.
+
 ## fit_text
 
 `fit_text(text: str, cells: int) -> str`

@@ -1257,6 +1257,11 @@ impl Session {
 }
 
 #[pyfunction]
+fn is_stream_socket(handle: usize) -> bool {
+    od::DoorBuilder::is_stream_socket(handle)
+}
+
+#[pyfunction]
 fn fit_text(text: &str, cells: usize) -> String {
     od::Terminal::fit_text(text, cells)
 }
@@ -1310,6 +1315,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("USAGE", od::USAGE)?;
     m.add_function(wrap_pyfunction!(exit_info, m)?)?;
     m.add_function(wrap_pyfunction!(encode, m)?)?;
+    m.add_function(wrap_pyfunction!(is_stream_socket, m)?)?;
     m.add_function(wrap_pyfunction!(fit_text, m)?)?;
     m.add_function(wrap_pyfunction!(decode, m)?)?;
     m.add_function(wrap_pyfunction!(split_command_line, m)?)?;

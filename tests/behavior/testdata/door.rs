@@ -3,6 +3,11 @@ use std::time::Duration;
 
 fn main() -> Result<()> {
     let scenario = std::env::var("CASE").unwrap();
+    if scenario == "handle" {
+        let fd = std::env::args().next_back().unwrap().parse().unwrap();
+        assert!(opendoors::DoorBuilder::is_stream_socket(fd));
+        assert!(!opendoors::DoorBuilder::is_stream_socket(2));
+    }
     use opendoors::{FileLock, LockMode::*};
     let lock =
         |path: &str, mode, ms| FileLock::acquire(path, mode, Some(Duration::from_millis(ms)));

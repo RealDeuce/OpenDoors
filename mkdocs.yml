@@ -129,6 +129,7 @@ nav:
               - od_cp437_to_unicode: reference/api/od_cp437_to_unicode.md
               - od_utf8_to_cp437: reference/api/od_utf8_to_cp437.md
               - od_fit_text: reference/api/od_fit_text.md
+              - od_is_stream_socket: reference/api/od_is_stream_socket.md
               - od_cp437_to_utf8: reference/api/od_cp437_to_utf8.md
               - od_input_str: reference/api/od_input_str.md
               - od_read_prompt: reference/api/od_read_prompt.md
@@ -319,6 +320,7 @@ nav:
                   - from_utf8: reference/cpp/from_utf8.md
                   - encode_cp437: reference/cpp/encode_cp437.md
                   - fit_text: reference/cpp/fit_text.md
+                  - is_stream_socket: reference/cpp/is_stream_socket.md
                   - to_utf8: reference/cpp/to_utf8.md
               - Display streams and files:
                   - door::write_encoded: reference/cpp/door-write_encoded.md
@@ -509,6 +511,7 @@ nav:
                   - Encoding.Encode: reference/go/Encoding-Encode.md
                   - EncodeCP437: reference/go/EncodeCP437.md
                   - FitText: reference/go/FitText.md
+                  - IsStreamSocket: reference/go/IsStreamSocket.md
                   - Encoding.Decode: reference/go/Encoding-Decode.md
               - Display streams and files:
                   - Door.WriteEncoded: reference/go/Door-WriteEncoded.md
@@ -910,6 +913,7 @@ nav:
                   - DoorBuilder::native_help: reference/rust/DoorBuilder-native_help.md
                   - DoorBuilder::on_native_help: reference/rust/DoorBuilder-on_native_help.md
                   - DoorBuilder::split_command_line: reference/rust/DoorBuilder-split_command_line.md
+                  - DoorBuilder::is_stream_socket: reference/rust/DoorBuilder-is_stream_socket.md
                   - DoorBuilder::init: reference/rust/DoorBuilder-init.md
                   - DoorBuilder::run: reference/rust/DoorBuilder-run.md
               - Lifetime and polling:

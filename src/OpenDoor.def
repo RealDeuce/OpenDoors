@@ -245,3 +245,5 @@ EXPORTS
    od_page_chunk=_od_page_chunk@12 @239
    _od_can_page@0=_od_can_page@0 @240
    od_can_page=_od_can_page@0 @241
+   _od_is_stream_socket@4=_od_is_stream_socket@4 @242
+   od_is_stream_socket=_od_is_stream_socket@4 @243
