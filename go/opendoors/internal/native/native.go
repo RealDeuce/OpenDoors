@@ -31,6 +31,19 @@ func ExitInfo() (uint8, int32, bool, int16, bool, bool) {
 		int16(info.minutes_remaining), info.ansi != 0, info.rip != 0
 }
 
+const (
+	WritebackOK    = C.OD_WRITEBACK_OK
+	WritebackStale = C.OD_WRITEBACK_STALE
+	WritebackIO    = C.OD_WRITEBACK_IO
+)
+
+func WritebackInfo() (int, int, string, int) {
+	var path *C.char
+	var issue, reason C.INT
+	code := C.od_get_writeback_info(&path, &issue, &reason)
+	return int(code), int(issue), C.GoString(path), int(reason)
+}
+
 func WritebackError() int { return int(C.od_get_writeback_error()) }
 
 func SetDoorTimeLimit(limit, warning uint32) int {

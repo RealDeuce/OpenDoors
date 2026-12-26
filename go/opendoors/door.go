@@ -272,6 +272,40 @@ func (d *Door) ExitInfo() (ExitInfo, bool) {
 	return LastExitInfo()
 }
 
+// WritebackIssue classifies the completed drop-file update.
+type WritebackIssue int
+
+const (
+	WritebackOK    WritebackIssue = native.WritebackOK    // Includes skipped updates.
+	WritebackStale WritebackIssue = native.WritebackStale // Missing or changed host file.
+	WritebackIO    WritebackIssue = native.WritebackIO    // Other return failure.
+)
+
+// WritebackInfo is a copy of the final accounting result.
+type WritebackInfo struct {
+	Code        int // Same native code as LastWritebackError.
+	Issue       WritebackIssue
+	Path        string // Affected host path, empty if unavailable.
+	SystemError int    // C runtime errno, zero when unavailable.
+}
+
+// LastWritebackInfo reports the process-wide result once accounting finishes.
+func LastWritebackInfo() (WritebackInfo, bool) {
+	code, issue, path, reason := native.WritebackInfo()
+	if code < 0 {
+		return WritebackInfo{}, false
+	}
+	return WritebackInfo{code, WritebackIssue(issue), path, reason}, true
+}
+
+// WritebackInfo reports the session result even after ErrSessionEnded.
+func (d *Door) WritebackInfo() (WritebackInfo, bool) {
+	if d == nil || d.state == nil {
+		return WritebackInfo{}, false
+	}
+	return LastWritebackInfo()
+}
+
 // LastWritebackError returns the native error number from drop-file writeback.
 // The second result becomes true after accounting finishes, even on carrier loss.
 // Zero then means no failure, including when writeback was disabled.
