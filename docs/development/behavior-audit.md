@@ -190,8 +190,33 @@ Use [runtime silent mode](../reference/api/od_set_silent.md) for subsequent
 local activity. Changing the flag cannot recreate an omitted display.
 The shared tests cover prompt delivery over a pipe. The zero-baud Unix
 stream regressions have separate coverage in `tests/acceptance/stdio_eof_test.c`
-and `telnet_binary_test.c`. Passing a mutable door into nested game-file
-operations remains an application ownership decision.
+and `telnet_binary_test.c`.
+
+#### Phase 3 feedback from the Rust port
+
+Iron Ox reports that four of the five original workarounds are gone.
+The [exit snapshot](../reference/rust/Door-exit_info.md) supplies both the
+shutdown reason and final minutes and graphics flags. The door can
+[suppress local output](../reference/rust/Door-set_silent.md) during play,
+and pipe prompts arrive without an application flush hook.
+
+The save layer still calls three native functions while waiting for a file
+lock. It has no mutable `Door` reference. One option for the game is to pass
+a closure into the retry loop that borrows the door, calls
+[`poll`](../reference/rust/Door-poll.md), displays any waiting message with
+[`write_encoded`](../reference/rust/Door-write_encoded.md) and checks for
+input with [`poll_key_byte`](../reference/rust/Door-poll_key_byte.md).
+This closure would run in the game's own loop, outside OpenDoors callbacks.
+
+Separately, Iron Ox still modifies the control record to treat zero-baud
+Unix stdio callers on numbered COM ports as local. The TriBBS regression
+covers COM0 on node 3. A node number and a port number are independent.
+For implicit legacy stdio the generic Unix startup check recognizes COM0.
+A zero rate alone can also mean an unknown speed on an open stream.
+Local classification affects both shutdown on input EOF and the
+[reservation identity](../guides/multinode.md). Before changing that
+default, compare a numbered-port caller with a known remote stream and
+check disconnect handling, reservation identity and drop-file writeback.
 
 ### Sherlock and Potshop
 
