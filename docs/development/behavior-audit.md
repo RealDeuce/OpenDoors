@@ -255,6 +255,32 @@ color codes. Both preserve the backticks, percent sign and CP437 accent. Literal
 name and a markup-free print operation solve different problems. Keep opaque
 IDs for storage and apply display policy separately.
 
+#### Phase 3 feedback from the Python port
+
+Potshop reports that public APIs replaced all nine workarounds and all
+60 application tests passed after migration. Its screen helpers now focus
+on the game's appearance. Literal color, answer defaults and echo, pauses,
+terminal capabilities, display-safe names, paged selection and shared
+argument parsing cover the common interactions. Bounded
+[`read_int`](../reference/python/Door-read_int.md) also fixes the price
+prompt that previously accepted `0200` as 20.
+
+The largest change was in the tests. [`run_door`](../reference/python/testing.md)
+now handles the inherited socket, drop file, child process and transcript.
+Potshop can simulate disconnects with the same harness. The report does
+not establish that the tests ran on Windows.
+
+The port identified three follow-ups. None blocks 6.5.0.
+
+* Let [`pause`](../reference/python/Door-pause.md) use temporary colors so
+  Potshop can show its gold prompt and restore the previous attribute.
+* Allow [`select`](../reference/python/Door-select.md) to request one page
+  at a time. Potshop used to fetch eight rivals per SQLite query. The
+  current binding collects all eligible labels before showing the first
+  page and accepts at most 65,535 entries.
+* Let doors customize the selection prompt text and colors while keeping
+  the built-in numbering and navigation.
+
 ### BBSGolf32
 
 The bundled revision `01809cee` predates `b55b7da`, which shipped in
