@@ -588,6 +588,7 @@ try {
         if (scenario == "gap") d.set_time_remaining(15min);
     }
     d.finish();
+    assert(door::writeback_error() == 0);
     auto x = door::exit_info().value();
     if (held) {
         try { file_lock("player.lck", lock_mode::shared, 0ms); assert(false); }

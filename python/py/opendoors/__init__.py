@@ -37,7 +37,7 @@ __all__ = [
     "Connection", "ConsolePersonality", "CustomLine", "CustomLogin", "Destination",
     "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileError", "DropIssue", "DropFileFormat", "DropFileInfo", "DropRecord", "DropSource", "DropTransport", "LaunchInfo", "InvalidInput",
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitInfo", "ExitLevels",
-    "ExitReason", "TimeSource", "TimeBudget", "exit_info", "add_arguments", "fit_text", "is_stream_socket",
+    "ExitReason", "TimeSource", "TimeBudget", "exit_info", "writeback_error", "add_arguments", "fit_text", "is_stream_socket",
     "EofPolicy", "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
     "ChoicePage", "Pager", "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "API_REVISION", "Selection", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
     "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
@@ -1135,6 +1135,11 @@ class ExitInfo:
     rip: bool
 
 
+def writeback_error() -> int | None:
+    """Native writeback error after shutdown, zero on success or skip, None until ready."""
+    return _native.writeback_error()
+
+
 def exit_info() -> ExitInfo | None:
     """Read the saved shutdown snapshot, including from before_exit or after close."""
     saved = _native.exit_info()
@@ -1685,6 +1690,11 @@ class Door:
     def hangup(self) -> None:
         """End the caller's connection and close this door."""
         self._finish(True)
+
+    @property
+    def writeback_error(self) -> int | None:
+        """Read the writeback result even after SessionEnded."""
+        return writeback_error() if self._owner is not None and self._owner[0] == os.getpid() else None
 
     @property
     def exit_info(self) -> ExitInfo | None:

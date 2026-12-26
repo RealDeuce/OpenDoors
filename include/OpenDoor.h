@@ -1462,6 +1462,8 @@ ODAPIDEF void ODCALL   od_clr_scr(void);
 ODAPIDEF BYTE ODCALL   od_color_config(char *pszColorDesc);
 ODAPIDEF tODControl *  ODCALL od_control_get(void);
 ODAPIDEF const tODExitInfo * ODCALL od_get_exit_info(void);
+/* -1 until host returns finish, ERR_NONE or the native writeback error. */
+ODAPIDEF INT ODCALL od_get_writeback_error(void);
 ODAPIDEF BOOL ODCALL   od_set_door_deadline(DWORD seconds, WORD millis, DWORD warningSeconds);
 ODAPIDEF BOOL ODCALL   od_clear_door_deadline(void);
 ODAPIDEF BOOL ODCALL   od_set_door_messages(const char *warning, const char *expiry);

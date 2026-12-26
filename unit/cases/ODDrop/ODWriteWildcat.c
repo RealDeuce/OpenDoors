@@ -27,6 +27,7 @@ static void replace(void)
    odWildcat.path = "node/SYSINFO.DAT";
    utt_ODWriteWildcat(TRUE,180);
    UT_ASSERT(!committed);
+   UT_ASSERT_EQ_INT(ERR_FILEOPEN,od_control.od_error);
    odHostControl = &saved;
    for(fail=0;fail<=8;++fail)
    {

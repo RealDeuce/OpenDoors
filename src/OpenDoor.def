@@ -315,3 +315,5 @@ EXPORTS
    od_get_launch_info_ex=_od_get_launch_info_ex@16 @309
    _od_local_stdio_compatible@8=_od_local_stdio_compatible@8 @310
    od_local_stdio_compatible=_od_local_stdio_compatible@8 @311
+   _od_get_writeback_error@0=_od_get_writeback_error@0 @312
+   od_get_writeback_error=_od_get_writeback_error@0 @313

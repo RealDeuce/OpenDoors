@@ -142,6 +142,7 @@ class Sessions(unittest.TestCase):
                 door.set_silent(False)
                 assert not door.launch_settings.silent
                 door.set_silent(True)
+            assert door.writeback_error == 0
             info = door.exit_info
             assert seen == [info] and info == exit_info()
             assert info.reason is ExitReason.EXPLICIT and info.errorlevel == 0

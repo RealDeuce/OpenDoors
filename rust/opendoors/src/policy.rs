@@ -84,6 +84,13 @@ pub fn exit_info() -> Option<ExitInfo> {
     crate::backend::exit_info()
 }
 
+/// Native drop-file error number after shutdown, including carrier loss.
+/// Returns None until accounting finishes. Zero means no failure, including
+/// skipped writeback. This is independent of [exit_info].
+pub fn writeback_error() -> Option<i32> {
+    crate::backend::writeback_error()
+}
+
 /// Defaults for a session without a launcher-supplied graphics mode.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct Graphics {

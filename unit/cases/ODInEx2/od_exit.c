@@ -1,4 +1,10 @@
 #include "../output_mock.h"
+#ifdef ODPLAT_WIN32
+#define UT_CUSTOM_MOCK_InterlockedExchange
+#define UT_CUSTOM_MOCK__InterlockedExchange
+long utm_InterlockedExchange(volatile long *p,long v) { long prev=*p; *p=v; return prev; }
+long utm__InterlockedExchange(volatile long *p,long v) { return utm_InterlockedExchange(p,v); }
+#endif
 #include <stdarg.h>
 #define UT_CUSTOM_MOCK_fclose
 int utm_fclose(FILE *f) { return 0; }
@@ -69,6 +75,7 @@ void utm_ODWriteWildcat(BOOL hangup, time_t end)
    UT_ASSERT_EQ_UINT(0, ut_primary_opens);
    UT_ASSERT(hangup);
    UT_ASSERT_EQ_INT(100, end);
+   od_control.od_error = ERR_FILEOPEN;
    ++ut_wildcat_writes;
 }
 static BOOL ut_drop_open;
@@ -585,6 +592,7 @@ static void covers_text_drop_file_formats(void)
    od_control.od_extended_info = TRUE;
    odWildcat.path = "SYSINFO.DAT"; odWildcat.lines = 19;
    utt_od_exit(2, TRUE);
+   UT_ASSERT_EQ_INT(ERR_NONE,writebackError);
    UT_ASSERT_EQ_UINT(0, ut_wildcat_writes);
    UT_ASSERT_EQ_UINT(0, ut_primary_opens);
    UT_ASSERT_EQ_UINT(1, ut_restored);
@@ -595,6 +603,7 @@ static void covers_text_drop_file_formats(void)
    reset_exit(); od_control.od_info_type = DOORSYS_GAP;
    odWildcat.path = "SYSINFO.DAT"; odWildcat.lines = 19;
    utt_od_exit(2, TRUE);
+   UT_ASSERT_EQ_INT(ERR_FILEOPEN,writebackError);
    UT_ASSERT_EQ_UINT(1, ut_wildcat_writes);
    UT_ASSERT_EQ_UINT(0, ut_primary_opens);
    reset_exit(); od_control.od_info_type = DOORSYS_DRWY;

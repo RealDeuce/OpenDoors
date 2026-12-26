@@ -107,6 +107,9 @@ func TestOperatorHooks(t *testing.T) {
 				}
 				balance = s.Caller.Minutes
 				var ok bool
+				if _, ready := od.LastWritebackError(); ready {
+					panic("early writeback")
+				}
 				saved, ok = od.LastExitInfo()
 				if !ok || saved.MinutesRemaining != balance || saved.Reason != od.ReasonExplicit || saved.Hangup {
 					panic("missing exit snapshot")
@@ -139,6 +142,9 @@ func TestOperatorHooks(t *testing.T) {
 			}))
 			if got, ok := od.LastExitInfo(); !ok || got != saved {
 				t.Fatal(got, ok)
+			}
+			if code, ok := od.LastWritebackError(); !ok || code != 0 {
+				t.Fatal(code, ok)
 			}
 			if balance != 60 {
 				t.Fatal(balance)

@@ -1566,7 +1566,7 @@ void ODWriteWildcat(BOOL hangup, time_t end)
 {
    FILE *input, *before, *after;
    BOOL ok;
-   if(!odHostControl) return;
+   if(!odHostControl) { od_control.od_error = ERR_FILEOPEN; return; }
    input = fopen(odWildcat.path,"rb");
    if(!input) { od_control.od_error = ERR_FILEOPEN; return; }
    before = tmpfile();

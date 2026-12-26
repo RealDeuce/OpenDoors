@@ -10029,6 +10029,20 @@
     },
     {
       "kind": "function",
+      "name": "od_get_writeback_error",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "lifecycle.defaults"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_gettext",
       "platforms": [
         "windows",

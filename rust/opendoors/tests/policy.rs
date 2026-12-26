@@ -78,6 +78,7 @@ fn child() -> Result<()> {
                 ..Default::default()
             })
             .init()?;
+        assert_eq!(door.writeback_error(), None);
         assert_eq!(door.exit_info(), None);
         assert_eq!(door.withheld_time()?, Duration::from_secs(40 * 60));
         drop(peer);
@@ -87,6 +88,7 @@ fn child() -> Result<()> {
                 assert_eq!(info.reason, opendoors::ExitReason::CarrierLost);
                 assert!(matches!(door.set_silent(false), Err(Error::SessionEnded)));
                 door.finish()?;
+                assert_eq!(opendoors::writeback_error(), Some(0));
                 assert_eq!(opendoors::exit_info(), Some(info));
                 println!("completed {case}");
                 return Ok(());

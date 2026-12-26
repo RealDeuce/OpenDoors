@@ -342,6 +342,12 @@ public:
             return std::nullopt;
         return detail::saved_exit;
     }
+    static std::optional<int> writeback_error() noexcept
+    {
+        const int code = od_get_writeback_error();
+        if (code < 0) return std::nullopt;
+        return code;
+    }
     void set_door_time_limit(std::chrono::seconds limit, std::chrono::seconds warning = {})
     {
         if (limit.count() < 0 || limit.count() > std::numeric_limits<DWORD>::max()

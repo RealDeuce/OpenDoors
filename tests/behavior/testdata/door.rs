@@ -832,6 +832,7 @@ fn main() -> Result<()> {
         }
     }
     d.finish()?;
+    assert_eq!(opendoors::writeback_error(), Some(0));
     let x = opendoors::exit_info().unwrap();
     if let Some((player, scores)) = held {
         assert!(matches!(lock("player.lck", Shared, 0), Err(Error::Timeout)));

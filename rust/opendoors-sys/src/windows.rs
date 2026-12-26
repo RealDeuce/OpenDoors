@@ -898,6 +898,7 @@ unsafe extern "system" {
     pub fn od_control_get() -> *mut tODControl;
 }
 unsafe extern "system" {
+    pub fn od_get_writeback_error() -> INT;
     pub fn od_get_exit_info() -> *const tODExitInfo;
 }
 unsafe extern "system" {

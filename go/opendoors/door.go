@@ -255,6 +255,25 @@ func (d *Door) ExitInfo() (ExitInfo, bool) {
 	return LastExitInfo()
 }
 
+// LastWritebackError returns the native error number from drop-file writeback.
+// The second result becomes true after accounting finishes, even on carrier loss.
+// Zero then means no failure, including when writeback was disabled.
+func LastWritebackError() (int, bool) {
+	code := native.WritebackError()
+	if code < 0 {
+		return 0, false
+	}
+	return code, true
+}
+
+// WritebackError reports the result even after ErrSessionEnded.
+func (d *Door) WritebackError() (int, bool) {
+	if d == nil || d.state == nil {
+		return 0, false
+	}
+	return LastWritebackError()
+}
+
 // SetSilent changes silent mode for subsequent local activity.
 // It does not create a display or repeat startup prompts.
 func (d *Door) SetSilent(silent bool) error {

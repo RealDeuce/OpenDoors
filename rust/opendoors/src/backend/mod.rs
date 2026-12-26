@@ -5,6 +5,6 @@ pub(crate) use v6::notify_hangup;
 pub(crate) use v6::WindowHandle;
 pub(crate) use v6::{
     character, cp437_byte, edit_multiline, encode, exit_info, fit_text, is_stream_socket,
-    split_before_init, with_window, BitmapHandle, ChatFlag, Console, Editor, FileTicket, Grid,
-    LocalSnapshot, SavedCaller, Session, Snapshot, Wait, HEADER_VERSION,
+    split_before_init, with_window, writeback_error, BitmapHandle, ChatFlag, Console, Editor,
+    FileTicket, Grid, LocalSnapshot, SavedCaller, Session, Snapshot, Wait, HEADER_VERSION,
 };

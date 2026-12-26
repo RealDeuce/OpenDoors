@@ -31,6 +31,8 @@ func ExitInfo() (uint8, int32, bool, int16, bool, bool) {
 		int16(info.minutes_remaining), info.ansi != 0, info.rip != 0
 }
 
+func WritebackError() int { return int(C.od_get_writeback_error()) }
+
 func SetDoorTimeLimit(limit, warning uint32) int {
 	return int(C.odgo_boolean(C.int(C.od_set_door_time_limit(C.DWORD(limit), C.DWORD(warning)))))
 }

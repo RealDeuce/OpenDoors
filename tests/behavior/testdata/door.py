@@ -557,6 +557,7 @@ if scenario == "lost":
     player.close()
     scores.close()
 
+assert door.writeback_error == 0
 x = exit_info()
 assert x is not None
 print(f"@exit {int(x.reason)}|{x.errorlevel}|{int(x.hangup)}|{x.minutes_remaining}|"

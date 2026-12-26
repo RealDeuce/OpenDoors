@@ -448,6 +448,25 @@ static char szDebugWorkString[500] = "";
 static tODExitInfo exitInfo;
 static BOOL bExitInfoReady;
 
+/* The before-exit snapshot precedes host accounting. Publish its result
+ * separately so a carrier loss cannot mask a failed return. */
+#ifdef ODPLAT_WIN32
+static volatile LONG writebackError = -1;
+#elif defined(ODPLAT_NIX)
+static _Atomic int writebackError = -1;
+#else
+static INT writebackError = -1;
+#endif
+
+ODAPIDEF INT ODCALL od_get_writeback_error(void)
+{
+#ifdef ODPLAT_WIN32
+   return (INT)InterlockedCompareExchange(&writebackError, -1, -1);
+#else
+   return writebackError;
+#endif
+}
+
 ODAPIDEF const tODExitInfo * ODCALL od_get_exit_info(void)
 {
    return bExitInfoReady ? &exitInfo : NULL;
@@ -524,6 +543,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
    BOOL bNestedAPI;
    BOOL bReturnToCaller;
    BOOL bWriteDropFiles;
+   INT16 priorError;
 #ifdef OD_THREAD_SUPPORT
    unsigned nSavedAPILevel;
 #endif
@@ -658,6 +678,8 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
    }
 
    ODRestoreOverrides();
+   priorError = od_control.od_error;
+   od_control.od_error = ERR_NONE;
    /* Preserve the full source field, including padding, unless the door
     * changed the legacy WORD. Do not alter the launch snapshot. */
    if(odWildcat.lines && !(od_control.od_disable & DIS_WRITEBACK))
@@ -1163,6 +1185,12 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
       if(odWriteState == &od_control) break;
       odWriteState = &od_control;
    }
+#ifdef ODPLAT_WIN32
+   InterlockedExchange(&writebackError, od_control.od_error);
+#else
+   writebackError = od_control.od_error;
+#endif
+   if(od_control.od_error == ERR_NONE) od_control.od_error = priorError;
    odWriteState = NULL;
    if(initialProjection) fclose(initialProjection);
    initialProjection = NULL;

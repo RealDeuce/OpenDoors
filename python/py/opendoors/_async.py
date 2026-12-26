@@ -210,6 +210,11 @@ class AsyncDoor:
     notify_hangup = staticmethod(Door.notify_hangup)
 
     @property
+    def writeback_error(self) -> int | None:
+        """Read the return status without scheduling work."""
+        return self._owner.door.writeback_error
+
+    @property
     def exit_info(self) -> ExitInfo | None:
         """Read the saved snapshot without entering the worker."""
         return self._owner.door.exit_info

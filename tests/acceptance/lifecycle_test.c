@@ -7,6 +7,7 @@ static int sleep_kernel_calls;
 
 static void ODCALLBACK BeforeExit(void)
 {
+   if(od_get_writeback_error() != -1) ++before_exit_calls;
    observed = od_get_exit_info();
    ++before_exit_calls;
    od_control.od_noexit = TRUE;
@@ -167,6 +168,7 @@ int main(int argc, char **argv)
    }
    OD_TEST_CHECK(kernel_exit_calls == 1);
    OD_TEST_CHECK(before_exit_calls == 1);
+   OD_TEST_CHECK(od_get_writeback_error() == ERR_NONE);
    OD_TEST_CHECK(observed != NULL && observed == od_get_exit_info());
    OD_TEST_CHECK(observed->reason == OD_EXIT_EXPLICIT && observed->errorlevel == 23);
    OD_TEST_CHECK(!observed->hangup && observed->ansi && !observed->rip);

@@ -627,6 +627,7 @@ function	od_free_split_cmd_line	windows,unix,dos16,dos32	adapter	Native command 
 function	od_get_answer	windows,unix,dos16,dos32	adapter	Legacy byte queue and choices	check_abi.py,input.rs
 function	od_get_cursor	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
 function	od_get_dropfile_path	windows,unix,dos16,dos32	adapter	Drop file path	check_abi.py,caller.rs
+function	od_get_writeback_error	windows,unix,dos16,dos32	adapter	Shutdown accounting	check_abi.py,policy.rs
 function	od_get_exit_info	windows,unix,dos16,dos32	adapter	Shutdown snapshot	check_abi.py,policy.rs
 function	od_get_input	windows,unix,dos16,dos32	adapter	Session clock and translated or raw events	check_abi.py,input.rs
 function	od_get_input_until	windows,unix,dos16,dos32	adapter	Session clock and translated or raw events	check_abi.py,input.rs

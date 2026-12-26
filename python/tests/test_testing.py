@@ -101,6 +101,28 @@ class Callers(unittest.TestCase):
             self.assertTrue(result.stderr.startswith(b"!" * 200000))
             self.assertFalse(list(Path(directory).glob("*.drp")))
 
+    def test_stale_return_after_disconnect(self):
+        child = program("""
+            import sys
+            from pathlib import Path
+            from opendoors import Door, ExitReason, SessionEnded
+            try:
+                with Door.from_args(silent=True) as d:
+                    assert d.writeback_error is None
+                    Path(sys.argv[2]).write_bytes(b"replacement")
+                    d.print("Ready")
+                    d.read_char()
+            except SessionEnded:
+                assert d.exit_info.reason == ExitReason.CARRIER_LOST
+                assert d.writeback_error
+            else:
+                raise AssertionError("expected disconnect")
+        """)
+        result = run_door(child + ["--drop", "{drop}", "--socket", "{handle}"],
+                          [(b"Ready", None)], drop_format="wildcat")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.returned_drop, b"replacement")
+
     def test_door_sys(self):
         child = program("""
             from opendoors import Door

@@ -860,6 +860,9 @@ func main() {
 		check(held.Close())
 		check(other.Close())
 	}
+	if code, ok := od.LastWritebackError(); !ok || code != 0 {
+		panic("writeback")
+	}
 	x, ok := od.LastExitInfo()
 	if !ok {
 		panic("no snapshot")

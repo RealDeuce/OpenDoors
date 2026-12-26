@@ -64,6 +64,12 @@ static EXITING: AtomicBool = AtomicBool::new(false);
 
 static EXIT_INFO: std::sync::OnceLock<crate::ExitInfo> = std::sync::OnceLock::new();
 
+pub(crate) fn writeback_error() -> Option<i32> {
+    // SAFETY: This only loads the process-wide atomic result.
+    let code = unsafe { sys::od_get_writeback_error() };
+    (code >= 0).then_some(code)
+}
+
 pub(crate) fn exit_info() -> Option<crate::ExitInfo> {
     EXIT_INFO.get().copied()
 }
