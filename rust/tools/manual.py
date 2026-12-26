@@ -158,7 +158,10 @@ def check_rustdoc(root, pages):
     target = os.environ.get("CARGO_BUILD_TARGET")
     windows = "windows" in target.split("-") if target else os.name == "nt"
     if windows:
-        manual.difference_update({"Door::notify_hangup", "DoorBuilder::host_managed_sighup"})
+        manual.difference_update({
+            "Door::notify_hangup", "DoorBuilder::host_managed_sighup",
+            "DoorBuilder::local_stdio", "DoorBuilder::disconnect_on_eof",
+        })
 
     compiled = set()
     for page in root.glob("*.*.html"):
