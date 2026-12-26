@@ -53,6 +53,21 @@ class Callers(unittest.TestCase):
             self.assertTrue(result.stderr.startswith(b"!" * 200000))
             self.assertFalse(list(Path(directory).glob("*.drp")))
 
+    def test_door32_accounts(self):
+        child = program("""
+            import sys
+            from pathlib import Path
+            line = Path(sys.argv[1]).read_bytes().splitlines()[4]
+            assert line == sys.argv[2].encode("ascii"), line
+        """)
+        for account, expected in [(None, "7"), ("", ""), ("0", "0"), ("00017", "00017")]:
+            run = run_door([*child, "{drop}", expected], node=7,
+                           drop_format="door32", user_id=account)
+            self.assertEqual(run.returncode, 0, run.stderr)
+        for invalid in (" ", "7\n", "-1", "2147483648"):
+            with self.assertRaises(ValueError):
+                run_door(child, drop_format="door32", user_id=invalid)
+
     def test_door32(self):
         child = program("""
             import os, sys

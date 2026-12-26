@@ -188,7 +188,8 @@ def run_door(command: Sequence[str | os.PathLike[str]],
 
     With drop_format="door32", use {drop} and {handle} as whole arguments
     for the type-2 DOOR32.SYS path and inherited socket number. Optional
-    extensions append CP437 lines. Reply supports timed and synchronized sends.
+    A blank user_id writes an empty account line. None uses the node.
+    Extensions append CP437 lines. Reply supports timed and synchronized sends.
 
     Wait for each literal byte prompt in order, then send the response bytes.
     None as the last response disconnects. One timeout covers the exchange
@@ -218,11 +219,12 @@ def run_door(command: Sequence[str | os.PathLike[str]],
     if telnet:
         if encoding != "IBM437" or (columns, rows) != (80, 25):
             raise ValueError("DOOR32 uses IBM437 and has no size fields")
-        if not user_id.isascii() or not user_id.isdecimal() or int(user_id) > 2147483647:
-            raise ValueError("DOOR32 requires a numeric account in 0..2147483647")
+        if user_id != "" and (not user_id.isascii() or not user_id.isdecimal()
+                              or int(user_id) > 2147483647):
+            raise ValueError("DOOR32 requires a blank account or a number in 0..2147483647")
         if cwd is not None and "{drop}" not in command:
             raise ValueError("pass {drop} to locate DOOR32.SYS outside cwd")
-    for text in (user, user_id):
+    for text in ((user,) if telnet else (user, user_id)):
         if not text or text != text.strip() or any(ord(c) < 32 or 127 <= ord(c) < 160 for c in text):
             raise ValueError("use nonempty single-line caller fields without surrounding whitespace")
     for value, minimum in ((node, 1), (security, 0), (columns, 1), (rows, 1)):

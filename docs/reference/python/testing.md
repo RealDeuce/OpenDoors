@@ -102,8 +102,11 @@ the opening Telnet DO STATUS. Use `{drop}` when supplying `cwd`. Otherwise
 the child can also discover `door32.sys` in its private directory.
 
 The record uses CP437, 38400 baud, 45 minutes and the same name for both
-name fields. The account number defaults to the node. Supply decimal digits
-in 0 through 2147483647. DOOR32 cannot specify geometry or UTF-8, so leave
+name fields. Omitting `user_id` or passing `None` uses the node. Supply
+decimal digits in 0 through 2147483647 to set the account. Pass `user_id=""`
+for an empty fifth line, distinct from `user_id="0"`. This fixture does
+not relax the application's inspection policy. BBSDEV still requires a
+nonempty ID. DOOR32 cannot specify geometry or UTF-8, so leave
 the dimension and encoding arguments at their defaults. Optional
 `extensions` append CP437 strings after line 11, each terminated with CRLF.
 Blank lines are permitted. Embedded CR, LF and NUL are rejected. Only
