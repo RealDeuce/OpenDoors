@@ -1001,6 +1001,7 @@ nav:
                   - DoorBuilder::node: reference/rust/DoorBuilder-node.md
                   - DoorBuilder::enable: reference/rust/DoorBuilder-enable.md
                   - DoorBuilder::disable: reference/rust/DoorBuilder-disable.md
+                  - DoorBuilder::disconnect_on_eof: reference/rust/DoorBuilder-disconnect_on_eof.md
                   - DoorBuilder::local_stdio: reference/rust/DoorBuilder-local_stdio.md
                   - DoorBuilder::initial_rip_clear: reference/rust/DoorBuilder-initial_rip_clear.md
                   - DoorBuilder::drop_file_writeback: reference/rust/DoorBuilder-drop_file_writeback.md

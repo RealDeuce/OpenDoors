@@ -545,9 +545,13 @@ Leave primary and companion files untouched on exit, including disconnect and ti
 
 Skip only the initial RIP screen clear. Detection, reported capabilities and subsequent output remain enabled.
 
+### `DIS_KEEP_ON_EOF`
+
+On Unix stdio, disconnect after EOF once the input queue and decoder are empty. This applies even in local mode or with carrier detection disabled. It leaves modem detection, session classification and descriptor ownership unchanged.
+
 ### `DIS_REMOTE_STDIO`
 
-Treat an existing Unix stdio connection as local before registering the session. Keep its stream, numbered port, node and caller. EOF no longer implies carrier loss. Inherited descriptors remain open and caller-owned. A DOOR32 type-1 endpoint may be a raw stream socket when the file supplies the connection. Forced ports, explicit socket overrides, Telnet and other platforms are incompatible.
+Treat an existing Unix stdio connection as local before registering the session. Keep its stream, numbered port, node and caller. By default EOF leaves the local session active. Inherited descriptors remain open and caller-owned. A DOOR32 type-1 endpoint may be a raw stream socket when the file supplies the connection. Forced ports, explicit socket overrides, Telnet and other platforms are incompatible.
 
 ## BBS event status
 

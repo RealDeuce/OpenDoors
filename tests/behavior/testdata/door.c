@@ -145,7 +145,9 @@ int main(int argc, char **argv)
    assert(od_set_dropfile_path(argv[1]));
    if(!strcmp(policy, "primary")) od_control.od_disable |= DIS_WILDCAT;
    if(!strncmp(policy, "readonly", 8)) od_control.od_disable |= DIS_WRITEBACK | DIS_RIP_CLEAR;
-   if(!strcmp(policy, "local-stream")) od_control.od_disable |= DIS_REMOTE_STDIO | DIS_WRITEBACK;
+   if(!strcmp(policy, "local-eof"))
+      od_control.od_disable |= DIS_REMOTE_STDIO | DIS_WRITEBACK | DIS_KEEP_ON_EOF;
+   else if(!strcmp(policy, "local-stream")) od_control.od_disable |= DIS_REMOTE_STDIO | DIS_WRITEBACK;
    else if(!strcmp(scenario, "stdio")) assert(od_set_port(0));
    if(!strcmp(scenario, "telnet") || !strcmp(scenario,"page-binary"))
       assert(od_set_telnet_binary_fallback(TRUE, TRUE));
@@ -166,7 +168,7 @@ int main(int argc, char **argv)
    strcpy(od_control.system_name, "Test BBS");
    strcpy(od_control.user_location, "Portland");
    od_control.user_timelimit = 20;
-   od_control.od_node = notify || !strcmp(policy, "local-stream") ? 7 : 0;
+   od_control.od_node = notify || !strncmp(policy, "local-", 6) ? 7 : 0;
    od_control.user_security = 0;
    if(!strcmp(scenario, "identity"))
    {
@@ -782,7 +784,7 @@ int main(int argc, char **argv)
       assert(!od_get_key(TRUE));
       assert(od_get_exit_info());
    }
-   else if(lost || notify)
+   else if(lost || notify || !strcmp(policy, "local-eof"))
    {
       while(!od_get_exit_info()) od_kernel();
       assert(!od_set_silent(FALSE));

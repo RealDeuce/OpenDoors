@@ -204,6 +204,8 @@ func main() {
 			s.Options.Disabled |= od.DisableWildcat
 		case "readonly", "readonly-lost", "readonly-limit":
 			s.Options.Disabled |= od.DisableWriteback | od.DisableRIPClear
+		case "local-eof":
+			s.Options.Disabled |= od.DisableRemoteStdio | od.DisableWriteback | od.DisableKeepOnEOF
 		case "local-stream":
 			s.Options.Disabled |= od.DisableRemoteStdio | od.DisableWriteback
 		}
@@ -807,7 +809,7 @@ func main() {
 			if _, err := d.ReadKey(); !errors.Is(err, od.ErrSessionEnded) {
 				panic(fmt.Sprintf("read after expiry: %v", err))
 			}
-		} else if scenario == "lost" || scenario == "notify" {
+		} else if scenario == "lost" || scenario == "notify" || policy == "local-eof" {
 			for {
 				if err := d.Poll(); err != nil {
 					if !errors.Is(err, od.ErrSessionEnded) {

@@ -1204,6 +1204,14 @@ static void local_stdio_eof_keeps_the_display_active(void)
    utt_od_kernel();
    UT_ASSERT_EQ_UINT(0, ut_shutdown_calls);
    UT_ASSERT_EQ_UINT(1, ut_time_update_calls);
+   od_control.od_disable = DIS_KEEP_ON_EOF | DIS_CARRIERDETECT;
+   ut_exhausted = FALSE;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(0, ut_shutdown_calls);
+   ut_exhausted = TRUE;
+   utt_od_kernel();
+   UT_ASSERT_EQ_UINT(1, ut_shutdown_calls);
+   UT_ASSERT_EQ_UINT(ERRORLEVEL_NOCARRIER, ut_shutdown_reason);
    od_control.od_force_local = FALSE;
    ut_eof = ut_exhausted = FALSE;
 }

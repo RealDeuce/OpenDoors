@@ -146,7 +146,7 @@ function	caller	Source fields before initialization and overrides	od_get_dropfil
 function	caller	Typed transport before overrides	od_get_dropfile_transport
 type	caller	Source fields before initialization and overrides	tODDropSource
 type	caller	Typed transport before overrides	tODTransport
-constant	caller	Independent startup and writeback switches	DIS_WILDCAT DIS_WRITEBACK DIS_RIP_CLEAR DIS_REMOTE_STDIO
+constant	caller	Independent startup and writeback switches	DIS_WILDCAT DIS_WRITEBACK DIS_RIP_CLEAR DIS_REMOTE_STDIO DIS_KEEP_ON_EOF
 function	lifecycle	Set an absolute door deadline	od_set_door_deadline
 function	lifecycle	Remove a runtime deadline	od_clear_door_deadline
 function	lifecycle	Copy custom door warning and expiry messages	od_set_door_messages

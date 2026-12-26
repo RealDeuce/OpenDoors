@@ -472,11 +472,12 @@ ODAPIDEF void ODCALL od_kernel(void)
             if(od_control.od_user_keyboard_on)
                ODInQueueCancelReservedEvent(hODInputQueue);
 #ifdef ODPLAT_NIX
-            /* A forced local session can have a nonzero baud rate.
-             * It can still use stdout after stdin reaches EOF. */
+            /* Local callers can keep using stdout after stdin closes.
+             * An explicit EOF policy is independent of modem carrier. */
             if(InputResult == kODRCEndOfFile
-               && !od_control.od_force_local
-               && !(od_control.od_disable & DIS_CARRIERDETECT)
+               && ((od_control.od_disable & DIS_KEEP_ON_EOF)
+                  || (!od_control.od_force_local
+                     && !(od_control.od_disable & DIS_CARRIERDETECT)))
                && ODInputExhausted())
             {
                ODKrnlForceOpenDoorsShutdown(ERRORLEVEL_NOCARRIER);

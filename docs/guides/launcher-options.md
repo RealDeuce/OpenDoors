@@ -139,6 +139,7 @@ methods and Python accepts the same names as keyword arguments.
 | [`DIS_WILDCAT`](../reference/constants/session.md#dis_wildcat) | `wildcat` | `DisableWildcat` | [`wildcat_companions(false)`](../reference/rust/DoorBuilder-wildcat_companions.md) | `wildcat_companions=False` |
 | [`DIS_WRITEBACK`](../reference/constants/session.md#dis_writeback) | `writeback` | `DisableWriteback` | [`drop_file_writeback(false)`](../reference/rust/DoorBuilder-drop_file_writeback.md) | `drop_file_writeback=False` |
 | [`DIS_RIP_CLEAR`](../reference/constants/session.md#dis_rip_clear) | `rip_clear` | `DisableRIPClear` | [`initial_rip_clear(false)`](../reference/rust/DoorBuilder-initial_rip_clear.md) | `initial_rip_clear=False` |
+| [`DIS_KEEP_ON_EOF`](../reference/constants/session.md#dis_keep_on_eof) | `keep_on_eof` | `DisableKeepOnEOF` | [`disconnect_on_eof(true)`](../reference/rust/DoorBuilder-disconnect_on_eof.md) | `disconnect_on_eof=True` |
 | [`DIS_REMOTE_STDIO`](../reference/constants/session.md#dis_remote_stdio) | `remote_stdio` | `DisableRemoteStdio` | [`local_stdio(true)`](../reference/rust/DoorBuilder-local_stdio.md) | `local_stdio=True` |
 
 For example, a Unix door with a legacy numbered port in its caller

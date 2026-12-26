@@ -109,6 +109,17 @@ pub fn configure(
             return Err(crate::Unsupported::new_err("local_stdio requires Unix"));
         }
     }
+    if let Some(v) = opts.get_item("disconnect_on_eof")? {
+        let enabled = bool::read(&v)?;
+        #[cfg(unix)]
+        {
+            b = b.disconnect_on_eof(enabled);
+        }
+        #[cfg(not(unix))]
+        if enabled {
+            return Err(crate::Unsupported::new_err("disconnect_on_eof requires Unix"));
+        }
+    }
     if let Some(v) = opts.get_item("host_managed_sighup")? {
         let enabled = bool::read(&v)?;
         #[cfg(unix)]

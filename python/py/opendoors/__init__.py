@@ -1393,6 +1393,7 @@ class _Startup(TypedDict, total=False):
     drop_file_writeback: bool
     initial_rip_clear: bool
     local_stdio: bool
+    disconnect_on_eof: bool
     host_managed_sighup: bool
     copyright: str
     legacy: LegacySettings

@@ -909,6 +909,7 @@ typedef void(ODFAR OD_PERSONALITY_PROC)(BYTE);
 #define DIS_WRITEBACK             0x0800
 #define DIS_RIP_CLEAR             0x1000
 #define DIS_REMOTE_STDIO          0x2000
+#define DIS_KEEP_ON_EOF           0x4000  /* Unix stdio: disconnect after final input */
 
 /* Fields captured by od_set_overrides() before initialization. */
 #define OD_OVERRIDE_USERNAME       0x0001

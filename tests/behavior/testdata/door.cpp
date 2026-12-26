@@ -87,7 +87,9 @@ try {
     if (policy == "primary") builder.set(fields::disable, disabled_features(feature::wildcat));
     if (policy.starts_with("readonly"))
         builder.set(fields::disable, disabled_features(feature::writeback) | feature::rip_clear);
-    if (policy == "local-stream")
+    if (policy == "local-eof")
+        builder.set(fields::disable, disabled_features(feature::remote_stdio) | feature::writeback | feature::keep_on_eof);
+    else if (policy == "local-stream")
         builder.set(fields::disable, disabled_features(feature::remote_stdio) | feature::writeback);
     else if (scenario == "stdio") builder.port(0);
     std::string chat_events;
@@ -551,7 +553,7 @@ try {
         } catch (const error& e) {
             if (e.code() != errc::session_ended) throw;
         }
-    } else if (scenario == "lost" || scenario == "notify") {
+    } else if (scenario == "lost" || scenario == "notify" || policy == "local-eof") {
         try {
             for (;;) d.poll();
         } catch (const error& e) {

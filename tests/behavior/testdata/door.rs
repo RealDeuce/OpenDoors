@@ -83,8 +83,11 @@ fn main() -> Result<()> {
         builder = builder.wildcat_companions(false);
     } else if policy.starts_with("readonly") {
         builder = builder.drop_file_writeback(false).initial_rip_clear(false);
-    } else if policy == "local-stream" {
-        builder = builder.local_stdio(true).drop_file_writeback(false);
+    } else if policy.starts_with("local-") {
+        builder = builder
+            .local_stdio(true)
+            .disconnect_on_eof(policy == "local-eof")
+            .drop_file_writeback(false);
     } else if scenario == "stdio" {
         builder = builder.port(0);
     }
@@ -787,7 +790,7 @@ fn main() -> Result<()> {
             d.set_time_remaining(Duration::ZERO)?;
         }
         assert!(matches!(d.read_key(), Err(Error::SessionEnded)));
-    } else if scenario == "lost" || scenario == "notify" {
+    } else if scenario == "lost" || scenario == "notify" || policy == "local-eof" {
         loop {
             match d.poll() {
                 Err(Error::SessionEnded) => break,

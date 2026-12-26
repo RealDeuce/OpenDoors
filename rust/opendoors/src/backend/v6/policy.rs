@@ -70,6 +70,10 @@ pub(super) unsafe fn startup(ptr: *mut sys::tODControl, config: &DoorBuilder) {
         if config.local_stdio == Some(true) {
             (*ptr).od_disable |= sys::DIS_REMOTE_STDIO as u16;
         }
+        #[cfg(unix)]
+        if config.disconnect_on_eof {
+            (*ptr).od_disable |= sys::DIS_KEEP_ON_EOF as u16;
+        }
         for &(feature, on) in &config.features {
             (*ptr).od_disable = toggle((*ptr).od_disable, feature, on);
         }

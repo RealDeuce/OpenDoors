@@ -59,8 +59,8 @@ if policy == "primary":
     options.update(wildcat_companions=False)
 if policy.startswith("readonly"):
     options.update(drop_file_writeback=False, initial_rip_clear=False)
-if policy == "local-stream":
-    options = dict(local_stdio=True, drop_file_writeback=False)
+if policy.startswith("local-"):
+    options = dict(local_stdio=True, disconnect_on_eof=policy == "local-eof", drop_file_writeback=False)
 if scenario == "chat":
     chat_events = []
 
@@ -515,7 +515,7 @@ with config as door:
             pass
         else:
             raise AssertionError("expected shutdown during read")
-    elif scenario in ("lost", "notify"):
+    elif scenario in ("lost", "notify") or policy == "local-eof":
         try:
             while True:
                 door.poll()

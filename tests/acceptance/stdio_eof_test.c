@@ -17,11 +17,12 @@ int main(int argc, char **argv)
    tODInputEvent event;
    DWORD seconds;
    WORD ms;
-   BOOL manual, tribbs, numbered, local, serial;
+   BOOL manual, tribbs, numbered, local, serial, disconnect;
 
    OD_TEST_CHECK(argc == 2);
    numbered = !strncmp(argv[1], "numbered", 8);
-   serial = !strcmp(argv[1], "serial");
+   disconnect = !strcmp(argv[1], "serial_disconnect");
+   serial = disconnect || !strcmp(argv[1], "serial");
    local = serial || !strcmp(argv[1], "numbered_local");
    tribbs = numbered || strcmp(argv[1], "tribbs") == 0;
    manual = strcmp(argv[1], "manual") == 0;
@@ -54,6 +55,7 @@ int main(int argc, char **argv)
    od_control.od_disable = DIS_NAME_PROMPT | DIS_TIMEOUT | DIS_BPS_SETTING
       | DIS_LOCAL_INPUT;
    if(local) od_control.od_disable |= DIS_REMOTE_STDIO;
+   if(disconnect) od_control.od_disable |= DIS_KEEP_ON_EOF | DIS_CARRIERDETECT;
    if(manual) od_control.od_disable |= DIS_CARRIERDETECT;
    od_control.od_silent_mode = TRUE;
    od_control.od_nocopyright = TRUE;
@@ -89,8 +91,8 @@ int main(int argc, char **argv)
    if(serial)
    {
       int i, values[3];
-      OD_TEST_CHECK(exits == 0);
-      od_exit(0, FALSE);
+      OD_TEST_CHECK(exits == (unsigned)disconnect);
+      if(!disconnect) od_exit(0, FALSE);
       OD_TEST_CHECK(fcntl(fd[0], F_GETFD) >= 0);
       close(fd[0]);
       drop = fopen("door32.sys", "r");

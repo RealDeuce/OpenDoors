@@ -295,6 +295,14 @@ impl DoorBuilder {
         self.local_stdio = Some(enabled);
         self
     }
+    /// Disconnect after Unix stdio EOF and the last buffered input, even
+    /// for local sessions or when carrier detection is disabled.
+    /// False retains the default policy for the connection.
+    #[cfg(unix)]
+    pub fn disconnect_on_eof(mut self, enabled: bool) -> Self {
+        self.disconnect_on_eof = enabled;
+        self
+    }
     /// Usable entries, excluding the native ring's extra slot. Range 1..=65534.
     pub fn input_capacity(mut self, capacity: u16) -> Self {
         self.capacity = Some(capacity);

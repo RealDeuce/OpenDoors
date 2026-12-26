@@ -41,6 +41,7 @@ CASES = [
     ("readonly-lost", "rip", False, 20, 27),
     ("readonly-limit", "off", False, 20, 22),
     ("local-stream", "off", False, 20, 45),
+    ("local-eof", "off", False, 20, 45),
     ("local-raw", "off", False, 20, 45),
     ("local-serial", "off", False, 20, 45),
     ("limit", "off", False, 20, 40),
@@ -279,6 +280,8 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder, policy, serial):
                 equal("holder shutdown", holder.returncode, 0)
             if scenario == "lost":
                 peer.close()
+            elif policy == "local-eof":
+                peer.shutdown(socket.SHUT_WR)
             elif serial:
                 os.write(peer.fileno(), keys)
             elif stdio:
@@ -322,10 +325,11 @@ def exercise(language, program, case, root):
         assert trace.count(b"38;5;213;48;5;4m\xe2\x99\x94") == 1, trace
         return
     policy = scenario if scenario in ("primary", "readonly", "readonly-lost", "readonly-limit", "local-stream") else ""
-    serial = scenario in ("local-serial", "local-raw")
-    raw = scenario == "local-raw"
+    eof = scenario == "local-eof"
+    raw = eof or scenario == "local-raw"
+    serial = raw or scenario == "local-serial"
     if serial:
-        scenario, policy = "stdio", "local-stream"
+        scenario, policy = "stdio", "local-eof" if eof else "local-stream"
         path, record = dropfile(root, "legacy")
     elif policy:
         path, record = dropfile(root, "gap")
@@ -364,7 +368,7 @@ def exercise(language, program, case, root):
         if language == "C":
             args = [path, fd, graphics, str(int(utf8))]
         else:
-            args = ["--silent", "--drop", path, "--node", ("7" if scenario == "notify" or policy == "local-stream" else "0"), "--time-left", "20",
+            args = ["--silent", "--drop", path, "--node", ("7" if scenario == "notify" or policy.startswith("local-") else "0"), "--time-left", "20",
                     "--security", "0",
                     "--location", "Portland", "--bbs-name", "Test BBS", "--graphics", graphics]
             if scenario in ("legacy", "telnet", "page-binary"):
@@ -386,7 +390,7 @@ def exercise(language, program, case, root):
     name = "Guest" if utf8 else "Caller"
     lost = scenario == "lost"
     node = {"stdio": 0, "notify": 7}.get(scenario, 1)
-    if policy == "local-stream":
+    if policy.startswith("local-"):
         node = 7
     dimensions = "100|23" if scenario == "geometry" else "100|40"
     if scenario == "identity":
@@ -404,9 +408,11 @@ def exercise(language, program, case, root):
         # od_input_str uses the historical LF filter. Decoded editors accept LF.
         line = "ab" if language == "C" else "a"
         expected.append("@lf " + line)
-    if not lost and scenario not in ("deadline", "idle", "expired", "limit", "hostcut"):
+    if not lost and not eof and scenario not in ("deadline", "idle", "expired", "limit", "hostcut"):
         expected.append("@answer P")
     cause = {"deadline": 6, "limit": 6, "hostcut": 3, "lost": 1, "notify": 1, "expired": 3, "idle": 4}.get(scenario, 0)
+    if eof:
+        cause = 1
     level = 3 if cause == 6 else cause
     expected.append(f"@exit {cause}|{level}|{int(cause == 4)}|{restored}|{bits[0]}{bits[2]}")
     equal("public observations", seen, expected)
@@ -521,7 +527,7 @@ def exercise(language, program, case, root):
     if scenario == "services":
         equal("log message", (root / "session.log").read_bytes().count(b"Vote recorded 100%"), 1)
         equal("shell command", (root / "child.txt").read_bytes(), b"audit")
-    if policy and policy != "local-stream":
+    if policy and not policy.startswith("local-"):
         equal("companion unchanged", sidecar.read_bytes(), extra)
     if policy == "primary":
         equal("primary writeback", path.read_text().splitlines()[9], "CALLER")

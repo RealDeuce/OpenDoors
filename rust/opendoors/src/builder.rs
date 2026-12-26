@@ -93,6 +93,8 @@ pub struct DoorBuilder {
     pub(crate) initial_rip_clear: Option<bool>,
     #[cfg(unix)]
     pub(crate) local_stdio: Option<bool>,
+    #[cfg(unix)]
+    pub(crate) disconnect_on_eof: bool,
     pub(crate) features: Vec<(crate::Feature, bool)>,
     pub(crate) exit: crate::ExitPolicy,
     pub(crate) capacity: Option<u16>,

@@ -321,7 +321,7 @@ if(UNIX)
             RESOURCE_LOCK opendoors-dropfiles TIMEOUT 5
             ENVIRONMENT "BBSDEV_DRP=${CMAKE_CURRENT_BINARY_DIR}/pipe.drp;OPENDOORS_LOCAL_DISPLAY=off")
     endforeach()
-    foreach(mode tribbs numbered numbered_local serial)
+    foreach(mode tribbs numbered numbered_local serial serial_disconnect)
         opendoors_acceptance_test(stdio_eof_${mode} stdio_eof_test.c ${mode})
         set_tests_properties(acceptance.stdio_eof_${mode} PROPERTIES
             RESOURCE_LOCK opendoors-dropfiles TIMEOUT 5

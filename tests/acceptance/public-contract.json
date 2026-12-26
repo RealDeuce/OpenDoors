@@ -1649,6 +1649,19 @@
     },
     {
       "kind": "constant",
+      "name": "DIS_KEEP_ON_EOF",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
       "name": "DIS_LOCAL_INPUT",
       "platforms": [
         "windows",

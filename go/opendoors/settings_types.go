@@ -310,6 +310,7 @@ const (
 	DisableWriteback   // Leave all primary and companion updates to the door.
 	DisableRIPClear    // Keep RIP capabilities but omit the startup clear.
 	DisableRemoteStdio // Unix only. Classify the standard streams as local.
+	DisableKeepOnEOF   // Unix stdio only. Disconnect after draining input even for local callers.
 )
 
 // CommunicationMethod identifies the session transport.
