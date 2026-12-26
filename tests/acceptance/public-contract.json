@@ -4260,6 +4260,84 @@
     },
     {
       "kind": "constant",
+      "name": "OD_TIME_BBS",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_TIME_DOOR",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_TIME_ERROR",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_TIME_HOST",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_TIME_STARTUP",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
+      "name": "OD_TIME_UNLIMITED",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
       "name": "OD_VERSION",
       "platforms": [
         "windows",
@@ -8879,6 +8957,20 @@
     },
     {
       "kind": "function",
+      "name": "od_clear_door_deadline",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "lifecycle.defaults"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_clear_keybuffer",
       "platforms": [
         "windows",
@@ -9057,6 +9149,20 @@
       "evidence": [
         "symbols.exports",
         "input.interactive"
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "od_effective_time",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "lifecycle.defaults"
       ]
     },
     {
@@ -10085,6 +10191,34 @@
       "evidence": [
         "symbols.exports",
         "terminal.screen"
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "od_set_door_deadline",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "lifecycle.defaults"
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "od_set_door_messages",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "lifecycle.defaults"
       ]
     },
     {

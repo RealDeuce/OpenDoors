@@ -395,11 +395,22 @@ try {
         std::cerr << "@answer " << d.answer("PQ") << '\n';
         door::notify_hangup();
     }
-    if (scenario == "limit" || scenario == "hostcut") {
+    if (scenario == "deadline") {
+        d.set_door_messages({}, "Done!");
+        try { d.set_door_deadline(0ms); return 5; }
+        catch (const error& e) { if (e.code() != errc::session_ended) throw; }
+    } else if (scenario == "limit" || scenario == "hostcut") {
         bool limit = scenario == "limit";
         d.set_door_time_limit(10s);
-        d.set_door_time_limit(0s);
-        d.set_door_time_limit(limit ? 2s : 10s, 1s);
+        d.clear_door_deadline();
+        assert(d.effective_time().source == (limit ? time_source::startup : time_source::host));
+        if (!policy.empty()) {
+            d.set_door_messages("5% left", "Out!");
+            d.set_door_deadline(d.elapsed() + 2s, 1s);
+        } else d.set_door_time_limit(limit ? 2s : 10s, 1s);
+        auto budget = d.effective_time();
+        assert(budget.source == (limit ? time_source::door : time_source::host));
+        assert(budget.remaining == (limit ? 2s : 1s));
         assert(std::get<std::chrono::minutes>(d.time_remaining()) == (limit ? 20min : 1min));
         if (limit) d.set_time_remaining(15min);
         try {

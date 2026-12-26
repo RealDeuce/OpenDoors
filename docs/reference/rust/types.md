@@ -10,7 +10,7 @@ These names are exported by `opendoors`. Field types follow the field name. For 
 
 Executor-independent asynchronous access to a single [`Door`](#door).  Enable the `async` feature. Construct the session and any non-Send hooks inside [`AsyncDoor::open`](AsyncDoor-open.md). The worker polls the kernel while the application awaits other work. Dropping the handle requests background cleanup. Await [`AsyncDoor::finish`](AsyncDoor-finish.md) to observe shutdown errors.
 
-Methods · [`call`](AsyncDoor-call.md) · [`clear_input`](AsyncDoor-clear_input.md) · [`clear_screen`](AsyncDoor-clear_screen.md) · [`connection`](AsyncDoor-connection.md) · [`drain_notifications`](AsyncDoor-drain_notifications.md) · [`elapsed`](AsyncDoor-elapsed.md) · [`exit_info`](AsyncDoor-exit_info.md) · [`finish`](AsyncDoor-finish.md) · [`hangup`](AsyncDoor-hangup.md) · [`inactivity`](AsyncDoor-inactivity.md) · [`open`](AsyncDoor-open.md) · [`poll`](AsyncDoor-poll.md) · [`poll_event`](AsyncDoor-poll_event.md) · [`poll_input`](AsyncDoor-poll_input.md) · [`print`](AsyncDoor-print.md) · [`print_literal`](AsyncDoor-print_literal.md) · [`println`](AsyncDoor-println.md) · [`read_event`](AsyncDoor-read_event.md) · [`read_event_timeout`](AsyncDoor-read_event_timeout.md) · [`read_event_until`](AsyncDoor-read_event_until.md) · [`read_key`](AsyncDoor-read_key.md) · [`read_line`](AsyncDoor-read_line.md) · [`reset_inactivity`](AsyncDoor-reset_inactivity.md) · [`set_door_time_limit`](AsyncDoor-set_door_time_limit.md) · [`set_silent`](AsyncDoor-set_silent.md) · [`shutdown`](AsyncDoor-shutdown.md) · [`sleep`](AsyncDoor-sleep.md) · [`system`](AsyncDoor-system.md) · [`terminal`](AsyncDoor-terminal.md) · [`time_remaining`](AsyncDoor-time_remaining.md) · [`user`](AsyncDoor-user.md)
+Methods · [`call`](AsyncDoor-call.md) · [`clear_door_deadline`](AsyncDoor-clear_door_deadline.md) · [`clear_input`](AsyncDoor-clear_input.md) · [`clear_screen`](AsyncDoor-clear_screen.md) · [`connection`](AsyncDoor-connection.md) · [`drain_notifications`](AsyncDoor-drain_notifications.md) · [`effective_time`](AsyncDoor-effective_time.md) · [`elapsed`](AsyncDoor-elapsed.md) · [`exit_info`](AsyncDoor-exit_info.md) · [`finish`](AsyncDoor-finish.md) · [`hangup`](AsyncDoor-hangup.md) · [`inactivity`](AsyncDoor-inactivity.md) · [`open`](AsyncDoor-open.md) · [`poll`](AsyncDoor-poll.md) · [`poll_event`](AsyncDoor-poll_event.md) · [`poll_input`](AsyncDoor-poll_input.md) · [`print`](AsyncDoor-print.md) · [`print_literal`](AsyncDoor-print_literal.md) · [`println`](AsyncDoor-println.md) · [`read_event`](AsyncDoor-read_event.md) · [`read_event_timeout`](AsyncDoor-read_event_timeout.md) · [`read_event_until`](AsyncDoor-read_event_until.md) · [`read_key`](AsyncDoor-read_key.md) · [`read_line`](AsyncDoor-read_line.md) · [`reset_inactivity`](AsyncDoor-reset_inactivity.md) · [`set_door_deadline`](AsyncDoor-set_door_deadline.md) · [`set_door_messages`](AsyncDoor-set_door_messages.md) · [`set_door_time_limit`](AsyncDoor-set_door_time_limit.md) · [`set_silent`](AsyncDoor-set_silent.md) · [`shutdown`](AsyncDoor-shutdown.md) · [`sleep`](AsyncDoor-sleep.md) · [`system`](AsyncDoor-system.md) · [`terminal`](AsyncDoor-terminal.md) · [`time_remaining`](AsyncDoor-time_remaining.md) · [`user`](AsyncDoor-user.md)
 
 ## Bitmap
 
@@ -1486,6 +1486,17 @@ Line break and wrapping policy in the multiline editor.
 | `NoWordWrap` | Store line breaks without wrapping newly entered text. |
 | `Ftsc` | Use CR paragraph breaks and skip FTSC control lines in the display. |
 
+## TimeBudget
+
+Effective time at the instant of the query.
+
+Related types · [`TimeSource`](#timesource)
+
+| Member | Meaning |
+| --- | --- |
+| `remaining: Duration` | Remaining time rounded up to seconds. Zero for unlimited. |
+| `source: TimeSource` | Check this before interpreting zero as expiration. |
+
 ## TimeMessageHook
 
 Time and inactivity message handler.
@@ -1502,6 +1513,18 @@ Caller time balance as represented by the native minute counter. Include a wildc
 | --- | --- |
 | `Finite(Duration)` | Session time with whole-minute precision. Expired balances are zero. |
 | `AtMaximum` | The V6 counter is saturated. The BBS may have no deadline or a distant one. |
+
+## TimeSource
+
+Clock that currently determines the available time. Include a wildcard arm when matching.
+
+| Member | Meaning |
+| --- | --- |
+| `Unlimited = 0` | No active time limit. |
+| `Bbs = 1` | The caller's minute balance. |
+| `Startup = 2` | A startup cap is withholding BBS minutes. |
+| `Host = 3` | The host deadline or second allowance. |
+| `Door = 4` | A runtime door deadline. |
 
 ## TimedInput
 

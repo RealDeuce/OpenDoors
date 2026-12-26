@@ -23,6 +23,15 @@ inline constexpr std::string_view launcher_usage =
     "[--columns COUNT] [--rows COUNT] [--graphics off|ansi|avatar|rip] [--bbs-name NAME] "
     "[--handle ID | --socket ID] [--cp437-utf8] [--telnet-binary none|rx|tx|both] [-h|--help]";
 
+enum class time_source {
+    unlimited = OD_TIME_UNLIMITED, bbs = OD_TIME_BBS, startup = OD_TIME_STARTUP,
+    host = OD_TIME_HOST, door = OD_TIME_DOOR
+};
+struct time_budget {
+    std::chrono::seconds remaining;
+    time_source source;
+};
+
 struct pager {
     std::uint16_t rows{}, lines{};
     bool after_cr{};
@@ -298,6 +307,43 @@ public:
             return od_set_door_time_limit(static_cast<DWORD>(limit.count()),
                                           static_cast<DWORD>(warning.count()));
         });
+    }
+    void set_door_deadline(std::chrono::milliseconds deadline, std::chrono::seconds warning = {})
+    {
+        const auto end = detail::absolute_wait(deadline);
+        if (warning.count() < 0 || warning.count() > std::numeric_limits<DWORD>::max())
+            throw error(errc::invalid_argument, "door warning");
+        native_.checked("door deadline", [end, warning] {
+            return od_set_door_deadline(end.seconds, end.fraction, static_cast<DWORD>(warning.count()));
+        });
+    }
+    void clear_door_deadline()
+    {
+        native_.checked("clear deadline", [] { return od_clear_door_deadline(); });
+    }
+    void set_door_messages(std::optional<std::string_view> warning = {},
+                           std::optional<std::string_view> expiry = {})
+    {
+        auto encode = [](std::optional<std::string_view> value) {
+            auto text = detail::encode(value.value_or(""), encoding_errors::strict);
+            if (text.size() > 255 || text.find('\0') != std::string::npos)
+                throw error(errc::invalid_argument, "door message");
+            return text;
+        };
+        auto w = encode(warning), e = encode(expiry);
+        native_.checked("door messages", [&] {
+            return od_set_door_messages(warning ? w.c_str() : nullptr, expiry ? e.c_str() : nullptr);
+        });
+    }
+    time_budget effective_time() const
+    {
+        DWORD seconds{};
+        INT source{};
+        native_.checked("effective time", [&] {
+            source = od_effective_time(&seconds);
+            return source != OD_TIME_ERROR;
+        });
+        return {std::chrono::seconds(seconds), static_cast<time_source>(source)};
     }
     void set_silent(bool silent)
     {

@@ -158,6 +158,13 @@ fn child() -> Result<()> {
             assert_eq!(d.exit_info(), None);
             block_on(d.set_door_time_limit(Duration::from_secs(60), Duration::ZERO))?;
             block_on(d.set_door_time_limit(Duration::ZERO, Duration::ZERO))?;
+            block_on(d.set_door_messages(None, None))?;
+            block_on(d.set_door_deadline(Duration::from_secs(20), Duration::ZERO))?;
+            assert_eq!(
+                block_on(d.effective_time())?.source,
+                opendoors::TimeSource::Door
+            );
+            block_on(d.clear_door_deadline())?;
             block_on(d.set_silent(false))?;
             block_on(d.set_silent(true))?;
             block_on(d.println("hello"))?;

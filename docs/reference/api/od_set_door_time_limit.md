@@ -31,6 +31,10 @@ reason. This allowance does not change the chargeable minute counter,
 withheld minutes or the host cutoff. Earlier host limits still apply.
 Disabling ordinary minute timeouts does not disable this allowance.
 
+For a limit measured from startup, set an [absolute session deadline](od_set_door_deadline.md).
+You can [customize the messages](od_set_door_messages.md), [compare active limits](od_effective_time.md)
+and [clear either form of deadline](od_clear_door_deadline.md).
+
 ## Return value
 
 Returns [`TRUE`](../constants/general.md#true) on success and [`FALSE`](../constants/general.md#false) on failure.

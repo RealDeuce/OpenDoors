@@ -113,6 +113,11 @@ func TestOperatorHooks(t *testing.T) {
 						t.Fatal("invalid door allowance accepted", invalid)
 					}
 				}
+				message := "a\x00b"
+				if !errors.Is(d.SetDoorMessages(&message, nil), od.ErrInvalidParameter) ||
+					!errors.Is(d.SetDoorDeadline(-time.Second, 0), od.ErrInvalidParameter) {
+					t.Fatal("bad door deadline or message accepted")
+				}
 				must(t, d.SetDoorTimeLimit(time.Minute, 0))
 				must(t, d.SetDoorTimeLimit(0, 0))
 				must(t, d.SetSilent(false))

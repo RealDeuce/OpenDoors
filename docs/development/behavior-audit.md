@@ -85,6 +85,7 @@ Except on disconnect or timeout, the door waits for a choice from the caller. Th
 | `primary` | Skip SYSINFO.DAT, restore the 45-minute primary balance and rewrite DOOR.SYS. |
 | `readonly`, `readonly-lost`, `readonly-limit` | Keep both files byte-identical while using the companion's 27 minutes. Check normal return, loss with RIP active and no startup clear, and expiration during paging after a five-minute adjustment. |
 | `local-stream` | Use a numbered Unix stdio caller on node 7 with the display off. Verify prompt delivery and read-only startup. The native EOF tests also compare classification and default writeback. |
+| `deadline` | A deadline at session time zero expires inside the setter with custom text and restores all 45 minutes. The `readonly-limit` variant checks custom text during operator paging and `hostcut` checks the earlier host budget. |
 | `lost` | Application security 18 wins over argument 0 and file 42. The peer disconnects after RIP setup. Polling ends the session, silent changes fail, and the snapshot retains carrier loss, errorlevel 1, no hangup request, 45 minutes and ANSI plus RIP. |
 | `gap` | DOOR.SYS supplies 45 minutes. The door sees 20 and explicitly reduces it to 15. Writeback is 40 minutes and 2400 seconds. Node, caller, location, security, graphics, port and rows revert. The wire includes the AVATAR yellow attribute. |
 | `bbsdev` | The opaque UTF-8 ID survives a username override. Raw UTF-8 for 雪 followed by normal display of Renée arrives exactly once. The record stays byte-identical. |

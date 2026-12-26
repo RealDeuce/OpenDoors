@@ -1,6 +1,13 @@
 #include <stdarg.h>
 
 #define UT_CUSTOM_MOCK_ODSessionTimeGet
+#define UT_CUSTOM_MOCK_ODDoorSecondsLeft
+static DWORD ut_remaining;
+static DWORD utm_ODDoorSecondsLeft(DWORD now,WORD ms)
+{
+   (void)now; (void)ms;
+   return ut_remaining;
+}
 static DWORD ut_elapsed;
 static WORD ut_millis;
 
@@ -87,6 +94,8 @@ int utm_sprintf(char *buffer, const char *format, ...)
 static void reset_time_update(void)
 {
    dwDoorLimitSeconds = 0;
+   bAbsoluteDoorLimit = bDoorWarningText = bDoorExpiryText = FALSE;
+   ut_remaining = 300;
    bDeferOutput = FALSE;
    bLauncherSession = bLauncherDeadlineSet = FALSE;
    memset(&od_control, 0, sizeof(od_control));
@@ -509,6 +518,7 @@ static void door_limit(void)
    ut_millis = 500;
    UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
 
+   ut_remaining = 1;
    ut_elapsed = 319;
    ut_millis = 999;
    ut_times[0] = 399;
@@ -530,6 +540,7 @@ static void door_limit(void)
    UT_ASSERT_EQ_UINT(1, ut_delivery_calls);
    ut_time_index = 0;
    ut_millis = 500;
+   ut_remaining = 0;
    ut_times[0] = 400;
    bDeferOutput = TRUE;
    UT_ASSERT(utt_ODKrnlTimeUpdate(TRUE));
@@ -554,7 +565,27 @@ static void civil_time_is_independent_of_idle_time(void)
    UT_ASSERT_EQ_UINT(ERRORLEVEL_INACTIVITY, ut_delivery_reason);
 }
 
+static void custom_deadline(void)
+{
+   reset_time_update();
+   bAbsoluteDoorLimit = TRUE;
+   dwDoorWarningSeconds = 300;
+   ut_remaining = 298;
+   bDoorWarningText = bDoorExpiryText = TRUE;
+   strcpy(szDoorWarning,"warning %s");
+   strcpy(szDoorExpiry,"done");
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT(!strcmp(ut_delivery_text,"warning %s"));
+   UT_ASSERT_EQ_UINT(0,dwDoorWarningSeconds);
+   ut_time_index = 0;
+   ut_remaining = 0;
+   UT_ASSERT(utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT(!strcmp(ut_delivery_text,"done"));
+   UT_ASSERT_EQ_INT(255,ut_delivery_reason);
+}
+
 static const UTTestCase ut_cases[] = {
+   {"literal timer messages",custom_deadline},
    {"civil clock corrections", civil_time_is_independent_of_idle_time},
    {"door limit", door_limit},
    {"absolute deadline", honors_absolute_deadline},

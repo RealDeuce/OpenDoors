@@ -88,7 +88,7 @@ pub use output::{
 };
 pub use policy::{
     exit_info, ExitInfo, ExitLevels, ExitPolicy, ExitReason, Feature, Graphics, PagePolicy, Paging,
-    SessionPolicy, Shutdown, StatusLine,
+    SessionPolicy, Shutdown, StatusLine, TimeBudget, TimeSource,
 };
 pub use popup::{Border, DisplayStyle, Popup, PopupMenu, PopupResult};
 pub use process::Program;

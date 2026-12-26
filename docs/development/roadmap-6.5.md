@@ -150,8 +150,8 @@ exposed a second newline after the TriBBS password that shifted the port
 and baud fields on writeback. All 33 drop-file and EOF tests pass on
 FreeBSD.
 
-With the same isolated command as stage 1, `od_init` initially kept
-looking for companions, `od_exit` still opened files for writing and
+With the same isolated command as stage 1, [`od_init`](../reference/api/od_init.md) initially kept
+looking for companions, [`od_exit`](../reference/api/od_exit.md) still opened files for writing and
 `ODInitPartTwo` cleared RIP and reserved the numbered stream as remote.
 All three now pass on FreeBSD, Wine and DOSBox. The five public probes
 in `tests/behavior/check.py` initially lacked the new APIs. The inspection
@@ -180,6 +180,19 @@ the first two startup choices in stage 3 as well.
   callback reentry. Run [Sherlock's boundary cases](behavior-audit.md#follow-up-checks-for-sherlock)
   and expire inside operator paging. Use stage 4 to check a warning in
   the middle of both visible and masked input.
+
+#### Deadline verification
+
+The stage 1 isolated command first exposed civil-time jumps in
+`ODKrnlInitialize`, `ODKrnlTimeUpdate`, `ODSpawnVPEInternal` and
+`ODInitPartTwo`. The deadline, message and budget owners initially had
+no definition. The relative setter and kernel lacked an absolute mode.
+All these cases pass on the four stage 1 targets. The lifecycle build
+initially lacked the budget constants and all six lifecycle cases now
+pass on FreeBSD. The focused `deadline`, `limit`, `hostcut` and
+`readonly-limit` run in `tests/behavior/check.py` passed 53 checks
+after adding the missing binding operations. Rust policy and async
+tests and Go settings tests also pass.
 
 ### 4. Finish input and pagination semantics
 

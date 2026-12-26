@@ -726,6 +726,15 @@ typedef char od_check_enum_widths[
 #define OD_EXIT_RETURN_TO_BBS  5
 #define OD_EXIT_DOOR_LIMIT     6
 
+/* Limiting source returned by od_effective_time(). */
+#define OD_TIME_ERROR             (-1)
+#define OD_TIME_UNLIMITED         0
+#define OD_TIME_BBS               1
+#define OD_TIME_STARTUP           2
+#define OD_TIME_HOST              3
+#define OD_TIME_DOOR              4
+
+
 /* od_control.od_errorlevel indices. */
 #define ERRORLEVEL_ENABLE     0
 #define ERRORLEVEL_CRITICAL   1
@@ -1372,6 +1381,10 @@ ODAPIDEF void ODCALL   od_clr_scr(void);
 ODAPIDEF BYTE ODCALL   od_color_config(char *pszColorDesc);
 ODAPIDEF tODControl *  ODCALL od_control_get(void);
 ODAPIDEF const tODExitInfo * ODCALL od_get_exit_info(void);
+ODAPIDEF BOOL ODCALL   od_set_door_deadline(DWORD seconds, WORD millis, DWORD warningSeconds);
+ODAPIDEF BOOL ODCALL   od_clear_door_deadline(void);
+ODAPIDEF BOOL ODCALL   od_set_door_messages(const char *warning, const char *expiry);
+ODAPIDEF INT ODCALL    od_effective_time(DWORD *seconds);
 ODAPIDEF BOOL ODCALL   od_set_door_time_limit(DWORD seconds, DWORD warningSeconds);
 ODAPIDEF BOOL ODCALL   od_set_silent(BOOL silent);
 ODAPIDEF BOOL ODCALL   od_local_display_is_tty(void);

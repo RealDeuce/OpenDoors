@@ -56,3 +56,7 @@ handle	od_is_stream_socket	Probe a borrowed stream and pipe before explicit devi
 frame	od_get_input_time	Preserve queue arrival through decoded input replay
 identity bbsdev doordrop	od_inspect_dropfile_ex	Read by format or ordered discovery with structured errors
 identity bbsdev doordrop	od_get_dropfile_source	Source fields before initialization and overrides
+deadline limit hostcut	od_set_door_deadline	Set an absolute door deadline
+deadline limit hostcut	od_clear_door_deadline	Remove a runtime deadline
+deadline limit hostcut	od_set_door_messages	Copy custom door warning and expiry messages
+deadline limit hostcut	od_effective_time	Query the effective time and limiting source

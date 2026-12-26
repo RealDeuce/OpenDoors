@@ -586,14 +586,48 @@ fn main() -> Result<()> {
         eprintln!("@answer {}", d.answer("PQ")?);
         Door::notify_hangup();
     }
-    if scenario == "limit" || scenario == "hostcut" {
+    if scenario == "deadline" {
+        d.set_door_messages(None, Some("Done!"))?;
+        assert!(matches!(
+            d.set_door_deadline(Duration::ZERO, Duration::ZERO),
+            Err(Error::SessionEnded)
+        ));
+    } else if scenario == "limit" || scenario == "hostcut" {
+        use opendoors::TimeSource;
         let limit = scenario == "limit";
         d.set_door_time_limit(Duration::from_secs(10), Duration::ZERO)?;
-        d.set_door_time_limit(Duration::ZERO, Duration::ZERO)?;
-        d.set_door_time_limit(
-            Duration::from_secs(if limit { 2 } else { 10 }),
-            Duration::from_secs(1),
-        )?;
+        d.clear_door_deadline()?;
+        assert_eq!(
+            d.effective_time()?.source,
+            if limit {
+                TimeSource::Startup
+            } else {
+                TimeSource::Host
+            }
+        );
+        if !policy.is_empty() {
+            d.set_door_messages(Some("5% left"), Some("Out!"))?;
+            let end = d.elapsed()? + Duration::from_secs(2);
+            d.set_door_deadline(end, Duration::from_secs(1))?;
+        } else {
+            d.set_door_time_limit(
+                Duration::from_secs(if limit { 2 } else { 10 }),
+                Duration::from_secs(1),
+            )?;
+        }
+        let budget = d.effective_time()?;
+        assert_eq!(
+            budget.source,
+            if limit {
+                TimeSource::Door
+            } else {
+                TimeSource::Host
+            }
+        );
+        assert_eq!(
+            budget.remaining,
+            Duration::from_secs(if limit { 2 } else { 1 })
+        );
         assert_eq!(d.time_remaining()?, TimeRemaining::Finite(left));
         if limit {
             d.set_time_remaining(Duration::from_secs(15 * 60))?;

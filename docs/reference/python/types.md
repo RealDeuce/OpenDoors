@@ -1248,6 +1248,16 @@ Line break and wrapping policy in the multiline editor.
 
 See [ownership and exceptions](index.md#ownership-and-errors).
 
+## TimeBudget
+
+The `remaining` duration is rounded up to seconds. Check `source` before
+interpreting zero as expiration.
+
+## TimeSource
+
+`UNLIMITED`, `BBS`, `STARTUP`, `HOST` and `DOOR` identify the
+[active limit](Door-effective_time.md).
+
 ## TimeRemaining
 
 Special time balance returned instead of a finite timedelta.

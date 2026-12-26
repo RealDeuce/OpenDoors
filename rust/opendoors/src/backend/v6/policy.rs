@@ -94,6 +94,59 @@ pub(super) fn status(code: i16) -> Result<StatusLine> {
 }
 
 impl Session {
+    pub(crate) fn set_door_deadline(&mut self, deadline: Duration, warning: u32) -> Result<()> {
+        let super::Wait::Until(seconds, ms) = super::Wait::until(deadline)? else {
+            unreachable!()
+        };
+        // SAFETY: The session owns the native clock. Shutdown is checked on return.
+        self.boolean("door deadline", || unsafe {
+            sys::od_set_door_deadline(seconds, ms, warning)
+        })
+    }
+    pub(crate) fn clear_door_deadline(&mut self) -> Result<()> {
+        // SAFETY: The session serializes this operation.
+        self.boolean("clear deadline", || unsafe {
+            sys::od_clear_door_deadline()
+        })
+    }
+    pub(crate) fn set_door_messages(
+        &mut self,
+        warning: Option<&str>,
+        expiry: Option<&str>,
+    ) -> Result<()> {
+        use std::ffi::CString;
+        let encode = |s: &str| {
+            CString::new(crate::Encoding::Cp437.encode(s)?)
+                .map_err(|_| Error::InvalidParameter("door message"))
+        };
+        let warning = warning.map(encode).transpose()?;
+        let expiry = expiry.map(encode).transpose()?;
+        // SAFETY: C copies both optional NUL-terminated strings during the call.
+        self.boolean("door messages", || unsafe {
+            sys::od_set_door_messages(
+                warning.as_ref().map_or(std::ptr::null(), |s| s.as_ptr()),
+                expiry.as_ref().map_or(std::ptr::null(), |s| s.as_ptr()),
+            )
+        })
+    }
+    pub(crate) fn effective_time(&mut self) -> Result<crate::TimeBudget> {
+        use crate::TimeSource;
+        let mut seconds = 0;
+        // SAFETY: Native code only writes seconds during this call.
+        let kind = self.call(|_| unsafe { sys::od_effective_time(&mut seconds) })?;
+        let source = match kind as u32 {
+            sys::OD_TIME_UNLIMITED => TimeSource::Unlimited,
+            sys::OD_TIME_BBS => TimeSource::Bbs,
+            sys::OD_TIME_STARTUP => TimeSource::Startup,
+            sys::OD_TIME_HOST => TimeSource::Host,
+            sys::OD_TIME_DOOR => TimeSource::Door,
+            _ => return Err(Error::InvalidParameter("effective time")),
+        };
+        Ok(crate::TimeBudget {
+            remaining: Duration::from_secs(seconds.into()),
+            source,
+        })
+    }
     pub(crate) fn feature_enabled(&mut self, feature: Feature) -> Result<bool> {
         // SAFETY: Copy the live mask by value.
         self.call(|ptr| unsafe { (*ptr).od_disable & mask(feature) == 0 })

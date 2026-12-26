@@ -36,7 +36,7 @@ __all__ = [
     "Connection", "ConsolePersonality", "CustomLine", "CustomLogin", "Destination",
     "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileError", "DropIssue", "DropFileFormat", "DropFileInfo", "DropRecord", "DropSource",
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitInfo", "ExitLevels",
-    "ExitReason", "exit_info", "add_arguments", "fit_text", "is_stream_socket",
+    "ExitReason", "TimeSource", "TimeBudget", "exit_info", "add_arguments", "fit_text", "is_stream_socket",
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
     "Pager", "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
     "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
@@ -932,6 +932,22 @@ class WindowOptions:
     icon: WindowIcon | int | str | None = None
 
 
+class TimeSource(IntEnum):
+    """Clock limiting the session."""
+    UNLIMITED = 0
+    BBS = 1
+    STARTUP = 2
+    HOST = 3
+    DOOR = 4
+
+
+@dataclass(frozen=True, slots=True)
+class TimeBudget:
+    """Whole seconds rounded up. Check source before interpreting zero."""
+    remaining: timedelta
+    source: TimeSource
+
+
 class ExitReason(IntEnum):
     """The shutdown cause, independent of configured exit levels."""
 
@@ -1513,6 +1529,30 @@ class Door:
             _units("limit", limit, timedelta(seconds=1), 2**32 - 1),
             _units("warning", warning, timedelta(seconds=1), 2**32 - 1),
         )
+
+    def set_door_deadline(self, deadline: timedelta, warning: timedelta = timedelta()) -> None:
+        """Set an absolute deadline on the elapsed clock. Zero expires immediately."""
+        if not isinstance(deadline, timedelta):
+            raise TypeError("deadline must be a timedelta")
+        if deadline < timedelta():
+            raise ValueError("negative deadline")
+        us = deadline // timedelta(microseconds=1)
+        ms = (us + 999) // 1000
+        self._active.set_door_deadline(_number("deadline", ms, 0, 2**32 * 1000 - 1),
+                                      _units("warning", warning, timedelta(seconds=1), 2**32 - 1))
+
+    def clear_door_deadline(self) -> None:
+        """Remove either form of runtime door limit."""
+        self._active.clear_door_deadline()
+
+    def set_door_messages(self, warning: str | None = None, expiry: str | None = None) -> None:
+        """Copy literal CP437 messages. None restores the corresponding default."""
+        self._active.set_door_messages(warning, expiry)
+
+    def effective_time(self) -> TimeBudget:
+        """Compare active limits without polling."""
+        seconds, source = self._active.effective_time()
+        return TimeBudget(timedelta(seconds=seconds), TimeSource(source))
 
     def set_silent(self, silent: bool) -> None:
         """Change silent mode without repeating startup or opening a new display."""

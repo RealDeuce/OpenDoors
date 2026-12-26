@@ -138,6 +138,30 @@ impl AsyncDoor {
             .await
     }
 
+    /// Apply [Door::set_door_deadline] on the owning thread.
+    pub async fn set_door_deadline(&mut self, deadline: Duration, warning: Duration) -> Result<()> {
+        self.call(move |d| d.set_door_deadline(deadline, warning))
+            .await
+    }
+    /// Clear the active runtime deadline.
+    pub async fn clear_door_deadline(&mut self) -> Result<()> {
+        self.call(Door::clear_door_deadline).await
+    }
+    /// Install literal messages on the owning thread.
+    pub async fn set_door_messages(
+        &mut self,
+        warning: Option<&str>,
+        expiry: Option<&str>,
+    ) -> Result<()> {
+        let (w, e) = (warning.map(str::to_owned), expiry.map(str::to_owned));
+        self.call(move |d| d.set_door_messages(w.as_deref(), e.as_deref()))
+            .await
+    }
+    /// Compare the active limits on the owning thread.
+    pub async fn effective_time(&mut self) -> Result<crate::TimeBudget> {
+        self.call(Door::effective_time).await
+    }
+
     /// Change silent mode on the owning thread.
     pub async fn set_silent(&mut self, silent: bool) -> Result<()> {
         self.call(move |d| d.set_silent(silent)).await

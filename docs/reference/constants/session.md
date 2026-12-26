@@ -114,6 +114,35 @@ Use [`od_open_handle`](../control/connection.md#od_open_handle) and [`od_use_soc
 
 Run locally. The default node is zero. An explicit path may supply a local caller record.
 
+## Effective time
+
+[Compare active time limits](../api/od_effective_time.md) before deciding
+whether to start another round.
+
+### `OD_TIME_ERROR`
+
+Invalid destination or inactive session.
+
+### `OD_TIME_UNLIMITED`
+
+No active time limit.
+
+### `OD_TIME_BBS`
+
+The BBS minute balance.
+
+### `OD_TIME_STARTUP`
+
+The live minute balance while a startup cap withholds time.
+
+### `OD_TIME_HOST`
+
+The DOORDROP seconds allowance or BBSDEV cutoff.
+
+### `OD_TIME_DOOR`
+
+The relative allowance or absolute session deadline set at runtime.
+
 ## Shutdown reasons
 
 The `reason` field of [`tODExitInfo`](../types.md#todexitinfo) identifies

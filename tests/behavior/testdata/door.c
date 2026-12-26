@@ -568,12 +568,29 @@ int main(int argc, char **argv)
       fprintf(stderr, "@answer %c\n", od_get_answer("PQ"));
       od_notify_hangup();
    }
-   if(!strcmp(scenario, "limit") || !strcmp(scenario, "hostcut"))
+   if(!strcmp(scenario, "deadline"))
+   {
+      assert(od_set_door_messages(NULL,"Done!"));
+      assert(od_set_door_deadline(0,0,0));
+      assert(od_get_exit_info());
+   }
+   else if(!strcmp(scenario, "limit") || !strcmp(scenario, "hostcut"))
    {
       int limit = !strcmp(scenario, "limit");
+      DWORD seconds;
+      WORD ms;
+      assert(od_effective_time(&seconds) == (limit ? OD_TIME_STARTUP : OD_TIME_HOST));
       assert(od_set_door_time_limit(10, 0));
-      assert(od_set_door_time_limit(0, 0));
-      assert(od_set_door_time_limit(limit ? 2 : 10, 1));
+      assert(od_clear_door_deadline());
+      if(*policy)
+      {
+         assert(od_set_door_messages("5% left","Out!"));
+         od_get_time(&seconds,&ms);
+         assert(od_set_door_deadline(seconds+2,ms,1));
+      }
+      else assert(od_set_door_time_limit(limit ? 2 : 10, 1));
+      assert(od_effective_time(&seconds) == (limit ? OD_TIME_DOOR : OD_TIME_HOST));
+      assert(seconds == (limit ? 2 : 1));
       assert(od_control.user_timelimit == (limit ? 20 : 1));
       if(limit) od_control.user_timelimit = 15;
       od_page();

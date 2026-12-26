@@ -181,6 +181,17 @@ fn child() -> Result<()> {
     }
     door.set_door_time_limit(Duration::from_secs(60), Duration::ZERO)?;
     door.set_door_time_limit(Duration::ZERO, Duration::ZERO)?;
+    assert!(door
+        .set_door_messages(Some(&"é".repeat(256)), None)
+        .is_err());
+    assert!(door.set_door_messages(None, Some("a\0b")).is_err());
+    assert!(door
+        .set_door_deadline(Duration::from_secs(1), Duration::from_millis(1))
+        .is_err());
+    door.set_door_messages(None, None)?;
+    door.set_door_deadline(Duration::from_secs(301), Duration::from_secs(300))?;
+    assert_eq!(door.effective_time()?.source, opendoors::TimeSource::Door);
+    door.clear_door_deadline()?;
     door.set_silent(false)?;
     assert!(!door.launch_settings()?.silent);
     door.set_silent(true)?;

@@ -35,7 +35,9 @@ static void replaces_and_clears(void)
    eODLifecycleState = kODLifecycleActive;
    od_control.user_timelimit = 45;
    od_control.od_maxtime_deduction = 5;
+   bAbsoluteDoorLimit = TRUE;
    UT_ASSERT(utt_od_set_door_time_limit(300, 60));
+   UT_ASSERT(!bAbsoluteDoorLimit);
    UT_ASSERT_EQ_UINT(11, dwDoorStartSeconds);
    UT_ASSERT_EQ_UINT(950, wDoorStartMillis);
    UT_ASSERT_EQ_UINT(300, dwDoorLimitSeconds);

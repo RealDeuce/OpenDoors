@@ -366,11 +366,28 @@ with config as door:
         assert door.connection == Connection.CONNECTED
         print("@answer", door.answer("PQ"), file=sys.stderr)
         Door.notify_hangup()
-    if scenario in ("limit", "hostcut"):
+    if scenario == "deadline":
+        door.set_door_messages(expiry="Done!")
+        try:
+            door.set_door_deadline(timedelta())
+        except SessionEnded:
+            pass
+        else:
+            raise AssertionError("deadline zero")
+    elif scenario in ("limit", "hostcut"):
+        from opendoors import TimeSource
         limit = scenario == "limit"
         door.set_door_time_limit(timedelta(seconds=10))
-        door.set_door_time_limit(timedelta())
-        door.set_door_time_limit(timedelta(seconds=2 if limit else 10), warning=timedelta(seconds=1))
+        door.clear_door_deadline()
+        assert door.effective_time().source == (TimeSource.STARTUP if limit else TimeSource.HOST)
+        if policy:
+            door.set_door_messages("5% left", "Out!")
+            door.set_door_deadline(door.elapsed + timedelta(seconds=2), timedelta(seconds=1))
+        else:
+            door.set_door_time_limit(timedelta(seconds=2 if limit else 10), warning=timedelta(seconds=1))
+        budget = door.effective_time()
+        assert budget.source == (TimeSource.DOOR if limit else TimeSource.HOST)
+        assert budget.remaining == timedelta(seconds=2 if limit else 1)
         assert door.time_remaining == timedelta(minutes=20 if limit else 1)
         if limit:
             door.time_remaining = timedelta(minutes=15)

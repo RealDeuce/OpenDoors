@@ -172,11 +172,14 @@ static BOOL bDeferOutput = FALSE;
 static BOOL bResumingOutput = FALSE;
 static BOOL bTimeWarningPending = FALSE;
 
-/* Relative door allowance, independent of both the wall clock used by
+/* Relative or absolute door allowance, independent of both the wall clock used by
  * BBSDEV and the chargeable minute counter. */
 static DWORD dwDoorLimitSeconds, dwDoorWarningSeconds;
 static DWORD dwDoorStartSeconds;
 static WORD wDoorStartMillis;
+static BOOL bAbsoluteDoorLimit;
+static BOOL bDoorWarningText, bDoorExpiryText;
+static char szDoorWarning[256], szDoorExpiry[256];
 #define OD_KRNL_DOOR_LIMIT 255
 static BOOL bWarnedAboutInactivity = FALSE;
 static INT16 nLastInactivitySetting = 0;
@@ -997,12 +1000,145 @@ ODAPIDEF BOOL ODCALL od_set_door_time_limit(DWORD seconds, DWORD warningSeconds)
 
    if(seconds != 0)
       ODSessionTimeGet(&dwDoorStartSeconds, &wDoorStartMillis);
+   bAbsoluteDoorLimit = FALSE;
    dwDoorLimitSeconds = seconds;
    dwDoorWarningSeconds = seconds ? warningSeconds : 0;
    OD_API_EXIT();
    return(TRUE);
 }
 
+
+/* A fractional second left counts as one. Relative allowances use
+ * subtraction so a large allowance need not fit in now + seconds. */
+static DWORD ODDoorSecondsLeft(DWORD now, WORD ms)
+{
+   DWORD delta;
+   if(bAbsoluteDoorLimit)
+   {
+      if(now > dwDoorLimitSeconds) return 0;
+      delta = dwDoorLimitSeconds - now;
+      if(ms < wDoorStartMillis && delta != (DWORD)0xffffffffUL) ++delta;
+      return delta;
+   }
+   delta = now - dwDoorStartSeconds;
+   if(ms < wDoorStartMillis) --delta;
+   return delta < dwDoorLimitSeconds ? dwDoorLimitSeconds - delta : 0;
+}
+
+ODAPIDEF BOOL ODCALL od_set_door_deadline(DWORD seconds, WORD millis, DWORD warningSeconds)
+{
+   DWORD now;
+   WORD ms;
+   OD_API_ENTRY();
+   if(eODLifecycleState != kODLifecycleActive || od_get_exit_info() != NULL)
+   {
+      od_control.od_error = ERR_GENERALFAILURE;
+      OD_API_EXIT();
+      return FALSE;
+   }
+   if(millis >= 1000)
+   {
+      od_control.od_error = ERR_PARAMETER;
+      OD_API_EXIT();
+      return FALSE;
+   }
+   bAbsoluteDoorLimit = TRUE;
+   dwDoorLimitSeconds = seconds;
+   wDoorStartMillis = millis;
+   dwDoorWarningSeconds = warningSeconds;
+   ODSessionTimeGet(&now, &ms);
+   if(now > seconds || (now == seconds && ms >= millis)) od_kernel();
+   OD_API_EXIT();
+   return TRUE;
+}
+
+ODAPIDEF BOOL ODCALL od_clear_door_deadline(void)
+{
+   return od_set_door_time_limit(0, 0);
+}
+
+ODAPIDEF BOOL ODCALL od_set_door_messages(const char *warning, const char *expiry)
+{
+   OD_API_ENTRY();
+   if(eODLifecycleState != kODLifecycleActive || od_get_exit_info() != NULL)
+   {
+      od_control.od_error = ERR_GENERALFAILURE;
+      OD_API_EXIT();
+      return FALSE;
+   }
+   if((warning && strlen(warning) >= sizeof(szDoorWarning))
+      || (expiry && strlen(expiry) >= sizeof(szDoorExpiry)))
+   {
+      od_control.od_error = ERR_PARAMETER;
+      OD_API_EXIT();
+      return FALSE;
+   }
+   bDoorWarningText = warning != NULL;
+   bDoorExpiryText = expiry != NULL;
+   if(warning) strcpy(szDoorWarning, warning);
+   if(expiry) strcpy(szDoorExpiry, expiry);
+   OD_API_EXIT();
+   return TRUE;
+}
+
+/* Inspect only. No kernel pass, warning, deduction or change to the BBS
+ * balance. Resolve whole-second ties in kernel order, host first. */
+ODAPIDEF INT ODCALL od_effective_time(DWORD *seconds)
+{
+   DWORD now, left = 0, candidate;
+   WORD ms;
+   INT source = OD_TIME_UNLIMITED;
+   OD_API_ENTRY();
+   if(eODLifecycleState != kODLifecycleActive || od_get_exit_info() != NULL)
+   {
+      od_control.od_error = ERR_GENERALFAILURE;
+      OD_API_EXIT();
+      return OD_TIME_ERROR;
+   }
+   if(!seconds)
+   {
+      od_control.od_error = ERR_PARAMETER;
+      OD_API_EXIT();
+      return OD_TIME_ERROR;
+   }
+   ODSessionTimeGet(&now, &ms);
+   if(!(od_control.od_disable & DIS_TIMEOUT) &&
+      (!bLauncherSession || bLauncherDeadlineSet ||
+       od_control.user_timelimit != OD_TIMELIMIT_MAX))
+   {
+      time_t end = nNextTimeDeductTime + ((long)od_control.user_timelimit - 1L) * 60L;
+      if(od_control.user_timelimit > 0 && end > (time_t)now)
+         left = (DWORD)(end - (time_t)now);
+      source = od_control.od_maxtime_deduction ? OD_TIME_STARTUP : OD_TIME_BBS;
+   }
+   if(bLauncherDeadlineSet)
+   {
+      if(od_control.od_info_type == DOORDROPINI)
+         candidate = ODDropRemaining();
+      else
+      {
+         double delta = difftime(nBBSDevDeadline, time(NULL));
+         candidate = delta > 0 ? (DWORD)delta : 0;
+      }
+      if(source == OD_TIME_UNLIMITED || candidate <= left)
+      {
+         left = candidate;
+         source = OD_TIME_HOST;
+      }
+   }
+   if(bAbsoluteDoorLimit || dwDoorLimitSeconds)
+   {
+      candidate = ODDoorSecondsLeft(now, ms);
+      if(source == OD_TIME_UNLIMITED || candidate < left)
+      {
+         left = candidate;
+         source = OD_TIME_DOOR;
+      }
+   }
+   *seconds = left;
+   OD_API_EXIT();
+   return source;
+}
 
 /* Start a fresh inactivity interval without checking the old deadline,
  * consuming input, or changing the door's timeout policy. */
@@ -1165,30 +1301,27 @@ static BOOL ODKrnlTimeUpdate(BOOL bAllowApplicationCallbacks)
 
    /* Account for any elapsed minutes first so a delayed kernel pass
     * returns the right host balance even on the final tick. */
-   if(dwDoorLimitSeconds != 0)
+   if(bAbsoluteDoorLimit || dwDoorLimitSeconds)
    {
-      DWORD dwElapsed, dwRemaining;
-      WORD wMillis;
-
-      ODSessionTimeGet(&dwElapsed, &wMillis);
-      dwElapsed -= dwDoorStartSeconds;
-      if(wMillis < wDoorStartMillis) --dwElapsed;
-      if(dwElapsed >= dwDoorLimitSeconds)
+      DWORD now, remaining;
+      WORD ms;
+      ODSessionTimeGet(&now, &ms);
+      remaining = ODDoorSecondsLeft(now, ms);
+      if(!remaining)
       {
-         ODKrnlDeliverTimeMessage("\r\nDoor time limit reached.\r\n",
-            OD_KRNL_DOOR_LIMIT, bAllowApplicationCallbacks);
+         ODKrnlDeliverTimeMessage(bDoorExpiryText ? szDoorExpiry :
+            "\r\nDoor time limit reached.\r\n", OD_KRNL_DOOR_LIMIT, bAllowApplicationCallbacks);
          return(TRUE);
       }
-
-      dwRemaining = dwDoorLimitSeconds - dwElapsed;
-      if(!bDeferOutput && dwRemaining <= dwDoorWarningSeconds)
+      if(!bDeferOutput && remaining <= dwDoorWarningSeconds)
       {
          /* The callback may itself install a new allowance. */
          dwDoorWarningSeconds = 0;
+         if(bDoorWarningText)
+            return ODKrnlDeliverTimeMessage(szDoorWarning, 0, bAllowApplicationCallbacks);
          sprintf(szTemp, "\r\nDoor time remaining (seconds): %lu\r\n",
-            (unsigned long)dwRemaining);
-         return(ODKrnlDeliverTimeMessage(szTemp, 0,
-            bAllowApplicationCallbacks));
+            (unsigned long)remaining);
+         return ODKrnlDeliverTimeMessage(szTemp, 0, bAllowApplicationCallbacks);
       }
    }
    return(FALSE);

@@ -104,7 +104,13 @@ int main(int argc, char **argv)
    OD_TEST_CHECK(od_control_get() == &od_control);
    OD_TEST_CHECK(od_get_exit_info() == NULL);
    {
+      DWORD seconds;
       BOOL original = od_control.od_silent_mode;
+      OD_TEST_CHECK(od_set_door_messages("Time: 10%", "Done"));
+      OD_TEST_CHECK(od_set_door_deadline(30, 500, 3));
+      OD_TEST_CHECK(od_effective_time(&seconds) == OD_TIME_DOOR && seconds <= 31);
+      OD_TEST_CHECK(od_clear_door_deadline());
+      OD_TEST_CHECK(od_set_door_messages(NULL, NULL));
       OD_TEST_CHECK(od_set_door_time_limit(60, 10));
       OD_TEST_CHECK(od_set_door_time_limit(0, 0));
       OD_TEST_CHECK(od_set_silent(!original));

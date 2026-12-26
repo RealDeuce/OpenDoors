@@ -13,7 +13,7 @@ from typing import Any, Never, Self, TypeVar, Unpack, overload
 
 from . import (
     Color, Connection, Door, Encoding, ExitInfo, Inactivity, InputEvent, Key, Notification, OwnershipError,
-    Path, SystemInfo, TelnetBinary, Terminal, TimeRemaining, TimedInput, User, _ErrorPolicy, _Line,
+    Path, SystemInfo, TelnetBinary, Terminal, TimeBudget, TimeRemaining, TimedInput, User, _ErrorPolicy, _Line,
     _Startup, _milliseconds, _native, _number, exit_info,
 )
 
@@ -213,6 +213,22 @@ class AsyncDoor:
     def exit_info(self) -> ExitInfo | None:
         """Read the saved snapshot without entering the worker."""
         return exit_info()
+
+    async def set_door_deadline(self, deadline: timedelta, warning: timedelta = timedelta()) -> None:
+        """Install the absolute deadline on the owner."""
+        await self.call(lambda d: d.set_door_deadline(deadline, warning))
+
+    async def clear_door_deadline(self) -> None:
+        """Remove the active runtime deadline."""
+        await self.call(lambda d: d.clear_door_deadline())
+
+    async def set_door_messages(self, warning: str | None = None, expiry: str | None = None) -> None:
+        """Customize the runtime deadline messages."""
+        await self.call(lambda d: d.set_door_messages(warning, expiry))
+
+    async def effective_time(self) -> TimeBudget:
+        """Compare current limits on the owner."""
+        return await self.call(lambda d: d.effective_time())
 
     async def set_door_time_limit(self, limit: timedelta, warning: timedelta = timedelta()) -> None:
         """Start an independent allowance on the owning thread."""

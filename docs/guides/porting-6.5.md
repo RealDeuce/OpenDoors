@@ -49,16 +49,29 @@ for an executable in any of these languages.
 
 ## Sherlock
 
-* Sherlock's deadline is relative to session startup. Subtract
-  [elapsed session time](../reference/go/Door-Elapsed.md) before setting
-  the [door timer](../reference/go/Door-SetDoorTimeLimit.md), which starts
-  when set. Use whole seconds. Refuse play if the allowance is exhausted
-  or less than one whole second remains. **Zero clears the timer.**
-  Choose the warning threshold from the **original allowance**. Enable
-  the five-minute warning only for allowances longer than five minutes.
-  With 301 seconds originally granted and three already spent, install
-  298 seconds with a 300-second warning. The next kernel check should
-  warn immediately. For an original 300 seconds, disable the warning.
+Sherlock's allowance starts at session initialization. Pass the original
+allowance directly to [SetDoorDeadline](../reference/go/Door-SetDoorDeadline.md).
+After three seconds a 301-second allowance has 298 seconds left. The next
+kernel pass warns immediately. Exactly 300 seconds gets no warning in
+this example. An exhausted allowance ends play immediately.
+
+```go
+warning := time.Duration(0)
+if allowance > 5*time.Minute {
+    warning = 5*time.Minute
+}
+notice := "\r\nFive minutes left.\r\n"
+done := "\r\nTime is up.\r\n"
+if err := d.SetDoorMessages(&notice, &done); err != nil {
+    return err
+}
+return d.SetDoorDeadline(allowance, warning)
+```
+
+Use [EffectiveTime](../reference/go/Door-EffectiveTime.md) to decide
+whether another round will fit. [ClearDoorDeadline](../reference/go/Door-ClearDoorDeadline.md)
+removes the runtime limit.
+
 * Try expiry inside `PageSysop`. Check `LastExitInfo` for `ReasonDoorLimit`.
   After five charged minutes from a 45-minute file with a 20-minute cap,
   expect 40 minutes back. Use `SetTimeRemaining` only for actual balance changes.

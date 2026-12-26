@@ -93,6 +93,11 @@ class Sessions(unittest.TestCase):
                         raise AssertionError(invalid)
                 door.set_door_time_limit(timedelta(minutes=1))
                 door.set_door_time_limit(timedelta())
+                from opendoors import TimeSource
+                door.set_door_messages("Warning", "End")
+                door.set_door_deadline(timedelta(seconds=30))
+                assert door.effective_time().source == TimeSource.DOOR
+                door.clear_door_deadline()
                 door.set_silent(False)
                 assert not door.launch_settings.silent
                 door.set_silent(True)

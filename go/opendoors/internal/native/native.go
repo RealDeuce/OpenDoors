@@ -33,6 +33,38 @@ func SetDoorTimeLimit(limit, warning uint32) int {
 	return int(C.odgo_boolean(C.int(C.od_set_door_time_limit(C.DWORD(limit), C.DWORD(warning)))))
 }
 
+const (
+	TimeUnlimited = C.OD_TIME_UNLIMITED
+	TimeBBS       = C.OD_TIME_BBS
+	TimeStartup   = C.OD_TIME_STARTUP
+	TimeHost      = C.OD_TIME_HOST
+	TimeDoor      = C.OD_TIME_DOOR
+)
+
+func EffectiveTime() (int, uint32, int) {
+	var seconds C.DWORD
+	source := C.od_effective_time(&seconds)
+	return int(source), uint32(seconds), int(C.odgo_boolean(C.int(flag(source != C.OD_TIME_ERROR))))
+}
+func SetDoorDeadline(w Wait, warning uint32) int {
+	return int(C.odgo_boolean(C.int(C.od_set_door_deadline(w.seconds, w.fraction, C.DWORD(warning)))))
+}
+func ClearDoorDeadline() int {
+	return int(C.odgo_boolean(C.int(C.od_clear_door_deadline())))
+}
+func SetDoorMessages(warning, expiry *string) int {
+	var w, e *C.char
+	if warning != nil {
+		w = C.CString(*warning)
+		defer C.free(unsafe.Pointer(w))
+	}
+	if expiry != nil {
+		e = C.CString(*expiry)
+		defer C.free(unsafe.Pointer(e))
+	}
+	return int(C.odgo_boolean(C.int(C.od_set_door_messages(w, e))))
+}
+
 func SetSilent(silent bool) int {
 	return int(C.odgo_boolean(C.int(C.od_set_silent(C.BOOL(flag(silent))))))
 }

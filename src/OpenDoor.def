@@ -253,3 +253,11 @@ EXPORTS
    od_inspect_dropfile_ex=_od_inspect_dropfile_ex@24 @247
    _od_get_dropfile_source@8=_od_get_dropfile_source@8 @248
    od_get_dropfile_source=_od_get_dropfile_source@8 @249
+   _od_set_door_deadline@12=_od_set_door_deadline@12 @250
+   od_set_door_deadline=_od_set_door_deadline@12 @251
+   _od_clear_door_deadline@0=_od_clear_door_deadline@0 @252
+   od_clear_door_deadline=_od_clear_door_deadline@0 @253
+   _od_set_door_messages@8=_od_set_door_messages@8 @254
+   od_set_door_messages=_od_set_door_messages@8 @255
+   _od_effective_time@4=_od_effective_time@4 @256
+   od_effective_time=_od_effective_time@4 @257

@@ -128,3 +128,7 @@ EXPORTS
    od_get_input_time=od_get_input_time@8 @123
    od_inspect_dropfile_ex=od_inspect_dropfile_ex@24 @124
    od_get_dropfile_source=od_get_dropfile_source@8 @125
+   od_set_door_deadline=od_set_door_deadline@12 @126
+   od_clear_door_deadline=od_clear_door_deadline@0 @127
+   od_set_door_messages=od_set_door_messages@8 @128
+   od_effective_time=od_effective_time@4 @129

@@ -1,6 +1,32 @@
 use crate::{Door, DoorBuilder, Error, Result};
 use std::time::Duration;
 
+/// Clock that currently determines the available time.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+#[repr(u8)]
+pub enum TimeSource {
+    /// No active time limit.
+    Unlimited = 0,
+    /// The caller's minute balance.
+    Bbs = 1,
+    /// A startup cap is withholding BBS minutes.
+    Startup = 2,
+    /// The host deadline or second allowance.
+    Host = 3,
+    /// A runtime door deadline.
+    Door = 4,
+}
+
+/// Effective time at the instant of the query.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct TimeBudget {
+    /// Remaining time rounded up to seconds. Zero for unlimited.
+    pub remaining: Duration,
+    /// Check this before interpreting zero as expiration.
+    pub source: TimeSource,
+}
+
 /// What initiated native shutdown, independent of configured exit levels.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[non_exhaustive]
@@ -336,6 +362,29 @@ impl Door {
         };
         self.session
             .set_door_time_limit(seconds(limit)?, seconds(warning)?)
+    }
+    /// Install an absolute session deadline. A deadline in the past or at
+    /// zero expires immediately. Use whole seconds for the warning.
+    pub fn set_door_deadline(&mut self, deadline: Duration, warning: Duration) -> Result<()> {
+        if warning.subsec_nanos() != 0 {
+            return Err(Error::InvalidParameter("deadline warning"));
+        }
+        let warning = u32::try_from(warning.as_secs())
+            .map_err(|_| Error::InvalidParameter("deadline warning"))?;
+        self.session.set_door_deadline(deadline, warning)
+    }
+    /// Clear either form of runtime limit.
+    pub fn clear_door_deadline(&mut self) -> Result<()> {
+        self.session.clear_door_deadline()
+    }
+    /// Copy literal warning and expiry messages. None restores the default.
+    /// Each message must fit in 255 CP437 bytes and contain no NUL.
+    pub fn set_door_messages(&mut self, warning: Option<&str>, expiry: Option<&str>) -> Result<()> {
+        self.session.set_door_messages(warning, expiry)
+    }
+    /// Inspect the current balance and deadlines without running the kernel.
+    pub fn effective_time(&mut self) -> Result<TimeBudget> {
+        self.session.effective_time()
     }
     /// Time withheld by the startup cap. V6 restores this on exit.
     pub fn withheld_time(&mut self) -> Result<Duration> {

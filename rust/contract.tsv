@@ -804,3 +804,13 @@ constant	DIS_WILDCAT	windows,unix,dos16,dos32	adapter	Independent startup and wr
 constant	DIS_WRITEBACK	windows,unix,dos16,dos32	adapter	Independent startup and writeback switches	check_abi.py,policy.rs
 constant	DIS_RIP_CLEAR	windows,unix,dos16,dos32	adapter	Independent startup and writeback switches	check_abi.py,policy.rs
 constant	DIS_REMOTE_STDIO	windows,unix,dos16,dos32	adapter	Independent startup and writeback switches	check_abi.py,policy.rs
+function	od_set_door_deadline	windows,unix,dos16,dos32	adapter	Set an absolute door deadline	check_abi.py,policy.rs
+function	od_clear_door_deadline	windows,unix,dos16,dos32	adapter	Remove a runtime deadline	check_abi.py,policy.rs
+function	od_set_door_messages	windows,unix,dos16,dos32	adapter	Copy custom door warning and expiry messages	check_abi.py,policy.rs
+function	od_effective_time	windows,unix,dos16,dos32	adapter	Query the effective time and limiting source	check_abi.py,policy.rs
+constant	OD_TIME_ERROR	windows,unix,dos16,dos32	adapter	Effective time sources	check_abi.py,policy.rs
+constant	OD_TIME_UNLIMITED	windows,unix,dos16,dos32	adapter	Effective time sources	check_abi.py,policy.rs
+constant	OD_TIME_BBS	windows,unix,dos16,dos32	adapter	Effective time sources	check_abi.py,policy.rs
+constant	OD_TIME_STARTUP	windows,unix,dos16,dos32	adapter	Effective time sources	check_abi.py,policy.rs
+constant	OD_TIME_HOST	windows,unix,dos16,dos32	adapter	Effective time sources	check_abi.py,policy.rs
+constant	OD_TIME_DOOR	windows,unix,dos16,dos32	adapter	Effective time sources	check_abi.py,policy.rs

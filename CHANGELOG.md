@@ -8,6 +8,8 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Added absolute door deadlines, custom warning and expiry text and a
+  query for the effective remaining seconds and limiting source.
 - Added independent control of Wildcat companions, exit-file updates,
   the initial RIP clear and Unix stdio caller classification.
 - Fixed an extra line in TriBBS writeback that shifted the port, rate

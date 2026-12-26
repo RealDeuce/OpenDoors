@@ -592,14 +592,31 @@ func main() {
 			fmt.Fprintf(os.Stderr, "@answer %c\n", value(d.Answer("PQ")))
 			od.NotifyHangup()
 		}
-		if scenario == "limit" || scenario == "hostcut" {
+		if scenario == "deadline" {
+			done := "Done!"
+			check(d.SetDoorMessages(nil, &done))
+			if !errors.Is(d.SetDoorDeadline(0, 0), od.ErrSessionEnded) {
+				panic("deadline zero")
+			}
+		} else if scenario == "limit" || scenario == "hostcut" {
 			limit, balance := 10*time.Second, time.Minute
 			if scenario == "limit" {
 				limit, balance = 2*time.Second, 20*time.Minute
 			}
 			check(d.SetDoorTimeLimit(10*time.Second, 0))
-			check(d.SetDoorTimeLimit(0, 0))
-			check(d.SetDoorTimeLimit(limit, time.Second))
+			check(d.ClearDoorDeadline())
+			if policy != "" {
+				warning, expiry := "5% left", "Out!"
+				check(d.SetDoorMessages(&warning, &expiry))
+				check(d.SetDoorDeadline(value(d.Elapsed())+limit, time.Second))
+			} else {
+				check(d.SetDoorTimeLimit(limit, time.Second))
+			}
+			budget := value(d.EffectiveTime())
+			if scenario == "limit" && (budget.Source != od.TimeDoor || budget.Remaining != limit) ||
+				scenario == "hostcut" && (budget.Source != od.TimeHost || budget.Remaining != time.Second) {
+				panic("wrong limiting factor")
+			}
 			if value(d.TimeRemaining()).Duration != balance {
 				panic("cap charged")
 			}

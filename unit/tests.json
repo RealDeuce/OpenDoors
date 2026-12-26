@@ -2,6 +2,11 @@
   "version": 1,
   "source_native_flags": {},
   "tests": [
+    {"source":"src/ODKrnl.c","function":"od_effective_time","case":"unit/cases/ODKrnl/od_effective_time.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODKrnl.c","function":"od_set_door_messages","case":"unit/cases/ODKrnl/od_set_door_messages.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODKrnl.c","function":"od_clear_door_deadline","case":"unit/cases/ODKrnl/od_clear_door_deadline.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODKrnl.c","function":"od_set_door_deadline","case":"unit/cases/ODKrnl/od_set_door_deadline.c","platforms":["unix","windows","dos16","dos32"]},
+    {"source":"src/ODKrnl.c","function":"ODDoorSecondsLeft","case":"unit/cases/ODKrnl/ODDoorSecondsLeft.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODDrop.c","function":"od_get_dropfile_source","case":"unit/cases/ODDrop/od_get_dropfile_source.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODDrop.c","function":"od_inspect_dropfile_ex","case":"unit/cases/ODDrop/od_inspect_dropfile_ex.c","platforms":["unix","windows","dos16","dos32"]},
     {"source":"src/ODInEx1.c","function":"ODExitCompanion","case":"unit/cases/ODInEx1/ODExitCompanion.c","platforms":["unix"]},

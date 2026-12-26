@@ -1,6 +1,7 @@
 package opendoors
 
 import (
+	"strings"
 	"time"
 
 	"github.com/RealDeuce/OpenDoors/v6/go/opendoors/internal/native"
@@ -237,6 +238,88 @@ func (d *Door) SetDoorTimeLimit(limit, warning time.Duration) error {
 		}
 	}
 	return s.result("door time limit", native.SetDoorTimeLimit(uint32(limit/time.Second), uint32(warning/time.Second)))
+}
+
+// TimeSource identifies the limiting clock.
+type TimeSource uint8
+
+const (
+	TimeUnlimited TimeSource = native.TimeUnlimited
+	TimeBBS       TimeSource = native.TimeBBS
+	TimeStartup   TimeSource = native.TimeStartup
+	TimeHost      TimeSource = native.TimeHost
+	TimeDoor      TimeSource = native.TimeDoor
+)
+
+// TimeBudget reports remaining whole seconds, rounded up. Check Source
+// for TimeUnlimited before treating zero as expiration.
+type TimeBudget struct {
+	Remaining time.Duration
+	Source    TimeSource
+}
+
+// EffectiveTime compares the minute balance and active deadlines without polling.
+func (d *Door) EffectiveTime() (TimeBudget, error) {
+	s, err := d.enter()
+	if err != nil {
+		return TimeBudget{}, err
+	}
+	defer s.mu.Unlock()
+	source, seconds, code := native.EffectiveTime()
+	if err = s.result("effective time", code); err != nil {
+		return TimeBudget{}, err
+	}
+	return TimeBudget{time.Duration(seconds) * time.Second, TimeSource(source)}, nil
+}
+
+// SetDoorDeadline uses the same clock as Elapsed. An elapsed deadline expires
+// immediately, including zero. Warning is a whole number of seconds.
+func (d *Door) SetDoorDeadline(deadline, warning time.Duration) error {
+	s, err := d.enter()
+	if err != nil {
+		return err
+	}
+	defer s.mu.Unlock()
+	end, err := absolute(deadline)
+	if err != nil || warning < 0 || warning%time.Second != 0 || warning >= 1<<32*time.Second {
+		return ErrInvalidParameter
+	}
+	return s.result("door deadline", native.SetDoorDeadline(end, uint32(warning/time.Second)))
+}
+
+// ClearDoorDeadline removes either form of runtime limit.
+func (d *Door) ClearDoorDeadline() error {
+	s, err := d.enter()
+	if err != nil {
+		return err
+	}
+	defer s.mu.Unlock()
+	return s.result("clear deadline", native.ClearDoorDeadline())
+}
+
+// SetDoorMessages copies literal warning and expiry text. Nil restores the
+// default for that message. Each message must fit in 255 CP437 bytes.
+func (d *Door) SetDoorMessages(warning, expiry *string) error {
+	s, err := d.enter()
+	if err != nil {
+		return err
+	}
+	defer s.mu.Unlock()
+	var encoded [2]*string
+	for i, text := range []*string{warning, expiry} {
+		if text == nil {
+			continue
+		}
+		value, err := encode437(*text, Strict)
+		if err != nil {
+			return err
+		}
+		if len(value) > 255 || strings.IndexByte(value, 0) >= 0 {
+			return ErrInvalidParameter
+		}
+		encoded[i] = &value
+	}
+	return s.result("door messages", native.SetDoorMessages(encoded[0], encoded[1]))
 }
 
 // SetInactivity applies a new policy to subsequent idle processing.

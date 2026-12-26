@@ -30,6 +30,7 @@ CASES = [
     ("readonly-limit", "off", False, 20, 22),
     ("local-stream", "off", False, 20, 45),
     ("limit", "off", False, 20, 40),
+    ("deadline", "off", False, 20, 45),
     ("hostcut", "off", False, 1, 0),
     ("telnet", "off", False, 20, 45),
     ("operator", "off", False, 20, 45),
@@ -235,7 +236,7 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder, policy):
             elif stdio:
                 child.stdin.write(keys)
                 child.stdin.flush()
-            elif scenario not in ("idle", "expired", "limit", "hostcut"):
+            elif scenario not in ("deadline", "idle", "expired", "limit", "hostcut"):
                 peer.sendall(keys)
         # Keep stdin open until the child exits. EOF is a separate disconnect.
         child.wait(timeout=max(0.1, end - time.monotonic()))
@@ -337,10 +338,10 @@ def exercise(language, program, case, root):
         # od_input_str uses the historical LF filter. Decoded editors accept LF.
         line = "ab" if language == "C" else "a"
         expected.append("@lf " + line)
-    if not lost and scenario not in ("idle", "expired", "limit", "hostcut"):
+    if not lost and scenario not in ("deadline", "idle", "expired", "limit", "hostcut"):
         expected.append("@answer P")
-    cause = {"limit": 6, "hostcut": 3, "lost": 1, "notify": 1, "expired": 3, "idle": 4}.get(scenario, 0)
-    level = 3 if scenario == "limit" else cause
+    cause = {"deadline": 6, "limit": 6, "hostcut": 3, "lost": 1, "notify": 1, "expired": 3, "idle": 4}.get(scenario, 0)
+    level = 3 if cause == 6 else cause
     expected.append(f"@exit {cause}|{level}|{int(cause == 4)}|{restored}|{bits[0]}{bits[2]}")
     equal("public observations", seen, expected)
     if scenario == "lines":
@@ -362,11 +363,15 @@ def exercise(language, program, case, root):
         equal("whole-number rejection and retry", wire, prompt + b"!!!")
     elif scenario == "prompt":
         equal("prompt echo", wire, prompt + b"|**\b \bP\r\n")
+    elif scenario == "deadline":
+        equal("already reached", wire, prompt + b"Done!")
     elif scenario in ("limit", "hostcut"):
         if not wire.startswith(prompt) or b"Blank line to cancel" not in wire:
             raise AssertionError(f"expected native page prompt: {wire!r}")
-        equal("one door warning", wire.count(b"Door time remaining"), int(scenario == "limit"))
-        equal("door expiration", wire.count(b"Door time limit reached"), int(scenario == "limit"))
+        if policy == "readonly-limit":
+            equal("custom warning and deadline", (wire.count(b"5% left"), wire.count(b"Out!")), (1, 1))
+        equal("one door warning", wire.count(b"Door time remaining"), int(scenario == "limit" and not policy))
+        equal("door expiration", wire.count(b"Door time limit reached"), int(scenario == "limit" and not policy))
     elif scenario == "chat":
         if (not wire.startswith(prompt) or b"Blank line to cancel" not in wire
                 or b"placed you in chat" in wire or wire.count(b"Chat mode ended.") != 1):

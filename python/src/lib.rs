@@ -408,6 +408,32 @@ impl Session {
             )
         })
     }
+    fn set_door_deadline(&self, py: Python<'_>, ms: u64, warning: u32) -> PyResult<()> {
+        self.call(py, |d| {
+            d.set_door_deadline(
+                Duration::from_millis(ms),
+                Duration::from_secs(warning.into()),
+            )
+        })
+    }
+    fn clear_door_deadline(&self, py: Python<'_>) -> PyResult<()> {
+        self.call(py, Door::clear_door_deadline)
+    }
+    #[pyo3(signature=(warning,expiry))]
+    fn set_door_messages(
+        &self,
+        py: Python<'_>,
+        warning: Option<String>,
+        expiry: Option<String>,
+    ) -> PyResult<()> {
+        self.call(py, |d| {
+            d.set_door_messages(warning.as_deref(), expiry.as_deref())
+        })
+    }
+    fn effective_time(&self, py: Python<'_>) -> PyResult<(u64, u8)> {
+        let budget = self.call(py, Door::effective_time)?;
+        Ok((budget.remaining.as_secs(), budget.source as u8))
+    }
     fn set_silent(&self, py: Python<'_>, silent: bool) -> PyResult<()> {
         self.call(py, |d| d.set_silent(silent))
     }
