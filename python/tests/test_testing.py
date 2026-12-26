@@ -80,6 +80,68 @@ class Callers(unittest.TestCase):
                 self.assertIn("Renée?x", result.text(strip_ansi=True))
                 self.assertFalse(list(Path(directory).glob("DOOR32.SYS")))
 
+    def test_synchronized_paced_replies(self):
+        from threading import Event
+        from opendoors.testing import Reply
+        ready, resume = Event(), Event()
+        child = program("""
+            from opendoors import Door
+            from time import monotonic
+            with Door() as d:
+                d.print("go?")
+                start = monotonic()
+                assert d.read_char() == "a"
+                assert d.read_char() == "b"
+                assert monotonic() - start >= .08
+                d.print("done")
+        """)
+        with ThreadPoolExecutor() as pool:
+            reply = Reply(b"ab", signal=ready, wait_for=resume, delay=.05, interval=.05)
+            first = pool.submit(run_door, child, [(b"go?", reply)], node=1)
+            try:
+                self.assertTrue(ready.wait(5))
+                second = run_door(child, [(b"go?", Reply(b"ab", interval=.1))], node=2)
+                self.assertIn(b"done", second.transcript, second.stderr)
+                self.assertFalse(first.done())
+            finally:
+                resume.set()
+            self.assertIn(b"done", first.result().transcript)
+        with self.assertRaises(CallerTimeout):
+            run_door(child, [(b"go?", Reply(b"a", wait_for=Event()))], timeout=.5)
+        for opts in (dict(interval=-1), dict(delay=float("nan"))):
+            with self.assertRaises(ValueError):
+                Reply(b"x", **opts)
+
+    def test_styled_retry(self):
+        child = program("""
+            from opendoors import Door, Color
+            with Door() as d:
+                d.set_color(Color.GREY, Color.BLACK)
+                before = d.attribute
+                d.print("price?")
+                assert d.read_int(5, 20, invalid="retry%", invalid_fg=Color.YELLOW) == 11
+                assert d.attribute == before
+                d.print("saved")
+        """)
+        result = run_door(child, [(b"price?", b"0200\r11\r")], ansi=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.text(strip_ansi=True), "price?retry%saved")
+        self.assertRegex(result.transcript, rb"price\?\x1b\[[0-9;]+mretry%\x1b\[[0-9;]+msaved")
+
+    def test_extension_lines(self):
+        child = program("""
+            from pathlib import Path
+            import sys
+            assert Path(sys.argv[1]).read_bytes().decode("cp437").splitlines()[11:] == ["", "Café"]
+        """)
+        result = run_door([*child, "{drop}"], drop_format="door32", extensions=["", "Café"])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for bad in ("a", ["a\nb"], ["\x00"], ["🍂"]):
+            with self.assertRaises(ValueError):
+                run_door(child, drop_format="door32", extensions=bad)
+        with self.assertRaises(ValueError):
+            run_door(child, extensions=["extra"])
+
     def test_default_directory(self):
         result = run_door(program("""
             from opendoors import Door

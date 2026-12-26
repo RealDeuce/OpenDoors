@@ -45,12 +45,51 @@ with TemporaryDirectory() as game:
         assert result.returncode == 0, result.stderr
 ```
 
+## Coordinate and pace replies
+
+Use `Reply(data, delay=0, interval=0, signal=None, wait_for=None)` as a
+response. When the prompt matches, the harness sets the `signal` event,
+waits for `wait_for`, delays the first byte, then waits `interval` between
+bytes. Delays are finite nonnegative seconds. Each wait counts against
+the original caller timeout. A delay controls when bytes are sent.
+The operating system can still coalesce reads.
+
+The following example holds Alice at a prompt while Bob completes a
+second call. Replace the Hello prompts with prompts from a game that
+shares the disposable working directory.
+
+```python
+from concurrent.futures import ThreadPoolExecutor
+from tempfile import TemporaryDirectory
+from threading import Event
+from opendoors.testing import Reply, run_door
+
+ready, resume = Event(), Event()
+with TemporaryDirectory() as game, ThreadPoolExecutor() as pool:
+    reply = Reply(b"x", signal=ready, wait_for=resume)
+    alice = pool.submit(run_door, [hello], [(b"Press any key", reply)],
+                        cwd=game, user="Alice", user_id="P-1", node=1, timeout=30)
+    try:
+        assert ready.wait(5)
+        bob = run_door([hello], [(b"Press any key", Reply(b"x", delay=0.1))],
+                       cwd=game, user="Bob", user_id="P-2", node=2)
+        assert bob.returncode == 0, bob.stderr
+    finally:
+        resume.set()
+    assert alice.result().returncode == 0
+```
+
+For a split arrow sequence, use `Reply(b"\x1b[A", interval=0.03)`.
+The interval applies between individual bytes, including UTF-8 continuation
+bytes. A stalled event raises `CallerTimeout` and the child is reaped.
+
 ## Type-2 DOOR32
 
 ```python
 for positional in ([], ["{handle}"]):
     run = run_door([game_exe, "--drop", "{drop}", *positional],
-                   drop_format="door32", user_id="17", ansi=True)
+                   drop_format="door32", user_id="17", ansi=True,
+                   extensions=["", "Example extension"])
     assert run.returncode == 0, run.stderr
     assert run.transcript.startswith(b"\xff\xfd\x05")
 ```
@@ -65,7 +104,10 @@ the child can also discover `door32.sys` in its private directory.
 The record uses CP437, 38400 baud, 45 minutes and the same name for both
 name fields. The account number defaults to the node. Supply decimal digits
 in 0 through 2147483647. DOOR32 cannot specify geometry or UTF-8, so leave
-the dimension and encoding arguments at their defaults.
+the dimension and encoding arguments at their defaults. Optional
+`extensions` append CP437 strings after line 11, each terminated with CRLF.
+Blank lines are permitted. Embedded CR, LF and NUL are rejected. Only
+DOOR32 accepts extension lines.
 
 ## run_door
 
@@ -73,7 +115,7 @@ the dimension and encoding arguments at their defaults.
 run_door(command, steps=(), *, cwd=None, env=None, timeout=12,
          user="Ada", user_id=None, node=1, security=42,
          columns=80, rows=25, ansi=False, encoding="IBM437",
-         drop_format="bbsdev") -> DoorRun
+         drop_format="bbsdev", extensions=()) -> DoorRun
 ```
 
 Pass an argument sequence, with the executable first. Use absolute paths.
@@ -88,7 +130,7 @@ fixtures between calls or examine changes. Always use test data. The door
 can modify any file accessible to it. `env` supplements the child environment.
 The launcher controls `BBSDEV_DRP` and `OPENDOORS_LOCAL_DISPLAY`.
 
-Script steps are pairs of byte strings. Each prompt matches the next literal
+Script steps pair a byte prompt with bytes, a `Reply` or `None`. Each prompt matches the next literal
 occurrence after the previous match, including across network reads. Use
 an empty prompt to send immediately, an empty reply to observe without
 sending, and `None` as the last reply to disconnect. Include any needed CR

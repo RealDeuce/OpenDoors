@@ -12,8 +12,9 @@ import subprocess
 import sys
 import tempfile
 import time
+from threading import Event
 
-__all__ = ["run_door", "DoorRun", "CallerError", "CallerTimeout"]
+__all__ = ["Reply", "run_door", "DoorRun", "CallerError", "CallerTimeout"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,8 +90,51 @@ def _launch(command: Sequence[str | os.PathLike[str]], stream: socket.socket,
                             stdin=subprocess.DEVNULL, stdout=out, stderr=err)
 
 
+@dataclass(frozen=True, slots=True)
+class Reply:
+    """Signal a matched prompt, wait for permission, then send paced bytes."""
+
+    data: bytes
+    delay: float = 0
+    interval: float = 0
+    signal: Event | None = None
+    wait_for: Event | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.data, bytes):
+            raise TypeError("reply data must be bytes")
+        if any(not math.isfinite(t) or t < 0 for t in (self.delay, self.interval)):
+            raise ValueError("delay and interval must be finite nonnegative seconds")
+        for event in (self.signal, self.wait_for):
+            if event is not None and not isinstance(event, Event):
+                raise TypeError("supply threading.Event for synchronization")
+
+    def _send(self, peer: socket.socket, end: float) -> None:
+        def remaining() -> float:
+            left = end - time.monotonic()
+            if left <= 0:
+                raise TimeoutError
+            return left
+
+        if self.signal is not None:
+            self.signal.set()
+        if self.wait_for is not None and not self.wait_for.wait(remaining()):
+            raise TimeoutError
+        if self.delay:
+            time.sleep(min(self.delay, remaining()))
+        if not self.interval:
+            peer.settimeout(remaining())
+            peer.sendall(self.data)
+            return
+        for index in range(len(self.data)):
+            if index:
+                time.sleep(min(self.interval, remaining()))
+            peer.settimeout(remaining())
+            peer.sendall(self.data[index:index + 1])
+
+
 def _exchange(child: subprocess.Popen[bytes], stream: socket.socket, peer: socket.socket,
-              steps: deque[tuple[bytes, bytes | None]], end: float, transcript: bytearray) -> None:
+              steps: deque[tuple[bytes, bytes | Reply | None]], end: float, transcript: bytearray) -> None:
     # Keep the launcher's Winsock handle live while the child flushes output.
     if sys.platform != "win32":
         stream.close()
@@ -108,7 +152,9 @@ def _exchange(child: subprocess.Popen[bytes], stream: socket.socket, peer: socke
                     peer.close()
                     steps.popleft()
                     break
-                if keys:
+                if isinstance(keys, Reply):
+                    keys._send(peer, end)
+                elif keys:
                     peer.settimeout(remaining)
                     peer.sendall(keys)
                 steps.popleft()
@@ -131,17 +177,18 @@ def _exchange(child: subprocess.Popen[bytes], stream: socket.socket, peer: socke
 
 
 def run_door(command: Sequence[str | os.PathLike[str]],
-             steps: Iterable[tuple[bytes, bytes | None]] = (), *,
+             steps: Iterable[tuple[bytes, bytes | Reply | None]] = (), *,
              cwd: str | os.PathLike[str] | None = None,
              env: Mapping[str, str] | None = None, timeout: float = 12,
              user: str = "Ada", user_id: str | None = None, node: int = 1,
              security: int = 42, columns: int = 80, rows: int = 25,
              ansi: bool = False, encoding: str = "IBM437",
-             drop_format: str = "bbsdev") -> DoorRun:
+             drop_format: str = "bbsdev", extensions: Sequence[str] = ()) -> DoorRun:
     """Launch a fresh process with a loopback socket and a private drop file.
 
     With drop_format="door32", use {drop} and {handle} as whole arguments
-    for the type-2 DOOR32.SYS path and inherited socket number.
+    for the type-2 DOOR32.SYS path and inherited socket number. Optional
+    extensions append CP437 lines. Reply supports timed and synchronized sends.
 
     Wait for each literal byte prompt in order, then send the response bytes.
     None as the last response disconnects. One timeout covers the exchange
@@ -155,13 +202,17 @@ def run_door(command: Sequence[str | os.PathLike[str]],
         raise ValueError("timeout must be positive and finite")
     script = deque(steps)
     for index, (prompt, keys) in enumerate(script):
-        if not isinstance(prompt, bytes) or not isinstance(keys, (bytes, type(None))):
-            raise TypeError("use byte prompts and byte responses or None")
+        if not isinstance(prompt, bytes) or not isinstance(keys, (bytes, Reply, type(None))):
+            raise TypeError("use byte prompts and byte responses, Reply or None")
         if keys is None and index + 1 != len(script):
             raise ValueError("disconnect must be the last step")
     if drop_format not in ("bbsdev", "door32"):
         raise ValueError("choose bbsdev or door32")
     telnet = drop_format == "door32"
+    if isinstance(extensions, (bytes, str)) or (extensions and not telnet):
+        raise ValueError("extensions require a sequence of DOOR32 lines")
+    if any(not isinstance(line, str) or any(c in line for c in "\r\n\0") for line in extensions):
+        raise ValueError("supply single lines without CR, LF or NUL")
     if user_id is None:
         user_id = str(node) if telnet else f"ID-{node}"
     if telnet:
@@ -191,7 +242,7 @@ def run_door(command: Sequence[str | os.PathLike[str]],
             record = (
                 f"2\r\n{stream.fileno()}\r\n38400\r\nExample BBS\r\n{user_id}\r\n"
                 f"{user}\r\n{user}\r\n{security}\r\n45\r\n{int(ansi)}\r\n{node}\r\n"
-            ).encode("cp437")
+            ).encode("cp437") + b"".join(line.encode("cp437") + b"\r\n" for line in extensions)
             arguments = {"{drop}": str(path), "{handle}": str(stream.fileno())}
             command = [arguments.get(arg, arg) if isinstance(arg, str) else arg for arg in command]
         else:
