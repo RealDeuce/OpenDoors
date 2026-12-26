@@ -529,6 +529,57 @@ static void Cleanup(void)
    remove("exitinfo.bbs");
 }
 
+static int TestWidths(char **argv)
+{
+   const char *tri[] = {"17", "", "", "42", "Y", "Y", "60", "555", "City",
+      "01/02/90", "3", "0", "0", "0", "N", "Y", "Test BBS", "Sysop", "", "Y"};
+   const char *door[] = {"0", "0", "0", "Test BBS", "17", "", "", "42", "60", "1", "3"};
+   int tribbs = !strcmp(argv[1], "tribbs");
+   int width = atoi(argv[3]), i;
+   const char *path = tribbs ? "tribbs.sys" : "door32.sys";
+   const char **fields = tribbs ? tri : door;
+   const tODCaller *record;
+   char name[64], alias[64], line[128];
+   FILE *f = fopen(path, "wb");
+   if(!f || width < 1 || width >= (int)sizeof(name)) return 0;
+   memset(name, '1', width);
+   memset(alias, '2', width);
+   alias[width] = name[width] = 0;
+   fields[tribbs ? 1 : 5] = name;
+   fields[tribbs ? 18 : 6] = alias;
+   for(i = 0; i < (tribbs ? 20 : 11); ++i)
+      fprintf(f, "%s%s", fields[i], !strcmp(argv[4], "lf") ? "\n" : "\r\n");
+   fclose(f);
+   ODTestConfigureLocal();
+   od_control.od_disable &= ~DIS_INFOFILE;
+   od_control.od_force_local = FALSE;
+   strcpy(od_control.info_path, path);
+   if(!strcmp(argv[2], "saved"))
+   {
+      if(od_inspect_dropfile(path, NO_DOOR_FILE, &record)) return 0;
+      if(strcmp(name, record->name) || strcmp(alias, record->alias)) return 0;
+      od_init_from(record);
+      od_free_dropfile(record);
+   }
+   else od_init();
+   name[35] = alias[35] = 0;
+   i = !strcmp(name, od_control.user_name) && !strcmp(alias, od_control.user_handle)
+      && od_control.user_security == 42 && od_control.od_node == 3
+      && od_control.user_timelimit == 60;
+   od_exit(0, FALSE);
+   if(!i || !tribbs) return i;
+   f = fopen(path, "r");
+   if(!f) return 0;
+   for(i = 0; i < 20; ++i)
+   {
+      if(!fgets(line,sizeof(line),f)) break;
+      line[strcspn(line,"\r\n")] = 0;
+      if((i == 1 || i == 6 || i == 10 || i == 18) && strcmp(line, fields[i])) break;
+   }
+   fclose(f);
+   return i == 20;
+}
+
 int main(int argc, char **argv)
 {
    static const tDropFileCase cases[] = {
@@ -556,6 +607,13 @@ int main(int argc, char **argv)
    size_t index;
    int result;
 
+   if(argc == 5)
+   {
+      Cleanup();
+      result = TestWidths(argv);
+      Cleanup();
+      return !result;
+   }
    doorway_marker = argc > 1 && !strcmp(argv[1], "doorway-local");
    inspect = argc == 3 && !strcmp(argv[2], "inspect");
    if(argc != 2 && !inspect)

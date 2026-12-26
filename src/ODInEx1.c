@@ -1662,8 +1662,6 @@ static tODLegacyStream *ODLegacyOpen(tODLegacyStream *s, const char *path)
    return s->file ? s : NULL;
 }
 
-/* The existing readers expect text-mode lines including LF. Consume a
- * complete saved field even if the legacy destination is shorter. */
 #ifdef ODPLAT_NIX
 /* EXITINFO.BBS and DORINFO1.DEF have equal length basenames. Resolve
  * only this sibling and reject case collisions even with an exact match. */
@@ -1700,14 +1698,36 @@ static BOOL ODExitCompanion(char *path)
 }
 #endif
 
+/* Legacy readers expect a terminating LF even when the last field has
+ * none. Consume the entire field before advancing to the next one. */
 static char *ODLegacyGets(char *out, int size, tODLegacyStream *s)
 {
    const char *field;
-   int i = 0;
-   if(s->file) return fgets(out, size, s->file);
-   if(s->line >= s->record->count) return NULL;
-   field = s->record->line[s->line++];
-   while(i < size - 2 && *field) out[i++] = *field++;
+   int i = 0, ch;
+   if(s->file)
+   {
+      while((ch = fgetc(s->file)) != '\n')
+      {
+         if(ch == EOF)
+         {
+            if(!i || ferror(s->file)) return NULL;
+            break;
+         }
+         if(ch == '\r')
+         {
+            if(fgetc(s->file) != '\n') return NULL;
+            break;
+         }
+         if(!ch) return NULL;
+         if(i < size - 2) out[i++] = (char)ch;
+      }
+   }
+   else
+   {
+      if(s->line >= s->record->count) return NULL;
+      field = s->record->line[s->line++];
+      while(i < size - 2 && *field) out[i++] = *field++;
+   }
    out[i++] = '\n';
    out[i] = 0;
    return out;
@@ -2430,14 +2450,7 @@ read_dorinfox:
              goto DropFileFail;
           }
 
-          if(szIFTemp[strlen(szIFTemp) - 1] == '\n')
-          {
-            szIFTemp[strlen(szIFTemp) - 1] = '\0';
-          }
-          if(szIFTemp[strlen(szIFTemp) - 1] == '\r')
-          {
-            szIFTemp[strlen(szIFTemp) - 1] = '\0';
-          }
+          szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
           strncpy(od_control.system_name, szIFTemp, 39);
           od_control.system_name[39] = '\0';
 
@@ -2506,13 +2519,19 @@ read_dorinfox:
           if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
           od_control.user_num=atoi(szIFTemp);
 
-          if(ODLegacyGets((char *)&od_control.user_handle,35,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp, sizeof(szIFTemp), pfDropFile) == NULL)
+             goto DropFileFail;
+          ODStringCopy(od_control.user_handle, szIFTemp, sizeof(od_control.user_handle));
           ODStringToName(od_control.user_handle);
 
-          if(ODLegacyGets((char *)&od_control.user_name,35,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp, sizeof(szIFTemp), pfDropFile) == NULL)
+             goto DropFileFail;
+          ODStringCopy(od_control.user_name, szIFTemp, sizeof(od_control.user_name));
           ODStringToName(od_control.user_name);
 
-          if(ODLegacyGets((char *)&od_control.user_callsign,12,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp, sizeof(szIFTemp), pfDropFile) == NULL)
+             goto DropFileFail;
+          ODStringCopy(od_control.user_callsign, szIFTemp, sizeof(od_control.user_callsign));
           ODStringToName(od_control.user_callsign);
 
           if(ODLegacyGets((char *)apszDropFileInfo[0],80,pfDropFile)==NULL) goto DropFileFail;
@@ -2575,7 +2594,9 @@ read_dorinfox:
 
           if(ODLegacyGets((char *)apszDropFileInfo[6],80,pfDropFile)==NULL) goto DropFileFail;
 
-          if(ODLegacyGets((char *)&od_control.user_password,15,pfDropFile)==NULL) goto DropFileFail;
+          if(ODLegacyGets(szIFTemp, sizeof(szIFTemp), pfDropFile) == NULL)
+             goto DropFileFail;
+          ODStringCopy(od_control.user_password, szIFTemp, sizeof(od_control.user_password));
           ODStringToName(od_control.user_password);
 
           if(ODLegacyGets((char *)apszDropFileInfo[2],80,pfDropFile)==NULL) goto DropFileFail;
@@ -2698,8 +2719,7 @@ read_dorinfox:
              /* Read line 11. */
              if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
              szIFTemp[25]='\0';
-             if(szIFTemp[strlen(szIFTemp)-1]=='\n') szIFTemp[strlen(szIFTemp)-1]='\0';
-             if(szIFTemp[strlen(szIFTemp)-1]=='\r') szIFTemp[strlen(szIFTemp)-1]='\0';
+             szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
              strcpy(od_control.user_location,szIFTemp);
 
              /* Read line 12. */
@@ -2717,8 +2737,7 @@ read_dorinfox:
              /* Read line 14. */
              if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
              szIFTemp[15]='\0';
-             if(szIFTemp[strlen(szIFTemp)-1]=='\n') szIFTemp[strlen(szIFTemp)-1]='\0';
-             if(szIFTemp[strlen(szIFTemp)-1]=='\r') szIFTemp[strlen(szIFTemp)-1]='\0';
+             szIFTemp[strcspn(szIFTemp, "\r\n")] = 0;
              strcpy(od_control.user_password,szIFTemp);
 
              /* Read line 15. */
@@ -2771,16 +2790,6 @@ read_dorinfox:
 
              /* Read line 23. */
              if(ODLegacyGets((char *)apszDropFileInfo[9],80,pfDropFile)==NULL) goto DropFileFail;
-             if(apszDropFileInfo[9][strlen(apszDropFileInfo[9])-1]!='\n')
-             {
-                int ch;
-                apszDropFileInfo[9][strlen(apszDropFileInfo[9])-1]='\n';
-                do
-                {
-                   ch = fgetc(pfDropFile->file);
-                } while(ch != '\n' && ch != EOF);
-             }
-
              /* Read line 24. */
 again:
              if(ODLegacyGets((char *)apszDropFileInfo[10],80,pfDropFile)==NULL) goto DropFileFail;
@@ -2896,10 +2905,7 @@ again:
                 if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto finished;
                 strncpy(od_control.user_comment,szIFTemp,79);
                 od_control.user_comment[79]='\0';
-                if(od_control.user_comment[strlen(od_control.user_comment)-1]=='\n')
-                   od_control.user_comment[strlen(od_control.user_comment)-1]='\0';
-                if(od_control.user_comment[strlen(od_control.user_comment)-1]=='\r')
-                   od_control.user_comment[strlen(od_control.user_comment)-1]='\0';
+                od_control.user_comment[strcspn(od_control.user_comment, "\r\n")] = 0;
 
                 /* Read line 54. */
                 if(ODLegacyGets((char *)apszDropFileInfo[20],80,pfDropFile)==NULL) goto finished;
@@ -3061,10 +3067,9 @@ finished:
           od_control.user_num = atoi(szIFTemp);
 
           /* Read line 2: User's name. */
-          if(ODLegacyGets((char *)&od_control.user_name, 35, pfDropFile) == NULL)
-          {
+          if(ODLegacyGets(szIFTemp, sizeof(szIFTemp), pfDropFile) == NULL)
              goto DropFileFail;
-          }
+          ODStringCopy(od_control.user_name, szIFTemp, sizeof(od_control.user_name));
           ODStringToName(od_control.user_name);
 
           /* Read line 3: User's password. */
@@ -3147,10 +3152,9 @@ finished:
           ODStringToName(od_control.sysop_name);
 
           /* Read line 19: User's alias. */
-          if(ODLegacyGets((char *)&od_control.user_handle, 35, pfDropFile) == NULL)
-          {
+          if(ODLegacyGets(szIFTemp, sizeof(szIFTemp), pfDropFile) == NULL)
              goto DropFileFail;
-          }
+          ODStringCopy(od_control.user_handle, szIFTemp, sizeof(od_control.user_handle));
           ODStringToName(od_control.user_handle);
 
           /* Read line 20: "Y" for RIP mode, "N" for no RIP mode. */
@@ -3220,17 +3224,15 @@ finished:
           od_control.user_num = atoi(szIFTemp);
 
           /* Read line 6: User's real name. */
-          if(ODLegacyGets((char *)&od_control.user_name, 35, pfDropFile) == NULL)
-          {
+          if(ODLegacyGets(szIFTemp, sizeof(szIFTemp), pfDropFile) == NULL)
              goto DropFileFail;
-          }
+          ODStringCopy(od_control.user_name, szIFTemp, sizeof(od_control.user_name));
           ODStringToName(od_control.user_name);
 
           /* Read line 7: User's alias. */
-          if(ODLegacyGets((char *)&od_control.user_handle, 35, pfDropFile) == NULL)
-          {
+          if(ODLegacyGets(szIFTemp, sizeof(szIFTemp), pfDropFile) == NULL)
              goto DropFileFail;
-          }
+          ODStringCopy(od_control.user_handle, szIFTemp, sizeof(od_control.user_handle));
           ODStringToName(od_control.user_handle);
 
           /* Read line 8: User's security level */

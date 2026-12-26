@@ -223,6 +223,20 @@ set_target_properties(opendoors_acceptance_dropfiles PROPERTIES
     C_STANDARD 90
     C_STANDARD_REQUIRED TRUE
     C_EXTENSIONS TRUE)
+foreach(format IN ITEMS door32 tribbs)
+    foreach(mode IN ITEMS direct saved)
+        foreach(width IN ITEMS 32 33 34 35 42)
+            foreach(eol IN ITEMS lf crlf)
+                set(test "acceptance.fields.${format}-${mode}-${width}-${eol}")
+                add_test(NAME "${test}" COMMAND opendoors_acceptance_dropfiles
+                    "${format}" "${mode}" "${width}" "${eol}")
+                set_tests_properties("${test}" PROPERTIES TIMEOUT 20 RESOURCE_LOCK opendoors-dropfiles)
+                opendoors_acceptance_library_path("${test}")
+            endforeach()
+        endforeach()
+    endforeach()
+endforeach()
+
 foreach(format IN ITEMS dorinfo sysinfo userinfo chain sfdoors doorway doorway-local gap wildcat callinfo
         tribbs door32 custom exitinfo qbbs275 ra1 ra2)
     add_test(NAME "acceptance.dropfiles.${format}"

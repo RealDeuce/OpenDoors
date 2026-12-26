@@ -35,6 +35,9 @@ int utm_toupper(int value)
 static void accepts_an_empty_name(void)
 {
    char name[1] = {'\0'};
+   char blank[] = "\r\n";
+   utt_ODStringToName(blank + 1);
+   UT_ASSERT(blank[0] == '\r' && !blank[1]);
    ut_strlen_calls = 0;
    utt_ODStringToName(name);
    UT_ASSERT(name[0] == '\0');

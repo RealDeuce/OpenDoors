@@ -94,7 +94,6 @@ static BOOL utm_ODExitCompanion(char *path)
 #define UT_CUSTOM_MOCK_atol
 #define UT_CUSTOM_MOCK_exit
 #define UT_CUSTOM_MOCK_fclose
-#define UT_CUSTOM_MOCK_fgetc
 #define UT_CUSTOM_MOCK_fgets
 #define UT_CUSTOM_MOCK_fopen
 #define UT_CUSTOM_MOCK_getenv
@@ -126,11 +125,8 @@ static int ut_queue_token;
 static int ut_file_token;
 static char ut_allocations[25][81];
 static char ut_lines[UT_INIT_MAX_LINES][UT_INIT_LINE_SIZE];
-static int ut_characters[4];
 static unsigned ut_line_count;
 static unsigned ut_read_count;
-static unsigned ut_character_count;
-static unsigned ut_character_index;
 static unsigned ut_close_count;
 static unsigned ut_malloc_count;
 static int ut_malloc_failure;
@@ -623,13 +619,6 @@ char *utm_fgets(char *destination, int size, FILE *stream)
    return destination;
 }
 
-int utm_fgetc(FILE *stream)
-{
-   UT_ASSERT_EQ_PTR(&ut_file_token, stream);
-   if(ut_character_index < ut_character_count)
-      return ut_characters[ut_character_index++];
-   return '\n';
-}
 
 int utm_fclose(FILE *stream)
 {
@@ -777,8 +766,6 @@ static void reset_init_fixture(void)
    od_control.od_force_local = TRUE;
    ut_line_count = 0;
    ut_read_count = 0;
-   ut_character_count = 0;
-   ut_character_index = 0;
    ut_close_count = 0;
    ut_malloc_count = 0;
    ut_malloc_failure = -1;
@@ -1705,6 +1692,12 @@ static void reads_tribbs_and_each_required_line_failure(void)
 {
    exercise_open_failure(prepare_tribbs);
    exercise_required_line_failures(prepare_tribbs, 20);
+   prepare_tribbs();
+   ut_set_line(1, "12345678901234567890123456789012345\n");
+   ut_set_line(18, "123456789012345678901234567890123456\n");
+   utt_od_init();
+   UT_ASSERT_EQ_UINT(35, utm_strlen(od_control.user_name));
+   UT_ASSERT_EQ_UINT(35, utm_strlen(od_control.user_handle));
 
    prepare_tribbs();
    utt_od_init();
@@ -2309,21 +2302,6 @@ static void distinguishes_gap_from_doorway(void)
 
 static void handles_gap_long_and_repeated_lines(void)
 {
-   prepare_gap();
-   ut_set_line(22, "no-newline");
-   ut_characters[0] = 'x';
-   ut_characters[1] = '\n';
-   ut_character_count = 2;
-   utt_od_init();
-   UT_ASSERT_EQ_UINT(2, ut_character_index);
-
-   prepare_gap();
-   ut_set_line(22, "no-newline");
-   ut_characters[0] = EOF;
-   ut_character_count = 1;
-   utt_od_init();
-   UT_ASSERT_EQ_UINT(1, ut_character_index);
-
    prepare_gap();
    ut_set_line(23, "skip,this\n");
    utt_od_init();

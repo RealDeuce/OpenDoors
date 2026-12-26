@@ -1,9 +1,13 @@
-#define UT_CUSTOM_MOCK_fgets
-char *utm_fgets(char *s, int n, FILE *f)
+#define UT_CUSTOM_MOCK_fgetc
+#define UT_CUSTOM_MOCK_ferror
+static const char *bytes;
+static int failed;
+int utm_ferror(FILE *file) { (void)file; return failed; }
+int utm_fgetc(FILE *file)
 {
-   UT_ASSERT(n == 8 && f != NULL);
-   *s = '*';
-   return s;
+   UT_ASSERT(file != NULL);
+   if(!bytes) return 0;
+   return *bytes ? (unsigned char)*bytes++ : EOF;
 }
 static void lines(void)
 {
@@ -11,8 +15,21 @@ static void lines(void)
    tODLegacyStream stream;
    char line[8];
    stream.file = (FILE *)&record;
-   UT_ASSERT_EQ_PTR(line, utt_ODLegacyGets(line, 8, &stream));
-   UT_ASSERT(line[0] == '*');
+   bytes = "too many bytes\r\n\nthird\r\n123456\nlast";
+   UT_ASSERT(utt_ODLegacyGets(line, 8, &stream) && !strcmp(line,"too ma\n"));
+   UT_ASSERT(utt_ODLegacyGets(line, 8, &stream) && !strcmp(line,"\n"));
+   UT_ASSERT(utt_ODLegacyGets(line, 8, &stream) && !strcmp(line,"third\n"));
+   UT_ASSERT(utt_ODLegacyGets(line, 8, &stream) && !strcmp(line,"123456\n"));
+   UT_ASSERT(utt_ODLegacyGets(line, 8, &stream) && !strcmp(line,"last\n"));
+   UT_ASSERT_NULL(utt_ODLegacyGets(line, 8, &stream));
+   bytes = "bad\rline\n";
+   UT_ASSERT_NULL(utt_ODLegacyGets(line, 8, &stream));
+   bytes = NULL;
+   UT_ASSERT_NULL(utt_ODLegacyGets(line, 8, &stream));
+   bytes = "short";
+   failed = 1;
+   UT_ASSERT_NULL(utt_ODLegacyGets(line, 8, &stream));
+   failed = 0;
    stream.file = NULL;
    stream.record = &record;
    stream.line = 0;
