@@ -6,7 +6,6 @@ void utm_ODSessionTimeGet(DWORD *seconds, WORD *ms)
    *ms = 987;
 }
 #define UT_CUSTOM_MOCK_memcpy
-#define UT_CUSTOM_MOCK_time
 #define UT_CUSTOM_MOCK_ODPlatRingBell
 #ifdef OD_THREAD_SUPPORT
 #define UT_CUSTOM_MOCK_ODMutexLock
@@ -25,8 +24,6 @@ static unsigned ut_unlocks;
 static INT ut_semaphore_increment;
 #endif
 
-time_t utm_time(time_t *result)
-{ UT_ASSERT(result == NULL); return((time_t)77); }
 void utm_ODPlatRingBell(void) { ++ut_bell_calls; }
 void *utm_memcpy(void *output, const void *input, size_t size)
 {
@@ -84,7 +81,7 @@ static void rejects_the_complete_group_when_capacity_is_insufficient(void)
    UT_ASSERT_EQ_INT(0, ut_queue.nInIndex);
    UT_ASSERT_EQ_UINT(0, ut_copy_calls);
    UT_ASSERT_EQ_UINT(1, ut_bell_calls);
-   UT_ASSERT_EQ_INT(77, ut_queue.nLastActivityTime);
+   UT_ASSERT_EQ_INT(23, ut_queue.nLastActivityTime);
 }
 
 static void appends_and_wraps_the_complete_group(void)

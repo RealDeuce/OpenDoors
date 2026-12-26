@@ -6,7 +6,6 @@ void utm_ODSessionTimeGet(DWORD *seconds, WORD *ms)
    *ms = 987;
 }
 #define UT_CUSTOM_MOCK_memcpy
-#define UT_CUSTOM_MOCK_time
 #ifdef OD_THREAD_SUPPORT
 #define UT_CUSTOM_MOCK_ODMutexLock
 #define UT_CUSTOM_MOCK_ODMutexUnlock
@@ -23,8 +22,6 @@ static unsigned ut_unlocks;
 static unsigned ut_semaphore_ups;
 #endif
 
-time_t utm_time(time_t *result)
-{ UT_ASSERT(result == NULL); return((time_t)88); }
 void *utm_memcpy(void *output, const void *input, size_t size)
 {
    unsigned char *destination = output;
@@ -83,7 +80,7 @@ static void commits_the_reserved_event(void)
    UT_ASSERT_EQ_INT(23,ut_seconds[3]);
    UT_ASSERT_EQ_INT(987,ut_millis[3]);
    UT_ASSERT_EQ_INT('s', chLastControlKey);
-   UT_ASSERT_EQ_INT(88, ut_queue.nLastActivityTime);
+   UT_ASSERT_EQ_INT(23, ut_queue.nLastActivityTime);
    UT_ASSERT_EQ_UINT(1, ut_copy_calls);
 #ifdef OD_THREAD_SUPPORT
    UT_ASSERT_EQ_UINT(1, ut_locks);

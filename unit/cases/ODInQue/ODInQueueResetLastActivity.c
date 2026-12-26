@@ -1,4 +1,4 @@
-#define UT_CUSTOM_MOCK_time
+#define UT_CUSTOM_MOCK_ODSessionTimeGet
 #ifdef OD_THREAD_SUPPORT
 #define UT_CUSTOM_MOCK_ODMutexLock
 #define UT_CUSTOM_MOCK_ODMutexUnlock
@@ -21,10 +21,10 @@ void utm_ODMutexUnlock(tODMutex *mutex)
 }
 #endif
 
-time_t utm_time(time_t *result)
+void utm_ODSessionTimeGet(DWORD *seconds, WORD *ms)
 {
-   UT_ASSERT(result == NULL);
-   return (time_t)54321;
+   UT_ASSERT(ms == NULL);
+   *seconds = 54321;
 }
 
 static void stores_current_activity_time(void)

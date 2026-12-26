@@ -1,6 +1,6 @@
 # `od_reset_inactivity()`
 
-Starts a fresh caller inactivity interval.
+Starts a fresh caller inactivity interval on the [session clock](od_get_time.md).
 
 ## Synopsis
 

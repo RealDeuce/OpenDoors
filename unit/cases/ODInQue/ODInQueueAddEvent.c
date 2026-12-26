@@ -6,7 +6,6 @@ void utm_ODSessionTimeGet(DWORD *seconds, WORD *ms)
    *ms = 987;
 }
 #define UT_CUSTOM_MOCK_memcpy
-#define UT_CUSTOM_MOCK_time
 #define UT_CUSTOM_MOCK_ODPlatRingBell
 #ifdef OD_THREAD_SUPPORT
 #define UT_CUSTOM_MOCK_ODMutexLock
@@ -43,11 +42,6 @@ void utm_ODSemaphoreUp(tODSemaphoreHandle semaphore, INT increment)
 }
 #endif
 
-time_t utm_time(time_t *result)
-{
-   UT_ASSERT(result == NULL);
-   return (time_t)99;
-}
 
 void *utm_memcpy(void *output, const void *input, size_t size)
 {
@@ -90,7 +84,7 @@ static void reports_full_queue_after_recording_activity(void)
    event.bFromRemote = FALSE;
    reset_counts();
    UT_ASSERT_EQ_INT(kODRCNoMemory, utt_ODInQueueAddEvent(handle, &event));
-   UT_ASSERT_EQ_INT(99, ut_queue.nLastActivityTime);
+   UT_ASSERT_EQ_INT(23, ut_queue.nLastActivityTime);
    UT_ASSERT_EQ_INT(0, ut_copy_calls);
    UT_ASSERT_EQ_UINT(1, ut_bell_calls);
 #ifdef OD_THREAD_SUPPORT

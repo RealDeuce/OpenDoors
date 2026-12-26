@@ -1040,6 +1040,8 @@ ODAPIDEF BOOL ODCALL od_reset_inactivity(void)
 static BOOL ODKrnlTimeUpdate(BOOL bAllowApplicationCallbacks)
 {
    time_t CurrentTime;
+   DWORD sessionSeconds;
+   time_t idleExpiry;
    static char szTemp[80];
 
    /* Obtain the current time. */
@@ -1073,9 +1075,10 @@ static BOOL ODKrnlTimeUpdate(BOOL bAllowApplicationCallbacks)
       nLastInactivitySetting = od_control.od_inactivity;
    }
 
-   /* Check user keyboard inactivity. */
-   if((ODInQueueGetLastActivity(hODInputQueue) + od_control.od_inactivity)
-      < CurrentTime)
+   /* Inactivity follows the queue clock, independent of host date changes. */
+   ODSessionTimeGet(&sessionSeconds, NULL);
+   idleExpiry = ODInQueueGetLastActivity(hODInputQueue) + od_control.od_inactivity;
+   if(idleExpiry < (time_t)sessionSeconds)
    {
       /* If timeout, display message. */
       if(od_control.od_inactivity != 0 && !od_control.od_disable_inactivity)
@@ -1087,8 +1090,7 @@ static BOOL ODKrnlTimeUpdate(BOOL bAllowApplicationCallbacks)
    }
 
    /* If less than 5s left of inactivity. */
-   else if(ODInQueueGetLastActivity(hODInputQueue) + od_control.od_inactivity
-      < CurrentTime + od_control.od_inactive_warning)
+   else if(idleExpiry < (time_t)sessionSeconds + od_control.od_inactive_warning)
    {
       if(!bWarnedAboutInactivity && od_control.od_inactivity != 0
          && !od_control.od_disable_inactivity && !bDeferOutput)

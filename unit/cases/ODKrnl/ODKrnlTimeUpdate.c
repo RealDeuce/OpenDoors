@@ -7,7 +7,7 @@ static WORD ut_millis;
 void utm_ODSessionTimeGet(DWORD *seconds, WORD *milliseconds)
 {
    *seconds = ut_elapsed;
-   *milliseconds = ut_millis;
+   if(milliseconds) *milliseconds = ut_millis;
 }
 
 #define UT_CUSTOM_MOCK_time
@@ -58,7 +58,7 @@ BOOL utm_ODKrnlDeliverTimeMessage(char *message, BYTE reason,
    if(ut_reset_during_warning)
    {
       /* Model a door resetting the timer from its warning callback. */
-      ut_last_activity = ut_times[0];
+      ut_last_activity = ut_elapsed;
       bWarnedAboutInactivity = FALSE;
    }
    return(ut_delivery_result);
@@ -91,6 +91,8 @@ static void reset_time_update(void)
    bLauncherSession = bLauncherDeadlineSet = FALSE;
    memset(&od_control, 0, sizeof(od_control));
    hODInputQueue = (tODInQueueHandle)1;
+   ut_elapsed = 100;
+   ut_millis = 0;
    ut_times[0] = 100;
    ut_time_index = 0;
    ut_time_count = 1;
@@ -219,7 +221,7 @@ static void respects_a_reset_from_the_warning_callback(void)
    /* The next check is already in the new interval's warning window. */
    ut_reset_during_warning = FALSE;
    ut_time_index = 0;
-   ut_times[0] = 108;
+   ut_elapsed = 108;
    UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
    UT_ASSERT_EQ_UINT(2, ut_delivery_calls);
    UT_ASSERT(bWarnedAboutInactivity);
@@ -531,7 +533,24 @@ static void door_limit(void)
    UT_ASSERT_EQ_INT(40, od_control.user_timelimit);
 }
 
+static void civil_time_is_independent_of_idle_time(void)
+{
+   reset_time_update();
+   nLastInactivitySetting = od_control.od_inactivity = 10;
+   nNextTimeDeductTime = 10000;
+   ut_times[0] = 9000;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_UINT(0, ut_delivery_calls);
+
+   ut_elapsed = 111;
+   ut_time_index = 0;
+   ut_times[0] = 1;
+   UT_ASSERT(utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_UINT(ERRORLEVEL_INACTIVITY, ut_delivery_reason);
+}
+
 static const UTTestCase ut_cases[] = {
+   {"civil clock corrections", civil_time_is_independent_of_idle_time},
    {"door limit", door_limit},
    {"absolute deadline", honors_absolute_deadline},
    {"host deadline", honors_host_deadline},

@@ -293,6 +293,8 @@ BOOL ODInQueueWaiting(tODInQueueHandle hInQueue)
 tODResult ODInQueueAddEvent(tODInQueueHandle hInQueue,
    tODInputEvent *pEvent)
 {
+   DWORD seconds;
+   WORD millis;
    tInputQueueInfo *pInputQueueInfo = ODHANDLE2PTR(hInQueue, tInputQueueInfo);
    ASSERT(pInputQueueInfo != NULL);
    ASSERT(pEvent != NULL);
@@ -304,7 +306,8 @@ tODResult ODInQueueAddEvent(tODInQueueHandle hInQueue,
 #endif /* OD_THREAD_SUPPORT */
 
    /* Reset the time of the last activity. */
-   pInputQueueInfo->nLastActivityTime = time(NULL);
+   ODSessionTimeGet(&seconds, &millis);
+   pInputQueueInfo->nLastActivityTime = (time_t)seconds;
 
    /* If the queue is full, then return an out of space error. */
    if(OD_IN_QUEUE_AVAILABLE(pInputQueueInfo) < 1)
@@ -323,8 +326,8 @@ tODResult ODInQueueAddEvent(tODInQueueHandle hInQueue,
    memcpy(&pInputQueueInfo->paEvents[pInputQueueInfo->nInIndex], pEvent,
       offsetof(tODInputEvent, btFlags));
 
-   ODSessionTimeGet(&pInputQueueInfo->seconds[pInputQueueInfo->nInIndex],
-      &pInputQueueInfo->millis[pInputQueueInfo->nInIndex]);
+   pInputQueueInfo->seconds[pInputQueueInfo->nInIndex] = seconds;
+   pInputQueueInfo->millis[pInputQueueInfo->nInIndex] = millis;
    OD_IN_QUEUE_RECORD_CONTROL_KEY(pEvent);
 
    /* Update queue in index. */
@@ -349,6 +352,8 @@ tODResult ODInQueueAddEvent(tODInQueueHandle hInQueue,
 tODResult ODInQueueAddEvents(tODInQueueHandle hInQueue,
    const tODInputEvent *paEvents, INT nEvents)
 {
+   DWORD seconds;
+   WORD millis;
    tInputQueueInfo *pInputQueueInfo = ODHANDLE2PTR(hInQueue, tInputQueueInfo);
    INT nEvent;
 
@@ -361,7 +366,8 @@ tODResult ODInQueueAddEvents(tODInQueueHandle hInQueue,
 #ifdef OD_THREAD_SUPPORT
    ODMutexLock(&pInputQueueInfo->QueueMutex);
 #endif
-   pInputQueueInfo->nLastActivityTime = time(NULL);
+   ODSessionTimeGet(&seconds, &millis);
+   pInputQueueInfo->nLastActivityTime = (time_t)seconds;
    if(OD_IN_QUEUE_AVAILABLE(pInputQueueInfo) < nEvents)
    {
 #ifdef OD_THREAD_SUPPORT
@@ -375,8 +381,8 @@ tODResult ODInQueueAddEvents(tODInQueueHandle hInQueue,
    {
       memcpy(&pInputQueueInfo->paEvents[pInputQueueInfo->nInIndex],
          &paEvents[nEvent], offsetof(tODInputEvent, btFlags));
-      ODSessionTimeGet(&pInputQueueInfo->seconds[pInputQueueInfo->nInIndex],
-         &pInputQueueInfo->millis[pInputQueueInfo->nInIndex]);
+      pInputQueueInfo->seconds[pInputQueueInfo->nInIndex] = seconds;
+      pInputQueueInfo->millis[pInputQueueInfo->nInIndex] = millis;
       OD_IN_QUEUE_RECORD_CONTROL_KEY(&paEvents[nEvent]);
       pInputQueueInfo->nInIndex = (pInputQueueInfo->nInIndex + 1)
          % pInputQueueInfo->nQueueEntries;
@@ -435,6 +441,8 @@ void ODInQueueCancelReservedEvent(tODInQueueHandle hInQueue)
 tODResult ODInQueueCommitReservedEvent(tODInQueueHandle hInQueue,
    const tODInputEvent *pEvent)
 {
+   DWORD seconds;
+   WORD millis;
    tInputQueueInfo *pInputQueueInfo = ODHANDLE2PTR(hInQueue, tInputQueueInfo);
 
    ASSERT(pInputQueueInfo != NULL);
@@ -453,11 +461,12 @@ tODResult ODInQueueCommitReservedEvent(tODInQueueHandle hInQueue,
    }
 
    --pInputQueueInfo->nReservedEntries;
-   pInputQueueInfo->nLastActivityTime = time(NULL);
+   ODSessionTimeGet(&seconds, &millis);
+   pInputQueueInfo->nLastActivityTime = (time_t)seconds;
    memcpy(&pInputQueueInfo->paEvents[pInputQueueInfo->nInIndex], pEvent,
       offsetof(tODInputEvent, btFlags));
-   ODSessionTimeGet(&pInputQueueInfo->seconds[pInputQueueInfo->nInIndex],
-      &pInputQueueInfo->millis[pInputQueueInfo->nInIndex]);
+   pInputQueueInfo->seconds[pInputQueueInfo->nInIndex] = seconds;
+   pInputQueueInfo->millis[pInputQueueInfo->nInIndex] = millis;
    OD_IN_QUEUE_RECORD_CONTROL_KEY(pEvent);
    pInputQueueInfo->nInIndex = (pInputQueueInfo->nInIndex + 1)
       % pInputQueueInfo->nQueueEntries;
@@ -729,6 +738,7 @@ time_t ODInQueueGetLastActivity(tODInQueueHandle hInQueue)
  */
 void ODInQueueResetLastActivity(tODInQueueHandle hInQueue)
 {
+   DWORD seconds;
    tInputQueueInfo *pInputQueueInfo = ODHANDLE2PTR(hInQueue, tInputQueueInfo);
 
    ASSERT(pInputQueueInfo != NULL);
@@ -737,7 +747,8 @@ void ODInQueueResetLastActivity(tODInQueueHandle hInQueue)
 #ifdef OD_THREAD_SUPPORT
    ODMutexLock(&pInputQueueInfo->QueueMutex);
 #endif
-   pInputQueueInfo->nLastActivityTime = time(NULL);
+   ODSessionTimeGet(&seconds, NULL);
+   pInputQueueInfo->nLastActivityTime = (time_t)seconds;
 #ifdef OD_THREAD_SUPPORT
    ODMutexUnlock(&pInputQueueInfo->QueueMutex);
 #endif
