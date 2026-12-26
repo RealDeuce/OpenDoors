@@ -60,7 +60,9 @@ int main(int argc, char **argv)
    od_control.od_noexit = TRUE;
    od_control.od_silent_mode = TRUE;
    assert(od_set_dropfile_path(argv[1]));
-   if(!stream)
+   if(!strcmp(scenario, "telnet"))
+      assert(od_set_telnet_binary_fallback(TRUE, TRUE));
+   else if(!stream)
    {
       fields |= OD_OVERRIDE_CONNECTION;
       od_control.od_open_handle = strtoul(argv[2], NULL, 10);
@@ -156,6 +158,13 @@ int main(int argc, char **argv)
       assert(od_control.od_error == (!strcmp(scenario, "plain") ? ERR_NOGRAPHICS : ERR_NONE));
       od_control.od_error = ERR_NONE;
    }
+   if(!strcmp(scenario, "telnet"))
+   {
+      INT sent;
+      BOOL rx, tx, reported;
+      assert(od_get_telnet_binary(&rx, &tx, &reported) && rx && tx && !reported);
+      assert(od_send("\r\xff", 2, &sent, 1000) == OD_SEND_OK && sent == 2);
+   }
    od_disp_str("Ren\202e `%> ");
    if(!strcmp(scenario, "legacy"))
       assert(!od_enable_unsolicited_output(TRUE));
@@ -200,6 +209,11 @@ int main(int argc, char **argv)
       }
       answer = od_get_answer("PQ");
       fprintf(stderr, "@answer %c\n", answer);
+      if(!strcmp(scenario, "telnet"))
+      {
+         BOOL rx, tx, reported;
+         assert(od_get_telnet_binary(&rx, &tx, &reported) && rx && !tx && reported);
+      }
       if(!strcmp(scenario, "gap")) od_control.user_timelimit = 15;
       if(registry)
       {

@@ -82,6 +82,12 @@ try {
         d.reset_inactivity();
         d.sleep(1ms);
     }
+    if (scenario == "telnet") {
+        auto info = d.telnet_status();
+        assert(info && info->mode == telnet_binary::both && !info->reported);
+        std::string_view frame = "\r\xff";
+        assert(d.write_raw(std::as_bytes(std::span(frame)), 1s) == 2);
+    }
     d.print("Renée `%> ");
     if (scenario == "legacy") assert(!d.set_unsolicited_output(true));
     if (scenario == "notify") {
@@ -121,6 +127,10 @@ try {
                       << d.read_line(3) << '\n';
         if (scenario == "lf") std::cerr << "@lf " << d.read_line(3) << '\n';
         std::cerr << "@answer " << d.answer("PQ") << '\n';
+        if (scenario == "telnet") {
+            auto info = d.telnet_status();
+            assert(info && info->mode == telnet_binary::receive && info->reported);
+        }
         if (scenario == "registry") d.reserve("Players", 0ms).release();
         if (scenario == "gap") d.set_time_remaining(15min);
     }

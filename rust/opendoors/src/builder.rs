@@ -303,7 +303,8 @@ impl DoorBuilder {
             if self.endpoint.is_some() || v.inherited.is_some() {
                 self.node = Some(1);
             } else {
-                self.local = true;
+                // A supplied file may resolve node zero to a remote caller.
+                self.local = self.drop_file.is_none();
                 v.drop_file.clone_from(&self.drop_file);
             }
             v.node = self.node;

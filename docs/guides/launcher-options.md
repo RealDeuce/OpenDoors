@@ -161,6 +161,11 @@ format's normal writeback rules apply to the changed value.
 Local callers can use any node from 0 through 65535. If no source supplies
 a node, OpenDoors defaults to 0 for local mode and 1 otherwise.
 
+With `--node 0 --drop PATH` the file determines the connection. The
+portable bindings leave encoding selection to the file and explicit
+options. For example, a remote DOOR32 caller still defaults to CP437
+when the door runs under a UTF-8 Unix locale.
+
 Node 0 requests local operation. Standard input and output (stdio) can
 serve a local caller. If the selected connection requires a remote node,
 OpenDoors uses node 1 and keeps the connection. This applies to command-line

@@ -5,6 +5,7 @@ from pathlib import Path
 import os
 import sys
 
+from opendoors import TelnetBinary
 from opendoors import Color, Connection, Door, Inactivity, LaunchOverrides, OperatorKey, SessionEnded, Unsupported, exit_info, split_command_line
 
 scenario = os.environ["CASE"]
@@ -65,6 +66,10 @@ with config as door:
         assert not door.set_unsolicited_output(False)
         door.reset_inactivity()
         door.sleep(timedelta(milliseconds=1))
+    if scenario == "telnet":
+        info = door.telnet_binary
+        assert info.mode == TelnetBinary.BOTH and not info.reported
+        assert door.write_raw(b"\r\xff", timedelta(seconds=1)) == 2
     door.print("Renée `%> ")
     if scenario == "legacy":
         assert not door.set_unsolicited_output(True)
@@ -103,6 +108,9 @@ with config as door:
         if scenario == "lf":
             print("@lf", door.read_line(3), file=sys.stderr)
         print("@answer", door.answer("PQ"), file=sys.stderr)
+        if scenario == "telnet":
+            info = door.telnet_binary
+            assert info.mode == TelnetBinary.RECEIVE and info.reported
         if registry:
             door.with_reservation("Players", lambda: None, timedelta())
         if scenario == "gap":

@@ -120,6 +120,16 @@ func main() {
 			check(d.ResetInactivity())
 			check(d.Sleep(time.Millisecond))
 		}
+		if scenario == "telnet" {
+			info, ok, err := d.TelnetBinary()
+			check(err)
+			if !ok || info.Mode != od.BinaryBoth || info.Reported {
+				panic("fallback")
+			}
+			if value(d.WriteRaw([]byte{13, 255}, time.Second)) != 2 {
+				panic("short write")
+			}
+		}
 		check(d.Print("Renée `%> "))
 		if scenario == "legacy" && value(d.SetUnsolicitedOutput(true)) {
 			panic("suppression lost")
@@ -165,6 +175,13 @@ func main() {
 				fmt.Fprintf(os.Stderr, "@lf %s\n", value(d.ReadLine(3)))
 			}
 			fmt.Fprintf(os.Stderr, "@answer %c\n", value(d.Answer("PQ")))
+			if scenario == "telnet" {
+				info, ok, err := d.TelnetBinary()
+				check(err)
+				if !ok || info.Mode != od.BinaryReceive || !info.Reported {
+					panic("STATUS")
+				}
+			}
 			if scenario == "registry" {
 				check(d.WithReservation("Players", 0, func() error { return nil }))
 			}

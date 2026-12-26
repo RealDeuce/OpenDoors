@@ -15,7 +15,7 @@ open	od_get_input od_get_key od_set_input_utf8 od_clear_keybuffer od_key_pending
 open	od_edit_str od_multiline_edit	Field editing, cancellation, capacity and cursor movement.
 legacy idle expired	od_sleep od_reset_inactivity od_enable_unsolicited_output	Yield, reset, previous suppression state, explicit output and resumed kernel. Inactivity and time exhaustion terminate a blocking read even with output suppressed.
 legacy notify	od_carrier od_notify_hangup	Live socket and stdio, retained carrier on socket after a Unix host hangup, stdio shutdown with stdin open.
-open	od_get_telnet_binary od_set_telnet_binary_fallback	Telnet BINARY negotiation, IAC, STATUS and partial sends.
+telnet	od_get_telnet_binary od_set_telnet_binary_fallback	Fallback, CR, doubled IAC and STATUS changing the reported BINARY mode. No send pressure.
 open	od_set_dtr od_set_port od_autodetect od_get_user_8bit od_set_user_8bit od_local_display_is_tty	Serial configuration, framing, local display and terminal detection.
 open	od_cp437_to_unicode od_cp437_to_utf8 od_unicode_to_cp437 od_utf8_to_cp437	Standalone codec errors, unrepresentable characters and buffer bounds.
 open	od_disp_emu od_emulate od_color_config od_printf od_putch od_repeat	Emulation, fragmented control sequences, markup and formatting.

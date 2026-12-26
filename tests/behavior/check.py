@@ -16,6 +16,7 @@ from build import HERE, ROOT, build
 
 # Name, graphics, username/UTF-8 override, live minutes, restored minutes.
 CASES = [
+    ("telnet", "off", False, 20, 45),
     ("native", "off", False, 6, 45),
     ("config", "off", False, 8, 45),
     ("identity", "off", False, 7, 45),
@@ -128,6 +129,8 @@ def ticket_holder(root, scenario):
 
 def exchange(cmd, root, scenario, stream, peer, prompt, holder):
     env = dict(child_env(scenario), EXPECT_PATH=str(root / "door32.sys"), BBSDEV_DRP="invalid-relative-path", TASK="9")
+    if scenario == "telnet":
+        env["LC_ALL"] = "C.UTF-8"
     stdio = scenario in ("stdio", "notify")
     child = subprocess.Popen(cmd, cwd=root, env=env, stdin=subprocess.PIPE,
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -151,6 +154,9 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder):
             keys = b"a\bB\r\nC\r0200\rxp" if scenario == "lines" else b"xp"
             if scenario == "lf":
                 keys = b"a\nb\rp"
+            if scenario == "telnet":
+                # WILL STATUS, STATUS IS WILL BINARY, WONT STATUS, then user input.
+                keys = bytes([255, 251, 5, 255, 250, 5, 0, 251, 0, 255, 240, 255, 252, 5]) + b"p"
             if holder:
                 holder.communicate(b"x", timeout=5)
                 equal("holder shutdown", holder.returncode, 0)
@@ -193,24 +199,29 @@ def exercise(language, program, case, root):
     with socket.create_server(("127.0.0.1", 0)) as server, \
             socket.create_connection(server.getsockname()) as peer, server.accept()[0] as stream:
         fd = str(stream.fileno())
+        if scenario == "telnet":
+            record = record.replace("2\n0\n", f"2\n{fd}\n")
+            path.write_text(record, encoding="ascii")
         if language == "C":
             args = [path, fd, graphics, str(int(utf8))]
         else:
             args = ["--silent", "--drop", path, "--node", ("7" if scenario == "notify" else "0"), "--time-left", "20",
                     "--security", "0",
                     "--location", "Portland", "--bbs-name", "Test BBS", "--graphics", graphics]
-            if scenario == "legacy":
+            if scenario in ("legacy", "telnet"):
                 args.extend(["--telnet-binary", "both"])
             if scenario == "identity":
                 args.extend(["--time", "7"])
             else:
                 args.extend(["--columns", "100", "--rows", "40"])
-            if scenario not in ("stdio", "notify"):
+            if scenario not in ("stdio", "notify", "telnet"):
                 args.extend(["--handle" if scenario == "handle" else "--socket", fd])
             if utf8:
                 args.extend(["--username", "Guest", "--cp437-utf8"])
         with ticket_holder(root, scenario) as holder:
-            wire, seen = exchange(program + args, root, scenario, stream, peer, prompt, holder)
+            # Synchronize on ASCII so a wrong locale gives a byte mismatch, not a timeout.
+            marker = b"\x60%> " if scenario == "telnet" else prompt
+            wire, seen = exchange(program + args, root, scenario, stream, peer, marker, holder)
 
     bits = FLAGS[graphics]
     name = "Guest" if utf8 else "Caller"
@@ -239,6 +250,9 @@ def exercise(language, program, case, root):
     equal("public observations", seen, expected)
     if scenario == "lines":
         equal("line editing and echo", wire, prompt + b"a\b \bB\r\nC\r\n020\r\n")
+    elif scenario == "telnet":
+        equal("Telnet framing and STATUS exchange", wire,
+              b"\xff\xfd\x05\r\xff\xff" + prompt + b"\xff\xfa\x05\x01\xff\xf0\xff\xfe\x05")
     elif scenario == "lf":
         equal("LF termination", wire, prompt + line.encode() + b"\r\n")
     elif graphics == "avatar":

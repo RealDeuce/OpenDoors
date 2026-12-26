@@ -113,6 +113,16 @@ fn main() -> Result<()> {
         d.reset_inactivity()?;
         d.sleep(Duration::from_millis(1))?;
     }
+    if scenario == "telnet" {
+        let info = d.telnet_binary()?.unwrap();
+        assert!(info.mode == opendoors::TelnetBinary::Both && !info.reported);
+        d.write_raw(
+            b"\r\xff",
+            opendoors::Destination::Remote,
+            Some(Duration::from_secs(1)),
+        )
+        .unwrap();
+    }
     d.print("Renée `%> ")?;
     if scenario == "legacy" {
         assert!(!d.set_unsolicited_output(true)?);
@@ -155,6 +165,10 @@ fn main() -> Result<()> {
             eprintln!("@lf {}", d.read_line(3)?);
         }
         eprintln!("@answer {}", d.answer("PQ")?);
+        if scenario == "telnet" {
+            let info = d.telnet_binary()?.unwrap();
+            assert!(info.mode == opendoors::TelnetBinary::Receive && info.reported);
+        }
         if scenario == "registry" {
             d.with_reservation("Players", Duration::ZERO, || Ok(()))?;
         }

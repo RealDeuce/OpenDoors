@@ -342,7 +342,8 @@ class door_builder {
         }
         if (v.node) cfg.node = v.node;
         if (cfg.node == 0) {
-            cfg.local = true;
+            // An explicit file may resolve node zero to a remote caller.
+            cfg.local = !drop;
             v.node = 0;
             v.drop = drop;
         }

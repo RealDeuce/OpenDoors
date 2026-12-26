@@ -246,6 +246,11 @@ func (cfg ConfigEx) RunWith(options Setup, fn func(*Door) error) error {
 	if err != nil {
 		return err
 	}
+	// A supplied file may resolve node zero to a remote caller. Keep the
+	// explicit node override without applying local-only startup defaults.
+	if v.DropFile != "" {
+		c.Local = false
+	}
 	return c.runWith(options, fn, &v)
 }
 

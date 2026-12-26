@@ -8,6 +8,9 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Fixed a startup issue in C++, Go, Rust and Python where node zero
+  applied local defaults to a caller supplied by an explicit drop file.
+  A remote DOOR32 caller no longer inherits the host's UTF-8 locale.
 - Added a shutdown snapshot and runtime silent-mode control in all five
   languages. The snapshot records the reason independently of the configured
   errorlevel and stays available after automatic shutdown.

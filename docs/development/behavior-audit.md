@@ -66,6 +66,7 @@ Except on disconnect or timeout, the door waits for a choice from the caller. Th
 | --- | --- |
 | `native` | Unix tokenization keeps quote marks and splits quoted whitespace. Go omits the executable slot. C, C++, Rust and Python retain an empty slot. A separate native `-MAXTIME 6` limits play to six minutes with 45 restored. |
 | `config` | A required file supplies `MaximumDoorTime 8`. Eight minutes are visible during play and 45 after shutdown. |
+| `telnet` | DOOR32 type 2 takes the session from node 0 to 1. A UTF-8 host locale leaves the remote CP437 prompt intact. Both BINARY directions start enabled. CR and escaped IAC arrive on the wire. A STATUS report changes BINARY to receive only. |
 | `legacy` | A raw socket replaces an unusable type-2 DOOR32 connection. Caller data survives. Node zero becomes one. The 45-minute balance is restored at exit. The full path reads back intact. Unix host hangup leaves socket carrier up. Suppressing unsolicited output leaves the explicit prompt visible. |
 | `handle` | The inherited duplex descriptor is classified as a device handle. The test uses a connected descriptor, so it makes no claim about real serial hardware. |
 | `lost` | Application security 18 wins over argument 0 and file 42. The peer disconnects after RIP setup. Polling ends the session, silent changes fail, and the snapshot retains carrier loss, errorlevel 1, no hangup request, 45 minutes and ANSI plus RIP. |
