@@ -120,6 +120,11 @@ extern "C" BOOL ODCALL od_log_open()
     control.od_error = ERR_FILEOPEN;
     return false;
 }
+// These tests never request direct local stream inspection.
+extern "C" const char* ODCALL od_inspect_dropfile_detailed(const char*, INT, const INT*, WORD,
+    const tODCaller**, INT*, char*, size_t, INT*) { CHECK(false); return "unexpected"; }
+extern "C" BOOL ODCALL od_get_dropfile_transport(const tODCaller*, tODTransport*) { CHECK(false); return FALSE; }
+extern "C" void ODCALL od_free_dropfile(const tODCaller*) { CHECK(false); }
 extern "C" BOOL ODCALL od_set_dropfile_path(const char*) { return TRUE; }
 extern "C" BOOL ODCALL od_set_overrides(WORD) { return TRUE; }
 
