@@ -2,6 +2,11 @@
 #include "drop_strings.h"
 #undef utm_strlen
 size_t utm_strlen(const char *s) { return *s == '!' ? INT_MAX : length_of(s); }
+#ifdef ODPLAT_WIN32
+#define UT_CUSTOM_MOCK_GetFileAttributesA
+static DWORD attr = FILE_ATTRIBUTE_DIRECTORY;
+DWORD WINAPI utm_GetFileAttributesA(LPCSTR path) { (void)path; return attr; }
+#endif
 #define UT_CUSTOM_MOCK_ODDirOpen
 #define UT_CUSTOM_MOCK_ODDirRead
 #define UT_CUSTOM_MOCK_ODDirClose
@@ -25,6 +30,7 @@ tODResult utm_ODDirOpen(const char *path, WORD a, tODDirHandle *d)
    UT_ASSERT(strstr(path,"*.*") != NULL);
    *d = ODPTR2HANDLE(&token, int);
    reads = 0;
+   if(fail == 6) return kODRCGeneralFailure;
    return fail == 3 ? kODRCNoMatch : kODRCSuccess;
 }
 tODResult utm_ODDirRead(tODDirHandle d, tODDirEntry *e)
@@ -78,7 +84,24 @@ static void search(void)
    for(fail = 2; fail <= 5; ++fail)
       UT_ASSERT(find("dir", NO_DOOR_FILE, &r));
    UT_ASSERT_EQ_INT(6, released);
+   fail = 6;
+   UT_ASSERT(find("dir", DOOR32SYS, &r));
+   UT_ASSERT_EQ_INT(OD_DROP_IO,selected.failure);
+   fail = 3;
+   UT_ASSERT(find("dir", DOOR32SYS, &r));
+   UT_ASSERT_EQ_INT(OD_DROP_MISSING,selected.failure);
    fail = 0;
+#ifdef ODPLAT_WIN32
+   attr = FILE_ATTRIBUTE_NORMAL;
+   UT_ASSERT(find("file", DOOR32SYS, &r));
+   UT_ASSERT_EQ_INT(OD_DROP_IO,selected.failure);
+   attr = INVALID_FILE_ATTRIBUTES;
+   fail = 3;
+   UT_ASSERT(find("absent",DOOR32SYS,&r));
+   UT_ASSERT_EQ_INT(OD_DROP_MISSING,selected.failure);
+   attr = FILE_ATTRIBUTE_DIRECTORY;
+   fail = 0;
+#endif
    entries[0] = "c";
    UT_ASSERT(!find("dir", DOORSYS_DRWY, &r));
    entries[0] = entries[1] = "a";

@@ -693,7 +693,17 @@ static const char *ODFindLaunch(const char *dir, const INT *formats,
    *out++ = DIRSEP;
    strcpy(out, "*.*");
    launch->failure = OD_DROP_MISSING;
-   if(ODDirOpen(path, DIR_ATTRIB_ARCH | DIR_ATTRIB_RDONLY, &handle) == kODRCSuccess)
+   status = ODDirOpen(path, DIR_ATTRIB_ARCH | DIR_ATTRIB_RDONLY, &handle);
+#ifdef ODPLAT_WIN32
+   /* FindFirstFile can report PATH_NOT_FOUND for a regular file. */
+   if(status == kODRCNoMatch)
+   {
+      DWORD attributes = GetFileAttributesA(dir);
+      if(attributes != INVALID_FILE_ATTRIBUTES && !(attributes & FILE_ATTRIBUTE_DIRECTORY))
+         status = kODRCGeneralFailure;
+   }
+#endif
+   if(status == kODRCSuccess)
    {
       while((status = ODDirRead(handle, &entry)) == kODRCSuccess)
       {
@@ -725,6 +735,11 @@ static const char *ODFindLaunch(const char *dir, const INT *formats,
          error = "directory read";
       }
       ODDirClose(handle);
+   }
+   else if(status != kODRCNoMatch)
+   {
+      launch->failure = OD_DROP_IO;
+      error = "directory open";
    }
    if(error) free(path);
    else

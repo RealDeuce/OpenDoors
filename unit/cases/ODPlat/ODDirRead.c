@@ -55,6 +55,9 @@ INT utm_ODDirDOSFindNext(tDOSDirEntry *block)
 #ifdef ODPLAT_WIN32
 #define UT_CUSTOM_MOCK_strlen
 #define UT_CUSTOM_MOCK_FileTimeToDosDateTime
+#define UT_CUSTOM_MOCK_GetLastError
+static DWORD last_error = ERROR_NO_MORE_FILES;
+DWORD WINAPI utm_GetLastError(void) { return last_error; }
 #define UT_CUSTOM_MOCK_FindNextFileA
 #define UT_CUSTOM_MOCK_ODDirWinMatchesAttributes
 static BOOL ut_findnext_results[3];
@@ -226,6 +229,11 @@ static void reads_windows_names_attributes_and_search_state(void)
    UT_ASSERT_EQ_UINT(DIR_ATTRIB_NORMAL | DIR_ATTRIB_ARCH | DIR_ATTRIB_DIREC
       | DIR_ATTRIB_HIDDEN | DIR_ATTRIB_RDONLY | DIR_ATTRIB_SYSTEM,
       entry.wAttributes);
+   ut_expect_copies(directory.WindowsDirEntry.cAlternateFileName, NULL);
+   ut_findnext_count = 0;
+   ut_findnext_results[0] = FALSE;
+   last_error = ERROR_ACCESS_DENIED;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, utt_ODDirRead(ODPTR2HANDLE(&directory, tODDirInfo), &entry));
 }
 #endif
 

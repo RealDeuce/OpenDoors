@@ -51,6 +51,9 @@ INT utm_ODDirDOSFindFirst(CONST char *path, tDOSDirEntry *block,
 #define UT_CUSTOM_MOCK_FindNextFileA
 #define UT_CUSTOM_MOCK_FindClose
 #define UT_CUSTOM_MOCK_ODDirWinMatchesAttributes
+#define UT_CUSTOM_MOCK_GetLastError
+static DWORD last_error = ERROR_FILE_NOT_FOUND;
+DWORD WINAPI utm_GetLastError(void) { return last_error; }
 static HANDLE ut_findfirst_result;
 static BOOL ut_findnext_results[3];
 static unsigned ut_findnext_count;
@@ -87,9 +90,17 @@ BOOL utm_ODDirWinMatchesAttributes(tODDirInfo *directory)
 #endif
 
 #ifdef ODPLAT_NIX
+#define UT_CUSTOM_MOCK___error
+#define UT_CUSTOM_MOCK___errno_location
+#define __error utm___error
+#define __errno_location utm___errno_location
+static int ut_errno;
+int *utm___error(void) { return &ut_errno; }
+int *utm___errno_location(void) { return &ut_errno; }
 #define UT_CUSTOM_MOCK_glob
 #define UT_CUSTOM_MOCK_globfree
 #define UT_CUSTOM_MOCK_memset
+static int ut_glob_error;
 static INT ut_glob_result;
 static size_t ut_glob_path_count;
 static unsigned ut_globfree_calls;
@@ -114,9 +125,10 @@ int utm_glob(CONST char *pattern, int flags,
    int (*error_function)(CONST char *, int), glob_t *paths)
 {
    UT_ASSERT(strcmp("*.DAT", pattern) == 0);
-   UT_ASSERT_EQ_INT(GLOB_NOSORT, flags);
+   UT_ASSERT_EQ_INT(GLOB_NOSORT | GLOB_ERR, flags);
    UT_ASSERT_NULL(error_function);
    UT_ASSERT_EQ_PTR(&ut_directory.g, paths);
+   errno = ut_glob_error;
    paths->gl_pathc = ut_glob_path_count;
    return(ut_glob_result);
 }
@@ -177,6 +189,12 @@ static void handles_windows_search_results(void)
    UT_ASSERT_EQ_PTR(&ut_sentinel_directory,
       ODHANDLE2PTR(handle, tODDirInfo));
 
+   last_error = ERROR_ACCESS_DENIED;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, utt_ODDirOpen("*.DAT", DIR_ATTRIB_HIDDEN, &handle));
+   last_error = ERROR_PATH_NOT_FOUND;
+   UT_ASSERT_EQ_INT(kODRCNoMatch, utt_ODDirOpen("*.DAT", DIR_ATTRIB_HIDDEN, &handle));
+   last_error = ERROR_NO_MORE_FILES;
+   ut_free_calls = 1;
    ut_findfirst_result = (HANDLE)(DWORD_PTR)41;
    ut_match_count = 0;
    ut_match_results[0] = FALSE;
@@ -186,6 +204,10 @@ static void handles_windows_search_results(void)
       utt_ODDirOpen("*.DAT", DIR_ATTRIB_HIDDEN, &handle));
    UT_ASSERT_EQ_UINT(2, ut_free_calls);
    UT_ASSERT_EQ_UINT(1, ut_findclose_calls);
+
+   last_error = ERROR_ACCESS_DENIED;
+   ut_match_count = ut_findnext_count = 0;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, utt_ODDirOpen("*.DAT", DIR_ATTRIB_HIDDEN, &handle));
 
    ut_match_count = 0;
    ut_match_results[0] = FALSE;
@@ -227,6 +249,19 @@ static void handles_unix_glob_results(void)
    UT_ASSERT_EQ_PTR(&ut_sentinel_directory,
       ODHANDLE2PTR(handle, tODDirInfo));
 
+   ut_glob_result = GLOB_NOMATCH;
+   ut_glob_error = ENOTDIR;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, utt_ODDirOpen("*.DAT", DIR_ATTRIB_HIDDEN, &handle));
+   ut_glob_error = ENOENT;
+   UT_ASSERT_EQ_INT(kODRCNoMatch, utt_ODDirOpen("*.DAT", DIR_ATTRIB_HIDDEN, &handle));
+   ut_glob_result = GLOB_ABORTED;
+   ut_glob_error = EACCES;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, utt_ODDirOpen("*.DAT", DIR_ATTRIB_HIDDEN, &handle));
+   ut_glob_error = ENOENT;
+   UT_ASSERT_EQ_INT(kODRCNoMatch, utt_ODDirOpen("*.DAT", DIR_ATTRIB_HIDDEN, &handle));
+   ut_glob_result = GLOB_NOSPACE;
+   UT_ASSERT_EQ_INT(kODRCGeneralFailure, utt_ODDirOpen("*.DAT", DIR_ATTRIB_HIDDEN, &handle));
+   ut_glob_result = 0;
    ut_glob_path_count = 2;
    UT_ASSERT_EQ_INT(kODRCSuccess,
       utt_ODDirOpen("*.DAT", DIR_ATTRIB_HIDDEN, &handle));

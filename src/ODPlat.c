@@ -1151,7 +1151,7 @@ static BOOL ODDirWinMatchesAttributes(tODDirInfo *pDirInfo);
  *
  *     Return: kODRCSuccess when a matching search is ready, kODRCNoMemory if
  *             the directory information cannot be allocated, or
- *             kODRCNoMatch if the platform search fails or finds no paths.
+ *             kODRCNoMatch for no matches, kODRCGeneralFailure on I/O errors.
  *             UNIX path-expansion storage and Windows search handles are
  *             released before a failed setup returns.
  */
@@ -1196,10 +1196,10 @@ tODResult ODDirOpen(CONST char *pszPath, WORD wAttributes, tODDirHandle *phDir)
 
    if(pDirInfo->hWindowsDir == INVALID_HANDLE_VALUE)
    {
-      /* If unable to read directory entry, release directory information   */
-      /* structure, and return indicating that there are no matching files. */
+      DWORD error = GetLastError();
       free(pDirInfo);
-      return(kODRCNoMatch);
+      return error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND
+         ? kODRCNoMatch : kODRCGeneralFailure;
    }
 
    /* If first file doesn't match specified attributes, then find one that */
@@ -1209,23 +1209,28 @@ tODResult ODDirOpen(CONST char *pszPath, WORD wAttributes, tODDirHandle *phDir)
    {
       if(!FindNextFile(pDirInfo->hWindowsDir, &pDirInfo->WindowsDirEntry))
       {
-         /* If unable to find matching directory entry, then release       */
-         /* structure, return indicating that there are no matching files. */
+         DWORD error = GetLastError();
          FindClose(pDirInfo->hWindowsDir);
          free(pDirInfo);
-         return(kODRCNoMatch);
+         return error == ERROR_NO_MORE_FILES ? kODRCNoMatch : kODRCGeneralFailure;
       }
    }
 #endif /* ODPLAT_WIN32 */
 
 #ifdef ODPLAT_NIX
    memset(&pDirInfo->g, 0, sizeof(pDirInfo->g));
-   nGlobResult = glob(pszPath, GLOB_NOSORT, NULL, &pDirInfo->g);
+   errno = 0;
+   nGlobResult = glob(pszPath, GLOB_NOSORT | GLOB_ERR, NULL, &pDirInfo->g);
    if(nGlobResult != 0 || pDirInfo->g.gl_pathc == 0)
    {
+      int error = errno;
       globfree(&pDirInfo->g);
       free(pDirInfo);
-      return(kODRCNoMatch);
+      /* FreeBSD can report GLOB_NOMATCH with ENOTDIR even with GLOB_ERR. */
+      if(!nGlobResult) return kODRCNoMatch;
+      if(nGlobResult == GLOB_NOMATCH && !error) return kODRCNoMatch;
+      return nGlobResult != GLOB_NOSPACE && error == ENOENT
+         ? kODRCNoMatch : kODRCGeneralFailure;
    }
    pDirInfo->pos=0;
    pDirInfo->wAttributes = wAttributes;
@@ -1384,6 +1389,7 @@ tODResult ODDirRead(tODDirHandle hDir, tODDirEntry *pDirEntry)
       if(!FindNextFile(pDirInfo->hWindowsDir, &pDirInfo->WindowsDirEntry))
       {
          pDirInfo->bEOF = TRUE;
+         if(GetLastError() != ERROR_NO_MORE_FILES) return kODRCGeneralFailure;
          break;
       }
       if(ODDirWinMatchesAttributes(pDirInfo))

@@ -1573,7 +1573,7 @@
           "name": "od_clr_scr",
           "signature_line": 335,
           "body_line": 349,
-          "end_line": 408,
+          "end_line": 407,
           "platforms": [
             "unix",
             "windows",
@@ -1584,9 +1584,9 @@
         },
         {
           "name": "od_input_str",
-          "signature_line": 408,
-          "body_line": 434,
-          "end_line": 516,
+          "signature_line": 407,
+          "body_line": 433,
+          "end_line": 515,
           "platforms": [
             "unix",
             "windows",
@@ -1597,9 +1597,9 @@
         },
         {
           "name": "od_clear_keybuffer",
-          "signature_line": 516,
-          "body_line": 533,
-          "end_line": 558,
+          "signature_line": 515,
+          "body_line": 532,
+          "end_line": 557,
           "platforms": [
             "unix",
             "windows",
@@ -1610,9 +1610,9 @@
         },
         {
           "name": "od_key_pending",
-          "signature_line": 558,
-          "body_line": 570,
-          "end_line": 592,
+          "signature_line": 557,
+          "body_line": 569,
+          "end_line": 591,
           "platforms": [
             "unix",
             "windows",
@@ -1623,9 +1623,9 @@
         },
         {
           "name": "od_get_key",
-          "signature_line": 592,
-          "body_line": 609,
-          "end_line": 637,
+          "signature_line": 591,
+          "body_line": 608,
+          "end_line": 636,
           "platforms": [
             "unix",
             "windows",
@@ -1636,9 +1636,9 @@
         },
         {
           "name": "od_carrier",
-          "signature_line": 637,
-          "body_line": 654,
-          "end_line": 682,
+          "signature_line": 636,
+          "body_line": 653,
+          "end_line": 681,
           "platforms": [
             "unix",
             "windows",
@@ -1649,9 +1649,9 @@
         },
         {
           "name": "ODCoreCarrierResult",
-          "signature_line": 682,
-          "body_line": 698,
-          "end_line": 706,
+          "signature_line": 681,
+          "body_line": 697,
+          "end_line": 705,
           "platforms": [
             "unix",
             "windows",
@@ -1662,9 +1662,9 @@
         },
         {
           "name": "od_repeat",
-          "signature_line": 706,
-          "body_line": 723,
-          "end_line": 783,
+          "signature_line": 705,
+          "body_line": 722,
+          "end_line": 782,
           "platforms": [
             "unix",
             "windows",
@@ -1675,9 +1675,9 @@
         },
         {
           "name": "od_can_page",
-          "signature_line": 783,
-          "body_line": 788,
-          "end_line": 804,
+          "signature_line": 782,
+          "body_line": 787,
+          "end_line": 803,
           "platforms": [
             "unix",
             "windows",
@@ -1688,9 +1688,9 @@
         },
         {
           "name": "od_page",
-          "signature_line": 804,
-          "body_line": 816,
-          "end_line": 957,
+          "signature_line": 803,
+          "body_line": 815,
+          "end_line": 956,
           "platforms": [
             "unix",
             "windows",
@@ -1701,9 +1701,9 @@
         },
         {
           "name": "od_terminal_fits",
-          "signature_line": 957,
-          "body_line": 961,
-          "end_line": 965,
+          "signature_line": 956,
+          "body_line": 960,
+          "end_line": 964,
           "platforms": [
             "unix",
             "windows",
@@ -1714,9 +1714,9 @@
         },
         {
           "name": "od_supports_cursor",
-          "signature_line": 965,
-          "body_line": 968,
-          "end_line": 971,
+          "signature_line": 964,
+          "body_line": 967,
+          "end_line": 970,
           "platforms": [
             "unix",
             "windows",
@@ -1727,9 +1727,9 @@
         },
         {
           "name": "od_supports_color",
-          "signature_line": 971,
-          "body_line": 974,
-          "end_line": 977,
+          "signature_line": 970,
+          "body_line": 973,
+          "end_line": 976,
           "platforms": [
             "unix",
             "windows",
@@ -1740,9 +1740,9 @@
         },
         {
           "name": "od_page_chunk",
-          "signature_line": 977,
-          "body_line": 982,
-          "end_line": 1024,
+          "signature_line": 976,
+          "body_line": 981,
+          "end_line": 1023,
           "platforms": [
             "unix",
             "windows",
@@ -1753,9 +1753,9 @@
         },
         {
           "name": "od_finish_page",
-          "signature_line": 1024,
-          "body_line": 1027,
-          "end_line": 1040,
+          "signature_line": 1023,
+          "body_line": 1026,
+          "end_line": 1039,
           "platforms": [
             "unix",
             "windows",
@@ -1766,9 +1766,9 @@
         },
         {
           "name": "od_print_batch",
-          "signature_line": 1040,
-          "body_line": 1045,
-          "end_line": 1077,
+          "signature_line": 1039,
+          "body_line": 1044,
+          "end_line": 1076,
           "platforms": [
             "unix",
             "windows",
@@ -1779,9 +1779,9 @@
         },
         {
           "name": "od_write_literal",
-          "signature_line": 1077,
-          "body_line": 1081,
-          "end_line": 1100,
+          "signature_line": 1076,
+          "body_line": 1080,
+          "end_line": 1099,
           "platforms": [
             "unix",
             "windows",
@@ -1792,9 +1792,9 @@
         },
         {
           "name": "od_disp",
-          "signature_line": 1100,
-          "body_line": 1119,
-          "end_line": 1158,
+          "signature_line": 1099,
+          "body_line": 1118,
+          "end_line": 1157,
           "platforms": [
             "unix",
             "windows",
@@ -1805,9 +1805,9 @@
         },
         {
           "name": "od_send",
-          "signature_line": 1158,
-          "body_line": 1165,
-          "end_line": 1243,
+          "signature_line": 1157,
+          "body_line": 1164,
+          "end_line": 1242,
           "platforms": [
             "unix",
             "windows",
@@ -1818,9 +1818,9 @@
         },
         {
           "name": "od_disp_str",
-          "signature_line": 1243,
-          "body_line": 1256,
-          "end_line": 1290,
+          "signature_line": 1242,
+          "body_line": 1255,
+          "end_line": 1289,
           "platforms": [
             "unix",
             "windows",
@@ -1831,9 +1831,9 @@
         },
         {
           "name": "od_set_statusline",
-          "signature_line": 1290,
-          "body_line": 1305,
-          "end_line": 1427,
+          "signature_line": 1289,
+          "body_line": 1304,
+          "end_line": 1426,
           "platforms": [
             "unix",
             "windows",
@@ -1844,9 +1844,9 @@
         },
         {
           "name": "ODStoreTextInfo",
-          "signature_line": 1427,
-          "body_line": 1441,
-          "end_line": 1443,
+          "signature_line": 1426,
+          "body_line": 1440,
+          "end_line": 1442,
           "platforms": [
             "unix",
             "windows",
@@ -1857,9 +1857,9 @@
         },
         {
           "name": "ODRestoreTextInfo",
-          "signature_line": 1443,
-          "body_line": 1456,
-          "end_line": 1461,
+          "signature_line": 1442,
+          "body_line": 1455,
+          "end_line": 1460,
           "platforms": [
             "unix",
             "windows",
@@ -1870,9 +1870,9 @@
         },
         {
           "name": "ODStringToName",
-          "signature_line": 1461,
-          "body_line": 1475,
-          "end_line": 1513,
+          "signature_line": 1460,
+          "body_line": 1474,
+          "end_line": 1512,
           "platforms": [
             "unix",
             "windows",
@@ -1883,9 +1883,9 @@
         },
         {
           "name": "od_set_color",
-          "signature_line": 1513,
-          "body_line": 1528,
-          "end_line": 1536,
+          "signature_line": 1512,
+          "body_line": 1527,
+          "end_line": 1535,
           "platforms": [
             "unix",
             "windows",
@@ -1896,9 +1896,9 @@
         },
         {
           "name": "od_set_attrib",
-          "signature_line": 1536,
-          "body_line": 1549,
-          "end_line": 1696,
+          "signature_line": 1535,
+          "body_line": 1548,
+          "end_line": 1695,
           "platforms": [
             "unix",
             "windows",
@@ -1909,9 +1909,9 @@
         },
         {
           "name": "ODAddANSIParameter",
-          "signature_line": 1696,
-          "body_line": 1712,
-          "end_line": 1726,
+          "signature_line": 1695,
+          "body_line": 1711,
+          "end_line": 1725,
           "platforms": [
             "unix",
             "windows",
@@ -1922,9 +1922,9 @@
         },
         {
           "name": "od_putch",
-          "signature_line": 1726,
-          "body_line": 1739,
-          "end_line": 1780,
+          "signature_line": 1725,
+          "body_line": 1738,
+          "end_line": 1779,
           "platforms": [
             "unix",
             "windows",
@@ -1935,9 +1935,9 @@
         },
         {
           "name": "od_set_dtr",
-          "signature_line": 1780,
-          "body_line": 1794,
-          "end_line": 1819,
+          "signature_line": 1779,
+          "body_line": 1793,
+          "end_line": 1818,
           "platforms": [
             "unix",
             "windows",
@@ -1948,9 +1948,9 @@
         },
         {
           "name": "ODCoreSetDTRResult",
-          "signature_line": 1819,
-          "body_line": 1832,
-          "end_line": 1835,
+          "signature_line": 1818,
+          "body_line": 1831,
+          "end_line": 1834,
           "platforms": [
             "unix",
             "windows",
@@ -1961,9 +1961,9 @@
         },
         {
           "name": "od_get_answer",
-          "signature_line": 1835,
-          "body_line": 1850,
-          "end_line": 1910,
+          "signature_line": 1834,
+          "body_line": 1849,
+          "end_line": 1909,
           "platforms": [
             "unix",
             "windows",
@@ -1974,9 +1974,9 @@
         },
         {
           "name": "od_color_config",
-          "signature_line": 1910,
-          "body_line": 1926,
-          "end_line": 2008,
+          "signature_line": 1909,
+          "body_line": 1925,
+          "end_line": 2007,
           "platforms": [
             "unix",
             "windows",
@@ -1987,9 +1987,9 @@
         },
         {
           "name": "ODPagePrompt",
-          "signature_line": 2008,
-          "body_line": 2023,
-          "end_line": 2102,
+          "signature_line": 2007,
+          "body_line": 2022,
+          "end_line": 2101,
           "platforms": [
             "unix",
             "windows",
@@ -2000,9 +2000,9 @@
         },
         {
           "name": "od_control_get",
-          "signature_line": 2102,
-          "body_line": 2117,
-          "end_line": 2124,
+          "signature_line": 2101,
+          "body_line": 2116,
+          "end_line": 2123,
           "platforms": [
             "unix",
             "windows",
@@ -2013,9 +2013,9 @@
         },
         {
           "name": "od_local_display_is_tty",
-          "signature_line": 2124,
-          "body_line": 2127,
-          "end_line": 2135,
+          "signature_line": 2123,
+          "body_line": 2126,
+          "end_line": 2134,
           "platforms": [
             "unix",
             "windows",
@@ -2258,7 +2258,7 @@
           "name": "ODFindLaunch",
           "signature_line": 663,
           "body_line": 669,
-          "end_line": 736,
+          "end_line": 751,
           "platforms": [
             "unix",
             "windows",
@@ -2269,34 +2269,8 @@
         },
         {
           "name": "od_get_dropfile_source",
-          "signature_line": 736,
-          "body_line": 742,
-          "end_line": 862,
-          "platforms": [
-            "unix",
-            "windows",
-            "dos16",
-            "dos32"
-          ],
-          "test": null
-        },
-        {
-          "name": "od_free_dropfile",
-          "signature_line": 862,
-          "body_line": 865,
-          "end_line": 871,
-          "platforms": [
-            "unix",
-            "windows",
-            "dos16",
-            "dos32"
-          ],
-          "test": null
-        },
-        {
-          "name": "od_inspect_dropfile",
-          "signature_line": 871,
-          "body_line": 875,
+          "signature_line": 751,
+          "body_line": 757,
           "end_line": 877,
           "platforms": [
             "unix",
@@ -2307,10 +2281,36 @@
           "test": null
         },
         {
-          "name": "od_inspect_dropfile_ex",
+          "name": "od_free_dropfile",
           "signature_line": 877,
-          "body_line": 881,
-          "end_line": 1003,
+          "body_line": 880,
+          "end_line": 886,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "od_inspect_dropfile",
+          "signature_line": 886,
+          "body_line": 890,
+          "end_line": 892,
+          "platforms": [
+            "unix",
+            "windows",
+            "dos16",
+            "dos32"
+          ],
+          "test": null
+        },
+        {
+          "name": "od_inspect_dropfile_ex",
+          "signature_line": 892,
+          "body_line": 896,
+          "end_line": 1018,
           "platforms": [
             "unix",
             "windows",
@@ -2321,9 +2321,9 @@
         },
         {
           "name": "ODWildcatPath",
-          "signature_line": 1024,
-          "body_line": 1028,
-          "end_line": 1047,
+          "signature_line": 1039,
+          "body_line": 1043,
+          "end_line": 1062,
           "platforms": [
             "unix",
             "windows",
@@ -2334,9 +2334,9 @@
         },
         {
           "name": "ODWildcatLine",
-          "signature_line": 1047,
-          "body_line": 1053,
-          "end_line": 1083,
+          "signature_line": 1062,
+          "body_line": 1068,
+          "end_line": 1098,
           "platforms": [
             "unix",
             "windows",
@@ -2347,9 +2347,9 @@
         },
         {
           "name": "ODWildcatNumber",
-          "signature_line": 1083,
-          "body_line": 1087,
-          "end_line": 1096,
+          "signature_line": 1098,
+          "body_line": 1102,
+          "end_line": 1111,
           "platforms": [
             "unix",
             "windows",
@@ -2360,9 +2360,9 @@
         },
         {
           "name": "ODReadWildcat",
-          "signature_line": 1096,
-          "body_line": 1099,
-          "end_line": 1182,
+          "signature_line": 1111,
+          "body_line": 1114,
+          "end_line": 1197,
           "platforms": [
             "unix",
             "windows",
@@ -2373,9 +2373,9 @@
         },
         {
           "name": "ODWildcatCopy",
-          "signature_line": 1182,
-          "body_line": 1187,
-          "end_line": 1223,
+          "signature_line": 1197,
+          "body_line": 1202,
+          "end_line": 1238,
           "platforms": [
             "unix",
             "windows",
@@ -2386,9 +2386,9 @@
         },
         {
           "name": "ODWriteWildcat",
-          "signature_line": 1223,
-          "body_line": 1226,
-          "end_line": 1272,
+          "signature_line": 1238,
+          "body_line": 1241,
+          "end_line": 1287,
           "platforms": [
             "unix",
             "windows",
@@ -5637,7 +5637,7 @@
           "name": "ODDirOpen",
           "signature_line": 1123,
           "body_line": 1159,
-          "end_line": 1240,
+          "end_line": 1245,
           "platforms": [
             "unix",
             "windows",
@@ -5648,9 +5648,9 @@
         },
         {
           "name": "ODDirAttributesMatch",
-          "signature_line": 1240,
-          "body_line": 1255,
-          "end_line": 1263,
+          "signature_line": 1245,
+          "body_line": 1260,
+          "end_line": 1268,
           "platforms": [
             "unix",
             "windows",
@@ -5661,9 +5661,9 @@
         },
         {
           "name": "ODDirRead",
-          "signature_line": 1263,
-          "body_line": 1288,
-          "end_line": 1438,
+          "signature_line": 1268,
+          "body_line": 1293,
+          "end_line": 1444,
           "platforms": [
             "unix",
             "windows",
@@ -5674,9 +5674,9 @@
         },
         {
           "name": "ODDirClose",
-          "signature_line": 1438,
-          "body_line": 1452,
-          "end_line": 1468,
+          "signature_line": 1444,
+          "body_line": 1458,
+          "end_line": 1474,
           "platforms": [
             "unix",
             "windows",
@@ -5687,9 +5687,9 @@
         },
         {
           "name": "DOSToCTime",
-          "signature_line": 1468,
-          "body_line": 1484,
-          "end_line": 1511,
+          "signature_line": 1474,
+          "body_line": 1490,
+          "end_line": 1517,
           "platforms": [
             "windows",
             "dos16",
@@ -5699,9 +5699,9 @@
         },
         {
           "name": "ODDirDOSFindFirst",
-          "signature_line": 1511,
-          "body_line": 1536,
-          "end_line": 1582,
+          "signature_line": 1517,
+          "body_line": 1542,
+          "end_line": 1588,
           "platforms": [
             "dos16",
             "dos32"
@@ -5710,9 +5710,9 @@
         },
         {
           "name": "ODDirDOSFindNext",
-          "signature_line": 1582,
-          "body_line": 1598,
-          "end_line": 1635,
+          "signature_line": 1588,
+          "body_line": 1604,
+          "end_line": 1641,
           "platforms": [
             "dos16",
             "dos32"
@@ -5721,9 +5721,9 @@
         },
         {
           "name": "ODDirWinMatchesAttributes",
-          "signature_line": 1635,
-          "body_line": 1654,
-          "end_line": 1684,
+          "signature_line": 1641,
+          "body_line": 1660,
+          "end_line": 1690,
           "platforms": [
             "windows"
           ],
@@ -5731,9 +5731,9 @@
         },
         {
           "name": "ODDirChangeCurrent",
-          "signature_line": 1684,
-          "body_line": 1698,
-          "end_line": 1724,
+          "signature_line": 1690,
+          "body_line": 1704,
+          "end_line": 1730,
           "platforms": [
             "unix",
             "windows",
@@ -5744,9 +5744,9 @@
         },
         {
           "name": "ODDirGetCurrent",
-          "signature_line": 1724,
-          "body_line": 1741,
-          "end_line": 1776,
+          "signature_line": 1730,
+          "body_line": 1747,
+          "end_line": 1782,
           "platforms": [
             "unix",
             "windows",
@@ -5757,9 +5757,9 @@
         },
         {
           "name": "ODFileDelete",
-          "signature_line": 1776,
-          "body_line": 1793,
-          "end_line": 1834,
+          "signature_line": 1782,
+          "body_line": 1799,
+          "end_line": 1840,
           "platforms": [
             "unix",
             "windows",
@@ -5770,9 +5770,9 @@
         },
         {
           "name": "ODFileAccessMode",
-          "signature_line": 1834,
-          "body_line": 1853,
-          "end_line": 1932,
+          "signature_line": 1840,
+          "body_line": 1859,
+          "end_line": 1938,
           "platforms": [
             "unix",
             "windows",

@@ -413,6 +413,13 @@ static int TestDoor32(void)
    if(strcmp(record->number, "17") || strcmp(record->alias, "Fixture Alias"))
       return 0;
    od_free_dropfile(record);
+   {
+      INT format = DOOR32SYS, category;
+      if(!od_inspect_dropfile_ex("door32.sys", OD_DROP_SEARCH, &format, 1,
+            &record,&category) || category != OD_DROP_IO) return 0;
+      if(!od_inspect_dropfile_ex("absent.dir", OD_DROP_SEARCH, &format, 1,
+            &record,&category) || category != OD_DROP_MISSING) return 0;
+   }
    return RunDropFile("door32.sys", DOOR32SYS, "Fixture Caller", FALSE);
 }
 
