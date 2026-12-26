@@ -1,0 +1,35 @@
+# `Door::read_char` (Rust)
+
+Read one printable character or Enter.
+
+## Synopsis
+
+```rust
+pub fn read_char(&mut self, options: ReadOptions) -> Result<Option<char>>
+```
+
+Related type · [`ReadOptions`](types.md#readoptions)
+
+## Description
+
+The reader ignores extended keys and reports Enter as CR.
+
+Configure `ReadOptions` starting from `ReadOptions::default()`. The default is silent with no trailing newline. A mask requires echo. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
+
+## Return value
+
+Returns `Some` with the response or `None` on cancellation.
+
+## Errors
+
+An expired deadline returns `Error::Timeout`. Invalid input returns `Error::InvalidInput`.
+
+## Example
+
+```rust
+let key = door.read_char(ReadOptions::default())?;
+```
+
+## See also
+
+[`od_read_prompt()`](../api/od_read_prompt.md)

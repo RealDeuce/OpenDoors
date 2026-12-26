@@ -66,6 +66,8 @@ tODMilliSec utm_ODGetInputDeadlineSlice(const tODInputDeadline *deadline)
 static void ut_setup(void)
 {
    bInputUTF8 = TRUE;
+   od_control.baud = 9600;
+   od_control.od_force_local = FALSE;
    nUTF8 = 0;
    ut_pos = ut_end = 0;
    ut_expire_during_read = FALSE;
@@ -202,7 +204,65 @@ static void limits(void)
    UT_ASSERT(!READ(&ut_event,0,0));
    UT_ASSERT_EQ_UINT(63,ut_pos);
 }
+static void pairs_prompt_lf_per_source(void)
+{
+   ut_setup();
+   od_control.baud = 0;
+   abPromptCR[0] = TRUE;
+   ut_add('\n', TRUE);
+   UT_ASSERT(!READ(&ut_event,0,0));
+   ut_setup();
+   od_control.od_force_local = TRUE;
+   abPromptCR[0] = TRUE;
+   ut_add('\n', TRUE);
+   UT_ASSERT(!READ(&ut_event,0,0));
+
+   ut_setup();
+   abPromptCR[1] = TRUE;
+   ut_add('\n', FALSE);
+   ut_add('\n', TRUE);
+   ut_add('B', TRUE);
+   UT_ASSERT(READ(&ut_event,0,0));
+   UT_ASSERT_EQ_INT('\n',ut_event.chKeyPress);
+   UT_ASSERT(READ(&ut_event,50,GETIN_UTF8));
+   UT_ASSERT_EQ_INT('B',ut_event.chKeyPress);
+   UT_ASSERT(!abPromptCR[1]);
+
+   ut_setup();
+   abPromptCR[1] = TRUE;
+   ut_add('\n', TRUE);
+   UT_ASSERT(READ(&ut_event,0,GETIN_RAW));
+   UT_ASSERT_EQ_INT('\n',ut_event.chKeyPress);
+   UT_ASSERT(!abPromptCR[1]);
+   abPromptCR[1] = TRUE;
+   ut_add('Z', TRUE);
+   UT_ASSERT(READ(&ut_event,0,0));
+   UT_ASSERT_EQ_INT('Z',ut_event.chKeyPress);
+
+   abPromptCR[1] = TRUE;
+   ut_add('\n', TRUE);
+   ut_data[ut_end - 1].EventType = EVENT_EXTENDED_KEY;
+   UT_ASSERT(READ(&ut_event,0,0));
+   UT_ASSERT_EQ_INT(EVENT_EXTENDED_KEY, ut_event.EventType);
+
+   abPromptCR[1] = TRUE;
+   ut_add('\n', TRUE);
+   UT_ASSERT(utt_ODReadInput(&ut_event,0,0,NULL,TRUE));
+   UT_ASSERT_EQ_INT('\n',ut_event.chKeyPress);
+
+   ut_setup();
+   abPromptCR[1] = TRUE;
+   ut_add('\n', TRUE);
+   UT_ASSERT(!READ(&ut_event,0,0));
+
+   abPromptCR[1] = TRUE;
+   ut_expire_during_read = TRUE;
+   ut_add('\n', TRUE);
+   UT_ASSERT(!READ(&ut_event,50,0));
+}
+
 static const UTTestCase ut_cases[] = {
+   {"prompt CRLF",pairs_prompt_lf_per_source},
    {"UTF-8 bytes",encoded_bytes_with_key_translation},
    {"Unicode flag",unicode_keeps_unmapped_character},
    {"modes",modes},{"fragment",fragments},{"bad",malformed},{"limits",limits}

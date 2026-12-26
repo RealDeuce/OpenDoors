@@ -201,3 +201,6 @@ type	raw	bridge	Bitmap, editor and setup options	TestCapabilities	OD_COMPONENT O
 type	adapter	bridge	Bitmap, editor and setup options	TestCapabilities	tODEditMenuResult tODEditOptions tODEditTextFormat
 type	raw	native	C only, Native ABI type	native	BOOL BYTE DWORD DWORD_PTR INT INT16 INT32 INT8
 type	raw	native	C only, Native ABI type	native	UINT WORD
+function	adapter	bridge	ReadLineWith, ReadCP437, ReadChar, AnswerWith	TestInput	od_read_prompt
+constant	adapter	bridge	ReadLineWith, ReadCP437, ReadChar, AnswerWith	TestInput	OD_READ_ECHO OD_READ_NEWLINE OD_READ_NO_EDIT OD_READ_UTF8 OD_READ_DEADLINE OD_READ_DEFAULT OD_READ_ERROR OD_READ_OK OD_READ_TIMEOUT OD_READ_CANCELLED OD_READ_INVALID OD_READ_LOCAL_CR OD_READ_REMOTE_CR
+type	adapter	bridge	ReadLineWith, ReadCP437, ReadChar, AnswerWith	TestInput	tODReadOptions

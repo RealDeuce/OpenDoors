@@ -42,6 +42,7 @@ fn translate(e: Error) -> PyErr {
         Error::Disconnected => Disconnected::new_err(message),
         Error::NoAnsi | Error::Unsupported(_) => Unsupported::new_err(message),
         Error::SectionNotFound => SectionNotFound::new_err(message),
+        Error::InvalidInput => PyValueError::new_err(message),
         Error::Timeout => PyTimeoutError::new_err(message),
         Error::InvalidParameter(_) => PyValueError::new_err(message),
         Error::Encoding => PyUnicodeError::new_err(message),
@@ -726,6 +727,36 @@ impl Session {
     }
     fn last_key_source(&self, py: Python<'_>) -> PyResult<Object> {
         source(py, self.call(py, Door::last_key_source)?)
+    }
+    #[pyo3(signature = (capacity, utf8, display, keys, default, deadline))]
+    #[allow(clippy::too_many_arguments)]
+    fn read_prompt(
+        &self,
+        py: Python<'_>,
+        capacity: usize,
+        utf8: bool,
+        display: (bool, bool, bool, u8, u8, bool, bool),
+        keys: Option<&str>,
+        default: Option<char>,
+        deadline: Option<Duration>,
+    ) -> PyResult<Option<Vec<u8>>> {
+        let mut options = od::ReadOptions::default();
+        let (echo, newline, no_edit, mask, cancel, local, remote) = display;
+        options.echo = echo;
+        options.newline = newline;
+        options.no_edit = no_edit;
+        options.mask = mask;
+        options.cancel = cancel;
+        options.deadline = deadline;
+        let options = od::binding::after_cr(options, local, remote);
+        self.call(py, |d| match keys {
+            Some("") => Ok(d.read_char(options)?.map(|c| c.to_string().into_bytes())),
+            Some(keys) => Ok(d
+                .answer_with(keys, default, options)?
+                .map(|c| vec![c as u8])),
+            None if utf8 => Ok(d.read_line_with(capacity, options)?.map(String::into_bytes)),
+            None => d.read_cp437(capacity, options),
+        })
     }
     fn answer_byte(&self, py: Python<'_>, choices: &[u8]) -> PyResult<u8> {
         self.call(py, |d| d.answer_byte(choices))

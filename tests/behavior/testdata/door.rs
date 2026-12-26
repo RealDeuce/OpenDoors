@@ -197,6 +197,28 @@ fn main() -> Result<()> {
         d.set_silent(false)?;
     }
     d.print("Renée `%> ")?;
+    if scenario == "prompt" {
+        use opendoors::ReadOptions;
+        let mut o = ReadOptions::default();
+        o.deadline = Some(Duration::ZERO);
+        assert!(matches!(d.read_line_with(8, o), Err(Error::Timeout)));
+        o.deadline = None;
+        assert_eq!(d.read_line_with(8, o)?.as_deref(), Some("pasS"));
+        d.print("|")?;
+        o.echo = true;
+        o.mask = b'*';
+        assert_eq!(d.read_cp437(8, o)?, Some(vec![0x82]));
+        o = ReadOptions::default();
+        assert_eq!(d.read_line_with(4, o)?.as_deref(), Some("🔑"));
+        o.echo = true;
+        o.newline = true;
+        assert_eq!(d.answer_with("PQ", Some('P'), o)?, Some('P'));
+        o = ReadOptions::default();
+        assert_eq!(d.read_char(o)?, Some('a'));
+        assert_eq!(d.answer_with("PQ", None, o)?, Some('Q'));
+        o.cancel = 3;
+        assert_eq!(d.read_line_with(8, o)?, None);
+    }
     if scenario == "bitmap" {
         let mut bitmap = d.open_bitmap(opendoors::BitmapMode::new(32, 24, 2))?;
         let mut pixels = [0; 32 * 24];

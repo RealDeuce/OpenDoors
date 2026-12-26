@@ -2106,10 +2106,57 @@ class Door:
         event = self.read_event(timeout)
         return None if event is None else event.key
 
-    def answer(self, choices: str) -> str:
-        """Match a printable ASCII choice without echo, ignoring case."""
+    def _read_prompt(self, capacity: int, utf8: bool, keys: str | None, default: str | None,
+                     echo: bool, newline: bool, edit: bool, mask: bytes | None,
+                     cancel: int, deadline: timedelta | None) -> bytes | None:
+        _number("capacity", capacity, 1, 65534)
+        if mask is not None and (not isinstance(mask, bytes) or len(mask) != 1
+                                 or mask[0] < 32 or mask[0] == 127):
+            raise ValueError("expected one printable CP437 mask byte")
+        if deadline is not None and not isinstance(deadline, timedelta):
+            raise TypeError("deadline must be a timedelta")
+        if deadline is not None and deadline < timedelta():
+            raise ValueError("negative deadline")
+        display = (echo, newline, not edit, mask[0] if mask else 0,
+                   _number("cancel", cancel, 0, 255),
+                   InputSource.LOCAL in self._after_cr, InputSource.REMOTE in self._after_cr)
+        with self._operation() as session:
+            try:
+                return session.read_prompt(capacity, utf8, display, keys, default, deadline)
+            finally:
+                self._after_cr.clear()
+
+    def read_line_with(self, capacity: int, *, echo: bool = False, newline: bool = False,
+                       edit: bool = True, mask: bytes | None = None, cancel: int = 0,
+                       deadline: timedelta | None = None) -> str | None:
+        """Read up to capacity UTF-8 bytes. Cancellation returns None."""
+        data = self._read_prompt(capacity, True, None, None, echo, newline, edit, mask, cancel, deadline)
+        return None if data is None else data.decode()
+
+    def read_cp437(self, capacity: int, *, echo: bool = False, newline: bool = False,
+                   edit: bool = True, mask: bytes | None = None, cancel: int = 0,
+                   deadline: timedelta | None = None) -> bytes | None:
+        """Read a line of CP437 bytes. Reject overflow and unmappable text."""
+        return self._read_prompt(capacity, False, None, None, echo, newline, edit, mask, cancel, deadline)
+
+    def read_char(self, *, echo: bool = False, newline: bool = False, mask: bytes | None = None,
+                  cancel: int = 0, deadline: timedelta | None = None) -> str | None:
+        """Skip extended keys and return one printable character or CR."""
+        data = self._read_prompt(4, True, "", None, echo, newline, False, mask, cancel, deadline)
+        return None if data is None else data.decode()
+
+    def answer(self, choices: str, *, default: str | None = None, echo: bool = False,
+               newline: bool = False, deadline: timedelta | None = None) -> str:
+        """Match printable ASCII, optionally selecting a default on Enter."""
         if not choices or not choices.isascii() or not choices.isprintable():
             raise ValueError("expected printable ASCII choices")
+        if default is not None and (len(default) != 1 or not default.isascii()
+                                    or default.lower() not in choices.lower()):
+            raise ValueError("default must be a listed choice")
+        if default is not None or echo or newline or deadline is not None:
+            data = self._read_prompt(1, False, choices, default, echo, newline, False, None, 0, deadline)
+            assert data is not None
+            return data.decode("ascii")
         while True:
             key = self.read_key()
             if key.char and key.char.isascii():

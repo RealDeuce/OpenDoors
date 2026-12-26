@@ -79,7 +79,7 @@ pub use hooks::{
     OperatorKeys, TimeMessageHook,
 };
 pub use input::{
-    ByteEvent, ByteKey, Connection, InputEvent, InputMode, InputSource, InputWait, Key,
+    ByteEvent, ByteKey, Connection, InputEvent, InputMode, InputSource, InputWait, Key, ReadOptions,
 };
 pub use output::{ColorMarkup, ColorWord, Destination, FileDisplay, ListingColors, SendError};
 pub use policy::{

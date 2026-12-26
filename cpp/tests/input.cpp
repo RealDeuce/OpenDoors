@@ -129,6 +129,12 @@ int main(int argc, char** argv)
         expect(errc::invalid_argument, [&] { d.answer(""); });
         expect(errc::invalid_argument, [&] { d.answer("é"); });
         CHECK(d.answer("YN") == 'Y');
+        CHECK(d.read_line(1) == "a");
+        CHECK(d.read_line_with(1) == "b");
+        CHECK(d.read_cp437(1) == "c");
+        CHECK(d.read_line(1) == "d");
+        CHECK(d.read_char() == U'x');
+        CHECK(d.answer_with("PQ") == 'Q');
     } else if (test == "lines") {
         for (auto expected : {"first", "second", "", "last"})
             CHECK(d.read_line(20) == expected);

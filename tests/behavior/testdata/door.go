@@ -192,6 +192,31 @@ func main() {
 			check(d.SetSilent(false))
 		}
 		check(d.Print("Renée `%> "))
+		if scenario == "prompt" {
+			var zero time.Duration
+			if _, err := d.ReadLineWith(8, od.ReadOptions{Deadline: &zero}); !errors.Is(err, od.ErrTimeout) {
+				panic(err)
+			}
+			if value(d.ReadLineWith(8, od.ReadOptions{})) != "pasS" {
+				panic("hidden")
+			}
+			check(d.Print("|"))
+			if string(value(d.ReadCP437(8, od.ReadOptions{Echo: true, Mask: '*'}))) != "\x82" {
+				panic("mask")
+			}
+			if value(d.ReadLineWith(4, od.ReadOptions{})) != "🔑" {
+				panic("unicode")
+			}
+			if value(d.AnswerWith("PQ", 'P', od.ReadOptions{Echo: true, Newline: true})) != 'P' {
+				panic("default")
+			}
+			if value(d.ReadChar(od.ReadOptions{})) != 'a' || value(d.AnswerWith("PQ", 0, od.ReadOptions{})) != 'Q' {
+				panic("choice")
+			}
+			if _, err := d.ReadLineWith(8, od.ReadOptions{Cancel: 3}); !errors.Is(err, od.ErrCancelled) {
+				panic(err)
+			}
+		}
 		if scenario == "bitmap" {
 			mode := od.BitmapMode{Size: image.Pt(32, 24), Colors: 2}
 			check(d.WithBitmap(mode, func(b *od.Bitmap) error {

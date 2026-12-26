@@ -113,7 +113,73 @@ pub struct ByteEvent {
     pub key: ByteKey,
 }
 
+/// Editing and display policy for an individual prompt. The default is silent.
+#[derive(Debug, Default, Clone, Copy, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct ReadOptions {
+    /// Echo accepted characters.
+    pub echo: bool,
+    /// Send CRLF after the completed response.
+    pub newline: bool,
+    /// Ignore Backspace and DEL instead of removing the last character.
+    pub no_edit: bool,
+    /// Printable CP437 echo mask. Zero echoes the input itself.
+    pub mask: u8,
+    /// Character code which cancels the response. Zero disables cancellation.
+    pub cancel: u8,
+    /// Absolute deadline in [Door::elapsed] time.
+    pub deadline: Option<Duration>,
+    pub(crate) after_cr: [bool; 2],
+}
+
 impl Door {
+    /// Read up to capacity UTF-8 bytes. Cancellation yields None, expiration
+    /// yields [Error::Timeout] and an overlong line yields [Error::InvalidInput].
+    pub fn read_line_with(
+        &mut self,
+        capacity: usize,
+        options: ReadOptions,
+    ) -> Result<Option<String>> {
+        self.session
+            .read_prompt(capacity, None, true, None, options)?
+            .map(|bytes| String::from_utf8(bytes).map_err(|_| Error::Encoding))
+            .transpose()
+    }
+
+    /// Read up to capacity CP437 bytes. Reject an unmappable response.
+    pub fn read_cp437(&mut self, capacity: usize, options: ReadOptions) -> Result<Option<Vec<u8>>> {
+        self.session.read_prompt(capacity, None, false, None, options)
+    }
+
+    /// Skip extended keys. Return a printable character or CR, or None on cancellation.
+    pub fn read_char(&mut self, options: ReadOptions) -> Result<Option<char>> {
+        self.session
+            .read_prompt(4, Some(""), true, None, options)?
+            .map(|bytes| {
+                std::str::from_utf8(&bytes)
+                    .ok()
+                    .and_then(|s| s.chars().next())
+                    .ok_or(Error::Encoding)
+            })
+            .transpose()
+    }
+
+    /// Match printable ASCII choices case-insensitively, optionally accepting Enter.
+    pub fn answer_with(
+        &mut self,
+        choices: &str,
+        default: Option<char>,
+        options: ReadOptions,
+    ) -> Result<Option<char>> {
+        if choices.is_empty() {
+            return Err(Error::InvalidParameter("choices"));
+        }
+        Ok(self
+            .session
+            .read_prompt(1, Some(choices), false, default, options)?
+            .map(|bytes| char::from(bytes[0])))
+    }
+
     /// Report carrier loss to the next Unix stdio carrier check. A signal
     /// listener can call this from another thread without borrowing the door.
     #[cfg(unix)]

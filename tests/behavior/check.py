@@ -16,6 +16,7 @@ from build import HERE, ROOT, build
 
 # Name, graphics, username/UTF-8 override, live minutes, restored minutes.
 CASES = [
+    ("prompt", "off", True, 20, 45),
     ("limit", "off", False, 20, 40),
     ("hostcut", "off", False, 1, 0),
     ("telnet", "off", False, 20, 45),
@@ -166,6 +167,13 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder):
                 raise ValueError("excessive caller output")
         if prompt in output:
             keys = b"a\bB\r\nC\r0200\rxp" if scenario == "lines" else b"xp"
+            if scenario == "prompt":
+                peer.sendall(b"pass\bS\r")
+                # Hold back LF until the first read has actually returned.
+                if not select.select([peer], [], [], max(0, end - time.monotonic()))[0]:
+                    raise TimeoutError("CR should complete the first read")
+                output.extend(peer.recv(1))
+                keys = "\néx\b\n🔑\r\n\x1b[A\r\n\x1b[Aaq\x03p".encode()
             if scenario == "lf":
                 keys = b"a\nb\rp"
             if scenario == "chat":
@@ -277,6 +285,8 @@ def exercise(language, program, case, root):
     equal("public observations", seen, expected)
     if scenario == "lines":
         equal("line editing and echo", wire, prompt + b"a\b \bB\r\nC\r\n020\r\n")
+    elif scenario == "prompt":
+        equal("prompt echo", wire, prompt + b"|**\b \bP\r\n")
     elif scenario in ("limit", "hostcut"):
         if not wire.startswith(prompt) or b"Blank line to cancel" not in wire:
             raise AssertionError(f"expected native page prompt: {wire!r}")

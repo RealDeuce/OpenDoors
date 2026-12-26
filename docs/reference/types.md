@@ -199,6 +199,27 @@ payload.
 
 ## Input event types
 
+### `tODReadOptions`
+
+```c
+typedef struct {
+    WORD flags;
+    BYTE mask;
+    BYTE cancel;
+    DWORD seconds;
+    WORD milliseconds;
+    INT32 default_value;
+} tODReadOptions;
+```
+
+Start with a zeroed record. `flags` combines the
+[prompt flags](constants/input.md#od_read_echo). Set `mask` to a printable CP437
+byte to hide typed cells during echo. Zero uses the actual cells. A nonzero
+`cancel` specifies the Unicode character number that cancels the read, for
+example 27 for Escape. The deadline uses the same session clock as
+[`od_get_input_until()`](api/od_get_input_until.md). Use `default_value` for
+an ASCII answer or integer when accepting Enter.
+
 ### `tODInputEventType`
 
 ```c

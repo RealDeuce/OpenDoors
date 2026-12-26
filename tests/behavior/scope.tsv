@@ -33,3 +33,4 @@ operator	od_set_personality od_set_statusline	Unix rejects personality and statu
 isolated	ODMPSEnable od_add_personality pdef_od_onerow pdef_opendoors pdef_pcboard pdef_ra pdef_wildcat	Registration and built-in dispatch in ODMulti, ODStand, ODPCB, ODWCat native tests. No Unix personality UI.
 isolated	ODScrnDisplayBuffer ODScrnDisplayChar ODScrnDisplayString ODScrnGetText ODScrnPrintf ODScrnPutText ODScrnSetAttribute ODScrnSetCursorPos	Personality SDK local drawing, including static console restrictions.
 isolated	ODStatAddKey ODStatForceStatusUpdate ODStatGetUserAge ODStatRemoveKey	Personality SDK status updates, age and key registration.
+prompt	od_read_prompt	Echo, mask, split CRLF, UTF-8 and CP437, Enter default, extended keys, deadline and cancellation.

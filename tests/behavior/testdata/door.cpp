@@ -143,6 +143,25 @@ try {
         d.set_silent(false);
     }
     d.print("Renée `%> ");
+    if (scenario == "prompt") {
+        read_options o;
+        o.deadline = 0ms;
+        try { d.read_line_with(8, o); assert(false); }
+        catch (const error& e) { assert(e.code() == errc::timeout); }
+        o.deadline.reset();
+        assert(d.read_line_with(8, o) == "pasS");
+        d.print("|");
+        o.echo = true; o.mask = '*';
+        assert(d.read_cp437(8, o) == "\x82");
+        o = {};
+        assert(d.read_line_with(4, o) == "🔑");
+        o.echo = o.newline = true;
+        assert(d.answer_with("PQ", 'P', o) == 'P');
+        assert(d.read_char() == U'a');
+        assert(d.answer_with("PQ") == 'Q');
+        o = {}; o.cancel = 3;
+        assert(!d.read_line_with(8, o));
+    }
     if (scenario == "bitmap") {
         auto bitmap = d.open_bitmap({32, 24, 2});
         std::array<unsigned char, 32 * 24> pixels{1};

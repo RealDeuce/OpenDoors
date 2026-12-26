@@ -466,6 +466,7 @@ Failures that the wrapper or native toolkit can positively identify. Include a w
 | `TimeExpired` | Reserved for backends that can identify the cause of shutdown. V6 reports [`Error::SessionEnded`](#error) even when the clock expires. |
 | `NoAnsi` | The operation requires screen capabilities the terminal lacks. |
 | `SectionNotFound` | The selected display file contained no matching section. |
+| `InvalidInput` | A complete response was too long, unrepresentable or outside the requested range. |
 | `Timeout` | The operation exceeded its wait limit. |
 | `Initialization` | Native initialization failed before a usable session was established. |
 | `InvalidParameter(&'static str)` | The named input failed validation. |
@@ -1136,6 +1137,19 @@ Related types · [`LogMessage`](#logmessage)
 | `Day(u8)` | Sunday (0) through Saturday (6). |
 | `Month(u8)` | January (1) through December (12). |
 | `Log(LogMessage)` | Customize the selected activity log entry. |
+
+## ReadOptions
+
+Editing and display policy for an individual prompt. The default is silent. This struct is non-exhaustive.
+
+| Member | Meaning |
+| --- | --- |
+| `echo: bool` | Echo accepted characters. |
+| `newline: bool` | Send CRLF after the completed response. |
+| `no_edit: bool` | Ignore Backspace and DEL instead of removing the last character. |
+| `mask: u8` | Printable CP437 echo mask. Zero echoes the input itself. |
+| `cancel: u8` | Character code which cancels the response. Zero disables cancellation. |
+| `deadline: Option<Duration>` | Absolute deadline in [`Door::elapsed`](Door-elapsed.md) time. |
 
 ## Rect
 

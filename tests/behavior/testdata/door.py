@@ -124,6 +124,21 @@ with config as door:
     if scenario == "bitmap":
         door.set_silent(False)
     door.print("Renée `%> ")
+    if scenario == "prompt":
+        try:
+            door.read_line_with(8, deadline=timedelta())
+        except TimeoutError:
+            pass
+        else:
+            raise AssertionError("expired input deadline")
+        assert door.read_line_with(8) == "pasS"
+        door.print("|")
+        assert door.read_cp437(8, echo=True, mask=b"*") == b"\x82"
+        assert door.read_line_with(4) == "🔑"
+        assert door.answer("PQ", default="P", echo=True, newline=True) == "P"
+        assert door.read_char() == "a"
+        assert door.answer("PQ") == "Q"
+        assert door.read_line_with(8, cancel=3) is None
     if scenario == "bitmap":
         with door.bitmap(32, 24, 2) as bitmap:
             bitmap.present(bytes([1]) + bytes(32 * 24 - 1), 32, [(0, 0, 0), (255, 255, 255)])

@@ -521,6 +521,32 @@ typedef struct
    DWORD dwCodePoint;
 } tODInputEvent;
 
+/* Options for the prompt readers. Start with a zeroed record. */
+#define OD_READ_ECHO          0x01
+#define OD_READ_NEWLINE       0x02
+#define OD_READ_NO_EDIT       0x04
+#define OD_READ_UTF8          0x08
+#define OD_READ_DEADLINE      0x10
+#define OD_READ_DEFAULT       0x20
+#define OD_READ_LOCAL_CR      0x40
+#define OD_READ_REMOTE_CR     0x80
+
+#define OD_READ_ERROR         0
+#define OD_READ_OK            1
+#define OD_READ_TIMEOUT       2
+#define OD_READ_CANCELLED     3
+#define OD_READ_INVALID       4
+
+typedef struct
+{
+   WORD flags;
+   BYTE mask;
+   BYTE cancel;
+   DWORD seconds;
+   WORD milliseconds;
+   INT32 default_value;
+} tODReadOptions;
+
 #if defined(__WATCOMC__)
 #pragma enum pop
 #pragma pack( __pop )
@@ -1228,6 +1254,7 @@ od_control;
  *    od_get_key()            - Inputs a key, optionally waiting for next key
  *    od_get_input()          - Obtains next input, with translation
  *    od_get_input_until()    - Obtains input before a session-time deadline
+ *    od_read_prompt()       - Reads an editable line, character or answer
  *    od_input_str()          - Inputs string of specified length from keyboard
  *    od_edit_str()           - Fancy formatted string input function (ANS/AVT)
  *    od_clear_keybuffer()    - Removes any waiting keys in keyboard buffer
@@ -1339,6 +1366,8 @@ ODAPIDEF BOOL ODCALL   od_gettext(INT nLeft, INT nTop, INT nRight,
 ODAPIDEF char ODCALL   od_hotkey_menu(char *pszFileName, char *pszHotKeys,
                           BOOL bWait);
 ODAPIDEF void ODCALL   od_init(void);
+ODAPIDEF INT ODCALL    od_read_prompt(char *buffer, WORD size,
+                          const char *choices, const tODReadOptions *options);
 ODAPIDEF void ODCALL   od_input_str(char *pszInput, INT nMaxLength,
                           unsigned char chMin, unsigned char chMax);
 ODAPIDEF void ODCALL   od_kernel(void);

@@ -119,6 +119,7 @@ nav:
               - od_utf8_to_cp437: reference/api/od_utf8_to_cp437.md
               - od_cp437_to_utf8: reference/api/od_cp437_to_utf8.md
               - od_input_str: reference/api/od_input_str.md
+              - od_read_prompt: reference/api/od_read_prompt.md
               - od_edit_str: reference/api/od_edit_str.md
               - od_clear_keybuffer: reference/api/od_clear_keybuffer.md
               - od_multiline_edit: reference/api/od_multiline_edit.md
@@ -252,6 +253,10 @@ nav:
                   - door::hangup: reference/cpp/door-hangup.md
                   - door::exit_info: reference/cpp/door-exit_info.md
                   - door::set_door_time_limit: reference/cpp/door-set_door_time_limit.md
+                  - door::answer_with: reference/cpp/door-answer_with.md
+                  - door::read_char: reference/cpp/door-read_char.md
+                  - door::read_cp437: reference/cpp/door-read_cp437.md
+                  - door::read_line_with: reference/cpp/door-read_line_with.md
                   - door::set_silent: reference/cpp/door-set_silent.md
                   - door::poll: reference/cpp/door-poll.md
                   - door::sleep: reference/cpp/door-sleep.md
@@ -412,6 +417,10 @@ nav:
                   - Door.Finish: reference/go/Door-Finish.md
                   - Door.ExitInfo: reference/go/Door-ExitInfo.md
                   - Door.SetDoorTimeLimit: reference/go/Door-SetDoorTimeLimit.md
+                  - Door.AnswerWith: reference/go/Door-AnswerWith.md
+                  - Door.ReadChar: reference/go/Door-ReadChar.md
+                  - Door.ReadCP437: reference/go/Door-ReadCP437.md
+                  - Door.ReadLineWith: reference/go/Door-ReadLineWith.md
                   - Door.SetSilent: reference/go/Door-SetSilent.md
                   - Door.Poll: reference/go/Door-Poll.md
                   - Door.Sleep: reference/go/Door-Sleep.md
@@ -581,6 +590,9 @@ nav:
                   - Door.hangup: reference/python/Door-hangup.md
                   - Door.exit_info: reference/python/Door-exit_info.md
                   - Door.set_door_time_limit: reference/python/Door-set_door_time_limit.md
+                  - Door.read_char: reference/python/Door-read_char.md
+                  - Door.read_cp437: reference/python/Door-read_cp437.md
+                  - Door.read_line_with: reference/python/Door-read_line_with.md
                   - Door.set_silent: reference/python/Door-set_silent.md
                   - Door.poll: reference/python/Door-poll.md
                   - Door.sleep: reference/python/Door-sleep.md
@@ -851,6 +863,10 @@ nav:
                   - Door::hangup: reference/rust/Door-hangup.md
                   - Door::exit_info: reference/rust/Door-exit_info.md
                   - Door::set_door_time_limit: reference/rust/Door-set_door_time_limit.md
+                  - Door::answer_with: reference/rust/Door-answer_with.md
+                  - Door::read_char: reference/rust/Door-read_char.md
+                  - Door::read_cp437: reference/rust/Door-read_cp437.md
+                  - Door::read_line_with: reference/rust/Door-read_line_with.md
                   - Door::set_silent: reference/rust/Door-set_silent.md
                   - Door::poll: reference/rust/Door-poll.md
                   - Door::sleep: reference/rust/Door-sleep.md

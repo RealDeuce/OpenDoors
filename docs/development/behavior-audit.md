@@ -196,6 +196,15 @@ minutes to DOOR.SYS. The isolated kernel test advances the clock through
 all five deductions. In `hostcut` the shorter DOORDROP budget expires
 first, with reason 3 and zero remaining minutes.
 
+The `prompt` scenario checks configurable input against a UTF-8 caller in
+each language. The host withholds LF until the door returns from CR,
+then supplies a masked CP437 accent, an unmasked four-byte Unicode scalar
+with echo disabled, extended keys, an Enter default, a filtered character
+and cancellation. The transcript includes the masked erasure and only one
+requested newline. The binding tests also alternate legacy and configurable
+line readers. Local standard input must use the local CRLF state even if
+it arrived through the communications queue.
+
 Plain color errors are recoverable, but the examples still implement their
 own fallback. Literal printing leaves control characters active. A printable
 name and a markup-free print operation solve different problems. Keep opaque

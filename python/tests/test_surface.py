@@ -13,7 +13,7 @@ OWNERS = {
     "Sessions.test_screen": "cell clear_line clear_screen cursor draw_box print scroll "
                             "set_attribute set_color set_cursor write_emulated write_encoded",
     "Sessions.test_wait": "key_pending clear_input read_event read_key reset_inactivity sleep",
-    "Sessions.test_line": "read_line answer",
+    "Sessions.test_line": "read_line answer read_line_with read_cp437 read_char",
     "Sessions.test_door32": "send_file",
     "Sessions.test_services": "log with_reservation drain_notifications",
     "Sessions.test_profiles": "drop_file_info ansi avatar rip eight_bit encoding line_settings "
@@ -139,6 +139,7 @@ class Surface(unittest.TestCase):
         }
         equivalents = {
             "PersonalityContext.set_status_text": "PersonalityContext.status_text",
+            "Door.answer_with": "Door.answer",
             "Door.builder": "Door", "Door.finish": "Door.close",
             "Door.with_window": "Door.window", "Door.with_popup": "Door.popup",
             "Door.open_bitmap": "Door.bitmap", "Door.scroll_with": "Door.scroll",
@@ -212,6 +213,11 @@ class Surface(unittest.TestCase):
                 # Python accepts these small records directly as keyword arguments.
                 method = opendoors.Door.bitmap if name == "BitmapMode" else opendoors.Door.shutdown
                 actual = set(inspect.signature(method).parameters) - {"self"}
+            elif name == "ReadOptions":
+                # Prompts accept individual keyword arguments with positive edit semantics.
+                actual = set(inspect.signature(opendoors.Door.read_line_with).parameters) - {"self", "capacity"}
+                expected.remove("no_edit")
+                expected.add("edit")
             elif name == "SendError":
                 error = opendoors.SendError(1, b"b")
                 actual = set(vars(error))

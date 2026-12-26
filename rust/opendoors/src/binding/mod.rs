@@ -9,6 +9,12 @@ use crate::{
     ReservationStatus, Result, WindowStyle,
 };
 
+/// Carry a foreign line editor's pending CRLF state into its next native prompt.
+pub fn after_cr(mut options: crate::ReadOptions, local: bool, remote: bool) -> crate::ReadOptions {
+    options.after_cr = [local, remote];
+    options
+}
+
 enum Scope {
     Window(WindowHandle),
     Popup(bool),

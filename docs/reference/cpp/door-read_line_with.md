@@ -1,0 +1,33 @@
+# `door::read_line_with` (C++20)
+
+Read a Unicode line with configurable editing and echo.
+
+## Synopsis
+
+```cpp
+std::optional<std::string> read_line_with(std::size_t capacity, read_options options = {});
+```
+
+## Description
+
+Capacity is 1 through 65534 UTF-8 bytes. Overflow rejects the entire line.
+
+Set `echo`, `newline`, `mask`, `no_edit`, `cancel` and `deadline` in `read_options`. The default is silent with no trailing newline. A mask requires echo. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
+
+## Return value
+
+Returns the response or `std::nullopt` on cancellation.
+
+## Errors
+
+Expiration throws `error` with `errc::timeout`. Invalid input reports `errc::invalid_input`.
+
+## Example
+
+```cpp
+auto secret = d.read_line_with(32);
+```
+
+## See also
+
+[`od_read_prompt()`](../api/od_read_prompt.md)

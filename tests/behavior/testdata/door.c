@@ -240,6 +240,30 @@ int main(int argc, char **argv)
       assert(od_set_silent(FALSE));
    }
    od_disp_str("Ren\202e `%> ");
+   if(!strcmp(scenario, "prompt"))
+   {
+      tODReadOptions o = {0};
+      char line[16];
+      o.flags = OD_READ_DEADLINE;
+      assert(od_read_prompt(line, sizeof(line), NULL, &o) == OD_READ_TIMEOUT);
+      o.flags = 0;
+      assert(od_read_prompt(line, sizeof(line), NULL, &o) == OD_READ_OK && !strcmp(line, "pasS"));
+      od_disp_str("|");
+      o.flags = OD_READ_ECHO;
+      o.mask = '*';
+      assert(od_read_prompt(line, sizeof(line), NULL, &o) == OD_READ_OK && !strcmp(line, "\202"));
+      o.mask = 0;
+      o.flags = OD_READ_UTF8;
+      assert(od_read_prompt(line, 5, NULL, &o) == OD_READ_OK && !strcmp(line, "\360\237\224\221"));
+      o.flags = OD_READ_ECHO | OD_READ_NEWLINE | OD_READ_DEFAULT;
+      o.default_value = 'P';
+      assert(od_read_prompt(line, 2, "PQ", &o) == OD_READ_OK && line[0] == 'P');
+      o.flags = 0;
+      assert(od_read_prompt(line, 2, "", &o) == OD_READ_OK && line[0] == 'a');
+      assert(od_read_prompt(line, 2, "PQ", &o) == OD_READ_OK && line[0] == 'Q');
+      o.cancel = 3;
+      assert(od_read_prompt(line, sizeof(line), NULL, &o) == OD_READ_CANCELLED);
+   }
    if(!strcmp(scenario, "bitmap"))
    {
       tODBitmapMode mode = {32, 24, 0, 0, OD_BITMAP_INDEX8, 2};

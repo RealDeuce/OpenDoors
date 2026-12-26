@@ -115,3 +115,6 @@ type	native	Native ABI and legacy structures	DWORD_PTR INT32 INT8
 type	native_failure	Native types behind C++ values	tODBitmap tODBitmapColor tODBitmapEvent tODBitmapEventType tODBitmapFrame tODBitmapMode tODBitmapPixelFormat tODBitmapResult
 type	services	Scoped reservations	tODReserveResult
 type	transport	Raw byte transfer and scoped output suppression	tODSendResult
+function	input	Configurable line and character input	od_read_prompt
+constant	input	Configurable line and character input	OD_READ_ECHO OD_READ_NEWLINE OD_READ_NO_EDIT OD_READ_UTF8 OD_READ_DEADLINE OD_READ_DEFAULT OD_READ_ERROR OD_READ_OK OD_READ_TIMEOUT OD_READ_CANCELLED OD_READ_INVALID OD_READ_LOCAL_CR OD_READ_REMOTE_CR
+type	input	Configurable line and character input	tODReadOptions

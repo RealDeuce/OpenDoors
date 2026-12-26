@@ -142,6 +142,94 @@ impl Wait {
 }
 
 impl Session {
+    pub(crate) fn read_prompt(
+        &mut self,
+        capacity: usize,
+        choices: Option<&str>,
+        utf8: bool,
+        default: Option<char>,
+        options: crate::ReadOptions,
+    ) -> Result<Option<Vec<u8>>> {
+        self.decoder.require_idle()?;
+        if !(1..=65534).contains(&capacity) {
+            return Err(Error::InvalidParameter("prompt capacity"));
+        }
+        let keys = choices
+            .map(std::ffi::CString::new)
+            .transpose()
+            .map_err(|_| Error::InvalidParameter("choices"))?;
+        let mut flags = 0;
+        if utf8 {
+            flags |= sys::OD_READ_UTF8;
+        }
+        if options.echo {
+            flags |= sys::OD_READ_ECHO;
+        }
+        if options.newline {
+            flags |= sys::OD_READ_NEWLINE;
+        }
+        if options.no_edit {
+            flags |= sys::OD_READ_NO_EDIT;
+        }
+        if default.is_some() {
+            flags |= sys::OD_READ_DEFAULT;
+        }
+        if self.decoder.after_cr[0] || options.after_cr[0] {
+            flags |= sys::OD_READ_LOCAL_CR;
+        }
+        if self.decoder.after_cr[1] || options.after_cr[1] {
+            flags |= sys::OD_READ_REMOTE_CR;
+        }
+        let (seconds, milliseconds) = match options.deadline.map(Wait::until).transpose()? {
+            Some(Wait::Until(secs, ms)) => {
+                flags |= sys::OD_READ_DEADLINE;
+                (secs, ms)
+            }
+            _ => (0, 0),
+        };
+        let o = sys::tODReadOptions {
+            flags: flags as u16,
+            mask: options.mask,
+            cancel: options.cancel,
+            seconds,
+            milliseconds,
+            default_value: default.map_or(0, |c| c as i32),
+        };
+        let mut buf = vec![0u8; capacity + 1];
+        // SAFETY: Exclusive live session. The buffer includes the terminator,
+        // keys and options live through the call, and the native decoder
+        // returns to byte mode before the binding takes another sample.
+        let (status, code) = self.call(|ptr| unsafe {
+            (*ptr).od_error = 0;
+            sys::od_set_input_utf8((*ptr).od_cp437_to_utf8_out);
+            let result = sys::od_read_prompt(
+                buf.as_mut_ptr().cast(),
+                buf.len() as u16,
+                keys.as_ref().map_or(std::ptr::null(), |s| s.as_ptr()),
+                &o,
+            );
+            sys::od_set_input_utf8(0);
+            (result as u32, (*ptr).od_error)
+        })?;
+        if status == sys::OD_READ_ERROR {
+            return Err(failure("prompt", code));
+        }
+        self.decoder.after_cr = [false; 2];
+        match status {
+            sys::OD_READ_CANCELLED => Ok(None),
+            sys::OD_READ_TIMEOUT => Err(Error::Timeout),
+            sys::OD_READ_OK => {
+                buf.truncate(
+                    buf.iter()
+                        .position(|b| *b == 0)
+                        .ok_or(Error::InvalidInput)?,
+                );
+                Ok(Some(buf))
+            }
+            _ => Err(Error::InvalidInput),
+        }
+    }
+
     fn clock(&mut self) -> Result<(u32, u16)> {
         let (mut seconds, mut fraction) = (0, 0);
         // SAFETY: Two distinct writable slots of the required size.

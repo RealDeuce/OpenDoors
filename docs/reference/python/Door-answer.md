@@ -1,19 +1,22 @@
 # `Door.answer` (Python)
 
-Wait for a printable choice without echo.
+Wait for a printable choice, optionally accepting Enter.
 
 ## Synopsis
 
 ```python
-door.answer(choices: str) -> str
+door.answer(choices: str, *, default: str | None = None, echo: bool = False,
+            newline: bool = False, deadline: timedelta | None = None) -> str
 ```
 
 ## Description
 
 Supply a nonempty sequence of printable ASCII characters (codes 32–126). The call
 consumes keys until an ASCII character matches, ignoring case. Navigation keys and
-unrelated characters are skipped. Enter cannot be included. Use a decoded key read to
-implement a default on Enter. The call neither displays a prompt nor adds a newline.
+unrelated characters are skipped. With `default="P"`, Enter selects P if listed.
+Use `echo=True` to display the choice and `newline=True` for a trailing CRLF.
+The deadline is absolute session time. Expiration raises `TimeoutError`.
+Without these options the original decoded key reader remains in use.
 
 ## Return value
 

@@ -746,3 +746,18 @@ type	tODInputEventType	windows,unix,dos16,dos32	adapter	InputEvent and line inpu
 type	tODMilliSec	windows,unix,dos16,dos32	adapter	InputEvent and line input	check_abi.py,input.rs
 type	tODReserveResult	windows,unix,dos16,dos32	adapter	Reservation	check_abi.py,services.rs
 type	tODSendResult	windows,unix,dos16,dos32	adapter	Text and encoded output	check_abi.py,output.rs
+function	od_read_prompt	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
+constant	OD_READ_ECHO	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
+constant	OD_READ_NEWLINE	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
+constant	OD_READ_NO_EDIT	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
+constant	OD_READ_UTF8	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
+constant	OD_READ_DEADLINE	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
+constant	OD_READ_DEFAULT	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
+constant	OD_READ_ERROR	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
+constant	OD_READ_OK	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
+constant	OD_READ_TIMEOUT	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
+constant	OD_READ_CANCELLED	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
+constant	OD_READ_INVALID	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
+constant	OD_READ_LOCAL_CR	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
+constant	OD_READ_REMOTE_CR	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
+type	tODReadOptions	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs

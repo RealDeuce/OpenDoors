@@ -39,6 +39,76 @@ inline void door::reset_inactivity()
     native_.checked("reset inactivity", [] { return od_reset_inactivity(); });
 }
 
+inline std::optional<std::string> door::prompt(std::size_t capacity, const char* choices, bool utf8,
+                                                std::optional<char> fallback, read_options options)
+{
+    require_idle();
+    if (!capacity || capacity > 65534)
+        throw error(errc::invalid_argument, "prompt capacity");
+    tODReadOptions o{};
+    o.mask = options.mask;
+    o.cancel = options.cancel;
+    if (utf8) o.flags |= OD_READ_UTF8;
+    if (options.echo) o.flags |= OD_READ_ECHO;
+    if (options.newline) o.flags |= OD_READ_NEWLINE;
+    if (options.no_edit) o.flags |= OD_READ_NO_EDIT;
+    if (options.deadline) {
+        auto end = detail::absolute_wait(*options.deadline);
+        o.flags |= OD_READ_DEADLINE;
+        o.seconds = end.seconds;
+        o.milliseconds = end.fraction;
+    }
+    if (fallback) {
+        o.flags |= OD_READ_DEFAULT;
+        o.default_value = *fallback;
+    }
+    if (input_.after_cr[0]) o.flags |= OD_READ_LOCAL_CR;
+    if (input_.after_cr[1]) o.flags |= OD_READ_REMOTE_CR;
+    std::string result(capacity + 1, '\0');
+    auto status = native_.call([&](auto& c) {
+        od_set_input_utf8(c.od_cp437_to_utf8_out);
+        auto rc = od_read_prompt(result.data(), static_cast<WORD>(result.size()), choices, &o);
+        od_set_input_utf8(false);
+        return rc;
+    });
+    if (status == OD_READ_ERROR)
+        throw error(errc::invalid_argument, "prompt");
+    input_.after_cr = {};
+    if (status == OD_READ_TIMEOUT) throw error(errc::timeout, "prompt");
+    if (status == OD_READ_INVALID) throw error(errc::invalid_input, "prompt");
+    if (status == OD_READ_CANCELLED) return {};
+    result.resize(result.find('\0'));
+    return result;
+}
+
+inline std::optional<std::string> door::read_line_with(std::size_t capacity, read_options options)
+{
+    return prompt(capacity, nullptr, true, {}, options);
+}
+
+inline std::optional<std::string> door::read_cp437(std::size_t capacity, read_options options)
+{
+    return prompt(capacity, nullptr, false, {}, options);
+}
+
+inline std::optional<char32_t> door::read_char(read_options options)
+{
+    auto text = prompt(4, "", true, {}, options);
+    if (!text) return {};
+    std::string_view view(*text);
+    return detail::next_utf8(view, encoding_errors::strict);
+}
+
+inline std::optional<char> door::answer_with(std::string_view choices, std::optional<char> fallback,
+                                             read_options options)
+{
+    if (choices.empty() || choices.find('\0') != std::string_view::npos)
+        throw error(errc::invalid_argument, "choices");
+    auto answer = prompt(1, std::string(choices).c_str(), false, fallback, options);
+    if (!answer) return {};
+    return answer->front();
+}
+
 inline std::string door::read_line(std::size_t capacity)
 {
     if (!capacity || capacity > 65534)

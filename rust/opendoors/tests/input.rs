@@ -173,6 +173,14 @@ fn child() -> Result<()> {
             assert_eq!(d.read_line(3)?, "acd");
             assert!(d.answer("").is_err());
             assert_eq!(d.answer("YN")?, 'Y');
+            let o = opendoors::ReadOptions::default();
+            peer.write_all(b"a\r\nb\r\nc\r\nd\r\nxq")?;
+            assert_eq!(d.read_line(1)?, "a");
+            assert_eq!(d.read_line_with(1, o)?.as_deref(), Some("b"));
+            assert_eq!(d.read_cp437(1, o)?, Some(vec![b'c']));
+            assert_eq!(d.read_line(1)?, "d");
+            assert_eq!(d.read_char(o)?, Some('x'));
+            assert_eq!(d.answer_with("PQ", None, o)?, Some('Q'));
         }
         "lines" => {
             peer.write_all(b"first\r\nsecond\r\n\r\nlast\n")?;

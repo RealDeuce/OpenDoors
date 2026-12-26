@@ -419,3 +419,57 @@ uses one bit per held button.
 | `OD_BITMAP_MOUSE_RIGHT` (0x04) | Right |
 | `OD_BITMAP_MOUSE_X1` (0x08) | First auxiliary button |
 | `OD_BITMAP_MOUSE_X2` (0x10) | Second auxiliary button |
+
+## Prompt flags and results
+
+### `OD_READ_ECHO`
+
+Echo accepted characters and visible erasures. A mask changes only the echo.
+
+### `OD_READ_NEWLINE`
+
+Send CRLF on completion, including an invalid response. Independent of echo.
+
+### `OD_READ_NO_EDIT`
+
+Ignore Backspace and DEL. Normally these erase one input character.
+
+### `OD_READ_UTF8`
+
+Return text as UTF-8. Otherwise the result must fit CP437. Neither option changes the wire encoding.
+
+### `OD_READ_DEADLINE`
+
+Use the absolute session deadline in seconds and milliseconds.
+
+### `OD_READ_DEFAULT`
+
+Accept Enter as the configured default choice or number.
+
+### `OD_READ_LOCAL_CR`
+
+A different line reader already consumed a local CR. Pair it with an immediately following local LF.
+
+### `OD_READ_REMOTE_CR`
+
+A different line reader already consumed a remote CR. Pair it with an immediately following remote LF.
+
+### `OD_READ_ERROR`
+
+Invalid arguments, failed input or session shutdown.
+
+### `OD_READ_OK`
+
+The result is available.
+
+### `OD_READ_TIMEOUT`
+
+The absolute deadline passed. Already consumed characters are discarded.
+
+### `OD_READ_CANCELLED`
+
+The configured cancel key interrupted the prompt.
+
+### `OD_READ_INVALID`
+
+The response was too long, unrepresentable or outside the requested range.

@@ -37,6 +37,19 @@ pub const OD_KEY_F11: u32 = 133;
 pub const OD_KEY_F12: u32 = 134;
 pub const OD_KEY_SHIFTTAB: u32 = 15;
 pub const OD_INPUT_MALFORMED: u32 = 1;
+pub const OD_READ_ECHO: u32 = 1;
+pub const OD_READ_NEWLINE: u32 = 2;
+pub const OD_READ_NO_EDIT: u32 = 4;
+pub const OD_READ_UTF8: u32 = 8;
+pub const OD_READ_DEADLINE: u32 = 16;
+pub const OD_READ_DEFAULT: u32 = 32;
+pub const OD_READ_LOCAL_CR: u32 = 64;
+pub const OD_READ_REMOTE_CR: u32 = 128;
+pub const OD_READ_ERROR: u32 = 0;
+pub const OD_READ_OK: u32 = 1;
+pub const OD_READ_TIMEOUT: u32 = 2;
+pub const OD_READ_CANCELLED: u32 = 3;
+pub const OD_READ_INVALID: u32 = 4;
 pub const MAYBE: u32 = 2;
 pub const P_WAIT: u32 = 0;
 pub const P_NOWAIT: u32 = 1;
@@ -381,6 +394,16 @@ pub struct tODInputEvent {
     pub chKeyPress: ::std::os::raw::c_char,
     pub btFlags: BYTE,
     pub dwCodePoint: DWORD,
+}
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct tODReadOptions {
+    pub flags: WORD,
+    pub mask: BYTE,
+    pub cancel: BYTE,
+    pub seconds: DWORD,
+    pub milliseconds: WORD,
+    pub default_value: INT32,
 }
 unsafe extern "C" {
     pub fn ODConfigInit();
@@ -889,6 +912,14 @@ unsafe extern "system" {
 }
 unsafe extern "system" {
     pub fn od_init();
+}
+unsafe extern "system" {
+    pub fn od_read_prompt(
+        buffer: *mut ::std::os::raw::c_char,
+        size: WORD,
+        choices: *const ::std::os::raw::c_char,
+        options: *const tODReadOptions,
+    ) -> INT;
 }
 unsafe extern "system" {
     pub fn od_input_str(

@@ -63,6 +63,8 @@ int main(void)
       OD_TEST_CHECK(offsetof(tODControl, caller_credit) == offsetof(tODControl, user_net_credit));
       OD_TEST_CHECK(offsetof(tODControl, user_account_credit) != offsetof(tODControl, user_net_credit));
       OD_TEST_CHECK(sizeof(((tODInputEvent *)0)->dwCodePoint) == 4);
+      OD_TEST_CHECK(sizeof(((tODReadOptions *)0)->seconds) == 4);
+      OD_TEST_CHECK(sizeof(((tODReadOptions *)0)->default_value) == 4);
       for(index = 0; index < 256; ++index)
       {
          char single[2];

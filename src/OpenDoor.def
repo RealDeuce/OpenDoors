@@ -207,3 +207,5 @@ EXPORTS
    od_set_silent=_od_set_silent@4 @201
    _od_set_door_time_limit@8=_od_set_door_time_limit@8 @202
    od_set_door_time_limit=_od_set_door_time_limit@8 @203
+   _od_read_prompt@16=_od_read_prompt@16 @204
+   od_read_prompt=_od_read_prompt@16 @205

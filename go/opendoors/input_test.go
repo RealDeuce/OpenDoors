@@ -101,6 +101,26 @@ func TestInput(t *testing.T) {
 						if c, err := d.Answer("YN"); c != 'Y' || err != nil {
 							t.Fatal(c, err)
 						}
+						send(t, peer, "a\r\nb\r\nc\r\nd\r\nxq")
+						o := od.ReadOptions{}
+						if a, err := d.ReadLine(1); a != "a" || err != nil {
+							t.Fatal(a, err)
+						}
+						if b, err := d.ReadLineWith(1, o); b != "b" || err != nil {
+							t.Fatal(b, err)
+						}
+						if c, err := d.ReadCP437(1, o); string(c) != "c" || err != nil {
+							t.Fatal(c, err)
+						}
+						if d1, err := d.ReadLine(1); d1 != "d" || err != nil {
+							t.Fatal(d1, err)
+						}
+						if x, err := d.ReadChar(o); x != 'x' || err != nil {
+							t.Fatal(x, err)
+						}
+						if q, err := d.AnswerWith("PQ", 0, o); q != 'Q' || err != nil {
+							t.Fatal(q, err)
+						}
 					case "lines":
 						line := func(want string) {
 							t.Helper()

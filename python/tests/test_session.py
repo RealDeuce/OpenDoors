@@ -785,7 +785,13 @@ class Sessions(unittest.TestCase):
             with Door(local=True,silent=True) as d:
                 assert d.read_line(2) == "ab"
                 assert d.answer("YN") == "Y"
-        """)], input=b"ac\x08bd\ry", capture_output=True,
+                assert d.read_line(1) == "a"
+                assert d.read_line_with(1) == "b"
+                assert d.read_cp437(1) == b"c"
+                assert d.read_line(1) == "d"
+                assert d.read_char() == "x"
+                assert d.answer("PQ", default="Q") == "Q"
+        """)], input=b"ac\x08bd\rya\r\nb\r\nc\r\nd\r\nx\r", capture_output=True,
             env=env, cwd=self.root, timeout=5)
         self.assertEqual(result.returncode, 0, result)
 

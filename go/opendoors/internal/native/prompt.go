@@ -1,0 +1,75 @@
+package native
+
+/*
+#include <OpenDoor.h>
+#include <stdlib.h>
+#include "bridge.h"
+*/
+import "C"
+
+import "unsafe"
+
+const (
+	ReadOK        = C.OD_READ_OK
+	ReadInvalid   = C.OD_READ_INVALID
+	ReadTimeout   = C.OD_READ_TIMEOUT
+	ReadCancelled = C.OD_READ_CANCELLED
+)
+
+type PromptOptions struct {
+	Echo, Newline, NoEdit, UTF8 bool
+	Mask, Cancel                byte
+	Default                     rune
+	AfterCR                     [2]bool
+	End                         Wait
+}
+
+func Prompt(capacity int, choices *string, options PromptOptions) ([]byte, int, int) {
+	var o C.tODReadOptions
+	if options.Echo {
+		o.flags |= C.OD_READ_ECHO
+	}
+	if options.Newline {
+		o.flags |= C.OD_READ_NEWLINE
+	}
+	if options.NoEdit {
+		o.flags |= C.OD_READ_NO_EDIT
+	}
+	if options.UTF8 {
+		o.flags |= C.OD_READ_UTF8
+	}
+	if options.AfterCR[0] {
+		o.flags |= C.OD_READ_LOCAL_CR
+	}
+	if options.AfterCR[1] {
+		o.flags |= C.OD_READ_REMOTE_CR
+	}
+	o.mask, o.cancel = C.BYTE(options.Mask), C.BYTE(options.Cancel)
+	if options.Default != 0 {
+		o.flags |= C.OD_READ_DEFAULT
+		o.default_value = C.INT32(options.Default)
+	}
+	if options.End.timed {
+		o.flags |= C.OD_READ_DEADLINE
+		o.seconds, o.milliseconds = options.End.seconds, options.End.fraction
+	}
+	var keys *C.char
+	if choices != nil {
+		keys = C.CString(*choices)
+		defer C.free(unsafe.Pointer(keys))
+	}
+	buf := make([]byte, capacity+1)
+	out := (*C.char)(unsafe.Pointer(&buf[0]))
+	if code := Flush(); code != 0 {
+		return nil, 0, code
+	}
+	_, _, _, _, utf := Terminal()
+	C.odgo_begin()
+	C.od_set_input_utf8(C.BOOL(flag(utf)))
+	status := C.od_read_prompt(out, C.WORD(len(buf)), keys, &o)
+	C.od_set_input_utf8(0)
+	if status == C.OD_READ_ERROR {
+		return nil, 0, int(C.odgo_boolean(0))
+	}
+	return buf[:len(C.GoString(out))], int(status), int(C.odgo_boolean(1))
+}

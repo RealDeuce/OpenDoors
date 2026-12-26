@@ -25,6 +25,8 @@ pub enum Error {
     NoAnsi,
     /// The selected display file contained no matching section.
     SectionNotFound,
+    /// A complete response was too long, unrepresentable or outside the requested range.
+    InvalidInput,
     /// The operation exceeded its wait limit.
     Timeout,
     /// Native initialization failed before a usable session was established.
@@ -64,6 +66,7 @@ impl fmt::Display for Error {
             Self::TimeExpired => f.write_str("session time expired"),
             Self::SectionNotFound => f.write_str("display section not found"),
             Self::NoAnsi => f.write_str("terminal lacks the required screen capabilities"),
+            Self::InvalidInput => f.write_str("invalid prompt response"),
             Self::Timeout => f.write_str("operation timed out"),
             Self::Initialization => f.write_str("OpenDoors initialization failed"),
             Self::InvalidParameter(name) => write!(f, "invalid {name}"),

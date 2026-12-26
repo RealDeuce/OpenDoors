@@ -182,6 +182,7 @@ static enum
 static BOOL bInputUTF8;
 static BYTE abUTF8[4];
 static unsigned nUTF8;
+static BOOL abPromptCR[2];
 
 ODAPIDEF void ODCALL od_set_input_utf8(BOOL enabled)
 {
@@ -222,6 +223,7 @@ static BOOL ODGetInputCore(tODInputEvent *pInputEvent,
 void ODGetInputReset(void)
 {
    nUTF8 = 0;
+   abPromptCR[0] = abPromptCR[1] = FALSE;
    szCurrentSequence[0] = '\0';
    bDoorwaySequence = FALSE;
    ePendingDoorwayPrefix = kNoDoorwayPrefix;
@@ -545,7 +547,7 @@ BOOL ODReadInput(tODInputEvent *event,
    BOOL unicode = (flags & GETIN_UNICODE) != 0;
    DWORD value;
    BYTE eventFlags = 0;
-   int decoded, byte;
+   int decoded, byte, source;
    unsigned i, polls = 0;
 
    if(!event)
@@ -595,6 +597,24 @@ BOOL ODReadInput(tODInputEvent *event,
          if(!ODGetInputCore(&input, wait, nUTF8 ? GETIN_RAW : flags,
                deadline, literal)) return FALSE;
          byte = (BYTE)input.chKeyPress;
+         /* Prompt CR completes immediately. Only a paired LF in the same
+          * stream disappears. Raw readers still get every byte. */
+         /* Local standard input arrives via the communications queue. */
+         source = input.bFromRemote && !od_control.od_force_local && od_control.baud != 0;
+         if(abPromptCR[source])
+         {
+            abPromptCR[source] = FALSE;
+            if(!literal && !(flags & GETIN_RAW)
+               && input.EventType == EVENT_CHARACTER && byte == '\n')
+            {
+               if(timed)
+               {
+                  wait = ODTimerLeft(&timer);
+                  if(!wait) return FALSE;
+               }
+               continue;
+            }
+         }
          if(input.EventType == EVENT_EXTENDED_KEY)
          {
             value = (DWORD)byte;
@@ -704,6 +724,183 @@ ODAPIDEF BOOL ODCALL od_get_input_until(tODInputEvent *pInputEvent,
    bResult = ODReadInput(pInputEvent, OD_NO_TIMEOUT, wFlags, &Deadline, FALSE);
    OD_API_EXIT();
    return(bResult);
+}
+
+/* Append one already decoded Unicode scalar, without a terminator. */
+static unsigned ODPromptEncode(char *out, DWORD ch)
+{
+   unsigned n, i;
+   if(ch < 128)
+   {
+      *out = (char)ch;
+      return 1;
+   }
+   n = ch < 0x800 ? 2 : (ch < 0x10000UL ? 3 : 4);
+   for(i = n - 1; i; --i)
+   {
+      out[i] = (char)(0x80 | (ch & 63));
+      ch >>= 6;
+   }
+   out[0] = (char)((n == 2 ? 0xc0 : (n == 3 ? 0xe0 : 0xf0)) | ch);
+   return n;
+}
+
+/* ASCII choice matching must not depend on the host locale. */
+static BYTE ODPromptChoice(const char *choices, INT32 c)
+{
+   int key;
+   if(c >= 'a' && c <= 'z') c -= 32;
+   while(*choices)
+   {
+      key = *choices++;
+      if(key >= 'a' && key <= 'z') key -= 32;
+      if(key == c) return (BYTE)choices[-1];
+   }
+   return 0;
+}
+
+/* Track excess characters separately from visible input. Once the
+ * count saturates, only a new line can recover. */
+static WORD ODPromptExcess(WORD count, BOOL erase)
+{
+   if(count == 65535U) return count;
+   return erase ? count - 1 : count + 1;
+}
+
+ODAPIDEF INT ODCALL od_read_prompt(char *buffer, WORD size,
+   const char *choices, const tODReadOptions *options)
+{
+   tODInputEvent event;
+   tODInputDeadline end;
+   const tODInputDeadline *deadline = NULL;
+   WORD used = 0, flags;
+   WORD excess = 0;
+   DWORD c;
+   unsigned width;
+   char bytes[4], echo;
+   BYTE fallback = 0;
+   const char *p;
+   INT status = OD_READ_ERROR;
+
+   if(!buffer || size < 2 || !options) goto invalid;
+   buffer[0] = 0;
+   flags = options->flags;
+   if(options->mask && (options->mask < 32 || options->mask == 127))
+      goto invalid;
+   if(choices)
+      for(p = choices; *p; ++p)
+         if((BYTE)*p < 32 || (BYTE)*p > 126) goto invalid;
+   if(flags & OD_READ_DEFAULT)
+   {
+      if(!choices) goto invalid;
+      fallback = ODPromptChoice(choices, options->default_value);
+      if(!fallback) goto invalid;
+   }
+   if(flags & OD_READ_DEADLINE)
+   {
+      if(options->milliseconds >= 1000) goto invalid;
+      end.dwSeconds = options->seconds;
+      end.wMilliseconds = options->milliseconds;
+      deadline = &end;
+   }
+
+   OD_API_ENTRY();
+   /* A caller switching from another line editor may have already
+    * consumed the CR of a CRLF pair on either stream. */
+   if(flags & OD_READ_LOCAL_CR) abPromptCR[0] = TRUE;
+   if(flags & OD_READ_REMOTE_CR) abPromptCR[1] = TRUE;
+   while(eODLifecycleState == kODLifecycleActive)
+   {
+      if(!ODReadInput(&event, OD_NO_TIMEOUT, GETIN_UNICODE | GETIN_RAWCTRL,
+            deadline, FALSE))
+      {
+         if(deadline) status = OD_READ_TIMEOUT;
+         break;
+      }
+      if(event.EventType != EVENT_CHARACTER) continue;
+      c = event.dwCodePoint;
+      if(options->cancel && c == options->cancel)
+      {
+         status = OD_READ_CANCELLED;
+         break;
+      }
+      if(c == '\r' || c == '\n')
+      {
+         int source = event.bFromRemote && !od_control.od_force_local && od_control.baud != 0;
+         abPromptCR[source] = c == '\r';
+         if(!choices)
+         {
+            status = excess ? OD_READ_INVALID : OD_READ_OK;
+            break;
+         }
+         if(*choices && !fallback) continue;
+         c = fallback ? fallback : '\r';
+      }
+      else if(c == 8 || c == 127)
+      {
+         if(!choices && !(flags & OD_READ_NO_EDIT))
+         {
+            if(excess) excess = ODPromptExcess(excess, TRUE);
+            else if(used)
+            {
+               do { --used; }
+               while((flags & OD_READ_UTF8) && (buffer[used] & 0xc0) == 0x80);
+               if(flags & OD_READ_ECHO) od_disp("\b \b", 3, TRUE);
+            }
+         }
+         continue;
+      }
+      else if(c < 32 || (c >= 128 && c < 160)) continue;
+      else if(choices && *choices)
+      {
+         c = ODPromptChoice(choices, (INT32)c);
+         if(!c) continue;
+      }
+
+      echo = choices && *choices ? (char)c : event.chKeyPress;
+      if(c == '\r') echo = '\r';
+      if(flags & OD_READ_UTF8)
+         width = ODPromptEncode(bytes, c);
+      else
+      {
+         bytes[0] = echo;
+         width = echo ? 1 : 0;
+      }
+      if(!width || excess || width >= (unsigned)(size - used))
+      {
+         if(choices)
+         {
+            status = OD_READ_INVALID;
+            break;
+         }
+         excess = ODPromptExcess(excess, FALSE);
+         continue;
+      }
+      memcpy(buffer + used, bytes, width);
+      used += width;
+      if((flags & OD_READ_ECHO) && c != '\r')
+      {
+         if(options->mask) echo = (char)options->mask;
+         if(!echo) echo = '?';
+         od_disp(&echo, 1, TRUE);
+      }
+      if(choices)
+      {
+         status = OD_READ_OK;
+         break;
+      }
+   }
+
+   if((flags & OD_READ_NEWLINE) && (status == OD_READ_OK || status == OD_READ_INVALID))
+      od_disp("\r\n", 2, TRUE);
+   OD_API_EXIT();
+   if(eODLifecycleState != kODLifecycleActive) status = OD_READ_ERROR;
+   buffer[status == OD_READ_OK ? used : 0] = 0;
+   return status;
+
+invalid:
+   od_control.od_error = ERR_PARAMETER;
+   return OD_READ_ERROR;
 }
 
 /* ----------------------------------------------------------------------------

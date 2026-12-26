@@ -70,6 +70,8 @@ class door {
     bool previous_output_{};
 
     void require_idle();
+    std::optional<std::string> prompt(std::size_t capacity, const char* choices, bool utf8,
+                                      std::optional<char> fallback, read_options options);
     std::optional<byte_event> byte_input(detail::wait limit, input_mode mode);
 
     explicit door(const detail::setup& cfg) : native_(cfg)
@@ -221,6 +223,11 @@ public:
     void sleep(duration delay);
     void reset_inactivity();
     std::string read_line(std::size_t capacity);
+    std::optional<std::string> read_line_with(std::size_t capacity, read_options options = {});
+    std::optional<std::string> read_cp437(std::size_t capacity, read_options options = {});
+    std::optional<char32_t> read_char(read_options options = {});
+    std::optional<char> answer_with(std::string_view choices, std::optional<char> fallback = {},
+                                    read_options options = {});
     char answer(std::string_view choices);
 
     std::size_t read_raw(std::span<std::byte> data, std::optional<duration> timeout = {});

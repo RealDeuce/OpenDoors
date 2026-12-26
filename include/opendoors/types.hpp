@@ -26,7 +26,7 @@ struct exit_info {
 enum class errc {
     invalid_argument, already_initialized, wrong_thread, initialization,
     encoding, unsupported, disconnected, session_ended, timeout, native,
-    cleanup, help_requested
+    cleanup, help_requested, invalid_input
 };
 
 class error : public std::runtime_error {
@@ -43,6 +43,12 @@ public:
     errc code() const noexcept { return code_; }
     std::string_view operation() const noexcept { return operation_; }
     std::optional<int> native_code() const noexcept { return native_; }
+};
+
+struct read_options {
+    bool echo{}, newline{}, no_edit{};
+    unsigned char mask{}, cancel{};
+    std::optional<std::chrono::milliseconds> deadline;
 };
 
 enum class encoding { cp437, utf8 };
