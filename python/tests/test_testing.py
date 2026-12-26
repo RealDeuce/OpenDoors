@@ -46,9 +46,9 @@ class Callers(unittest.TestCase):
                 assert door.launch_info.source_number == '42'
         """)
         r = run_door(child + ["--drop", "{drop}"], drop_format="gap", user_id="42",
-                     continuations=["1,2", "3,4"])
+                     continuations=["1,2", "3,\x1a4"])
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(r.returned_drop.splitlines()[23:25], [b"1,2", b"3,4"])
+        self.assertEqual(r.returned_drop.splitlines()[23:25], [b"1,2", b"3,\x1a4"])
 
     def test_environment_stdio_validation(self):
         child = program("""

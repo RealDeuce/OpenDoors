@@ -223,7 +223,7 @@ def run_door(command: Sequence[str | os.PathLike[str]],
     if isinstance(continuations, (str, bytes)) or (continuations and not door_sys):
         raise ValueError("continuations require a sequence of DOOR.SYS lines")
     if any(not isinstance(line, str) or "," not in line or len(line) > 254
-           or any(c in line for c in "\r\n\0\x1a") for line in continuations):
+           or any(c in line for c in "\r\n\0") for line in continuations):
         raise ValueError("each continuation must be a single comma-separated line")
     if len(continuations) > (12 if drop_format == "wildcat" else 33):
         raise ValueError("DOOR.SYS exceeds 64 lines")
