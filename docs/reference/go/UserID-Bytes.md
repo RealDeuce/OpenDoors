@@ -10,6 +10,7 @@ func (id UserID) Bytes() []byte
 
 ## Description
 
+Use this legacy key for existing saves. Choose [source identity](Door-LaunchInfo.md) for new data.
 Preserve the complete byte sequence. Avoid character conversion, trimming and case
 folding. The native identifier can be transient, so the binding has already copied it
 into the snapshot.

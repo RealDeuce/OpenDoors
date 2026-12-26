@@ -13,8 +13,7 @@ auto run_from(const drop_record& caller, F&& work) const;
 
 Open the saved record with [open_from](door_builder-open_from.md), invoke
 the callable with a door reference, then check shutdown even on exceptions.
-The record's `source()` gives the original values. Editing its public
-display copies has no effect. Use launch overrides to change startup.
+The record has const fields. Its `source()` gives the original values. Use launch overrides to change startup.
 The process still permits one initialization attempt.
 
 ## Return value

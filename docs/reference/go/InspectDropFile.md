@@ -20,11 +20,17 @@ over path settings. Its storage is reclaimed with the last reference.
 
 ## Return value
 
-An owned DropRecord with decoded Name and Alias and the original NameBytes and AliasBytes. Public fields are copies.
+An owned DropRecord. Read the decoded `Name()` and `Alias()` or take
+detached copies with `NameBytes()` and `AliasBytes()`. The other accessors
+are `Format()`, `Encoding()`, `Path()`, `ID()`, `Number()`, `Node()`,
+`Connection()` and `Endpoint()`.
 
 ## Errors
 
-Invalid records wrap ErrInvalidParameter with a diagnostic.
+Use `errors.As` with `*DropError`. Read `Kind`, `Path` and `Detail`.
+Missing and I/O errors can wrap `*os.PathError` with the underlying
+system error. Invalid, ambiguous or mismatched records match
+`ErrInvalidParameter`.
 
 ## Example
 

@@ -371,6 +371,7 @@ reasons an inspection could fail.
 
 ## DropFileError
 
+Read `path` for the candidate and `errno` for any available filesystem error.
 A `ValueError` with a `kind` from [DropIssue](#dropissue) and a `detail`
 string for diagnostics.
 
@@ -1404,8 +1405,8 @@ Text limits count encoded bytes.
 | `alias: str` | Caller’s handle when available. |
 | `location: str` | Caller’s city or other location text. |
 | `security: int` | Current numeric BBS access level. Range 0 to 65,535. |
-| `name_bytes: bytes` | Original encoded name bytes. Read-only. |
-| `id: bytes | None` | Opaque persistent identity when available. Read-only. |
+| `name_bytes: bytes` | Current encoded name after formatting or edits. Read-only. |
+| `id: bytes | None` | Opaque legacy session identity when available. Read-only. |
 | `password: Secret[bytes] = Secret(b'')` | Password bytes from the caller record. An empty field can also mean unavailable. Use `Secret.expose` only where needed. Keep decoded text out of logs. |
 | `data_phone: str = ''` | Data or business telephone number. |
 | `home_phone: str = ''` | Home telephone number from the caller record. |

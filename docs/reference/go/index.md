@@ -73,7 +73,9 @@ zero identifiers and unspecified modes inherit the lower-priority choice.
 | `Graphics` | `GraphicsMode` | Select [`GraphicsOff`, `GraphicsANSI`, `GraphicsAvatar` or `GraphicsRIP`](../../guides/launcher-options.md#graphics-modes). The zero value `GraphicsDefault` inherits the mode. |
 | `Silent` | `*bool` | Select silent presentation. |
 | `Handle`, `Socket` | `uintptr` | One borrowed device handle or one dedicated raw socket. |
-| `Local`, `DropFile` | `bool`, `string` | Force local mode or select a file or directory. |
+| `Local`, `DropFile` | `bool`, `string` | Force standalone play or select a file or directory. A local override clears any lower-priority file or endpoint. |
+| `LocalSet` | `bool` | Set with `Local: false` to clear a lower-priority local choice, like `--local=false`. |
+| `LocalStdio` | `bool` | Keep the caller and classify Unix stdio as local. Explicit Telnet and socket transports conflict with this choice. |
 | `Node` | `*uint16` | Node for discovery and play. `nil` inherits the setting. `new(uint16)` requests local node 0. Remote connections use 1 in its place. |
 | `Encoding`, `TelnetBinary` | `Encoding`, `TelnetBinary` | Terminal encoding and Telnet fallback. |
 

@@ -4,10 +4,39 @@ Build the library and bindings from the same checkout. These additions are
 under **Unreleased**. The version files still say 6.4.0. An older installed
 library lacks the new entry points.
 
-For the next trial, use SDK revision 2 and the matching library. Compare
-against `d01fb004ddbb` with disposable copies of the same caller records.
+For the next trial, use SDK revision 3 and the matching library. Compare
+against `7c4370fcfdba` with disposable copies of the same caller records.
 Test normal exit and disconnect. Record unexpected changes to both the
 caller transcript and the returned file.
+
+## Updating from SDK revision 2
+
+Do a clean rebuild. The development-only prompt record now uses a
+32-bit Unicode scalar for cancellation. The released 6.4.0 layouts stay
+unchanged. Check [`OD_API_REVISION`](../reference/constants/general.md#od_api_revision) in C and C++, `APIRevision` in Go or
+`API_REVISION` in Python and Rust. For installed SDKs also run the
+[compile and link check](cpp.md#build-hello).
+
+* Active launch snapshots use `source_id`, `source_number` and
+  `has_source_key` (Go uses `SourceID`, `SourceNumber` and `HasSourceKey`).
+  The key flag distinguishes a launcher key from a fallback, including
+  when both strings are identical. Use these for [new save identities](launcher-options.md#choosing-a-format).
+  Keep existing save keys for this trial. Compare blank, zero, padded and
+  large account numbers. Inspected names preserve original spelling.
+  The active user’s name bytes can reflect formatting and subsequent edits.
+* Treat an inspected record as read-only. Go uses accessors such as
+  `record.Name()` and `record.Number()`. C++ fields are const and Rust
+  exposes borrowed fields through `Deref`. Use explicit overrides for
+  intentional changes. You can inspect a command-line path and launch
+  from that record. The saved contents take precedence.
+* Validate explicit endpoints and local stream settings before opening.
+  A known Telnet connection conflicts with local stdio. For deterministic
+  checks use a saved record. A path by itself can be replaced, and legacy
+  startup can accept files outside strict inspection. Native initialization
+  errors can still end the process. One native attempt is allowed per process.
+* Test full-screen layouts against the geometry snapshot. Terminal rows
+  may reflect the BBS page length. For example, 23 lines per page can
+  coexist with an 80×25 display.
 
 ## Where to start
 
@@ -44,6 +73,13 @@ for an executable in any of these languages.
 | Operator hours | [od_can_page](../reference/api/od_can_page.md) | [can_page](../reference/cpp/door-can_page.md) | [CanPage](../reference/go/Door-CanPage.md) | [can_page](../reference/rust/Door-can_page.md) | [can_page](../reference/python/Door-can_page.md) |
 
 ## Iron Ox
+
+On a UTF-8 stream with replacement decoding, send `C3 71` then EOF.
+Read U+FFFD, service the kernel with `poll()`, then read `q`.
+Expect disconnect only after the replayed key. Compare the normal CP437
+path and strict decoding. Try `eof_policy(EofPolicy::Disconnect)` and
+`EofPolicy::ConnectionDefault`. Confirm an incompatible inspected Telnet
+launch returns an error before a later valid launch.
 
 Inspect TriBBS ports `00` and `01`. Expect local and serial respectively,
 with the original endpoint spelling. On Unix use
@@ -134,6 +170,12 @@ callback. See the [Rust trial](../development/behavior-audit.md#phase-3-feedback
 
 ## Sherlock
 
+Test a local default with `--local=false` and a programmatic local
+override with a lower-priority drop path. Check the selected caller and
+cleanup. Cancel a prompt with CRLF, then type an explicit nondefault
+answer. Repeat with a Unicode cancel rune. Use the sampled elapsed time
+and budget from the same call for deadline comparisons.
+
 Check that a plain clear after emulated SGR succeeds and sends a form feed.
 Use `budget, at, err := d.SampleTime()` to associate remaining seconds
 with the session clock, and `d.LaunchInfo()` to get locality and format.
@@ -204,6 +246,13 @@ duration. Test a shorter BBSDEV deadline and a DOORDROP limit in seconds.
 
 ## Potshop
 
+Try the [GAP and Wildcat fixtures](../reference/python/testing.md#doorsys-round-trips).
+Compare account 1 with 17 padded to 254 bytes under the same name.
+Verify the active account, saved shop, returned account and comma
+continuations through both startup paths. Repeat on DOOR32. Check
+`Selection.selected` before acting and verify that a fresh Door has no
+exit snapshot even after another Door has finished.
+
 Compare line 26 before launch and after exit for GAP and Wildcat DOOR.SYS.
 Include `00017`, `65535`, `65536` and `65578` in direct and inspected
 launches. The original account text should survive an unchanged session.
@@ -221,7 +270,7 @@ price = door.read_int(5, 20, default=11, invalid="Choose 5 to 20. ", invalid_fg=
 door.pause("Already installed. Press any key.", fg=Color.YELLOW)
 ```
 
-Use `door.launch_info.number` to compare original accounts with existing
+Use `door.launch_info.source_number` to compare original accounts with existing
 save keys. Verify that a Wildcat alias survives both startup paths and
 that distinct extension lines survive close. A valid mask is silent with
 echo disabled. Catch `InvalidInput` to distinguish invalid responses
@@ -249,6 +298,13 @@ Use [one argument parser](../reference/python/Door-from_namespace.md) to
 show help or run maintenance without opening a session.
 
 ## BBSGolf32
+
+Repeat ordered discovery as an unprivileged user with a preferred symlink
+behind an inaccessible directory and a valid second caller. Also test
+a dangling link and a readable directory with no search permission.
+Verify I/O failure, path, underlying error and absence of any save for
+the second caller. Check `d.geometry().fits(80, 24)` with a 23-line
+page and use `canvas_origin{.column = 8, .row = 3}` for a test frame.
 
 Shrink the local console between measuring it and parking the cursor.
 If [try_set_cursor](../reference/cpp/door-try_set_cursor.md) returns false,

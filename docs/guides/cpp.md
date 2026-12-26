@@ -10,6 +10,10 @@ For method signatures and return values, see the [C++20 API reference](../refere
 
 ## Build Hello
 
+OpenDoors permits one native initialization attempt per process, including
+failed initialization. Run each additional session in a new process.
+Inspect and validate caller records before opening the door.
+
 Save this as `hello.cpp` in a new directory.
 
 ```cpp

@@ -22,11 +22,12 @@ the BBS and format in a new account namespace when appropriate.
 
 ## Return value
 
-A snapshot with `format`, `local`, `id` and `number`.
+A snapshot with `format`, `local`, `source_id`, `source_number` and `has_source_key`.
+The flag distinguishes a launcher key from an account-number fallback.
 
 ## Errors
 
-Requires an active session on the owning thread.
+Requires an active session. Follow the [serialized handoff rules](../../guides/cpp.md) when changing threads.
 
 ## Example
 

@@ -23,6 +23,10 @@ play does not resize the terminal or the virtual screen. A supplied
 dimension is a report from the application or BBS, which can differ from
 the actual terminal size.
 
+For full-screen layout, use `g.Fits(80, 24)` on the geometry
+snapshot. An assumed 80×25 screen can fit this rectangle even when the
+terminal snapshot uses 23 rows for paging. Both dimensions must be positive.
+
 ## Return value
 
 A Geometry with Columns, Rows, PageLength and three SizeSource values (SizeAssumed, SizeSupplied or SizeDetected).

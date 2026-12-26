@@ -12,12 +12,14 @@ door.user = value
 ## Description
 
 Use `name`, `alias` and `location` for strings and `security` for the integer access
-level. `name_bytes` preserves the original field for legacy record matching. BBSDEV
+level. `name_bytes` returns the current encoded name after case conversion and edits.
+Inspect the drop file for the original spelling. BBSDEV
 fields use UTF-8 independently of the wire encoding. Other legacy fields use CP437.
 
-Prefer the opaque ID for persistent records. BBSDEV provides the exact key. Legacy
-keys can depend on a reused user number or name. Never normalize, split or display an
-ID as if it were a caller name.
+For new persistent data use [source identity](Door-launch_info.md).
+The opaque session ID preserves existing save keys. A legacy key can depend
+on the formatted name and a 16-bit number. Two DOOR32 users named Ada with
+accounts 42 and 65578 can share that key. Migrate existing saves deliberately.
 
 Read the [full caller field list](types.md#user), including download counts,
 menu stack and profile. Modify a fresh copy with `dataclasses.replace` and

@@ -140,6 +140,12 @@ including `--node` and `--drop` as defaults.
 | `--silent` | Suppress the name prompt and request silent local presentation. |
 | `--telnet-binary` | Supply an inherited fallback of `none`, `rx`, `tx` or `both`. |
 
+In `ConfigEx`, `--local=false` clears a local default. An explicit
+`Overrides.Local = true` clears lower-priority connection and path options.
+Set `Overrides.LocalSet = true` with `Local = false` to request a remote
+launch explicitly. To retain the caller and classify a Unix stream
+as local, use `Overrides.LocalStdio`. Call `Validate()` before `Run()`.
+
 Use [`ConfigEx`](../reference/go/index.md#configex) to register [additional launcher options](launcher-options.md)
 for caller overrides, [terminal dimensions](launcher-options.md#terminal-dimensions),
 [graphics modes](launcher-options.md#graphics-modes), UTF-8 and inherited connections.

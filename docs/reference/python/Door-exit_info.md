@@ -12,7 +12,8 @@ opendoors.exit_info() -> ExitInfo | None
 ## Description
 
 Read the [`ExitInfo`](types.md#exitinfo) property on `Door` or `AsyncDoor`,
-including after leaving its context. The module function is safe inside
+including after leaving its context. An unopened Door or AsyncDoor returns `None`.
+Use the module-level `exit_info()` for the process-wide snapshot. The module function is safe inside
 `before_exit`. Neither form enters the session or waits for the worker.
 
 The [snapshot](../types.md#todexitinfo) records the cause separately from

@@ -8,6 +8,19 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- SDK revision 3 preserves 254-byte account fields and comma continuations.
+  Unix discovery stops on an inaccessible preferred caller, including
+  symlinks. Detailed inspection returns the path and available system error.
+- Delivered buffered UTF-8 replay before Unix EOF shutdown. Added positive
+  EOF policy names. Cancelled CR pairs with LF and prompt cancellation
+  accepts Unicode scalars. Rebuild consumers of previous development SDKs.
+- Resolved explicit Go local choices and checked known local stream
+  conflicts before initialization. Made inspected fields read-only,
+  distinguished original keys from account fallbacks and added full-screen
+  geometry checks and named C++ canvas origins.
+- Added Python selection results, session-scoped exit information, an
+  SDK revision constant and GAP and Wildcat test fixtures with writeback.
+
 - Added cursor placement that returns false when the requested position
   no longer fits. SDK revision 2 includes this API and Unix EOF policy.
 - Added opt-in disconnect after Unix stdio EOF, including local inherited

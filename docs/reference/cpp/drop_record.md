@@ -46,20 +46,20 @@ describe the source file before session overrides. See [Inspecting a caller](../
 Copies share the saved record. The [transport](../api/od_get_dropfile_transport.md)
 accessors always read this record. Test for a present handle or baud rate
 before using its value. A local placeholder and a COM port both yield
-an empty handle. Public fields are copies.
+an empty handle. Public fields are const.
 
 `source()` returns an owning `drop_source` with const members and optional values for absent fields.
 
 The snapshot uses the saved record even after the file has been removed.
-Editing copies of the public fields has no effect on startup. Use launch
+The inspected record is read-only. Use launch
 overrides to request changes. Preserve original units when interpreting
 [source values](../types.md#toddropsource).
 
 ## Errors
 
-The constructor reports `errc::invalid_argument` for invalid records.
-Preliminary path validation can throw the base `error` directly.
-For inspection failures the named factories throw `drop_error`, derived from `error`. Its
+The constructor and factories report inspection failures, including
+invalid paths, through `drop_error`. Check `path()` and `system_error()`
+for the candidate and any available system error. Its
 `kind()` returns `drop_issue::missing`, `ambiguous`, `mismatch`,
 `invalid` or `io`. Read `operation()` for the diagnostic.
 

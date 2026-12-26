@@ -21,7 +21,7 @@ A saved record for DoorBuilder::drop_record.
 
 ## Errors
 
-Match `Error::DropFile { kind, detail }` for a [DropIssue](types.md#dropissue) and a field or operation diagnostic.
+Match `Error::DropFile { kind, detail, path, source }` for a [DropIssue](types.md#dropissue) and a field or operation diagnostic.
 
 ## Example
 

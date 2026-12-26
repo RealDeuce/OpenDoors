@@ -11,7 +11,7 @@ func (u User) DisplayName() string
 ## Description
 
 Prefer a nonempty alias and fall back to the caller's name. This is
-a display label. Keep using the caller ID for persistent records.
+a display label. Use [source identity](Door-LaunchInfo.md) for new persistent records.
 Fit the label before displaying it in a fixed-width field.
 
 ## Return value

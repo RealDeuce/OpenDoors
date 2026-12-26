@@ -25,6 +25,10 @@ play does not resize the terminal or the virtual screen. A supplied
 dimension is a report from the application or BBS, which can differ from
 the actual terminal size.
 
+For full-screen layout, use `g.fits(80, 24)` on the geometry
+snapshot. An assumed 80×25 screen can fit this rectangle even when the
+terminal snapshot uses 23 rows for paging. Both dimensions must be positive.
+
 ## Return value
 
 A Geometry with columns, rows, page_length and three SizeSource values.

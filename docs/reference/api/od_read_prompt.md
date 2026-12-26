@@ -31,7 +31,9 @@ With empty choices, [`OD_READ_CONTROLS`](../constants/input.md#od_read_controls)
 also accepts control characters such as Backspace. Remote DEL (`0x7F`)
 becomes an extended Delete key before the prompt sees it. The reader
 skips extended keys and NUL. Cancellation takes precedence for
-character events.
+character events. The cancel code is a Unicode scalar. Zero disables it.
+Cancelling on CR still pairs the LF on the next translated read from the
+same source.
 
 CR, LF and CRLF each complete a line. CR returns immediately. A subsequent
 translated read skips a paired LF from the same source. Raw reads retain

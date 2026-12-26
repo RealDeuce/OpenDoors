@@ -12,10 +12,10 @@ Related type · [`User`](types.md#user)
 
 ## Description
 
-The binding captures the name before converting it to application text. This matters
-for files such as [Vote records](../../guides/examples.md#vote) that compare an
-original byte field. Do not re-encode a replacement character or use a terminal
-charset to guess the original name.
+These bytes represent the current user field before decoding for display.
+They include startup normalization and later edits. Use the inspected
+record for the original encoded spelling. Keep using the current field
+when matching a [Vote record](../../guides/examples.md#vote) saved that way.
 
 ## Return value
 

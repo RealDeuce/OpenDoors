@@ -35,6 +35,11 @@ checks the cumulative revision and links a [sampled budget query](../api/od_samp
 
 ### `OD_API_REVISION`
 
+Revision 3 includes the widened Unicode prompt cancellation field,
+[adapter replay state](../api/od_set_input_pending.md) and
+[detailed inspection](../api/od_inspect_dropfile_detailed.md). Rebuild
+consumers of earlier development revisions with matching headers and library.
+
 Revision 2 adds [resize-safe cursor placement](../api/od_try_set_cursor.md)
 and [disconnect on Unix EOF](session.md#dis_keep_on_eof).
 

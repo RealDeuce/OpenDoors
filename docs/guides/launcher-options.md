@@ -139,7 +139,7 @@ methods and Python accepts the same names as keyword arguments.
 | [`DIS_WILDCAT`](../reference/constants/session.md#dis_wildcat) | `wildcat` | `DisableWildcat` | [`wildcat_companions(false)`](../reference/rust/DoorBuilder-wildcat_companions.md) | `wildcat_companions=False` |
 | [`DIS_WRITEBACK`](../reference/constants/session.md#dis_writeback) | `writeback` | `DisableWriteback` | [`drop_file_writeback(false)`](../reference/rust/DoorBuilder-drop_file_writeback.md) | `drop_file_writeback=False` |
 | [`DIS_RIP_CLEAR`](../reference/constants/session.md#dis_rip_clear) | `rip_clear` | `DisableRIPClear` | [`initial_rip_clear(false)`](../reference/rust/DoorBuilder-initial_rip_clear.md) | `initial_rip_clear=False` |
-| [`DIS_KEEP_ON_EOF`](../reference/constants/session.md#dis_keep_on_eof) | `keep_on_eof` | `DisableKeepOnEOF` | [`disconnect_on_eof(true)`](../reference/rust/DoorBuilder-disconnect_on_eof.md) | `disconnect_on_eof=True` |
+| [`OD_EOF_DISCONNECT`](../reference/constants/session.md#od_eof_disconnect) | `eof_policy::disconnect` | `EOFDisconnect` | [`eof_policy(EofPolicy::Disconnect)`](../reference/rust/DoorBuilder-eof_policy.md) | `eof_policy=EofPolicy.DISCONNECT` |
 | [`DIS_REMOTE_STDIO`](../reference/constants/session.md#dis_remote_stdio) | `remote_stdio` | `DisableRemoteStdio` | [`local_stdio(true)`](../reference/rust/DoorBuilder-local_stdio.md) | `local_stdio=True` |
 
 For example, a Unix door with a legacy numbered port in its caller
@@ -158,7 +158,7 @@ is local. A zero rate alone can mean an unknown stream speed.
 The reservation uses local identity even on a numbered node. Input
 continues over the pipe. Local sessions normally stay active after EOF.
 Add [`disconnect_on_eof(true)`](../reference/rust/DoorBuilder-disconnect_on_eof.md)
-to end the session after the final queued key. This works independently
+to end the session after the final queued key, including a byte held for UTF-8 replay. Passing false restores the connection default. This works independently
 of carrier detection. Without local classification, a numbered Unix port
 normally disconnects on EOF when carrier detection is enabled.
 
@@ -223,8 +223,7 @@ if (saved.baud && *saved.baud == "0") check_zero_rate_policy();
 if (saved.local_display == false) disable_local_preview();
 ```
 
-Startup uses the same saved data. Editing the exported copies leaves
-that data intact. See [all source fields](../reference/types.md#toddropsource)
+Startup uses the same read-only record. See [all source fields](../reference/types.md#toddropsource)
 for the original units and representations.
 
 ### Choosing a format
@@ -246,7 +245,19 @@ filename supplies no node.
 | Rust | [DropRecord::read](../reference/rust/DropRecord-read.md) | [DropRecord::find](../reference/rust/DropRecord-find.md) |
 | Python | `DropRecord.read` | `DropRecord.find` |
 
-Keep the format with the account ID when different BBSes share a database.
+For new save data, namespace identities by BBS, format and key kind.
+Prefer an explicit source key, otherwise use the complete account text.
+Define a separate policy for a missing account. Decide deliberately whether
+leading zeros are significant. Keep legacy saves addressable during migration.
+Current user name bytes reflect normalization and later edits. Inspect the
+record before startup for original spelling.
+
+A winning directory entry that cannot be opened, even a dangling symlink,
+reports an I/O failure. Only retry discovery for a missing match.
+[Detailed inspection](../reference/api/od_inspect_dropfile_detailed.md)
+returns the selected path and system error when available.
+
+
 DOOR32 supplies the original decimal account number as both ID and number.
 BBSDEV supplies an opaque UTF-8 ID and a single caller name. DOORDROP
 can supply both a key and a number. Missing strings are empty. The file
@@ -263,8 +274,7 @@ be zero. A local endpoint is only a placeholder. The transport token
 identifies the launcher's declared method, independent of whether an
 inherited descriptor happens to be a socket.
 
-The inspected path wins over other file choices. A saved record retains
-the original fields separately from their public copies. A door may
+The inspected path wins over other file choices. A door may
 override the connection, node or other session values as usual. Keep
 the inherited connection valid until initialization. A successful
 inspection cannot guarantee that the endpoint will still be available.

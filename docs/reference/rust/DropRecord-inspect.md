@@ -22,7 +22,7 @@ An owned DropRecord. Clones share the immutable native record.
 
 ## Errors
 
-Invalid records return Error::InvalidParameter with a diagnostic.
+As with `detect`, inspect `Error::DropFile { kind, detail, path, source }` for the category, diagnostic, candidate and optional I/O error.
 
 ## Example
 

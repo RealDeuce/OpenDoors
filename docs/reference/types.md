@@ -315,7 +315,7 @@ payload.
 typedef struct {
     WORD flags;
     BYTE mask;
-    BYTE cancel;
+    DWORD cancel;
     DWORD seconds;
     WORD milliseconds;
     INT32 default_value;

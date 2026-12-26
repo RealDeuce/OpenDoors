@@ -22,7 +22,8 @@ the BBS and format in a new account namespace when appropriate.
 
 ## Return value
 
-A snapshot with `Format`, `Local`, `ID` and `Number`.
+A snapshot with `Format`, `Local`, `SourceID`, `SourceNumber` and `HasSourceKey`.
+The flag distinguishes a launcher key from an account-number fallback.
 
 ## Errors
 

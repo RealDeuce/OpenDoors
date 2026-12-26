@@ -38,6 +38,8 @@ flag combinations and writeback rules.
 
 Caller strings use CP437. OpenDoors converts them for UTF-8 caller records.
 An explicit raw socket bypasses Telnet processing even for type-2 DOOR32.SYS.
+An explicit socket conflicts with [local stdio](../constants/session.md#dis_remote_stdio)
+and fails validation.
 The [native parser](od_parse_cmd_line.md) retains its existing precedence.
 Call this function after parsing if the application needs stronger precedence.
 

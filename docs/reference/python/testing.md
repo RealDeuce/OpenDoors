@@ -1,8 +1,30 @@
 # Scripted callers
 
 Use `opendoors.testing` from the Python package to drive an executable
-written in any of the five languages. Choose a BBSDEV socket launch or
+written in any of the five languages. Choose a BBSDEV, GAP or Wildcat socket launch or
 a type-2 DOOR32 Telnet caller. The test process never opens its own door session.
+
+## DOOR.SYS round trips
+
+Pass `drop_format="gap"` or `"wildcat"`. Use whole command arguments for
+both placeholders. These fixtures use a raw socket, 80 columns, IBM437 and a numeric
+account of up to 254 digits. After the child exits,
+`returned_drop` contains the final bytes or `None` if the file was removed.
+
+```python
+from opendoors.testing import run_door
+
+account = "17".zfill(254)
+for layout in ("gap", "wildcat"):
+    run = run_door([executable, "--drop", "{drop}", "--socket", "{handle}"],
+                   drop_format=layout, user_id=account)
+    assert run.returncode == 0
+    assert run.returned_drop is not None
+    assert run.returned_drop.splitlines()[25] == account.encode("ascii")
+```
+
+This example assumes a child that exits without waiting for a response.
+Supply scripted replies when testing an interactive game.
 
 ## Example
 

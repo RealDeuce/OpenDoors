@@ -6,12 +6,14 @@ Present changes to one display.
 
 ```cpp
 void present(canvas& frame, destination target, canvas_mode mode = {});
-void present(canvas& frame, destination target, canvas_mode mode, std::pair<unsigned, unsigned> origin);
+void present(canvas& frame, destination target, canvas_mode mode, canvas_origin origin);
 ```
 
 ## Description
 
-The origin is a zero-based column and row, each from 0 to 65535.
+Use `canvas_origin{.column = 8, .row = 3}` for an eight-column,
+three-row offset. Both values start at zero and can reach 65535.
+Classic cursor positioning takes a one-based row followed by a column.
 Only the part inside the viewport is painted. A clipped wide glyph
 becomes a blank. Moving the origin repaints the visible cells on this
 destination. The application owns any area left behind. An entirely

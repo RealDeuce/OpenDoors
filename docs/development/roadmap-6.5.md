@@ -64,7 +64,37 @@ implemented, documented and verified across the applicable interfaces.
 This includes small refinements even when the reporting door can ship
 without them.
 
-The [latest trials](behavior-audit.md#trials-of-d01fb00) used
+### SDK revision 3
+
+The [trials of 7c4370f](behavior-audit.md#trials-of-7c4370f) prompted
+these corrections. Follow the [migration checklist](../guides/porting-6.5.md)
+in a fresh build of each door before deciding whether to stabilize.
+The following table records failing checks observed before the fixes.
+For each native owner listed, run
+`python3 unit/tools/run.py --coverage --function NAME` in a private build.
+Run Cargo tests from `rust/` and other commands from the project root.
+
+| First failing check | Finding |
+| --- | --- |
+| `ODLegacyGets`, `ODInitReadSFDoorsDAT`, [`od_init`](../reference/api/od_init.md) and `ctest -R 'dropfiles.*(boundary\|wildcat-extra)'` | A 255-byte argument discarded the last account digit. Account 17 became 1. An overlong line was accepted and a DOOR.SYS continuation disappeared. |
+| `ODFindLaunch`, `ctest -R 'dropfiles.door32$'` | The metadata scan skipped an inaccessible preferred symlink and opened the second caller. |
+| [`od_inspect_dropfile_ex`](../reference/api/od_inspect_dropfile_ex.md), [`od_inspect_dropfile_detailed`](../reference/api/od_inspect_dropfile_detailed.md), `cargo test -p opendoors --test caller inspect_before_init` | Missing diagnostic entry point, lost errno and unstructured inspection errors. A vanished selected file also reported a missing match. |
+| [`od_read_prompt`](../reference/api/od_read_prompt.md) and `python3 tests/behavior/check.py --case prompt` | Cancelling CR lost the pairing state and a Unicode cancel code narrowed to a byte. |
+| `go test ./go/opendoors -run TestExplicitLaunchPriority` | Explicit false selected Sysop. A local override retained the previous file. |
+| [`od_init_from`](../reference/api/od_init_from.md), [`od_set_overrides`](../reference/api/od_set_overrides.md), `cargo test -p opendoors --lib launch_tests`, `go test ./go/opendoors -run TestDirectLocalTelnet` | Known local stream conflicts reached startup or passed preflight. |
+| `python3 tests/behavior/check.py --case identity --case gap` | An intermediate check rejected a saved record when the same launcher also supplied a path. |
+| `ODInputExhausted`, [`od_set_input_pending`](../reference/api/od_set_input_pending.md), `cargo test -p opendoors --test input replay_before_disconnect` | No adapter replay slot. Poll ended a session before returning q after C3 71. |
+| `c++ -std=c++20 -Iinclude -Icpp/tests -fsyntax-only cpp/tests/caller.cpp`, `go test ./go/opendoors -run 'TestInspectDropFile\|TestSDKGeometry'` | Mutable caller copies, missing source provenance, revision and geometry checks. |
+| `cc -Iinclude -fsyntax-only tests/behavior/testdata/door.c` and equivalent C++20 probe | Positive EOF policy names were unavailable. |
+| `python -m unittest python.tests.test_testing.Callers.test_door_sys python.tests.test_session.Sessions.test_revision_three python.tests.test_session.Sessions.test_inspect_dropfile` | Missing DOOR.SYS fixture and SDK constant. A replaced Python record could disagree with its saved account. The revision test also caught an unopened AsyncDoor returning another door’s snapshot. |
+
+Documentation-only changes use the manual and contract checks. Consumer
+compatibility, native Windows and physical serial trials remain separate
+from host regression coverage.
+
+### SDK revision 2
+
+The [previous trials](behavior-audit.md#trials-of-d01fb00) used
 `d01fb004ddbb`. The following changes are under Unreleased in SDK
 revision 2. Use the [same checkout for all four doors](../guides/porting-6.5.md)
 before deciding whether to stabilize.

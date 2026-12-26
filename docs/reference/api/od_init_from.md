@@ -24,7 +24,11 @@ No return value.
 
 ## Errors
 
-NULL gives ERR_PARAMETER. Startup follows [od_init](od_init.md) error handling.
+A null record or a saved socket or Telnet transport combined with
+[local stdio](../constants/session.md#dis_remote_stdio) gives
+[`ERR_PARAMETER`](../constants/errors.md#err_parameter) before initialization.
+An explicit connection override replaces the saved transport for this check.
+Startup follows [od_init](od_init.md) error handling.
 
 ## Example
 

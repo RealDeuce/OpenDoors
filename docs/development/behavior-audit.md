@@ -9,6 +9,24 @@ This audit covers the unreleased 6.5.0 checkout. The starting examples are
 Iron Ox (Rust), Sherlock (Go), Potshop (Python) and BBSGolf32 (C++).
 The fixtures are synthetic. Running them requires neither game sources nor a BBS.
 
+## Trials of 7c4370f
+
+All four ports reported successful ordinary sessions on FreeBSD. The edge
+cases still blocked stabilization. Potshop reproduced a 254-byte account
+collision. Golf admitted a lower-priority caller through an inaccessible
+symlink. Iron Ox lost an interrupted UTF-8 key after a kernel poll.
+Sherlock reproduced local choice conflicts and a pending LF after
+cancellation. The [revision 3 regressions](roadmap-6.5.md#sdk-revision-3)
+track the upstream checks. The next consumer trials are pending.
+
+On FreeBSD the headless comparison passed all 318 checks, including
+285 session scenarios and five example doors. The native and installed
+C++ suites passed 177 and 92 cases respectively. The revision 3 SDK probe
+accepted the matching installation and rejected revision 2 and both
+mixed header and library combinations. Targeted native owners passed on
+FreeBSD, x64 MinGW under Wine and 16-bit and 32-bit Watcom under DOSBox.
+These checks do not cover native Windows or physical serial devices.
+
 ## Evidence and limits
 
 The native acceptance inventory lists symbols, constants, types and fields.

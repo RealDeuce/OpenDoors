@@ -6,7 +6,7 @@ Choose from a single page of a larger result set.
 
 ```python
 def select_page(self, items: Sequence[str], page: ChoicePage, *,
-                deadline: timedelta | None = None) -> tuple[int, bool] | None:
+                deadline: timedelta | None = None) -> Selection | None:
 ```
 
 ## Description
@@ -33,7 +33,9 @@ so database code needs no access to an active library callback.
 
 ## Return value
 
-An absolute index paired with `True` for selection or `False` for navigation. Cancellation returns `None`.
+Cancellation returns `None`. A [Selection](types.md#selection) has an
+absolute `index` and a `selected` flag. A navigation request is false in a
+Boolean test. Check for `None` separately. Tuple unpacking still works.
 
 ## Errors
 

@@ -12,7 +12,7 @@ func (d *Door) ReadLineWith(capacity int, o ReadOptions) (string, error)
 
 Capacity is 1 through 65534 UTF-8 bytes. By default, overflow rejects the entire line.
 
-Set `Echo`, `Newline`, `Mask`, `NoEdit`, `Cancel` and `Deadline` in `ReadOptions`. The default is silent with no trailing newline. A valid mask is ignored when echo is off. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
+Set `Echo`, `Newline`, `Mask`, `NoEdit`, `Cancel` and `Deadline` in `ReadOptions`. The default is silent with no trailing newline. A valid mask is ignored when echo is off. Set the cancel character using a Go rune. Zero disables cancellation. Cancelling on CR consumes a paired LF on the next translated read from that source. Deadlines use absolute session time.
 
 Set `ReadOptions.Discard` to ignore excess and unrepresentable input. Backspace edits the last accepted character. Integer prompts remain strict.
 

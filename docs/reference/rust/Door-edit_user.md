@@ -12,7 +12,7 @@ Related type · [`User`](types.md#user)
 
 ## Description
 
-The closure edits a fresh [caller snapshot](Door-user.md). OpenDoors receives only fields you change. Validation runs before any change reaches the session. A panic leaves it untouched. Changing a name or number can change the next derived identity. Read a fresh snapshot to see the resulting key and original name bytes.
+The closure edits a fresh [caller snapshot](Door-user.md). OpenDoors receives only fields you change. Validation runs before any change reaches the session. A panic leaves it untouched. Changing a name or number can change the next derived identity. Read a fresh snapshot to see the resulting key and current encoded name.
 
 Text uses UTF-8 for BBSDEV and CP437 otherwise. Field limits count encoded bytes. Password fields take up to 15 bytes. Array limits apply per line. The menu position can be at most 20 for QuickBBS or 50 for other records. Use [the balance setter](Door-set_time_remaining.md) for time remaining.
 

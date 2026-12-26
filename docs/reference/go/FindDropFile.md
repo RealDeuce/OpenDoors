@@ -25,7 +25,10 @@ A saved caller for ConfigEx.Record.
 
 ## Errors
 
-Use errors.As with *DropError. Kind is DropMissing, DropAmbiguous, DropMismatch, DropInvalid or DropIO. Detail retains the diagnostic. The error unwraps to ErrInvalidParameter.
+Use `errors.As` with `*DropError`. Read `Kind`, `Path` and `Detail`.
+Missing and I/O errors can wrap `*os.PathError` with the underlying
+system error. Invalid, ambiguous or mismatched records match
+`ErrInvalidParameter`.
 
 ## Example
 

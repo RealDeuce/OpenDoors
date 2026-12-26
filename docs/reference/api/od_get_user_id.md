@@ -1,7 +1,6 @@
 # `od_get_user_id()`
 
-Returns the best stable caller identifier available from the selected
-door-information format.
+Returns the legacy caller identifier for the selected drop-file format.
 
 ## Synopsis
 
@@ -18,6 +17,10 @@ to `od_get_user_id()`, or until [`od_exit()`](od_exit.md) for a `BBSDEV.DRP` or
 API lifecycle does not permit the call.
 
 ## Description
+
+Keep this interface for compatibility with existing saves. For new data
+use [source identity](od_get_launch_info.md) to avoid collisions between
+accounts that project to the same 16-bit value.
 
 For [`BBSDEVDRP`](../constants/session.md#bbsdevdrp), the result is the exact
 opaque user key supplied by the BBS. It is not the caller alias and OpenDoors
