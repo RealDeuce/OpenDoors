@@ -388,7 +388,9 @@ Optional [source fields](../types.md#toddropsource) use `None` for absence.
 `DropRecord.detect(path, expected=None)` is equivalent to `inspect`.
 Use `DropRecord.read(path, format)` for a nonstandard filename and
 `DropRecord.find(directory, order)` to provide a sequence of formats in
-preference order. Only an absent match permits fallback.
+preference order. GAP, Wildcat and DoorWay share the rank of the first
+requested DOOR.SYS layout. Any listed layout can match the contents.
+Only an absent match permits fallback.
 
 `DropRecord.inspect(path, expected=None)` validates a file without
 initializing a session. Specify a `DropFileFormat` to restrict the source.

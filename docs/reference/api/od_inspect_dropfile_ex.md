@@ -17,9 +17,12 @@ and directory rules of [od_inspect_dropfile](od_inspect_dropfile.md).
 Use [`OD_DROP_READ`](../constants/session.md#od_drop_read) with a single concrete format or [`OD_DROP_SEARCH`](../constants/session.md#od_drop_search)
 with a nonempty ordered list. Supply the number of elements in `count`.
 
-Search considers only recognized filenames. The first format with a
-match wins. A duplicate, malformed record or read error stops the search
-even if a later format has a usable file. An explicit read accepts any
+Search ranks recognized filenames by the first matching format.
+GAP, Wildcat and DoorWay share DOOR.SYS. The first of those formats
+in the list ranks the filename. The parsed layout can match any
+requested format. For example, requesting GAP then Wildcat accepts
+a Wildcat file. Requesting only GAP rejects it. A duplicate at the
+winning rank, malformed record or read error stops the search. An explicit read accepts any
 basename and validates the requested layout. A nonstandard DORINFO
 filename supplies no node.
 

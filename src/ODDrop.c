@@ -962,9 +962,18 @@ ODAPIDEF const char * ODCALL od_inspect_dropfile_ex(const char *path, INT mode,
       }
       if(valid && format != NO_DOOR_FILE && format != launch->info.format)
       {
-         launch->failure = OD_DROP_MISMATCH;
-         launch->issue = "unexpected format";
-         goto failed;
+         /* The first requested DOOR.SYS layout ranks the filename. Its
+          * contents may identify a different layout in the same list. */
+         WORD j;
+         for(j = 0; j < count; ++j)
+            if(formats[j] == launch->info.format || formats[j] == NO_DOOR_FILE)
+               break;
+         if(j == count)
+         {
+            launch->failure = OD_DROP_MISMATCH;
+            launch->issue = "unexpected format";
+            goto failed;
+         }
       }
    }
    if(valid)

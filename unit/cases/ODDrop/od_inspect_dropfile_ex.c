@@ -9,7 +9,8 @@ static const char *utm_ODFindLaunch(const char *dir, const INT *formats,
       return "ambiguous";
    }
    launch->info.path = "selected";
-   launch->expected = launch->info.format = formats[count-1];
+   launch->expected = launch->info.format =
+      *formats == DOORSYS_GAP ? *formats : formats[count-1];
    return NULL;
 }
 #define UT_CUSTOM_MOCK_ODLaunchMatch
@@ -97,6 +98,15 @@ static void inspect(void)
    list[0] = DOORSYS_WILDCAT;
    UT_ASSERT(utt_od_inspect_dropfile_ex("x",OD_DROP_READ,list,1,&p,&category));
    UT_ASSERT_EQ_INT(OD_DROP_MISMATCH,category);
+   list[0] = DOORSYS_GAP;
+   list[1] = DOORSYS_DRWY;
+   UT_ASSERT(!utt_od_inspect_dropfile_ex("d",OD_DROP_SEARCH,list,2,&p,&category));
+   UT_ASSERT_EQ_INT(OD_DROP_OK,category);
+   list[1] = DOORSYS_WILDCAT;
+   UT_ASSERT(utt_od_inspect_dropfile_ex("d",OD_DROP_SEARCH,list,2,&p,&category));
+   UT_ASSERT_EQ_INT(OD_DROP_MISMATCH,category);
+   list[1] = NO_DOOR_FILE;
+   UT_ASSERT(!utt_od_inspect_dropfile_ex("d",OD_DROP_SEARCH,list,2,&p,&category));
    fail = 8;
    UT_ASSERT(detect("x",DOOR32SYS,&p));
    UT_ASSERT_EQ_INT(OD_DROP_IO, category);

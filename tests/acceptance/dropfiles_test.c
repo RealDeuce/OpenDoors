@@ -32,6 +32,21 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
    od_control.od_noexit = TRUE;
    od_control.od_errorlevel[ERRORLEVEL_CRITICAL] = 97;
    fprintf(stderr, "%s: initializing\n", name);
+   if(inspect && (type == DOORSYS_GAP || type == DOORSYS_WILDCAT))
+   {
+      INT order[2] = {DOORSYS_GAP, DOORSYS_WILDCAT};
+      const tODCaller *picked;
+      int i;
+      for(i = 0; i < 2; ++i)
+      {
+         if(od_inspect_dropfile_ex(".", OD_DROP_SEARCH, order, 2, &picked, NULL))
+            return 0;
+         if(picked->format != type) return 0;
+         od_free_dropfile(picked);
+         order[0] = DOORSYS_WILDCAT;
+         order[1] = DOORSYS_GAP;
+      }
+   }
    if(inspect)
    {
       const tODCaller *record;
