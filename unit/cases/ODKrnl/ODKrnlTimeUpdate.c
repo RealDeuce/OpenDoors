@@ -435,7 +435,9 @@ static void honors_host_deadline(void)
    od_control.od_info_type = DOORDROPINI;
    od_control.od_disable = DIS_TIMEOUT;
    ut_remaining = 0;
+   od_control.od_maxtime_deduction = 25;
    UT_ASSERT(utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_INT(0, od_control.od_maxtime_deduction);
    UT_ASSERT_EQ_INT(ERRORLEVEL_TIMEOUT, ut_delivery_reason);
    reset_time_update();
    od_control.od_info_type = DOORDROPINI;
@@ -450,7 +452,27 @@ static void honors_host_deadline(void)
    UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
 }
 
+static void honors_absolute_deadline(void)
+{
+   reset_time_update();
+   bLauncherSession = TRUE;
+   bLauncherDeadlineSet = TRUE;
+   nBBSDevDeadline = ut_times[0] + 1;
+   od_control.od_maxtime_deduction = 25;
+   od_control.od_info_type = BBSDEVDRP;
+   od_control.od_disable = DIS_TIMEOUT;
+   UT_ASSERT(!utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_INT(25, od_control.od_maxtime_deduction);
+   ut_time_index = 0;
+   ++ut_times[0];
+   UT_ASSERT(utt_ODKrnlTimeUpdate(TRUE));
+   UT_ASSERT_EQ_INT(0, od_control.od_maxtime_deduction);
+   UT_ASSERT_EQ_INT(0, od_control.user_timelimit);
+   UT_ASSERT_EQ_INT(ERRORLEVEL_TIMEOUT, ut_delivery_reason);
+}
+
 static const UTTestCase ut_cases[] = {
+   {"absolute deadline", honors_absolute_deadline},
    {"host deadline", honors_host_deadline},
    {"resume without intervening calls", first_kernel_pass_after_a_long_transfer},
    {"resume after delay", resume_after_two_more_elapsed_minutes},

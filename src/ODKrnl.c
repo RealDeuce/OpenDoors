@@ -1019,11 +1019,14 @@ static BOOL ODKrnlTimeUpdate(BOOL bAllowApplicationCallbacks)
    /* Obtain the current time. */
    CurrentTime = time(NULL);
 
-   /* A relative host budget keeps running through chat, shell escapes
-    * and door-granted extra minutes. */
-   if(od_control.od_info_type == DOORDROPINI && bLauncherDeadlineSet
-      && ODDropRemaining() == 0)
+   /* Host deadlines keep running through chat, shell escapes and
+    * door-granted extra minutes. No withheld minutes remain to restore. */
+   if(bLauncherDeadlineSet
+      && ((od_control.od_info_type == DOORDROPINI && ODDropRemaining() == 0)
+         || (bLauncherSession && od_control.od_info_type == BBSDEVDRP
+            && CurrentTime >= nBBSDevDeadline)))
    {
+      od_control.od_maxtime_deduction = 0;
       od_control.user_timelimit = 0;
       ODKrnlDeliverTimeMessage(od_control.od_no_time, ERRORLEVEL_TIMEOUT,
          bAllowApplicationCallbacks);

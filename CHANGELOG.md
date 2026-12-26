@@ -8,6 +8,9 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Finite BBSDEV deadlines now stop a session even if the minute counter
+  was extended. Expired BBSDEV and DOORDROP sessions no longer report
+  withheld minutes in the exit snapshot.
 - Rust and Python no longer report a missing graphics capability when
   line-oriented chat completes on a plain terminal.
 - Added C++ `hooks::set_chat_filter` so a door can decline an operator

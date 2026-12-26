@@ -824,6 +824,11 @@ If the door limit expires first, its countdown starts with a full minute.
 Otherwise OpenDoors schedules the first deduction to preserve the exact
 BBS deadline, even when the first minute is partial.
 
+The kernel checks the absolute cutoff independently of this counter.
+Adding minutes, freezing the counter or disabling ordinary timeouts cannot
+extend a finite BBSDEV deadline or a DOORDROP time budget. At either host
+cutoff the exit snapshot reports zero remaining minutes.
+
 When line 11 of `BBSDEV.DRP` is blank, the BBS imposes no logoff deadline.
 OpenDoors keeps `user_timelimit` at 32,767 (the maximum signed 16-bit value)
 until the door or sysop sets a lower limit. A configured
