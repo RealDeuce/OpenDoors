@@ -282,6 +282,66 @@ The port identified three follow-ups for review under the
 * Let doors customize the selection prompt text and colors while keeping
   the built-in numbering and navigation.
 
+#### Phase 3 feedback from Sherlock
+
+Sherlock's first Go report covers `dcc9001e982c` on FreeBSD/amd64 with
+Go 1.26.12. The game pins that revision and its local workspace points
+to the OpenDoors checkout. The port removed four platform files and 82
+production lines. It reports identical instruction and menu transcripts
+to its 6.4.0 build for local and DOOR32 callers. The migrated game still
+uses its own input deadlines and records an unfinished rated case on expiry.
+
+* Independent lock tickets work after disconnect. A stable sibling lock
+  file protects the player file across replacement. All nodes must switch
+  to the same byte-range locking convention together.
+* `IsStreamSocket` replaced two platform probes. Sherlock supplies the
+  positional handle as a default in `BeforeInit` so DOOR32 type 2 can
+  still select Telnet. An explicit `--socket` selects raw I/O as designed.
+* `ConfigEx.RegisterFlags` works, but the game enumerates flag names to
+  tell whether a launcher was specified. Review how to expose explicit
+  launch choices independently of program defaults. A local BBS caller
+  with a drop file still plays a rated game.
+
+The port separately tried a two-second [door allowance](../reference/go/Door-SetDoorTimeLimit.md)
+with a five-minute warning. It warned immediately and expired inside the
+operator page prompt with `ReasonDoorLimit`, errorlevel 3 and all 45 BBS
+minutes intact. Sherlock needs custom warning and expiry text during
+blocking calls. The Go time hook cannot safely call door output. Check
+that a warning preserves partially edited input, including masking, and
+that expiry interrupts paging even when the caller sends no more keys.
+
+Editing, CRLF and silent passwords worked. [`ReadCP437`](../reference/go/Door-ReadCP437.md)
+rejected 81 letters at capacity 80. Review an opt-in policy that ignores
+excess and unrepresentable characters so Backspace edits the last visible
+byte. Keep whole-number validation strict for Potshop. Sherlock also needs
+[`Pause`](../reference/go/Door-Pause.md) to leave the cursor on the prompt
+line so it can erase the prompt. Review this alongside Potshop's color request.
+
+Sherlock counts the first line after a pause differently. With six rows
+and four header lines, the library pauses after lines 2 and 8 and Sherlock
+after 2 and 9. The game owns that convention, its TIM schedule's inclusive
+closing second and the case menu's editor command.
+
+##### Telnet pager reproduction
+
+A separate Go probe reproduced the reported extra NUL over a type-2
+DOOR32 loopback socket. With six rows and four header lines, pass
+`"A\r\nB\n"` to [`PageChunk`](../reference/go/Door-PageChunk.md), reset
+the line count and pass `"C\r"` and `"\nD\rE\n"` in separate calls.
+The first two modes start with `FF FD 05`. The table excludes that negotiation.
+
+| Output mode | A, single CRLF | B, LF | C, split CRLF | CR between D and E |
+| --- | --- | --- | --- | --- |
+| Telnet NVT | `0D 00 0A` | `0D 0A` | `0D 00 0A` | `0D 00` |
+| Telnet with BINARY in both directions | `0D 0A` | `0D 0A` | `0D 0A` | `0D` |
+| Explicit raw socket | `0D 0A` | `0D 0A` | `0D 0A` | `0D` |
+
+The native pager sends the CR separately from the LF even when both
+are in the same buffer. The NVT encoder correctly adds NUL to a bare CR.
+Keep complete CRLF pairs together in the pager. For a CR at the end of a
+chunk, resolve how to distinguish a pending LF from a final standalone
+CR without losing the cursor movement.
+
 ### BBSGolf32
 
 The bundled revision `01809cee` predates `b55b7da`, which shipped in
