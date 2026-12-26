@@ -665,7 +665,11 @@ WORD od_control.user_num;
 ```
 
 The caller's record number comes from the host. OpenDoors copies the
-number without changing its base. Keep the value supplied by the BBS.
+number without changing its base. This field is only 16 bits. Use
+[launch information](../api/od_get_launch_info.md) for the original text.
+GAP and Wildcat DOOR.SYS, CHAIN.TXT, SFDOORS.DAT and TRIBBS.SYS keep that
+text on writeback, including leading zeros, whenever the final value of
+`user_num` equals its initial value. Changing it writes the new decimal number.
 
 `CHAIN.TXT`, GAP and Wildcat-style `DOOR.SYS`, `SFDOORS.DAT`, `EXITINFO.BBS`,
 `TRIBBS.SYS` and `DOOR32.SYS` provide a record number. Use

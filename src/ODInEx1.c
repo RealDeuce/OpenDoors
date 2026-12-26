@@ -317,6 +317,7 @@ BOOL bLauncherOpenHandleSet;
 char *pszLauncherStorage;
 char *pszLauncherUserID;
 char odSourceNumber[256];
+WORD odProjectedNumber;
 static BOOL bDoor32Raw;
 BOOL bSysopNameSet = FALSE;
 char szForcedSysopName[40];
@@ -3349,6 +3350,7 @@ DropFileFail:
    }
 
 drop_ready:
+   odProjectedNumber = od_control.user_num;
    ODApplyOverrides();
    ODCaptureGeometry(initialColumns, initialRows);
    /* Resolve node zero against the final transport. Unix serial handles

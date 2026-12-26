@@ -8,6 +8,8 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Preserved original account numbers on unchanged GAP and Wildcat DOOR.SYS,
+  CHAIN.TXT, SFDOORS.DAT and TRIBBS.SYS writeback.
 - Fixed field alignment at legacy name boundaries. Direct and saved
   DOOR32 and TriBBS launches retain up to 35 bytes per name. Wildcat
   DOOR.SYS uses the historical 52-field layout and retains trailing

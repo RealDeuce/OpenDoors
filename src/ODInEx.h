@@ -481,6 +481,7 @@ extern BOOL bLauncherOpenHandleSet;
 extern char *pszLauncherStorage;
 extern char *pszLauncherUserID;
 extern char odSourceNumber[256];
+extern WORD odProjectedNumber;
 extern DWORD dwTimeLeft;
 extern BOOL bSysopNameSet;
 extern char szForcedSysopName[40];

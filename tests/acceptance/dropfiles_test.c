@@ -117,6 +117,20 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
          strcmp(source.seconds, negative ? "    -180.00" : "    2760.00")) return 0;
       od_free_dropfile(written);
    }
+   if(type == TRIBBSSYS || type == CHAINTXT || type == SFDOORSDAT ||
+      type == DOORSYS_GAP || type == DOORSYS_WILDCAT)
+   {
+      const tODCaller *written;
+      const char *expected = type == TRIBBSSYS ? "65536" :
+         type == CHAINTXT ? "00017" : "65578";
+      if(od_inspect_dropfile(name, type, &written)) return 0;
+      if(strcmp(written->number, expected))
+      {
+         fprintf(stderr, "%s: account %s became %s\n", name, expected, written->number);
+         return 0;
+      }
+      od_free_dropfile(written);
+   }
    fprintf(stderr, "%s: shut down\n", name);
    return(1);
 }
@@ -153,7 +167,7 @@ static int TestDorinfo(void)
 static int TestChain(void)
 {
    const char *lines[] = {
-      "17", "Fixture Alias", "Fixture Caller", "N0CALL", "unused", "M",
+      "00017", "Fixture Alias", "Fixture Caller", "N0CALL", "unused", "M",
       "unused", "01/01/80", "100", "30", "42", "0", "0", "1", "0",
       "2760", "unused", "unused", "unused", "KB", "0", "unused",
       "secret", "unused", "unused", "unused", "unused", "unused", "unused",
@@ -177,7 +191,7 @@ static int TestChain(void)
 static int TestSfdoors(void)
 {
    static const char *const lines[] = {
-      "17", "Fixture Caller", "secret", "unused", "0", "0", "60",
+      "65578", "Fixture Caller", "secret", "unused", "0", "0", "60",
       "unused", "unused", "TRUE", "42", "3", "4", "unused", "754",
       "unused", "TRUE", "unused", "unused", "unused", "TRUE", "11",
       "12", "3", "unused", "unused", "unused", "13", "14", "15",
@@ -227,7 +241,7 @@ static void FillGap(const char **lines, size_t count)
    lines[20] = "30";
    lines[23] = "plain protocol";
    lines[24] = "01-02-24";
-   lines[25] = "17";
+   lines[25] = "65578";
 }
 
 static int TestSysInfo(void)
@@ -378,7 +392,7 @@ static int TestCallinfo(void)
 static int TestTribbs(void)
 {
    static const char *const lines[] = {
-      "17", "Fixture Caller", "secret", "42", "Y", "Y", "60",
+      "65536", "Fixture Caller", "secret", "42", "Y", "Y", "60",
       "555-1212", "Test Lab", "01/02/90", "3", "0", "0", "0", "N",
       "Y", "Acceptance BBS", "Test Sysop", "Fixture Alias", "Y"
    };

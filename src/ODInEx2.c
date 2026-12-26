@@ -345,6 +345,8 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
 {
    BYTE btCount;
    tODDropFileWriter TextDropFile;
+   char editedNumber[6];
+   char *account = odSourceNumber;
    tODDropFileWriter BinaryDropFile;
    time_t nMaxTime;
    /* A nested no-exit request can finish in a later call. */
@@ -489,6 +491,13 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
    }
 
    ODRestoreOverrides();
+   /* Preserve the full source field, including padding, unless the door
+    * changed the legacy WORD. Do not alter the launch snapshot. */
+   if(od_control.user_num != odProjectedNumber)
+   {
+      sprintf(editedNumber, "%u", (unsigned)od_control.user_num);
+      account = editedNumber;
+   }
    bWriteDropFiles = !(od_control.od_disable & DIS_WRITEBACK);
    if(bWriteDropFiles && odWildcat.lines)
       ODWriteWildcat(bTermCall, nDoorEndTime);
@@ -741,7 +750,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
          ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[9]);
          ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[10]);
          ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_subdate);
-         ODTextDropFileWrite(&TextDropFile,"%u\n",od_control.user_num);
+         ODTextDropFileWrite(&TextDropFile,"%s\n",account);
          ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[6]);
          ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)od_control.user_uploads);
          ODTextDropFileWrite(&TextDropFile,"%" PRIu32 "\n",(tODPrintUInt32)od_control.user_downloads);
@@ -824,7 +833,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
             break;
          }
 
-         ODTextDropFileWrite(&TextDropFile,"%u\n",od_control.user_num);
+         ODTextDropFileWrite(&TextDropFile,"%s\n",account);
          ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_name);
          ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_password);
          ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[0]);
@@ -899,7 +908,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
          {
             break;
          }
-         ODTextDropFileWrite(&TextDropFile,"%d\n",od_control.user_num);
+         ODTextDropFileWrite(&TextDropFile,"%s\n",account);
          ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_handle);
          ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_name);
          ODTextDropFileWrite(&TextDropFile,"%s\n",od_control.user_callsign);
@@ -951,7 +960,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
          {
             break;
          }
-         ODTextDropFileWrite(&TextDropFile, "%u\n", od_control.user_num);
+         ODTextDropFileWrite(&TextDropFile,"%s\n",account);
          ODTextDropFileWrite(&TextDropFile, "%s\n", od_control.user_name);
          ODTextDropFileWrite(&TextDropFile, "%s\n", od_control.user_password);
          ODTextDropFileWrite(&TextDropFile, "%u\n", od_control.user_security);

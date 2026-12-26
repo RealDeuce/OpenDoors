@@ -168,11 +168,31 @@ BOOL ODCALL utm_ODDropFileClose(tODDropFileWriter *writer) { (void)writer; retur
 BOOL ODCALL utm_ODDropFileWrite(tODDropFileWriter *writer, const void *data, size_t size)
 { (void)writer; (void)data; (void)size; return(TRUE); }
 static void utm_ODDropFileRecordWriteFailure(tODDropFileWriter *writer) { writer->nErrorCode = ERR_GENERALFAILURE; }
-static unsigned chain_line, tail_written;
+#define UT_CUSTOM_MOCK_sprintf
+int utm_sprintf(char *out, const char *format, ...)
+{
+   va_list ap;
+   int n;
+   UT_ASSERT(!strcmp(format, "%u"));
+   va_start(ap, format);
+   n = vsprintf(out, format, ap);
+   va_end(ap);
+   return n;
+}
+static unsigned chain_line, tail_written, account_check;
 void utm_ODTextDropFileWrite(tODDropFileWriter *writer, const char *format, ...)
 {
    va_list ap;
    (void)writer;
+   if(account_check)
+   {
+      va_start(ap, format);
+      UT_ASSERT(!strcmp(format, "%s\n"));
+      if(!strcmp(format, "%s\n"))
+         UT_ASSERT(!strcmp(va_arg(ap, char *), account_check == 1 ? "65578" : "43"));
+      va_end(ap);
+      account_check = 0;
+   }
    if(odWildcat.tail && !strcmp(format, "%s"))
    {
       va_start(ap, format);
@@ -613,6 +633,15 @@ static void covers_text_drop_file_formats(void)
    reset_exit(); od_control.od_info_type = CHAINTXT; od_control.od_noexit = TRUE;
    ut_drop_open = FALSE; utt_od_exit(7, FALSE);
    run_text(TRIBBSSYS);
+   reset_exit(); od_control.od_info_type = TRIBBSSYS; od_control.od_noexit = TRUE;
+   strcpy(odSourceNumber, "65578");
+   odProjectedNumber = od_control.user_num = 42;
+   account_check = 1; ut_drop_open = TRUE; utt_od_exit(7, FALSE);
+   UT_ASSERT_EQ_UINT(0, account_check);
+   reset_exit(); od_control.od_info_type = TRIBBSSYS; od_control.od_noexit = TRUE;
+   od_control.user_num = 43;
+   account_check = 2; ut_drop_open = TRUE; utt_od_exit(7, FALSE);
+   UT_ASSERT_EQ_UINT(0, account_check);
    reset_exit(); od_control.od_info_type = TRIBBSSYS; od_control.od_noexit = TRUE;
    ut_drop_open = FALSE; utt_od_exit(7, FALSE);
    reset_exit(); od_control.od_info_type = TRIBBSSYS; od_control.od_noexit = TRUE;
