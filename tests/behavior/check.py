@@ -138,7 +138,7 @@ def dropfile(root, scenario):
         return root / "door.sys", "\n".join(fields) + "\n"
     if scenario == "identity":
         lines = "2\n0\n38400\nHost\n65553\nRealDeuce\nMixedCASE\n42\n45\n1\n7\nextension\n"
-        (root / "blank.dat").write_text(lines.replace("65553", ""))
+        (root / "blank.dat").write_bytes(lines.replace("65553", "").replace("2\n0\n", "0\né\n").encode("cp437"))
         return root / "door32.sys", lines
     # Type 2 would normally select Telnet. Only the explicit connection is usable.
     return root / "door32.sys", "2\n0\n38400\nHost\n17\nCaller\nAlias\n42\n45\n1\n7\n"

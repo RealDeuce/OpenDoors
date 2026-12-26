@@ -104,8 +104,12 @@ func inspectDropFile(path string, mode int, formats ...DropFormat) (*DropRecord,
 	if err != nil {
 		return nil, err
 	}
+	endpoint, err := encoding.Decode([]byte(r.Endpoint))
+	if err != nil {
+		return nil, err
+	}
 	return &DropRecord{Format: DropFormat(r.Format), Encoding: encoding, Path: r.Path, Name: name, Alias: alias,
-		ID: r.ID, Number: r.Number, Node: r.Node, Connection: r.Connection, Endpoint: r.Endpoint,
+		ID: r.ID, Number: r.Number, Node: r.Node, Connection: r.Connection, Endpoint: endpoint,
 		NameBytes: []byte(r.Name), AliasBytes: []byte(r.Alias), record: r}, nil
 }
 
@@ -150,7 +154,7 @@ func (d *DropRecord) Source() (DropSource, error) {
 		RIP:          s.RIP,
 		LocalDisplay: s.LocalDisplay,
 	}
-	for _, p := range []*string{&out.Name, &out.Alias, out.BBSName, out.Location} {
+	for _, p := range []*string{&out.Name, &out.Alias, &out.Endpoint, out.BBSName, out.Location} {
 		if p != nil {
 			text, err := enc.Decode([]byte(*p))
 			if err != nil {

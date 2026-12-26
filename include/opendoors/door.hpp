@@ -505,7 +505,7 @@ public:
             return value != 0;
         };
         return {static_cast<drop_format>(r.format), enc, r.path, decode(r.name), decode(r.alias),
-                r.id, r.number, r.node, r.connection, r.endpoint, field(s.minutes), field(s.seconds),
+                r.id, r.number, r.node, r.connection, decode(r.endpoint), field(s.minutes), field(s.seconds),
                 field(s.deadline), field(s.baud), field(s.locked_baud), field(s.port), field(s.security),
                 field(s.columns), field(s.rows), field(s.bbs_name), field(s.location),
                 flag(s.ansi), flag(s.avatar), flag(s.rip), flag(s.local_display)};
@@ -544,7 +544,7 @@ private:
         number = raw->number;
         node = raw->node;
         connection = raw->connection;
-        endpoint = raw->endpoint;
+        endpoint = detail::decode(raw->endpoint, charset, encoding_errors::strict);
     }
 };
 

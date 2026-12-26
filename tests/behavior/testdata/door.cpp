@@ -105,6 +105,7 @@ try {
         if (scenario == "identity") {
             auto blank = drop_record::read("blank.dat", drop_format::door32, {.allow_blank_account = true});
             assert(blank.id.empty() && blank.source().number.empty());
+            assert(blank.endpoint == "\xc3\xa9" && blank.source().endpoint == blank.endpoint);
             try { drop_record ambiguous("."); assert(false); }
             catch (const error& e) { assert(e.operation().find("ambiguous") != std::string_view::npos); }
             try { (void)drop_record::find(".", {drop_format::bbsdev, drop_format::door32}); assert(false); }

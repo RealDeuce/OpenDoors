@@ -94,7 +94,7 @@ if scenario in ("identity", "bbsdev", "doordrop"):
             raise AssertionError("ambiguous file")
         from opendoors import DropFileError, DropIssue
         blank = DropRecord.read("blank.dat", DropFileFormat.DOOR32, allow_blank_account=True)
-        assert blank.id == blank.number == ""
+        assert blank.id == blank.number == "" and blank.endpoint == "é"
         try:
             DropRecord.find(".", [DropFileFormat.BBS_DEV, DropFileFormat.DOOR32])
         except DropFileError as exc:

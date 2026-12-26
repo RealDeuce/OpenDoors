@@ -117,6 +117,7 @@ fn main() -> Result<()> {
                 .read("blank.dat", DropFileFormat::Door32)
                 .unwrap();
             assert!(blank.id.is_empty() && blank.number.is_empty());
+            assert_eq!(blank.endpoint, "é");
             use opendoors::DropIssue;
             assert!(matches!(
                 DropRecord::detect(".", None),

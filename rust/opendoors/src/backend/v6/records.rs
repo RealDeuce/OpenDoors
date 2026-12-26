@@ -497,7 +497,7 @@ impl SavedCaller {
                 number: token(record.number)?,
                 node: token(record.node)?,
                 connection: token(record.connection)?,
-                endpoint: token(record.endpoint)?,
+                endpoint: encoding.decode(&read(record.endpoint))?,
                 saved,
             })
         }

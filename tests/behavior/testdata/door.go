@@ -115,7 +115,7 @@ func main() {
 				panic("ambiguity")
 			}
 			blank := value(od.DropOptions{AllowBlankAccount: true}.Read("blank.dat", od.DropDoor32))
-			if blank.ID != "" || blank.Number != "" {
+			if blank.ID != "" || blank.Number != "" || blank.Endpoint != "é" || value(blank.Source()).Endpoint != "é" {
 				panic("missing account")
 			}
 			var issue *od.DropError
