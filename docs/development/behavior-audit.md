@@ -381,7 +381,7 @@ CR without losing the cursor movement.
 
 ### BBSGolf32
 
-The bundled revision `01809cee` predates `b55b7da`, which shipped in
+Golf's original bundled revision `01809cee` predates `b55b7da`, which shipped in
 `v6.4.0`. The upstream queue wait checks shutdown before touching the
 queue and after servicing the kernel. The regression tests are
 `ODInQueueGetNextEvent` and `ODInQueueEmpty` in `unit/cases/ODInQue`.
@@ -430,10 +430,46 @@ account for that divergence. The shared case exercises a raw socket only.
 
 #### Phase 3 feedback from BBSGolf32
 
-Golf is keeping its renderer and local editor for the initial migration.
-The porting guide advised this because neither proposed API exists in
-the checkout. These two needs remain untested by the port. The rest of
-the migration report is pending.
+Golf's initial C++ migration uses [`drop_record`](../reference/cpp/drop_record.md)
+and [`open_from`](../reference/cpp/door_builder-open_from.md) to keep
+original caller names and full account numbers. It uses geometry for
+layout and queued input arrival times for the swing meter. Typed field
+access and raw UTF-8 output replaced direct control record changes.
+Golf refreshed its bundled sources, removed the Windows queue patch and
+added a CMake option to build against a local OpenDoors checkout.
+
+The port reports 13 installation checks, eight Python integration groups
+and four C++ gameplay programs passing on FreeBSD. It also reports 12
+simulated rounds with 501 stroke reloads and local terminal checks with
+BBSDEV.DRP, DOOR32.SYS, DOOR.SYS and DORINFO. Windows, Linux and PostgreSQL
+runtime tests remain unverified. The migration left gameplay, artwork and
+saved-game formats unchanged.
+
+##### Remaining compatibility questions
+
+* **Original baud.** The native inspector parses DOOR32 line 3 but the
+  public record omits it. Golf reopens the file to require 1 through
+  4,000,000 for a Telnet caller. A changed file could make that check
+  disagree with the saved record. Expose the original field independently
+  of the effective session rate and leave the range to Golf. Test zero,
+  4,000,000 and 4,000,001 after removing the source file. Distinguish
+  a recorded zero from an absent field.
+* **Directory selection.** Golf prefers BBSDEV.DRP, then DOOR32.SYS,
+  DOOR.SYS and finally a single DORINFO file. It rejects duplicate
+  matches at the preferred rank. OpenDoors can require a unique match
+  for one format. Review whether callers could supply an ordered list
+  without changing the existing ambiguity check or imposing Golf's order.
+* **Existing locks.** Golf uses Unix `flock` and a Windows maintenance
+  lock on a single byte. The [independent locks](../guides/multinode.md#independent-file-locks)
+  use a different protocol. Keep Golf's locks while compatibility with
+  existing nodes is required. Any proposed replacement needs a mixed
+  old and new process test for concurrent play, exclusive maintenance
+  and release after a crash.
+
+##### Rendering and standalone terminal trials
+
+Golf retains its renderer and local editor. Neither proposed API was
+available for the migration.
 
 Review the [terminal proposals](terminal-services.md) separately before
 closing the port review. Golf can supply a representative frame and the
