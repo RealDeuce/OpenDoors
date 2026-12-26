@@ -43,9 +43,9 @@ for an executable in any of these languages.
 * Use [set_silent](../reference/rust/Door-set_silent.md) for subsequent local
   output. Try the Unix zero-baud stream and pipe prompts without changing
   native communication fields or flushing all C streams.
-* Keep an independent lock ticket while updating files. For a contended
-  operation during play, poll for the ticket with a zero timeout and service
-  the door between attempts. The application still owns the mutable borrow.
+* Keep Iron Ox's DOS-compatible byte-range locks. During contention the
+  save loop can accept a closure that borrows the door and services it
+  between attempts. See the [Rust trial](../development/behavior-audit.md#phase-3-feedback-from-the-rust-port).
 
 ## Sherlock
 
@@ -54,8 +54,11 @@ for an executable in any of these languages.
   the [door timer](../reference/go/Door-SetDoorTimeLimit.md), which starts
   when set. Use whole seconds. Refuse play if the allowance is exhausted
   or less than one whole second remains. **Zero clears the timer.**
-  For Sherlock's warning policy, pass a zero warning threshold when
-  five minutes or less remain to avoid an immediate warning.
+  Choose the warning threshold from the **original allowance**. Enable
+  the five-minute warning only for allowances longer than five minutes.
+  With 301 seconds originally granted and three already spent, install
+  298 seconds with a 300-second warning. The next kernel check should
+  warn immediately. For an original 300 seconds, disable the warning.
 * Try expiry inside `PageSysop`. Check `LastExitInfo` for `ReasonDoorLimit`.
   After five charged minutes from a 45-minute file with a 20-minute cap,
   expect 40 minutes back. Use `SetTimeRemaining` only for actual balance changes.

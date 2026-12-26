@@ -214,9 +214,23 @@ covers COM0 on node 3. A node number and a port number are independent.
 For implicit legacy stdio the generic Unix startup check recognizes COM0.
 A zero rate alone can also mean an unknown speed on an open stream.
 Local classification affects both shutdown on input EOF and the
-[reservation identity](../guides/multinode.md). Before changing that
-default, compare a numbered-port caller with a known remote stream and
-check disconnect handling, reservation identity and drop-file writeback.
+[reservation identity](../guides/multinode.md). Iron Ox requests an explicit
+choice for an existing stdio connection. Compare a numbered-port caller
+with and without that choice and with an explicitly remote connection.
+Verify the transport, node, caller fields, EOF handling, reservation
+identity and writeback.
+
+The follow-up identified a DoorWay round-trip defect. The native writer
+emits `-1` for a zero-baud port. Inspection requires a leading digit and
+ordinary startup subtracts the character `1` from the first byte. Exercise
+both readers against the writer's output and check for a local session.
+Also test a Unix EXITINFO.BBS with a mixed-case DORINFO1.DEF in the same
+directory. The current lookup constructs a lowercase basename.
+
+Iron Ox wants to retain its DOS byte-range locking, nested save loop,
+keyboard dispatch and freshness rules. Its remaining library requests
+concern original launch data, optional companion processing, application
+ownership of writeback and RIP initialization.
 
 ### Sherlock and Potshop
 
@@ -270,7 +284,7 @@ now handles the inherited socket, drop file, child process and transcript.
 Potshop can simulate disconnects with the same harness. The report does
 not establish that the tests ran on Windows.
 
-The port identified three follow-ups for review under the
+The first report identified three follow-ups for review under the
 [6.5.0 release criteria](roadmap-6.5.md#phase-3-release-criteria).
 
 * Let [`pause`](../reference/python/Door-pause.md) use temporary colors so
@@ -281,6 +295,28 @@ The port identified three follow-ups for review under the
   page and accepts at most 65,535 entries.
 * Let doors customize the selection prompt text and colors while keeping
   the built-in numbering and navigation.
+
+##### Temporary color and text trials
+
+Potshop compared identical keystrokes on ANSI BBSDEV sessions using the
+same binding. The port reported these transcript sizes in bytes.
+
+| Interaction | Original door | Migrated door |
+| --- | ---: | ---: |
+| Title and quit | 1,645 | 1,932 |
+| Play and quit | 3,200 | 3,867 |
+| Play, help and quit | 6,324 | 7,380 |
+
+The title used 27 attribute sequences before migration and 58 afterward.
+Removing those sequences gave identical bytes. For a batch, also compare
+the color of each displayed cell and the attribute left for the next
+write. Stripped text alone would miss a color regression.
+
+Potshop found that fitting `Renée` preserved the accent while the
+canonically equivalent `Rene\u0301e` became `Renee`. Fitting `李明` produced
+an empty label. The game chooses a fallback label. The harness should
+also demonstrate two distinct account IDs on one node and allow text
+assertions without losing the raw transcript.
 
 #### Phase 3 feedback from Sherlock
 
@@ -307,7 +343,7 @@ uses its own input deadlines and records an unfinished rated case on expiry.
   launch choices independently of program defaults. A local BBS caller
   with a drop file still plays a rated game.
 
-##### Adoption priorities
+##### Initial adoption priorities
 
 The first two changes need testing together. Sherlock currently ends a
 read to print its warning. Starting a new read loses the partial line.
@@ -341,6 +377,22 @@ closing second and the case menu's editor command. Its case descriptions
 also accept an edited, echoed line at a pause, even after the final page.
 The game keeps its screen wrapper, CP437 formatting, batched editor
 output and post-session logging.
+
+##### Follow-up checks for Sherlock
+
+* Start with 301 seconds and spend three before installing the deadline.
+  Warn on the next kernel check. With 300 seconds originally granted,
+  Sherlock requests no warning. Check an already elapsed deadline and
+  an explicit clear separately.
+* Compare the effective budget with the BBS balance, startup cap, runtime
+  deadline and host cutoff. Repeat with a shorter host deadline and check
+  the exit reason and restored balance.
+* Accept Backspace and control bytes on request, ignore extended keys
+  and pair CRLF per source. Keep a distinct result for no input.
+* End a paged stream after a bare CR and exactly at a page boundary.
+  Neither case should add a continuation prompt.
+* Distinguish contention from a missing lock directory, denied access and
+  unavailable locking. Preserve the operation, filename and OS error.
 
 ##### Scripted caller results
 
@@ -539,6 +591,20 @@ before consuming Up and a UTF-8 key. They check that at least 30 ms passed
 between queue arrival and consumption. The two-slot native UTF-8 test also
 polls separately after Escape, left bracket and A, then times out a lone
 Escape. Older event reads keep their existing wait semantics.
+
+Golf's follow-up raised three timing questions from code review. The
+existing scenario does not establish the answers. Reproduce these cases
+before treating them as confirmed failures.
+
+* Move civil time forward and backward in isolated clock tests. Check
+  elapsed time, relative waits, inactivity and arrival time against a
+  steady reference. Separately exercise an absolute BBS deadline.
+* Interrupt UTF-8 decoding with an event that the C++ decoder must replay.
+  Verify the original queue time survives replay, including a genuine
+  arrival at zero milliseconds.
+* Queue Escape at 0 ms, `[` at 400 ms and `A` at 410 ms. Poll at 500 ms
+  and expect three events in order. Also queue a timely sequence and
+  poll equally late. Expect Up with the final byte's arrival time.
 
 ## Requirements and acceptance criteria
 
