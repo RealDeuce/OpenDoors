@@ -159,10 +159,10 @@ continues over the pipe. The default for a numbered port still treats
 EOF as a disconnect. Carrier notification remains available.
 
 For a DOOR32 type-1 caller on Unix, the same option retains the
-inherited serial descriptor for I/O. The launcher owns the descriptor
-and OpenDoors leaves it open at shutdown. Explicit sockets, Telnet,
-socket descriptors passed as serial handles and forced COM ports
-are incompatible. A redirected stdin remains ordinary standard I/O.
+inherited descriptor for I/O. A raw stream socket supplied by the
+type-1 record is allowed. The launcher owns the descriptor and OpenDoors
+leaves it open at shutdown. Telnet, explicit socket overrides and forced
+COM ports are incompatible. A redirected stdin remains ordinary standard I/O.
 
 ## Inspecting a caller
 
@@ -249,7 +249,15 @@ can supply both a key and a number. Missing strings are empty. The file
 encoding describes names, independently of the terminal's encoding.
 The original DOOR32 number can reach 2147483647. The historical 16-bit
 number, formatted name and [session ID](../reference/api/od_get_user_id.md)
-remain available after startup.
+remain available after startup. [Active source identity](../reference/api/od_get_launch_info.md)
+also gives the original number without a second read. For example,
+`65578` projects to 42. Keep the existing save key unless migrating data.
+
+Before startup, use [typed transport inspection](../reference/api/od_get_dropfile_transport.md)
+to read an inherited handle and reported baud independently. Each can
+be zero. A local endpoint is only a placeholder. The transport token
+identifies the launcher's declared method, independent of whether an
+inherited descriptor happens to be a socket.
 
 The inspected path wins over other file choices. A saved record retains
 the original fields separately from their public copies. A door may

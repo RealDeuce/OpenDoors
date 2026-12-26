@@ -118,6 +118,13 @@ For application-managed files set [`DIS_WRITEBACK`](../constants/session.md#dis_
 
 ## Wildcat writeback
 
+Without a companion, Wildcat DOOR.SYS uses the published 52-field
+layout with the alias at field 36. Fields after 52 are extensions.
+OpenDoors retains up to twelve trailing text lines separately during
+writeback. It preserves the original DOOR.SYS connection token even
+when the active session uses an override. Numeric spelling and line
+endings can change on output.
+
 When OpenDoors opens a [Wildcat companion file](../../guides/launcher-options.md#wildcat-companion-files)
 at startup, it leaves `DOOR.SYS` unchanged. Only a complete companion
 record enables writeback. OpenDoors preserves the 18-line `USERINFO.DAT`

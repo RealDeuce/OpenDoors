@@ -1,6 +1,6 @@
 # `DropRecord::read` (Rust)
 
-Read a caller file by its known format or search a directory in preference order.
+Read a caller file by its known format.
 
 ## Synopsis
 
@@ -12,14 +12,8 @@ Related types · [`DropFileFormat`](types.md#dropfileformat) · [`DropRecord`](t
 
 ## Description
 
-Search ranks recognized filenames by the first matching format.
-GAP, Wildcat and DoorWay share DOOR.SYS. The first of those formats
-in the list ranks the filename. The parsed layout can match any
-requested format. For example, requesting GAP then Wildcat accepts
-a Wildcat file. Requesting only GAP rejects it. A duplicate at the
-winning rank, malformed record or read error stops the search. An explicit read accepts any
-basename and validates the requested layout. A nonstandard DORINFO
-filename supplies no node.
+Pass a file path with any basename. The reader checks the supplied layout.
+For a directory, use [find](DropRecord-find.md).
 
 ## Return value
 

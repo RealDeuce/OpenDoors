@@ -71,6 +71,7 @@ nav:
               - od_free_dropfile: reference/api/od_free_dropfile.md
               - od_inspect_dropfile: reference/api/od_inspect_dropfile.md
               - od_get_dropfile_source: reference/api/od_get_dropfile_source.md
+              - od_get_dropfile_transport: reference/api/od_get_dropfile_transport.md
               - od_inspect_dropfile_ex: reference/api/od_inspect_dropfile_ex.md
               - od_control_get: reference/api/od_control_get.md
               - od_get_exit_info: reference/api/od_get_exit_info.md
@@ -145,6 +146,8 @@ nav:
               - od_print_batch: reference/api/od_print_batch.md
               - od_finish_page: reference/api/od_finish_page.md
               - od_effective_time: reference/api/od_effective_time.md
+              - od_get_launch_info: reference/api/od_get_launch_info.md
+              - od_sample_time: reference/api/od_sample_time.md
               - od_set_door_messages: reference/api/od_set_door_messages.md
               - od_clear_door_deadline: reference/api/od_clear_door_deadline.md
               - od_set_door_deadline: reference/api/od_set_door_deadline.md
@@ -160,6 +163,7 @@ nav:
               - od_input_str: reference/api/od_input_str.md
               - od_read_prompt: reference/api/od_read_prompt.md
               - od_read_integer: reference/api/od_read_integer.md
+              - od_read_integer_styled: reference/api/od_read_integer_styled.md
               - od_select: reference/api/od_select.md
               - od_pause: reference/api/od_pause.md
               - od_edit_str: reference/api/od_edit_str.md
@@ -302,10 +306,13 @@ nav:
                   - door::exit_info: reference/cpp/door-exit_info.md
                   - door::set_door_time_limit: reference/cpp/door-set_door_time_limit.md
                   - door::effective_time: reference/cpp/door-effective_time.md
+                  - door::launch_info: reference/cpp/door-launch_info.md
+                  - door::sample_time: reference/cpp/door-sample_time.md
                   - door::set_door_messages: reference/cpp/door-set_door_messages.md
                   - door::clear_door_deadline: reference/cpp/door-clear_door_deadline.md
                   - door::set_door_deadline: reference/cpp/door-set_door_deadline.md
                   - door::read_int: reference/cpp/door-read_int.md
+                  - door::read_int_styled: reference/cpp/door-read_int_styled.md
                   - door::select: reference/cpp/door-select.md
                   - door::select_page: reference/cpp/door-select_page.md
                   - door::pause: reference/cpp/door-pause.md
@@ -498,6 +505,9 @@ nav:
                   - InspectDropFile: reference/go/InspectDropFile.md
                   - DropOptions.Detect: reference/go/DropOptions-Detect.md
                   - DropRecord.Source: reference/go/DropRecord-Source.md
+                  - DropRecord.BaudRate: reference/go/DropRecord-BaudRate.md
+                  - DropRecord.Handle: reference/go/DropRecord-Handle.md
+                  - DropRecord.Transport: reference/go/DropRecord-Transport.md
                   - FindDropFile: reference/go/FindDropFile.md
                   - DropOptions.Find: reference/go/DropOptions-Find.md
                   - ReadDropFile: reference/go/ReadDropFile.md
@@ -511,10 +521,13 @@ nav:
                   - Door.ExitInfo: reference/go/Door-ExitInfo.md
                   - Door.SetDoorTimeLimit: reference/go/Door-SetDoorTimeLimit.md
                   - Door.EffectiveTime: reference/go/Door-EffectiveTime.md
+                  - Door.LaunchInfo: reference/go/Door-LaunchInfo.md
+                  - Door.SampleTime: reference/go/Door-SampleTime.md
                   - Door.SetDoorMessages: reference/go/Door-SetDoorMessages.md
                   - Door.ClearDoorDeadline: reference/go/Door-ClearDoorDeadline.md
                   - Door.SetDoorDeadline: reference/go/Door-SetDoorDeadline.md
                   - Door.ReadInt: reference/go/Door-ReadInt.md
+                  - Door.ReadIntStyled: reference/go/Door-ReadIntStyled.md
                   - Door.Select: reference/go/Door-Select.md
                   - Door.SelectPage: reference/go/Door-SelectPage.md
                   - Door.Pause: reference/go/Door-Pause.md
@@ -730,6 +743,8 @@ nav:
                   - Door.exit_info: reference/python/Door-exit_info.md
                   - Door.set_door_time_limit: reference/python/Door-set_door_time_limit.md
                   - Door.effective_time: reference/python/Door-effective_time.md
+                  - Door.launch_info: reference/python/Door-launch_info.md
+                  - Door.sample_time: reference/python/Door-sample_time.md
                   - Door.set_door_messages: reference/python/Door-set_door_messages.md
                   - Door.clear_door_deadline: reference/python/Door-clear_door_deadline.md
                   - Door.set_door_deadline: reference/python/Door-set_door_deadline.md
@@ -967,6 +982,9 @@ nav:
                   - DoorBuilder::drop_record: reference/rust/DoorBuilder-drop_record.md
                   - DropRecord::inspect: reference/rust/DropRecord-inspect.md
                   - DropRecord::source: reference/rust/DropRecord-source.md
+                  - DropRecord::baud_rate: reference/rust/DropRecord-baud_rate.md
+                  - DropRecord::handle: reference/rust/DropRecord-handle.md
+                  - DropRecord::transport: reference/rust/DropRecord-transport.md
                   - DropRecord::detect: reference/rust/DropRecord-detect.md
                   - DropOptions::detect: reference/rust/DropOptions-detect.md
                   - DropRecord::find: reference/rust/DropRecord-find.md
@@ -1044,10 +1062,13 @@ nav:
                   - Door::exit_info: reference/rust/Door-exit_info.md
                   - Door::set_door_time_limit: reference/rust/Door-set_door_time_limit.md
                   - Door::effective_time: reference/rust/Door-effective_time.md
+                  - Door::launch_info: reference/rust/Door-launch_info.md
+                  - Door::sample_time: reference/rust/Door-sample_time.md
                   - Door::set_door_messages: reference/rust/Door-set_door_messages.md
                   - Door::clear_door_deadline: reference/rust/Door-clear_door_deadline.md
                   - Door::set_door_deadline: reference/rust/Door-set_door_deadline.md
                   - Door::read_int: reference/rust/Door-read_int.md
+                  - Door::read_int_styled: reference/rust/Door-read_int_styled.md
                   - Door::select: reference/rust/Door-select.md
                   - Door::select_page: reference/rust/Door-select_page.md
                   - Door::pause: reference/rust/Door-pause.md

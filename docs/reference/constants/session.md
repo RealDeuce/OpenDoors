@@ -547,7 +547,7 @@ Skip only the initial RIP screen clear. Detection, reported capabilities and sub
 
 ### `DIS_REMOTE_STDIO`
 
-Treat an existing Unix stdio connection as local before registering the session. Keep its stream, numbered port, node and caller. EOF no longer implies carrier loss. A Unix inherited non-socket descriptor (including DOOR32 type 1) remains open and caller-owned. Forced ports, sockets, Telnet and other platforms are incompatible.
+Treat an existing Unix stdio connection as local before registering the session. Keep its stream, numbered port, node and caller. EOF no longer implies carrier loss. Inherited descriptors remain open and caller-owned. A DOOR32 type-1 endpoint may be a raw stream socket when the file supplies the connection. Forced ports, explicit socket overrides, Telnet and other platforms are incompatible.
 
 ## BBS event status
 
@@ -572,3 +572,47 @@ next-event time and error level when this value is present.
 Value 2, the record-format status named “disabled.” Like `ES_DELETED`, it is
 copied through supported `EXITINFO.BBS` records. The current library does not
 use it for scheduling and treats it only as a value other than `ES_ENABLED`.
+
+## Inspected transports
+
+[Original transport](../api/od_get_dropfile_transport.md) method codes follow.
+
+### `OD_TRANSPORT_UNKNOWN`
+
+No recognized transport token.
+
+### `OD_TRANSPORT_LOCAL`
+
+Local caller. Ignore placeholder endpoints.
+
+### `OD_TRANSPORT_STDIO`
+
+Standard input and output.
+
+### `OD_TRANSPORT_SERIAL`
+
+Serial port or inherited serial descriptor, including DOOR32 type 1.
+
+### `OD_TRANSPORT_WINSERIAL`
+
+Windows serial handle.
+
+### `OD_TRANSPORT_SOCKET`
+
+Raw stream socket.
+
+### `OD_TRANSPORT_TELNET`
+
+Socket requiring Telnet processing.
+
+### `OD_TRANSPORT_HANDLE`
+
+Inherited untyped handle.
+
+### `OD_TRANSPORT_UART`
+
+Hardware UART.
+
+### `OD_TRANSPORT_FOSSIL`
+
+FOSSIL driver.

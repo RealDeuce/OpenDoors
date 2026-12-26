@@ -12,7 +12,7 @@ door.read_char(*, echo=False, newline=False, mask=None, cancel=0, deadline=None,
 
 The reader ignores extended keys and reports Enter as CR.
 
-Use one printable CP437 byte for `mask` and a `timedelta` for the deadline. The default is silent with no trailing newline. A mask requires echo. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
+Use one printable CP437 byte for `mask` and a `timedelta` for the deadline. The default is silent with no trailing newline. A valid mask is ignored when echo is off. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
 
 Set `controls=True` to accept Backspace and Ctrl-letter
 characters. Remote DEL (`0x7F`) decodes to the extended Delete key and

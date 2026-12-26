@@ -8,6 +8,23 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Fixed field alignment at legacy name boundaries. Direct and saved
+  DOOR32 and TriBBS launches retain up to 35 bytes per name. Wildcat
+  DOOR.SYS uses the historical 52-field layout and retains trailing
+  extensions. DOOR.SYS writeback keeps the original connection.
+- Accepted signed CHAIN balances and local CP437 endpoint placeholders.
+  Directory search distinguishes missing paths from filesystem errors.
+- Fixed plain clears after emulated color and full-window cursor bounds
+  after local console resizing. Documented silent masking behavior.
+- Added active source accounts and launch classification, typed transport
+  inspection, sampled time budgets and colored numeric retry messages.
+  Existing save IDs remain unchanged. Unix type-1 DOOR32 callers can opt
+  into local classification for an inherited raw stream socket.
+- Added C++ file lock move assignment and Python InvalidInput, a
+  ValueError subclass. The Python caller harness supports coordinated
+  replies, byte pacing and DOOR32 extension lines.
+- Added cumulative SDK revision 1 and fixed installed C++ feature checks
+  in mixed C and C++ builds.
 - Added nonblocking file lock helpers in C++, Go, Rust and Python.
   Contention returns an empty result and filesystem errors retain their
   diagnostics.

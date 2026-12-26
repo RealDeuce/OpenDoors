@@ -383,7 +383,26 @@ Optional [source fields](../types.md#toddropsource) use `None` for absence.
 `minutes`, `seconds`, `deadline`, **baud**, `locked_baud`, **port**, `security`, `columns`, `rows`, `bbs_name`, `location` are strings.
 `ansi`, `avatar`, `rip`, `local_display` are booleans.
 
+## LaunchInfo
+
+[Active launch data](Door-launch_info.md) includes `format`, `local`,
+the original `id` and the account `number` as text.
+
+## InvalidInput
+
+A `ValueError` subclass for invalid caller responses, including a rejected
+integer when automatic retries are disabled.
+
+## DropTransport
+
+`UNKNOWN`, `LOCAL`, `STDIO`, `SERIAL`, `WIN_SERIAL`, `SOCKET`, `TELNET`,
+`HANDLE`, `UART` and `FOSSIL` describe the inspected connection.
+
 ## DropRecord
+
+The read-only `transport`, `handle` and `baud_rate` properties refer to
+the saved [transport](../api/od_get_dropfile_transport.md). Absent numbers
+are `None`. An explicit zero remains zero.
 
 DOOR32 inspection validates the first eleven lines. Trailing lines
 must still fit the text reader's limits of 64 lines and 254 bytes per

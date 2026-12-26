@@ -457,7 +457,7 @@ Methods · [`allow_blank_account`](DropOptions-allow_blank_account.md) · [`dete
 
 Original fields captured before name normalization or session overrides. Changing a public field does not modify the saved launch record.
 
-Methods · [`detect`](DropRecord-detect.md) · [`find`](DropRecord-find.md) · [`inspect`](DropRecord-inspect.md) · [`read`](DropRecord-read.md) · [`source`](DropRecord-source.md)
+Methods · [`baud_rate`](DropRecord-baud_rate.md) · [`detect`](DropRecord-detect.md) · [`find`](DropRecord-find.md) · [`handle`](DropRecord-handle.md) · [`inspect`](DropRecord-inspect.md) · [`read`](DropRecord-read.md) · [`source`](DropRecord-source.md) · [`transport`](DropRecord-transport.md)
 
 Related types · [`DropFileFormat`](#dropfileformat) · [`Encoding`](#encoding)
 
@@ -509,6 +509,23 @@ Related types · [`DropFileFormat`](#dropfileformat) · [`Encoding`](#encoding)
 | `avatar: Option<bool>` | AVATAR capability. |
 | `rip: Option<bool>` | RIP capability. |
 | `local_display: Option<bool>` | Permission for local display. |
+
+## DropTransport
+
+Declared method of an inspected caller before overrides. Include a wildcard arm when matching.
+
+| Member | Meaning |
+| --- | --- |
+| `Unknown` | No recognized token. |
+| `Local` | Local session. |
+| `Stdio` | Standard streams. |
+| `Serial` | Serial descriptor or port. |
+| `WinSerial` | Windows serial handle. |
+| `Socket` | Raw socket. |
+| `Telnet` | Socket requiring Telnet. |
+| `Handle` | Inherited handle. |
+| `Uart` | UART. |
+| `Fossil` | FOSSIL driver. |
 
 ## EditAction
 
@@ -923,6 +940,19 @@ A decoded character or a translated keyboard command. Include a wildcard arm whe
 | `ShiftTab` | Reverse tab from Shift+Tab. |
 | `Function(u8)` | Function key numbered 1 to 12. |
 | `Extended(u8)` | An extended key without a portable name. |
+
+## LaunchInfo
+
+Active classification and original account fields, independent of User.id.
+
+Related types · [`DropFileFormat`](#dropfileformat)
+
+| Member | Meaning |
+| --- | --- |
+| `format: DropFileFormat` | Detected drop file. |
+| `local: bool` | Effective local caller classification. |
+| `id: String` | Launcher key or original account number, empty if absent. |
+| `number: String` | Original account spelling, empty if absent. |
 
 ## LaunchOverrides
 

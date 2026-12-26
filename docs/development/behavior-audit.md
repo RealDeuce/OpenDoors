@@ -188,6 +188,30 @@ The port reports describe the checkout each maintainer tried. The
 changes. See the [latest reports](#trials-of-67fda28) for results from
 the subsequent round.
 
+### Trials of 2ae99de
+
+All four maintainers reported on FreeBSD. Iron Ox passed 49 tests,
+Potshop passed 68, Sherlock completed 21 cases and Golf completed 18
+rounds. The remaining issues included silent data loss even on a clean
+exit. The next trial should compare both the session view and the
+returned file. Use copies with distinct values in neighboring fields.
+
+| Report | Library checks for the next trial |
+| --- | --- |
+| Iron Ox | Compare direct and inspected DOOR32 and TriBBS with LF and CRLF, including full names and aliases. Check CHAIN negative balances, local CP437 placeholders, raw inherited type-1 connections and typed transport values. |
+| Potshop | Read the alias at Wildcat line 36 and compare all 52 fields plus three extension lines after exit. Compare legacy save IDs and original accounts. Test retry styling, masking and coordinated nodes. |
+| Golf | Grow and shrink the local console, preserve application windows, report directory failures, assign optional guards and detect the installed SDK revision. |
+| Sherlock | Check plain form feed after emulated SGR, sampled time, launch classification and paced input. |
+
+The new `identity` assertions compare the inspected endpoint, original
+number 65553 and active legacy key `17:Realdeuce`. The `local-raw`
+scenario uses a real stream socket with type 1 and explicit local
+classification. The `integer` case checks whole-response rejection and
+plain fallback. The Python caller test checks the ANSI retry transition,
+restored attribute and literal percent sign. The `limit` and `hostcut`
+cases compare the sampled budget with a subsequent session clock read.
+A timestamp of zero is valid.
+
 ### Trials of 67fda28
 
 The following FreeBSD results come from the maintainers. Windows

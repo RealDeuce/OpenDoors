@@ -31,7 +31,15 @@ The project follows the compatibility rules in
 The following macros expand to 1 when the installed header provides
 the feature. Use them to distinguish a development SDK from the last
 release with the same version number. The [C++ build](../cpp/index.md)
-checks all four at configuration time and links a geometry call.
+checks the cumulative revision and links a [sampled budget query](../api/od_sample_time.md).
+
+### `OD_API_REVISION`
+
+Revision 1 includes the four features below, positioned canvases, rendering
+capability queries, nonblocking locks, typed transport and active source
+identity. Test for a minimum revision. An undefined macro denotes a header
+from before this scheme. Use the package version for release selection
+and link a required entry point to check the installed library.
 
 ### `OD_HAS_DROP_INSPECTION`
 

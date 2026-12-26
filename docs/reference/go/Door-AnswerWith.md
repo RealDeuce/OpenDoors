@@ -12,7 +12,7 @@ func (d *Door) AnswerWith(choices string, fallback rune, o ReadOptions) (rune, e
 
 Matching ignores ASCII case and returns the spelling in the supplied choices. The default must be a listed choice.
 
-Set `Echo`, `Newline`, `Mask`, `NoEdit`, `Cancel` and `Deadline` in `ReadOptions`. Zero fallback disables Enter. The default is silent with no trailing newline. A mask requires echo. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
+Set `Echo`, `Newline`, `Mask`, `NoEdit`, `Cancel` and `Deadline` in `ReadOptions`. Zero fallback disables Enter. The default is silent with no trailing newline. A valid mask is ignored when echo is off. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
 
 ## Return value
 

@@ -61,7 +61,7 @@ in [`OpenDoor.h`](../api/index.md). For enum fields, supply the named type from 
 * `feature::wildcat` — Ignore automatic Wildcat companions. Read and update the primary DOOR.SYS normally. Opening a saved inspection result already skips companion discovery.
 * `feature::writeback` — Leave primary and companion files untouched on exit, including disconnect and timeout. The exit snapshot still includes restored minutes. The application owns any BBS updates.
 * `feature::rip_clear` — Skip only the initial RIP screen clear. Detection, reported capabilities and subsequent output remain enabled.
-* `feature::remote_stdio` — Treat an existing Unix stdio connection as local before registering the session. Keep its stream, numbered port, node and caller. EOF no longer implies carrier loss. A Unix inherited non-socket descriptor (including DOOR32 type 1) remains open and caller-owned. Forced ports, sockets, Telnet and other platforms are incompatible.
+* `feature::remote_stdio` — Treat an existing Unix stdio connection as local before registering the session. Keep its stream, numbered port, node and caller. EOF no longer implies carrier loss. Inherited descriptors remain open and caller-owned. A DOOR32 type-1 endpoint may be a raw stream socket when the file supplies the connection. Forced ports, explicit socket overrides, Telnet and other platforms are incompatible.
 
 Set `feature::sighup` on the builder to manage Unix hangups yourself and
 forward them with [`door::notify_hangup`](door-notify_hangup.md). Changes to

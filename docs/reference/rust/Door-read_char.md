@@ -14,7 +14,7 @@ Related type · [`ReadOptions`](types.md#readoptions)
 
 The reader ignores extended keys and reports Enter as CR.
 
-Configure `ReadOptions` starting from `ReadOptions::default()`. The default is silent with no trailing newline. A mask requires echo. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
+Configure `ReadOptions` starting from `ReadOptions::default()`. The default is silent with no trailing newline. A valid mask is ignored when echo is off. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
 
 Set `ReadOptions.controls` to accept Backspace and Ctrl-letter
 characters. Remote DEL (`0x7F`) decodes to the extended Delete key and

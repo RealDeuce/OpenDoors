@@ -49,4 +49,6 @@ if(od_read_integer(&price, 5, 20, "Enter 5 to 20. ", &options) == OD_READ_OK)
 
 ## See also
 
+[Styled retry messages](od_read_integer_styled.md)
+
 [`od_read_prompt()`](od_read_prompt.md)

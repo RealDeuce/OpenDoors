@@ -64,8 +64,47 @@ implemented, documented and verified across the applicable interfaces.
 This includes small refinements even when the reporting door can ship
 without them.
 
-The [latest trials](behavior-audit.md#trials-of-67fda28) used `67fda28`
-on FreeBSD. All four maintainers have reported back.
+The [latest trials](behavior-audit.md#trials-of-2ae99de) used `2ae99de`.
+All six groups below are implemented under Unreleased. Use the
+[same checkout for all four doors](../guides/porting-6.5.md) before
+deciding whether to stabilize.
+
+1. Legacy fields, historical Wildcat layout, connection writeback,
+   signed CHAIN, endpoint encoding and directory errors.
+2. Plain clears, local cursor geometry and silent mask semantics.
+3. Original account data, launch classification, typed transport and
+   explicit local DOOR32 type-1 streams.
+4. Sampled time budgets, styled retries, distinct invalid responses and
+   C++ guard assignment.
+5. Synchronized and paced callers, DOOR32 extensions and a two-node example.
+6. Cumulative SDK revision, CMake probes, reference pages and verification.
+
+### Reproducing the failures
+
+Use a private build. The native owner command for each name below is
+`python3 unit/tools/run.py --coverage --function NAME`. The installed
+Python commands use the private environment containing the extension.
+
+| Red check | Original result |
+| --- | --- |
+| `ctest -R acceptance.fields`, owners `ODLegacyGets`, `od_init`, `ODStringToName` | 20 of 40 width cases failed. CRLF shifted fields, names were clipped and blank names could be read before their start. |
+| `ctest -R 'wildcat\|chain-negative'`, owners `ODDescribeLegacy`, `od_init`, `od_exit`, `ODReleaseDropPaths` | Six failures exposed shifted alias and connection fields, lost extensions and rejected signed time. The DOS owner also caught a missing connection prefix. |
+| `ctest -R dropfiles.*door32`, owners `ODDirOpen`, `ODDirRead`, `ODFindLaunch` | Directory I/O failures appeared as missing files. |
+| `python3 tests/behavior/check.py --case identity` | The four bindings disagreed with the native caller on a CP437 placeholder. |
+| `python -m unittest python.tests.test_testing.Callers.test_plain_clear_after_color`, owner `od_clr_scr` | The form feed reached the caller but the operation reported an error. |
+| `python -m unittest python.tests.test_session.Sessions.test_cursor_resize`, owners `od_set_cursor`, `ODScrnSyncLocal` | A cursor in the enlarged 96×30 viewport failed validation. |
+| Owners `od_get_launch_info`, `od_get_dropfile_transport`, `od_sample_time`, `od_read_integer_styled`, `ODApplyDoor32`, `ODDropApply`, `ODInitReadSFDoorsDAT`, `ODInitPartTwo` | New definitions, original account storage and type-1 tracking were absent. |
+| In `tests/behavior/testdata`, compile `door.cpp` with C++20, `go build door.go` and `rustc --edition=2021` with the local crate for `door.rs`. Try `from opendoors import InvalidInput` and `DropRecord.transport`. | Missing accessors and retry options, deleted optional lock assignment and missing response exception. |
+| `python -m unittest discover -s python/tests -p test_testing.py` | Missing Reply and extensions keyword. |
+| `cmake -S cpp -B BUILD -DCMAKE_PREFIX_PATH=PREFIX` and the equivalent mixed C/C++ probe | The old header lacks the revision. The old CMake export also caused a C compiler feature error during the C++ link check. |
+
+Masking retains the existing echo-off behavior. The documentation and
+regression assertion clarify the contract without changing it.
+
+### Previous trials of 67fda28
+
+The [preceding trials](behavior-audit.md#trials-of-67fda28) used `67fda28`
+on FreeBSD.
 
 | Port | Status | Remaining review |
 | --- | --- | --- |
@@ -444,7 +483,28 @@ in Iron Ox, Sherlock, Potshop and BBSGolf32. Record the revision, platform,
 which workarounds remain and any changed transcripts or file values.
 Review outstanding items in the [trial table](#phase-3-release-criteria) before release preparation.
 
-### Phase 3 library checks
+### Checks after 2ae99de
+
+The shared audit covered 142 of 162 operations in part. The remaining
+20 have separate reviews. The headless audit passed 313 checks, including
+280 sessions. With X11 it passed 318, including 285 sessions. FreeBSD
+passed 169 native and 92 installed C++ checks. The public ownership check
+covered 706 functions. The installed SDK and Rust agreed on 786 layout
+and constant checks. Go tests and vet, Rust tests, doctests, formatting,
+Clippy, bundled selection, Rustdoc and Python strict typing passed.
+The installed Python suite passed 128 tests and skipped three. Both
+C++-only and mixed C/C++ probes linked the new SDK. The revision
+probe rejected an installation built from `2ae99de`.
+
+MinGW64 under Wine passed 79 selected acceptance tests, including
+lifecycle, terminal, exported symbols, field widths and drop files.
+A standalone C++ probe checked lock transfer, typed transport and classic
+console fallback under Wine. The MinGW32 DLL also cross-compiled.
+The affected DOS owners were exercised under DOSBox using Open Watcom.
+These checks leave live installations, native Windows, real serial devices
+and the four application trials to the maintainers.
+
+### Earlier phase 3 library checks
 
 | Check | FreeBSD result |
 | --- | --- |

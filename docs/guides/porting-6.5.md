@@ -13,6 +13,10 @@ for an executable in any of these languages.
 
 | Task | C | C++ | Go | Rust | Python |
 | --- | --- | --- | --- | --- | --- |
+| Active source account | [od_get_launch_info](../reference/api/od_get_launch_info.md) | [launch_info](../reference/cpp/door-launch_info.md) | [LaunchInfo](../reference/go/Door-LaunchInfo.md) | [launch_info](../reference/rust/Door-launch_info.md) | [launch_info](../reference/python/Door-launch_info.md) |
+| Declared transport | [od_get_dropfile_transport](../reference/api/od_get_dropfile_transport.md) | [transport](../reference/cpp/drop_record.md) | [Transport](../reference/go/DropRecord-Transport.md) | [transport](../reference/rust/DropRecord-transport.md) | [transport](../reference/python/types.md#droprecord) |
+| Sampled budget | [od_sample_time](../reference/api/od_sample_time.md) | [sample_time](../reference/cpp/door-sample_time.md) | [SampleTime](../reference/go/Door-SampleTime.md) | [sample_time](../reference/rust/Door-sample_time.md) | [sample_time](../reference/python/Door-sample_time.md) |
+| Styled retry | [od_read_integer_styled](../reference/api/od_read_integer_styled.md) | [read_int_styled](../reference/cpp/door-read_int_styled.md) | [ReadIntStyled](../reference/go/Door-ReadIntStyled.md) | [read_int_styled](../reference/rust/Door-read_int_styled.md) | [read_int](../reference/python/Door-read_int.md) |
 | Door allowance | [od_set_door_time_limit](../reference/api/od_set_door_time_limit.md) | [set_door_time_limit](../reference/cpp/door-set_door_time_limit.md) | [SetDoorTimeLimit](../reference/go/Door-SetDoorTimeLimit.md) | [set_door_time_limit](../reference/rust/Door-set_door_time_limit.md) | [set_door_time_limit](../reference/python/Door-set_door_time_limit.md) |
 | Line of text | [od_read_prompt](../reference/api/od_read_prompt.md) | [read_line_with](../reference/cpp/door-read_line_with.md) | [ReadLineWith](../reference/go/Door-ReadLineWith.md) | [read_line_with](../reference/rust/Door-read_line_with.md) | [read_line_with](../reference/python/Door-read_line_with.md) |
 | CP437 line | [od_read_prompt](../reference/api/od_read_prompt.md) | [read_cp437](../reference/cpp/door-read_cp437.md) | [ReadCP437](../reference/go/Door-ReadCP437.md) | [read_cp437](../reference/rust/Door-read_cp437.md) | [read_cp437](../reference/python/Door-read_cp437.md) |
@@ -34,6 +38,14 @@ for an executable in any of these languages.
 | Operator hours | [od_can_page](../reference/api/od_can_page.md) | [can_page](../reference/cpp/door-can_page.md) | [CanPage](../reference/go/Door-CanPage.md) | [can_page](../reference/rust/Door-can_page.md) | [can_page](../reference/python/Door-can_page.md) |
 
 ## Iron Ox
+
+Repeat direct and inspected DOOR32 and TriBBS launches with 33 through
+35 bytes in each name and CRLF endings. Check node, time and writeback.
+Inspect a negative CHAIN balance after exit. On a saved record compare
+`transport()`, [handle()](../reference/rust/DropRecord-handle.md) and
+[baud_rate()](../reference/rust/DropRecord-baud_rate.md). Repeat type 1
+with both a raw stream socket and a serial descriptor on Unix. Choose
+locality explicitly and check that the launcher retains ownership.
 
 * Replace the private exit-reason lookup and retained control pointer with
   [the saved snapshot](../reference/rust/Door-exit_info.md). Read
@@ -109,6 +121,12 @@ callback. See the [Rust trial](../development/behavior-audit.md#phase-3-feedback
 
 ## Sherlock
 
+Check that a plain clear after emulated SGR succeeds and sends a form feed.
+Use `budget, at, err := d.SampleTime()` to associate remaining seconds
+with the session clock, and `d.LaunchInfo()` to get locality and format.
+Try [paced replies](../reference/python/testing.md#coordinate-and-pace-replies)
+for timing and concurrent disconnect tests.
+
 Sherlock's allowance starts at session initialization. Pass the original
 allowance directly to [SetDoorDeadline](../reference/go/Door-SetDoorDeadline.md).
 After three seconds a 301-second allowance has 298 seconds left. The next
@@ -178,9 +196,15 @@ label = fit_text(door.user.display_name, 18, replacement="?") or "Player"
 door.print_batch([("Player ", Color.GREEN), (label, Color.YELLOW)])
 door.println()
 choice = door.answer("PHTQ", default="P", echo=True, newline=True)
-price = door.read_int(5, 20, default=11, invalid="Choose 5 to 20. ")
+price = door.read_int(5, 20, default=11, invalid="Choose 5 to 20. ", invalid_fg=Color.YELLOW)
 door.pause("Already installed. Press any key.", fg=Color.YELLOW)
 ```
+
+Use `door.launch_info.number` to compare original accounts with existing
+save keys. Verify that a Wildcat alias survives both startup paths and
+that distinct extension lines survive close. A valid mask is silent with
+echo disabled. Catch `InvalidInput` to distinguish invalid responses
+from programming errors when handling retries manually.
 
 Test `0200` at the price prompt, then enter a valid price. Try an accented
 caller name in both composed and decomposed forms and an unrepresentable
@@ -205,7 +229,13 @@ show help or run maintenance without opening a session.
 
 ## BBSGolf32
 
-Use the SDK feature checks in `cpp/CMakeLists.txt` when selecting an
+Enlarge a local console from 80×24 to 96×30 and park the cursor in the
+new area. Shrink and repeat. Confirm application subwindows keep their
+own bounds. Assign a `file_lock::try_lock` result into an occupied optional
+and check that the old lock is available. Compare a missing directory
+with an unreadable one and an ordinary file used as a directory.
+
+Use the [installed SDK revision check](cpp.md#build-hello) from `cpp/CMakeLists.txt` when selecting an
 installation. Compile against the headers that accompany the library.
 
 ```cpp

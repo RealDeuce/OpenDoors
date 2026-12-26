@@ -12,7 +12,7 @@ std::optional<char> answer_with(std::string_view choices, std::optional<char> fa
 
 Matching ignores ASCII case and returns the spelling in the supplied choices. The default must be a listed choice.
 
-Set `echo`, `newline`, `mask`, `no_edit`, `cancel` and `deadline` in `read_options`. The default is silent with no trailing newline. A mask requires echo. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
+Set `echo`, `newline`, `mask`, `no_edit`, `cancel` and `deadline` in `read_options`. The default is silent with no trailing newline. A valid mask is ignored when echo is off. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
 
 ## Return value
 

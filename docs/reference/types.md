@@ -153,6 +153,13 @@ Initialize the byte `after_cr` to zero and leave it to the library.
 `page_source` independently identify the [source](constants/display.md#dimension-sources)
 of each value.
 
+### `tODTransport`
+
+[Transport inspection](api/od_get_dropfile_transport.md) supplies the
+original [method](constants/session.md#inspected-transports), the
+pointer-sized `handle` with `has_handle`, and the 32-bit baud field with
+`has_baud`. Both numbers can be zero.
+
 ### `tODDropSource`
 
 [Saved fields](api/od_get_dropfile_source.md) supplement the caller

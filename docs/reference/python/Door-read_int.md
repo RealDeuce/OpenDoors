@@ -6,6 +6,7 @@ Read a bounded signed 32-bit integer.
 
 ```python
 door.read_int(minimum: int, maximum: int, *, default=None, invalid=None,
+              invalid_fg=None, invalid_bg=Color.BLACK,
               echo=False, newline=False, edit=True, cancel=0, deadline=None) -> int | None
 ```
 
@@ -22,6 +23,11 @@ message to print it literally and retry. An empty message retries silently.
 All attempts share the same absolute deadline. Echo and trailing newline
 are independent and both default to off.
 
+Set `invalid_fg=Color.YELLOW` to color only the retry message.
+The previous input attribute is restored before the next attempt. A plain
+caller receives the same literal message. A nonblack background requires
+a foreground.
+
 Use a `timedelta` in session time for `deadline` and a character code for `cancel`.
 
 ## Return value
@@ -30,7 +36,9 @@ Returns an integer or `None` on cancellation.
 
 ## Errors
 
-Invalid input raises `ValueError` and expiry raises `TimeoutError`.
+An invalid response without a retry message raises [InvalidInput](types.md#invalidinput),
+a subclass of `ValueError`. An invalid range or default raises `ValueError`.
+Expiry raises `TimeoutError`.
 
 ## Example
 

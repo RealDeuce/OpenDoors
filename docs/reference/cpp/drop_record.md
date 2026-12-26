@@ -11,6 +11,13 @@ static drop_record detect(std::string_view path, drop_format expected = drop_for
 static drop_record read(std::string_view path, drop_format format);
 static drop_record find(std::string_view directory, std::span<const drop_format> order);
 static drop_record find(std::string_view directory, std::initializer_list<drop_format> order);
+static drop_record detect(std::string_view path, drop_format expected, drop_options options);
+static drop_record read(std::string_view path, drop_format format, drop_options options);
+static drop_record find(std::string_view directory, std::span<const drop_format> order, drop_options options);
+static drop_record find(std::string_view directory, std::initializer_list<drop_format> order, drop_options options);
+drop_transport transport() const;
+std::optional<std::uintptr_t> handle() const;
+std::optional<std::uint32_t> baud_rate() const;
 ```
 
 ## Description
@@ -36,7 +43,10 @@ describe the source file before session overrides. See [Inspecting a caller](../
 
 ## Return value
 
-Copies share the saved record. Public fields are copies.
+Copies share the saved record. The [transport](../api/od_get_dropfile_transport.md)
+accessors always read this record. Test for a present handle or baud rate
+before using its value. A local placeholder and a COM port both yield
+an empty handle. Public fields are copies.
 
 `source()` returns an owning `drop_source` with const members and optional values for absent fields.
 
@@ -48,7 +58,8 @@ overrides to request changes. Preserve original units when interpreting
 ## Errors
 
 The constructor reports `errc::invalid_argument` for invalid records.
-The named factories throw `drop_error`, derived from `error`. Its
+Preliminary path validation can throw the base `error` directly.
+For inspection failures the named factories throw `drop_error`, derived from `error`. Its
 `kind()` returns `drop_issue::missing`, `ambiguous`, `mismatch`,
 `invalid` or `io`. Read `operation()` for the diagnostic.
 

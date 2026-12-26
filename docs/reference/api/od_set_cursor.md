@@ -18,6 +18,11 @@ N/A
 `nColumn` within the active OpenDoors window. ANSI or AVATAR operation
 is required.
 
+When the local text console has been resized, cursor placement synchronizes
+an unrestricted output window with the console before checking coordinates.
+An application subwindow retains its own bounds. Re-query the physical
+size when centering a canvas and invalidate the frame after resizing.
+
 Both coordinates must be at least 1 and must not exceed the current window
 dimensions. In a remote session those dimensions are the virtual session
 window and need not match the local console. The local cursor follows the

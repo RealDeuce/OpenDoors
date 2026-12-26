@@ -41,4 +41,6 @@ auto price = d.read_int(5, 20, 11, "Enter 5 to 20. ");
 
 ## See also
 
+[Styled retry messages](door-read_int_styled.md)
+
 [`od_read_integer()`](../api/od_read_integer.md)

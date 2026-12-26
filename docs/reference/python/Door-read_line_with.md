@@ -12,7 +12,7 @@ door.read_line_with(capacity: int, *, echo=False, newline=False, edit=True, mask
 
 Capacity is 1 through 65534 UTF-8 bytes. By default, overflow rejects the entire line.
 
-Use one printable CP437 byte for `mask` and a `timedelta` for the deadline. The default is silent with no trailing newline. A mask requires echo. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
+Use one printable CP437 byte for `mask` and a `timedelta` for the deadline. The default is silent with no trailing newline. A valid mask is ignored when echo is off. A nonzero cancel code interrupts the read. Deadlines use absolute session time.
 
 Set `discard=True` to ignore excess and unrepresentable input. Backspace edits the last accepted character. Integer prompts remain strict.
 

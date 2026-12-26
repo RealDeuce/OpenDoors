@@ -42,4 +42,6 @@ price, err := d.ReadInt(5, 20, opendoors.IntOptions{
 
 ## See also
 
+[Styled retry messages](Door-ReadIntStyled.md)
+
 [`od_read_integer()`](../api/od_read_integer.md)

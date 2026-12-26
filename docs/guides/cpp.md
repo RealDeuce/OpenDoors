@@ -47,10 +47,35 @@ if(WIN32)
     set(variant StaticConsole)
 endif()
 find_package(OpenDoors 6.4 CONFIG REQUIRED COMPONENTS ${variant})
+include(CheckCXXSourceCompiles)
+include(CMakePushCheckState)
+cmake_push_check_state(RESET)
+set(CMAKE_REQUIRED_LIBRARIES OpenDoors::${variant})
+unset(OPENDOORS_SDK_FEATURES CACHE)
+check_cxx_source_compiles([=[
+    #include <OpenDoor.h>
+    #if !defined(OD_API_REVISION) || OD_API_REVISION < 1
+    #error Incompatible OpenDoors SDK
+    #endif
+    int main() {
+        DWORD s;
+        tODTransport info;
+        return od_get_dropfile_transport(nullptr, &info) + od_sample_time(&s, nullptr, nullptr);
+    }
+]=] OPENDOORS_SDK_FEATURES)
+cmake_pop_check_state()
+if(NOT OPENDOORS_SDK_FEATURES)
+    message(FATAL_ERROR "Requires OpenDoors SDK revision 1 or later")
+endif()
 add_executable(hello hello.cpp)
 target_compile_features(hello PRIVATE cxx_std_20)
 target_link_libraries(hello PRIVATE OpenDoors::${variant})
 ```
+
+The [SDK revision](../reference/constants/general.md#od_api_revision)
+identifies the development API even while the release number stays at
+6.4.0. The probe compiles and links a C++ program without running it.
+The exported library keeps the C99 build requirement private.
 
 [Build and install the SDK](building.md), then point CMake at its prefix.
 

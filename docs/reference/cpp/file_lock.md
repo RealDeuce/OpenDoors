@@ -13,6 +13,11 @@ file_lock(const std::filesystem::path& path, lock_mode mode,
 
 ## Description
 
+Move assignment releases the previous ticket and transfers ownership.
+For example, an existing optional guard can receive the result of
+`file_lock::try_lock(path)`. Assigning an empty optional releases its lock.
+Self-move assignment leaves a guard intact.
+
 Choose a dedicated file for each resource. Multiple readers may share it.
 A writer needs exclusive access. Each acquisition survives disconnect and
 shutdown. The wait never starts or services a door session.
