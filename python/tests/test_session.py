@@ -45,6 +45,7 @@ class Sessions(unittest.TestCase):
                 assert not d.launch_info.source_number
             assert d.exit_info == od.exit_info() and d.exit_info is not None
             assert od.Door().exit_info is None
+            assert od.AsyncDoor().exit_info is None
         """)
 
     def test_inspect_dropfile(self):

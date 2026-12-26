@@ -14,7 +14,7 @@ from typing import Any, Never, Self, TypeVar, Unpack, overload
 from . import (
     Color, Connection, Door, Encoding, ExitInfo, Inactivity, InputEvent, Key, Notification, OwnershipError,
     Path, SystemInfo, TelnetBinary, Terminal, TimeBudget, TimeRemaining, TimedInput, User, _ErrorPolicy, _Line,
-    _Startup, _milliseconds, _native, _number, exit_info,
+    _Startup, _milliseconds, _native, _number,
 )
 
 _T = TypeVar("_T")
@@ -212,7 +212,7 @@ class AsyncDoor:
     @property
     def exit_info(self) -> ExitInfo | None:
         """Read the saved snapshot without entering the worker."""
-        return exit_info()
+        return self._owner.door.exit_info
 
     async def set_door_deadline(self, deadline: timedelta, warning: timedelta = timedelta()) -> None:
         """Install the absolute deadline on the owner."""

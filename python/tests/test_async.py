@@ -66,6 +66,8 @@ class AsyncSessions(unittest.TestCase):
                     else:
                         assert False, "copied a live worker"
                 assert exits == [owner]
+                assert config.exit_info is not None
+                assert AsyncDoor().exit_info is None
                 try:
                     await d.poll()
                 except OwnershipError:
