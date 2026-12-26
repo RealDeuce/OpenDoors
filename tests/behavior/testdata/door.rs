@@ -28,6 +28,16 @@ fn main() -> Result<()> {
     if scenario == "lost" {
         overrides.security = Some(18);
     }
+    if scenario == "application" {
+        let mut args = std::env::args_os().skip(1);
+        assert_eq!(args.next().unwrap(), "--maintain");
+        assert!(matches!(
+            Door::builder().args(args),
+            Err(Error::HelpRequested)
+        ));
+        println!("--maintain {}", opendoors::USAGE);
+        return Ok(());
+    }
     let parsed = Door::builder().parse_args();
     if scenario == "reject" {
         if matches!(parsed, Err(Error::InvalidParameter(_))) {

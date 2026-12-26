@@ -103,6 +103,31 @@ class Sessions(unittest.TestCase):
             assert info.ansi and not info.rip
         """)
 
+    def test_application_args(self):
+        self.child("""
+            import argparse
+            from opendoors import Door, LaunchOverrides, add_arguments
+            parser = argparse.ArgumentParser(allow_abbrev=False)
+            parser.add_argument("--maintain", action="store_true")
+            add_arguments(parser)
+            help = parser.format_help()
+            assert "--maintain" in help and "--time-left" in help
+            assert parser.parse_args(["--maintain"]).maintain
+            for flags in (["--rows", "0"], ["--local", "--socket", "7"]):
+                try:
+                    Door.from_namespace(parser.parse_args(flags))
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError(flags)
+            args = parser.parse_args(["--drop", "missing", "--local", "--silent",
+                                      "--node", "9", "--username", "Caller", "--rows", "33"])
+            with Door.from_namespace(args, overrides=LaunchOverrides(username="Guest")) as d:
+                assert d.system.node == 9 and d.user.name == "Guest"
+                assert d.terminal.rows == 33 and d.launch_settings.silent
+            assert args.username == "Caller"
+        """)
+
     def test_validation(self):
         self.child("""
             import os

@@ -28,6 +28,7 @@ The same builder by reference.
 
 ## Errors
 
+Include the `opendoors::launcher_usage` string view in application help.
 Help throws `errc::help_requested`. Other invalid arguments report
 `errc::invalid_argument`.
 

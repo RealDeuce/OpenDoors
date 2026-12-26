@@ -1141,6 +1141,14 @@ Effective Telnet BINARY directions and their source.
 | `mode: TelnetBinary` | Effective BINARY directions, including any fallback before a report. |
 | `reported: bool` | True once the peer has supplied a valid STATUS snapshot. |
 
+## add_arguments
+
+`add_arguments(parser: argparse.ArgumentParser) -> None` registers the
+portable flags and the mutually exclusive handle and socket options on an
+existing parser. The application owns help, abbreviation policy and parsing.
+Avoid reusing the launcher option names or their destinations (including
+`launch` for local mode and drop path). See [Door.from_namespace](Door-from_namespace.md).
+
 ## is_stream_socket
 
 `is_stream_socket(handle: int) -> bool` checks a borrowed unsigned native handle

@@ -26,6 +26,17 @@ try {
     if (scenario == "lost")
         overrides.security = 18;
     auto builder = door::builder();
+    if (scenario == "application") {
+        assert(std::string_view(argv[1]) == "--maintain");
+        try {
+            builder.parse_args(argc - 1, argv + 1);
+        } catch (const error& e) {
+            if (e.code() != errc::help_requested) throw;
+            std::cout << "--maintain " << launcher_usage << '\n';
+            return 0;
+        }
+        return 1;
+    }
     if (scenario == "reject") {
         try {
             builder.parse_args(argc, argv);

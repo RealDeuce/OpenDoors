@@ -52,6 +52,9 @@ func main() {
 		other = value(od.LockFile("scores.lck", od.ExclusiveLock, 0))
 	}
 	var cfg od.ConfigEx
+	if scenario == "application" {
+		flag.Bool("maintain", false, "maintain scores")
+	}
 	cfg.RegisterFlags(flag.CommandLine)
 	flag.Parse()
 	if scenario == "reject" {

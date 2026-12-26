@@ -399,6 +399,17 @@ def audit(programs, work):
                     print(failures[-1], flush=True)
     count = len(CASES) * len(programs)
     print(f"{count - len(failures)}/{count} session scenarios passed")
+    for language, command in programs.items():
+        if language == "C":
+            continue
+        count += 1
+        result = subprocess.run(command + ["--maintain", "--help"], cwd=work,
+                                capture_output=True, env=child_env("application"), timeout=8)
+        help_text = result.stdout + result.stderr
+        flags = (b"-maintain", b"-socket", b"-time-left", b"-username", b"-rows")
+        if result.returncode or not all(flag in help_text for flag in flags) or b"@open" in help_text:
+            failures.append(f"{language} application help: {help_text!r}")
+            print(failures[-1])
     for invalid in (["--graphics", "on"], ["--security", "65536"], ["--rows", "0"],
                     ["--handle", "3", "--socket", "4"], ["--time-left", "32768"],
                     ["--telnet-binary", "invalid"]):

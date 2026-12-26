@@ -85,7 +85,15 @@ if scenario in ("dorinfo", "gap"):
     assert (record.node, record.name) == (("10", "CaLLeR") if dor else ("7", "Caller"))
     path.unlink()
     options["record"] = record
-config = Door.from_args(overrides=overrides, registry=registry, **options)
+if scenario in ("application", "handle"):
+    import argparse
+    from opendoors import add_arguments
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument("--maintain", action="store_true")
+    add_arguments(parser)
+    config = Door.from_namespace(parser.parse_args(), overrides=overrides, registry=registry, **options)
+else:
+    config = Door.from_args(overrides=overrides, registry=registry, **options)
 if scenario == "reject":
     sys.exit(0)
 with config as door:

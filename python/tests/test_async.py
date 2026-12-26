@@ -7,6 +7,19 @@ class AsyncSessions(unittest.TestCase):
     setUp = test_session.Sessions.setUp
     child = test_session.Sessions.child
 
+    def test_application_args(self):
+        self.child("""
+            import argparse, asyncio
+            from opendoors import AsyncDoor, add_arguments
+            parser = argparse.ArgumentParser()
+            add_arguments(parser)
+            args = parser.parse_args(["--local", "--silent", "--node", "4"])
+            async def main():
+                async with AsyncDoor.from_namespace(args) as d:
+                    assert (await d.system()).node == 4
+            asyncio.run(main())
+        """)
+
     def test_async_door(self):
         self.child("""
             import asyncio, copy, threading

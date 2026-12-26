@@ -15,8 +15,9 @@ async with AsyncDoor(**options) as door:
 
 `AsyncDoor` takes the [startup keywords](startup.md) of [`Door`](Door.md).
 `AsyncDoor.from_args(argv=None, **options)` parses launch options just like
-[`Door.from_args`](Door-from_args.md). Both configure the session without
-starting a worker. Enter the context once on a running asyncio event loop.
+[`Door.from_args`](Door-from_args.md). Use [AsyncDoor.from_namespace](Door-from_namespace.md)
+for a shared argument parser. These constructors configure the session
+without starting a worker. Enter the context once on a running asyncio event loop.
 Alternatively, `door = await AsyncDoor.open(**options)` opens the session
 directly. In that case use `try` and `finally` to await `door.close()`.
 

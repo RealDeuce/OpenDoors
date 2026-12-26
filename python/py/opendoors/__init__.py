@@ -36,7 +36,7 @@ __all__ = [
     "Connection", "ConsolePersonality", "CustomLine", "CustomLogin", "Destination",
     "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileFormat", "DropFileInfo", "DropRecord",
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitInfo", "ExitLevels",
-    "ExitReason", "exit_info", "fit_text", "is_stream_socket",
+    "ExitReason", "exit_info", "add_arguments", "fit_text", "is_stream_socket",
     "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
     "Pager", "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
     "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
@@ -1231,6 +1231,37 @@ class _Startup(TypedDict, total=False):
     time_message: Callable[[str], None]
 
 
+class _LaunchError(ValueError):
+    """A launcher error for which from_args prints usage."""
+
+
+def add_arguments(parser: argparse.ArgumentParser) -> None:
+    """Register the portable launcher flags without parsing or starting a session."""
+    def decimal(value: str) -> int:
+        if not value.isascii() or not value.isdecimal():
+            raise argparse.ArgumentTypeError("expected decimal digits")
+        return int(value)
+
+    parser.add_argument("-l", "--local", action="store_const", dest="launch", const=True)
+    parser.add_argument("-d", "--drop", dest="launch", metavar="PATH")
+    parser.add_argument("--silent", action="store_true")
+    parser.add_argument("-n", "--node", type=decimal)
+    parser.add_argument("-t", "--time", type=decimal, metavar="MINUTES")
+    parser.add_argument("--telnet-binary", type=TelnetBinary, choices=list(TelnetBinary))
+    parser.add_argument("--username")
+    parser.add_argument("--location")
+    parser.add_argument("--bbs-name")
+    parser.add_argument("--security", type=decimal)
+    parser.add_argument("--columns", type=decimal)
+    parser.add_argument("--rows", type=decimal)
+    parser.add_argument("--time-left", type=decimal, metavar="MINUTES")
+    parser.add_argument("--graphics", choices=tuple(mode.value for mode in GraphicsMode))
+    parser.add_argument("--cp437-utf8", action="store_true")
+    connection = parser.add_mutually_exclusive_group()
+    connection.add_argument("--socket", type=decimal)
+    connection.add_argument("--handle", type=decimal)
+
+
 class Door:
     """Configure one caller session for use as a single-use context manager.
 
@@ -1293,52 +1324,43 @@ class Door:
                   encoding: Encoding | None = None, record: DropRecord | None = None,
                   **options: Unpack[_Startup]) -> Self:
         """Parse launcher options without invoking the native exiting parser."""
-        def decimal(value: str) -> int:
-            if not value.isascii() or not value.isdecimal():
-                raise argparse.ArgumentTypeError("expected decimal digits")
-            return int(value)
-
         parser = argparse.ArgumentParser(prog=name, allow_abbrev=False)
-        parser.add_argument("-l", "--local", action="store_const", dest="launch", const=True)
-        parser.add_argument("-d", "--drop", dest="launch", metavar="PATH")
-        parser.add_argument("--silent", action="store_true")
-        parser.add_argument("-n", "--node", type=decimal)
-        parser.add_argument("-t", "--time", type=decimal, metavar="MINUTES")
-        parser.add_argument("--telnet-binary", type=TelnetBinary, choices=list(TelnetBinary))
-        parser.add_argument("--username")
-        parser.add_argument("--location")
-        parser.add_argument("--bbs-name")
-        parser.add_argument("--security", type=decimal)
-        parser.add_argument("--columns", type=decimal)
-        parser.add_argument("--rows", type=decimal)
-        parser.add_argument("--time-left", type=decimal, metavar="MINUTES")
-        parser.add_argument("--graphics", choices=tuple(mode.value for mode in GraphicsMode))
-        parser.add_argument("--cp437-utf8", action="store_true")
-        connection = parser.add_mutually_exclusive_group()
-        connection.add_argument("--socket", type=decimal)
-        connection.add_argument("--handle", type=decimal)
-        opts = parser.parse_args(argv)
+        add_arguments(parser)
+        try:
+            return cls.from_namespace(parser.parse_args(argv), name=name, version=version, errors=errors,
+                                      registry=registry, log_file=log_file, notifications=notifications,
+                                      encoding=encoding, record=record, **options)
+        except _LaunchError as exc:
+            parser.error(str(exc))
+
+    @classmethod
+    def from_namespace(cls, opts: argparse.Namespace, *, name: str = "Door",
+                       version: str = "", errors: _ErrorPolicy = "strict", registry: Path | None = None,
+                       log_file: Path | None = None, notifications: bool = False,
+                       encoding: Encoding | None = None, record: DropRecord | None = None,
+                       **options: Unpack[_Startup]) -> Self:
+        """Use the options registered by add_arguments. Leave application flags alone."""
         if opts.launch == "":
-            parser.error("drop path must not be empty")
+            raise _LaunchError("drop path must not be empty")
         if opts.node is not None and not 0 <= opts.node <= 65535:
-            parser.error("node must be 0 through 65535")
+            raise _LaunchError("node must be 0 through 65535")
         if opts.time is not None and not 0 <= opts.time <= 1440:
-            parser.error("time must be 0 through 1440 minutes")
+            raise _LaunchError("time must be 0 through 1440 minutes")
         if opts.columns is not None and not 1 <= opts.columns <= 65535:
-            parser.error("columns must be 1 through 65535")
+            raise _LaunchError("columns must be 1 through 65535")
         if opts.rows is not None and not 1 <= opts.rows <= 65535:
-            parser.error("rows must be 1 through 65535")
+            raise _LaunchError("rows must be 1 through 65535")
         if opts.security is not None and opts.security > 65535:
-            parser.error("security must be 0 through 65535")
+            raise _LaunchError("security must be 0 through 65535")
         if opts.time_left is not None and opts.time_left > 32767:
-            parser.error("time left must be 0 through 32767 minutes")
+            raise _LaunchError("time left must be 0 through 32767 minutes")
         if opts.socket is not None or opts.handle is not None:
             if opts.launch is True or "socket" in options or "serial_handle" in options:
-                parser.error("conflicting connections")
+                raise _LaunchError("conflicting connections")
             identifier = opts.socket if opts.socket is not None else opts.handle
             maximum = 2 * sys.maxsize if os.name == "nt" else (2147483647 if opts.socket is not None else 1023)
             if not 1 <= identifier <= maximum:
-                parser.error("invalid communications handle")
+                raise _LaunchError("invalid communications handle")
         door = cls(name=name, version=version, errors=errors, registry=registry,
                    log_file=log_file, notifications=notifications, encoding=encoding, record=record, **options)
         if opts.launch is True:
@@ -1354,7 +1376,7 @@ class Door:
                      "columns", "rows", "graphics", "socket", "handle"):
             value = getattr(opts, flag.replace("-", "_"))
             if value == "":
-                parser.error(f"--{flag} requires a value")
+                raise _LaunchError(f"--{flag} requires a value")
             if value is not None:
                 door._launcher_args.extend(("--" + flag, str(value)))
         return door

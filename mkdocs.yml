@@ -637,6 +637,7 @@ nav:
                   - Door: reference/python/Door.md
                   - AsyncDoor: reference/python/AsyncDoor.md
                   - Door.from_args: reference/python/Door-from_args.md
+                  - Door.from_namespace: reference/python/Door-from_namespace.md
               - Lifetime and polling:
                   - Door.close: reference/python/Door-close.md
                   - Door.hangup: reference/python/Door-hangup.md

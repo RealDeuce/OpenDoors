@@ -71,17 +71,26 @@ caps whole minutes through 1440, with zero disabling the cap.
 `--telnet-binary` accepts `none`, `rx`, `tx` or `both` from the door's
 perspective. Help exits with status 0 and invalid usage with status 2.
 
-For custom arguments, parse the application's flags first.
+Use [one parser](../reference/python/Door-from_namespace.md) for launcher
+flags, maintenance mode and combined help.
 
 ```python
 import argparse
-from opendoors import Door
+from opendoors import Door, add_arguments
 
-parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
-parser.add_argument("--title", default="Welcome")
-options, remaining = parser.parse_known_args()
-with Door.from_args(remaining, name="Greeting", version="1") as door:
-    door.println(options.title)
+parser = argparse.ArgumentParser(allow_abbrev=False)
+parser.add_argument("--maintain", action="store_true")
+add_arguments(parser)
+args = parser.parse_args()
+if args.maintain:
+    rebuild_scores()
+else:
+    try:
+        config = Door.from_namespace(args, name="Quiz")
+    except ValueError as exc:
+        parser.error(str(exc))
+    with config as door:
+        door.println("Welcome!")
 ```
 
 Use `Door(local=True, silent=True)` to control startup directly. Options

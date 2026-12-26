@@ -49,7 +49,7 @@ differences before marking an item complete.
 | 5 | Literal colored output, terminal capabilities and safe display text | Verified in `literal`, `fallback` and `identity` |
 | 6 | Terminal geometry with provenance and nonblocking incremental input | Verified in `geometry`, `identity` and `frame` |
 | 7 | Composable pagination, prompts, pause and selection | Verified in `choices` and `pager` |
-| 8 | Handle classification, paging queries and application argument integration | Planned |
+| 8 | Handle classification, paging queries and application argument integration | Verified in `handle`, `chat` and combined help checks |
 | 9 | Reusable scripted caller testing tools | Planned |
 
 The [terminal services design](terminal-services.md) evaluates the standalone

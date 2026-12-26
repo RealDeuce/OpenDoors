@@ -29,7 +29,7 @@ try {
     return 0;
 } catch (const opendoors::error& e) {
     if (e.code() == opendoors::errc::help_requested) {
-        std::cout << "Usage: hello [--local | --drop PATH] [--silent]\n";
+        std::cout << "hello " << opendoors::launcher_usage << "\n";
         return 0;
     }
     std::cerr << e.what() << '\n';

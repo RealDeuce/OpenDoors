@@ -15,6 +15,13 @@
 
 namespace opendoors {
 
+// Embed in application help without starting or configuring a session.
+inline constexpr std::string_view launcher_usage =
+    "[-l|--local] [-d|--drop PATH] [-n|--node NUMBER] [-t|--time MINUTES] [--silent] "
+    "[--username NAME] [--time-left MINUTES] [--security LEVEL] [--location CITY] "
+    "[--columns COUNT] [--rows COUNT] [--graphics off|ansi|avatar|rip] [--bbs-name NAME] "
+    "[--handle ID | --socket ID] [--cp437-utf8] [--telnet-binary none|rx|tx|both] [-h|--help]";
+
 struct pager {
     std::uint16_t rows{}, lines{};
     bool after_cr{};

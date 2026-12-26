@@ -1,6 +1,7 @@
 """Asyncio adapter. Only the Rust worker enters the synchronous Door."""
 from __future__ import annotations
 
+import argparse
 import asyncio
 import os
 import weakref
@@ -100,6 +101,14 @@ class AsyncDoor:
         options.setdefault("host_managed_sighup", os.name == "posix")
         instance = cls.__new__(cls)
         instance._configure(Door.from_args(argv, **options))
+        return instance
+
+    @classmethod
+    def from_namespace(cls, opts: argparse.Namespace, **options: Any) -> Self:
+        """Configure a worker from options registered by add_arguments."""
+        options.setdefault("host_managed_sighup", os.name == "posix")
+        instance = cls.__new__(cls)
+        instance._configure(Door.from_namespace(opts, **options))
         return instance
 
     @classmethod

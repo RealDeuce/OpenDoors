@@ -28,7 +28,8 @@ The [additional options](../../guides/launcher-options.md) override caller field
 [terminal dimensions](../../guides/launcher-options.md#terminal-dimensions)
 (`--columns` and `--rows`), encoding and the inherited connection.
 Pass `overrides=LaunchOverrides(...)`
-to supersede individual flags. Parse application-specific flags first.
+to supersede individual flags. For combined application and launcher help, see
+[Door.from_namespace](Door-from_namespace.md).
 Abbreviations are disabled. Use
 [`USAGE`](types.md#usage) to include the launcher options in your own help.
 
