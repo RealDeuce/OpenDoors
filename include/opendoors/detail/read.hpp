@@ -20,6 +20,7 @@ inline void door::clear_input()
 {
     native_.checked("clear input", [] { od_clear_keybuffer(); });
     input_ = {};
+    od_set_input_pending(FALSE);
 }
 
 inline void door::sleep(duration delay)

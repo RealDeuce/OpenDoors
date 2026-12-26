@@ -1169,6 +1169,7 @@ unsafe extern "system" {
     ) -> BOOL;
 }
 unsafe extern "system" {
+    pub fn od_set_input_pending(pending: BOOL);
     pub fn od_set_input_utf8(enabled: BOOL);
 }
 unsafe extern "system" {

@@ -23,7 +23,7 @@ inline std::size_t door::read_raw(std::span<std::byte> data, std::optional<durat
                 throw error(errc::timeout, "raw read timed out");
             }
             if (!s->remote || s->extended) {
-                input_.replay = s;
+                input_.retain(*s);
                 throw error(errc::unsupported, "pending operator key");
             }
             input_.after_cr[static_cast<unsigned>(origin::remote)] = 0;

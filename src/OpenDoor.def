@@ -307,3 +307,5 @@ EXPORTS
    od_get_dropfile_transport=_od_get_dropfile_transport@8 @301
    _od_try_set_cursor@8=_od_try_set_cursor@8 @302
    od_try_set_cursor=_od_try_set_cursor@8 @303
+   _od_set_input_pending@4=_od_set_input_pending@4 @304
+   od_set_input_pending=_od_set_input_pending@4 @305

@@ -74,6 +74,7 @@ func (s *session) readRaw(p []byte, ms uint32) (int, error) {
 		}
 		if !sample.Remote || sample.Extended {
 			s.decoder.replay = &sample
+			native.SetInputPending(true)
 			if i > 0 {
 				return i, nil
 			}

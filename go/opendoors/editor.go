@@ -82,6 +82,7 @@ func (d *Door) input(mode InputMode, deadline func() (native.Wait, int)) (Input,
 		case s.decoder.replay != nil:
 			sample = *s.decoder.replay
 			s.decoder.replay = nil
+			native.SetInputPending(false)
 		case len(s.decoder.prefix) > 0 && !mapped:
 			sample = s.decoder.takeByte()
 		case s.decoder.orphaned():
@@ -101,6 +102,9 @@ func (d *Door) input(mode InputMode, deadline func() (native.Wait, int)) (Input,
 		s.decoder.afterCR[in.Source] = false
 		if mapped && utf && sample.Remote {
 			ev, ready, _ := s.decoder.accept(sample, true, local, Replace)
+			if s.decoder.replay != nil {
+				native.SetInputPending(true)
+			}
 			if !ready {
 				continue
 			}

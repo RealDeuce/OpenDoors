@@ -1144,6 +1144,7 @@ unsafe extern "C" {
     ) -> BOOL;
 }
 unsafe extern "C" {
+    pub fn od_set_input_pending(pending: BOOL);
     pub fn od_set_input_utf8(enabled: BOOL);
 }
 unsafe extern "C" {

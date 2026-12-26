@@ -8,6 +8,15 @@ import "C"
 
 import "math"
 
+// SetInputPending reports a complete replay event to the Unix EOF check.
+func SetInputPending(pending bool) {
+	if pending {
+		C.od_set_input_pending(1)
+	} else {
+		C.od_set_input_pending(0)
+	}
+}
+
 const (
 	Up       = C.OD_KEY_UP
 	Down     = C.OD_KEY_DOWN

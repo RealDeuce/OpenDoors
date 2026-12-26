@@ -78,6 +78,7 @@ od_set_color
 od_set_cursor
 od_set_dropfile_path
 od_set_dtr
+od_set_input_pending
 od_set_input_utf8
 od_set_personality
 od_set_overrides

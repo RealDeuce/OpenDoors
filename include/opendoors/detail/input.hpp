@@ -98,6 +98,17 @@ public:
     std::array<unsigned char, 2> after_cr{};
     std::optional<sample> replay;
 
+    void retain(sample s)
+    {
+        replay = s;
+        od_set_input_pending(TRUE);
+    }
+    std::optional<sample> take_replay()
+    {
+        if (replay) od_set_input_pending(FALSE);
+        return std::exchange(replay, {});
+    }
+
     bool idle() const noexcept { return !length_ && !replay; }
 
     // A byte read can consume just the lead of a retained UTF-8 prefix.
@@ -138,7 +149,7 @@ public:
         // Save an interrupting byte or scan code for the next read, also
         // when strict decoding reports the broken prefix to the caller.
         if (s.extended) {
-            replay = s;
+            retain(s);
             length_ = 0;
             if (policy == encoding_errors::strict)
                 throw error(errc::encoding, "interrupted UTF-8 sequence");
@@ -152,14 +163,14 @@ public:
         } catch (const error&) {
             length_ = 0;
             if (!remaining.empty())
-                replay = s;
+                retain(s);
             throw;
         }
         if (!scalar)
             return {};
         length_ = 0;
         if (!remaining.empty())
-            replay = s;
+            retain(s);
         return event{*scalar, source};
     }
 
@@ -181,7 +192,7 @@ public:
             return event{U'\ufffd', local_mode ? origin::local : origin::remote};
         }
         for (;;) {
-            auto s = std::exchange(replay, {});
+            auto s = take_replay();
             if (!s)
                 s = read_sample(native, limit, GETIN_RAWCTRL);
             if (!s)

@@ -189,6 +189,14 @@ static enum
 } ePendingDoorwayPrefix = kNoDoorwayPrefix;
 
 static BOOL bInputUTF8;
+/* An adapter may have consumed a complete extra input event while
+ * decoding the previous one. Never delay EOF for an incomplete prefix. */
+static BOOL bindingPending;
+ODAPIDEF void ODCALL od_set_input_pending(BOOL pending)
+{
+   bindingPending = pending;
+}
+
 static BYTE abUTF8[4];
 static unsigned nUTF8;
 static BOOL abPromptCR[2];
@@ -209,7 +217,7 @@ BOOL ODGetInputBuffered(void)
 BOOL ODInputExhausted(void)
 {
    return ODStdioEOF() && !ODInQueueWaiting(hODInputQueue)
-      && !ODGetInputBuffered();
+      && !ODGetInputBuffered() && !bindingPending;
 }
 #endif
 

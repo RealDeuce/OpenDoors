@@ -25,6 +25,21 @@ fn child() -> Result<()> {
     };
     let builder = Door::builder().silent();
     #[cfg(unix)]
+    if case == "stdio_replay" {
+        let mut d = builder
+            .local()
+            .disconnect_on_eof(true)
+            .encoding(opendoors::Encoding::Utf8)
+            .encoding_errors(EncodingErrors::Replace)
+            .init()?;
+        assert_eq!(d.read_key()?, Key::Char('�'));
+        d.poll()?;
+        assert_eq!(d.read_key()?, Key::Char('q'));
+        assert!(matches!(d.poll(), Err(Error::SessionEnded)));
+        println!("completed");
+        return Ok(());
+    }
+    #[cfg(unix)]
     if case == "stdio_hangup" {
         let mut d = builder.local().host_managed_sighup(true).init()?;
         assert_eq!(d.connection()?, Connection::Local);
@@ -322,5 +337,18 @@ fn local_stdio() {
     assert!(
         result.status.success() && text.contains("completed") && text.contains("local echo"),
         "{result:?}"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn replay_before_disconnect() {
+    let f = Fixture::new("replay");
+    let path = f.0.join("input");
+    std::fs::write(&path, [0xc3, b'q']).unwrap();
+    success(
+        f.command("stdio_replay")
+            .env_remove("OPENDOORS_LOCAL_DISPLAY")
+            .stdin(std::fs::File::open(path).unwrap()),
     );
 }

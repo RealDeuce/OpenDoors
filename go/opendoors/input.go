@@ -198,6 +198,7 @@ func (s *session) readUntil(wait native.Wait) (Event, bool, error) {
 		if s.decoder.replay != nil {
 			sample = *s.decoder.replay
 			s.decoder.replay = nil
+			native.SetInputPending(false)
 		} else {
 			next, ok, err := s.sample(wait, false)
 			if err != nil || !ok {
@@ -206,6 +207,9 @@ func (s *session) readUntil(wait native.Wait) (Event, bool, error) {
 			sample = next
 		}
 		if event, ok, err := s.decoder.accept(sample, utf, local, s.policy); ok || err != nil {
+			if s.decoder.replay != nil {
+				native.SetInputPending(true)
+			}
 			if wait.Arrival != nil {
 				*wait.Arrival = sample.Arrival
 			}
@@ -301,6 +305,7 @@ func (d *Door) ClearInput() error {
 		return err
 	}
 	s.decoder = decoder{}
+	native.SetInputPending(false)
 	return nil
 }
 

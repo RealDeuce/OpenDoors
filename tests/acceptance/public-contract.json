@@ -10920,6 +10920,20 @@
     },
     {
       "kind": "function",
+      "name": "od_set_input_pending",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "input.interactive"
+      ]
+    },
+    {
+      "kind": "function",
       "name": "od_set_input_utf8",
       "platforms": [
         "windows",

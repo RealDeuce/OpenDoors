@@ -82,7 +82,7 @@ inline std::optional<byte_event> door::byte_input(detail::wait limit, input_mode
             input_.take_byte();
             continue;
         }
-        auto s = mapped ? std::exchange(input_.replay, {}) : input_.take_byte();
+        auto s = mapped ? input_.take_replay() : input_.take_byte();
         if (!s)
             s = detail::read_sample(native_, limit, flags);
         if (!s)

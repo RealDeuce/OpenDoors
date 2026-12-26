@@ -93,7 +93,7 @@ function	display	Screen coordinates, color and snapshots	od_clr_line od_clr_scr 
 function	display	Screen coordinates, color and snapshots	od_set_color od_set_cursor od_try_set_cursor
 function	input	Cooperative deadlines and inactivity	od_get_time od_reset_inactivity od_sleep
 function	codec	CP437 conversion via to_utf8, from_utf8 and encode_cp437	od_cp437_to_unicode od_cp437_to_utf8 od_unicode_to_cp437 od_utf8_to_cp437
-function	input	Event translation and type-ahead	od_clear_keybuffer od_get_input od_get_input_until od_key_pending od_set_input_utf8
+function	input	Event translation and type-ahead	od_clear_keybuffer od_get_input od_get_input_until od_key_pending od_set_input_pending od_set_input_utf8
 function	lifecycle	Session ownership, startup, shutdown and diagnostics	od_control_get od_exit od_init od_kernel
 function	caller	Host hangup notification	od_notify_hangup
 function	native_failure	Connection and carrier transitions	od_carrier

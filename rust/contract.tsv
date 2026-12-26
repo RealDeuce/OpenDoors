@@ -682,6 +682,7 @@ function	od_set_cursor	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,outp
 function	od_try_set_cursor	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
 function	od_set_dropfile_path	windows,unix,dos16,dos32	adapter	Drop file path	check_abi.py,caller.rs
 function	od_set_dtr	windows,unix,dos16,dos32	adapter	Line settings and DTR	check_abi.py,connection.rs
+function	od_set_input_pending	windows,unix,dos16,dos32	adapter	Leave decoding to the Rust input adapter	check_abi.py,input.rs
 function	od_set_input_utf8	windows,unix,dos16,dos32	adapter	Leave decoding to the Rust input adapter	check_abi.py,input.rs
 function	od_set_personality	windows,unix,dos16,dos32	adapter	Windows console registration and named selection	check_abi.py,console.rs
 function	od_set_overrides	windows,unix,dos16,dos32	adapter	Explicit launch overrides	check_abi.py,transport.rs

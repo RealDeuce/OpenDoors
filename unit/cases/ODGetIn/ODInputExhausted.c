@@ -19,6 +19,9 @@ static void waits_for_both_buffers(void)
    ut_buffered = TRUE;
    UT_ASSERT(!utt_ODInputExhausted());
    ut_buffered = FALSE;
+   bindingPending = TRUE;
+   UT_ASSERT(!utt_ODInputExhausted());
+   bindingPending = FALSE;
    UT_ASSERT(utt_ODInputExhausted());
 }
 

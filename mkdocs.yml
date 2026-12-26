@@ -154,6 +154,7 @@ nav:
               - od_set_door_deadline: reference/api/od_set_door_deadline.md
               - od_get_input_time: reference/api/od_get_input_time.md
               - od_get_input_until: reference/api/od_get_input_until.md
+              - od_set_input_pending: reference/api/od_set_input_pending.md
               - od_set_input_utf8: reference/api/od_set_input_utf8.md
               - od_unicode_to_cp437: reference/api/od_unicode_to_cp437.md
               - od_cp437_to_unicode: reference/api/od_cp437_to_unicode.md

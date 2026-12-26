@@ -159,3 +159,4 @@ EXPORTS
    od_read_integer_styled @152
    od_get_dropfile_transport @153
    od_try_set_cursor @154
+   od_set_input_pending @155

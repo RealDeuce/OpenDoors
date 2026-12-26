@@ -125,6 +125,7 @@ def function_evidence(name: str) -> list[str]:
         "od_cp437_to_unicode": "surface.compile",
         "od_utf8_to_cp437": "surface.compile",
         "od_cp437_to_utf8": "surface.compile",
+        "od_set_input_pending": "input.interactive",
         "od_set_input_utf8": "input.interactive",
         "od_get_key": "input.interactive",
         "od_get_time": "input.interactive",

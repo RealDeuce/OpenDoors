@@ -145,7 +145,7 @@ control-field	adapter	bridge	DisplayColors	TestCapabilities	od_list_comment_col 
 control-field	adapter	bridge	DisplayColors	TestCapabilities	od_local_win_col od_menu_border_col od_menu_highkey_col od_menu_highlight_col od_menu_key_col od_menu_text_col od_menu_title_col
 function	adapter	bridge	Display output	TestOutput	od_disp od_disp_emu od_send_file
 function	adapter	bridge	Event and input	TestInput	od_clear_keybuffer od_key_pending
-function	adapter	bridge	Leave input decoding to Go	TestInput	od_set_input_utf8
+function	adapter	bridge	Leave input decoding to Go	TestInput	od_set_input_pending od_set_input_utf8
 function	adapter	bridge	ReadInput, ReadInputUntil and decoded events	TestCapabilities	od_get_input od_get_input_until
 function	adapter	bridge	Elapsed and absolute deadlines	TestCapabilities	od_get_time
 function	adapter	bridge	Menu and HotkeyMenu	TestCapabilities	od_hotkey_menu

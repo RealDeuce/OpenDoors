@@ -1544,6 +1544,7 @@ ODAPIDEF BOOL ODCALL   od_get_input(tODInputEvent *pInputEvent,
                           tODMilliSec TimeToWait, WORD wFlags);
 ODAPIDEF BOOL ODCALL   od_get_input_until(tODInputEvent *pInputEvent,
                           DWORD dwSeconds, WORD wMilliseconds, WORD wFlags);
+ODAPIDEF void ODCALL   od_set_input_pending(BOOL pending);
 ODAPIDEF void ODCALL   od_set_input_utf8(BOOL enabled);
 ODAPIDEF int ODCALL    od_unicode_to_cp437(DWORD codepoint);
 ODAPIDEF DWORD ODCALL  od_cp437_to_unicode(BYTE character);

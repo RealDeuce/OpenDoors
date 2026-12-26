@@ -502,6 +502,8 @@ impl Session {
         // SAFETY: The native queue is owned by this session.
         self.command("clear input", || unsafe { sys::od_clear_keybuffer() })?;
         self.decoder = Decoder::default();
+        // SAFETY: The active session owns the replay slot.
+        unsafe { sys::od_set_input_pending(0) };
         Ok(())
     }
 
@@ -671,6 +673,8 @@ impl Session {
                 }
                 Ok(Some(s)) => {
                     self.decoder.replay = Some(s);
+                    // SAFETY: Keep this operator event live until the next decoded read.
+                    unsafe { sys::od_set_input_pending(1) };
                     Error::Unsupported("pending operator key")
                 }
                 Ok(None) => Error::Timeout,
@@ -748,7 +752,11 @@ impl Session {
                 }));
             }
             let sample = match self.decoder.replay.take() {
-                Some(s) => s,
+                Some(s) => {
+                    // SAFETY: This session has taken its only saved event.
+                    unsafe { sys::od_set_input_pending(0) };
+                    s
+                }
                 None => match self.timed_sample(wait, flags as u16, arrival.is_some())? {
                     Some(s) => s,
                     None => return Ok(None),
@@ -760,11 +768,12 @@ impl Session {
             if cp437 {
                 self.decoder.after_cr[sample.source(local) as usize] = false;
             }
-            if let Some(event) = self
-                .decoder
-                .accept(sample, utf8, local, errors)?
-                .and_then(&convert)
-            {
+            let decoded = self.decoder.accept(sample, utf8, local, errors);
+            if self.decoder.replay.is_some() {
+                // SAFETY: The active decoder owns the replay slot, including on a strict error.
+                unsafe { sys::od_set_input_pending(1) };
+            }
+            if let Some(event) = decoded?.and_then(&convert) {
                 return Ok(Some(event));
             }
         }
