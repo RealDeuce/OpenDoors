@@ -33,7 +33,7 @@ exported. A `time.Duration` of zero has the meaning shown for each setting.
 | --- | --- | --- |
 | `Program`, `Version` | `string` | Up to 39 CP437 bytes each. A version requires a program name. |
 | `Local`, `Silent` | `bool` | Run locally (default node 0), or suppress the name prompt and request silent presentation. |
-| `DropFile` | `string` | File or directory. `BBSDEV_DRP` takes precedence outside local mode. |
+| `DropFile` | `string` | File or directory. `Local: true` ignores this default. Otherwise `BBSDEV_DRP` takes precedence. |
 | `Node` | `uint16` | Default node, zero for launcher selection. |
 | `MaxTime` | `time.Duration` | Whole minutes through 24 hours. Zero removes the cap. |
 | `Inactivity` | `*Inactivity` | Initial idle policy. `nil` keeps native defaults. |

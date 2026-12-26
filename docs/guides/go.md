@@ -145,7 +145,9 @@ Use `ConfigEx` for an explicit `--node 0 --drop file` combination.
 Its `Overrides.Mode` defaults to `LaunchInherit`. Set `LaunchStandalone`
 to clear lower-priority connections and paths. Set `LaunchDiscover`
 to clear a local default, like `--local=false`. Discovery can still select
-a local caller. To retain the caller and classify a Unix stream
+a local caller. An explicit node zero by itself still starts standalone.
+Supply a path to load a caller on node zero. A remote endpoint promotes
+node zero to one. To retain the caller and classify a Unix stream
 as local, use `Overrides.LocalStdio`. Call `Validate()` before `Run()`.
 
 Use [`ConfigEx`](../reference/go/index.md#configex) to register [additional launcher options](launcher-options.md)

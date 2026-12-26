@@ -270,6 +270,24 @@ func TestDirectLocalTelnet(t *testing.T) {
 	if !errors.Is(cfg.Validate(), ErrInvalidParameter) {
 		t.Fatal("accepted local Telnet")
 	}
+	if runtime.GOOS != "windows" {
+		cfg.Local = true
+		if err := cfg.Validate(); err != nil {
+			t.Fatalf("preflight inspected an ignored local default path: %v", err)
+		}
+		cfg.Overrides.Mode = LaunchDiscover
+		if !errors.Is(cfg.Validate(), ErrInvalidParameter) {
+			t.Fatal("discovery skipped the default Telnet path")
+		}
+		cfg.Overrides.Node = new(uint16)
+		if err := cfg.Validate(); err != nil {
+			t.Fatalf("node zero should ignore the default path: %v", err)
+		}
+		cfg.Overrides.DropFile = file
+		if !errors.Is(cfg.Validate(), ErrInvalidParameter) {
+			t.Fatal("node zero skipped the explicit Telnet path")
+		}
+	}
 }
 
 func TestExplicitLaunchPriority(t *testing.T) {

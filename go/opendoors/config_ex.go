@@ -232,19 +232,6 @@ func (cfg ConfigEx) resolve() (Config, LaunchOverrides, error) {
 	}
 	v.DropFile = cmp.Or(o.DropFile, v.DropFile)
 	v.LocalStdio = o.LocalStdio
-	if v.LocalStdio {
-		method := cfg.Record.Transport()
-		path := cmp.Or(v.DropFile, c.DropFile)
-		if cfg.Record == nil && path != "" && v.Mode != LaunchStandalone && v.Handle == 0 && v.Socket == 0 {
-			// Only preflight recognizable transports. Native legacy readers can be more permissive.
-			if record, err := (DropOptions{AllowBlankAccount: true}).Detect(path, DropNone); err == nil {
-				method = record.Transport()
-			}
-		}
-		if runtime.GOOS == "windows" || v.Socket != 0 || (v.Handle == 0 && (method == TransportTelnet || method == TransportSocket)) {
-			return c, v, ErrInvalidParameter
-		}
-	}
 	if cfg.Record != nil && v.Mode == LaunchStandalone {
 		return c, v, ErrInvalidParameter
 	}
@@ -265,11 +252,28 @@ func (cfg ConfigEx) resolve() (Config, LaunchOverrides, error) {
 	v.TelnetBinary = cmp.Or(o.TelnetBinary, v.TelnetBinary)
 
 	if v.Mode == LaunchStandalone || v.Node != nil && *v.Node == 0 {
-		c.Local, c.DropFile = true, v.DropFile
+		c.Local = true
 	} else if v.Mode == LaunchDiscover || v.DropFile != "" || v.Socket != 0 || v.Handle != 0 {
 		c.Local = false
 	}
-	c.DropFile = cmp.Or(v.DropFile, c.DropFile)
+	if c.Local {
+		// Only an explicit path can supply a caller for local node zero.
+		c.DropFile = v.DropFile
+	} else {
+		c.DropFile = cmp.Or(v.DropFile, c.DropFile)
+	}
+	if v.LocalStdio {
+		method := cfg.Record.Transport()
+		if cfg.Record == nil && c.DropFile != "" && v.Handle == 0 && v.Socket == 0 {
+			// Only preflight recognizable transports. Native legacy readers can be more permissive.
+			if record, err := (DropOptions{AllowBlankAccount: true}).Detect(c.DropFile, DropNone); err == nil {
+				method = record.Transport()
+			}
+		}
+		if runtime.GOOS == "windows" || v.Socket != 0 || (v.Handle == 0 && (method == TransportTelnet || method == TransportSocket)) {
+			return c, v, ErrInvalidParameter
+		}
+	}
 	if v.Node != nil {
 		c.Node = *v.Node
 	}
