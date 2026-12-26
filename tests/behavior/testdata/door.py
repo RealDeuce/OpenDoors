@@ -6,7 +6,7 @@ import os
 import sys
 
 from opendoors import (
-    ChatDecision, Color, Connection, Door, EditAction, Encoding, FieldOptions,
+    ChatDecision, Color, Connection, Door, EditAction, Encoding, EofPolicy, FieldOptions,
     Inactivity, InputSource, KeyKind, LaunchOverrides, MultilineOptions, NativeError,
     OperatorKey, Personality, PopupMenu, Rect, SessionEnded, StatusLine, TelnetBinary,
     Unsupported, exit_info, split_command_line,
@@ -60,7 +60,7 @@ if policy == "primary":
 if policy.startswith("readonly"):
     options.update(drop_file_writeback=False, initial_rip_clear=False)
 if policy.startswith("local-"):
-    options = dict(local_stdio=True, disconnect_on_eof=policy == "local-eof", drop_file_writeback=False)
+    options = dict(local_stdio=True, eof_policy=EofPolicy.DISCONNECT if policy == "local-eof" else EofPolicy.CONNECTION_DEFAULT, drop_file_writeback=False)
 if scenario == "chat":
     chat_events = []
 

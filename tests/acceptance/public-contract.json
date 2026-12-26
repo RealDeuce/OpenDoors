@@ -3480,6 +3480,19 @@
     },
     {
       "kind": "constant",
+      "name": "OD_EOF_DISCONNECT",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "surface.constants"
+      ]
+    },
+    {
+      "kind": "constant",
       "name": "OD_EXIT_CARRIER_LOST",
       "platforms": [
         "windows",

@@ -313,6 +313,10 @@ const (
 	DisableKeepOnEOF   // Unix stdio only. Disconnect after draining input even for local callers.
 )
 
+// EOFDisconnect opts Unix stdio into disconnecting after the last buffered key.
+// Clear this bit to use the connection default.
+const EOFDisconnect DisableFlags = DisableKeepOnEOF
+
 // CommunicationMethod identifies the session transport.
 type CommunicationMethod byte
 

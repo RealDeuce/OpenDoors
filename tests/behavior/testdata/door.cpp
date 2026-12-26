@@ -88,7 +88,7 @@ try {
     if (policy.starts_with("readonly"))
         builder.set(fields::disable, disabled_features(feature::writeback) | feature::rip_clear);
     if (policy == "local-eof")
-        builder.set(fields::disable, disabled_features(feature::remote_stdio) | feature::writeback | feature::keep_on_eof);
+        builder.set(fields::disable, disabled_features(feature::remote_stdio) | feature::writeback | eof_policy::disconnect);
     else if (policy == "local-stream")
         builder.set(fields::disable, disabled_features(feature::remote_stdio) | feature::writeback);
     else if (scenario == "stdio") builder.port(0);

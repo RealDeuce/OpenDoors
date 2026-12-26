@@ -89,7 +89,7 @@ pub use output::{
     ColorMarkup, ColorWord, Destination, FileDisplay, ListingColors, Pager, SendError,
 };
 pub use policy::{
-    exit_info, ExitInfo, ExitLevels, ExitPolicy, ExitReason, Feature, Graphics, PagePolicy, Paging,
+    exit_info, EofPolicy, ExitInfo, ExitLevels, ExitPolicy, ExitReason, Feature, Graphics, PagePolicy, Paging,
     SessionPolicy, Shutdown, StatusLine, TimeBudget, TimeSource,
 };
 pub use popup::{Border, DisplayStyle, Popup, PopupMenu, PopupResult};

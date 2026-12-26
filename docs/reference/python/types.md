@@ -389,6 +389,11 @@ Optional [source fields](../types.md#toddropsource) use `None` for absence.
 the original `source_id` and the account `source_number` as text.
 `has_source_key` distinguishes a launcher key from an account fallback.
 
+## EofPolicy
+
+Choose `CONNECTION_DEFAULT` for the connection’s normal carrier handling or
+`DISCONNECT` to end a Unix stream session after draining buffered input.
+
 ## Selection
 
 A pair of `index` and `selected`. Navigation returns a false-valued pair

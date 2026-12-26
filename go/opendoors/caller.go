@@ -32,7 +32,7 @@ func (u User) DisplayName() string {
 	return u.Name
 }
 
-// NameBytes preserves the original field for legacy name-based file lookups.
+// NameBytes returns the current encoded name after case conversion and any edits.
 func (u User) NameBytes() []byte { return []byte(u.rawName) }
 
 // User copies the current identity, including any transient native key.

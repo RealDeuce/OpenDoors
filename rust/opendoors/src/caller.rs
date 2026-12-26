@@ -870,8 +870,8 @@ impl User {
         }
     }
 
-    /// Original name bytes for exact matching in legacy records such as Vote.
-    /// Prefer [Self::id] as the key for new application data.
+    /// Current encoded name, including normalization and profile changes.
+    /// Use DropRecord for original spelling and Door::launch_info for source identity.
     pub fn name_bytes(&self) -> &[u8] {
         &self.name_bytes
     }

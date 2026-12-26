@@ -33,6 +33,16 @@ constexpr disabled_features operator|(disabled_features set, feature value)
     return set;
 }
 
+enum class eof_policy : unsigned short {
+    connection_default = 0, disconnect = OD_EOF_DISCONNECT
+};
+
+constexpr disabled_features operator|(disabled_features set, eof_policy policy)
+{
+    set.bits = static_cast<unsigned short>((set.bits & ~OD_EOF_DISCONNECT) | static_cast<unsigned short>(policy));
+    return set;
+}
+
 enum class paging { disabled = PAGE_DISABLE, enabled = PAGE_ENABLE, hours = PAGE_USE_HOURS };
 enum class event_state { deleted = ES_DELETED, enabled = ES_ENABLED, disabled = ES_DISABLED };
 enum class flow_control { automatic = COM_DEFAULT_FLOW, rts_cts = COM_RTSCTS_FLOW, none = COM_NO_FLOW };

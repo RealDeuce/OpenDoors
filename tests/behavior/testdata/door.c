@@ -146,7 +146,7 @@ int main(int argc, char **argv)
    if(!strcmp(policy, "primary")) od_control.od_disable |= DIS_WILDCAT;
    if(!strncmp(policy, "readonly", 8)) od_control.od_disable |= DIS_WRITEBACK | DIS_RIP_CLEAR;
    if(!strcmp(policy, "local-eof"))
-      od_control.od_disable |= DIS_REMOTE_STDIO | DIS_WRITEBACK | DIS_KEEP_ON_EOF;
+      od_control.od_disable |= DIS_REMOTE_STDIO | DIS_WRITEBACK | OD_EOF_DISCONNECT;
    else if(!strcmp(policy, "local-stream")) od_control.od_disable |= DIS_REMOTE_STDIO | DIS_WRITEBACK;
    else if(!strcmp(scenario, "stdio")) assert(od_set_port(0));
    if(!strcmp(scenario, "telnet") || !strcmp(scenario,"page-binary"))

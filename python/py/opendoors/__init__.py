@@ -38,7 +38,7 @@ __all__ = [
     "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileError", "DropIssue", "DropFileFormat", "DropFileInfo", "DropRecord", "DropSource", "DropTransport", "LaunchInfo", "InvalidInput",
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitInfo", "ExitLevels",
     "ExitReason", "TimeSource", "TimeBudget", "exit_info", "add_arguments", "fit_text", "is_stream_socket",
-    "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
+    "EofPolicy", "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
     "ChoicePage", "Pager", "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "API_REVISION", "Selection", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
     "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
     "ListingColors", "Canvas", "CanvasCapabilities", "CanvasMode", "Glyph", "LocalScreen", "LocalTerminal", "LogMessage", "MenuAction", "MenuResult", "MissingFile",
@@ -368,6 +368,11 @@ class EventStatus(StrEnum):
     DELETED = "Deleted"
     ENABLED = "Enabled"
     DISABLED = "Disabled"
+
+
+class EofPolicy(StrEnum):
+    CONNECTION_DEFAULT = "connection_default"
+    DISCONNECT = "disconnect"
 
 
 class DropIssue(StrEnum):
@@ -1420,6 +1425,7 @@ class _Startup(TypedDict, total=False):
     drop_file_writeback: bool
     initial_rip_clear: bool
     local_stdio: bool
+    eof_policy: EofPolicy
     disconnect_on_eof: bool
     host_managed_sighup: bool
     copyright: str
@@ -1534,6 +1540,10 @@ class Door:
         unknown = options.keys() - _Startup.__annotations__.keys()
         if unknown:
             raise TypeError(f"unexpected option {min(unknown)!r}")
+        if "eof_policy" in options:
+            if "disconnect_on_eof" in options:
+                raise ValueError("choose eof_policy or disconnect_on_eof")
+            options["disconnect_on_eof"] = EofPolicy(options.pop("eof_policy")) == EofPolicy.DISCONNECT
         if "overrides" in options and not isinstance(options["overrides"], LaunchOverrides):
             raise TypeError("overrides must be LaunchOverrides")
         if "socket" in options and not isinstance(options["socket"], Socket):

@@ -77,7 +77,7 @@ type	tODDropSource	od_get_dropfile_source	Source fields before initialization an
 type	tODTransport	od_get_dropfile_transport	Typed transport before overrides.
 struct-field	tODDropSource.minutes tODDropSource.seconds tODDropSource.deadline tODDropSource.baud tODDropSource.locked_baud tODDropSource.port tODDropSource.security tODDropSource.columns tODDropSource.rows tODDropSource.bbs_name tODDropSource.location tODDropSource.ansi tODDropSource.avatar tODDropSource.rip tODDropSource.local_display	od_get_dropfile_source	Source fields before initialization and overrides.
 struct-field	tODTransport.method tODTransport.has_handle tODTransport.has_baud tODTransport.handle tODTransport.baud	od_get_dropfile_transport	Original connection.
-constant	DIS_WILDCAT DIS_WRITEBACK DIS_RIP_CLEAR DIS_REMOTE_STDIO DIS_KEEP_ON_EOF	od_disable	Independent startup and writeback switches.
+constant	DIS_WILDCAT DIS_WRITEBACK DIS_RIP_CLEAR DIS_REMOTE_STDIO DIS_KEEP_ON_EOF OD_EOF_DISCONNECT	od_disable	Independent startup and writeback switches.
 constant	OD_TIME_ERROR OD_TIME_UNLIMITED OD_TIME_BBS OD_TIME_STARTUP OD_TIME_HOST OD_TIME_DOOR	od_effective_time od_sample_time	Effective time sources.
 constant	OD_READ_DISCARD OD_READ_CONTROLS	od_read_prompt	Prompt overflow and control policy.
 constant	OD_PAUSE_INLINE OD_PAUSE_ATTRIBUTE	od_pause	Pause newline and attribute policy.

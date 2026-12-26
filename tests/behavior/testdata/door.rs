@@ -86,7 +86,7 @@ fn main() -> Result<()> {
     } else if policy.starts_with("local-") {
         builder = builder
             .local_stdio(true)
-            .disconnect_on_eof(policy == "local-eof")
+            .eof_policy(if policy == "local-eof" { opendoors::EofPolicy::Disconnect } else { opendoors::EofPolicy::ConnectionDefault })
             .drop_file_writeback(false);
     } else if scenario == "stdio" {
         builder = builder.port(0);

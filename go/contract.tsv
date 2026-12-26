@@ -234,7 +234,7 @@ function	adapter	bridge	Source fields before initialization and overrides	TestIn
 function	adapter	bridge	Typed transport before overrides	TestInspectDropFile	od_get_dropfile_transport
 type	adapter	bridge	Source fields before initialization and overrides	TestInspectDropFile	tODDropSource
 type	adapter	bridge	Typed transport before overrides	TestInspectDropFile	tODTransport
-constant	adapter	bridge	Independent startup and writeback switches	TestSettings	DIS_WILDCAT DIS_WRITEBACK DIS_RIP_CLEAR DIS_REMOTE_STDIO DIS_KEEP_ON_EOF
+constant	adapter	bridge	Independent startup and writeback switches	TestSettings	DIS_WILDCAT DIS_WRITEBACK DIS_RIP_CLEAR DIS_REMOTE_STDIO DIS_KEEP_ON_EOF OD_EOF_DISCONNECT
 function	adapter	bridge	Set an absolute door deadline	TestSettings	od_set_door_deadline
 function	adapter	bridge	Remove a runtime deadline	TestSettings	od_clear_door_deadline
 function	adapter	bridge	Copy custom door warning and expiry messages	TestSettings	od_set_door_messages
@@ -275,4 +275,4 @@ constant	adapter	bridge	Filter single characters before echo	TestInput	OD_READ_C
 function	adapter	bridge	Place a clipped canvas at a zero-based origin	TestCanvas	od_canvas_present_at
 function	adapter	bridge	Effective canvas rendering capabilities	TestCanvas	od_canvas_capabilities
 constant	adapter	bridge	Effective canvas output flags	TestCanvas	OD_CANVAS_AVAILABLE OD_CANVAS_BMP_ONLY
-function	adapter	go	Equivalent inspection through the detailed entry point	TestInspectDropFile	od_inspect_dropfile_ex
+function	raw	go	Equivalent inspection through the detailed entry point	TestInspectDropFile	od_inspect_dropfile_ex

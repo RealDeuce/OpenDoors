@@ -1008,6 +1008,7 @@ nav:
                   - DoorBuilder::enable: reference/rust/DoorBuilder-enable.md
                   - DoorBuilder::disable: reference/rust/DoorBuilder-disable.md
                   - DoorBuilder::disconnect_on_eof: reference/rust/DoorBuilder-disconnect_on_eof.md
+                  - DoorBuilder::eof_policy: reference/rust/DoorBuilder-eof_policy.md
                   - DoorBuilder::local_stdio: reference/rust/DoorBuilder-local_stdio.md
                   - DoorBuilder::initial_rip_clear: reference/rust/DoorBuilder-initial_rip_clear.md
                   - DoorBuilder::drop_file_writeback: reference/rust/DoorBuilder-drop_file_writeback.md
@@ -1110,6 +1111,7 @@ nav:
                   - Door::screen_generation: reference/rust/Door-screen_generation.md
                   - Door::physical_size: reference/rust/Door-physical_size.md
                   - Terminal::fits: reference/rust/Terminal-fits.md
+                  - Geometry::fits: reference/rust/Geometry-fits.md
                   - Terminal::fit_text: reference/rust/Terminal-fit_text.md
                   - Terminal::fit_text_with: reference/rust/Terminal-fit_text_with.md
                   - Door::feature_enabled: reference/rust/Door-feature_enabled.md

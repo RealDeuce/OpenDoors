@@ -821,6 +821,7 @@ constant	DIS_WILDCAT	windows,unix,dos16,dos32	adapter	Independent startup and wr
 constant	DIS_WRITEBACK	windows,unix,dos16,dos32	adapter	Independent startup and writeback switches	check_abi.py,policy.rs
 constant	DIS_RIP_CLEAR	windows,unix,dos16,dos32	adapter	Independent startup and writeback switches	check_abi.py,policy.rs
 constant	DIS_REMOTE_STDIO	windows,unix,dos16,dos32	adapter	Independent startup and writeback switches	check_abi.py,policy.rs
+constant	OD_EOF_DISCONNECT	windows,unix,dos16,dos32	adapter	Unix EOF disconnect policy	check_abi.py,policy.rs
 constant	DIS_KEEP_ON_EOF	windows,unix,dos16,dos32	adapter	Independent startup and writeback switches	check_abi.py,policy.rs
 function	od_set_door_deadline	windows,unix,dos16,dos32	adapter	Set an absolute door deadline	check_abi.py,policy.rs
 function	od_clear_door_deadline	windows,unix,dos16,dos32	adapter	Remove a runtime deadline	check_abi.py,policy.rs

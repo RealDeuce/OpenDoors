@@ -205,7 +205,7 @@ func main() {
 		case "readonly", "readonly-lost", "readonly-limit":
 			s.Options.Disabled |= od.DisableWriteback | od.DisableRIPClear
 		case "local-eof":
-			s.Options.Disabled |= od.DisableRemoteStdio | od.DisableWriteback | od.DisableKeepOnEOF
+			s.Options.Disabled |= od.DisableRemoteStdio | od.DisableWriteback | od.EOFDisconnect
 		case "local-stream":
 			s.Options.Disabled |= od.DisableRemoteStdio | od.DisableWriteback
 		}

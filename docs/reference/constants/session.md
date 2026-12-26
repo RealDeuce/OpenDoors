@@ -545,7 +545,14 @@ Leave primary and companion files untouched on exit, including disconnect and ti
 
 Skip only the initial RIP screen clear. Detection, reported capabilities and subsequent output remain enabled.
 
+### `OD_EOF_DISCONNECT`
+
+Set this bit in [`od_control.od_disable`](../control/customization.md#od_disable) to request a disconnect even for a
+local Unix stream. Clear the bit to restore normal carrier handling.
+
 ### `DIS_KEEP_ON_EOF`
+
+Compatibility spelling of `OD_EOF_DISCONNECT`.
 
 On Unix stdio, disconnect after EOF once the input queue and decoder are empty. This applies even in local mode or with carrier detection disabled. It leaves modem detection, session classification and descriptor ownership unchanged.
 

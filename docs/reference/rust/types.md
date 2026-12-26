@@ -6,6 +6,12 @@
 
 These names are exported by `opendoors`. Field types follow the field name. For a variant such as `Wheel.horizontal`, match the enclosing enum and destructure the named field. Durations use `std::time::Duration`.
 
+## API_REVISION
+
+Cumulative OpenDoors interface revision, independent of the release version.
+
+`const API_REVISION: u32`
+
 ## AsyncDoor
 
 Executor-independent asynchronous access to a single [`Door`](#door).  Enable the `async` feature. Construct the session and any non-Send hooks inside [`AsyncDoor::open`](AsyncDoor-open.md). The worker polls the kernel while the application awaits other work. Dropping the handle requests background cleanup. Await [`AsyncDoor::finish`](AsyncDoor-finish.md) to observe shutdown errors.
@@ -398,6 +404,27 @@ Exclusive ownership of the process's single OpenDoors session.  A door stays on 
 
 Settings accumulated before the one native initialization attempt.
 
+## DropFields
+
+Read-only fields of an inspected [`DropRecord`](#droprecord). This struct is non-exhaustive.
+
+Related types · [`DropFileFormat`](#dropfileformat) · [`Encoding`](#encoding)
+
+| Member | Meaning |
+| --- | --- |
+| `format: DropFileFormat` | Source format, suitable for namespacing account identifiers. |
+| `encoding: Encoding` | File text encoding, independent of the terminal. |
+| `path: std::path::PathBuf` | Path of the selected file. |
+| `name: String` | Original name decoded without case conversion. |
+| `alias: String` | Original alias or an empty string. |
+| `name_bytes: Vec<u8>` | Exact name bytes. |
+| `alias_bytes: Vec<u8>` | Exact alias bytes. |
+| `id: String` | Opaque source ID, empty when absent. |
+| `number: String` | Original account number as written, empty when absent. |
+| `node: String` | Source node as written. |
+| `connection: String` | Transport specified in the file. |
+| `endpoint: String` | Unadopted endpoint text. |
+
 ## DropFileFormat
 
 Effective source of the session record. Include a wildcard arm when matching.
@@ -455,26 +482,9 @@ Methods · [`allow_blank_account`](DropOptions-allow_blank_account.md) · [`dete
 
 ## DropRecord
 
-Original fields captured before name normalization or session overrides. Changing a public field does not modify the saved launch record.
+Original fields captured before name normalization or session overrides. The immutable fields and the native record are captured together.
 
 Methods · [`baud_rate`](DropRecord-baud_rate.md) · [`detect`](DropRecord-detect.md) · [`find`](DropRecord-find.md) · [`handle`](DropRecord-handle.md) · [`inspect`](DropRecord-inspect.md) · [`read`](DropRecord-read.md) · [`source`](DropRecord-source.md) · [`transport`](DropRecord-transport.md)
-
-Related types · [`DropFileFormat`](#dropfileformat) · [`Encoding`](#encoding)
-
-| Member | Meaning |
-| --- | --- |
-| `format: DropFileFormat` | Source format, suitable for namespacing account identifiers. |
-| `encoding: Encoding` | File text encoding, independent of the terminal. |
-| `path: std::path::PathBuf` | Path of the selected file. |
-| `name: String` | Original name decoded without case conversion. |
-| `alias: String` | Original alias or an empty string. |
-| `name_bytes: Vec<u8>` | Exact name bytes. |
-| `alias_bytes: Vec<u8>` | Exact alias bytes. |
-| `id: String` | Opaque source ID, empty when absent. |
-| `number: String` | Original account number as written, empty when absent. |
-| `node: String` | Source node as written. |
-| `connection: String` | Transport specified in the file. |
-| `endpoint: String` | Unadopted endpoint text. |
 
 ## DropSource
 
@@ -588,6 +598,15 @@ Policy for text that cannot be represented by the selected codec.
 | `Strict (default)` | Return [`Error::Encoding`](#error) on a failed conversion. |
 | `Replace` | Use '?' for outgoing CP437 and U+FFFD for malformed UTF-8 input. |
 
+## EofPolicy
+
+Unix stream behavior after consuming all buffered input.
+
+| Member | Meaning |
+| --- | --- |
+| `ConnectionDefault (default)` | Use normal carrier detection for the selected connection. |
+| `Disconnect` | End the session on EOF even when classified as local. |
+
 ## Error
 
 Failures that the wrapper or native toolkit can positively identify. Include a wildcard arm when matching.
@@ -599,6 +618,8 @@ Related types · [`DropIssue`](#dropissue)
 | `DropFile` | Drop-file discovery or parsing failed before session startup. |
 | `DropFile.kind: crate::DropIssue` | Machine-readable failure category. |
 | `DropFile.detail: &'static str` | Field or operation that failed. |
+| `DropFile.path: std::path::PathBuf` | Selected candidate or original request. |
+| `DropFile.source: Option<io::Error>` | Runtime errno, when available. |
 | `HelpRequested` | The portable argument parser encountered a help flag. Display [`USAGE`](#usage). |
 | `AlreadyInitialized` | The process has already attempted to initialize OpenDoors. |
 | `CallbackPanicked` | A Rust callback panicked and the binding caught it at the native boundary. |
@@ -787,6 +808,8 @@ pub type FrameHook = Box<dyn Fn() + Send + Sync + 'static>;
 
 Effective terminal size and configured pagination. This struct is non-exhaustive.
 
+Methods · [`fits`](Geometry-fits.md)
+
 Related types · [`SizeSource`](#sizesource)
 
 | Member | Meaning |
@@ -951,8 +974,9 @@ Related types · [`DropFileFormat`](#dropfileformat)
 | --- | --- |
 | `format: DropFileFormat` | Detected drop file. |
 | `local: bool` | Effective local caller classification. |
-| `id: String` | Launcher key or original account number, empty if absent. |
-| `number: String` | Original account spelling, empty if absent. |
+| `source_id: String` | Launcher key or original account number, empty if absent. |
+| `source_number: String` | Original account spelling, empty if absent. |
+| `has_source_key: bool` | True for an explicit launcher key, including one equal to the number. |
 
 ## LaunchOverrides
 
@@ -1376,7 +1400,7 @@ Editing and display policy for an individual prompt. The default is silent. This
 | `controls: bool` | Accept controls except NUL in [`Door::read_char`](Door-read_char.md). Remote DEL is extended Delete and is skipped. |
 | `cp437_only: bool` | Skip characters outside CP437 before echo in [`Door::read_char`](Door-read_char.md) only. |
 | `mask: u8` | Printable CP437 echo mask. Zero echoes the input itself. |
-| `cancel: u8` | Character code which cancels the response. Zero disables cancellation. |
+| `cancel: u32` | Character code which cancels the response. Zero disables cancellation. |
 | `deadline: Option<Duration>` | Absolute deadline in [`Door::elapsed`](Door-elapsed.md) time. |
 
 ## Rect

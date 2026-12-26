@@ -18,7 +18,7 @@ class Contract(unittest.TestCase):
         from manual import check_rustdoc
 
         pages = {"types.md": "", "DoorBuilder-local_stdio.md": "",
-                 "DoorBuilder-disconnect_on_eof.md": ""}
+                 "DoorBuilder-disconnect_on_eof.md": "", "DoorBuilder-eof_policy.md": ""}
         with tempfile.TemporaryDirectory() as work:
             with patch.dict(os.environ, CARGO_BUILD_TARGET="x86_64-pc-windows-msvc"):
                 check_rustdoc(Path(work), pages)
