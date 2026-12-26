@@ -16,8 +16,7 @@ deadline across retries so that each call consumes only the remaining budget.
 ## Return value
 
 Elapsed `std::chrono::milliseconds` since native startup, independent of the
-caller’s remaining time. The clock follows wall time. A backward clock adjustment
-cannot reduce the elapsed value already reported.
+caller’s remaining time. The clock is monotonic on Unix and Windows.
 
 ## Errors
 

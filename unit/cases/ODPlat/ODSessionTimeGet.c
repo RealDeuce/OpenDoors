@@ -30,23 +30,19 @@ void utm_ODDOSReadSessionClock(DWORD *days, DWORD *seconds,
 #endif
 
 #ifdef ODPLAT_WIN32
-#define UT_CUSTOM_MOCK_GetSystemTimeAsFileTime
-static ULONGLONG ut_file_times[UT_TIME_READS];
+#define UT_CUSTOM_MOCK_GetTickCount
+static DWORD ut_ticks[UT_TIME_READS];
 
 static void add_read(DWORD seconds, WORD milliseconds)
 {
    UT_ASSERT(ut_read_count < UT_TIME_READS);
-   ut_file_times[ut_read_count++] = (ULONGLONG)seconds * 10000000UL
-      + (ULONGLONG)milliseconds * 10000UL;
+   ut_ticks[ut_read_count++] = seconds * 1000UL + milliseconds;
 }
 
-void WINAPI utm_GetSystemTimeAsFileTime(LPFILETIME time_value)
+DWORD WINAPI utm_GetTickCount(void)
 {
-   ULARGE_INTEGER value;
    UT_ASSERT(ut_read_index < ut_read_count);
-   value.QuadPart = ut_file_times[ut_read_index++];
-   time_value->dwLowDateTime = value.LowPart;
-   time_value->dwHighDateTime = value.HighPart;
+   return ut_ticks[ut_read_index++];
 }
 #endif
 
@@ -63,7 +59,7 @@ static void add_read(DWORD seconds, WORD milliseconds)
 
 int utm_clock_gettime(clockid_t clock_id, struct timespec *time_value)
 {
-   UT_ASSERT_EQ_INT(CLOCK_REALTIME, clock_id);
+   UT_ASSERT_EQ_INT(CLOCK_MONOTONIC, clock_id);
    UT_ASSERT(ut_read_index < ut_read_count);
    *time_value = ut_times[ut_read_index++];
    return(0);
@@ -80,8 +76,7 @@ void utm_ODSessionTimeInitialize(void)
    wODSessionStartMilliseconds = 900;
 #endif
 #ifdef ODPLAT_WIN32
-   ODSessionStartFileTime.QuadPart = (ULONGLONG)100 * 10000000UL
-      + (ULONGLONG)900 * 10000UL;
+   dwODSessionLastTick = 100900;
 #endif
 #ifdef ODPLAT_NIX
    ODSessionStartTime.tv_sec = 100;
@@ -122,6 +117,24 @@ static void calculates_elapsed_time_with_subsecond_borrow(void)
    UT_ASSERT_EQ_UINT(200, milliseconds);
 }
 
+#ifdef ODPLAT_WIN32
+static void survives_tick_wrap_and_subsecond_carry(void)
+{
+   DWORD seconds;
+   WORD milliseconds;
+
+   reset_fixture();
+   dwODSessionLastTick = (DWORD)-100;
+   add_read(0, 750);
+   add_read(0, 950);
+   utt_ODSessionTimeGet(&seconds, &milliseconds);
+   UT_ASSERT_EQ_UINT(0, seconds);
+   UT_ASSERT_EQ_UINT(850, milliseconds);
+   utt_ODSessionTimeGet(&seconds, &milliseconds);
+   UT_ASSERT_EQ_UINT(1, seconds);
+   UT_ASSERT_EQ_UINT(50, milliseconds);
+}
+#else
 static void handles_same_second_and_prebaseline_readings(void)
 {
    DWORD seconds;
@@ -139,10 +152,6 @@ static void handles_same_second_and_prebaseline_readings(void)
 #ifdef ODPLAT_NIX
    ODSessionStartTime.tv_sec = 100;
    ODSessionStartTime.tv_nsec = 100000000L;
-#endif
-#ifdef ODPLAT_WIN32
-   ODSessionStartFileTime.QuadPart = (ULONGLONG)100 * 10000000UL
-      + (ULONGLONG)100 * 10000UL;
 #endif
    add_read(100, 300);
    add_read(99, 990);
@@ -183,6 +192,8 @@ static void clamps_both_kinds_of_backward_correction(void)
    UT_ASSERT_EQ_UINT(1, seconds);
    UT_ASSERT_EQ_UINT(500, milliseconds);
 }
+
+#endif
 
 static void covers_dos_baseline_ordering(void)
 {
@@ -228,8 +239,12 @@ static void initializes_lazily_and_supports_optional_outputs(void)
 
 static const UTTestCase ut_cases[] = {
    {"borrow", calculates_elapsed_time_with_subsecond_borrow},
+#ifdef ODPLAT_WIN32
+   {"wrap and carry", survives_tick_wrap_and_subsecond_carry},
+#else
    {"clock bounds", handles_same_second_and_prebaseline_readings},
    {"backward clamp", clamps_both_kinds_of_backward_correction},
+#endif
    {"DOS ordering", covers_dos_baseline_ordering},
    {"optional outputs", initializes_lazily_and_supports_optional_outputs}
 };

@@ -136,7 +136,7 @@ All entries below belong to `Door`. Assign new settings to writable properties. 
 
 | Operation | Purpose |
 | --- | --- |
-| [`elapsed`](Door-elapsed.md) | Session wall time with millisecond resolution. |
+| [`elapsed`](Door-elapsed.md) | Elapsed session time with millisecond resolution. |
 | [`read_event_until()`](Door-read_event_until.md) | Read through an absolute session deadline. Expired deadlines consume nothing. |
 | [`read_byte()`](Door-read_byte.md) | Read one remote data byte, returning None on timeout. |
 | [`read_byte_event()`](Door-read_byte_event.md) | Read a wire or CP437 byte or an extended key with source information. |

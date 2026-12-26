@@ -10,13 +10,10 @@ void utm_ODDOSReadSessionClock(DWORD *days, DWORD *seconds,
 #endif
 
 #ifdef ODPLAT_WIN32
-#define UT_CUSTOM_MOCK_GetSystemTimeAsFileTime
-void WINAPI utm_GetSystemTimeAsFileTime(LPFILETIME time_value)
+#define UT_CUSTOM_MOCK_GetTickCount
+DWORD WINAPI utm_GetTickCount(void)
 {
-   ULARGE_INTEGER value;
-   value.QuadPart = 123456789UL;
-   time_value->dwLowDateTime = value.LowPart;
-   time_value->dwHighDateTime = value.HighPart;
+   return 123456789UL;
 }
 #endif
 
@@ -24,7 +21,7 @@ void WINAPI utm_GetSystemTimeAsFileTime(LPFILETIME time_value)
 #define UT_CUSTOM_MOCK_clock_gettime
 int utm_clock_gettime(clockid_t clock_id, struct timespec *time_value)
 {
-   UT_ASSERT_EQ_INT(CLOCK_REALTIME, clock_id);
+   UT_ASSERT_EQ_INT(CLOCK_MONOTONIC, clock_id);
    time_value->tv_sec = 123;
    time_value->tv_nsec = 456000000L;
    return(0);
@@ -44,7 +41,7 @@ static void captures_the_platform_baseline_and_resets_output(void)
    UT_ASSERT_EQ_UINT(789, wODSessionStartMilliseconds);
 #endif
 #ifdef ODPLAT_WIN32
-   UT_ASSERT_EQ_UINT(123456789UL, ODSessionStartFileTime.QuadPart);
+   UT_ASSERT_EQ_UINT(123456789UL, dwODSessionLastTick);
 #endif
 #ifdef ODPLAT_NIX
    UT_ASSERT_EQ_UINT(123, ODSessionStartTime.tv_sec);

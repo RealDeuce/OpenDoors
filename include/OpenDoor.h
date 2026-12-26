@@ -1319,7 +1319,7 @@ od_control;
  *    od_set_port()           - Selects a port before initialization
  *    od_chat()               - Manually starts chat mode
  *    od_sleep()              - Yield to other processes
- *    od_get_time()           - Gets elapsed session wall-clock time
+ *    od_get_time()           - Gets elapsed session time
  *    od_is_stream_socket()  - Probes a borrowed inherited handle
  *    od_lock_file()          - Acquires a session-independent file lock
  *    od_unlock_file()        - Releases a session-independent file lock

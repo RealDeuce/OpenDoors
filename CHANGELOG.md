@@ -8,6 +8,9 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Switched the session clock on Unix and Windows to monotonic time for
+  input timestamps, animation and session deadlines. Absolute BBS timestamps
+  still use civil time.
 - Added `opendoors.testing.run_door` for scripted loopback callers,
   transcript checks and simulated disconnects with any door executable.
 - Added Python launcher registration for application argument parsers,

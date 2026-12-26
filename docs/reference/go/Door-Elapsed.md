@@ -10,9 +10,8 @@ func (d *Door) Elapsed() (time.Duration, error)
 
 ## Description
 
-Time starts at native initialization. The clock measures elapsed wall
-time in milliseconds. It can jump forward with a host clock adjustment.
-OpenDoors prevents a backward adjustment from reducing an observed value.
+Time starts at native initialization. The Unix and Windows session clocks
+measure monotonic elapsed time in milliseconds.
 Compute a deadline once and reuse it across calls. Use `TimeRemaining` to
 read the caller’s BBS balance.
 

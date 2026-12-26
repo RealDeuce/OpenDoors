@@ -1,6 +1,6 @@
 # `Door.elapsed` (Python)
 
-Session wall time with millisecond resolution.
+Elapsed session time with millisecond resolution.
 
 ## Synopsis
 
@@ -11,8 +11,8 @@ door.elapsed: timedelta
 ## Description
 
 Use this clock as the time base for absolute input, graphics and reservation
-deadlines. It has millisecond resolution. A forward wall clock jump advances it
-immediately. V6 clamps backward jumps to the last reading.
+deadlines. The Unix and Windows clocks use monotonic time measured
+in milliseconds.
 
 ## Return value
 

@@ -143,7 +143,7 @@ success type shown.
 | [`set_ansi(bool)`](Door-set_ansi.md), [`set_avatar(bool)`](Door-set_avatar.md), [`set_rip(bool)`](Door-set_rip.md), [`set_eight_bit(bool)`](Door-set_eight_bit.md) | `()` after updating a capability. |
 | [`line_settings()`](Door-line_settings.md) | `LineSettings` with port, line rate, peer rate and automatic carrier detection. |
 | [`set_carrier_detection(bool)`](Door-set_carrier_detection.md), [`set_dtr(bool)`](Door-set_dtr.md) | `()` after changing carrier policy or DTR. Lowering DTR can disconnect the caller. |
-| [`elapsed()`](Door-elapsed.md) | Session wall time as a `Duration`, for [input deadlines](Door-read_event_until.md). |
+| [`elapsed()`](Door-elapsed.md) | Elapsed session time as a `Duration`, for [input deadlines](Door-read_event_until.md). |
 | [`connection()`](Door-connection.md) | `Connection::Local`, `Connected` or `Disconnected`. |
 | [`time_remaining()`](Door-time_remaining.md), [`set_time_remaining(Duration)`](Door-set_time_remaining.md) | `TimeRemaining::Finite(Duration)` or `AtMaximum` on read, `()` on write. |
 | [`inactivity()`](Door-inactivity.md), [`set_inactivity(Inactivity)`](Door-set_inactivity.md) | `Inactivity` on read, `()` on write. Construct with [`Inactivity::new(timeout, warning)`](Inactivity-new.md). |

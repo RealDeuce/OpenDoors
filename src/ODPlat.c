@@ -493,7 +493,7 @@ void ODPlatRingBell(void)
 
 
 /* ========================================================================= */
-/* Session-relative wall clock.                                              */
+/* Session-relative clock.                                                   */
 /* ========================================================================= */
 
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
@@ -572,7 +572,7 @@ static void ODDOSReadSessionClock(DWORD *pdwDays, DWORD *pdwSeconds,
 #endif
 
 #ifdef ODPLAT_WIN32
-static ULARGE_INTEGER ODSessionStartFileTime;
+static DWORD dwODSessionLastTick;
 #endif
 #ifdef ODPLAT_NIX
 static struct timespec ODSessionStartTime;
@@ -589,22 +589,17 @@ void ODSessionTimeInitialize(void)
       &dwODSessionStartSeconds, &wODSessionStartMilliseconds);
 #endif
 #ifdef ODPLAT_WIN32
-   {
-      FILETIME FileTime;
-      GetSystemTimeAsFileTime(&FileTime);
-      ODSessionStartFileTime.LowPart = FileTime.dwLowDateTime;
-      ODSessionStartFileTime.HighPart = FileTime.dwHighDateTime;
-   }
+   dwODSessionLastTick = GetTickCount();
 #endif
 #ifdef ODPLAT_NIX
-   clock_gettime(CLOCK_REALTIME, &ODSessionStartTime);
+   clock_gettime(CLOCK_MONOTONIC, &ODSessionStartTime);
 #endif
    dwODSessionLastSeconds = 0;
    wODSessionLastMilliseconds = 0;
    bODSessionTimeInitialized = TRUE;
 }
 
-/* Return elapsed wall-clock time since ODSessionTimeInitialize(). */
+/* Return elapsed time since ODSessionTimeInitialize(). */
 void ODSessionTimeGet(DWORD *pdwSeconds, WORD *pwMilliseconds)
 {
    DWORD dwSeconds = 0;
@@ -659,19 +654,14 @@ void ODSessionTimeGet(DWORD *pdwSeconds, WORD *pwMilliseconds)
 
 #ifdef ODPLAT_WIN32
    {
-      FILETIME FileTime;
-      ULARGE_INTEGER CurrentTime;
-      ULONGLONG ullElapsed;
-
-      GetSystemTimeAsFileTime(&FileTime);
-      CurrentTime.LowPart = FileTime.dwLowDateTime;
-      CurrentTime.HighPart = FileTime.dwHighDateTime;
-      if(CurrentTime.QuadPart >= ODSessionStartFileTime.QuadPart)
-      {
-         ullElapsed = CurrentTime.QuadPart - ODSessionStartFileTime.QuadPart;
-         dwSeconds = (DWORD)(ullElapsed / 10000000UL);
-         wMilliseconds = (WORD)((ullElapsed % 10000000UL) / 10000UL);
-      }
+      /* Unsigned subtraction spans the 32-bit uptime counter wrap.
+       * GetTickCount is available even on the legacy Win32 targets. */
+      DWORD now = GetTickCount();
+      DWORD delta = now - dwODSessionLastTick;
+      DWORD fraction = delta % 1000UL + wODSessionLastMilliseconds;
+      dwODSessionLastTick = now;
+      dwSeconds = dwODSessionLastSeconds + delta / 1000UL + fraction / 1000UL;
+      wMilliseconds = (WORD)(fraction % 1000UL);
    }
 #endif
 
@@ -681,7 +671,7 @@ void ODSessionTimeGet(DWORD *pdwSeconds, WORD *pwMilliseconds)
       time_t Seconds;
       long Nanoseconds;
 
-      clock_gettime(CLOCK_REALTIME, &CurrentTime);
+      clock_gettime(CLOCK_MONOTONIC, &CurrentTime);
       if(CurrentTime.tv_sec > ODSessionStartTime.tv_sec
          || (CurrentTime.tv_sec == ODSessionStartTime.tv_sec
             && CurrentTime.tv_nsec >= ODSessionStartTime.tv_nsec))
@@ -699,7 +689,8 @@ void ODSessionTimeGet(DWORD *pdwSeconds, WORD *pwMilliseconds)
    }
 #endif
 
-   /* A civil-clock correction may move the source backward. Never expose a
+#ifndef ODPLAT_WIN32
+   /* A DOS clock correction may move the source backward. Never expose a
     * decreasing session time to callers. */
    if(dwSeconds < dwODSessionLastSeconds
       || (dwSeconds == dwODSessionLastSeconds
@@ -709,6 +700,7 @@ void ODSessionTimeGet(DWORD *pdwSeconds, WORD *pwMilliseconds)
       wMilliseconds = wODSessionLastMilliseconds;
    }
    else
+#endif
    {
       dwODSessionLastSeconds = dwSeconds;
       wODSessionLastMilliseconds = wMilliseconds;

@@ -1617,7 +1617,7 @@ class Door:
 
     @property
     def elapsed(self) -> timedelta:
-        """Session wall time with millisecond resolution."""
+        """Elapsed session time with millisecond resolution."""
         return self._active.elapsed()
 
     @property

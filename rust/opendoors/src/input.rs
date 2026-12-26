@@ -227,8 +227,8 @@ impl Door {
         crate::backend::notify_hangup();
     }
 
-    /// Millisecond-resolution session wall time since initialization.
-    /// V6 clamps backward clock changes and follows forward jumps.
+    /// Elapsed time since initialization in milliseconds.
+    /// Uses a monotonic clock on Unix and Windows.
     pub fn elapsed(&mut self) -> Result<Duration> {
         self.session.elapsed()
     }

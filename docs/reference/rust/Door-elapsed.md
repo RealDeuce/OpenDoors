@@ -1,6 +1,6 @@
 # `Door::elapsed` (Rust)
 
-Read wall time since the start of session initialization.
+Read elapsed time since the start of session initialization.
 
 ## Synopsis
 
@@ -10,7 +10,7 @@ pub fn elapsed(&mut self) -> Result<Duration>
 
 ## Description
 
-The value has millisecond precision. Forward clock jumps affect it immediately. V6 clamps backward jumps to the last value returned. Use this clock for absolute input deadlines.
+The value has millisecond precision. The Unix and Windows clocks use monotonic time. Use this clock for absolute input deadlines.
 
 ## Errors
 

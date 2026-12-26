@@ -1,6 +1,6 @@
 # `od_get_time()`
 
-Returns elapsed wall-clock time for the current OpenDoors session.
+Returns elapsed time for the current OpenDoors session.
 
 ## Synopsis
 
@@ -16,18 +16,18 @@ start of [`od_init()`](od_init.md). `pdwSeconds` receives whole seconds and
 pointer may be null when that component is not needed, but they may not both
 be null.
 
-This is elapsed civil wall-clock time, not process CPU time. It therefore
-continues to advance while the machine is suspended when the host clock
-accounts for that interval. OpenDoors uses the standard real-time clock on
-Unix-like systems, the system file time on Windows, and the DOS date and time
-services on DOS. The effective resolution is platform dependent; the DOS
-clock normally advances at approximately 55-millisecond intervals.
+Unix uses the monotonic clock and Windows accumulates elapsed uptime
+ticks. Setting the calendar clock forward or backward leaves the session
+clock unchanged on these systems. The Windows counter handles wrap when
+sampled at least once per 49.7 days. Resolution and the treatment of
+system suspend depend on the platform.
 
-Host clock corrections which move time forward are reflected immediately. If
-a correction moves the host clock backward, OpenDoors clamps the result so a
-session time already returned by this function never decreases. The clock
-begins again at zero for a new process session; it is not an absolute date or
-time-of-day value.
+DOS uses the date and time services, normally advancing in roughly 55 ms
+steps. Forward clock corrections advance session time on DOS. A backward
+correction holds the previous value until the clock catches up.
+
+Use this clock for input timestamps and session deadlines. Absolute
+BBSDEV deadlines use civil time.
 
 Calling this function initializes OpenDoors if necessary. Calling it after
 the session has completed follows the ordinary public-entry lifecycle rules.
