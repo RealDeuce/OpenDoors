@@ -237,9 +237,11 @@ corresponding normalized control fields.
 ### `CHAINTXT`
 
 The selected file is `CHAIN.TXT`, traditionally produced by WWIV-family
-systems. It supplies a different subset and textual representation than
-`DOOR.SYS`; check field availability instead of assuming a complete caller
-record.
+systems. Line 8 holds up to eight date characters. Line 16 holds seconds.
+Inspection accepts integer seconds and the writer's space-padded form
+with a `.00` suffix. The [source record](../api/od_get_dropfile_source.md)
+preserves the original text. Startup uses whole minutes and writeback
+converts them back to seconds.
 
 ### `SFDOORSDAT`
 

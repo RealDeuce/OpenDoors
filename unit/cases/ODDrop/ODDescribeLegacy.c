@@ -58,6 +58,22 @@ static void layouts(void)
    utm_strcpy(r.line[7],"1");
    UT_ASSERT(describe(CHAINTXT,30));
    UT_ASSERT_EQ_PTR(r.line[1],launch.info.alias);
+   utm_strcpy(r.line[15], "    2760.00");
+   UT_ASSERT(describe(CHAINTXT,30));
+   UT_ASSERT(!utm_strcmp(r.line[15],"    2760.00"));
+   utm_strcpy(r.line[15], "3600.00");
+   UT_ASSERT(describe(CHAINTXT,30));
+   utm_strcpy(r.line[15], " 120");
+   UT_ASSERT(describe(CHAINTXT,30));
+   utm_strcpy(r.line[15], "  .00");
+   UT_ASSERT(!describe(CHAINTXT,30));
+   utm_strcpy(r.line[15], "120.00x");
+   UT_ASSERT(!describe(CHAINTXT,30));
+   utm_strcpy(r.line[15], "120.50");
+   UT_ASSERT(!describe(CHAINTXT,30));
+   utm_strcpy(r.line[15], "  -60.00");
+   UT_ASSERT(!describe(CHAINTXT,30));
+   utm_strcpy(r.line[15], "1");
    UT_ASSERT(!describe(TRIBBSSYS,20)); /* Real is not a minute balance. */
    utm_strcpy(r.line[6], "1");
    UT_ASSERT(describe(TRIBBSSYS,20));

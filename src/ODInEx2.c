@@ -919,7 +919,7 @@ ODAPIDEF void ODCALL od_exit(INT nErrorLevel, BOOL bTermCall)
          {
             ODTextDropFileWrite(&TextDropFile,"1\n");
          }
-         ODTextDropFileWrite(&TextDropFile,"    %d.00\n",od_control.user_timelimit*60);
+         ODTextDropFileWrite(&TextDropFile,"    %ld.00\n",od_control.user_timelimit*60L);
          ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[3]);
          ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[4]);
          ODTextDropFileWrite(&TextDropFile,"%s",apszDropFileInfo[5]);

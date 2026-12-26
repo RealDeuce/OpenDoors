@@ -8,6 +8,9 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- Fixed CHAIN.TXT round trips. Inspection accepts the writer's padded
+  whole seconds ending in `.00`, startup preserves the full eight-character
+  date and 16-bit builds convert time using long arithmetic.
 - Added a retained Unicode canvas for local editors, operator consoles
   and ANSI callers. Each destination tracks its own changes and can
   use classic or indexed color.

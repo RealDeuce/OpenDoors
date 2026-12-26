@@ -530,7 +530,23 @@ static BOOL ODDescribeLegacy(tODLaunch *launch)
    if(layouts[i].level && !ODParseOpenHandle(r->line[layouts[i].level - 1], &n))
       return FALSE;
    launch->issue = "time";
-   if(!ODParseOpenHandle(r->line[layouts[i].time - 1], &n)) return FALSE;
+   out = r->line[layouts[i].time - 1];
+   if(info->format == CHAINTXT)
+   {
+      /* Validate the writer's padded seconds without changing the saved
+       * field. Only DORINFO needs the scratch buffer for a joined name. */
+      char *fraction;
+      while(*out == ' ') ++out;
+      strcpy(r->name, out);
+      out = r->name;
+      fraction = strchr(out, '.');
+      if(fraction)
+      {
+         if(strcmp(fraction, ".00")) return FALSE;
+         *fraction = 0;
+      }
+   }
+   if(!ODParseOpenHandle(out, &n)) return FALSE;
    if(info->format == DORINFO1)
    {
       launch->issue = "system name";

@@ -1616,6 +1616,7 @@ static void reads_chain_and_each_required_line_failure(void)
    utt_od_init();
    UT_ASSERT_EQ_UINT(0, ut_wildcat_calls);
    UT_ASSERT_EQ_INT(CHAINTXT, od_control.od_info_type);
+   UT_ASSERT(!utm_strcmp(od_control.user_lastdate, "01-01-99"));
    UT_ASSERT_EQ_UINT(65535U, od_control.user_screenwidth);
    UT_ASSERT(utm_strcmp("Handle", od_control.user_handle) == 0);
    UT_ASSERT_EQ_INT(60, od_control.user_timelimit);
@@ -1626,7 +1627,11 @@ static void reads_chain_and_each_required_line_failure(void)
 
    prepare_chain();
    ut_set_line(29, "N,7,1\n");
+   ut_set_line(7, "short\r\n");
+   ut_set_line(15, "43200.00\n");
    utt_od_init();
+   UT_ASSERT(!utm_strcmp(od_control.user_lastdate, "short"));
+   UT_ASSERT_EQ_INT(720, od_control.user_timelimit);
    UT_ASSERT_EQ_UINT(1, ut_set_user_8bit_calls);
    UT_ASSERT_EQ_INT(FALSE, ut_set_user_8bit_value);
 

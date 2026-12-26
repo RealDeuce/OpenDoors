@@ -83,6 +83,20 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
          (doorway_marker && strcmp(written->endpoint, "-1"))) return 0;
       od_free_dropfile(written);
    }
+   if(type == CHAINTXT)
+   {
+      const tODCaller *written;
+      tODDropSource source;
+      const char *issue = od_inspect_dropfile(name, type, &written);
+      if(issue)
+      {
+         fprintf(stderr, "%s: reinspection failed on %s\n", name, issue);
+         return 0;
+      }
+      if(!od_get_dropfile_source(written, &source) || !source.seconds ||
+         strcmp(source.seconds, "    2760.00")) return 0;
+      od_free_dropfile(written);
+   }
    fprintf(stderr, "%s: shut down\n", name);
    return(1);
 }
@@ -120,13 +134,23 @@ static int TestChain(void)
 {
    static const char *const lines[] = {
       "17", "Fixture Alias", "Fixture Caller", "N0CALL", "unused", "M",
-      "unused", "01-02-24", "100", "30", "42", "0", "0", "1", "0",
-      "3600", "unused", "unused", "unused", "KB", "0", "unused",
+      "unused", "01/01/80", "100", "30", "42", "0", "0", "1", "0",
+      "2760", "unused", "unused", "unused", "KB", "0", "unused",
       "secret", "unused", "unused", "unused", "unused", "unused", "unused",
       "N,8,1"
    };
-   return(WriteLines("chain.txt", lines, sizeof(lines) / sizeof(lines[0])) &&
-      RunDropFile("chain.txt", CHAINTXT, "Fixture Caller", TRUE));
+   FILE *file;
+   char line[256];
+   int i;
+   if(!WriteLines("chain.txt", lines, sizeof(lines) / sizeof(lines[0])) ||
+      !RunDropFile("chain.txt", CHAINTXT, "Fixture Caller", TRUE)) return 0;
+   file = fopen("chain.txt", "r");
+   if(!file) return 0;
+   for(i = 0; i < 8; ++i)
+      if(!fgets(line, sizeof(line), file)) { fclose(file); return 0; }
+   fclose(file);
+   line[strcspn(line, "\r\n")] = 0;
+   return !strcmp(line, "01/01/80");
 }
 
 static int TestSfdoors(void)

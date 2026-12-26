@@ -1,4 +1,5 @@
 #include "../output_mock.h"
+#include <stdarg.h>
 #define UT_CUSTOM_MOCK_ODComCarrier
 #define UT_CUSTOM_MOCK_ODComClose
 #define UT_CUSTOM_MOCK_ODComFree
@@ -167,8 +168,23 @@ BOOL ODCALL utm_ODDropFileClose(tODDropFileWriter *writer) { (void)writer; retur
 BOOL ODCALL utm_ODDropFileWrite(tODDropFileWriter *writer, const void *data, size_t size)
 { (void)writer; (void)data; (void)size; return(TRUE); }
 static void utm_ODDropFileRecordWriteFailure(tODDropFileWriter *writer) { writer->nErrorCode = ERR_GENERALFAILURE; }
+static unsigned chain_line;
 void utm_ODTextDropFileWrite(tODDropFileWriter *writer, const char *format, ...)
-{ (void)writer; (void)format; }
+{
+   va_list ap;
+   (void)writer;
+   if(od_control.od_info_type == CHAINTXT && ++chain_line == 16)
+   {
+      /* Even 720 minutes in seconds exceeds a 16-bit int. */
+      UT_ASSERT(!strcmp(format, "    %ld.00\n"));
+      if(!strcmp(format, "    %ld.00\n"))
+      {
+         va_start(ap, format);
+         UT_ASSERT(va_arg(ap, long) == 43200L);
+         va_end(ap);
+      }
+   }
+}
 INT utm_ODWriteExitInfoPrimitive(FILE *file, INT count)
 { (void)file; (void)count; return(ut_primitive_write); }
 void utm_ODProcessExit(INT code) { (void)code; ++ut_process_exit_calls; }
@@ -576,7 +592,12 @@ static void covers_text_drop_file_formats(void)
    reset_exit(); od_control.od_info_type = SFDOORSDAT; od_control.od_noexit = TRUE;
    ut_drop_open = TRUE; ut_drop_info[15][0] = 'X';
    od_control.user_rip = FALSE; od_control.user_wantchat = FALSE; utt_od_exit(7, FALSE);
-   run_text(CHAINTXT);
+   chain_line = 0;
+   reset_exit(); od_control.od_info_type = CHAINTXT; od_control.od_noexit = TRUE;
+   od_control.baud = 9600; dwFileBPS = 9600; od_control.user_ansi = TRUE;
+   od_control.user_timelimit = 720;
+   ut_drop_open = TRUE; utt_od_exit(7, FALSE);
+   UT_ASSERT_EQ_UINT(30, chain_line);
    reset_exit(); od_control.od_info_type = CHAINTXT; od_control.od_noexit = TRUE;
    ut_drop_open = TRUE; utt_od_exit(7, FALSE);
    reset_exit(); od_control.od_info_type = CHAINTXT; od_control.od_noexit = TRUE;

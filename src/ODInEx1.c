@@ -2522,7 +2522,9 @@ read_dorinfox:
           if(ODLegacyGets((char *)apszDropFileInfo[1],80,pfDropFile)==NULL) goto DropFileFail;
 
           if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          safe_strcpy(od_control.user_lastdate,szIFTemp,8);
+          szIFTemp[strcspn(szIFTemp, "\r\n")] = '\0';
+          safe_strcpy(od_control.user_lastdate, szIFTemp,
+             sizeof(od_control.user_lastdate));
 
           if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
           od_control.user_screenwidth=(WORD)atol(szIFTemp);
@@ -2545,8 +2547,7 @@ read_dorinfox:
           if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;    /* non-zero if remote */
 
           if(ODLegacyGets(szIFTemp,255,pfDropFile)==NULL) goto DropFileFail;
-          od_control.user_timelimit=atoi(szIFTemp);
-          od_control.user_timelimit/=60;
+          od_control.user_timelimit = (INT16)(atol(szIFTemp) / 60L);
 
           if(ODLegacyGets((char *)apszDropFileInfo[3],80,pfDropFile)==NULL) goto DropFileFail;
 
