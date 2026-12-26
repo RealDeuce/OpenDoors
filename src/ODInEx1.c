@@ -471,6 +471,7 @@ ODAPIDEF BOOL ODCALL od_set_overrides(WORD fields)
       DWORD_PTR id = od_control.od_open_handle;
       if(!id || id == (DWORD_PTR)-1) goto invalid;
 #ifdef ODPLAT_NIX
+      if((od_control.od_disable & DIS_REMOTE_STDIO) && od_control.od_use_socket) goto invalid;
       if(id > (DWORD_PTR)INT_MAX || (!od_control.od_use_socket && id >= 1024))
          goto invalid;
 #endif
@@ -1783,6 +1784,18 @@ ODAPIDEF void ODCALL od_init_from(const tODCaller *caller)
    {
       od_control.od_error = ERR_PARAMETER;
       return;
+   }
+   if((od_control.od_disable & DIS_REMOTE_STDIO) &&
+      !(odOverrides.fields & OD_OVERRIDE_CONNECTION))
+   {
+      tODTransport transport;
+      if(!od_get_dropfile_transport(caller, &transport) ||
+         transport.method == OD_TRANSPORT_TELNET ||
+         transport.method == OD_TRANSPORT_SOCKET)
+      {
+         od_control.od_error = ERR_PARAMETER;
+         return;
+      }
    }
    if(!od_set_dropfile_path(caller->path)) return;
    if(!od_set_overrides(OD_OVERRIDE_DROP)) return;

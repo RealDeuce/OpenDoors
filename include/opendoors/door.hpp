@@ -621,6 +621,7 @@ private:
 
 class door_builder {
     launch_overrides cli_, explicit_;
+    bool local_stdio_{};
 
     static void validate_source(const launch_overrides& v)
     {
@@ -629,7 +630,7 @@ class door_builder {
             throw error(errc::invalid_argument, "terminal dimensions");
         if (v.graphics && (*v.graphics < graphics_mode::off || *v.graphics > graphics_mode::rip))
             throw error(errc::invalid_argument, "graphics");
-        if ((v.local && (v.socket || v.handle)) ||
+        if ((v.local && (v.socket || v.handle || v.drop)) ||
             (v.socket && v.handle))
             throw error(errc::invalid_argument, "conflicting connections");
         if (v.socket || v.handle) {
@@ -649,6 +650,7 @@ class door_builder {
         auto v = cli_;
         const auto& o = explicit_;
         if (o.local) {
+            v.drop.reset();
             v.socket.reset();
             v.handle.reset();
             v.local = true;
@@ -671,7 +673,8 @@ class door_builder {
         if (o.silent) v.silent = o.silent;
         if (o.charset) v.charset = o.charset;
         if (o.fallback) v.fallback = o.fallback;
-        if (o.drop) v.drop = o.drop;
+        if (o.drop) { v.drop = o.drop; v.local = false; }
+        if (local_stdio_ && v.socket) throw error(errc::invalid_argument, "local stdio with socket");
         return v;
     }
 
@@ -805,6 +808,8 @@ public:
             return *this;
         }
         auto prepared = detail::replacement(tag, value, encoding::cp437, options_.policy);
+        if constexpr (std::is_same_v<Tag, std::remove_const_t<decltype(fields::disable)>>)
+            local_stdio_ = (prepared & DIS_REMOTE_STDIO) != 0;
         // V6 initializes both timeout fields unconditionally. Merge explicit
         // assignments into the policy so the pair is validated before open.
         if constexpr (std::is_same_v<Tag, std::remove_const_t<decltype(fields::inactivity)>> ||
@@ -994,6 +999,11 @@ public:
     {
         auto record = caller.record_;
         if (!record) throw error(errc::invalid_argument, "empty drop record");
+        auto v = resolved();
+        if (v.local || v.drop) throw error(errc::invalid_argument, "conflicting drop record");
+        if (local_stdio_ && !v.handle &&
+            (caller.transport() == drop_transport::telnet || caller.transport() == drop_transport::socket))
+            throw error(errc::invalid_argument, "local stdio with socket transport");
         return door(prepare(), record.get());
     }
 

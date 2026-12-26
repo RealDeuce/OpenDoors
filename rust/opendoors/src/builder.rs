@@ -271,12 +271,13 @@ impl DoorBuilder {
             _ => None,
         };
         if o.local {
-            if endpoint.is_some() {
+            if endpoint.is_some() || o.drop_file.is_some() {
                 return Err(Error::InvalidParameter("conflicting node and connection"));
             }
             v.local = true;
+            v.drop_file = None;
             v.inherited = None;
-        } else if endpoint.is_some() {
+        } else if endpoint.is_some() || o.drop_file.is_some() {
             v.local = false;
         }
         v.username = o.username.or(v.username.take());
@@ -330,6 +331,24 @@ impl DoorBuilder {
                 v.drop_file.clone_from(&self.drop_file);
             }
             v.node = self.node;
+        }
+        if self.record.is_some() && (v.local || v.drop_file.is_some()) {
+            return Err(Error::InvalidParameter("conflicting drop record"));
+        }
+        #[cfg(unix)]
+        if self.local_stdio == Some(true) {
+            let method = self.record.as_ref().map(crate::DropRecord::transport);
+            if matches!(self.endpoint, Some(Endpoint::Socket(_)))
+                || matches!(v.inherited, Some((_, true)))
+                || (self.endpoint.is_none()
+                    && v.inherited.is_none()
+                    && matches!(
+                        method,
+                        Some(crate::DropTransport::Telnet | crate::DropTransport::Socket)
+                    ))
+            {
+                return Err(Error::InvalidParameter("local stdio with socket transport"));
+            }
         }
         self.silent = v.silent.unwrap_or(self.silent);
         self.encoding = v.encoding.or(self.encoding);
@@ -497,4 +516,36 @@ fn number(value: OsString, min: u16, max: u16) -> Result<u16> {
         .and_then(|s| s.parse().ok())
         .filter(|n| (min..=max).contains(n))
         .ok_or(Error::InvalidParameter("numeric option"))
+}
+
+#[cfg(test)]
+mod launch_tests {
+    use super::*;
+    #[test]
+    fn resolution_precedes_claim() {
+        let mut policy = LaunchOverrides::default();
+        policy.local = true;
+        let config = DoorBuilder::default()
+            .args(["--drop", "other.sys"])
+            .unwrap()
+            .overrides(policy)
+            .resolve()
+            .unwrap();
+        assert!(config.local && config.launcher.drop_file.is_none());
+    }
+    #[cfg(unix)]
+    #[test]
+    fn reject_local_telnet_before_claim() {
+        let f = std::env::temp_dir().join(format!("od-telnet-{}", std::process::id()));
+        std::fs::write(&f, b"2\n7\n57600\nBBS\n17\nAda\nAda\n42\n60\n1\n3\n").unwrap();
+        let record = crate::DropRecord::read(&f, crate::DropFileFormat::Door32).unwrap();
+        std::fs::remove_file(f).unwrap();
+        assert!(matches!(
+            DoorBuilder::default()
+                .drop_record(record)
+                .local_stdio(true)
+                .resolve(),
+            Err(Error::InvalidParameter(_))
+        ));
+    }
 }

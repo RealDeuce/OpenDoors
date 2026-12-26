@@ -258,3 +258,23 @@ func TestLocalEncoding(t *testing.T) {
 		})
 	}
 }
+
+func TestExplicitLaunchPriority(t *testing.T) {
+	for _, local := range []bool{false, true} {
+		cfg := ConfigEx{Config: Config{Local: !local}}
+		args := []string{"--local=false"}
+		if local {
+			args = []string{"--drop", "lower.sys"}
+			cfg.Overrides.Local = true
+		}
+		fs := flag.NewFlagSet("door", flag.ContinueOnError)
+		cfg.RegisterFlags(fs)
+		if err := fs.Parse(args); err != nil {
+			t.Fatal(err)
+		}
+		c, v, err := cfg.resolve()
+		if err != nil || c.Local != local || v.DropFile != "" || c.DropFile != "" {
+			t.Errorf("%v resolved to %+v %+v %v", args, c, v, err)
+		}
+	}
+}

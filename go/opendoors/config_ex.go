@@ -45,6 +45,8 @@ type LaunchOverrides struct {
 	Silent                      *bool
 	Handle, Socket              uintptr
 	Local                       bool
+	LocalSet                    bool // Explicit false when set with Local false. Local true is always explicit.
+	LocalStdio                  bool // Classify Unix stdio as local without discarding the caller.
 	DropFile                    string
 	Node                        *uint16
 	Encoding                    Encoding
@@ -192,7 +194,7 @@ func (v LaunchOverrides) validate() error {
 	if v.Columns != nil && *v.Columns == 0 || v.Rows != nil && *v.Rows == 0 {
 		return ErrInvalidParameter
 	}
-	if v.Graphics > GraphicsRIP || v.Local && (v.Handle != 0 || v.Socket != 0) {
+	if v.Graphics > GraphicsRIP || v.Local && (v.Handle != 0 || v.Socket != 0 || v.DropFile != "") {
 		return ErrInvalidParameter
 	}
 	if d := v.TimeLeft; d != nil && (*d < 0 || *d > 32767*time.Minute || *d%time.Minute != 0) {
@@ -212,13 +214,25 @@ func (cfg ConfigEx) resolve() (Config, LaunchOverrides, error) {
 		}
 	}
 	if o.Local {
-		v.Local, v.Socket, v.Handle = true, 0, 0
+		v.Local, v.LocalSet, v.Socket, v.Handle, v.DropFile = true, true, 0, 0, ""
+	} else if o.LocalSet || o.DropFile != "" {
+		v.Local, v.LocalSet = false, o.LocalSet
 	}
 	v.Node = cmp.Or(o.Node, v.Node)
 	if o.Socket != 0 || o.Handle != 0 {
 		v.Socket, v.Handle, v.Local = o.Socket, o.Handle, false
 	}
 	v.DropFile = cmp.Or(o.DropFile, v.DropFile)
+	v.LocalStdio = o.LocalStdio
+	if v.LocalStdio {
+		method := cfg.Record.Transport()
+		if runtime.GOOS == "windows" || v.Socket != 0 || (v.Handle == 0 && (method == TransportTelnet || method == TransportSocket)) {
+			return c, v, ErrInvalidParameter
+		}
+	}
+	if cfg.Record != nil && (v.Local || v.DropFile != "") {
+		return c, v, ErrInvalidParameter
+	}
 	if v.Node != nil && *v.Node == 0 && (v.Socket != 0 || v.Handle != 0) {
 		v.Node = new(uint16(1))
 	}
@@ -237,7 +251,7 @@ func (cfg ConfigEx) resolve() (Config, LaunchOverrides, error) {
 
 	if v.Local || v.Node != nil && *v.Node == 0 {
 		c.Local, c.DropFile = true, v.DropFile
-	} else if v.DropFile != "" || v.Socket != 0 || v.Handle != 0 {
+	} else if v.LocalSet || v.DropFile != "" || v.Socket != 0 || v.Handle != 0 {
 		c.Local = false
 	}
 	c.DropFile = cmp.Or(v.DropFile, c.DropFile)
@@ -301,6 +315,9 @@ func (cfg ConfigEx) RunWith(options Setup, fn func(*Door) error) error {
 func (v LaunchOverrides) apply(policy EncodingErrors) error {
 	var mask uint16
 	err := updateSettings(policy, true, func(s *Settings) error {
+		if v.LocalStdio {
+			s.Options.Disabled |= DisableRemoteStdio
+		}
 		if v.Local {
 			mask |= native.OverrideLocal
 		}

@@ -72,7 +72,7 @@ func (cfg *Config) registerFlags(fs *flag.FlagSet, args *LaunchOverrides) {
 		localFlag = v
 		cfg.Local = v || nodeZero
 		if args != nil {
-			args.Local = v
+			args.Local, args.LocalSet = v, true
 			if v {
 				args.DropFile = ""
 			}
@@ -90,7 +90,7 @@ func (cfg *Config) registerFlags(fs *flag.FlagSet, args *LaunchOverrides) {
 		cfg.Local = nodeZero
 		cfg.DropFile = arg
 		if args != nil {
-			args.Local, args.DropFile = false, arg
+			args.Local, args.LocalSet, args.DropFile = false, false, arg
 		}
 		return nil
 	}

@@ -117,6 +117,12 @@ static void snapshots(void)
    UT_ASSERT(odOverrides.fields & OD_OVERRIDE_NODE);
    UT_ASSERT_EQ_INT(9, odOverrides.node);
 #ifdef ODPLAT_NIX
+   od_control.od_disable = DIS_REMOTE_STDIO;
+   od_control.od_use_socket = TRUE;
+   UT_ASSERT(!utt_od_set_overrides(OD_OVERRIDE_CONNECTION));
+   od_control.od_use_socket = FALSE;
+   UT_ASSERT(utt_od_set_overrides(OD_OVERRIDE_CONNECTION));
+   od_control.od_disable = 0;
    od_control.od_open_handle = 1024;
    UT_ASSERT(!utt_od_set_overrides(OD_OVERRIDE_CONNECTION));
    od_control.od_use_socket = TRUE;
