@@ -377,6 +377,17 @@ impl Drop for SavedCaller {
 }
 
 impl SavedCaller {
+    #[cfg(unix)]
+    pub(crate) fn local_stdio_compatible(
+        path: Option<&std::path::Path>,
+        explicit: bool,
+    ) -> Result<bool> {
+        let path = path.map(text::path_bytes).transpose()?.unwrap_or_default();
+        let filename = std::ffi::CString::new(path).map_err(|_| Error::InvalidParameter("path"))?;
+        // SAFETY: The filename stays alive for the synchronous inspection.
+        Ok(unsafe { sys::od_local_stdio_compatible(filename.as_ptr(), explicit.into()) != 0 })
+    }
+
     pub(crate) fn transport(&self) -> (crate::DropTransport, Option<usize>, Option<u32>) {
         use crate::DropTransport;
         let mut out = std::mem::MaybeUninit::uninit();

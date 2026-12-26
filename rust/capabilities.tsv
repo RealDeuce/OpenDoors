@@ -65,6 +65,7 @@ mapped	od_reserve_configure	DoorBuilder::registry	services.rs	Shared registry pa
 mapped	od_reserve_request od_reserve_wait od_reserve_wait_until od_reserve_end	Door::with_reservation Door::request_reservation Reservation::poll Reservation::wait Reservation::wait_timeout Reservation::wait_until Reservation::door Reservation::end	services.rs	Borrowed ticket retains queue position on timeout, explicit cancellation and automatic release
 mapped	od_control od_control_get	Door::user Door::system Door::terminal	caller.rs	Exclusive session access through typed operations tracked per control field
 mapped	od_get_user_id	Door::user	caller.rs	Opaque caller identifier
+mapped	od_local_stdio_compatible	DoorBuilder::local_stdio	policy.rs	Transport preflight
 mapped	od_get_launch_info_ex od_get_launch_info	Door::launch_info	caller.rs	Original account and launch classification
 mapped	user_password user_logonpassword user_pwd_crc user_logon_pwd_crc	Door::user Door::edit_user Secret::new Secret::expose	caller.rs	Explicit private password bytes and signed CRC fields, redacted diagnostics
 mapped	user_name user_location user_dataphone user_homephone user_lasttime user_lastdate user_attribute user_flags user_net_credit user_account_credit	Door::user Door::edit_user	caller.rs	Owned caller snapshot and validated changes, persistence depends on drop file

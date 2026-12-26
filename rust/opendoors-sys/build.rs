@@ -228,6 +228,7 @@ const REQUIRED_SYMBOLS: &[&str] = &[
     "od_effective_time",
     "od_get_launch_info",
     "od_get_launch_info_ex",
+    "od_local_stdio_compatible",
     "od_sample_time",
     "od_set_door_messages",
     "od_clear_door_deadline",

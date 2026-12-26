@@ -335,19 +335,22 @@ impl DoorBuilder {
         if self.record.is_some() && v.local {
             return Err(Error::InvalidParameter("conflicting drop record"));
         }
+        if self.record.is_some() {
+            self.local = false;
+        }
         #[cfg(unix)]
         if self.local_stdio == Some(true) {
-            let mut method = self.record.as_ref().map(crate::DropRecord::transport);
-            if method.is_none() && self.endpoint.is_none() && v.inherited.is_none() {
-                // Preserve native acceptance of legacy files outside strict inspection.
-                if let Some(path) = &self.drop_file {
-                    if let Ok(record) = crate::DropOptions::default()
-                        .allow_blank_account(true)
-                        .detect(path, None)
-                    {
-                        method = Some(record.transport());
-                    }
-                }
+            let method = self.record.as_ref().map(crate::DropRecord::transport);
+            if method.is_none()
+                && self.endpoint.is_none()
+                && v.inherited.is_none()
+                && (!self.local || self.drop_file.is_some())
+                && !backend::SavedCaller::local_stdio_compatible(
+                    self.drop_file.as_deref(),
+                    v.drop_file.is_some(),
+                )?
+            {
+                return Err(Error::InvalidParameter("local stdio with socket transport"));
             }
             if matches!(self.endpoint, Some(Endpoint::Socket(_)))
                 || matches!(v.inherited, Some((_, true)))

@@ -7,7 +7,7 @@ pub const OD_HAS_DROP_INSPECTION: u32 = 1;
 pub const OD_HAS_INCREMENTAL_INPUT: u32 = 1;
 pub const OD_HAS_TERMINAL_GEOMETRY: u32 = 1;
 pub const OD_HAS_FILE_LOCK: u32 = 1;
-pub const OD_API_REVISION: u32 = 4;
+pub const OD_API_REVISION: u32 = 5;
 pub const OD_BITMAP_MOUSE_LEFT: u32 = 1;
 pub const OD_BITMAP_MOUSE_MIDDLE: u32 = 2;
 pub const OD_BITMAP_MOUSE_RIGHT: u32 = 4;
@@ -1236,6 +1236,12 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     pub fn od_get_dropfile_source(caller: *const tODCaller, source: *mut tODDropSource) -> BOOL;
+}
+unsafe extern "C" {
+    pub fn od_local_stdio_compatible(
+        path: *const ::std::os::raw::c_char,
+        explicitPath: BOOL,
+    ) -> BOOL;
 }
 unsafe extern "C" {
     pub fn od_get_dropfile_transport(
