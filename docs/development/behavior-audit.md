@@ -9,6 +9,23 @@ This audit covers the unreleased 6.5.0 checkout. The starting examples are
 Iron Ox (Rust), Sherlock (Go), Potshop (Python) and BBSGolf32 (C++).
 The fixtures are synthetic. Running them requires neither game sources nor a BBS.
 
+## Trials of c6120e2
+
+All four doors passed their ordinary FreeBSD trials. Sherlock found that
+a legacy local configuration could still select a drop file. Potshop
+observed a spurious empty key for DOORDROP. Iron Ox found intermittent
+loss of the last command on a Telnet half-close. Golf demonstrated that
+the C++ SDK probe accepted stale binding headers.
+
+The [revision 4 regressions](roadmap-6.5.md#sdk-revision-4) cover those
+reports. The native and installed C++ suites passed 177 and 92 cases.
+The native Telnet test also passed 50 repetitions at each of two baud
+settings. The SDK probe accepted matching files and rejected revision 3,
+stale C++ headers, a stale C header and a stale library in separate builds.
+The FreeBSD headless comparison passed 318 checks. The new Rust loopback
+test failed on Telnet with revision 3 and passed on Telnet and raw
+sockets with revision 4. The next consumer trials are pending.
+
 ## Trials of 7c4370f
 
 All four ports reported successful ordinary sessions on FreeBSD. The edge
@@ -17,7 +34,7 @@ collision. Golf admitted a lower-priority caller through an inaccessible
 symlink. Iron Ox lost an interrupted UTF-8 key after a kernel poll.
 Sherlock reproduced local choice conflicts and a pending LF after
 cancellation. The [revision 3 regressions](roadmap-6.5.md#sdk-revision-3)
-track the upstream checks. The next consumer trials are pending.
+track the upstream checks.
 
 On FreeBSD the headless comparison passed all 318 checks, including
 285 session scenarios and five example doors. The native and installed

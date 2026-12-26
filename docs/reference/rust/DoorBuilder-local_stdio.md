@@ -18,7 +18,10 @@ The updated builder. The last choice wins.
 
 ## Errors
 
-A conflicting connection can fail during native startup.
+Known conflicts, including a saved Telnet record, return
+`Error::InvalidParameter` before native initialization. A path may
+change or fail inspection. A conflict first detected during native
+startup can still terminate the process.
 
 ## Example
 

@@ -8,6 +8,14 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- SDK revision 4 restores standalone Go `Config` launches with a drop path.
+  Use `LaunchOverrides.Mode` for explicit `ConfigEx` launcher selection.
+- Added `od_get_launch_info_ex` for explicit key provenance. DOORDROP callers
+  without a key now use the original number when available.
+- Drain queued and replayed input before automatic carrier loss on an
+  orderly Telnet or raw socket close.
+- C++ inspected records support copy and move assignment with read-only
+  accessors. The installed SDK probe checks the independent C++ revision.
 - SDK revision 3 preserves 254-byte account fields and comma continuations.
   Unix discovery stops on an inaccessible preferred caller, including
   symlinks. Detailed inspection returns the path and available system error.

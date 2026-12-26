@@ -194,8 +194,8 @@ sending, and `None` as the last reply to disconnect. Include any needed CR
 or LF in the reply. The transcript contains raw bytes from the door, including
 terminal escapes and echoed input. The harness performs no Telnet negotiation.
 
-Names and IDs must be nonempty single-line text without surrounding
-whitespace. For BBSDEV the default ID is `ID-` followed by the node. Node and dimensions
+Use single-line names and IDs without surrounding whitespace. Names
+must be nonempty. Only DOOR32 accepts an empty ID. For BBSDEV the default ID is `ID-` followed by the node. Node and dimensions
 range from 1 through 65535. Security ranges from 0 through 65535. Choose
 `IBM437` or `UTF-8` for the terminal. The record itself uses UTF-8.
 

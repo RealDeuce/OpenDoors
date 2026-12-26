@@ -7,7 +7,7 @@ Read a bounded signed 32-bit integer.
 ```python
 door.read_int(minimum: int, maximum: int, *, default=None, invalid=None,
               invalid_fg=None, invalid_bg=Color.BLACK,
-              echo=False, newline=False, edit=True, cancel=0, deadline=None) -> int | None
+              echo=False, newline=False, edit=True, cancel: int | str = 0, deadline=None) -> int | None
 ```
 
 ## Description
@@ -28,7 +28,9 @@ The previous input attribute is restored before the next attempt. A plain
 caller receives the same literal message. A nonblack background requires
 a foreground.
 
-Use a `timedelta` in session time for `deadline` and a character code for `cancel`.
+Use a `timedelta` in session time for `deadline`. Set `cancel` to one
+Unicode character or its integer code point. For example, `cancel="q"`
+and `cancel=113` are equivalent. Zero disables cancellation.
 
 ## Return value
 

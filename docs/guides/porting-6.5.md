@@ -4,10 +4,36 @@ Build the library and bindings from the same checkout. These additions are
 under **Unreleased**. The version files still say 6.4.0. An older installed
 library lacks the new entry points.
 
-For the next trial, use SDK revision 3 and the matching library. Compare
-against `7c4370fcfdba` with disposable copies of the same caller records.
+For the next trial, use SDK revision 4 and the matching library. Compare
+against `c6120e275a20` with disposable copies of the same caller records.
 Test normal exit and disconnect. Record unexpected changes to both the
 caller transcript and the returned file.
+
+## Updating from SDK revision 3
+
+Use clean, separate builds for the two revisions. The released 6.4.0
+interfaces remain available. Two development interfaces have changed.
+
+* **Sherlock** — replace `LaunchOverrides.Local` and `LocalSet` with
+  `Mode`. The zero value is `LaunchInherit`. Set `LaunchDiscover` to clear
+  a standalone default, or `LaunchStandalone` to ignore a lower-priority
+  path or endpoint. Verify legacy `Config{Local: true}` ignores both a
+  valid and a missing path, including at a numbered node. Check deferred
+  cleanup runs. Use `ConfigEx` for explicit node zero plus a drop file.
+* **BBSGolf32** — change inspected field reads such as `record.name`
+  to `record.name()`. Assign a second record to a populated optional and
+  check the saved identity during launch. Use the [C++ SDK probe](cpp.md#build-hello)
+  and try stale C++ headers with matching revision 4 C files.
+* **Potshop** — compare direct and inspected DOORDROP startup with
+  USER_NUMBER=42 alone, neither field, and USER_KEY=42 with the same
+  number. Expect source IDs "42", "", "42" and key flags false, false,
+  true. Check legacy IDs separately. C callers can request the flag
+  alone with [the extended launch query](../reference/api/od_get_launch_info_ex.md).
+* **Iron Ox** — on a DOOR32 type-2 socket send `xq` and immediately
+  half-close the peer's write side. Poll between reads. Check both keys
+  arrive once and automatic carrier loss follows the last key if the
+  door stays open. Compare a raw socket, Unix stdio and the
+  [incomplete UTF-8 case](../reference/rust/DoorBuilder-eof_policy.md).
 
 ## Updating from SDK revision 2
 
@@ -25,7 +51,7 @@ unchanged. Check [`OD_API_REVISION`](../reference/constants/general.md#od_api_re
   large account numbers. Inspected names preserve original spelling.
   The active user’s name bytes can reflect formatting and subsequent edits.
 * Treat an inspected record as read-only. Go uses accessors such as
-  `record.Name()` and `record.Number()`. C++ fields are const and Rust
+  `record.Name()` and `record.Number()`. C++ uses `record.name()` and `record.number()`. Rust
   exposes borrowed fields through `Deref`. Use explicit overrides for
   intentional changes. You can inspect a command-line path and launch
   from that record. The saved contents take precedence.
@@ -83,7 +109,7 @@ launch returns an error before a later valid launch.
 
 Inspect TriBBS ports `00` and `01`. Expect local and serial respectively,
 with the original endpoint spelling. On Unix use
-[`disconnect_on_eof(true)`](../reference/rust/DoorBuilder-disconnect_on_eof.md)
+[`eof_policy(EofPolicy::Disconnect)`](../reference/rust/DoorBuilder-eof_policy.md)
 alongside local stdio for a type-1 raw socket. Send a last key, then close
 the peer's write side. Expect the key before carrier-loss shutdown. Repeat
 with the option omitted and confirm the local session remains active.

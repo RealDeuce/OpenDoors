@@ -268,7 +268,7 @@ impl DropRecord {
         self.saved.source()
     }
 
-    /// Validate a file independently of initialization. An expected format
+    /// Alias for [Self::detect]. An expected format
     /// restricts the accepted source. Pass None to accept any supported type.
     pub fn inspect(
         path: impl AsRef<std::path::Path>,

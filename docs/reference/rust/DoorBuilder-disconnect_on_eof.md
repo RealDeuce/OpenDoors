@@ -10,6 +10,9 @@ pub fn disconnect_on_eof(self, enabled: bool) -> Self
 
 ## Description
 
+This is a convenience alias. Prefer [eof_policy](DoorBuilder-eof_policy.md)
+with `EofPolicy::Disconnect` or `EofPolicy::ConnectionDefault`.
+
 On Unix stdio, disconnect after EOF once the input queue and decoder are empty. This applies even in local mode or with carrier detection disabled. It leaves modem detection, session classification and descriptor ownership unchanged. Pass `false` for the default behavior. Local sessions keep running and remote sessions follow carrier detection.
 
 ## Return value

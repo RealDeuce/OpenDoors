@@ -64,6 +64,26 @@ implemented, documented and verified across the applicable interfaces.
 This includes small refinements even when the reporting door can ship
 without them.
 
+### SDK revision 4
+
+The [four revision 3 trials](behavior-audit.md#trials-of-c6120e2) led to
+the following upstream regression tests. Repeat the [consumer checklist](../guides/porting-6.5.md)
+before deciding on stabilization. Historical port spelling and other
+producer-specific format questions remain part of the separate drop-file review.
+
+| First failing check | Finding |
+| --- | --- |
+| `go test ./go/opendoors -run TestLegacyLocalIgnoresDropFile` and `-run TestLifecycle/legacy` | Local startup passed the ignored path to native code. A valid file selected account 17 and a missing file exited before cleanup. |
+| `go test ./go/opendoors -run TestDirectLocalTelnet` | Local stream validation inspected a discarded default Telnet path. |
+| `go test ./go/opendoors -run TestLaunchMode` | The development override lacked a single explicit launcher choice. |
+| `python3 unit/tools/run.py --coverage --function NAME` with [`od_get_launch_info`](../reference/api/od_get_launch_info.md) and [`od_get_launch_info_ex`](../reference/api/od_get_launch_info_ex.md) | Empty allocated key storage hid the original number. The optional key flag had no native owner. |
+| `python -m unittest discover -s python/tests -p test_session.py -k doordrop_identity` | Direct and saved DOORDROP launches reported an explicit key with neither field or only a number. |
+| `ctest --test-dir BUILD -R acceptance.telnet_binary` | A second poll after half-close ended the session before the queued keys at both 38400 and zero baud. |
+| `cargo test --manifest-path rust/Cargo.toml --locked --offline -p opendoors --test input socket_half_close` | The new loopback test against the installed revision 3 SDK returned `SessionEnded` during the Telnet command. It also checks raw sockets. |
+| Same unit command with `ODComCarrier`, `ODCoreCarrierResult`, [`od_kernel`](../reference/api/od_kernel.md) and `ODInputPending` | Orderly EOF lacked a distinct result, set an error in the public adapter and caused premature shutdown. The shared pending-input check was absent. The existing Unix `ODInputExhausted` tests passed before extracting the shared logic. |
+| `cmake --build CPP_BUILD --target caller` and the Python command above with `-k revision_three` (now `revision_four`) | Revision 3 lacked assignable records, getter methods and an independent C++ revision. Python still reported revision 3. |
+| `python3 -m unittest discover -s unit/tools -p test_inventory.py` | The scanner expectation omitted the new pending check and earlier input entry points. |
+
 ### SDK revision 3
 
 The [trials of 7c4370f](behavior-audit.md#trials-of-7c4370f) prompted

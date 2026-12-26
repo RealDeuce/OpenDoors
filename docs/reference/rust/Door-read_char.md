@@ -34,6 +34,12 @@ Returns `Some` with the response or `None` on cancellation.
 
 An expired deadline returns `Error::Timeout`. Invalid input returns `Error::InvalidInput`.
 
+A decoded event reader can retain a complete key for replay. Switching
+to a prompt while it is pending returns `Error::Unsupported("pending decoded input")`.
+Read the event with [read_event](Door-read_event.md) or [poll_input](Door-poll_input.md)
+before retrying, or deliberately discard queued input with
+[clear_input](Door-clear_input.md).
+
 ## Example
 
 ```rust

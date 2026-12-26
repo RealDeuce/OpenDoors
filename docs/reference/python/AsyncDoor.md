@@ -35,7 +35,8 @@ See the [asyncio example](../../guides/python.md#asyncio).
 
 ### Awaitable operations
 
-Use `await` for every entry in this table. Durations are `datetime.timedelta`.
+Await the methods below. Read the synchronous property `door.exit_info`
+directly. Durations are `datetime.timedelta`.
 
 | Method | Result and behavior |
 | --- | --- |

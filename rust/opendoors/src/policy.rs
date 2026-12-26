@@ -298,7 +298,8 @@ impl DoorBuilder {
         self.initial_rip_clear = Some(enabled);
         self
     }
-    /// Classify Unix stdio or an inherited non-socket stream as local.
+    /// Classify Unix stdio as local. A DOOR32 type-1 file can supply a raw
+    /// stream socket. Telnet and explicit socket overrides are incompatible.
     /// Preserve the caller, node and descriptor ownership. Defaults to false.
     #[cfg(unix)]
     pub fn local_stdio(mut self, enabled: bool) -> Self {
@@ -313,7 +314,7 @@ impl DoorBuilder {
     }
     /// Disconnect after Unix stdio EOF and the last buffered input, even
     /// for local sessions or when carrier detection is disabled.
-    /// False retains the default policy for the connection.
+    /// False restores the connection default. Prefer [Self::eof_policy].
     #[cfg(unix)]
     pub fn disconnect_on_eof(self, enabled: bool) -> Self {
         self.eof_policy(if enabled {

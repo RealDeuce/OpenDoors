@@ -12,6 +12,10 @@ Related types · [`DropFileFormat`](types.md#dropfileformat) · [`DropRecord`](t
 
 ## Description
 
+This is an alias for [detect](DropRecord-detect.md). Prefer `detect` for
+name-based discovery, [read](DropRecord-read.md) for a specified format and
+[find](DropRecord-find.md) for ordered directory search.
+
 Inspection preserves the original spelling, encoded bytes and account
 identifier before clipping or case changes. The connection and endpoint
 describe the source file before session overrides. See [Inspecting a caller](../../guides/launcher-options.md#inspecting-a-caller). Use None to accept any supported source.

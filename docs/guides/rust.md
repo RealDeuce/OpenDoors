@@ -74,7 +74,10 @@ SDK prefix for Windows, cross builds or a private installation. Set
 `OPENDOORS_LINK=static` for an installed static library. Either variable
 selects the installed SDK even if another dependency enables bundling.
 
-Use a 6.4 SDK with the correct architecture and runtime for the Rust target.
+Use a matching SDK with the correct architecture and runtime for the Rust target.
+For the unreleased 6.5.0 bindings build the SDK from the same checkout.
+The released 6.4.0 library lacks the new symbols even though both packages
+currently report that version.
 The 6.3 ABI is incompatible. In installed mode Cargo checks the declarations and
 links a small target program without running it. The default static bundle
 skips SDK discovery and this probe. For shared linking, make the matching

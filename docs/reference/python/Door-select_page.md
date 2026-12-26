@@ -54,11 +54,10 @@ while True:
     result = door.select_page(labels[:size], page)
     if result is None:
         break
-    index, selected = result
-    if selected:
-        play(index)
+    if result.selected:
+        play(result.index)
         break
-    first = index
+    first = result.index
 ```
 
 ## See also
