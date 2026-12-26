@@ -326,11 +326,17 @@ static void ODDropApply(tDoorDrop *r)
 #endif
 }
 
-BOOL ODInitReadDoorDrop(char *path)
+BOOL ODInitReadDoorDrop(char *path, tODLaunch *launch)
 {
    tDoorDrop *record;
    FILE *file;
    BOOL valid;
+   if(launch && !path)
+   {
+      record = (tDoorDrop *)launch->storage;
+      valid = TRUE;
+      goto apply;
+   }
    if(!path || !*path)
       return FALSE;
    file = fopen(path, "rb");
@@ -339,6 +345,20 @@ BOOL ODInitReadDoorDrop(char *path)
    valid = record != NULL && ODDropRead(file, record);
    fclose(file);
    if(valid) valid = ODDropValidate(record);
+   if(launch && valid)
+   {
+      launch->storage = record;
+      launch->info.utf8 = record->number[FileUTF8] != 0;
+      launch->info.name = record->value[RealName];
+      launch->info.alias = record->value[Alias];
+      launch->info.id = record->value[UserKey];
+      launch->info.number = record->value[Number];
+      launch->info.node = record->value[Node];
+      launch->info.connection = record->value[Comm];
+      launch->info.endpoint = record->value[Handle];
+      return TRUE;
+   }
+apply:
    if(valid)
    {
       pszLauncherStorage = (char *)malloc(65);
@@ -350,7 +370,7 @@ BOOL ODInitReadDoorDrop(char *path)
          ODDropApply(record);
       }
    }
-   free(record);
+   if(path) free(record);
    return valid;
 }
 

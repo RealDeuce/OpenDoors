@@ -946,11 +946,13 @@ BOOL ODBBSDevAbsolutePath(const char *pszPath)
  * represented by the legacy OpenDoors control structure. Newer version 1
  * minor revisions may append fields, which are ignored.
  */
-BOOL ODInitReadBBSDevDropFile(const char *pszPath)
+BOOL ODInitReadBBSDevDropFile(const char *pszPath, tODLaunch *launch)
 {
    FILE *pfFile = NULL;
    char *pszFile = NULL;
-   char *apszLine[19];
+   tODBBSFields fields = { { NULL } };
+   char **apszLine = fields.line;
+   const char *issue = "file structure";
    size_t nCapacity = 512;
    size_t nSize = 0;
    size_t nIndex;
@@ -958,17 +960,20 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
    int ch;
    BOOL bValid = TRUE;
    BOOL bVersionZero;
-   DWORD dwWidth = 0;
-   DWORD dwHeight = 0;
-   DWORD_PTR dwNativeValue = 0;
    DWORD_PTR dwNativeMaximum = (DWORD_PTR)-1;
-   int nMode = kComMethodUnspecified;
-   BOOL bLocal = FALSE;
-   BOOL bHasNativeValue = FALSE;
-   BOOL bNamedSysop = FALSE;
-   BOOL bNamedCoSysop = FALSE;
 
-   if(pszLauncherStorage != NULL)
+   fields.mode = kComMethodUnspecified;
+   if(launch && !pszPath)
+   {
+      fields = launch->bbs;
+      pszFile = (char *)malloc(fields.size);
+      if(!pszFile) return FALSE;
+      ODBBSDevCopyText(pszFile, fields.size, apszLine[4]);
+      apszLine[4] = pszFile;
+      goto apply;
+   }
+
+   if(!launch && pszLauncherStorage != NULL)
    {
       free(pszLauncherStorage);
       pszLauncherStorage = NULL;
@@ -1045,6 +1050,7 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
    if(nLines < 19)
       BBSDEV_REJECT();
 
+   issue = "text encoding";
    /* Validate UTF-8, prohibited controls, and field-edge whitespace. */
    for(nIndex = 0; nIndex < 19; ++nIndex)
    {
@@ -1128,6 +1134,7 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
       }
    }
 
+   issue = "version";
    /* Version 1 accepts later minor revisions and their appended lines. */
    if(apszLine[0][0] != '1') BBSDEV_REJECT();
    if(apszLine[0][1] != '.') BBSDEV_REJECT();
@@ -1142,6 +1149,7 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
    if(bVersionZero && nLines != 19)
       BBSDEV_REJECT();
 
+   issue = "required text";
    /* Required text fields. */
    if(apszLine[3][0] == '\0' || apszLine[4][0] == '\0'
       || apszLine[11][0] == '\0' || apszLine[12][0] == '\0')
@@ -1150,24 +1158,25 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
       || apszLine[15][0] == '\0')
       BBSDEV_REJECT();
 
+   issue = "terminal dimensions";
    /* Width and height are positive 16-bit decimal values. */
    for(nIndex = 0; apszLine[5][nIndex] != '\0'; ++nIndex)
    {
       if(apszLine[5][nIndex] < '0') BBSDEV_REJECT();
       if(apszLine[5][nIndex] > '9') BBSDEV_REJECT();
-      dwWidth = dwWidth * 10 + (apszLine[5][nIndex] - '0');
-      if(dwWidth > 65535L)
+      fields.width = fields.width * 10 + (apszLine[5][nIndex] - '0');
+      if(fields.width > 65535L)
          BBSDEV_REJECT();
    }
    for(nIndex = 0; apszLine[6][nIndex] != '\0'; ++nIndex)
    {
       if(apszLine[6][nIndex] < '0') BBSDEV_REJECT();
       if(apszLine[6][nIndex] > '9') BBSDEV_REJECT();
-      dwHeight = dwHeight * 10 + (apszLine[6][nIndex] - '0');
-      if(dwHeight > 65535L)
+      fields.height = fields.height * 10 + (apszLine[6][nIndex] - '0');
+      if(fields.height > 65535L)
          BBSDEV_REJECT();
    }
-   if(dwWidth == 0 || dwHeight == 0 || apszLine[5][0] == '0'
+   if(fields.width == 0 || fields.height == 0 || apszLine[5][0] == '0'
       || apszLine[6][0] == '0')
    {
       BBSDEV_REJECT();
@@ -1179,6 +1188,7 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
    if((apszLine[18][0] != 'Y' && apszLine[18][0] != 'N')
       || apszLine[18][1] != '\0') BBSDEV_REJECT();
 
+   issue = "CTerm revision";
    /* CTerm revision: one or more canonical unsigned decimal components. */
    if(apszLine[9][0] != '\0')
    {
@@ -1209,6 +1219,7 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
          BBSDEV_REJECT();
    }
 
+   issue = "deadline";
    /* Restricted RFC 3339 UTC deadline and valid Gregorian calendar date. */
    if(apszLine[10][0] != '\0')
    {
@@ -1287,23 +1298,24 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
             + (long)nMinute * 60L + nSecond;
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
          if(nDays > (2147483647L - nSecondOfDay) / 86400L)
-            nBBSDevDeadline = (time_t)2147483647L;
+            fields.deadline = (time_t)2147483647L;
          else
-            nBBSDevDeadline = (time_t)(nDays * 86400L + nSecondOfDay);
+            fields.deadline = (time_t)(nDays * 86400L + nSecondOfDay);
 #else
-         nBBSDevDeadline = (time_t)nDays * (time_t)86400
+         fields.deadline = (time_t)nDays * (time_t)86400
             + (time_t)nSecondOfDay;
 #endif
       }
       else
-         nBBSDevDeadline = (time_t)0;
-      bLauncherDeadlineSet = TRUE;
+         fields.deadline = (time_t)0;
+      fields.timed = TRUE;
    }
    else
    {
-      bLauncherDeadlineSet = FALSE;
+      fields.timed = FALSE;
    }
 
+   issue = "charset or language";
    /* OpenDoors can faithfully represent IBM437 and UTF-8 terminal data. */
    if(stricmp(apszLine[11], "IBM437") != 0
       && stricmp(apszLine[11], "UTF-8") != 0)
@@ -1314,11 +1326,12 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
    if(!ODBBSDevLanguageTagValid(apszLine[12]))
       BBSDEV_REJECT();
 
+   issue = "security or node";
    /* Access and node values are named roles or canonical uint64 strings. */
    if(strcmp(apszLine[16], "sysop") == 0)
-      bNamedSysop = TRUE;
+      fields.sysop = TRUE;
    else if(strcmp(apszLine[16], "cosysop") == 0)
-      bNamedCoSysop = TRUE;
+      fields.cosysop = TRUE;
    else
    {
       size_t nDigits = 0;
@@ -1353,14 +1366,15 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
             BBSDEV_REJECT();
    }
 
+   issue = "connection or endpoint";
    /* Communications type and platform support. */
    if(strcmp(apszLine[1], "local") == 0)
    {
       if(apszLine[2][0] != '\0')
          BBSDEV_REJECT();
-      bLocal = TRUE;
+      fields.local = TRUE;
 #ifdef ODPLAT_NIX
-      nMode = kComMethodStdIO;
+      fields.mode = kComMethodStdIO;
 #endif
    }
    else if(strcmp(apszLine[1], "stdio") == 0)
@@ -1368,7 +1382,7 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
       if(apszLine[2][0] != '\0')
          BBSDEV_REJECT();
 #ifdef ODPLAT_NIX
-      nMode = kComMethodStdIO;
+      fields.mode = kComMethodStdIO;
 #else
       BBSDEV_REJECT();
 #endif
@@ -1385,17 +1399,17 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
          if(nIndex == 0 && apszLine[2][0] == '0'
             && apszLine[2][1] != '\0') BBSDEV_REJECT();
          nDigit = (unsigned)(apszLine[2][nIndex] - '0');
-         if(dwNativeValue > (dwNativeMaximum - nDigit) / 10)
+         if(fields.handle > (dwNativeMaximum - nDigit) / 10)
             BBSDEV_REJECT();
-         dwNativeValue = dwNativeValue * 10 + nDigit;
+         fields.handle = fields.handle * 10 + nDigit;
       }
       if(nIndex == 0)
          BBSDEV_REJECT();
-      bHasNativeValue = TRUE;
+      fields.hasHandle = TRUE;
       if(strcmp(apszLine[1], "socket") == 0)
       {
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
-         nMode = kComMethodSocket;
+         fields.mode = kComMethodSocket;
 #else
          BBSDEV_REJECT();
 #endif
@@ -1403,7 +1417,7 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
       else if(strcmp(apszLine[1], "serial") == 0)
       {
 #ifdef ODPLAT_NIX
-         nMode = kComMethodStdIO;
+         fields.mode = kComMethodStdIO;
 #else
          BBSDEV_REJECT();
 #endif
@@ -1411,7 +1425,7 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
       else
       {
 #ifdef ODPLAT_WIN32
-         nMode = kComMethodWin32;
+         fields.mode = kComMethodWin32;
 #else
          BBSDEV_REJECT();
 #endif
@@ -1449,9 +1463,9 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
       if(nIRQ > 15)
          BBSDEV_REJECT();
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
-      od_control.od_com_address = (INT16)nAddress;
-      od_control.od_com_irq = (BYTE)nIRQ;
-      nMode = kComMethodUART;
+      fields.address = (INT16)nAddress;
+      fields.irq = (BYTE)nIRQ;
+      fields.mode = kComMethodUART;
 #else
       BBSDEV_REJECT();
 #endif
@@ -1472,8 +1486,8 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
       if(nIndex == 0)
          BBSDEV_REJECT();
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
-      od_control.port = (INT16)nPort;
-      nMode = kComMethodFOSSIL;
+      fields.port = (INT16)nPort;
+      fields.mode = kComMethodFOSSIL;
 #else
       BBSDEV_REJECT();
 #endif
@@ -1481,6 +1495,33 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
    else
       BBSDEV_REJECT();
 
+   if(launch)
+   {
+      fields.size = nSize;
+      launch->bbs = fields;
+      launch->storage = pszFile;
+      launch->info.utf8 = TRUE;
+      launch->info.name = launch->info.alias = apszLine[3];
+      launch->info.id = apszLine[4];
+      launch->info.number = "";
+      launch->info.node = apszLine[17];
+      launch->info.connection = apszLine[1];
+      launch->info.endpoint = apszLine[2];
+      fclose(pfFile);
+      return TRUE;
+   }
+
+apply:
+   nBBSDevDeadline = fields.deadline;
+   bLauncherDeadlineSet = fields.timed;
+#if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
+   if(fields.mode == kComMethodUART)
+   {
+      od_control.od_com_address = fields.address;
+      od_control.od_com_irq = fields.irq;
+   }
+   if(fields.mode == kComMethodFOSSIL) od_control.port = fields.port;
+#endif
    ODBBSDevCopyText(od_control.user_name, sizeof(od_control.user_name),
       apszLine[3]);
    ODBBSDevCopyText(od_control.user_handle, sizeof(od_control.user_handle),
@@ -1489,22 +1530,22 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
       apszLine[14]);
    ODBBSDevCopyText(od_control.sysop_name, sizeof(od_control.sysop_name),
       apszLine[15]);
-   od_control.user_screenwidth = (WORD)dwWidth;
-   od_control.user_screen_length = (WORD)dwHeight;
+   od_control.user_screenwidth = (WORD)fields.width;
+   od_control.user_screen_length = (WORD)fields.height;
    od_control.user_ansi = apszLine[7][0] == 'Y';
    od_control.user_rip = apszLine[8][0] == 'Y';
    /* ODInitPartTwo applies any deadline once the kernel clock is ready. */
    od_control.user_timelimit = OD_TIMELIMIT_MAX;
    od_control.od_silent_mode = apszLine[18][0] == 'N'
       ? TRUE : od_control.od_silent_mode;
-   od_control.od_force_local = bLocal;
-   od_control.od_use_socket = nMode == kComMethodSocket;
-   od_control.od_open_handle = dwNativeValue;
-   bLauncherOpenHandleSet = bHasNativeValue;
-   nLauncherComMethod = nMode;
-   bIsSysop = bNamedSysop;
-   bIsCoSysop = bNamedCoSysop;
-   if(!bNamedSysop && !bNamedCoSysop)
+   od_control.od_force_local = fields.local;
+   od_control.od_use_socket = fields.mode == kComMethodSocket;
+   od_control.od_open_handle = fields.handle;
+   bLauncherOpenHandleSet = fields.hasHandle;
+   nLauncherComMethod = fields.mode;
+   bIsSysop = fields.sysop;
+   bIsCoSysop = fields.cosysop;
+   if(!fields.sysop && !fields.cosysop)
    {
       DWORD dwAccess = 0;
       for(nIndex = 0; apszLine[16][nIndex] != '\0' && dwAccess < 65535L;
@@ -1531,15 +1572,15 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
 #ifdef ODPLAT_NIX
    od_control.baud = 1L;
 #else
-   od_control.baud = bLocal ? 0L : 1L;
+   od_control.baud = fields.local ? 0L : 1L;
 #endif
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
-   if(nMode == kComMethodUART)
+   if(fields.mode == kComMethodUART)
       od_control.od_no_fossil = TRUE;
-   if(nMode == kComMethodUART || nMode == kComMethodFOSSIL)
+   if(fields.mode == kComMethodUART || fields.mode == kComMethodFOSSIL)
       od_control.od_disable |= DIS_BPS_SETTING;
 #elif defined(ODPLAT_NIX)
-   if(nMode == kComMethodStdIO && bHasNativeValue)
+   if(fields.mode == kComMethodStdIO && fields.hasHandle)
       od_control.od_disable |= DIS_BPS_SETTING;
 #endif
    od_control.od_info_type = BBSDEVDRP;
@@ -1549,10 +1590,11 @@ BOOL ODInitReadBBSDevDropFile(const char *pszPath)
    pszFile = NULL;
 
 finished:
-   fclose(pfFile);
+   if(pfFile) fclose(pfFile);
    if(pszFile != NULL)
       free(pszFile);
-   if(!bValid)
+   if(launch) launch->issue = issue;
+   else if(!bValid)
    {
       bLauncherSession = FALSE;
       bLauncherDeadlineSet = FALSE;
@@ -1972,7 +2014,7 @@ force_local:
       }
       if(nLauncherType == BBSDEVDRP)
       {
-         if(!ODInitReadBBSDevDropFile(pointer))
+         if(!ODInitReadBBSDevDropFile(pointer, NULL))
          {
 bad_bbsdev:
             ODInitError("Unable to read or validate BBSDEV.DRP.");
@@ -2033,7 +2075,7 @@ bad_bbsdev:
       {
          if(!ODBBSDevAbsolutePath(pointer)) goto bad_doordrop;
 read_doordrop:
-         if(!ODInitReadDoorDrop(pointer))
+         if(!ODInitReadDoorDrop(pointer, NULL))
          {
 bad_doordrop:
             ODInitError("Unable to read or validate DOORDROP.INI.");

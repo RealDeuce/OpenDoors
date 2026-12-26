@@ -499,9 +499,37 @@ INT ODLauncherFileType(const char *path);
 BOOL ODBBSDevAbsolutePath(const char *pszPath);
 void ODBBSDevCopyText(char *pszDestination, size_t nDestination,
    const char *pszSource);
-BOOL ODInitReadDoorDrop(char *pszPath);
+/* A validated caller can be inspected without committing a session.
+ * With a launch object, a path reads and a NULL path applies the saved
+ * record. Ordinary initialization reads and applies in one call. */
+typedef struct {
+   INT format;
+   BOOL utf8;
+   const char *path, *name, *alias, *id, *number, *node, *connection, *endpoint;
+} tODCaller;
+
+typedef struct {
+   char *line[19];
+   size_t size;
+   DWORD width, height;
+   DWORD_PTR handle;
+   INT mode;
+   BOOL local, hasHandle, sysop, cosysop, timed;
+   time_t deadline;
+   INT16 address, port;
+   BYTE irq;
+} tODBBSFields;
+
+typedef struct {
+   tODCaller info;
+   const char *issue;
+   void *storage;
+   tODBBSFields bbs;
+} tODLaunch;
+
+BOOL ODInitReadDoorDrop(char *pszPath, tODLaunch *launch);
 DWORD ODDropRemaining(void);
-BOOL ODInitReadBBSDevDropFile(const char *pszPath);
+BOOL ODInitReadBBSDevDropFile(const char *pszPath, tODLaunch *launch);
 extern WORD wPreSetInfo;
 
 /* One session per process. Kept outside the public control record. */

@@ -1837,7 +1837,7 @@
           "name": "ODInitReadDoorDrop",
           "signature_line": 327,
           "body_line": 330,
-          "end_line": 355,
+          "end_line": 375,
           "platforms": [
             "unix",
             "windows",
@@ -1848,9 +1848,9 @@
         },
         {
           "name": "ODWildcatPath",
-          "signature_line": 376,
-          "body_line": 380,
-          "end_line": 399,
+          "signature_line": 396,
+          "body_line": 400,
+          "end_line": 419,
           "platforms": [
             "unix",
             "windows",
@@ -1861,9 +1861,9 @@
         },
         {
           "name": "ODWildcatLine",
-          "signature_line": 399,
-          "body_line": 405,
-          "end_line": 435,
+          "signature_line": 419,
+          "body_line": 425,
+          "end_line": 455,
           "platforms": [
             "unix",
             "windows",
@@ -1874,9 +1874,9 @@
         },
         {
           "name": "ODWildcatNumber",
-          "signature_line": 435,
-          "body_line": 439,
-          "end_line": 448,
+          "signature_line": 455,
+          "body_line": 459,
+          "end_line": 468,
           "platforms": [
             "unix",
             "windows",
@@ -1887,9 +1887,9 @@
         },
         {
           "name": "ODReadWildcat",
-          "signature_line": 448,
-          "body_line": 451,
-          "end_line": 534,
+          "signature_line": 468,
+          "body_line": 471,
+          "end_line": 554,
           "platforms": [
             "unix",
             "windows",
@@ -1900,9 +1900,9 @@
         },
         {
           "name": "ODWildcatCopy",
-          "signature_line": 534,
-          "body_line": 539,
-          "end_line": 575,
+          "signature_line": 554,
+          "body_line": 559,
+          "end_line": 595,
           "platforms": [
             "unix",
             "windows",
@@ -1913,9 +1913,9 @@
         },
         {
           "name": "ODWriteWildcat",
-          "signature_line": 575,
-          "body_line": 578,
-          "end_line": 624,
+          "signature_line": 595,
+          "body_line": 598,
+          "end_line": 644,
           "platforms": [
             "unix",
             "windows",
@@ -3261,7 +3261,7 @@
           "name": "ODInitReadBBSDevDropFile",
           "signature_line": 938,
           "body_line": 950,
-          "end_line": 1563,
+          "end_line": 1605,
           "platforms": [
             "unix",
             "windows",
@@ -3272,9 +3272,9 @@
         },
         {
           "name": "ODApplyOverrides",
-          "signature_line": 1563,
-          "body_line": 1570,
-          "end_line": 1633,
+          "signature_line": 1605,
+          "body_line": 1612,
+          "end_line": 1675,
           "platforms": [
             "unix",
             "windows",
@@ -3285,9 +3285,9 @@
         },
         {
           "name": "od_init",
-          "signature_line": 1633,
-          "body_line": 1649,
-          "end_line": 3004,
+          "signature_line": 1675,
+          "body_line": 1691,
+          "end_line": 3046,
           "platforms": [
             "unix",
             "windows",
@@ -3298,9 +3298,9 @@
         },
         {
           "name": "ODInitReadSFDoorsDAT",
-          "signature_line": 3004,
-          "body_line": 3017,
-          "end_line": 3212,
+          "signature_line": 3046,
+          "body_line": 3059,
+          "end_line": 3254,
           "platforms": [
             "unix",
             "windows",
@@ -3311,9 +3311,9 @@
         },
         {
           "name": "ODInitReadExitInfo",
-          "signature_line": 3212,
-          "body_line": 3225,
-          "end_line": 3440,
+          "signature_line": 3254,
+          "body_line": 3267,
+          "end_line": 3482,
           "platforms": [
             "unix",
             "windows",
@@ -3324,9 +3324,9 @@
         },
         {
           "name": "ODInitTerminalSpeedToBaud",
-          "signature_line": 3440,
-          "body_line": 3456,
-          "end_line": 3530,
+          "signature_line": 3482,
+          "body_line": 3498,
+          "end_line": 3572,
           "platforms": [
             "unix"
           ],
@@ -3334,9 +3334,9 @@
         },
         {
           "name": "ODInitSelectTerminalBaud",
-          "signature_line": 3530,
-          "body_line": 3541,
-          "end_line": 3549,
+          "signature_line": 3572,
+          "body_line": 3583,
+          "end_line": 3591,
           "platforms": [
             "unix"
           ],
@@ -3344,9 +3344,9 @@
         },
         {
           "name": "ODInitApplyUserInfo",
-          "signature_line": 3549,
-          "body_line": 3560,
-          "end_line": 3575,
+          "signature_line": 3591,
+          "body_line": 3602,
+          "end_line": 3617,
           "platforms": [
             "unix"
           ],
@@ -3354,9 +3354,9 @@
         },
         {
           "name": "ODInitPartTwo",
-          "signature_line": 3575,
-          "body_line": 3592,
-          "end_line": 4323,
+          "signature_line": 3617,
+          "body_line": 3634,
+          "end_line": 4365,
           "platforms": [
             "unix",
             "windows",
@@ -3367,9 +3367,9 @@
         },
         {
           "name": "ODInitError",
-          "signature_line": 4323,
-          "body_line": 4338,
-          "end_line": 4375,
+          "signature_line": 4365,
+          "body_line": 4380,
+          "end_line": 4417,
           "platforms": [
             "unix",
             "windows",
@@ -3380,9 +3380,9 @@
         },
         {
           "name": "ODInitLoginDlgProc",
-          "signature_line": 4375,
-          "body_line": 4396,
-          "end_line": 4455,
+          "signature_line": 4417,
+          "body_line": 4438,
+          "end_line": 4497,
           "platforms": [
             "windows"
           ],

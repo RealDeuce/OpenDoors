@@ -131,8 +131,9 @@ static char *ut_expected_ini;
 static unsigned ut_ini_calls;
 static BOOL ut_ini_success;
 static BOOL ut_ini_stdio, ut_ini_serial;
-BOOL utm_ODInitReadDoorDrop(char *path)
+BOOL utm_ODInitReadDoorDrop(char *path, tODLaunch *launch)
 {
+   UT_ASSERT(!launch);
    ++ut_ini_calls;
    UT_ASSERT_EQ_PTR(ut_expected_ini, path);
    bLauncherSession = ut_ini_success;
@@ -501,8 +502,9 @@ char *utm_getenv(const char *name)
    return (char *)ut_sbbs_node_value;
 }
 
-BOOL utm_ODInitReadBBSDevDropFile(const char *path)
+BOOL utm_ODInitReadBBSDevDropFile(const char *path, tODLaunch *launch)
 {
+   UT_ASSERT(!launch);
    ++ut_bbsdev_calls;
    UT_ASSERT_EQ_PTR(ut_expected_bbsdev ? ut_expected_bbsdev : ut_bbsdev_path_value, path);
    return ut_bbsdev_succeeds;

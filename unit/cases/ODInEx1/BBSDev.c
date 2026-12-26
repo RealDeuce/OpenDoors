@@ -236,7 +236,7 @@ static void set_core(const char *mode, const char *parameters,
 
 static BOOL parse(void)
 {
-   return utt_ODInitReadBBSDevDropFile(UT_BBSDEV_PATH);
+   return utt_ODInitReadBBSDevDropFile(UT_BBSDEV_PATH, NULL);
 }
 
 static void reject_field(unsigned field, const char *value)
@@ -313,10 +313,10 @@ static void accepts_extensions(void)
 static void rejects_structure(void)
 {
    set_core("local", "", "");
-   UT_ASSERT(!utt_ODInitReadBBSDevDropFile(NULL));
-   UT_ASSERT(!utt_ODInitReadBBSDevDropFile(""));
+   UT_ASSERT(!utt_ODInitReadBBSDevDropFile(NULL, NULL));
+   UT_ASSERT(!utt_ODInitReadBBSDevDropFile("", NULL));
    ut_absolute_path = FALSE;
-   UT_ASSERT(utt_ODInitReadBBSDevDropFile("BBSDEV.DRP"));
+   UT_ASSERT(utt_ODInitReadBBSDevDropFile("BBSDEV.DRP", NULL));
    ut_absolute_path = TRUE;
 
    set_core("local", "", "");
@@ -760,7 +760,42 @@ static void rejects_platform_modes(void)
 #endif
 }
 
+static void inspection(void)
+{
+   static tODLaunch launch;
+   set_fields();
+   ut_fields[3] = "A caller whose original spelling and length both matter";
+   ut_fields[10] = "2030-02-28T23:59:59Z";
+   build_fields();
+   od_control.od_node = 19;
+   UT_ASSERT(utt_ODInitReadBBSDevDropFile(UT_BBSDEV_PATH, &launch));
+   UT_ASSERT(!bLauncherSession && !bLauncherDeadlineSet && !pszLauncherStorage);
+   UT_ASSERT_EQ_UINT(19, od_control.od_node);
+   UT_ASSERT_EQ_UINT(0, ut_user_8bit_calls);
+   UT_ASSERT_EQ_UINT(1, ut_close_calls);
+   UT_ASSERT(launch.info.utf8 && utm_strcmp(ut_fields[3], launch.info.name) == 0);
+   UT_ASSERT(utm_strcmp("user-key", launch.info.id) == 0);
+   UT_ASSERT(utm_strcmp("7", launch.info.node) == 0);
+   ut_open_fails = TRUE;
+   ut_malloc_fails = TRUE;
+   UT_ASSERT(!utt_ODInitReadBBSDevDropFile(NULL, &launch));
+   ut_malloc_fails = FALSE;
+   UT_ASSERT(utt_ODInitReadBBSDevDropFile(NULL, &launch));
+   UT_ASSERT_EQ_UINT(7, od_control.od_node);
+   UT_ASSERT_EQ_UINT(1, ut_close_calls);
+   UT_ASSERT_EQ_INT((time_t)1898553599L, nBBSDevDeadline);
+   UT_ASSERT(bLauncherSession && bLauncherDeadlineSet);
+   UT_ASSERT(utm_strcmp("user-key", pszLauncherUserID) == 0);
+
+   set_field(5, "bogus");
+   bLauncherSession = TRUE;
+   UT_ASSERT(!utt_ODInitReadBBSDevDropFile(UT_BBSDEV_PATH, &launch));
+   UT_ASSERT(bLauncherSession);
+   UT_ASSERT(utm_strcmp(launch.issue, "terminal dimensions") == 0);
+}
+
 static const UTTestCase ut_cases[] = {
+   {"inspection", inspection},
    {"core", accepts_core},
    {"extensions", accepts_extensions},
    {"structure", rejects_structure},
