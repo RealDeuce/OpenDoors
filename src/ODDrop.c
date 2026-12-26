@@ -454,12 +454,23 @@ static BOOL ODLaunchDoor32(tODLaunch *launch, BOOL allowBlankAccount)
       }
       launch->issue = label[i];
       /* The signed native minute counter expires at zero or below. */
-      if(i == 8 && *r->line[i] == '-')
+      if(i == 8)
       {
-         const char *magnitude = r->line[i] + 1;
-         if(*magnitude == '+' || !ODParseOpenHandle(magnitude, &r->value[i])
-            || r->value[i] > 32768UL) return FALSE;
-         r->value[i] = (DWORD_PTR)(0UL - r->value[i]);
+         const char *p = r->line[i];
+         DWORD value = 0;
+         BOOL negative;
+         while(*p == ' ' || *p == '\t') ++p;
+         negative = *p == '-';
+         if(negative) ++p;
+         if(*p < '0' || *p > '9') return FALSE;
+         do
+         {
+            value = value * 10 + (*p++ - '0');
+            if(value > (negative ? 32768UL : 32767UL)) return FALSE;
+         } while(*p >= '0' && *p <= '9');
+         while(*p == ' ' || *p == '\t') ++p;
+         if(*p) return FALSE;
+         r->value[i] = (DWORD_PTR)(negative ? 0UL - value : value);
          continue;
       }
       if(*r->line[i] == '+') return FALSE;
@@ -513,7 +524,7 @@ INT ODLegacySeconds(const char *text)
 {
    INT residue = 0;
    BOOL negative;
-   while(*text == ' ') ++text;
+   while(*text == ' ' || *text == '\t') ++text;
    negative = *text == '-';
    if(negative || *text == '+') ++text;
    while(*text >= '0' && *text <= '9')
@@ -1534,8 +1545,17 @@ BOOL ODReadWildcat(void)
    INT reason;
    if(ODLoadWildcat(szDropFilePath,od_control.user_name,&odWildcat,
       &odCompanion,&od_control,&reason) == OD_DROP_OK) return TRUE;
-   if(odWildcat.path) ODInitError(odWildcat.path);
+   if(odWildcat.path)
+   {
+      ODInitError(odWildcat.path);
+#ifdef ODPLAT_NIX
+      ODInitError(": ");
+#endif
+   }
    ODInitError(reason ? strerror(reason) : "Invalid Wildcat companion record.");
+#ifdef ODPLAT_NIX
+   ODInitError("\n");
+#endif
    return FALSE;
 }
 

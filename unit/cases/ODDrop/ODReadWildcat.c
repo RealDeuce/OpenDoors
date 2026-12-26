@@ -17,6 +17,10 @@ void utm_ODInitError(char *s)
 {
    UT_ASSERT(s && *s);
    if(errors==0 && odWildcat.path) UT_ASSERT_EQ_PTR(odWildcat.path,s);
+#ifdef ODPLAT_NIX
+   if(odWildcat.path && errors==1) UT_ASSERT(!utm_strcmp(s,": "));
+   if(errors==3) UT_ASSERT(!utm_strcmp(s,"\n"));
+#endif
    ++errors;
 }
 static void records(void)
@@ -24,10 +28,26 @@ static void records(void)
    UT_ASSERT(utt_ODReadWildcat());
    UT_ASSERT(!errors);
    code=OD_DROP_IO; reason=13; odWildcat.path="node/USERINFO.DAT";
-   UT_ASSERT(!utt_ODReadWildcat() && errors==2);
+   UT_ASSERT(!utt_ODReadWildcat());
+#ifdef ODPLAT_NIX
+   UT_ASSERT_EQ_INT(4,errors);
+#else
+   UT_ASSERT_EQ_INT(2,errors);
+#endif
    errors=0; code=OD_DROP_INVALID; reason=0;
-   UT_ASSERT(!utt_ODReadWildcat() && errors==2);
+   UT_ASSERT(!utt_ODReadWildcat());
+#ifdef ODPLAT_NIX
+   UT_ASSERT_EQ_INT(4,errors);
+#else
+   UT_ASSERT_EQ_INT(2,errors);
+#endif
    odWildcat.path=NULL;
-   UT_ASSERT(!utt_ODReadWildcat() && errors==3);
+   errors=0;
+   UT_ASSERT(!utt_ODReadWildcat());
+#ifdef ODPLAT_NIX
+   UT_ASSERT_EQ_INT(2,errors);
+#else
+   UT_ASSERT_EQ_INT(1,errors);
+#endif
 }
 static const UTTestCase ut_cases[]={{"startup diagnostics",records}};
