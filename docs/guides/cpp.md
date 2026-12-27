@@ -106,6 +106,8 @@ cmake_pop_check_state()
 if(NOT OPENDOORS_SDK_FEATURES)
     message(FATAL_ERROR "Requires matching OpenDoors C++ and C SDK revision 9 or later")
 endif()
+add_executable(hello hello.cpp)
+target_link_libraries(hello PRIVATE OpenDoors::${variant})
 ```
 
 The [SDK revision](../reference/constants/general.md#od_api_revision)
