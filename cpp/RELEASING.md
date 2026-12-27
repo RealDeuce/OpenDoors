@@ -7,8 +7,7 @@ There is no separate C++ binary or package version.
 ## Check the candidate
 
 - [ ] Start from the intended revision with matching headers and libraries.
-      Review the [plan](../docs/development/cpp-implementation-plan.md),
-      [guide](../docs/guides/cpp.md) and any C contract changes. Run
+      Review the [guide](../docs/guides/cpp.md) and any C contract changes. Run
       `python3 cpp/tools/check_contract.py` and check the native public
       symbol list. Keep legacy C/C++ consumers and DOS staging intact.
 - [ ] Run `python3 cpp/tools/verify.py` with installed tools and no downloads.

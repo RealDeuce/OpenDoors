@@ -33,4 +33,4 @@ err := frame.Put(0, 0, od.Glyph{Character: '♔', Width: 1, Attribute: 14,
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)

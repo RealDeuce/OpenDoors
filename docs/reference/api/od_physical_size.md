@@ -33,4 +33,4 @@ if(od_physical_size(&w, &h) && h < 24) return;
 
 ## See also
 
-[Porting guide](../../guides/porting-6.5.md)
+[Common tasks across languages](../../guides/common-tasks.md)

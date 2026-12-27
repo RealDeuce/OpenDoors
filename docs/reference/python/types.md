@@ -404,8 +404,9 @@ record. Otherwise it is the offset of the requested page.
 
 ## API_REVISION
 
-Cumulative SDK revision used to build this binding. Revision 3 includes
-source identity and Unicode cancellation.
+The [SDK revision](../constants/general.md#od_api_revision) used to build
+the binding. Check `API_REVISION` when a door requires features from
+a development checkout that shares its package version with a release.
 
 ## InvalidInput
 
@@ -1109,7 +1110,7 @@ fallback when Unicode was requested.
 
 All fields default to false. `utf8` enables Unicode output and `wide`
 allows two-cell characters with UTF-8. `indexed` selects ANSI palette
-indices. See [terminal services](../../development/terminal-services.md).
+indices. See [terminal services](../../guides/terminal-services.md).
 
 ## Glyph
 
@@ -1134,7 +1135,7 @@ with LocalTerminal() as editor:
     key = editor.poll()
 ```
 
-See [standalone terminals](../../development/terminal-services.md).
+See [standalone terminals](../../guides/terminal-services.md).
 
 ## FileLock
 

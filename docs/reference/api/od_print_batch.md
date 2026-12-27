@@ -39,4 +39,4 @@ if(!od_print_batch(runs, 2)) return;
 
 ## See also
 
-[Porting guide](../../guides/porting-6.5.md)
+[Common tasks across languages](../../guides/common-tasks.md)

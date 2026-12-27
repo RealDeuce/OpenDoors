@@ -38,4 +38,4 @@ auto caps = door.capabilities(frame, opendoors::destination::remote, {true, true
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)

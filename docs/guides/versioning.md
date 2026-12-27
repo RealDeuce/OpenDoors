@@ -5,9 +5,7 @@ also presenting releases in the three-component form expected by current
 build and package tools.
 
 The C library and C++, Go, Python and Rust bindings share a release version.
-Update them together whenever any component changes. See the
-[compatibility backlog](../development/compatibility-backlog.md) for proposed
-changes that require a rebuild or source migration.
+Update them together whenever any component changes.
 
 ## Reading an OpenDoors version
 
@@ -34,12 +32,9 @@ The three components have the following meanings:
   It also identifies the native binary ABI generation.
 - The **patch** number identifies a compatible maintenance release for fixes.
 
-The startup override APIs target 6.5.0 under the
-[Semantic Versioning rules for additions](https://semver.org/). The existing
-C structures and Go `Config` retain their layouts. Preparing this release
-will still change the native library names to the 6.5 line. Before updating
-the shared version, complete the [6.5.0 port reviews and release
-criteria](../development/roadmap-6.5.md#phase-3-release-criteria).
+Use the [SDK feature checks](../reference/constants/general.md#sdk-feature-checks)
+when building against a development checkout. The package version alone
+cannot establish which unreleased interfaces are present.
 
 Windows DLL names contain the major and minor digits, such as
 `ODoors64.dll`. Unix and macOS shared libraries use the same `6.4` ABI line

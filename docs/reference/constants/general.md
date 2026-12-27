@@ -30,38 +30,15 @@ The project follows the compatibility rules in
 
 ### `OD_API_REVISION`
 
-Revision 9 updates binding input handling, C++ reader signatures and
-Python selection results. Check for a value of at least 9. Revision 8
-consolidated the development APIs. The two revisions share the native
-calling conventions. Rebuild from matching sources and link
-[the sampled time budget](../api/od_get_time_budget.md) to reject a library
-from before revision 8. See the [C++ probe](../../guides/cpp.md#build-hello)
-for the independent binding check. Use the package version to select a
-release.
+`OD_API_REVISION` is the cumulative development interface level in
+[`OpenDoor.h`](../api/index.md). This checkout defines it as `9`. A missing macro identifies
+a header without revision information. Check the minimum level your door
+requires and link the functions you use, such as the
+[sampled time budget](../api/od_get_time_budget.md).
 
-Revision 7 adds the [writeback diagnostic](../api/od_get_writeback_info.md)
-with the affected path, failure category and runtime error.
-
-Revision 6 adds [Wildcat companion checks](../api/od_check_wildcat.md)
-and the [writeback result](../api/od_get_writeback_info.md).
-
-Revision 5 adds [local stream preflight](../api/od_local_stdio_compatible.md),
-owning string results on temporary C++ records and scripted socket half-close.
-
-Revision 4 adds [explicit source-key provenance](../api/od_get_launch_info.md).
-The C++ binding reports its own revision as `opendoors::api_revision`.
-
-Revision 3 includes the widened Unicode prompt cancellation field,
-[adapter replay state](../api/od_set_input_pending.md) and
-[detailed inspection](../api/od_inspect_dropfile.md). Rebuild
-consumers of earlier development revisions with matching headers and library.
-
-Revision 2 adds [resize-safe cursor placement](../api/od_try_set_cursor.md)
-and [disconnect on Unix EOF](session.md#od_eof_disconnect).
-
-Revision 1 includes caller inspection, incremental input, terminal geometry,
-independent file locks, positioned canvases and active source identity.
-Headers before this scheme leave the revision undefined.
+The [C++ probe](../../guides/cpp.md#build-hello) also checks the independent
+`opendoors::api_revision` constant. Always install headers and libraries
+from the same build. A revision check cannot identify every mixed installation.
 
 ## Native path definitions
 

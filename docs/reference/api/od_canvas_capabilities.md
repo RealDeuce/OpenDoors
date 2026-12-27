@@ -44,4 +44,4 @@ WORD caps = od_canvas_capabilities(frame, NULL, OD_CANVAS_REMOTE | OD_CANVAS_IND
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)

@@ -28,4 +28,4 @@ od_canvas_free(frame);
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)

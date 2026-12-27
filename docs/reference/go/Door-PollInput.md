@@ -30,6 +30,10 @@ final Escape from an extended key. The kernel delivers pending input
 before reporting `ErrSessionEnded` with a carrier-loss exit reason.
 With carrier detection disabled, an empty read that observes a lost
 remote carrier can report `ErrDisconnected` while the session remains active.
+A final Escape can still be pending. Continue polling through the
+sequence timeout to retrieve it before closing the session.
+A blocking [ReadInputUntil](Door-ReadInputUntil.md) can wait until its
+deadline when no input arrives and the application controls shutdown.
 
 ## Return value
 

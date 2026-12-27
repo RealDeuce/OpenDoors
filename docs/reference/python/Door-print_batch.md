@@ -38,4 +38,4 @@ door.print_batch([("Price ", Color.GREEN), ("$5", Color.YELLOW)])
 
 ## See also
 
-[Porting guide](../../guides/porting-6.5.md)
+[Common tasks across languages](../../guides/common-tasks.md)

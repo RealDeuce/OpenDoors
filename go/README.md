@@ -1,9 +1,7 @@
 # OpenDoors for Go
 
 The [Go package](https://pkg.go.dev/github.com/RealDeuce/OpenDoors/v6/go/opendoors)
-bundles the native OpenDoors console library. See the
-[implementation plan](../docs/development/go-implementation-plan.md) and
-[verification record](VERIFICATION.md) for scope and platform evidence.
+bundles the native OpenDoors console library.
 The Go toolchain, cgo and a native C compiler are required. Start with Go
 1.26 on FreeBSD. The module has no external Go dependencies.
 

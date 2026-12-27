@@ -37,4 +37,4 @@ door.set_door_messages(Some("\r\nFive minutes!\r\n"), None)?;
 
 ## See also
 
-[Door allowances](../api/od_set_door_time_limit.md), [Sherlock example](../../guides/porting-6.5.md#sherlock)
+[Door allowances](../api/od_set_door_time_limit.md), [Session deadline example](../../guides/common-tasks.md#set-a-session-deadline)

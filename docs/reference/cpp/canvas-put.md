@@ -32,4 +32,4 @@ frame.put(0, 0, {U'♔', 1, 14, 213, 4});
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)

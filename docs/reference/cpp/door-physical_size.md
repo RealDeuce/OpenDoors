@@ -35,4 +35,4 @@ if (auto size = d.physical_size(); size && size->second < 24) return;
 
 ## See also
 
-[Porting guide](../../guides/porting-6.5.md)
+[Common tasks across languages](../../guides/common-tasks.md)

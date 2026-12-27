@@ -44,4 +44,4 @@ with Canvas(80, 24) as frame:
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)

@@ -52,4 +52,4 @@ if(rc == OD_READ_PAGE) p.first = index;
 
 ## See also
 
-[Porting guide](../../guides/porting-6.5.md)
+[Common tasks across languages](../../guides/common-tasks.md)

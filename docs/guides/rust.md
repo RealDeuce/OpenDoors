@@ -461,6 +461,3 @@ change pages, and Q to leave the list. By default R lists only questions
 you have answered. Add `ViewUnanswered Yes` to `door.cfg` to include
 the others. P on the main menu pages the operator. E returns to the
 BBS and H asks for confirmation before hanging up.
-
-The [implementation plan](../development/rust-implementation-plan.md)
-describes the V7 migration contract and the verification gates.

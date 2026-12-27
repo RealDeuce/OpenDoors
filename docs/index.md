@@ -24,6 +24,8 @@ zero. The C screen API uses one-based coordinates.
 
 ## What is covered
 
+- Compare [common tasks across languages](guides/common-tasks.md) or
+  [build a standalone editor or retained screen](guides/terminal-services.md).
 - Try the [example doors](guides/examples.md) for voting, keyboard-driven play
   or a binary exchange.
 - Look up native [types and callbacks](reference/types.md), [constants](reference/constants.md),
@@ -34,5 +36,4 @@ zero. The C screen API uses one-based coordinates.
   between OpenDoors 6.40 and package version 6.4.0.
 
 The reference covers this source tree. Low-level screen, communications
-and kernel modules are internal implementation interfaces. The [V7 design](development/v7-api-design.md)
-describes proposed changes.
+and kernel modules are internal implementation interfaces.

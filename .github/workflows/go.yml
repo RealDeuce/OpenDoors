@@ -17,7 +17,7 @@ on:
       - 'rust/contract.tsv'
       - 'tests/acceptance/public-contract.json'
       - 'docs/guides/go.md'
-      - 'docs/development/go-implementation-plan.md'
+      - 'docs/guides/common-tasks.md'
       - '.github/workflows/go.yml'
   pull_request:
     paths: *go_inputs

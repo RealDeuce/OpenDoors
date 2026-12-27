@@ -40,4 +40,4 @@ let caps = door.canvas_capabilities(&mut frame, opendoors::Destination::Remote, 
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)

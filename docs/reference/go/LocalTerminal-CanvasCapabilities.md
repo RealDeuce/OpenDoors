@@ -38,4 +38,4 @@ caps, err := editor.CanvasCapabilities(frame, od.CanvasMode{UTF8: true, Indexed:
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)

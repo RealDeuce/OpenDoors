@@ -3,9 +3,7 @@
 This optional workspace has two Rust 2021 crates.
 `opendoors-sys` provides unsafe declarations for the OpenDoors 6.4 ABI.
 `opendoors` owns a session and isolates the native interface in its private
-backend. Start with [Writing a Rust door](../docs/guides/rust.md), or see
-the [implementation plan](../docs/development/rust-implementation-plan.md)
-and [verification record](VERIFICATION.md) for the current scope.
+backend. Start with [Writing a Rust door](../docs/guides/rust.md).
 
 The [Rust API reference](../docs/reference/rust/index.md) covers session ownership,
 display, input, binary transfers and shared files. The [type reference](../docs/reference/rust/types.md)

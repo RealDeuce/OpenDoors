@@ -1,6 +1,6 @@
 # C API reference {#api-function-reference}
 
-[6.5.0 porting guide and five-language API table](../../guides/porting-6.5.md)
+[Common tasks and five-language API table](../../guides/common-tasks.md)
 
 The high-level C interface consists of the `od_*` functions declared in
 `OpenDoor.h`. The functions are grouped here by the task they perform.

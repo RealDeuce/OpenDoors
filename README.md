@@ -6,11 +6,9 @@
 [![Documentation](https://github.com/RealDeuce/OpenDoors/actions/workflows/docs.yml/badge.svg?branch=master)](https://github.com/RealDeuce/OpenDoors/actions/workflows/docs.yml)
 [![Extended acceptance](https://github.com/RealDeuce/OpenDoors/actions/workflows/acceptance.yml/badge.svg?branch=master)](https://github.com/RealDeuce/OpenDoors/actions/workflows/acceptance.yml)
 
-OpenDoors 6.40 is a C toolkit for writing BBS doors with bindings for
-C++20, Go, Python and Rust. It interfaces with most BBS systems, displays output on
-both local and remote screens, creates ANSI/AVATAR/RIP control sequences, and
-provides a sysop interface. The 6.2x changes by Rob Swindell added TCP socket
-(Telnet) and Door32.sys support.
+OpenDoors is a C toolkit for writing BBS doors with bindings for C++20,
+Go, Python and Rust. It supports local and remote callers, serial and
+socket connections, ANSI, AVATAR and RIP output, and sysop controls.
 
 ## Native source distribution
 
@@ -29,7 +27,13 @@ and the Go, Python and Rust bindings referenced below.
 
 The current API and integration documentation is published as the
 [OpenDoors Reference](https://realdeuce.github.io/OpenDoors/). Its Markdown
-source is maintained under `docs/`.
+source is maintained under `docs/`. The [common tasks guide](docs/guides/common-tasks.md)
+compares the five APIs with examples for launching a caller, managing
+deadlines, prompting for input and updating the screen.
+
+The [unreleased changes](CHANGELOG.md) require matching sources, headers
+and libraries. The package commands below install the published version.
+To use development APIs, build the binding from this checkout.
 
 | Language | Guide | API reference |
 | --- | --- | --- |
@@ -47,9 +51,6 @@ python tools/check_api_docs.py
 mkdocs serve
 ```
 
-The original CP437 OpenDoors 6.00 manual is retained under `historic/` for
-historical reference.
-
 Release and package versions use `6.4.0` for the traditional OpenDoors
 version `6.40`. The [versioning guide](https://realdeuce.github.io/OpenDoors/guides/versioning/)
 documents the compatibility guarantees and the `OD_VERSION` encoding.
@@ -61,8 +62,8 @@ For build rehearsals, release candidates and publication, see the
 The public headers are in `include/`, library implementation files and native
 resources are in `src/`, and sample programs are in `examples/`. Example
 runtime files live in `examples/data/` and are copied beside built examples.
-Release-only metadata is under `release/`; superseded distribution artifacts
-are retained under `historic/`.
+Release metadata is under `release/`. The separate `historic/` archive
+contains the original CP437 manual and superseded distribution files.
 
 The hosted SDK includes a header-only [C++20 binding](cpp/README.md).
 See [Writing a C++ door](docs/guides/cpp.md) and the
@@ -149,7 +150,9 @@ from the private implementation regressions. The acceptance inventory covers
 every exported declaration and every `od_control` field, while its executables
 use only the installed headers and library interface. See
 [`tests/acceptance/README.md`](tests/acceptance/README.md) for standalone
-installed-package and extended socket-driven test commands. Behavioral and
+installed-package and extended socket-driven test commands. The
+[cross-language caller tests](tests/behavior/README.md) compare the same
+session across all five public interfaces. Behavioral and
 design problems discovered while characterizing the current implementation
 should be reported through the project issue tracker.
 

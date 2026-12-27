@@ -40,4 +40,4 @@ err := door.Present(frame, od.OutputRemote, od.CanvasMode{UTF8: true}, 40, 12)
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)

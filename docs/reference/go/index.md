@@ -1,6 +1,6 @@
 # Go API reference
 
-[6.5.0 porting guide and five-language API table](../../guides/porting-6.5.md)
+[Common tasks and five-language API table](../../guides/common-tasks.md)
 
 [Go guide](../../guides/go.md) · [Display and input](terminal.md) · [Binary I/O and services](services.md)
 

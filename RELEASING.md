@@ -40,8 +40,8 @@ uploads are separate.
   Investigate a layout failure before updating any expected values. Keep
   the baselines unchanged for patch releases. The workflows derive the
   DLL and dylib names from `VERSION`.
-- [ ] Review the [changelog](CHANGELOG.md) and replace `In preparation`
-  with the agreed release date before the final candidate. Update the
+- [ ] Review the [changelog](CHANGELOG.md) and label the unreleased changes
+  with the agreed version and date before the final candidate. Update the
   README, reference pages and
   [release notes](release/RELEASE_NOTES.md). GitHub uses that file as the
   release body. Describe compatibility, new SDK requirements, platform limits,
@@ -98,7 +98,7 @@ To check the source commit, use
 
 Run `python3 tests/behavior/check.py` from the candidate checkout on a
 prepared POSIX host with all five toolchains. Review the
-[shared caller scenarios and remaining gaps](docs/development/behavior-audit.md)
+[shared caller checks and their scope](tests/behavior/README.md)
 alongside the binding inventories. Record the platform and actual results.
 
 Rehearse each binding included in the candidate with its own tools. Native

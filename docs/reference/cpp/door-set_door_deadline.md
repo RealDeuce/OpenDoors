@@ -36,4 +36,4 @@ d.set_door_deadline(301s, 300s);
 
 ## See also
 
-[Door allowances](../api/od_set_door_time_limit.md), [Sherlock example](../../guides/porting-6.5.md#sherlock)
+[Door allowances](../api/od_set_door_time_limit.md), [Session deadline example](../../guides/common-tasks.md#set-a-session-deadline)

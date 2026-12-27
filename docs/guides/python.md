@@ -3,9 +3,7 @@
 The [Python package](https://pypi.org/project/opendoors/) uses a private PyO3
 extension built on the [safe Rust library](rust.md). The wheel includes
 the OpenDoors console library. A wheel installation needs a matching
-platform and GIL-enabled CPython 3.11 or later. See the
-[verification record](https://github.com/RealDeuce/OpenDoors/blob/master/python/VERIFICATION.md)
-for the combinations actually tested.
+platform and GIL-enabled CPython 3.11 or later.
 
 For method signatures and return values, see the [Python API reference](../reference/python/index.md).
 

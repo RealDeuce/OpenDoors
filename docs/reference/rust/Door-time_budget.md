@@ -37,4 +37,4 @@ let budget = door.time_budget()?;
 
 ## See also
 
-[Budget rules](../api/od_get_time_budget.md), [Sherlock](../../guides/porting-6.5.md#sherlock)
+[Budget rules](../api/od_get_time_budget.md), [Session deadline example](../../guides/common-tasks.md#set-a-session-deadline)

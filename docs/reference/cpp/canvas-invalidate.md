@@ -29,4 +29,4 @@ frame.invalidate(opendoors::destination::remote);
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)

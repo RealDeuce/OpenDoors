@@ -35,4 +35,4 @@ frame.put(0, 0, opendoors::Glyph { character: '♔', width: 1,
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)

@@ -2,7 +2,7 @@
 
 OpenDoors ships the C library and the C++, Go, Python and Rust bindings
 under one version. A change to any component requires a coordinated release
-of all five. Apply the [versioning rules](../guides/versioning.md) for the
+of all five. Apply the [versioning rules](../docs/guides/versioning.md) for the
 most disruptive change in that release. Record which consumers must edit
 source, which must rebuild, and how to migrate before scheduling a change.
 
@@ -22,7 +22,7 @@ operations before retiring direct access.
 
 Existing applications can construct `Config` by supplying all fields in
 order. Adding a field breaks those literals at compile time. The C ABI is
-unaffected. For the 6.x line, [ConfigEx](../reference/go/index.md#configex)
+unaffected. For the 6.x line, [ConfigEx](../docs/reference/go/index.md#configex)
 embeds the existing type and adds the launcher settings.
 
 At the next source-breaking release, consider moving those settings into

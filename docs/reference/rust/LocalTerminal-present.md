@@ -39,4 +39,4 @@ editor.present(&mut frame, Default::default(), (40, 12))?;
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)

@@ -2,9 +2,8 @@
 
 A door can run a local editor, restore the console and start a caller
 session in the same process. It can also build a grid in memory and
-present it to several destinations. These APIs are available for the
-[6.5.0 port trials](roadmap-6.5.md#phase-3-release-criteria).
-The existing [session screen](../guides/terminal-screen.md) keeps its
+present it to several destinations.
+The existing [session screen](terminal-screen.md) keeps its
 CP437 and PC attribute layout.
 
 | Language | Open a local editor | Allocate a canvas | Present to a session |
@@ -145,12 +144,3 @@ and [screen generation](../reference/api/od_screen_generation.md) changes
 trigger repaint. After a failed write the next presentation repaints
 the affected destination. For output outside OpenDoors use
 `frame.invalidate(od::destination::local)` or its remote equivalent.
-
-## Port review
-
-The five public clients in `tests/behavior/testdata` exercise the
-`editor` and `canvas` cases. The native terminal acceptance test also
-checks console restoration, Windows cell readback and a Unix socket
-caller alongside a pseudoterminal. Repeat the
-[Golf trials](behavior-audit.md#rendering-and-standalone-terminal-trials)
-with the game's own frame, console, editor cancellation and launch path.

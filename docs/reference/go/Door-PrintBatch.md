@@ -38,4 +38,4 @@ return d.PrintBatch([]od.LiteralRun{{Text: "Price ", Attribute: 2}, {Text: "$5",
 
 ## See also
 
-[Porting guide](../../guides/porting-6.5.md)
+[Common tasks across languages](../../guides/common-tasks.md)

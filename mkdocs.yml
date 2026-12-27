@@ -40,7 +40,8 @@ nav:
       - Introduction: introduction.md
       - Example doors: guides/examples.md
       - Passing a caller and connection: guides/launcher-options.md
-      - Trying the 6.5.0 changes: guides/porting-6.5.md
+      - Common tasks across languages: guides/common-tasks.md
+      - Standalone terminals and retained screens: guides/terminal-services.md
       - Versioning and compatibility: guides/versioning.md
       - Glossary: reference/glossary.md
   - C:
@@ -1315,12 +1316,3 @@ nav:
           - Raw C bindings: reference/rust/sys.md
   - Development:
       - Threading and session ownership: development/threading.md
-      - 6.5.0 roadmap: development/roadmap-6.5.md
-      - Terminal services design: development/terminal-services.md
-      - Cross-language behavior audit: development/behavior-audit.md
-      - Breaking changes under consideration: development/compatibility-backlog.md
-      - V7 API design: development/v7-api-design.md
-      - Rust implementation plan: development/rust-implementation-plan.md
-      - Go implementation plan: development/go-implementation-plan.md
-      - Python implementation plan: development/python-implementation-plan.md
-      - C++ implementation plan: development/cpp-implementation-plan.md

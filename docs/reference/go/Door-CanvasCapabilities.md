@@ -38,4 +38,4 @@ caps, err := door.CanvasCapabilities(frame, od.OutputRemote, od.CanvasMode{UTF8:
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)

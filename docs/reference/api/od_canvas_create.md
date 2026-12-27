@@ -31,4 +31,4 @@ tODCanvas *frame = od_canvas_create(80, 24);
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)

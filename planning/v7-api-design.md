@@ -24,7 +24,7 @@ Compatibility: Deliberate source and ABI break from OpenDoors V6
   constants use explicitly sized integer macros rather than enum members.
 - A single process serves a single session. There are no session handles;
   global state is appropriate.
-- Initialization is explicit. [`od_init()`](../reference/api/od_init.md)
+- Initialization is explicit. [`od_init()`](../docs/reference/api/od_init.md)
   returns an error code.
 - Niche BBS-system-specific features from V6 are removed. The API surface
   covers what door authors actually need.
@@ -199,7 +199,7 @@ their readers is not justified by their remaining compatibility value.
 ## Configuration
 
 Configuration overrides are made through `od_cfg_*()` setter functions before
-[`od_init()`](../reference/api/od_init.md). Initialization-only setters may
+[`od_init()`](../docs/reference/api/od_init.md). Initialization-only setters may
 also be called from `od_on_session_loaded()`, before the resulting state is
 frozen, except for bootstrap-only settings that initialization has already
 consumed.
@@ -220,7 +220,7 @@ the textual drop-file format.
 
 Transport type, FOSSIL port, and reported baud are configured separately. They
 are initialization-only, may be supplied before
-[`od_init()`](../reference/api/od_init.md) or amended by
+[`od_init()`](../docs/reference/api/od_init.md) or amended by
 `od_on_session_loaded()`, then freeze before the selected transport is opened.
 The FOSSIL port occupies the full 16-bit `DX` register; `0x00ff` is reserved by
 the FOSSIL specification and does not identify a communications port.
@@ -235,7 +235,7 @@ file before OpenDoors begins using it.
 
 `od_cfg_handle()` borrows the supplied operating-system handle, descriptor, or
 socket; it does not transfer ownership.
-[`od_exit()`](../reference/api/od_exit.md) releases OpenDoors'
+[`od_exit()`](../docs/reference/api/od_exit.md) releases OpenDoors'
 internal wrapper state but does not call `close()`, `CloseHandle()`, or
 `closesocket()` on the borrowed value. The application remains responsible for
 closing it when appropriate, while ordinary process teardown retains the
@@ -270,7 +270,7 @@ Drop type constants: `OD_DROP_AUTO`, `OD_DROP_V7`, `OD_DROP_DOORSYS`,
 `OD_DROP_DOOR32`, `OD_DROP_CHAIN`, `OD_DROP_CUSTOM`, `OD_DROP_NONE`.
 
 Drop-file path and type are bootstrap-only. Calls to either setter are rejected
-once [`od_init()`](../reference/api/od_init.md) has begun, including from
+once [`od_init()`](../docs/reference/api/od_init.md) has begun, including from
 `od_on_session_loaded()`, because
 the selected input has already been consumed by that point.
 
@@ -281,7 +281,7 @@ od_cfg_program(name, version)
 ```
 
 Program identity is initialization-only. Changing it after
-[`od_init()`](../reference/api/od_init.md) is rejected; runtime status-line
+[`od_init()`](../docs/reference/api/od_init.md) is rejected; runtime status-line
 content is controlled through the status-line API rather than by changing the
 door's identity.
 
@@ -294,7 +294,7 @@ od_cfg_max_time(uint16_t minutes)
 ```
 
 Local mode is initialization-only. It may be set before
-[`od_init()`](../reference/api/od_init.md) as a default or amended by
+[`od_init()`](../docs/reference/api/od_init.md) as a default or amended by
 `od_on_session_loaded()`, then is frozen before transport setup begins.
 
 Maximum time is likewise initialization-only: it caps the session during
@@ -343,7 +343,7 @@ Carrier loss invokes the registered handler exactly once on the thread
 executing the public call that reaches a cooperative processing point. It
 wakes a blocking public call, which returns `OD_ERR_NOCARRIER`. OpenDoors does
 not automatically shut down; the application may save its state and then call
-[`od_exit()`](../reference/api/od_exit.md) itself.
+[`od_exit()`](../docs/reference/api/od_exit.md) itself.
 
 `od_on_time_warning` follows the same single-slot, live-replacement rule.
 
@@ -362,13 +362,13 @@ have to be registered as a pair.
 `od_on_no_drop_file` callback has populated session state, but before the
 transport is opened and initialization-only values are frozen. It may inspect
 and amend the resulting configuration. Returning a negative error aborts
-[`od_init()`](../reference/api/od_init.md).
+[`od_init()`](../docs/reference/api/od_init.md).
 
 `od_on_no_drop_file` is bootstrap-only. It must be registered before
-[`od_init()`](../reference/api/od_init.md) and cannot be installed or replaced
+[`od_init()`](../docs/reference/api/od_init.md) and cannot be installed or replaced
 after initialization begins. `od_on_session_loaded` follows the same
 registration rule because its only invocation point is within
-[`od_init()`](../reference/api/od_init.md).
+[`od_init()`](../docs/reference/api/od_init.md).
 
 ## Initialization
 
@@ -377,7 +377,7 @@ int  od_init(void)            -- returns 0 on success, negative on error
 int  od_exit(int hangup)
 ```
 
-[`od_exit()`](../reference/api/od_exit.md) shuts down the OpenDoors session and
+[`od_exit()`](../docs/reference/api/od_exit.md) shuts down the OpenDoors session and
 returns control to its caller; it never terminates the host process. Process
 exit status and application-level cleanup remain the door application's
 responsibility. It returns
@@ -386,29 +386,29 @@ responsibility. It returns
 encountered while cleaning up the active session.
 
 The library is process-lifetime one-shot: a process may call
-[`od_init()`](../reference/api/od_init.md) only once. A second
-[`od_init()`](../reference/api/od_init.md) while a session is active returns
+[`od_init()`](../docs/reference/api/od_init.md) only once. A second
+[`od_init()`](../docs/reference/api/od_init.md) while a session is active returns
 `OD_ERR_ALREADY_INITIALIZED`, and
-[`od_init()`](../reference/api/od_init.md) after
-[`od_exit()`](../reference/api/od_exit.md) returns `OD_ERR_ALREADY_EXITED`.
+[`od_init()`](../docs/reference/api/od_init.md) after
+[`od_exit()`](../docs/reference/api/od_exit.md) returns `OD_ERR_ALREADY_EXITED`.
 V7 provides no reset or session-restart operation.
 
-Calling [`od_init()`](../reference/api/od_init.md) consumes the process's single
+Calling [`od_init()`](../docs/reference/api/od_init.md) consumes the process's single
 initialization attempt even if initialization fails. OpenDoors cleans up any
 partially acquired resources and enters a terminal failed state; configuration
 and callback registration do not reopen, and another
-[`od_init()`](../reference/api/od_init.md) cannot retry with altered data.
+[`od_init()`](../docs/reference/api/od_init.md) cannot retry with altered data.
 
 All `od_cfg_*()` and `od_on_*()` functions return an integer status. Each
 setting documents whether it is initialization-only or may be changed during
 an active session. Initialization-only settings reject late changes with an
 error; live settings and callbacks are not frozen merely because
-[`od_init()`](../reference/api/od_init.md) has completed.
+[`od_init()`](../docs/reference/api/od_init.md) has completed.
 
 The first call to any `od_cfg_*()` function initializes the complete internal
 configuration to its defaults (screen rows 24, cols 80, encoding CP437, drop
 type auto, etc.), after which the setter applies its value. If
-[`od_init()`](../reference/api/od_init.md) is called without any prior
+[`od_init()`](../docs/reference/api/od_init.md) is called without any prior
 `od_cfg_*()` call, it performs the same defaults initialization first. This is
 only lazy initialization of in-memory configuration values; it performs no
 session initialization, I/O, transport setup, or other externally visible
@@ -417,7 +417,7 @@ work.
 Because the complete default configuration is established before the first
 setter applies its value, an application may explicitly set an option to the
 same value as its default without needing a separate per-option "specified"
-state. [`od_init()`](../reference/api/od_init.md) does not reapply defaults to
+state. [`od_init()`](../docs/reference/api/od_init.md) does not reapply defaults to
 an already initialized configuration.
 
 Initialization applies configuration sources in this order:
@@ -437,11 +437,11 @@ Initialization then reads the selected session source, invokes
 opens the transport, and starts local presentation and the status line.
 
 Session initialization is never implicit. Operational APIs do not call
-[`od_init()`](../reference/api/od_init.md) on the application's behalf. This
+[`od_init()`](../docs/reference/api/od_init.md) on the application's behalf. This
 keeps fallible session setup and the freezing of initialization-only options
 explicit, rather than allowing an unrelated operation to trigger them as a
 call-order-dependent side effect. Calling an operational API before a
-successful [`od_init()`](../reference/api/od_init.md) is a contract violation:
+successful [`od_init()`](../docs/reference/api/od_init.md) is a contract violation:
 the common entry guard invokes `assert()` in assertion-enabled builds. Release
 builds perform no operation and report `OD_ERR_NOT_INITIALIZED` through the
 function's documented error channel.
@@ -538,7 +538,7 @@ of the connection.
 types to attribute parameters. An 8-bit IBM-PC attribute remains useful for
 compatibility, but modern terminals may justify richer colors and styles; the
 design must decide whether
-[`od_set_attrib()`](../reference/api/od_set_attrib.md) is the core
+[`od_set_attrib()`](../docs/reference/api/od_set_attrib.md) is the core
 representation or a legacy convenience layered over a broader model.
 
 Text-oriented output arguments are UTF-8. The transport encoding is session
@@ -562,12 +562,12 @@ copy is nevertheless passed through terminal emulation so it can be rendered
 and tracked; this does not alter bytes sent to the remote destination. Either
 function may target the remote transport, the local screen, or both. This
 avoids the opposite-polarity Boolean arguments used by V6's
-[`od_disp()`](../reference/api/od_disp.md) and
-[`od_disp_emu()`](../reference/api/od_disp_emu.md).
+[`od_disp()`](../docs/reference/api/od_disp.md) and
+[`od_disp_emu()`](../docs/reference/api/od_disp_emu.md).
 
 RIP support remains at its limited V6 scope. OpenDoors obtains or detects the
 remote RIP version, emits the RIP clear-screen and default text-window setup,
-and lets [`od_send_file()`](../reference/api/od_send_file.md) select and pass
+and lets [`od_send_file()`](../docs/reference/api/od_send_file.md) select and pass
 through a `.RIP` stream while using an ANSI or ASCII companion for local
 presentation. It does not parse or render RIP graphics locally and does not
 provide a general RIP drawing API.
@@ -575,7 +575,7 @@ provide a general RIP drawing API.
 ### Colour Syntax
 
 Retained from V6. Backtick-delimited colour names within
-[`od_printf()`](../reference/api/od_printf.md):
+[`od_printf()`](../docs/reference/api/od_printf.md):
 
 ```
 od_printf("`bright green`Welcome, `cyan`%s`white`!\n", od_user_name());
@@ -685,7 +685,7 @@ cannot share that return value use an output parameter, as in
 fallible and return fixed-width values directly; contract violations use the
 pre-init behavior described above. No operational function is `void` merely
 because its V6 predecessor could report failure only through
-[`od_control.od_error`](../reference/control/runtime.md#od_error).
+[`od_control.od_error`](../docs/reference/control/runtime.md#od_error).
 
 Error codes are negative integers: `OD_OK` (0), `OD_ERR_MEMORY`,
 `OD_ERR_NOANSI`, `OD_ERR_PARAM`, `OD_ERR_FILE`, `OD_ERR_NOREMOTE`,
@@ -705,13 +705,13 @@ default works without setup.
 
 ## Sysop Hotkeys
 
-V7 separates the two jobs of a [V6 personality](../guides/personalities.md).
+V7 separates the two jobs of a [V6 personality](../docs/guides/personalities.md).
 A door can bind sysop keys while keeping the built-in status line, or supply
 a custom renderer without taking over any keys.
 
 The proposed `od_on_sysop_key(int32_t key, func)` binding matches a decoded
 local `OD_INPUT_KEY` event by its
-[`OD_KEY_*`](../reference/constants/input.md#extended-key-codes) code.
+[`OD_KEY_*`](../docs/reference/constants/input.md#extended-key-codes) code.
 OpenDoors calls the handler
 synchronously with the key code and consumes the event before it reaches the
 door's input queue. Unbound keys follow normal input processing. Remote input
@@ -855,8 +855,8 @@ The protocol is transport-agnostic. Defined bindings:
 IPC and the legacy drop-file/transport combination are mutually exclusive
 session paths. The door library abstracts over both; the door author's code is
 identical either way. `od_user_name()`,
-[`od_printf()`](../reference/api/od_printf.md), and
-[`od_carrier()`](../reference/api/od_carrier.md) all work the same regardless
+[`od_printf()`](../docs/reference/api/od_printf.md), and
+[`od_carrier()`](../docs/reference/api/od_carrier.md) all work the same regardless
 of which path is active.
 
 | Platform | Legacy path               | IPC path                      |
@@ -874,15 +874,15 @@ of which path is active.
   session data, combined records, timelog data, event scheduling, etc.)
 - RA/QBBS control code parsing (`^F` / `^K` sequences)
 - Avatar terminal emulation
-- FILES.BBS listing ([`od_list_files`](../reference/api/od_list_files.md))
+- FILES.BBS listing ([`od_list_files`](../docs/reference/api/od_list_files.md))
 - The V6 multiple personality system, including named registration and
-  selection, [`PEROP_*`](../reference/constants/components.md#personality-procedure-operations)
+  selection, [`PEROP_*`](../docs/reference/constants/components.md#personality-procedure-operations)
   dispatch, and the PCBoard, Remote Access and Wildcat
   presets. The standard [status line](#status-line) and
   [sysop hotkeys](#sysop-hotkeys) are independent facilities in V7.
 - Registration key system
-  ([`od_reg_key`](../reference/control/customization.md#od_reg_key),
-  [`od_reg_name`](../reference/control/customization.md#od_reg_name))
+  ([`od_reg_key`](../docs/reference/control/customization.md#od_reg_key),
+  [`od_reg_name`](../docs/reference/control/customization.md#od_reg_name))
 - Internal UART ISR driver (replaced by FOSSIL-only on DOS)
 - Windows GUI frame window
 - ~60 backward-compatibility `#define` aliases
@@ -908,7 +908,7 @@ AVATAR terminal emulation is removed. A retained legacy drop format that
 reports AVATAR support is treated as ANSI-capable; OpenDoors no longer emits
 the dedicated AVATAR command encoding.
 
-[`od_list_files()`](../reference/api/od_list_files.md) and its `FILES.BBS`
+[`od_list_files()`](../docs/reference/api/od_list_files.md) and its `FILES.BBS`
 parser are removed. The function is an unused, fixed-width listing renderer:
 it expands filesystem wildcards and prints names, sizes, descriptions, and
 offline markers, but provides no file selection or transfer facility. That

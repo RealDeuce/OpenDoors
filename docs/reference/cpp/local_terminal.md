@@ -32,4 +32,4 @@ opendoors::local_terminal t;
 
 ## See also
 
-[Standalone terminals](../../development/terminal-services.md)
+[Standalone terminals](../../guides/terminal-services.md)

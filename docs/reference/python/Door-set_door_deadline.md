@@ -36,4 +36,4 @@ door.set_door_deadline(timedelta(seconds=301), timedelta(minutes=5))
 
 ## See also
 
-[Door allowances](../api/od_set_door_time_limit.md), [Sherlock example](../../guides/porting-6.5.md#sherlock)
+[Door allowances](../api/od_set_door_time_limit.md), [Session deadline example](../../guides/common-tasks.md#set-a-session-deadline)

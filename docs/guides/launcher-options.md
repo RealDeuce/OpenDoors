@@ -229,7 +229,7 @@ five empty. These examples read a known DOOR32 file.
 Use [the C accessor](../reference/api/od_get_dropfile_source.md),
 `record.source()` in C++, Rust or Python, or
 [record.Source()](../reference/go/DropRecord-Source.md) in Go. For
-example, Golf can validate a DOOR32 rate before the Unix transport
+example, you can validate a DOOR32 rate before the Unix transport
 selects its polling settings. BBSDEV line 19 is a separate permission.
 Check for an explicit denial even when the field is optional.
 

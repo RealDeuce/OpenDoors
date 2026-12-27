@@ -31,4 +31,4 @@ opendoors::canvas frame(80, 24);
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)

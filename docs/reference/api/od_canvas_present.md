@@ -44,4 +44,4 @@ BOOL ok = od_canvas_present(frame, NULL, OD_CANVAS_REMOTE | OD_CANVAS_UTF8, 40, 
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)

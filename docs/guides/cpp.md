@@ -113,11 +113,16 @@ identifies the development API even while the release number stays at
 6.4.0. The C++ headers declare `opendoors::api_revision` independently.
 The probe checks the C and C++ revisions, both CP437 scalar helpers, record
 assignment, temporary string ownership and the three unambiguous reader
-signatures. It links the revision 8 budget query along with the writeback
-and companion queries without running the program. SDK 9 changes the
-bindings and retains the SDK 8 native ABI. The link test cannot distinguish
-those two native libraries. Use a clean configuration when changing SDKs
-so that CMake resolves the intended package.
+signatures. It links the time budget, writeback and companion queries
+without running the program. A link check cannot detect older libraries
+with the same symbols or stale inline code in headers such as `detail/input.hpp`.
+
+Install the complete SDK in a clean prefix and reconfigure from a fresh
+build directory. Rebuild all C++ consumers. To check the installed input
+decoder, send `x` and Escape over a socket and immediately half-close the
+sending side. With automatic carrier detection enabled, keep polling until
+the session ends. Both keys should arrive exactly once before carrier loss.
+
 The exported library keeps the C99 build requirement private.
 
 [Build and install the SDK](building.md), then point CMake at its prefix.
@@ -140,8 +145,7 @@ the application objects and build instructions for relinking. Include
 the applicable notices and license from the SDK.
 
 The tests target recent Clang with libc++, GCC with libstdc++, Apple
-Clang, MSVC and MinGW-w64. See the [implementation plan](../development/cpp-implementation-plan.md)
-for local evidence and outstanding platforms. Basic output works without
+Clang, MSVC and MinGW-w64. Basic output works without
 the optional C++20 formatting library. If a header or transport symbol is
 missing, check the cached package directory, include search order and
 loaded library. Start with a fresh build directory after switching SDKs.

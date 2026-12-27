@@ -3,8 +3,6 @@
 The [Go package](https://pkg.go.dev/github.com/RealDeuce/OpenDoors/v6/go/opendoors)
 runs one synchronous door session in a dedicated process. It uses cgo and the console sources from the same module. Go
 1.26.12 and a C compiler are the minimum tested combination on FreeBSD.
-The [implementation plan](../development/go-implementation-plan.md)
-records the scope and the contract for a future V7 backend.
 
 For method signatures and return values, see the [Go API reference](../reference/go/index.md).
 

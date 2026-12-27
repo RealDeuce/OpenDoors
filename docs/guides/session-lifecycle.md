@@ -21,6 +21,23 @@ for small programs, but it also means that changing initialization settings
 after an arbitrary API call may be too late. Set them first and initialize
 explicitly.
 
+## Polling after carrier loss
+
+A closed connection can still have queued input. With automatic carrier
+detection enabled, let the kernel end the session. Testing carrier as a
+loop condition can discard a final command. Keep polling even if the
+decoder needs more time to decide whether Escape starts a longer sequence.
+
+When the application disables [carrier detection](../reference/constants/session.md#dis_carrierdetect),
+a binding can report a disconnect while a final Escape is pending.
+Continue polling through the sequence timeout if the last key matters,
+then finish explicitly. On Unix standard I/O, an explicit
+[disconnect on EOF](../reference/constants/session.md#od_eof_disconnect)
+(`EofPolicy::Disconnect` in Rust) still ends the session after buffered
+input drains, even with carrier detection disabled.
+
+## Thread ownership and signals
+
 Only one application thread may use the ordinary C API at a time. If several threads
 share a session, use the same lock for every call and every access to
 [`od_control`](../reference/control/index.md) or other public globals. Hold

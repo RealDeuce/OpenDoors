@@ -33,4 +33,4 @@ BOOL ok = od_canvas_put(frame, 0, 0, &cell);
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)

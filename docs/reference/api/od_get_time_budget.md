@@ -48,4 +48,4 @@ INT source = od_get_time_budget(&remaining, &at, &ms);
 
 ## See also
 
-[Sherlock](../../guides/porting-6.5.md#sherlock)
+[Session deadline example](../../guides/common-tasks.md#set-a-session-deadline)

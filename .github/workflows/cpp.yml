@@ -16,7 +16,7 @@ on:
       - 'tests/package_consumer/**'
       - 'tools/check_public_symbols.py'
       - 'docs/guides/cpp.md'
-      - 'docs/development/cpp-implementation-plan.md'
+      - 'docs/guides/common-tasks.md'
       - '.github/workflows/cpp.yml'
   pull_request:
     paths: *cpp_inputs

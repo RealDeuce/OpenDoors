@@ -12,8 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class Stage(unittest.TestCase):
     def test_hello_documentation(self):
         script = (ROOT / "python/examples/hello.py").read_text().strip()
-        for doc in ("python/README.md", "docs/guides/python.md",
-                    "docs/development/python-implementation-plan.md"):
+        for doc in ("python/README.md", "docs/guides/python.md"):
             self.assertIn(script, (ROOT / doc).read_text(encoding="utf-8"), doc)
 
     def test_stage(self):

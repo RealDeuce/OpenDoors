@@ -42,4 +42,4 @@ door.present(&mut frame, opendoors::Destination::Remote, Default::default(), (40
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)

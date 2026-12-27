@@ -44,4 +44,4 @@ door.present(frame, opendoors::destination::remote, {true, true, false}, {40, 12
 
 ## See also
 
-[Terminal services](../../development/terminal-services.md)
+[Terminal services](../../guides/terminal-services.md)
