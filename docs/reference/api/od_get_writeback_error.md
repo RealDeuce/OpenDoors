@@ -42,6 +42,9 @@ if(code > 0)
    fprintf(stderr, "Drop-file update failed (%d)\n", code);
 ```
 
+Use [od_get_writeback_info](od_get_writeback_info.md) to distinguish a
+stale file from an I/O failure and identify the affected path.
+
 ## See also
 
 [Host updates](od_exit.md), [Shutdown reasons](od_get_exit_info.md)

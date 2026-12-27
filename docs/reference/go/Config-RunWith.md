@@ -21,8 +21,9 @@ own [access rules](callbacks.md).
 2. Apply `Config` defaults, the native configuration filename, explicit port and eight-bit preference.
 3. Call `BeforeInit` on a detached [Settings](settings.md) value. Its changes are validated before use. Set [`DisableSIGHUP`](settings.md#disableflags) here if the application already manages Unix hangup signals.
 4. Register hooks, hotkeys and personalities. Apply the selected native argument parser if requested.
-5. On Unix, arrange [hangup delivery](NotifyHangup.md). Initialize OpenDoors, including configured file and launcher processing. Initialization replaces many prompts and display defaults.
-6. Apply `Config.Inactivity` if supplied, check configured logging and invoke `fn`. Use [Door.UpdateSettings](Door-UpdateSettings.md) here for live overrides.
+5. Check applicable [Wildcat companions](../api/od_check_wildcat.md) using the resolved path or saved primary. When no callback or native arguments can change the selection, this check runs before the claim in step 1. With `BeforeInit`, nonempty `Arguments` or `GUICommandLine`, the check runs after setup. A failure then matches both `ErrInitialization` and the underlying `*DropError`. Deferred cleanup runs, but the attempt is consumed.
+6. On Unix, arrange [hangup delivery](NotifyHangup.md). Initialize OpenDoors, including configured file and launcher processing. Initialization replaces many prompts and display defaults.
+7. Apply `Config.Inactivity` if supplied, check configured logging and invoke `fn`. Use [Door.UpdateSettings](Door-UpdateSettings.md) here for live overrides.
 
 ### Setup fields
 

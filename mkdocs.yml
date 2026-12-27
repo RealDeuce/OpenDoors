@@ -77,6 +77,7 @@ nav:
               - od_control_get: reference/api/od_control_get.md
               - od_check_wildcat: reference/api/od_check_wildcat.md
               - od_get_writeback_error: reference/api/od_get_writeback_error.md
+              - od_get_writeback_info: reference/api/od_get_writeback_info.md
               - od_get_exit_info: reference/api/od_get_exit_info.md
               - od_set_door_time_limit: reference/api/od_set_door_time_limit.md
               - od_set_silent: reference/api/od_set_silent.md
@@ -312,6 +313,7 @@ nav:
                   - door::hangup: reference/cpp/door-hangup.md
                   - door::exit_info: reference/cpp/door-exit_info.md
                   - door::writeback_error: reference/cpp/door-writeback_error.md
+                  - door::writeback_info: reference/cpp/door-writeback_info.md
                   - door::set_door_time_limit: reference/cpp/door-set_door_time_limit.md
                   - door::effective_time: reference/cpp/door-effective_time.md
                   - door::launch_info: reference/cpp/door-launch_info.md
@@ -529,6 +531,7 @@ nav:
                   - Door.Finish: reference/go/Door-Finish.md
                   - Door.ExitInfo: reference/go/Door-ExitInfo.md
                   - Door.WritebackError: reference/go/Door-WritebackError.md
+                  - Door.WritebackInfo: reference/go/Door-WritebackInfo.md
                   - Door.SetDoorTimeLimit: reference/go/Door-SetDoorTimeLimit.md
                   - Door.EffectiveTime: reference/go/Door-EffectiveTime.md
                   - Door.LaunchInfo: reference/go/Door-LaunchInfo.md
@@ -753,6 +756,7 @@ nav:
                   - Door.hangup: reference/python/Door-hangup.md
                   - Door.exit_info: reference/python/Door-exit_info.md
                   - Door.writeback_error: reference/python/Door-writeback_error.md
+                  - Door.writeback_info: reference/python/Door-writeback_info.md
                   - Door.set_door_time_limit: reference/python/Door-set_door_time_limit.md
                   - Door.effective_time: reference/python/Door-effective_time.md
                   - Door.launch_info: reference/python/Door-launch_info.md
@@ -951,6 +955,7 @@ nav:
                   - AsyncDoor::call: reference/rust/AsyncDoor-call.md
                   - AsyncDoor::exit_info: reference/rust/AsyncDoor-exit_info.md
                   - AsyncDoor::writeback_error: reference/rust/AsyncDoor-writeback_error.md
+                  - AsyncDoor::writeback_info: reference/rust/AsyncDoor-writeback_info.md
                   - AsyncDoor::set_door_time_limit: reference/rust/AsyncDoor-set_door_time_limit.md
                   - AsyncDoor::effective_time: reference/rust/AsyncDoor-effective_time.md
                   - AsyncDoor::set_door_messages: reference/rust/AsyncDoor-set_door_messages.md
@@ -1077,6 +1082,7 @@ nav:
                   - Door::hangup: reference/rust/Door-hangup.md
                   - Door::exit_info: reference/rust/Door-exit_info.md
                   - Door::writeback_error: reference/rust/Door-writeback_error.md
+                  - Door::writeback_info: reference/rust/Door-writeback_info.md
                   - Door::set_door_time_limit: reference/rust/Door-set_door_time_limit.md
                   - Door::effective_time: reference/rust/Door-effective_time.md
                   - Door::launch_info: reference/rust/Door-launch_info.md

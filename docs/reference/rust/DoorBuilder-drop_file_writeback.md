@@ -10,7 +10,8 @@ pub fn drop_file_writeback(self, enabled: bool) -> Self
 
 ## Description
 
-Pass `false` to opt in. Leave primary and companion files untouched on exit, including disconnect and timeout. The exit snapshot still includes restored minutes. The application owns any BBS updates.
+Writeback is enabled by default. Pass `false` to leave primary and companion
+files untouched on exit, including disconnect and timeout. The exit snapshot still includes restored minutes. The application owns any BBS updates.
 
 ## Return value
 

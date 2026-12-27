@@ -9,6 +9,21 @@ This audit covers the unreleased 6.5.0 checkout. The starting examples are
 Iron Ox (Rust), Sherlock (Go), Potshop (Python) and BBSGolf32 (C++).
 The fixtures are synthetic. Running them requires neither game sources nor a BBS.
 
+## Trials of 423ca90
+
+All four FreeBSD consumers recommended stabilization. They reported stable
+gameplay, saved state and successful compatibility trials against older
+consumers. Golf and Sherlock found two ways to bypass companion validation
+through alternate launcher interfaces. Iron Ox reproduced accounting loss
+with tab padding and a rejected padded negative minute balance. Potshop
+confirmed the independent shutdown result and identified fixture and
+reference discrepancies.
+
+Three consumers requested more context for failed BBS updates. The
+[revision 7 diagnostic](../reference/api/od_get_writeback_info.md)
+preserves the previous integer query and distinguishes the affected host
+file from the file an application expected to update.
+
 ## Trials of 007cbf8
 
 The four FreeBSD trials confirmed unchanged gameplay and the corrected

@@ -16,7 +16,7 @@ Cumulative OpenDoors interface revision, independent of the release version.
 
 Executor-independent asynchronous access to a single [`Door`](#door).  Enable the `async` feature. Construct the session and any non-Send hooks inside [`AsyncDoor::open`](AsyncDoor-open.md). The worker polls the kernel while the application awaits other work. Dropping the handle requests background cleanup. Await [`AsyncDoor::finish`](AsyncDoor-finish.md) to observe shutdown errors.
 
-Methods · [`call`](AsyncDoor-call.md) · [`clear_door_deadline`](AsyncDoor-clear_door_deadline.md) · [`clear_input`](AsyncDoor-clear_input.md) · [`clear_screen`](AsyncDoor-clear_screen.md) · [`connection`](AsyncDoor-connection.md) · [`drain_notifications`](AsyncDoor-drain_notifications.md) · [`effective_time`](AsyncDoor-effective_time.md) · [`elapsed`](AsyncDoor-elapsed.md) · [`exit_info`](AsyncDoor-exit_info.md) · [`finish`](AsyncDoor-finish.md) · [`hangup`](AsyncDoor-hangup.md) · [`inactivity`](AsyncDoor-inactivity.md) · [`open`](AsyncDoor-open.md) · [`poll`](AsyncDoor-poll.md) · [`poll_event`](AsyncDoor-poll_event.md) · [`poll_input`](AsyncDoor-poll_input.md) · [`print`](AsyncDoor-print.md) · [`print_literal`](AsyncDoor-print_literal.md) · [`println`](AsyncDoor-println.md) · [`read_event`](AsyncDoor-read_event.md) · [`read_event_timeout`](AsyncDoor-read_event_timeout.md) · [`read_event_until`](AsyncDoor-read_event_until.md) · [`read_key`](AsyncDoor-read_key.md) · [`read_line`](AsyncDoor-read_line.md) · [`reset_inactivity`](AsyncDoor-reset_inactivity.md) · [`set_door_deadline`](AsyncDoor-set_door_deadline.md) · [`set_door_messages`](AsyncDoor-set_door_messages.md) · [`set_door_time_limit`](AsyncDoor-set_door_time_limit.md) · [`set_silent`](AsyncDoor-set_silent.md) · [`shutdown`](AsyncDoor-shutdown.md) · [`sleep`](AsyncDoor-sleep.md) · [`system`](AsyncDoor-system.md) · [`terminal`](AsyncDoor-terminal.md) · [`time_remaining`](AsyncDoor-time_remaining.md) · [`user`](AsyncDoor-user.md) · [`writeback_error`](AsyncDoor-writeback_error.md)
+Methods · [`call`](AsyncDoor-call.md) · [`clear_door_deadline`](AsyncDoor-clear_door_deadline.md) · [`clear_input`](AsyncDoor-clear_input.md) · [`clear_screen`](AsyncDoor-clear_screen.md) · [`connection`](AsyncDoor-connection.md) · [`drain_notifications`](AsyncDoor-drain_notifications.md) · [`effective_time`](AsyncDoor-effective_time.md) · [`elapsed`](AsyncDoor-elapsed.md) · [`exit_info`](AsyncDoor-exit_info.md) · [`finish`](AsyncDoor-finish.md) · [`hangup`](AsyncDoor-hangup.md) · [`inactivity`](AsyncDoor-inactivity.md) · [`open`](AsyncDoor-open.md) · [`poll`](AsyncDoor-poll.md) · [`poll_event`](AsyncDoor-poll_event.md) · [`poll_input`](AsyncDoor-poll_input.md) · [`print`](AsyncDoor-print.md) · [`print_literal`](AsyncDoor-print_literal.md) · [`println`](AsyncDoor-println.md) · [`read_event`](AsyncDoor-read_event.md) · [`read_event_timeout`](AsyncDoor-read_event_timeout.md) · [`read_event_until`](AsyncDoor-read_event_until.md) · [`read_key`](AsyncDoor-read_key.md) · [`read_line`](AsyncDoor-read_line.md) · [`reset_inactivity`](AsyncDoor-reset_inactivity.md) · [`set_door_deadline`](AsyncDoor-set_door_deadline.md) · [`set_door_messages`](AsyncDoor-set_door_messages.md) · [`set_door_time_limit`](AsyncDoor-set_door_time_limit.md) · [`set_silent`](AsyncDoor-set_silent.md) · [`shutdown`](AsyncDoor-shutdown.md) · [`sleep`](AsyncDoor-sleep.md) · [`system`](AsyncDoor-system.md) · [`terminal`](AsyncDoor-terminal.md) · [`time_remaining`](AsyncDoor-time_remaining.md) · [`user`](AsyncDoor-user.md) · [`writeback_error`](AsyncDoor-writeback_error.md) · [`writeback_info`](AsyncDoor-writeback_info.md)
 
 ## Bitmap
 
@@ -1828,6 +1828,29 @@ Complete IBM text attributes for a temporary text window.
 | `title: u8` | Attribute for the title in the frame. |
 | `interior: u8` | Attribute used to fill the inside of the window. |
 
+## WritebackInfo
+
+Owned snapshot of a completed drop-file return.
+
+Related types · [`WritebackIssue`](#writebackissue)
+
+| Member | Meaning |
+| --- | --- |
+| `code: i32` | Native code, as returned by [`writeback_error`](#writeback_error). |
+| `issue: WritebackIssue` | Failure category. |
+| `path: Option<std::path::PathBuf>` | Affected host path when available. |
+| `system_error: Option<i32>` | C runtime errno when available. |
+
+## WritebackIssue
+
+Outcome of returning caller data to the BBS. Include a wildcard arm when matching.
+
+| Member | Meaning |
+| --- | --- |
+| `None` | No reported failure, including skipped updates. |
+| `Stale` | The primary or companion disappeared or changed. |
+| `Io` | Other drop-file return failure. |
+
 ## exit_info
 
 Read the process's shutdown snapshot, including from a before-exit hook or after consuming the door. Returns `None` until shutdown starts. This reads a saved copy and never enters the native session.
@@ -1842,4 +1865,12 @@ Native drop-file error number after shutdown, including carrier loss. Returns No
 
 ```rust
 pub fn writeback_error() -> Option<i32>
+```
+
+## writeback_info
+
+Read the accounting outcome after explicit or automatic shutdown.
+
+```rust
+pub fn writeback_info() -> Option<WritebackInfo>
 ```

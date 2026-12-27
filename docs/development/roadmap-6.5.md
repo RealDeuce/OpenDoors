@@ -64,6 +64,23 @@ implemented, documented and verified across the applicable interfaces.
 This includes small refinements even when the reporting door can ship
 without them.
 
+### SDK revision 7
+
+The [revision 6 trials](behavior-audit.md#trials-of-423ca90) led to a
+focused [consumer checklist](../guides/porting-6.5.md#updating-from-sdk-revision-6).
+For each native owner below the initial failing command was
+`python3 unit/tools/run.py --coverage --function NAME --build PRIVATE_BUILD`.
+
+| Initial failing check | Finding |
+| --- | --- |
+| `ODLegacySeconds`, `ODLaunchDoor32`, `ODDescribeLegacy` | A tab lost the seconds remainder. Padded negative minutes and tab-prefixed CHAIN balances failed validation. |
+| `ODReadWildcat`, `python3 cpp/tests/session.py PRIVATE_CALLER run_from` | Unix concatenated the path and cause. The typed path bypassed validation and exited with status 1. |
+| `go test ./go/opendoors -run TestNativeArgumentCompanions` | Both direct and saved launches terminated inside native initialization after `-N 4`. |
+| `python3 -m unittest discover -s python/tests -k test_continuations` and `-k explicit_plus_seconds` | A fixture rejected byte 0x1A. A tab-padded CHAIN fixture later failed through both startup paths. |
+| `ODLegacyOpen`, `ODHostSame`, `ODCommitReturn`, `ODWriteWildcat`, `ODDropFileClose` | Missing host diagnostics, stale companion checks and lost runtime errors during cleanup. The follow-up read-error case also failed when the runtime left errno zero. |
+| [od_exit](../reference/api/od_exit.md), [od_get_writeback_info](../reference/api/od_get_writeback_info.md), `cmake --build PRIVATE_BUILD --target opendoors_acceptance_lifecycle` | Missing result storage and accessor. Subsequent tests distinguished a stale companion from an I/O failure. |
+| `c++ -std=c++20 -Iinclude cpp/tests/caller.cpp PRIVATE_LIBRARY -lpthread`, `go test ./go/opendoors -run TestOperatorHooks`, `cargo test --manifest-path rust/Cargo.toml --locked --offline -p opendoors --test policy`, `python3 -m unittest discover -s python/tests -k stale_return_after_disconnect` | Missing binding results and SDK revision. The Python child exited before the disconnect prompt. |
+
 ### SDK revision 6
 
 The [revision 5 trials](behavior-audit.md#trials-of-007cbf8) prompted this

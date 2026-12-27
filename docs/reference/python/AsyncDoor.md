@@ -35,7 +35,8 @@ See the [asyncio example](../../guides/python.md#asyncio).
 
 ### Awaitable operations
 
-Await the methods below. Read the synchronous properties `door.exit_info` and `door.writeback_error`
+Await the methods below. Read the synchronous properties `door.exit_info`, `door.writeback_error` and `door.writeback_info`
+Await the methods below. Read the synchronous properties `door.exit_info`, `door.writeback_info` and `door.writeback_info`
 directly. Durations are `datetime.timedelta`.
 
 | Method | Result and behavior |

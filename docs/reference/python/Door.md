@@ -48,8 +48,10 @@ if the body raised.
 ## Errors
 
 Bad types and invalid combinations raise `TypeError` or `ValueError`. Path and text
-conversion can fail at entry. A reused context raises `OwnershipError`. A failed entry
-leaves that context used. If body and shutdown both fail, the exception group places
+conversion can fail at entry. Re-entering a successfully opened context
+raises `OwnershipError`. A [companion check](../api/od_check_wildcat.md)
+can fail before the initialization claim. Correct the file and retry the
+same context. Startup failures after the claim consume the process attempt. If body and shutdown both fail, the exception group places
 the body exception first.
 
 ## Example

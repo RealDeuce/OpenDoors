@@ -35,6 +35,9 @@ checks the cumulative revision and links the [local stream preflight](../api/od_
 
 ### `OD_API_REVISION`
 
+Revision 7 adds the [writeback diagnostic](../api/od_get_writeback_info.md)
+with the affected path, failure category and runtime error.
+
 Revision 6 adds [Wildcat companion checks](../api/od_check_wildcat.md)
 and the [writeback result](../api/od_get_writeback_error.md).
 

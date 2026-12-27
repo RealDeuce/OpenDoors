@@ -20,6 +20,12 @@ Startup and `both` fields are installed before initialization. Configuration and
 launcher data can override them. Live fields are applied after native defaults. The
 two inactivity fields update a single policy in seconds, validated when opening.
 
+Setting `fields::info_path` to a nonempty path uses the same default as
+[drop_file](door_builder-drop_file.md). An empty field clears that default.
+Local stream and [Wildcat companion](../api/od_check_wildcat.md) checks
+use the resolved selection. A companion error before initialization
+throws `drop_error` and leaves the attempt available.
+
 ## Return value
 
 Returns the same `door_builder&` for chaining.

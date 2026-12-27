@@ -4,10 +4,45 @@ Build the library and bindings from the same checkout. These additions are
 under **Unreleased**. The version files still say 6.4.0. An older installed
 library lacks the new entry points.
 
-For the next trial, use SDK revision 6 and the matching library. Compare
-against `007cbf89dc04` with disposable copies of the same caller records.
+For the next trial, use SDK revision 7 and the matching library. Compare
+against `423ca907d2b0` with disposable copies of the same caller records.
 Test normal exit and disconnect. Record unexpected changes to both the
 caller transcript and the returned file.
+
+## Updating from SDK revision 6
+
+Keep existing integer writeback checks if they suffice. To log why a BBS
+update failed, read the diagnostic after shutdown returns. The code agrees
+with the integer query. Check the category to distinguish a stale file
+from an I/O failure. A changed primary can prevent a companion update.
+Log the affected path and system error when available. Preserve the
+original shutdown reason alongside the diagnostic.
+
+| Interface | Completed accounting result |
+| --- | --- |
+| C | [od_get_writeback_info](../reference/api/od_get_writeback_info.md) |
+| C++ | [door::writeback_info](../reference/cpp/door-writeback_info.md) |
+| Go | [LastWritebackInfo or Door.WritebackInfo](../reference/go/Door-WritebackInfo.md) |
+| Rust | [opendoors::writeback_info or Door::writeback_info](../reference/rust/Door-writeback_info.md) |
+| Python | [opendoors.writeback_info or door.writeback_info](../reference/python/Door-writeback_info.md) |
+
+### Consumer checklist
+
+* **Golf** — compare `set(fields::info_path, ...)` with `drop_file()`.
+  A malformed companion should throw a catchable error. Correct the
+  file and retry. Verify opt-out and the [installed SDK check](cpp.md#build-hello).
+* **Sherlock** — pass `Setup.Arguments` with `-N 4` on direct and saved
+  launches. Check that bad companions return an error and deferred cleanup
+  runs. Native argument processing already claims the initialization attempt.
+* **Iron Ox** — check space- and tab-padded negative DOOR32 minutes.
+  Debit one minute from tab-prefixed 3609 seconds and expect 3549.
+  Repeat with a fractional CHAIN balance.
+* **Potshop** — retry the same context after correcting a companion
+  preflight failure. Check continuation bytes and distinguish a busy staging
+  file from a replaced primary after disconnect.
+
+Keep the existing Wildcat companion and save-key policies. Test with
+private copies of caller data and record changes in returned files.
 
 ## Updating from SDK revision 5
 

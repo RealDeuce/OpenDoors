@@ -99,7 +99,7 @@ values are frozen snapshots. Assign a modified `user` or `system` using
 
 | Property | Value |
 | --- | --- |
-| [`user`](Door-user.md) | [User](types.md#user) with identity, profile and legacy counters. The current `name_bytes` reflects formatting and edits. For original bytes use [DropRecord](types.md#droprecord). `id` is opaque bytes or `None`. |
+| [`user`](Door-user.md) | [User](types.md#user) with identity, profile and legacy counters. The current `name_bytes` reflects formatting and edits. For original bytes use [DropRecord](types.md#droprecord). `id` is a legacy save key in bytes or `None`. See [save compatibility](Door-user.md). |
 | [`system`](Door-system.md) | [SystemInfo](types.md#systeminfo) with BBS identity, node, traffic and event data. |
 | [`terminal`](Door-terminal.md) | [Terminal](types.md#terminal) with dimensions, encoding, framing, ANSI, AVATAR, RIP and version. |
 | [`connection`](Door-connection.md) | `Connection.LOCAL`, `CONNECTED` or `DISCONNECTED`. |

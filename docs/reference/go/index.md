@@ -89,12 +89,13 @@ Pass a pointer if the helper also registers flags.
 | Call | Contract |
 | --- | --- |
 | [`cfg.RegisterFlags(fs *flag.FlagSet)`](Config-RegisterFlags.md) | Register [launcher options](../../guides/go.md#session-and-configuration) on `fs`. Parse them before `Run`. |
-| [`cfg.Validate() error`](Config-Validate.md) | Check settings without opening a drop file or claiming the process. |
+| [`cfg.Validate() error`](Config-Validate.md) | Neither configuration claims the process. `Config.Validate` checks settings without opening a file. `ConfigEx.Validate` can read the selected primary and companions. |
 | [`cfg.Run(fn func(*Door) error) error`](Config-Run.md) | Start one session, run `fn` and clean up on return or panic. |
 | [`cfg.RunWith(options Setup, fn func(*Door) error) error`](Config-RunWith.md) | Start a session with native launcher settings and callbacks. |
 | [`d.Hangup() error`](Door-Hangup.md) | Disconnect early. Return from the callback for normal shutdown. |
 | [`d.ExitInfo()`](Door-ExitInfo.md), [`LastExitInfo()`](Door-ExitInfo.md) | Read the saved `(ExitInfo, bool)` even after shutdown. |
 | [`Door.WritebackError`](Door-WritebackError.md) | Synchronous drop-file result after automatic or explicit shutdown. |
+| [`Door.WritebackInfo`](Door-WritebackInfo.md) | Read the accounting result with file and error details. |
 | [`d.SetSilent(silent bool) error`](Door-SetSilent.md) | Change silent mode during the session. |
 | [`d.Poll() error`](Door-Poll.md), [`d.Sleep(duration time.Duration) error`](Door-Sleep.md) | Service the kernel during computation or a delay. |
 | [`d.ResetInactivity() error`](Door-ResetInactivity.md) | Restart the idle timer after meaningful activity. |

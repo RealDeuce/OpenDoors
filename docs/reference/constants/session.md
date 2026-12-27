@@ -25,6 +25,19 @@ Search a directory in application preference order.
 Combine with any inspection mode to accept a blank DOOR32 account field.
 The original number and ID remain empty. Other validation still applies.
 
+### `OD_WRITEBACK_OK`
+
+No drop-file failure was reported. This includes skipped updates.
+
+### `OD_WRITEBACK_STALE`
+
+The primary or companion changed or disappeared. OpenDoors refused the update.
+
+### `OD_WRITEBACK_IO`
+
+Other failure while opening, preparing or returning a host file. See
+[writeback diagnostics](../api/od_get_writeback_info.md).
+
 ### `OD_DROP_OK`
 
 Inspection succeeded.

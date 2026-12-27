@@ -510,6 +510,24 @@ BBS event state. Preserve unknown values on round trips.
 | `ENABLED = 'Enabled'` | The event is scheduled to run. |
 | `DISABLED = 'Disabled'` | The event is defined but inactive. |
 
+## writeback_info
+
+Call [writeback_info()](Door-writeback_info.md) for the process-wide
+accounting snapshot once shutdown finishes.
+
+## WritebackInfo
+
+A frozen record with `code: int`, `issue: WritebackIssue`, `path: pathlib.Path | None`
+and `system_error: int | None`. Unavailable paths and runtime errors are `None`.
+
+## WritebackIssue
+
+| Member | Meaning |
+| --- | --- |
+| `OK = 0` | No failure reported, including skipped updates. |
+| `STALE = 1` | A host record changed or disappeared. |
+| `IO = 2` | Other failure returning the file. |
+
 ## writeback_error
 
 Call [`writeback_error()`](Door-writeback_error.md) for the process-wide
@@ -1411,7 +1429,7 @@ Text limits count encoded bytes.
 | `location: str` | Caller’s city or other location text. |
 | `security: int` | Current numeric BBS access level. Range 0 to 65,535. |
 | `name_bytes: bytes` | Current encoded name after formatting or edits. Read-only. |
-| `id: bytes | None` | Opaque legacy session identity when available. Read-only. |
+| `id: bytes | None` | Legacy session save key when available. See [identity and compatibility](Door-user.md). Read-only. |
 | `password: Secret[bytes] = Secret(b'')` | Password bytes from the caller record. An empty field can also mean unavailable. Use `Secret.expose` only where needed. Keep decoded text out of logs. |
 | `data_phone: str = ''` | Data or business telephone number. |
 | `home_phone: str = ''` | Home telephone number from the caller record. |

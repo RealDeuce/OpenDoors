@@ -17,8 +17,12 @@ Inspect the drop file for the original spelling. BBSDEV
 fields use UTF-8 independently of the wire encoding. Other legacy fields use CP437.
 
 For new persistent data use [source identity](Door-launch_info.md).
-The opaque session ID preserves existing save keys. A legacy key can depend
-on the formatted name and a 16-bit number. Two DOOR32 users named Ada with
+For existing saves, compare the complete legacy `id` bytes. The construction
+depends on the host format. For example, a DOOR32 account of 65578 and
+a formatted caller name of Ada can yield `b"42:Ada"` because the legacy
+number is a 16-bit projection. Blank and zero account numbers can both
+yield `b"0:Ada"`. Launcher keys in other formats can be arbitrary bytes,
+so splitting the ID at a colon is unreliable. Two DOOR32 users named Ada with
 accounts 42 and 65578 can share that key. Migrate existing saves deliberately.
 
 Read the [full caller field list](types.md#user), including download counts,

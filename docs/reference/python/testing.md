@@ -45,7 +45,8 @@ for layout in ("gap", "wildcat"):
 ```
 
 To exercise wrapped conference lists, supply `continuations=("1,2", "3,4")`.
-Each entry adds one comma-bearing line before the protocol field. All later
+Each entry adds one comma-bearing line before the protocol field.
+Embedded byte 0x1A is data. CR, LF and NUL are invalid in the field. All later
 physical line numbers shift by that count. The 64-line limit leaves room
 for 33 continuations in GAP and 12 in Wildcat.
 
