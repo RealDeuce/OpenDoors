@@ -8,6 +8,11 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
+- SDK revision 9 lets the kernel drain final input and record carrier loss
+  when a remote peer closes during a poll. C++ input readers use default
+  policy arguments. Python navigation results now have normal tuple truth
+  values. Check `result is None` and then `result.selected`. See the
+  [SDK 9 migration notes](docs/guides/porting-6.5.md#updating-from-sdk-revision-8).
 - SDK revision 8 consolidates the development interfaces for inspection,
   launch identity, accounting, time budgets, prompts, presentation, text
   fitting and file locks. Rebuild all components together. See the

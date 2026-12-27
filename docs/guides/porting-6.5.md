@@ -4,10 +4,35 @@ Build the library and bindings from the same checkout. These additions are
 under **Unreleased**. The version files still say 6.4.0. An older installed
 library lacks the new entry points.
 
-For the next trial, use SDK revision 8 and the matching library. Compare
-against `e0ae6cb372cc` with disposable copies of the same caller records.
-Test normal exit and disconnect. Record unexpected changes to both the
-caller transcript and the returned file.
+For the next trial compare SDK revision 9 with `0be045492f12` (SDK 8)
+using private builds and disposable caller records.
+
+## Updating from SDK revision 8
+
+* **Remote input.** With automatic carrier detection enabled, keep polling
+  until session shutdown. A socket can close while the decoder is waiting
+  for the rest of an Escape sequence. An empty poll at that point leaves
+  the session active. The kernel can deliver the final key and then record
+  carrier loss. Checking the carrier as a loop condition can skip that key.
+  If you disable automatic detection, a disconnected read leaves cleanup
+  to the application.
+* **C++.** The [character](../reference/cpp/door-read_char.md),
+  [text line](../reference/cpp/door-read_line_with.md) and
+  [CP437 line](../reference/cpp/door-read_cp437.md) readers now use
+  default policy arguments. Calls without a policy keep printable or
+  strict behavior. A pointer to a member function must use its full
+  signature. Rebuild with the [SDK 9 probe](cpp.md#build-hello).
+* **Python.** Both navigation and selection are nonempty tuples.
+  Replace a truth test on the result of [select_page](../reference/python/Door-select_page.md)
+  with an explicit cancellation check followed by `result.selected`.
+  An index of zero is a valid choice. A navigation offset is never a
+  chosen record.
+
+For the disconnect trial, send `x` followed by Escape and immediately
+half-close the sending side. Expect both keys once and a carrier-loss
+exit. Repeat without sending a key, including a run with an occupied
+accounting staging file. Check the shutdown reason and writeback result
+independently. Compare ordinary transcripts and existing saves as well.
 
 ## Updating from SDK revision 7
 
@@ -384,7 +409,7 @@ duration. Test a shorter BBSDEV deadline and a DOORDROP limit in seconds.
   preserves the answer, including masked and hidden input. If your
   message moves the cursor, include any needed cursor restoration.
 * Start a `Pager` with the header's line count. In the continuation handler
-  use [Pause](../reference/go/Door-Pause.md) with `newline=false`
+  use [Pause](../reference/go/Door-Pause.md) with `od.PauseOptions{Inline: true}`
   for an inline prompt. To accept nonzero control keys and skip extended
   keys, use `ReadChar` with `Controls`. Choose abort, advance or nonstop
   in the game.

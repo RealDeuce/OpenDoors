@@ -57,11 +57,26 @@ Both are available for application trials in all five languages.
 
 ## Phase 3. Release criteria
 
-All four ports recommended freezing the API after their SDK 7 trials on
-FreeBSD. The remaining review covers the consolidated SDK 8 interfaces,
-consumer migrations and platform qualification. Keep 6.5.0 under Unreleased.
+All four ports recommended freezing the API after their SDK 8 trials on
+FreeBSD. Review the final SDK 9 changes with the ports, then complete
+platform qualification. Keep 6.5.0 under Unreleased.
 Plan for fixes only after 6.5 in the 6.x series. Reserve the broader API
 redesign for 7.x.
+
+### SDK revision 9
+
+The [SDK 8 trials](behavior-audit.md#trials-of-0be0454) led to the
+[final migration checks](../guides/porting-6.5.md#updating-from-sdk-revision-8).
+These are binding changes. The native revision marker advances with
+the bindings. No native function or public C layout changed.
+
+| Initial failing check against SDK 8 | Finding |
+| --- | --- |
+| `python3 tests/behavior/check.py --case poll-close` (isolated `exercise` runs of the new case) | C delivered both keys. C++, Go, Rust and Python stopped on a lost carrier while Escape was still pending. |
+| `ctest --test-dir CPP_BUILD -R 'native_failure[.]poll_lost' --output-on-failure` | The empty poll raised the disconnected exception before the kernel recorded carrier loss. The manual detection control case already passed. |
+| `c++ -std=c++20 -Iinclude -fsyntax-only cpp/tests/input.cpp` | Taking the address of any of the three policy readers was ambiguous. |
+| `python3 -m unittest discover -s python/tests -k test_revision_four` (now `test_selection`) | A navigation pair evaluated as false. |
+| `c++ -std=c++20 -Iinclude -fsyntax-only cpp/tests/caller.cpp`, `go test ./go/opendoors -run TestSDKGeometry`, `python3 -m unittest discover -s python/tests -k test_selection` | All three reported the old revision. |
 
 ### SDK revision 8
 

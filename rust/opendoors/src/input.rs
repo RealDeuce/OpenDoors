@@ -192,7 +192,7 @@ pub struct ReadOptions {
 pub struct PauseOptions {
     /// Wait specifically for Enter.
     pub enter_only: bool,
-    /// Suppress the trailing CRLF.
+    /// Suppress the trailing CRLF. A pause ignores `read.newline`.
     pub inline: bool,
     /// Optional temporary PC attribute for the prompt.
     pub attribute: Option<u8>,

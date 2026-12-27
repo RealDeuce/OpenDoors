@@ -14,7 +14,9 @@ Related type · [`PauseOptions`](types.md#pauseoptions)
 
 Pass an empty message for the built-in prompt. By default any key resumes
 and the prompt ends with CRLF. Extended keys return zero. Set `enter_only`
-to require Enter. Set `inline` to omit the newline. An optional PC attribute
+to require Enter. Only `PauseOptions.inline` controls the trailing CRLF.
+Set it to `true` to stay on the same line. The nested `read.newline` setting
+has no effect on a pause. An optional PC attribute
 temporarily colors the prompt. Plain terminals ignore it. Use `read.deadline`
 for an absolute timeout on the session clock.
 

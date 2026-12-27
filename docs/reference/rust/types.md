@@ -1276,7 +1276,7 @@ Related types · [`ReadOptions`](#readoptions)
 | Member | Meaning |
 | --- | --- |
 | `enter_only: bool` | Wait specifically for Enter. |
-| `inline: bool` | Suppress the trailing CRLF. |
+| `inline: bool` | Suppress the trailing CRLF. A pause ignores `read.newline`. |
 | `attribute: Option<u8>` | Optional temporary PC attribute for the prompt. |
 | `read: ReadOptions` | Only the deadline and line-ending state apply. |
 

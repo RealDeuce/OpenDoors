@@ -9,6 +9,20 @@ This audit covers the unreleased 6.5.0 checkout. The starting examples are
 Iron Ox (Rust), Sherlock (Go), Potshop (Python) and BBSGolf32 (C++).
 The fixtures are synthetic. Running them requires neither game sources nor a BBS.
 
+## Trials of 0be0454
+
+All four ports recommended an API freeze after their SDK 8 trials on
+FreeBSD. Existing saves and caller transcripts matched SDK 7. Golf
+reported that losing carrier between a native poll and a binding status
+check could cause explicit cleanup. The exit snapshot then reported
+explicit exit even though the operation failed because of carrier loss.
+
+The shared `poll-close` case exposed another consequence. Native C
+returned the final Escape before shutdown, while all four SDK 8 bindings
+could stop polling before that key became available. The revision 9
+readers let the kernel decide when buffered input is exhausted. A
+separate C++ test covers detection disabled by the door.
+
 ## Trials of 423ca90
 
 All four FreeBSD consumers recommended stabilization. They reported stable
@@ -191,6 +205,7 @@ Except on disconnect or timeout, the door waits for a choice from the caller. Th
 | `local-stream` | Use a numbered Unix stdio caller on node 7 with the display off. Verify prompt delivery and read-only startup. The native EOF tests also compare classification and default writeback. |
 | `edit-warning`, `mask-warning`, `silent-warning` | Send an unrepresentable scalar and excess input, wait for the warning and finish editing. Backspace removes the last accepted byte and the answer is `aX`. The mask and silent cases expose no answer bytes. The next character reads skip paired LF and Up and accept Backspace and Ctrl-E. |
 | `deadline` | A deadline at session time zero expires inside the setter with custom text and restores all 45 minutes. The `readonly-limit` variant checks custom text during operator paging and `hostcut` checks the earlier host budget. |
+| `poll-close` | Send x and Escape, then half-close the socket. Tight polling must return both keys once, in order, and record carrier loss. |
 | `lost` | Application security 18 wins over argument 0 and file 42. The peer disconnects after RIP setup. Polling ends the session, silent changes fail, and the snapshot retains carrier loss, errorlevel 1, no hangup request, 45 minutes and ANSI plus RIP. |
 | `gap` | DOOR.SYS supplies 45 minutes. The door sees 20 and explicitly reduces it to 15. Writeback is 40 minutes and 2400 seconds. Node, caller, location, security, graphics, port and rows revert. The wire includes the AVATAR yellow attribute. |
 | `bbsdev` | The opaque UTF-8 ID survives a username override. Raw UTF-8 for 雪 followed by normal display of Renée arrives exactly once. The record stays byte-identical. |
