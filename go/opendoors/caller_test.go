@@ -391,3 +391,45 @@ func TestNativeArgumentCompanions(t *testing.T) {
 		})
 	}
 }
+
+// The legacy code depends on whether the original file was available at
+// startup. Both cases should identify the primary that blocked the update.
+func TestStaleAccounting(t *testing.T) {
+	for _, scenario := range []string{"before", "during"} {
+		t.Run(scenario, func(t *testing.T) {
+			isolated(t, "TestStaleAccounting", scenario, false, func(t *testing.T) {
+				const path = "door.sys"
+				fields := strings.Split(strings.Repeat("0\n", 52), "\n")
+				fields[0], fields[3], fields[9], fields[18], fields[25] = "COM0:STDIO", "2", "Caller", "41", "17"
+				must(t, os.WriteFile(path, []byte(strings.Join(fields, "\n")), 0600))
+				original := "Station\nLOCAL\n8\nN\nN\n27\n" + strings.Repeat("0\n", 13)
+				must(t, os.WriteFile("SYSINFO.DAT", []byte(original), 0600))
+				record, err := od.InspectDropFile(path, od.DropNone)
+				must(t, err)
+				replace := func() { must(t, os.WriteFile(path, []byte("new primary"), 0600)) }
+				if scenario == "before" {
+					replace()
+				}
+				cfg := od.ConfigEx{Config: od.Config{Silent: true}, Record: record}
+				err = cfg.Run(func(d *od.Door) error {
+					if scenario == "during" {
+						replace()
+					}
+					return d.SetTimeRemaining(26 * time.Minute)
+				})
+				info, ready := od.LastWritebackInfo()
+				code, ok := od.LastWritebackError()
+				if err == nil || !ready || !ok || code == 0 || info.Code != code || info.Issue != od.WritebackStale || info.Path != path || info.SystemError != 0 {
+					t.Fatalf("shutdown %v, diagnostic %+v, code %d", err, info, code)
+				}
+				for name, want := range map[string]string{path: "new primary", "SYSINFO.DAT": original} {
+					got, err := os.ReadFile(name)
+					must(t, err)
+					if string(got) != want {
+						t.Errorf("changed %s", name)
+					}
+				}
+			})
+		})
+	}
+}
