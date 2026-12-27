@@ -5,6 +5,14 @@ using namespace opendoors;
 using namespace std::literals;
 using clock_type = std::chrono::steady_clock;
 
+// Each policy is a defaulted argument, so taking the member address
+// without an overload cast works alongside the short calls below.
+using line_reader = std::optional<std::string> (door::*)(std::size_t, read_options, line_policy);
+using char_reader = std::optional<char32_t> (door::*)(read_options, char_policy);
+static_assert(std::is_same_v<decltype(&door::read_line_with), line_reader>);
+static_assert(std::is_same_v<decltype(&door::read_cp437), line_reader>);
+static_assert(std::is_same_v<decltype(&door::read_char), char_reader>);
+
 static_assert(static_cast<int>(extended_key::f1) == OD_KEY_F1);
 static_assert(static_cast<int>(extended_key::f2) == OD_KEY_F2);
 static_assert(static_cast<int>(extended_key::f3) == OD_KEY_F3);

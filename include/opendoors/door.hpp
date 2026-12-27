@@ -297,8 +297,10 @@ public:
     void sleep(duration delay);
     void reset_inactivity();
     std::string read_line(std::size_t capacity);
-    std::optional<std::string> read_line_with(std::size_t capacity, read_options options = {});
-    std::optional<std::string> read_cp437(std::size_t capacity, read_options options = {});
+    std::optional<std::string> read_line_with(std::size_t capacity, read_options options = {},
+        line_policy policy = line_policy::strict);
+    std::optional<std::string> read_cp437(std::size_t capacity, read_options options = {},
+        line_policy policy = line_policy::strict);
     char32_t pause(std::string_view message = {}, bool enter_only = false,
         read_options options = {}, bool newline = true, std::optional<unsigned char> attribute = {});
     std::optional<std::pair<std::uint32_t, bool>> select_page(
@@ -308,10 +310,8 @@ public:
     std::optional<std::int32_t> read_int(std::int32_t minimum, std::int32_t maximum,
         std::optional<std::int32_t> fallback = {}, std::optional<std::string_view> invalid = {},
         read_options options = {}, std::optional<unsigned char> invalid_attribute = {});
-    std::optional<char32_t> read_char(read_options options = {});
-    std::optional<std::string> read_line_with(std::size_t capacity, read_options options, line_policy policy);
-    std::optional<std::string> read_cp437(std::size_t capacity, read_options options, line_policy policy);
-    std::optional<char32_t> read_char(read_options options, char_policy policy);
+    std::optional<char32_t> read_char(read_options options = {},
+        char_policy policy = char_policy::printable);
     std::optional<char> answer_with(std::string_view choices, std::optional<char> fallback = {},
                                     read_options options = {});
     char answer(std::string_view choices);

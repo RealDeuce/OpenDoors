@@ -5,8 +5,8 @@ Read a line of CP437 bytes.
 ## Synopsis
 
 ```cpp
-std::optional<std::string> read_cp437(std::size_t capacity, read_options options = {});
-std::optional<std::string> read_cp437(std::size_t capacity, read_options options, line_policy policy);
+std::optional<std::string> read_cp437(std::size_t capacity, read_options options = {},
+    line_policy policy = line_policy::strict);
 ```
 
 ## Description

@@ -5,8 +5,8 @@ Read one printable character or Enter.
 ## Synopsis
 
 ```cpp
-std::optional<char32_t> read_char(read_options options = {});
-std::optional<char32_t> read_char(read_options options, char_policy policy);
+std::optional<char32_t> read_char(read_options options = {},
+    char_policy policy = char_policy::printable);
 ```
 
 ## Description

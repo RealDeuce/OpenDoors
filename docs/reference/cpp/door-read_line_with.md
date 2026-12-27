@@ -5,8 +5,8 @@ Read a Unicode line with configurable editing and echo.
 ## Synopsis
 
 ```cpp
-std::optional<std::string> read_line_with(std::size_t capacity, read_options options = {});
-std::optional<std::string> read_line_with(std::size_t capacity, read_options options, line_policy policy);
+std::optional<std::string> read_line_with(std::size_t capacity, read_options options = {},
+    line_policy policy = line_policy::strict);
 ```
 
 ## Description

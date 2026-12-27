@@ -200,21 +200,6 @@ inline std::optional<std::string> door::prompt(std::size_t capacity, const char*
     return result;
 }
 
-inline std::optional<std::string> door::read_line_with(std::size_t capacity, read_options options)
-{
-    return prompt(capacity, nullptr, true, {}, options);
-}
-
-inline std::optional<std::string> door::read_cp437(std::size_t capacity, read_options options)
-{
-    return prompt(capacity, nullptr, false, {}, options);
-}
-
-inline std::optional<char32_t> door::read_char(read_options options)
-{
-    return read_char(options, char_policy::printable);
-}
-
 inline std::optional<std::string> door::read_line_with(std::size_t capacity, read_options options, line_policy policy)
 {
     return prompt(capacity, nullptr, true, {}, options, policy == line_policy::discard ? OD_READ_DISCARD : 0);
