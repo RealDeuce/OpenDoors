@@ -23,7 +23,7 @@ INT ODCALL utm_od_read_prompt(char *out, WORD n, const char *allowed, const tODR
    *out=key;
    return OD_READ_OK;
 }
-static void page(void)
+static void select_large_page(void)
 {
    static tODChoicePage p={65536UL,65538UL,1,4,2,"< ","> ","X"};
    tODReadOptions o;
@@ -69,4 +69,4 @@ static void page(void)
    UT_ASSERT_EQ_INT(OD_READ_ERROR,utt_od_select_page(&index,items,2,&p,&o));
    UT_ASSERT_EQ_INT(ERR_PARAMETER,od_control.od_error);
 }
-static const UTTestCase ut_cases[]={{"paged selection beyond 64K",page}};
+static const UTTestCase ut_cases[]={{"paged selection beyond 64K",select_large_page}};
