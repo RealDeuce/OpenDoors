@@ -184,7 +184,7 @@ class Sessions(unittest.TestCase):
             import os
             from datetime import timedelta
             from opendoors import Door, OwnershipError
-            for options in [dict(name="x"*40), dict(node=-1), dict(node=True),
+            for options in [dict(name="x"*40), dict(node=-1), dict(node=True), dict(eof_policy=True),
                             dict(version="a\\0b"),
                             dict(max_time=timedelta(seconds=12)), dict(errors="ignore")]:
                 try:
@@ -516,6 +516,28 @@ class Sessions(unittest.TestCase):
                 d.print("local stdio")
         """)
         self.assertIn(b"local stdio", child.stdout)
+
+    @unittest.skipUnless(os.name == "posix", "Unix stdio EOF policies")
+    def test_stdio_eof_policy(self):
+        for policy in ("CONNECTION_DEFAULT", "DISCONNECT"):
+            with self.subTest(policy=policy):
+                self.child(rf"""
+                    from pathlib import Path
+                    import opendoors as od
+                    path = Path("BBSDEV.DRP")
+                    path.write_text("1.0\nstdio\n\nCaller\nID\n80\n25\nY\nN\n1.332\n\nIBM437\nen-US\nBBS\nHost\nSysop\n42\n0\nN\n")
+                    policy = od.EofPolicy.{policy}
+                    door = od.Door(drop=path, silent=True, eof_policy=policy)
+                    try:
+                        with door as d:
+                            d.poll_input()
+                            d.poll()
+                    except od.SessionEnded:
+                        assert policy == od.EofPolicy.DISCONNECT
+                        assert door.exit_info.reason == od.ExitReason.CARRIER_LOST
+                    else:
+                        assert policy == od.EofPolicy.CONNECTION_DEFAULT
+                """)
 
     def test_legacy_connection(self):
         self.child(r"""

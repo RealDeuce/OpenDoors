@@ -110,17 +110,17 @@ pub fn configure(
         }
     }
     if let Some(v) = opts.get_item("eof_policy")? {
-        let enabled = bool::read(&v)?;
+        let policy = match v.extract::<&str>()? {
+            "connection_default" => od::EofPolicy::ConnectionDefault,
+            "disconnect" => od::EofPolicy::Disconnect,
+            _ => return Err(invalid("eof_policy")),
+        };
         #[cfg(unix)]
         {
-            b = b.eof_policy(if enabled {
-                od::EofPolicy::Disconnect
-            } else {
-                od::EofPolicy::ConnectionDefault
-            });
+            b = b.eof_policy(policy);
         }
         #[cfg(not(unix))]
-        if enabled {
+        if policy == od::EofPolicy::Disconnect {
             return Err(crate::Unsupported::new_err("eof_policy requires Unix"));
         }
     }

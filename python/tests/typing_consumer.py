@@ -3,7 +3,7 @@ from dataclasses import replace
 from datetime import timedelta
 from typing import assert_type
 
-from opendoors import AsyncDoor, Door, InputEvent, Key, NativeError, Popup, PopupMenu, Reservation, User
+from opendoors import AsyncDoor, Door, EofPolicy, InputEvent, Key, NativeError, Popup, PopupMenu, Reservation, User
 
 
 def consume(door: Door, timeout: timedelta | None, error: NativeError) -> None:
@@ -15,6 +15,10 @@ def consume(door: Door, timeout: timedelta | None, error: NativeError) -> None:
     assert_type(door.read_event(timeout), InputEvent | None)
     assert_type(error.operation, str)
     assert_type(error.code, int)
+    Door(eof_policy=EofPolicy.DISCONNECT)
+    Door.from_args([], eof_policy=EofPolicy.CONNECTION_DEFAULT)
+    AsyncDoor(eof_policy=EofPolicy.DISCONNECT)
+    Door(eof_policy=True)  # type: ignore[arg-type]
     Door(errors="ignore")  # type: ignore[arg-type]
     Door.from_args([], errors="ignore")  # type: ignore[arg-type]
 

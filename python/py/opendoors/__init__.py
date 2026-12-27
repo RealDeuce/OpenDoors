@@ -1566,7 +1566,7 @@ class Door:
         if unknown:
             raise TypeError(f"unexpected option {min(unknown)!r}")
         if "eof_policy" in options:
-            options["eof_policy"] = EofPolicy(options["eof_policy"]) == EofPolicy.DISCONNECT
+            options["eof_policy"] = EofPolicy(options["eof_policy"])
         if "overrides" in options and not isinstance(options["overrides"], LaunchOverrides):
             raise TypeError("overrides must be LaunchOverrides")
         if "socket" in options and not isinstance(options["socket"], Socket):
