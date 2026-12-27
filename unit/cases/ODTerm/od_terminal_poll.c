@@ -1,4 +1,4 @@
-#ifdef ODPLAT_NIX
+#if defined(ODPLAT_NIX)
 #define UT_CUSTOM_MOCK_ODTerminalKey
 #define UT_CUSTOM_MOCK_ODSessionTimeGet
 #define UT_CUSTOM_MOCK_read

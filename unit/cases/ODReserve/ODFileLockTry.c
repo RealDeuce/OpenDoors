@@ -1,4 +1,4 @@
-#ifdef __WATCOMC__
+#if defined(__WATCOMC__)
 #define UT_CUSTOM_MOCK___get_errno_ptr
 static int ut_errno;
 int *utm___get_errno_ptr(void) { return &ut_errno; }
@@ -69,7 +69,7 @@ int utm_sopen(const char *path,int flags,int share,...)
 {
    UT_ASSERT(!strcmp(path,"game.lck"));
    UT_ASSERT((flags & O_CREAT) && (flags & O_RDWR));
-#ifdef ODPLAT_NIX
+#if defined(ODPLAT_NIX)
    UT_ASSERT(flags & O_CLOEXEC);
 #elif defined(ODPLAT_WIN32)
    UT_ASSERT(flags & _O_NOINHERIT);

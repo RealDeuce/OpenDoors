@@ -1,6 +1,6 @@
 static void source(void)
 {
-   static const BYTE formats[] = {DOORSYS_GAP, DOORSYS_WILDCAT, CALLINFO};
+   const BYTE formats[] = {DOORSYS_GAP, DOORSYS_WILDCAT, CALLINFO};
    unsigned i;
    od_control.user_screenwidth = 80;
    od_control.user_screen_length = 23;

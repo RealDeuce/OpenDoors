@@ -17,7 +17,7 @@ BOOL ODCALL utm_od_terminal_close(tODTerminal *t)
    return TRUE;
 }
 #endif
-#ifdef ODPLAT_NIX
+#if defined(ODPLAT_NIX)
 #define UT_CUSTOM_MOCK_open
 #define UT_CUSTOM_MOCK_tcgetattr
 #define UT_CUSTOM_MOCK_tcsetattr

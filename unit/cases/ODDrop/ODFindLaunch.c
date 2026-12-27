@@ -21,10 +21,10 @@ static BOOL utm_ODLaunchMatch(INT type, INT expected)
 #define UT_CUSTOM_MOCK_free
 static int fail, closed, reads, released;
 static const char *entries[5];
-static char out[64];
+static char test_out[64];
 static int token;
-void *utm_malloc(size_t n) { UT_ASSERT(n <= sizeof(out)); return fail == 2 ? NULL : out; }
-void utm_free(void *p) { UT_ASSERT_EQ_PTR(p,out); ++released; }
+void *utm_malloc(size_t n) { UT_ASSERT(n <= sizeof(test_out)); return fail == 2 ? NULL : test_out; }
+void utm_free(void *p) { UT_ASSERT_EQ_PTR(p,test_out); ++released; }
 #ifdef ODPLAT_NIX
 #include "../ODLog/errno_mock.h"
 #define UT_CUSTOM_MOCK_opendir

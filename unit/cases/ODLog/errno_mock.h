@@ -6,7 +6,12 @@
 #define _errno utm__errno
 #endif
 
+/* Turbo C stores errno directly, without Watcom's accessor. */
+#ifdef __TURBOC__
+#define ut_errno_value errno
+#else
 static int ut_errno_value;
+#endif
 
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
 int *utm___get_errno_ptr(void) { return &ut_errno_value; }

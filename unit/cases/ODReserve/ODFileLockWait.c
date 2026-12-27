@@ -12,7 +12,7 @@ static unsigned calls, sleeps, starts;
 static tODMilliSec left;
 static BOOL fail;
 static tODLockError error;
-#ifdef ODPLAT_NIX
+#if defined(ODPLAT_NIX)
 #define UT_CUSTOM_MOCK_pthread_mutex_lock
 #define UT_CUSTOM_MOCK_pthread_mutex_unlock
 #define UT_CUSTOM_MOCK_nanosleep

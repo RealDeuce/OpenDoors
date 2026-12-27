@@ -2,16 +2,16 @@
 #define UT_CUSTOM_MOCK_od_physical_size
 #define UT_CUSTOM_MOCK_od_get_geometry
 static BOOL sized;
-static WORD width=80,height=24;
+static WORD test_width=80,test_height=24;
 static tODCanvas c;
 static tODTerminal *term=(tODTerminal *)&c;
 BOOL ODCALL utm_od_terminal_size(tODTerminal *t,WORD *w,WORD *h)
 {
-   *w=width;*h=height;return sized;
+   *w=test_width;*h=test_height;return sized;
 }
 BOOL ODCALL utm_od_physical_size(WORD *w,WORD *h)
 {
-   *w=width;*h=height;return sized;
+   *w=test_width;*h=test_height;return sized;
 }
 BOOL ODCALL utm_od_get_geometry(tODGeometry *g)
 {

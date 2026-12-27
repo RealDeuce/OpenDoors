@@ -1,4 +1,4 @@
-#ifdef ODPLAT_NIX
+#if defined(ODPLAT_NIX)
 #define UT_CUSTOM_MOCK_ioctl
 static BOOL ok;
 int utm_ioctl(int fd, unsigned long op,...)

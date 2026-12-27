@@ -14,7 +14,7 @@ void *utm_memcpy(void *dst, const void *src, size_t n)
 #define UT_CUSTOM_MOCK_ODSyncAPIExit
 
 static const char *keys;
-static char echo[64], line[16];
+static char test_echo[64], test_line[16];
 static int depth;
 static BOOL ended;
 #define UT_CUSTOM_MOCK_ODPromptExcess
@@ -32,7 +32,7 @@ void ODCALL utm_od_disp(const char *data, INT n, BOOL local)
 {
    UT_ASSERT(local);
    UT_ASSERT_EQ_INT(1, depth);
-   strncat(echo, data, n);
+   strncat(test_echo, data, n);
    if(ended) eODLifecycleState = kODLifecycleExitPending;
 }
 
@@ -76,22 +76,22 @@ static void setup(const char *input)
    UT_ASSERT_EQ_INT(0, depth);
    memset(&o, 0, sizeof(o));
    keys = input;
-   echo[0] = 0;
+   test_echo[0] = 0;
    ended = FALSE;
    eODLifecycleState = kODLifecycleActive;
    abPromptCR[0] = abPromptCR[1] = FALSE;
    od_control.baud = 9600;
    od_control.od_force_local = FALSE;
 }
-#define PROMPT(n,c) utt_od_read_prompt(line,n,c,&o)
+#define PROMPT(n,c) utt_od_read_prompt(test_line,n,c,&o)
 static void editing(void)
 {
    setup("\b\001\005ab\bC\r");
    o.flags = OD_READ_ECHO | OD_READ_NEWLINE;
    o.mask = '*';
    UT_ASSERT_EQ_INT(OD_READ_OK, PROMPT(4,NULL));
-   UT_ASSERT(!strcmp(line,"aC"));
-   UT_ASSERT(!strcmp(echo,"**\b \b*\r\n"));
+   UT_ASSERT(!strcmp(test_line,"aC"));
+   UT_ASSERT(!strcmp(test_echo,"**\b \b*\r\n"));
    UT_ASSERT(abPromptCR[1]);
 
    setup("\rl");
@@ -124,46 +124,46 @@ static void editing(void)
    setup("a\002bc\bX\n");
    o.flags = OD_READ_DISCARD | OD_READ_ECHO;
    UT_ASSERT_EQ_INT(OD_READ_OK, PROMPT(3,NULL));
-   UT_ASSERT(!strcmp(line,"aX") && !strcmp(echo,"ab\b \bX"));
+   UT_ASSERT(!strcmp(test_line,"aX") && !strcmp(test_echo,"ab\b \bX"));
    setup("\001\b\005\177\003");
    o.flags = OD_READ_CONTROLS;
    UT_ASSERT_EQ_INT(OD_READ_OK,PROMPT(2,""));
-   UT_ASSERT_EQ_INT(8,line[0]);
+   UT_ASSERT_EQ_INT(8,test_line[0]);
    UT_ASSERT_EQ_INT(OD_READ_OK,PROMPT(2,""));
-   UT_ASSERT_EQ_INT(5,line[0]);
+   UT_ASSERT_EQ_INT(5,test_line[0]);
    UT_ASSERT_EQ_INT(OD_READ_OK,PROMPT(2,""));
-   UT_ASSERT_EQ_INT(127,line[0]);
+   UT_ASSERT_EQ_INT(127,test_line[0]);
    o.cancel=3;
    UT_ASSERT_EQ_INT(OD_READ_CANCELLED,PROMPT(2,""));
    setup("\004A");
    o.flags = OD_READ_CONTROLS | OD_READ_UTF8;
    UT_ASSERT_EQ_INT(OD_READ_OK,PROMPT(2,""));
-   UT_ASSERT_EQ_INT('A',line[0]);
+   UT_ASSERT_EQ_INT('A',test_line[0]);
    setup("\005p");
    o.flags = OD_READ_CONTROLS;
    UT_ASSERT_EQ_INT(OD_READ_OK,PROMPT(2,"PQ"));
-   UT_ASSERT_EQ_INT('P',line[0]);
+   UT_ASSERT_EQ_INT('P',test_line[0]);
    setup("x\b\201\n");
    UT_ASSERT_EQ_INT(OD_READ_OK,PROMPT(3,NULL));
-   UT_ASSERT(!*line && !*echo);
+   UT_ASSERT(!*test_line && !*test_echo);
    setup("ab\177\n");
    o.flags = OD_READ_NO_EDIT;
    UT_ASSERT_EQ_INT(OD_READ_OK, PROMPT(4,NULL));
-   UT_ASSERT(!strcmp(line,"ab"));
-   UT_ASSERT(!*echo);
+   UT_ASSERT(!strcmp(test_line,"ab"));
+   UT_ASSERT(!*test_echo);
 
    setup("abc\b\n");
    UT_ASSERT_EQ_INT(OD_READ_OK, PROMPT(3,NULL));
-   UT_ASSERT(!strcmp(line,"ab"));
+   UT_ASSERT(!strcmp(test_line,"ab"));
    setup("abcd\np");
    UT_ASSERT_EQ_INT(OD_READ_INVALID, PROMPT(3,NULL));
-   UT_ASSERT(!line[0] && *keys == 'p');
+   UT_ASSERT(!test_line[0] && *keys == 'p');
 
    setup("a\002\b\002\n");
    o.flags = OD_READ_UTF8 | OD_READ_ECHO;
    UT_ASSERT_EQ_INT(OD_READ_OK, PROMPT(4,NULL));
-   UT_ASSERT(!strcmp(line,"a\304\200"));
-   UT_ASSERT(!strcmp(echo,"a?\b \b?"));
+   UT_ASSERT(!strcmp(test_line,"a\304\200"));
+   UT_ASSERT(!strcmp(test_echo,"a?\b \b?"));
    setup("\002\n");
    UT_ASSERT_EQ_INT(OD_READ_INVALID, PROMPT(4,NULL));
 }
@@ -173,40 +173,40 @@ static void choices(void)
    setup("\002\001A");
    o.flags = OD_READ_UTF8 | OD_READ_CP437_ONLY | OD_READ_ECHO;
    UT_ASSERT_EQ_INT(OD_READ_OK, PROMPT(5,""));
-   UT_ASSERT(!strcmp(line,"A") && !strcmp(echo,"A"));
+   UT_ASSERT(!strcmp(test_line,"A") && !strcmp(test_echo,"A"));
    setup("\002\b");
    o.flags = OD_READ_CP437_ONLY | OD_READ_CONTROLS;
    UT_ASSERT_EQ_INT(OD_READ_OK, PROMPT(2,""));
-   UT_ASSERT_EQ_INT(8, line[0]);
+   UT_ASSERT_EQ_INT(8, test_line[0]);
    setup("\002\002");
    o.flags = OD_READ_UTF8 | OD_READ_CP437_ONLY | OD_READ_DEADLINE | OD_READ_ECHO;
    o.seconds = 3;
    o.milliseconds = 4;
    UT_ASSERT_EQ_INT(OD_READ_TIMEOUT, PROMPT(5,""));
-   UT_ASSERT(!*echo && !*line);
+   UT_ASSERT(!*test_echo && !*test_line);
    setup("\002\n");
    o.flags = OD_READ_UTF8 | OD_READ_CP437_ONLY;
    UT_ASSERT_EQ_INT(OD_READ_OK, PROMPT(5,NULL));
-   UT_ASSERT(!strcmp(line,"\304\200"));
+   UT_ASSERT(!strcmp(test_line,"\304\200"));
    setup("\002");
    o.flags = OD_READ_UTF8 | OD_READ_NEWLINE;
    UT_ASSERT_EQ_INT(OD_READ_INVALID, PROMPT(2,""));
-   UT_ASSERT(!strcmp(echo,"\r\n"));
+   UT_ASSERT(!strcmp(test_echo,"\r\n"));
    setup("\b\001\nxp");
    UT_ASSERT_EQ_INT(OD_READ_OK, PROMPT(2,"PQ"));
-   UT_ASSERT(!strcmp(line, "P"));
+   UT_ASSERT(!strcmp(test_line, "P"));
    setup("\r");
    o.flags = OD_READ_DEFAULT | OD_READ_ECHO;
    o.default_value = 'P';
    UT_ASSERT_EQ_INT(OD_READ_OK, PROMPT(2,"PQ"));
-   UT_ASSERT(!strcmp(echo,"P"));
+   UT_ASSERT(!strcmp(test_echo,"P"));
    setup("\001\r");
    o.flags = OD_READ_ECHO;
    UT_ASSERT_EQ_INT(OD_READ_OK, PROMPT(2,""));
-   UT_ASSERT_EQ_INT('\r',line[0]);
+   UT_ASSERT_EQ_INT('\r',test_line[0]);
    setup("X");
    UT_ASSERT_EQ_INT(OD_READ_OK, PROMPT(2,""));
-   UT_ASSERT_EQ_INT('X',line[0]);
+   UT_ASSERT_EQ_INT('X',test_line[0]);
 }
 static void interruption(void)
 {
@@ -216,11 +216,11 @@ static void interruption(void)
    o.milliseconds = 4;
    UT_ASSERT_EQ_INT(OD_READ_TIMEOUT, PROMPT(5,NULL));
    UT_ASSERT(abPromptCR[0] && abPromptCR[1]);
-   UT_ASSERT(!*line && !*echo);
+   UT_ASSERT(!*test_line && !*test_echo);
    setup("ab\003");
    o.cancel = 3;
    UT_ASSERT_EQ_INT(OD_READ_CANCELLED, PROMPT(5,NULL));
-   UT_ASSERT(!*line);
+   UT_ASSERT(!*test_line);
    setup("");
    UT_ASSERT_EQ_INT(OD_READ_ERROR, PROMPT(5,NULL));
    setup("a");
@@ -236,7 +236,7 @@ static void bad_parameters(void)
 {
    setup("");
    UT_ASSERT_EQ_INT(OD_READ_ERROR,utt_od_read_prompt(NULL,2,NULL,&o));
-   UT_ASSERT_EQ_INT(OD_READ_ERROR,utt_od_read_prompt(line,2,NULL,NULL));
+   UT_ASSERT_EQ_INT(OD_READ_ERROR,utt_od_read_prompt(test_line,2,NULL,NULL));
    UT_ASSERT_EQ_INT(OD_READ_ERROR,PROMPT(1,NULL));
    UT_ASSERT_EQ_INT(OD_READ_ERROR,PROMPT(2,"X\n"));
    UT_ASSERT_EQ_INT(OD_READ_ERROR,PROMPT(2,"\177"));

@@ -1,17 +1,17 @@
 #define UT_CUSTOM_MOCK_od_read_prompt
 #define UT_CUSTOM_MOCK_od_print_batch
 #define UT_CUSTOM_MOCK_strlen
-static char text[120], key;
+static char test_text[120], key;
 static BOOL fail;
 size_t utm_strlen(const char *s) {size_t n=0; while(s[n]) ++n; return n;}
 BOOL ODCALL utm_od_print_batch(const tODLiteralRun *runs, INT n)
 {
    INT i;
-   *text=0;
+   *test_text=0;
    for(i=0;i<n;++i)
    {
       UT_ASSERT(runs[i].attribute == (i<3 ? 4 : 2));
-      strncat(text,runs[i].data,runs[i].size);
+      strncat(test_text,runs[i].data,runs[i].size);
    }
    return !fail;
 }
@@ -34,17 +34,17 @@ static void page(void)
    o.flags=OD_READ_DEADLINE|OD_READ_ECHO;
    key='N';
    UT_ASSERT_EQ_INT(OD_READ_PAGE,utt_od_select_page(&index,items,1,&p,&o));
-   UT_ASSERT(index==65537UL && !strcmp(text,"1. A\r\n< > X\r\n"));
+   UT_ASSERT(index==65537UL && !strcmp(test_text,"1. A\r\n< > X\r\n"));
    p.first=index; key='1';
    UT_ASSERT_EQ_INT(OD_READ_OK,utt_od_select_page(&index,items,1,&p,&o));
-   UT_ASSERT(index==65537UL && !strcmp(text,"1. A\r\n< X\r\n"));
+   UT_ASSERT(index==65537UL && !strcmp(test_text,"1. A\r\n< X\r\n"));
    p.previous=NULL; p.next=NULL; p.quit=NULL;
    key='P';
    UT_ASSERT_EQ_INT(OD_READ_PAGE,utt_od_select_page(&index,items,1,&p,&o));
-   UT_ASSERT(index==65536UL && !strcmp(text,"1. A\r\n[P]rev [Q]uit\r\n"));
+   UT_ASSERT(index==65536UL && !strcmp(test_text,"1. A\r\n[P]rev [Q]uit\r\n"));
    p.first=0; key='Q';
    UT_ASSERT_EQ_INT(OD_READ_CANCELLED,utt_od_select_page(&index,items,1,&p,&o));
-   UT_ASSERT(index==65536UL && !strcmp(text,"1. A\r\n[N]ext [Q]uit\r\n"));
+   UT_ASSERT(index==65536UL && !strcmp(test_text,"1. A\r\n[N]ext [Q]uit\r\n"));
    p.size=2; p.total=1;
    key=0;
    UT_ASSERT_EQ_INT(OD_READ_TIMEOUT,utt_od_select_page(&index,items,1,&p,&o));

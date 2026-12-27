@@ -2,14 +2,14 @@
 #define UT_CUSTOM_MOCK_od_screen_generation
 #define UT_CUSTOM_MOCK_ODCanvasDraw
 static BOOL full,fail;
-static WORD width=80,height=24;
+static WORD test_width=80,test_height=24;
 static DWORD generation;
 static tODCanvas c;
 static tODTerminal *term=(tODTerminal *)&c;
 static WORD utm_ODCanvasTarget(tODCanvas *p,tODTerminal *t,WORD flags,WORD *w,WORD *h)
 {
-   *w=(flags & OD_CANVAS_REMOTE) ? 132 : width;
-   *h=(flags & OD_CANVAS_REMOTE) ? 50 : height;
+   *w=(flags & OD_CANVAS_REMOTE) ? 132 : test_width;
+   *h=(flags & OD_CANVAS_REMOTE) ? 50 : test_height;
    return p ? OD_CANVAS_AVAILABLE : 0;
 }
 DWORD ODCALL utm_od_screen_generation(BOOL remote){return generation;}
@@ -29,9 +29,9 @@ static void present(void)
    UT_ASSERT(PRESENT(term,0) && !full);
    ++generation;
    UT_ASSERT(PRESENT(term,0) && full);
-   ++height;
+   ++test_height;
    UT_ASSERT(PRESENT(term,0) && full);
-   ++width;
+   ++test_width;
    UT_ASSERT(PRESENT(term,0) && full);
    fail=TRUE;
    UT_ASSERT(!PRESENT(term,0));

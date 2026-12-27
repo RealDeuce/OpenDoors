@@ -1,33 +1,33 @@
 #include "drop_strings.h"
 #define UT_CUSTOM_MOCK_fgetc
 #define UT_CUSTOM_MOCK_ferror
-static tODTextRecord data;
+static tODTextRecord test_data;
 static const char *input;
-static int nul, bad;
-int utm_fgetc(FILE *f) { return nul ? 0 : *input ? (BYTE)*input++ : EOF; }
+static int test_nul, bad;
+int utm_fgetc(FILE *f) { return test_nul ? 0 : *input ? (BYTE)*input++ : EOF; }
 int utm_ferror(FILE *f) { return bad; }
 static BOOL read_lines(const char *s)
 {
    input = s;
-   return utt_ODLaunchLines((FILE *)&data, &data);
+   return utt_ODLaunchLines((FILE *)&test_data, &test_data);
 }
 static void lines(void)
 {
    char buf[260];
    UT_ASSERT(read_lines("one\r\ntwo\n\nend"));
-   UT_ASSERT_EQ_UINT(4, data.count);
-   UT_ASSERT(utm_strcmp(data.line[0], "one") == 0);
-   UT_ASSERT(!*data.line[2] && utm_strcmp(data.line[3], "end") == 0);
-   UT_ASSERT(read_lines("a\r\n\032") && data.count == 2 && data.line[1][0] == 26);
+   UT_ASSERT_EQ_UINT(4, test_data.count);
+   UT_ASSERT(utm_strcmp(test_data.line[0], "one") == 0);
+   UT_ASSERT(!*test_data.line[2] && utm_strcmp(test_data.line[3], "end") == 0);
+   UT_ASSERT(read_lines("a\r\n\032") && test_data.count == 2 && test_data.line[1][0] == 26);
    UT_ASSERT(!read_lines("bad\rcr\n"));
    memset(buf, 'x', 255);
    buf[255] = 0;
    UT_ASSERT(!read_lines(buf));
    buf[254] = 0;
    UT_ASSERT(read_lines(buf));
-   nul = 1;
+   test_nul = 1;
    UT_ASSERT(!read_lines(""));
-   nul = 0;
+   test_nul = 0;
    bad = 1;
    UT_ASSERT(!read_lines("x"));
    bad = 0;

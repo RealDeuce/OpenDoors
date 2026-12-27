@@ -3,7 +3,7 @@
 static int step,fail,released;
 BOOL utm_ODTerminalClaim(BOOL acquire) { ++released; return TRUE; }
 #endif
-#ifdef ODPLAT_NIX
+#if defined(ODPLAT_NIX)
 #define UT_CUSTOM_MOCK_close
 #define UT_CUSTOM_MOCK_tcsetattr
 #define UT_CUSTOM_MOCK_ODTerminalWrite
