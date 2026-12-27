@@ -97,7 +97,8 @@ typedef unsigned long tODPrintUInt32;
 #include "ODUtil.h"
 #ifdef ODPLAT_WIN32
 #include "ODFrame.h"
-#elif defined(ODPLAT_NIX)
+#endif
+#ifdef ODPLAT_NIX
 #include <sys/stat.h>
 #include <unistd.h>
 #endif
@@ -306,7 +307,8 @@ BOOL ODCommitReturn(const char *path, const tODHostImage *image,
    {
 #ifdef ODPLAT_WIN32
       if(!MoveFileExA(temp,path,MOVEFILE_REPLACE_EXISTING)) result = -1;
-#elif defined(ODPLAT_NIX)
+#else
+#ifdef ODPLAT_NIX
       if(rename(temp,path)) result = -1;
 #else
       char *backup = (char *)malloc(strlen(temp)+1);
@@ -320,6 +322,7 @@ BOOL ODCommitReturn(const char *path, const tODHostImage *image,
          else remove(backup);
          free(backup);
       }
+#endif
 #endif
       reason = errno;
    }
@@ -475,10 +478,12 @@ static BOOL bExitInfoReady;
  * separately so a carrier loss cannot mask a failed return. */
 #ifdef ODPLAT_WIN32
 static volatile LONG writebackError = -1;
-#elif defined(ODPLAT_NIX)
+#else
+#ifdef ODPLAT_NIX
 static _Atomic int writebackError = -1;
 #else
 static INT writebackError = -1;
+#endif
 #endif
 
 ODAPIDEF INT ODCALL od_get_writeback_info(const char **path, INT *issue, INT *reason)

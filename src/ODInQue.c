@@ -50,6 +50,10 @@
 #include "ODSafe.h"
 #include "ODSync.h"
 
+/* Turbo C 2.01 lacks offsetof in stddef.h. */
+#ifndef offsetof
+#define offsetof(type, member) ((size_t)&(((type *)0)->member))
+#endif
 
 /* Only copy the common byte prefix. Decoding happens after dequeue.
  * The private stamp belongs to the ring slot, never to the public ABI. */

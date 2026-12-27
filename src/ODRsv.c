@@ -1352,7 +1352,8 @@ static tODReserveResult ODFileLockWait(const tODPathChar *path,
       delay.tv_sec = 0;
       delay.tv_nsec = (long)(left < 10 ? left : 10) * 1000000L;
       nanosleep(&delay, NULL);
-#elif defined(ODPLAT_WIN32)
+#endif
+#ifdef ODPLAT_WIN32
       Sleep(left < 10 ? left : 10);
 #endif
    }
