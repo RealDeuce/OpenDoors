@@ -161,7 +161,7 @@ fn child() -> Result<()> {
             block_on(d.set_door_messages(None, None))?;
             block_on(d.set_door_deadline(Duration::from_secs(20), Duration::ZERO))?;
             assert_eq!(
-                block_on(d.effective_time())?.source,
+                block_on(d.time_budget())?.source,
                 opendoors::TimeSource::Door
             );
             block_on(d.clear_door_deadline())?;

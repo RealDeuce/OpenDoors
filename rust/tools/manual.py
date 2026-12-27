@@ -160,7 +160,7 @@ def check_rustdoc(root, pages):
     if windows:
         manual.difference_update({
             "Door::notify_hangup", "DoorBuilder::host_managed_sighup",
-            "DoorBuilder::eof_policy", "DoorBuilder::local_stdio", "DoorBuilder::disconnect_on_eof",
+            "DoorBuilder::eof_policy", "DoorBuilder::local_stdio",
         })
 
     compiled = set()

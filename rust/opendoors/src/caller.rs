@@ -268,15 +268,6 @@ impl DropRecord {
         self.saved.source()
     }
 
-    /// Alias for [Self::detect]. An expected format
-    /// restricts the accepted source. Pass None to accept any supported type.
-    pub fn inspect(
-        path: impl AsRef<std::path::Path>,
-        expected: Option<DropFileFormat>,
-    ) -> Result<Self> {
-        Self::detect(path, expected)
-    }
-
     /// Detect by filename with an optional filter and structured failures.
     pub fn detect(
         path: impl AsRef<std::path::Path>,

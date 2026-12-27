@@ -627,7 +627,6 @@ function	od_free_split_cmd_line	windows,unix,dos16,dos32	adapter	Native command 
 function	od_get_answer	windows,unix,dos16,dos32	adapter	Legacy byte queue and choices	check_abi.py,input.rs
 function	od_get_cursor	windows,unix,dos16,dos32	adapter	Screen	check_abi.py,output.rs
 function	od_get_dropfile_path	windows,unix,dos16,dos32	adapter	Drop file path	check_abi.py,caller.rs
-function	od_get_writeback_error	windows,unix,dos16,dos32	adapter	Shutdown accounting	check_abi.py,policy.rs
 function	od_get_writeback_info	windows,unix,dos16,dos32	adapter	Shutdown accounting	check_abi.py,policy.rs
 function	od_get_exit_info	windows,unix,dos16,dos32	adapter	Shutdown snapshot	check_abi.py,policy.rs
 function	od_get_input	windows,unix,dos16,dos32	adapter	Session clock and translated or raw events	check_abi.py,input.rs
@@ -637,10 +636,9 @@ function	od_get_telnet_binary	windows,unix	adapter	Telnet binary directions	chec
 function	od_get_time	windows,unix,dos16,dos32	adapter	Session clock and translated or raw events	check_abi.py,input.rs
 function	od_get_user_8bit	windows,unix,dos16,dos32	adapter	Terminal capabilities and negotiation	check_abi.py,connection.rs
 function	od_get_user_id	windows,unix,dos16,dos32	adapter	User and SystemInfo	check_abi.py,caller.rs
-function	od_get_launch_info	windows,unix,dos16,dos32	raw	Equivalent query via od_get_launch_info_ex	check_abi.py,caller.rs
 function	od_check_wildcat	windows,unix,dos16,dos32	adapter	DoorBuilder	check_abi.py,caller.rs
 function	od_local_stdio_compatible	windows,unix,dos16,dos32	adapter	DoorBuilder	check_abi.py,caller.rs
-function	od_get_launch_info_ex	windows,unix,dos16,dos32	adapter	LaunchInfo	check_abi.py,caller.rs
+function	od_get_launch_info	windows,unix,dos16,dos32	adapter	LaunchInfo	check_abi.py,caller.rs
 function	od_gettext	windows,unix,dos16,dos32	adapter	Door::cell and Door::read_cells	check_abi.py,screen.rs
 function	od_hotkey_menu	windows,unix,dos16,dos32	adapter	Vote services	check_abi.py,services.rs
 function	od_init	windows,unix,dos16,dos32	adapter	Session	check_abi.py,local.rs,lifecycle.rs
@@ -769,12 +767,10 @@ constant	OD_READ_INVALID	windows,unix,dos16,dos32	adapter	Configurable line and 
 constant	OD_READ_LOCAL_CR	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
 constant	OD_READ_REMOTE_CR	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
 type	tODReadOptions	windows,unix,dos16,dos32	adapter	Configurable line and character input	check_abi.py,input.rs
-function	od_read_integer	windows,unix,dos16,dos32	adapter	Bounded integer input	check_abi.py,input.rs
-function	od_read_integer_styled	windows,unix,dos16,dos32	adapter	Styled numeric retries	check_abi.py,input.rs
+function	od_read_integer	windows,unix,dos16,dos32	adapter	Bounded integer input with optional styled retries	check_abi.py,input.rs
 function	od_lock_file	windows,unix,dos16,dos32	adapter	Session-independent file reservations	check_abi.py,services.rs
 function	od_unlock_file	windows,unix,dos16,dos32	adapter	Session-independent file reservations	check_abi.py,services.rs
 type	tODFileLock	windows,unix,dos16,dos32	adapter	Session-independent file reservations	check_abi.py,services.rs
-function	od_inspect_dropfile	windows,unix,dos16,dos32	raw	Equivalent filter via od_inspect_dropfile_ex	check_abi.py,caller.rs
 function	od_free_dropfile	windows,unix,dos16,dos32	adapter	Standalone launch record and original fields	check_abi.py,caller.rs
 function	od_init_from	windows,unix,dos16,dos32	adapter	Standalone launch record and original fields	check_abi.py,caller.rs
 type	tODCaller	windows,unix,dos16,dos32	adapter	Standalone launch record and original fields	check_abi.py,caller.rs
@@ -797,8 +793,7 @@ type	tODPager	windows,unix,dos16,dos32	adapter	Incremental CP437 pagination	chec
 function	od_can_page	windows,unix,dos16,dos32	adapter	Live operator paging availability	check_abi.py,services.rs
 function	od_is_stream_socket	windows,unix,dos16,dos32	adapter	Classify an inherited stream socket before startup	check_abi.py,connection.rs
 function	od_get_input_time	windows,unix,dos16,dos32	adapter	Preserve queue arrival through decoded input replay	check_abi.py,input.rs
-function	od_inspect_dropfile_detailed	windows,unix,dos16,dos32	adapter	Read by format or ordered discovery with structured errors	check_abi.py,caller.rs
-function	od_inspect_dropfile_ex	windows,unix,dos16,dos32	raw	Equivalent filter via od_inspect_dropfile_detailed	check_abi.py,caller.rs
+function	od_inspect_dropfile	windows,unix,dos16,dos32	adapter	Read by format or ordered discovery with structured errors	check_abi.py,caller.rs
 constant	OD_DROP_DETECT	windows,unix,dos16,dos32	adapter	Inspection modes and failure categories	check_abi.py,caller.rs
 constant	OD_TRANSPORT_UNKNOWN	windows,unix,dos16,dos32	adapter	Transport codes	check_abi.py,caller.rs
 constant	OD_TRANSPORT_LOCAL	windows,unix,dos16,dos32	adapter	Transport codes	check_abi.py,caller.rs
@@ -834,8 +829,7 @@ constant	DIS_KEEP_ON_EOF	windows,unix,dos16,dos32	adapter	Independent startup an
 function	od_set_door_deadline	windows,unix,dos16,dos32	adapter	Set an absolute door deadline	check_abi.py,policy.rs
 function	od_clear_door_deadline	windows,unix,dos16,dos32	adapter	Remove a runtime deadline	check_abi.py,policy.rs
 function	od_set_door_messages	windows,unix,dos16,dos32	adapter	Copy custom door warning and expiry messages	check_abi.py,policy.rs
-function	od_effective_time	windows,unix,dos16,dos32	adapter	Query the effective time and limiting source	check_abi.py,policy.rs
-function	od_sample_time	windows,unix,dos16,dos32	adapter	Sample time with the effective budget	check_abi.py,policy.rs
+function	od_get_time_budget	windows,unix,dos16,dos32	adapter	Sample time with the effective budget	check_abi.py,policy.rs
 constant	OD_TIME_ERROR	windows,unix,dos16,dos32	adapter	Effective time sources	check_abi.py,policy.rs
 constant	OD_TIME_UNLIMITED	windows,unix,dos16,dos32	adapter	Effective time sources	check_abi.py,policy.rs
 constant	OD_TIME_BBS	windows,unix,dos16,dos32	adapter	Effective time sources	check_abi.py,policy.rs
@@ -855,12 +849,7 @@ function	od_select_page	windows,unix,dos16,dos32	adapter	Select one page of numb
 constant	OD_READ_PAGE	windows,unix,dos16,dos32	adapter	Selection navigation	check_abi.py,input.rs
 function	od_physical_size	windows,unix,dos16,dos32	adapter	Query local physical geometry independently	check_abi.py,caller.rs
 function	od_screen_generation	windows,unix,dos16,dos32	adapter	Track output and resize per destination	check_abi.py,caller.rs
-constant	OD_HAS_DROP_INSPECTION	windows,unix,dos16,dos32	native	Native header feature detection	surface.constants
-constant	OD_HAS_INCREMENTAL_INPUT	windows,unix,dos16,dos32	native	Native header feature detection	surface.constants
-constant	OD_HAS_TERMINAL_GEOMETRY	windows,unix,dos16,dos32	native	Native header feature detection	surface.constants
-constant	OD_HAS_FILE_LOCK	windows,unix,dos16,dos32	native	Native header feature detection	surface.constants
 constant	OD_API_REVISION	windows,unix,dos16,dos32	native	Native header feature detection	surface.constants
-function	od_lock_file_ex	windows,unix,dos16,dos32	adapter	Native lock strategy and operating system failures	check_abi.py,services.rs
 type	tODPathChar	windows,unix,dos16,dos32	adapter	Native lock paths and failure information	check_abi.py,services.rs
 type	tODLockError	windows,unix,dos16,dos32	adapter	Native lock paths and failure information	check_abi.py,services.rs
 constant	OD_LOCK_PORTABLE	windows,unix,dos16,dos32	adapter	File locking strategy	check_abi.py,services.rs
@@ -883,7 +872,6 @@ constant	OD_CANVAS_INDEXED	windows,unix,dos16,dos32	adapter	Retained Unicode and
 constant	OD_CANVAS_WIDE	windows,unix,dos16,dos32	adapter	Retained Unicode and indexed VT frames	check_abi.py,output.rs
 constant	OD_DROP_ALLOW_BLANK_ACCOUNT	windows,unix,dos16,dos32	adapter	Allow an empty DOOR32 account field	check_abi.py,caller.rs
 constant	OD_READ_CP437_ONLY	windows,unix,dos16,dos32	adapter	Filter single characters before echo	check_abi.py,input.rs
-function	od_canvas_present_at	windows,unix,dos16,dos32	adapter	Place a clipped canvas at a zero-based origin	check_abi.py,output.rs
 function	od_canvas_capabilities	windows,unix,dos16,dos32	adapter	Effective canvas rendering capabilities	check_abi.py,output.rs
 constant	OD_CANVAS_AVAILABLE	windows,unix,dos16,dos32	adapter	Effective canvas output flags	check_abi.py,output.rs
 constant	OD_CANVAS_BMP_ONLY	windows,unix,dos16,dos32	adapter	Effective canvas output flags	check_abi.py,output.rs

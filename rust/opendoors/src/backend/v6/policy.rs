@@ -133,23 +133,11 @@ impl Session {
             )
         })
     }
-    pub(crate) fn effective_time(&mut self) -> Result<crate::TimeBudget> {
-        let mut seconds = 0;
-        // SAFETY: Native code only writes seconds during this call.
-        let kind = self.call(|_| unsafe { sys::od_effective_time(&mut seconds) })?;
-        Self::budget(kind, seconds)
-    }
-    pub(crate) fn sample_time(&mut self) -> Result<(crate::TimeBudget, Duration)> {
+    pub(crate) fn time_budget(&mut self) -> Result<crate::TimeBudget> {
         let (mut seconds, mut at, mut ms) = (0, 0, 0);
         // SAFETY: All three outputs are live for this synchronous call.
-        let kind = self.call(|_| unsafe { sys::od_sample_time(&mut seconds, &mut at, &mut ms) })?;
-        Ok((
-            Self::budget(kind, seconds)?,
-            Duration::from_secs(at.into()) + Duration::from_millis(ms.into()),
-        ))
-    }
-
-    fn budget(kind: i32, seconds: u32) -> Result<crate::TimeBudget> {
+        let kind =
+            self.call(|_| unsafe { sys::od_get_time_budget(&mut seconds, &mut at, &mut ms) })?;
         use crate::TimeSource;
         let source = match kind as u32 {
             sys::OD_TIME_UNLIMITED => TimeSource::Unlimited,
@@ -161,6 +149,7 @@ impl Session {
         };
         Ok(crate::TimeBudget {
             remaining: Duration::from_secs(seconds.into()),
+            sampled_at: Duration::from_secs(at.into()) + Duration::from_millis(ms.into()),
             source,
         })
     }

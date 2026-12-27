@@ -18,10 +18,19 @@ class Contract(unittest.TestCase):
         from manual import check_rustdoc
 
         pages = {"types.md": "", "DoorBuilder-local_stdio.md": "",
-                 "DoorBuilder-disconnect_on_eof.md": "", "DoorBuilder-eof_policy.md": ""}
+                 "DoorBuilder-eof_policy.md": ""}
         with tempfile.TemporaryDirectory() as work:
             with patch.dict(os.environ, CARGO_BUILD_TARGET="x86_64-pc-windows-msvc"):
                 check_rustdoc(Path(work), pages)
+
+    def test_sdk8_symbols(self):
+        build = (SYS / "build.rs").read_text()
+        for name in ("od_check_wildcat", "od_get_time_budget"):
+            for target in ("unix", "windows"):
+                with self.subTest(name=name, target=target):
+                    ffi = (SYS / "src" / (target + ".rs")).read_text()
+                    self.assertTrue(f"pub fn {name}(" in ffi, name)
+            self.assertTrue(f'"{name}",' in build, name)
 
     def test_sdk_requires_override_api(self):
         build = (SYS / "build.rs").read_text()

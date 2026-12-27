@@ -182,27 +182,34 @@ pub struct ReadOptions {
     pub cancel: u32,
     /// Absolute deadline in [Door::elapsed] time.
     pub deadline: Option<Duration>,
+    /// Optional temporary PC attribute for [Door::read_int] retry messages.
+    pub invalid_attribute: Option<u8>,
     pub(crate) after_cr: [bool; 2],
 }
 
-impl Door {
-    /// Wait for any key (extended keys return NUL) or just Enter.
-    /// An empty message selects the built-in prompt. Only the deadline applies.
-    pub fn pause(&mut self, message: &str, enter_only: bool, options: ReadOptions) -> Result<char> {
-        self.pause_with(message, enter_only, options, true, None)
-    }
+/// Controls a pause. By default any key resumes and the prompt ends with CRLF.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct PauseOptions {
+    /// Wait specifically for Enter.
+    pub enter_only: bool,
+    /// Suppress the trailing CRLF.
+    pub inline: bool,
+    /// Optional temporary PC attribute for the prompt.
+    pub attribute: Option<u8>,
+    /// Only the deadline and line-ending state apply.
+    pub read: ReadOptions,
+}
 
-    /// Like [Self::pause], with optional CRLF and a temporary prompt attribute.
-    pub fn pause_with(
-        &mut self,
-        message: &str,
-        enter_only: bool,
-        options: ReadOptions,
-        newline: bool,
-        attribute: Option<u8>,
-    ) -> Result<char> {
-        self.session
-            .pause(message, enter_only, options, newline, attribute)
+impl Door {
+    /// Wait for a key (extended keys return NUL). An empty message selects the built-in prompt.
+    pub fn pause(&mut self, message: &str, options: PauseOptions) -> Result<char> {
+        self.session.pause(
+            message,
+            options.enter_only,
+            options.read,
+            !options.inline,
+            options.attribute,
+        )
     }
 
     /// Show just the supplied page. Returns (absolute index, selected).
@@ -238,20 +245,7 @@ impl Door {
         invalid: Option<&str>,
         options: ReadOptions,
     ) -> Result<Option<i32>> {
-        self.session
-            .read_int(range, default, invalid, options, None)
-    }
-    /// Use a temporary PC attribute for numeric retry messages.
-    pub fn read_int_styled(
-        &mut self,
-        range: std::ops::RangeInclusive<i32>,
-        default: Option<i32>,
-        invalid: Option<&str>,
-        attribute: u8,
-        options: ReadOptions,
-    ) -> Result<Option<i32>> {
-        self.session
-            .read_int(range, default, invalid, options, Some(attribute))
+        self.session.read_int(range, default, invalid, options)
     }
 
     /// Read up to capacity UTF-8 bytes. Cancellation yields None, expiration

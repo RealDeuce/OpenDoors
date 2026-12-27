@@ -71,14 +71,14 @@ type	tODGeometry	od_get_geometry	Geometry and source of each dimension.
 struct-field	tODGeometry.columns tODGeometry.rows tODGeometry.page_length tODGeometry.column_source tODGeometry.row_source tODGeometry.page_source	od_get_geometry	Geometry and source of each dimension.
 type	tODPager	od_page_chunk	Incremental CP437 pagination.
 struct-field	tODPager.rows tODPager.lines tODPager.after_cr	od_page_chunk	Incremental CP437 pagination.
-constant	OD_DROP_DETECT OD_DROP_READ OD_DROP_SEARCH OD_DROP_OK OD_DROP_MISSING OD_DROP_AMBIGUOUS OD_DROP_MISMATCH OD_DROP_INVALID OD_DROP_IO	od_inspect_dropfile_ex	Inspection modes and failure categories.
+constant	OD_DROP_DETECT OD_DROP_READ OD_DROP_SEARCH OD_DROP_OK OD_DROP_MISSING OD_DROP_AMBIGUOUS OD_DROP_MISMATCH OD_DROP_INVALID OD_DROP_IO	od_inspect_dropfile	Inspection modes and failure categories.
 constant	OD_TRANSPORT_UNKNOWN OD_TRANSPORT_LOCAL OD_TRANSPORT_STDIO OD_TRANSPORT_SERIAL OD_TRANSPORT_WINSERIAL OD_TRANSPORT_SOCKET OD_TRANSPORT_TELNET OD_TRANSPORT_HANDLE OD_TRANSPORT_UART OD_TRANSPORT_FOSSIL	od_get_dropfile_transport	Transport codes.
 type	tODDropSource	od_get_dropfile_source	Source fields before initialization and overrides.
 type	tODTransport	od_get_dropfile_transport	Typed transport before overrides.
 struct-field	tODDropSource.minutes tODDropSource.seconds tODDropSource.deadline tODDropSource.baud tODDropSource.locked_baud tODDropSource.port tODDropSource.security tODDropSource.columns tODDropSource.rows tODDropSource.bbs_name tODDropSource.location tODDropSource.ansi tODDropSource.avatar tODDropSource.rip tODDropSource.local_display	od_get_dropfile_source	Source fields before initialization and overrides.
 struct-field	tODTransport.method tODTransport.has_handle tODTransport.has_baud tODTransport.handle tODTransport.baud	od_get_dropfile_transport	Original connection.
 constant	DIS_WILDCAT DIS_WRITEBACK DIS_RIP_CLEAR DIS_REMOTE_STDIO DIS_KEEP_ON_EOF OD_EOF_DISCONNECT	od_disable	Independent startup and writeback switches.
-constant	OD_TIME_ERROR OD_TIME_UNLIMITED OD_TIME_BBS OD_TIME_STARTUP OD_TIME_HOST OD_TIME_DOOR	od_effective_time od_sample_time	Effective time sources.
+constant	OD_TIME_ERROR OD_TIME_UNLIMITED OD_TIME_BBS OD_TIME_STARTUP OD_TIME_HOST OD_TIME_DOOR	od_get_time_budget	Effective time sources.
 constant	OD_READ_DISCARD OD_READ_CONTROLS	od_read_prompt	Prompt overflow and control policy.
 constant	OD_PAUSE_INLINE OD_PAUSE_ATTRIBUTE	od_pause	Pause newline and attribute policy.
 type	tODLiteralRun	od_print_batch	Counted literal display runs.
@@ -86,17 +86,17 @@ struct-field	tODLiteralRun.data tODLiteralRun.size tODLiteralRun.attribute	od_pr
 type	tODChoicePage	od_select_page	Current selection page and prompts.
 struct-field	tODChoicePage.first tODChoicePage.total tODChoicePage.size tODChoicePage.label_attribute tODChoicePage.prompt_attribute tODChoicePage.previous tODChoicePage.next tODChoicePage.quit	od_select_page	Current selection page and prompts.
 constant	OD_READ_PAGE	od_select_page	Selection navigation.
-constant	OD_HAS_DROP_INSPECTION OD_HAS_INCREMENTAL_INPUT OD_HAS_TERMINAL_GEOMETRY OD_HAS_FILE_LOCK OD_API_REVISION	-	Native header features. The Rust crate builds against the same sources.
-type	tODPathChar	od_lock_file_ex	Native lock paths and failure information.
-type	tODLockError	od_lock_file_ex	Native lock paths and failure information.
-struct-field	tODLockError.operation tODLockError.code	od_lock_file_ex	Native lock paths and failure information.
-constant	OD_LOCK_PORTABLE OD_LOCK_NATIVE	od_lock_file_ex	File locking strategy.
+constant	OD_API_REVISION	-	Native header features. The Rust crate builds against the same sources.
+type	tODPathChar	od_lock_file	Native lock paths and failure information.
+type	tODLockError	od_lock_file	Native lock paths and failure information.
+struct-field	tODLockError.operation tODLockError.code	od_lock_file	Native lock paths and failure information.
+constant	OD_LOCK_PORTABLE OD_LOCK_NATIVE	od_lock_file	File locking strategy.
 type	tODTerminal	od_terminal_open	Exclusive pre-session console.
 type	tODCanvas	od_canvas_put	Retained Unicode and indexed VT frames.
 type	tODGlyph	od_canvas_put	Retained Unicode and indexed VT frames.
 struct-field	tODGlyph.scalar tODGlyph.width tODGlyph.attribute tODGlyph.foreground tODGlyph.background	od_canvas_put	Retained Unicode and indexed VT frames.
 constant	OD_CANVAS_REMOTE OD_CANVAS_UTF8 OD_CANVAS_INDEXED OD_CANVAS_WIDE	od_canvas_present	Retained Unicode and indexed VT frames.
-constant	OD_DROP_ALLOW_BLANK_ACCOUNT	od_inspect_dropfile_ex	Allow an empty DOOR32 account field.
+constant	OD_DROP_ALLOW_BLANK_ACCOUNT	od_inspect_dropfile	Allow an empty DOOR32 account field.
 constant	OD_READ_CP437_ONLY	od_read_prompt	Filter single characters before echo.
 constant	OD_CANVAS_AVAILABLE OD_CANVAS_BMP_ONLY	od_canvas_capabilities	Effective canvas output flags.
 constant	OD_WRITEBACK_OK OD_WRITEBACK_STALE OD_WRITEBACK_IO	od_get_writeback_info	WritebackIssue classifies completed host updates.

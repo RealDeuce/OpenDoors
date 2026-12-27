@@ -12,7 +12,7 @@ fn child() -> Result<()> {
     };
     let builder = Door::builder().silent().node(5);
     if case == "inspect" {
-        let record = opendoors::DropRecord::inspect("Door32.Sys", None)?;
+        let record = opendoors::DropRecord::detect("Door32.Sys", None)?;
         fs::remove_file(&record.path)?;
         let mut door = builder.drop_record(record).init()?;
         assert_eq!(door.user()?.name, "Renée");
@@ -414,7 +414,7 @@ fn inspect_before_init() -> Result<()> {
             ..
         })
     ));
-    let record = DropRecord::inspect(&path, Some(DropFileFormat::Door32))?;
+    let record = DropRecord::detect(&path, Some(DropFileFormat::Door32))?;
     assert_eq!(record.name, "Renée");
     assert_eq!(record.name_bytes, b"Ren\x82e");
     assert_eq!(record.number, "2147483647");
@@ -425,7 +425,7 @@ fn inspect_before_init() -> Result<()> {
         b"0\nunused\n0\nBBS\n2147483648\nA\nB\n42\n50\n1\n7\n",
     )?;
     assert!(matches!(
-        DropRecord::inspect(path, None),
+        DropRecord::detect(path, None),
         Err(Error::DropFile {
             kind: opendoors::DropIssue::Invalid,
             detail: "account number",

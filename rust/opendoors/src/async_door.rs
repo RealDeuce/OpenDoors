@@ -132,11 +132,6 @@ impl AsyncDoor {
         crate::writeback_info()
     }
 
-    /// Read the [crate::writeback_error] after explicit or automatic shutdown.
-    pub fn writeback_error(&self) -> Option<i32> {
-        crate::writeback_error()
-    }
-
     /// Read the saved shutdown snapshot without scheduling worker activity.
     pub fn exit_info(&self) -> Option<crate::ExitInfo> {
         crate::exit_info()
@@ -168,8 +163,8 @@ impl AsyncDoor {
             .await
     }
     /// Compare the active limits on the owning thread.
-    pub async fn effective_time(&mut self) -> Result<crate::TimeBudget> {
-        self.call(Door::effective_time).await
+    pub async fn time_budget(&mut self) -> Result<crate::TimeBudget> {
+        self.call(Door::time_budget).await
     }
 
     /// Change silent mode on the owning thread.

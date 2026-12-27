@@ -17,7 +17,7 @@ pub enum WritebackIssue {
 /// Owned snapshot of a completed drop-file return.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct WritebackInfo {
-    /// Native code, as returned by [writeback_error].
+    /// Native code. Zero includes skipped updates.
     pub code: i32,
     /// Failure category.
     pub issue: WritebackIssue,
@@ -66,6 +66,8 @@ pub struct TimeBudget {
     pub remaining: Duration,
     /// Check this before interpreting zero as expiration.
     pub source: TimeSource,
+    /// Elapsed session time used to compute this budget.
+    pub sampled_at: Duration,
 }
 
 /// What initiated native shutdown, independent of configured exit levels.
@@ -113,13 +115,6 @@ pub struct ExitInfo {
 /// This reads a saved copy and never enters the native session.
 pub fn exit_info() -> Option<ExitInfo> {
     crate::backend::exit_info()
-}
-
-/// Native drop-file error number after shutdown, including carrier loss.
-/// Returns None until accounting finishes. Zero means no failure, including
-/// skipped writeback. This is independent of [exit_info].
-pub fn writeback_error() -> Option<i32> {
-    crate::backend::writeback_error()
 }
 
 /// Defaults for a session without a launcher-supplied graphics mode.
@@ -351,17 +346,6 @@ impl DoorBuilder {
         self.disconnect_on_eof = policy == EofPolicy::Disconnect;
         self
     }
-    /// Disconnect after Unix stdio EOF and the last buffered input, even
-    /// for local sessions or when carrier detection is disabled.
-    /// False restores the connection default. Prefer [Self::eof_policy].
-    #[cfg(unix)]
-    pub fn disconnect_on_eof(self, enabled: bool) -> Self {
-        self.eof_policy(if enabled {
-            EofPolicy::Disconnect
-        } else {
-            EofPolicy::ConnectionDefault
-        })
-    }
     /// Usable entries, excluding the native ring's extra slot. Range 1..=65534.
     pub fn input_capacity(mut self, capacity: u16) -> Self {
         self.capacity = Some(capacity);
@@ -451,12 +435,8 @@ impl Door {
         self.session.set_door_messages(warning, expiry)
     }
     /// Inspect the current balance and deadlines without running the kernel.
-    pub fn effective_time(&mut self) -> Result<TimeBudget> {
-        self.session.effective_time()
-    }
-    /// Return the budget and the elapsed session time used to compute it.
-    pub fn sample_time(&mut self) -> Result<(TimeBudget, Duration)> {
-        self.session.sample_time()
+    pub fn time_budget(&mut self) -> Result<TimeBudget> {
+        self.session.time_budget()
     }
     /// Time withheld by the startup cap. V6 restores this on exit.
     pub fn withheld_time(&mut self) -> Result<Duration> {

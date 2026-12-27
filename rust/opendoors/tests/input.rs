@@ -52,7 +52,7 @@ fn child() -> Result<()> {
     if case == "stdio_replay" {
         let mut d = builder
             .local()
-            .disconnect_on_eof(true)
+            .eof_policy(opendoors::EofPolicy::Disconnect)
             .encoding(opendoors::Encoding::Utf8)
             .encoding_errors(EncodingErrors::Replace)
             .init()?;
@@ -223,14 +223,27 @@ fn child() -> Result<()> {
             assert_eq!(d.answer_with("PQ", None, o)?, Some('Q'));
             peer.write_all(b"0200\r\n\r\nx2")?;
             assert!(matches!(
-                d.read_int_styled(5..=20, None, None, 14, o),
+                d.read_int(5..=20, None, None, {
+                    let mut opts = o;
+                    opts.invalid_attribute = Some(14);
+                    opts
+                }),
                 Err(Error::InvalidInput)
             ));
             assert_eq!(d.read_int(0..=20, Some(0), None, o)?, Some(0));
-            assert!(d.pause_with("\0", false, o, false, Some(4)).is_err());
+            assert!(d
+                .pause(
+                    "\0",
+                    opendoors::PauseOptions {
+                        inline: true,
+                        attribute: Some(4),
+                        ..Default::default()
+                    }
+                )
+                .is_err());
             let p = opendoors::ChoicePage::new(2, 2);
             assert!(d.select_page(&["short"], &p, o).is_err());
-            assert_eq!(d.pause("?", false, o)?, 'x');
+            assert_eq!(d.pause("?", Default::default())?, 'x');
             assert_eq!(d.select(&["a", "b"], 2, o)?, Some(1));
         }
         "lines" => {

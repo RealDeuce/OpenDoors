@@ -83,15 +83,15 @@ pub use hooks::{
 };
 pub use input::{
     ByteEvent, ByteKey, ChoicePage, Connection, InputEvent, InputMode, InputSource, InputWait, Key,
-    ReadOptions, TimedInput,
+    PauseOptions, ReadOptions, TimedInput,
 };
 pub use output::{
     ColorMarkup, ColorWord, Destination, FileDisplay, ListingColors, Pager, SendError,
 };
 pub use policy::{
-    exit_info, writeback_error, writeback_info, EofPolicy, ExitInfo, ExitLevels, ExitPolicy,
-    ExitReason, Feature, Graphics, PagePolicy, Paging, SessionPolicy, Shutdown, StatusLine,
-    TimeBudget, TimeSource, WritebackInfo, WritebackIssue,
+    exit_info, writeback_info, EofPolicy, ExitInfo, ExitLevels, ExitPolicy, ExitReason, Feature,
+    Graphics, PagePolicy, Paging, SessionPolicy, Shutdown, StatusLine, TimeBudget, TimeSource,
+    WritebackInfo, WritebackIssue,
 };
 pub use popup::{Border, DisplayStyle, Popup, PopupMenu, PopupResult};
 pub use process::Program;
@@ -144,11 +144,6 @@ impl Door {
     /// Read [crate::writeback_info] after explicit or automatic shutdown.
     pub fn writeback_info(&self) -> Option<crate::WritebackInfo> {
         crate::writeback_info()
-    }
-
-    /// Read the [crate::writeback_error] after explicit or automatic shutdown.
-    pub fn writeback_error(&self) -> Option<i32> {
-        crate::writeback_error()
     }
 
     /// Read the saved [exit_info] even after [Error::SessionEnded].

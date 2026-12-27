@@ -96,12 +96,6 @@ pub(crate) fn writeback_info() -> Option<crate::WritebackInfo> {
     })
 }
 
-pub(crate) fn writeback_error() -> Option<i32> {
-    // SAFETY: This only loads the process-wide atomic result.
-    let code = unsafe { sys::od_get_writeback_error() };
-    (code >= 0).then_some(code)
-}
-
 pub(crate) fn exit_info() -> Option<crate::ExitInfo> {
     EXIT_INFO.get().copied()
 }

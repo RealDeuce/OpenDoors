@@ -78,7 +78,7 @@ fn child() -> Result<()> {
                 ..Default::default()
             })
             .init()?;
-        assert_eq!(door.writeback_error(), None);
+        assert_eq!(door.writeback_info(), None);
         assert_eq!(door.writeback_info(), None);
         assert_eq!(door.exit_info(), None);
         assert_eq!(door.withheld_time()?, Duration::from_secs(40 * 60));
@@ -89,7 +89,7 @@ fn child() -> Result<()> {
                 assert_eq!(info.reason, opendoors::ExitReason::CarrierLost);
                 assert!(matches!(door.set_silent(false), Err(Error::SessionEnded)));
                 door.finish()?;
-                assert_eq!(opendoors::writeback_error(), Some(0));
+                assert_eq!(opendoors::writeback_info().unwrap().code, 0);
                 let accounting = opendoors::writeback_info().unwrap();
                 assert_eq!(accounting.issue, opendoors::WritebackIssue::None);
                 assert!(accounting.path.is_none());
@@ -197,10 +197,10 @@ fn child() -> Result<()> {
         .is_err());
     door.set_door_messages(None, None)?;
     door.set_door_deadline(Duration::from_secs(301), Duration::from_secs(300))?;
-    let (budget, at) = door.sample_time()?;
-    assert!(at <= door.elapsed()?);
+    let budget = door.time_budget()?;
+    assert!(budget.sampled_at <= door.elapsed()?);
     assert_eq!(budget.source, opendoors::TimeSource::Door);
-    assert_eq!(door.effective_time()?.source, opendoors::TimeSource::Door);
+    assert_eq!(door.time_budget()?.source, opendoors::TimeSource::Door);
     door.clear_door_deadline()?;
     door.set_silent(false)?;
     assert!(!door.launch_settings()?.silent);

@@ -161,7 +161,7 @@ pub(crate) struct FileTicket(std::ptr::NonNull<sys::tODFileLock>);
 unsafe impl Send for FileTicket {}
 
 impl FileTicket {
-    pub(crate) fn acquire_with(
+    pub(crate) fn acquire(
         path: &Path,
         shared: bool,
         timeout: Option<std::time::Duration>,
@@ -197,7 +197,7 @@ impl FileTicket {
         };
         // SAFETY: Name has native units and a terminator. Both output slots live through the call.
         let status = unsafe {
-            sys::od_lock_file_ex(
+            sys::od_lock_file(
                 name.as_ptr().cast(),
                 shared.into(),
                 ms,
@@ -225,28 +225,6 @@ impl FileTicket {
             .ok_or_else(|| failure("file lock", 0))
     }
 
-    pub(crate) fn acquire(
-        path: &Path,
-        shared: bool,
-        timeout: Option<std::time::Duration>,
-    ) -> Result<Self> {
-        let path =
-            CString::new(text::path_bytes(path)?).map_err(|_| Error::InvalidParameter("path"))?;
-        let ms = timeout
-            .map(super::milliseconds)
-            .transpose()?
-            .unwrap_or(sys::OD_NO_TIMEOUT);
-        let mut ticket = std::ptr::null_mut();
-        // SAFETY: The name is terminated and the output slot is valid for
-        // this call. No door or callback state is needed.
-        let status = unsafe { sys::od_lock_file(path.as_ptr(), shared.into(), ms, &mut ticket) };
-        if status == sys::OD_RESERVE_PENDING {
-            return Err(Error::Timeout);
-        }
-        std::ptr::NonNull::new(ticket)
-            .map(Self)
-            .ok_or_else(|| failure("file lock", 0))
-    }
     pub(crate) fn release(self) -> Result<()> {
         // SAFETY: This consumes the one reference returned by acquire.
         if unsafe { sys::od_unlock_file(self.0.as_ptr()) } == 0 {

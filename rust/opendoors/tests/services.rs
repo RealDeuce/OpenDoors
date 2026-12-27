@@ -380,31 +380,55 @@ fn standalone_file_locks() -> Result<()> {
     use opendoors::LockStrategy;
     let missing = fixture.0.join("absent/Ω.lock");
     assert!(matches!(
-        FileLock::try_acquire(&missing, LockMode::Shared),
+        FileLock::try_acquire(
+            &missing,
+            LockMode::Shared,
+            opendoors::LockStrategy::Portable
+        ),
         Err(Error::FileLock { .. })
     ));
-    let held =
-        FileLock::try_acquire_with(&path, LockMode::Exclusive, LockStrategy::Native)?.unwrap();
-    assert!(FileLock::try_acquire_with(&path, LockMode::Shared, LockStrategy::Native)?.is_none());
+    let held = FileLock::try_acquire(&path, LockMode::Exclusive, LockStrategy::Native)?.unwrap();
+    assert!(FileLock::try_acquire(&path, LockMode::Shared, LockStrategy::Native)?.is_none());
     held.release()?;
     assert!(
-        matches!(FileLock::acquire_with(&missing,LockMode::Shared,poll,LockStrategy::Native),
+        matches!(FileLock::acquire(&missing,LockMode::Shared,poll,LockStrategy::Native),
       Err(opendoors::Error::FileLock { operation:"open",path,source }) if path==missing && source.kind()==std::io::ErrorKind::NotFound)
     );
-    FileLock::acquire_with(
+    FileLock::acquire(
         fixture.0.join("Ω.lock"),
         LockMode::Shared,
         poll,
         LockStrategy::Native,
     )?
     .release()?;
-    let first = FileLock::acquire(&path, LockMode::Shared, poll)?;
-    let second = FileLock::acquire(&path, LockMode::Shared, poll)?;
+    let first = FileLock::acquire(
+        &path,
+        LockMode::Shared,
+        poll,
+        opendoors::LockStrategy::Portable,
+    )?;
+    let second = FileLock::acquire(
+        &path,
+        LockMode::Shared,
+        poll,
+        opendoors::LockStrategy::Portable,
+    )?;
     first.release()?;
     assert!(matches!(
-        FileLock::acquire(&path, LockMode::Exclusive, poll),
+        FileLock::acquire(
+            &path,
+            LockMode::Exclusive,
+            poll,
+            opendoors::LockStrategy::Portable
+        ),
         Err(Error::Timeout)
     ));
     drop(second);
-    FileLock::acquire(&path, LockMode::Exclusive, poll)?.release()
+    FileLock::acquire(
+        &path,
+        LockMode::Exclusive,
+        poll,
+        opendoors::LockStrategy::Portable,
+    )?
+    .release()
 }

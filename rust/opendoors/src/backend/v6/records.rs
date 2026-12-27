@@ -85,7 +85,7 @@ impl Session {
         let mut number = std::ptr::null();
         // SAFETY: The active session owns the strings. Copy both before another call.
         self.call(|_| unsafe {
-            let format = sys::od_get_launch_info_ex(&mut local, &mut id, &mut number, &mut keyed);
+            let format = sys::od_get_launch_info(&mut local, &mut id, &mut number, &mut keyed);
             if format < 0 {
                 return Err(Error::InvalidParameter("launch info"));
             }
@@ -587,7 +587,7 @@ impl SavedCaller {
             let mut code = 0;
             let mut failed = vec![0; filename.as_bytes().len() + 16];
             let mut reason = 0;
-            let why = sys::od_inspect_dropfile_detailed(
+            let why = sys::od_inspect_dropfile(
                 filename.as_ptr(),
                 mode as sys::INT,
                 formats.as_ptr(),

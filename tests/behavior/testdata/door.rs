@@ -11,7 +11,7 @@ fn main() -> Result<()> {
         let mut frame=opendoors::Canvas::new(1,1)?;
         frame.put(0,0,opendoors::Glyph{character:'♔',width:1,attribute:14,foreground:213,background:4})?;
         assert!(!t.canvas_capabilities(&mut frame, Default::default())?.indexed);
-        t.present_at(&mut frame,opendoors::CanvasMode{utf8:true,indexed:true,wide:false},(4,2))?;
+        t.present(&mut frame,opendoors::CanvasMode{utf8:true,indexed:true,wide:false},(4,2))?;
         for expected in [Key::Up, Key::Char('é')] {
             loop { if let Some(k)=t.poll()? {assert_eq!(k,expected);break;} }
         }
@@ -27,10 +27,10 @@ fn main() -> Result<()> {
     }
     use opendoors::{FileLock, LockMode::*};
     let lock =
-        |path: &str, mode, ms| FileLock::acquire(path, mode, Some(Duration::from_millis(ms)));
+        |path: &str, mode, ms| FileLock::acquire(path, mode, Some(Duration::from_millis(ms)), opendoors::LockStrategy::Portable);
     let held = if scenario == "lost" {
-        FileLock::acquire_with("Ω.lck", Shared, Some(Duration::ZERO), opendoors::LockStrategy::Native)?.release()?;
-        assert!(FileLock::try_acquire("game.lck", Exclusive)?.is_none());
+        FileLock::acquire("Ω.lck", Shared, Some(Duration::ZERO), opendoors::LockStrategy::Native)?.release()?;
+        assert!(FileLock::try_acquire("game.lck", Exclusive, opendoors::LockStrategy::Portable)?.is_none());
         lock("game.lck", Shared, 0)?.release()?;
         assert!(matches!(
             lock("game.lck", Exclusive, 25),
@@ -110,10 +110,10 @@ fn main() -> Result<()> {
     if matches!(scenario.as_str(), "identity" | "bbsdev" | "doordrop") {
         use opendoors::{DropFileFormat, DropRecord, Encoding};
         let path = std::env::args_os().nth(3).unwrap();
-        assert!(DropRecord::inspect(&path, Some(DropFileFormat::DorInfo)).is_err());
+        assert!(DropRecord::detect(&path, Some(DropFileFormat::DorInfo)).is_err());
         let r = if scenario == "identity" {
             assert!(
-                matches!(DropRecord::inspect(".",None),Err(Error::DropFile{kind:opendoors::DropIssue::Ambiguous,..}))
+                matches!(DropRecord::detect(".",None),Err(Error::DropFile{kind:opendoors::DropIssue::Ambiguous,..}))
             );
             let blank = opendoors::DropOptions::default()
                 .allow_blank_account(true)
@@ -205,7 +205,7 @@ fn main() -> Result<()> {
         } else {
             (DropFileFormat::Gap, "7", "Caller")
         };
-        let r = DropRecord::inspect(std::env::args_os().nth(3).unwrap(), Some(format))?;
+        let r = DropRecord::detect(std::env::args_os().nth(3).unwrap(), Some(format))?;
         assert_eq!((&*r.node, &*r.name), (node, name));
         if scenario == "dorinfo" {
             std::fs::remove_file(&r.path).unwrap();
@@ -415,7 +415,6 @@ fn main() -> Result<()> {
     }
     if scenario == "pager" {
         use opendoors::Pager;
-        let o = opendoors::ReadOptions::default();
         let mut page = Pager {
             rows: 2,
             lines: 1,
@@ -427,7 +426,7 @@ fn main() -> Result<()> {
         while !rest.is_empty() {
             let n = d.page_chunk(&mut page, rest)?;
             if n == 0 {
-                match d.pause("More?", false, o)? {
+                match d.pause("More?", Default::default())? {
                     'q' => break,
                     '=' => page.rows = 0,
                     _ => {}
@@ -442,7 +441,7 @@ fn main() -> Result<()> {
             ..Default::default()
         };
         assert_eq!(d.page_chunk(&mut page, b"E\nskip")?, 2);
-        assert_eq!(d.pause("End?", false, o)?, 'q');
+        assert_eq!(d.pause("End?", Default::default())?, 'q');
     }
     if scenario == "on-demand" {
         let mut p = opendoors::ChoicePage::new(65539, 2);
@@ -465,8 +464,8 @@ fn main() -> Result<()> {
     if scenario == "choices" {
         let items = ["One", "Two", "Three"];
         let o = opendoors::ReadOptions::default();
-        assert_eq!(d.pause("Any?", false, o)?, '\0');
-        assert_eq!(d.pause("Enter?", true, o)?, '\r');
+        assert_eq!(d.pause("Any?", Default::default())?, '\0');
+        assert_eq!(d.pause("Enter?", opendoors::PauseOptions { enter_only: true, ..Default::default() })?, '\r');
         assert_eq!(d.select(&items, 2, o)?, Some(2));
         assert_eq!(d.select(&items[..1], 1, o)?, None);
     }
@@ -513,23 +512,23 @@ fn main() -> Result<()> {
         assert!(caps.unicode && caps.wide && caps.indexed && !caps.bmp_only);
         c.put(0,0,g)?;
         c.put(1,0,Glyph{character:'丁',width:2,..g})?;
-        d.present(&mut c,Remote,mode)?;
-        d.present(&mut c,Remote,mode)?;
-        d.present_at(&mut c,Remote,mode,(40,12))?;
-        d.present_at(&mut c,Remote,mode,(40,12))?;
-        d.present_at(&mut c,Remote,mode,(98,39))?;
-        d.present_at(&mut c,Remote,mode,(65535,65535))?;
-        d.present(&mut c,Remote,mode)?;
+        d.present(&mut c,Remote,mode, (0, 0))?;
+        d.present(&mut c,Remote,mode, (0, 0))?;
+        d.present(&mut c,Remote,mode,(40,12))?;
+        d.present(&mut c,Remote,mode,(40,12))?;
+        d.present(&mut c,Remote,mode,(98,39))?;
+        d.present(&mut c,Remote,mode,(65535,65535))?;
+        d.present(&mut c,Remote,mode, (0, 0))?;
         c.put(1,0,Glyph{character:'X',..g})?;
-        d.present(&mut c,Remote,mode)?;
+        d.present(&mut c,Remote,mode, (0, 0))?;
         c.put(0,0,Glyph{character:'\u{a0}',..g})?;
-        d.present(&mut c,Remote,CanvasMode::default())?;
+        d.present(&mut c,Remote,CanvasMode::default(), (0, 0))?;
         c.invalidate(Local)?;
-        d.present(&mut c,Remote,CanvasMode::default())?;
+        d.present(&mut c,Remote,CanvasMode::default(), (0, 0))?;
         c.invalidate(Remote)?;
-        d.present(&mut c,Remote,CanvasMode::default())?;
+        d.present(&mut c,Remote,CanvasMode::default(), (0, 0))?;
         d.print("!")?;
-        d.present(&mut c,Remote,CanvasMode::default())?;
+        d.present(&mut c,Remote,CanvasMode::default(), (0, 0))?;
     }
     if scenario == "batch" || scenario == "batch-plain" {
         if d.supports_color()? {
@@ -552,12 +551,12 @@ fn main() -> Result<()> {
             d.set_attribute(14)?;
         }
         d.print_literal("\x60red\x60%é", 4)?;
-        assert_eq!(d.pause_with("Go?", false, Default::default(), false, Some(4))?, 'x');
+        assert_eq!(d.pause("Go?", opendoors::PauseOptions { inline: true, attribute: Some(4), ..Default::default() })?, 'x');
         d.print("!")?;
     }
     if scenario == "integer" {
         let o = opendoors::ReadOptions::default();
-        assert_eq!(d.read_int_styled(5..=20, None, Some("!"), 14, o)?, Some(18));
+        assert_eq!(d.read_int(5..=20, None, Some("!"), { let mut opts = o; opts.invalid_attribute = Some(14); opts })?, Some(18));
         assert_eq!(d.read_int(5..=20, Some(11), None, o)?, Some(11));
         assert_eq!(d.read_int(i32::MIN..=0, None, None, o)?, Some(i32::MIN));
     }
@@ -751,7 +750,7 @@ fn main() -> Result<()> {
         d.set_door_time_limit(Duration::from_secs(10), Duration::ZERO)?;
         d.clear_door_deadline()?;
         assert_eq!(
-            d.effective_time()?.source,
+            d.time_budget()?.source,
             if limit {
                 TimeSource::Startup
             } else {
@@ -768,8 +767,8 @@ fn main() -> Result<()> {
                 Duration::from_secs(1),
             )?;
         }
-        let (budget, at) = d.sample_time()?;
-        assert!(at <= d.elapsed()?);
+        let budget = d.time_budget()?;
+        assert!(budget.sampled_at <= d.elapsed()?);
         assert_eq!(
             budget.source,
             if limit {
@@ -832,7 +831,7 @@ fn main() -> Result<()> {
         }
     }
     d.finish()?;
-    assert_eq!(opendoors::writeback_error(), Some(0));
+    assert_eq!(opendoors::writeback_info().unwrap().code, 0);
     let x = opendoors::exit_info().unwrap();
     if let Some((player, scores)) = held {
         assert!(matches!(lock("player.lck", Shared, 0), Err(Error::Timeout)));

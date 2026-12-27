@@ -29,7 +29,7 @@ def generate(arch=None, *, console=False):
         header = "OpenDoor.h"
         options = ["--allowlist-file", r".*OpenDoor\.h",
                    "--allowlist-var", "TRUE|FALSE|P_NOWAIT|P_WAIT",
-                   "--blocklist-item", "DIRSEP|DIRSEP_STR|od_check_.*"]
+                   "--blocklist-item", "DIRSEP|DIRSEP_STR", "--blocklist-type", "od_check_.*"]
     output = subprocess.check_output([
         "bindgen", str(ROOT / "include" / header), *options,
         "--no-doc-comments", "--no-layout-tests", "--no-prepend-enum-name",

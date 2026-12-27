@@ -74,18 +74,8 @@ impl Door {
             .canvas_capabilities(&mut frame.grid, target, mode)
     }
 
-    /// Paint changes to a single caller or operator destination.
-    pub fn present(
-        &mut self,
-        frame: &mut Canvas,
-        target: Destination,
-        mode: CanvasMode,
-    ) -> Result<()> {
-        self.present_at(frame, target, mode, (0, 0))
-    }
-
     /// Offset and clip a frame. The application owns vacated cells.
-    pub fn present_at(
+    pub fn present(
         &mut self,
         frame: &mut Canvas,
         target: Destination,
@@ -109,13 +99,8 @@ impl LocalTerminal {
             .canvas_capabilities(&mut frame.grid, mode)
     }
 
-    /// Present changes on the editor console without starting a session.
-    pub fn present(&mut self, frame: &mut Canvas, mode: CanvasMode) -> Result<()> {
-        self.present_at(frame, mode, (0, 0))
-    }
-
     /// Offset and clip an editor frame at a zero-based (column, row).
-    pub fn present_at(
+    pub fn present(
         &mut self,
         frame: &mut Canvas,
         mode: CanvasMode,

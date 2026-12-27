@@ -94,13 +94,8 @@ impl Grid {
         let flags = Self::flags(remote, mode)?;
         // SAFETY: Callers hold a live terminal or enter the active session.
         // The frame is exclusively borrowed for the synchronous operation.
-        if unsafe {
-            if origin == (0, 0) {
-                sys::od_canvas_present(self.0.as_ptr(), terminal, flags)
-            } else {
-                sys::od_canvas_present_at(self.0.as_ptr(), terminal, flags, origin.0, origin.1)
-            }
-        } == 0
+        if unsafe { sys::od_canvas_present(self.0.as_ptr(), terminal, flags, origin.0, origin.1) }
+            == 0
         {
             return Err(failure("present canvas", 0));
         }

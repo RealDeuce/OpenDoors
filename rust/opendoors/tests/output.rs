@@ -20,9 +20,11 @@ fn screen(d: &mut Door) -> Result<()> {
     assert!(d
         .canvas_capabilities(&mut frame, Both, Default::default())
         .is_err());
-    assert!(d.present(&mut frame, Both, Default::default()).is_err());
     assert!(d
-        .present_at(&mut frame, Both, Default::default(), (1, 2))
+        .present(&mut frame, Both, Default::default(), (0, 0))
+        .is_err());
+    assert!(d
+        .present(&mut frame, Both, Default::default(), (1, 2))
         .is_err());
     d.clear_screen()?;
     d.set_color(Color::Yellow, Color::Blue)?;
