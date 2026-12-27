@@ -5,6 +5,12 @@ use support::{success, Fixture};
 
 const MINUTE: Duration = Duration::from_secs(60);
 
+// Windows can pass a CRT file handle opened during native inspection
+// to a concurrently spawned test child. Keep these fixtures independent
+// through teardown so each test can remove its own records immediately.
+#[cfg(windows)]
+static CALLER_FIXTURE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 #[test]
 fn child() -> Result<()> {
     let Ok(case) = std::env::var("RUST_DOOR_SCENARIO") else {
@@ -273,6 +279,8 @@ fn child() -> Result<()> {
 
 #[test]
 fn disposable_records() {
+    #[cfg(windows)]
+    let _guard = CALLER_FIXTURE.lock().unwrap();
     let f = Fixture::new("records");
     success(
         f.command("local")
@@ -346,6 +354,8 @@ fn disposable_records() {
 
 #[test]
 fn binary_records() {
+    #[cfg(windows)]
+    let _guard = CALLER_FIXTURE.lock().unwrap();
     let f = Fixture::new("binary-records");
     // Packed little-endian files. Check the actual disk offsets independently
     // of the native control block and its generated Rust declaration.
@@ -394,6 +404,8 @@ fn binary_records() {
 #[test]
 fn inspect_before_init() -> Result<()> {
     use opendoors::DropRecord;
+    #[cfg(windows)]
+    let _guard = CALLER_FIXTURE.lock().unwrap();
     let f = Fixture::new("inspect");
     let path = f.0.join("Door32.Sys");
     let text = b"0\nunused\n0\nBBS\n2147483647\nRen\x82e\nRealDeuce\n42\n50\n1\n7\n";
@@ -438,6 +450,8 @@ fn inspect_before_init() -> Result<()> {
 
 #[test]
 fn companion_preflight() -> Result<()> {
+    #[cfg(windows)]
+    let _guard = CALLER_FIXTURE.lock().unwrap();
     let f = Fixture::new("wildcat");
     let path = f.0.join("door.sys");
     let mut fields = ["0"; 52];
