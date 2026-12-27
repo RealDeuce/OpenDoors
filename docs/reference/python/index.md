@@ -62,6 +62,10 @@ the only attempt in the process, even if setup fails. Some fatal V6 setup
 paths exit immediately and bypass Python cleanup. Keep long-lived hosts
 in another process.
 
+A companion rejection before that attempt leaves the process available.
+After correcting the file, reuse the synchronous [Door](Door.md#errors)
+or construct a fresh [AsyncDoor](AsyncDoor.md#errors).
+
 The [C API](../../guides/windows.md#threads-and-serialized-api-access) permits
 serialized thread handoff. The Rust owner stays on its original thread.
 Keep instance operations there. Workers can use copied data and
@@ -109,7 +113,8 @@ values are frozen snapshots. Assign a modified `user` or `system` using
 Use [`door.set_silent(True)`](Door-set_silent.md) to suppress local activity.
 After a kernel shutdown, [`door.exit_info`](Door-exit_info.md) records the reason
 even when the exception is `SessionEnded`. Check [`door.writeback_error`](Door-writeback_error.md)
-separately for a failed drop-file update.
+separately for a failed drop-file update. Use
+[`door.writeback_info`](Door-writeback_info.md) for the affected file and cause.
 
 Call [`poll()`](Door-poll.md) during computation, [`sleep(duration)`](Door-sleep.md) for a finite,
 nonnegative cooperative delay and [`reset_inactivity()`](Door-reset_inactivity.md) after meaningful

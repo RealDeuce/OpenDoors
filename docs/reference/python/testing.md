@@ -30,7 +30,8 @@ accepts 0 through 2147483647 and defaults to the node. This format accepts secur
 Pass `drop_format="gap"` or `"wildcat"`. Use whole command arguments for
 both placeholders. These fixtures use a raw socket, 80 columns, IBM437 and a numeric
 account of up to 254 digits. After the child exits,
-`returned_drop` contains the final bytes or `None` if the file was removed.
+[`returned_drop`](#results-and-failures) contains the final primary file
+bytes when available. The harness does not collect companion files.
 
 ```python
 from opendoors.testing import run_door
@@ -221,16 +222,33 @@ sending, and `None` as the last reply to disconnect. Include any needed CR
 or LF in the reply. The transcript contains raw bytes from the door, including
 terminal escapes and echoed input. The harness performs no Telnet negotiation.
 
-Use single-line names and IDs without surrounding whitespace. Names
-must be nonempty. Only DOOR32 accepts an empty ID. For BBSDEV the default ID is `ID-` followed by the node. Node and dimensions
-range from 1 through 65535. Security ranges from 0 through 65535. Choose
-`IBM437` or `UTF-8` for the terminal. BBSDEV and DOORDROP records use UTF-8. DOOR32 and DOOR.SYS use CP437.
+Use nonempty single-line names and IDs without surrounding whitespace.
+Only DOOR32 accepts an empty ID. The default security level is 42.
+The harness accepts the following inclusive ranges and terminal settings.
+
+| `drop_format` | `security` | Default `user_id` | Terminal encoding and size |
+| --- | --- | --- | --- |
+| `"bbsdev"` | 0–65535 | `ID-{node}` | IBM437 or UTF-8, configurable columns and rows |
+| `"doordrop"` | 0–99 | `ID-{node}` | IBM437 or UTF-8, configurable columns and rows |
+| `"door32"` | 0–65535 | Decimal node | IBM437, leave the defaults at 80×25 |
+| `"gap"`, `"wildcat"` | 0–65535 | Decimal node | IBM437, 80 columns and configurable rows |
+
+Node and configurable dimensions range from 1 through 65535. The fixture
+file itself uses UTF-8 for BBSDEV and DOORDROP, CP437 for DOOR32 and DOOR.SYS.
 
 ## Results and failures
 
-`DoorRun` contains `returncode`, `transcript`, `stdout` and `stderr`. Check the
-exit status explicitly. A nonzero status can be an expected result of a test.
-The harness drains final output and keeps process diagnostics separate.
+Check `DoorRun.returncode` explicitly. A nonzero status can be an expected
+result of a test. The harness keeps the raw caller `transcript` separate
+from the child's `stdout` and `stderr`. The `encoding` and `telnet` fields
+describe how `text()` decodes the transcript.
+
+For every format, `returned_drop` is a snapshot of the primary file at
+its original path after the child exits and before the temporary directory
+is removed. The harness reads it even after a nonzero exit. A regular
+file yields `bytes`, including `b""` for an empty file. A missing file,
+symlink or other non-regular entry yields `None`. A replacement at the same
+path can appear here, so compare the bytes you expect to survive.
 
 `result.text()` decodes the configured encoding and replaces malformed
 sequences. In DOOR32 mode it removes Telnet commands and subnegotiations

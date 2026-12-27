@@ -33,19 +33,19 @@ Arrange signal delivery in the host. Call `AsyncDoor.notify_hangup()`
 directly from a listener, even while the worker is waiting for input.
 See the [asyncio example](../../guides/python.md#asyncio).
 
-### Awaitable operations
+### Methods and shutdown properties
 
-Await the methods below. Read the synchronous properties `door.exit_info`, `door.writeback_error` and `door.writeback_info`
-Await the methods below. Read the synchronous properties `door.exit_info`, `door.writeback_info` and `door.writeback_info`
-directly. Durations are `datetime.timedelta`.
+Await the methods below. Read the three shutdown properties directly,
+even after the worker exits. Durations are `datetime.timedelta`.
 
-| Method | Result and behavior |
+| Method or property | Result and behavior |
 | --- | --- |
 | `user()`, `system()`, `terminal()` | Copy a `User`, `SystemInfo` or `Terminal` snapshot. |
 | `connection()`, `time_remaining()`, `inactivity()` | Read the corresponding [caller and clock values](index.md#caller-and-clock). |
 | `elapsed()`, `reset_inactivity()` | Read the session clock or restart its idle timer. |
-| [`exit_info`](Door-exit_info.md) | Synchronous property. Available even after the worker exits. |
-| [`Door.writeback_error`](Door-writeback_error.md) | Synchronous drop-file result after automatic or explicit shutdown. |
+| [`door.exit_info`](Door-exit_info.md) | Synchronous property with the shutdown reason. |
+| [`door.writeback_error`](Door-writeback_error.md) | Synchronous property with the native writeback code. |
+| [`door.writeback_info`](Door-writeback_info.md) | Synchronous property with the code, category, affected path and available system error. |
 | [`set_silent(silent)`](Door-set_silent.md) | Await to change silent mode. |
 | `poll()`, `sleep(duration)` | Service the kernel now or delay while the worker continues polling. |
 | `drain_notifications()` | Take queued notifications. The application displays intercepted warnings. |
@@ -81,6 +81,12 @@ Async context entry returns the active `AsyncDoor`. Context exit closes
 the session. Commands without a result return `None`.
 
 ## Errors
+
+If a [Wildcat companion check](../api/od_check_wildcat.md) rejects a file
+before native initialization, correct the file and create a **new**
+`AsyncDoor`. The failed entry has already started and stopped its worker.
+Reusing that instance raises `OwnershipError`. Once native initialization
+begins, another attempt requires a new process.
 
 The usual [session errors](index.md#ownership-and-errors) apply. A body
 exception and a shutdown failure are preserved in a `BaseExceptionGroup`.
