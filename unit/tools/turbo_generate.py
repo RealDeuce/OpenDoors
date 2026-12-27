@@ -81,7 +81,7 @@ def main() -> int:
         print("no selected Turbo C unit tests")
         return 0
     args.build.mkdir(parents=True, exist_ok=True)
-    for pattern in ("U???????.c", "U???????.model.json",
+    for pattern in ("U???????.c", "U???????.subject.c", "U???????.model.json",
                     "U???????.unit.asm"):
         for stale in args.build.glob(pattern):
             stale.unlink()
@@ -107,6 +107,7 @@ def main() -> int:
             generate(ROOT / test["source"], test["function"],
                      ROOT / test["case"], output, args.clang,
                      base_flags + preprocessor_flags(configuration),
+                     split_subject=test.get("turbo_shards", 1) > 1,
                      late_defines=late_defines,
                      late_undefines=list(configuration.get("undefines", [])),
                      late_declarations=list(configuration.get(

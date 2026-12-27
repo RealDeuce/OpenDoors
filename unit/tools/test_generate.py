@@ -71,6 +71,35 @@ class IncludedImplementationTests(unittest.TestCase):
                 json.loads(portable.with_suffix(".model.json").read_text()),
                 json.loads(llvm.with_suffix(".model.json").read_text()))
 
+    def test_separate_subject_preserves_shared_state_and_coverage(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source.c"
+            case = root / "case.c"
+            source.write_text(
+                "static int flag;\nstatic int lookup(void);\n"
+                "int target(void)\n{\n   static int calls;\n"
+                "   ++calls;\n   if (flag) return lookup();\n"
+                "   return calls;\n}\n")
+            case.write_text(
+                "#define UT_CUSTOM_MOCK_lookup\n"
+                "static int utm_lookup(void) { return flag; }\n")
+            original = root / "original.c"
+            fixture = root / "fixture.c"
+            generate(source, "target", case, original, "clang", ["-std=c89"])
+            generate(source, "target", case, fixture, "clang", ["-std=c89"],
+                     split_subject=True)
+            subject = fixture.with_suffix(".subject.c").read_text()
+            self.assertIn("static int calls;", subject)
+            self.assertIn("ut_cov_condition", subject)
+            self.assertNotIn("ut_cov_condition", fixture.read_text())
+            self.assertIn("extern int flag;", fixture.read_text())
+            self.assertNotIn("static int flag;", subject)
+            self.assertNotIn("static int lookup(", subject)
+            self.assertIn("int utm_lookup(void) { return flag; }", fixture.read_text())
+            self.assertEqual(original.with_suffix(".model.json").read_text(),
+                             fixture.with_suffix(".model.json").read_text())
+
     def test_replaces_quoted_c_implementation_with_matching_header(self):
         source = """\
 #ifdef OLD

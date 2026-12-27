@@ -194,7 +194,9 @@ When a complete isolated translation unit exceeds Turbo C's compiler memory,
 its manifest entry may specify `turbo_shards` with a value from 2 through 15.
 The case must use `UT_TURBO_SHARD` to divide only its test scenarios; a value
 of zero must continue to select every scenario for all other compilers. The
-Turbo runner compiles and executes every shard, combines their observations
+Turbo runner compiles the instrumented C function once as a separate object.
+Each shard links against that object and shares its file-scope state with the
+mocks in the same executable. The runner executes every shard, combines their observations
 against the single unchanged production-function model, and only then applies
 the full portable branch and MC/DC gate. Sharding is not a coverage waiver and
 must not exclude any scenario from the combined report.

@@ -46,10 +46,17 @@ def turbo_compile_batch(runs: list[tuple[str, str, int, Path]]) -> str:
         "IF ERRORLEVEL 1 GOTO ALLDONE",
         "CD \\UNITOUT",
     ]
-    for index, (stem, source_stem, shard, unused_model) in enumerate(runs):
-        model = json.loads(unused_model.read_text(encoding="utf-8"))
-        # The optimizer exhausts conventional memory on the instrumented
-        # initializer before it reaches even the first shard's scenarios.
+    for subject in sorted({source for _, source, shard, _ in runs if shard}):
+        # The subject is pure C. Compile it once, without the large fixture,
+        # then link the same instrumented object into every test shard.
+        lines.extend([
+            "CD \\UNITSRC",
+            "TCC -ml -c -w -I.;C:\\SRC;C:\\SRC\\TRIO;C:\\TC\\INCLUDE "
+            f"S{subject[1:]}.C >>C:\\TCUNIT.LOG",
+            "IF ERRORLEVEL 1 GOTO ALLDONE",
+            "CD \\UNITOUT",
+        ])
+    for index, (stem, source_stem, shard, _) in enumerate(runs):
         options = [] if shard else ["-O", "-G", "-Z"]
         if shard:
             options.append(f"-DUT_TURBO_SHARD={shard}")
@@ -95,13 +102,13 @@ def turbo_link_batch(runs: list[tuple[str, str, int, Path]],
     ]
     for fixture in tsr_fixtures or []:
         lines.append("C:\\" + fixture)
-    for index, (stem, unused_source_stem, unused_shard,
-                unused_model) in enumerate(runs):
-        del unused_shard
+    for index, (stem, source_stem, shard, unused_model) in enumerate(runs):
         metadata = json.loads(unused_model.read_text(encoding="utf-8"))
         assembly_object = ""
-        if Path(metadata["source"]).suffix.lower() == ".asm":
-            assembly_object = " " + dos_aux_stem(unused_source_stem) + ".OBJ"
+        if shard:
+            assembly_object = " S" + source_stem[1:] + ".OBJ"
+        elif Path(metadata["source"]).suffix.lower() == ".asm":
+            assembly_object = " " + dos_aux_stem(source_stem) + ".OBJ"
         lines.extend([
             f"IF EXIST {stem}.BAD GOTO NEXT{index}",
             "CD \\UNITSRC",
@@ -214,8 +221,13 @@ def stage_sources(units: list[tuple[str, Path, Path]],
         path.unlink()
     for path in assembly_directory.glob("U???????.ASM"):
         path.unlink()
+    sharded = {source for _, source, shard, _ in runs if shard}
     for stem, source, unused_model in units:
         del unused_model
+        if stem in sharded:
+            subject = source.with_suffix(".subject.c")
+            (source_directory / ("S" + stem[1:] + ".C")).write_bytes(
+                dos_text(subject.read_text(encoding="latin-1")))
         (source_directory / (stem + ".C")).write_bytes(dos_text(
             source.read_text(encoding="latin-1")))
         assembly = source.with_suffix(".unit.asm")

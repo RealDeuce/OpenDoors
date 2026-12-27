@@ -346,7 +346,8 @@ def generate(source: Path, target_name: str, case: Path, output: Path,
              late_undefines: list[str] | None = None,
              late_declarations: list[str] | None = None,
              provided_variables: set[str] | None = None,
-             uninstrumented_output: Path | None = None) -> None:
+             uninstrumented_output: Path | None = None,
+             split_subject: bool = False) -> None:
     source = source.resolve()
     text = source.read_text(encoding="latin-1")
     model = build_model(source, clang, flags, target_name=target_name)
@@ -409,6 +410,29 @@ def generate(source: Path, target_name: str, case: Path, output: Path,
             macros, deferred_alias_names):
         lines.append(f"#define {original} {replacement}")
     lines.append(f'#line 1 "{manifest_source(source)}"')
+    if split_subject:
+        # Turbo C cannot hold the instrumented initializer and even the
+        # common mocks together. Give file-scope declarations in the
+        # generated preamble external linkage for this isolated executable.
+        # Leave the instrumented function and all its local statics intact.
+        marker = f"#line {target.signature_line}\n"
+        preamble, separator, _ = transformed.partition(marker)
+        if not separator:
+            raise ValueError("missing subject line marker")
+        exports = sorted(alias_names | {v.name for v in target.state_variables})
+        shared = re.sub(r"^static[ \t]+(?=[^;{]*?\b(?:" + "|".join(exports)
+                        + r")\b)", "", transformed, flags=re.MULTILINE)
+        subject = "\n".join([*lines, shared, ""])
+        output.with_suffix(".subject.c").write_text(subject, encoding="latin-1")
+        # Reuse header visibility, configuration and mock aliases without
+        # duplicating definitions or initializers in the fixture object.
+        declarations = re.findall(
+            r"^[ \t]*(?:#.*|typedef struct \{[^{}]*\} \w+;)",
+            preamble.replace("\\\n", ""), flags=re.MULTILINE)
+        transformed = "\n".join(declarations + [
+            "extern " + variable_definition(v) for v in target.state_variables])
+        case_text = re.sub(r"^static (?=[^;\n]*\butm_\w+\()", "",
+                           case_text, flags=re.MULTILINE)
     body_index = len(lines)
     lines.append(transformed)
     for original, unused in macros:

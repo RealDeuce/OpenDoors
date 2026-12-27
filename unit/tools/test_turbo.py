@@ -98,6 +98,19 @@ class TurboShardTests(unittest.TestCase):
                             link_batch.index("U1234567.EXE"))
             self.assertIn("ECHO DONE>C:\\UNITDONE.OK", link_batch)
 
+    def test_shards_compile_one_instrumented_subject_and_link_it_every_time(self):
+        with tempfile.TemporaryDirectory() as directory:
+            model = Path(directory) / "sample.model.json"
+            model.write_text('{"source":"example.c","function":"example"}')
+            runs = [("U0000001", "U1234567", 1, model),
+                    ("U0000002", "U1234567", 2, model)]
+            batch = turbo_compile_batch(runs)
+            self.assertEqual(batch.count("S1234567.C"), 1)
+            self.assertEqual(batch.count("-DUT_TURBO_SHARD="), 2)
+            linked = turbo_link_batch(runs)
+            for stem, _, _, _ in runs:
+                self.assertIn(f"UT.OBJ {stem}.OBJ S1234567.OBJ", linked)
+
     def test_expands_only_a_manifested_unit_into_unique_dos_stems(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
