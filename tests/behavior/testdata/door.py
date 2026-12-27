@@ -80,14 +80,14 @@ if scenario in ("identity", "bbsdev", "doordrop"):
     from opendoors import DropRecord, DropFileFormat
     path = Path(sys.argv[3])
     try:
-        DropRecord.inspect(path, DropFileFormat.DOR_INFO)
+        DropRecord.detect(path, DropFileFormat.DOR_INFO)
     except ValueError:
         pass
     else:
         raise AssertionError("accepted wrong format")
     if scenario == "identity":
         try:
-            DropRecord.inspect(".")
+            DropRecord.detect(".")
         except ValueError as exc:
             assert "ambiguous" in str(exc)
         else:
@@ -132,7 +132,7 @@ if scenario in ("dorinfo", "gap"):
     from opendoors import DropRecord, DropFileFormat
     dor = scenario == "dorinfo"
     path = Path(sys.argv[3])
-    record = DropRecord.inspect(path, DropFileFormat.DOR_INFO if dor else DropFileFormat.GAP)
+    record = DropRecord.detect(path, DropFileFormat.DOR_INFO if dor else DropFileFormat.GAP)
     assert (record.node, record.name) == (("10", "CaLLeR") if dor else ("7", "Caller"))
     if dor:
         path.unlink()
@@ -487,14 +487,14 @@ with config as door:
         limit = scenario == "limit"
         door.set_door_time_limit(timedelta(seconds=10))
         door.clear_door_deadline()
-        assert door.effective_time().source == (TimeSource.STARTUP if limit else TimeSource.HOST)
+        assert door.time_budget().source == (TimeSource.STARTUP if limit else TimeSource.HOST)
         if policy:
             door.set_door_messages("5% left", "Out!")
             door.set_door_deadline(door.elapsed + timedelta(seconds=2), timedelta(seconds=1))
         else:
             door.set_door_time_limit(timedelta(seconds=2 if limit else 10), warning=timedelta(seconds=1))
-        budget, at = door.sample_time()
-        assert at <= door.elapsed
+        budget = door.time_budget()
+        assert budget.sampled_at <= door.elapsed
         assert budget.source == (TimeSource.DOOR if limit else TimeSource.HOST)
         assert budget.remaining == timedelta(seconds=2 if limit else 1)
         assert door.time_remaining == timedelta(minutes=20 if limit else 1)
@@ -557,7 +557,7 @@ if scenario == "lost":
     player.close()
     scores.close()
 
-assert door.writeback_error == 0
+assert door.writeback_info.code == 0
 x = exit_info()
 assert x is not None
 print(f"@exit {int(x.reason)}|{x.errorlevel}|{int(x.hangup)}|{x.minutes_remaining}|"

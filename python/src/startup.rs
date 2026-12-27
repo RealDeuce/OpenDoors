@@ -109,17 +109,19 @@ pub fn configure(
             return Err(crate::Unsupported::new_err("local_stdio requires Unix"));
         }
     }
-    if let Some(v) = opts.get_item("disconnect_on_eof")? {
+    if let Some(v) = opts.get_item("eof_policy")? {
         let enabled = bool::read(&v)?;
         #[cfg(unix)]
         {
-            b = b.disconnect_on_eof(enabled);
+            b = b.eof_policy(if enabled {
+                od::EofPolicy::Disconnect
+            } else {
+                od::EofPolicy::ConnectionDefault
+            });
         }
         #[cfg(not(unix))]
         if enabled {
-            return Err(crate::Unsupported::new_err(
-                "disconnect_on_eof requires Unix",
-            ));
+            return Err(crate::Unsupported::new_err("eof_policy requires Unix"));
         }
     }
     if let Some(v) = opts.get_item("host_managed_sighup")? {

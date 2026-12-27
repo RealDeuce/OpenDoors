@@ -215,11 +215,6 @@ class AsyncDoor:
         return self._owner.door.writeback_info
 
     @property
-    def writeback_error(self) -> int | None:
-        """Read the return status without scheduling work."""
-        return self._owner.door.writeback_error
-
-    @property
     def exit_info(self) -> ExitInfo | None:
         """Read the saved snapshot without entering the worker."""
         return self._owner.door.exit_info
@@ -236,9 +231,9 @@ class AsyncDoor:
         """Customize the runtime deadline messages."""
         await self.call(lambda d: d.set_door_messages(warning, expiry))
 
-    async def effective_time(self) -> TimeBudget:
+    async def time_budget(self) -> TimeBudget:
         """Compare current limits on the owner."""
-        return await self.call(lambda d: d.effective_time())
+        return await self.call(lambda d: d.time_budget())
 
     async def set_door_time_limit(self, limit: timedelta, warning: timedelta = timedelta()) -> None:
         """Start an independent allowance on the owning thread."""

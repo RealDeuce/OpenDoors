@@ -322,7 +322,7 @@ impl LocalTerminal {
             .unwrap_or_else(|e| e.into_inner())
             .as_mut()
             .ok_or_else(|| PyValueError::new_err("closed terminal"))?
-            .present_at(frame.active()?, canvas_mode(mode), origin)
+            .present(frame.active()?, canvas_mode(mode), origin)
             .map_err(translate)
     }
     fn size(&mut self) -> PyResult<(u16, u16)> {
@@ -380,7 +380,7 @@ impl FileLock {
         native: bool,
     ) -> PyResult<Option<Self>> {
         let (mode, strategy) = lock_options(shared, native);
-        py.detach(move || od::FileLock::try_acquire_with(path, mode, strategy))
+        py.detach(move || od::FileLock::try_acquire(path, mode, strategy))
             .map(|lock| lock.map(|ticket| Self(std::sync::Mutex::new(Some(ticket)))))
             .map_err(translate)
     }
@@ -395,7 +395,7 @@ impl FileLock {
         native: bool,
     ) -> PyResult<Self> {
         let (mode, strategy) = lock_options(shared, native);
-        py.detach(move || od::FileLock::acquire_with(path, mode, timeout, strategy))
+        py.detach(move || od::FileLock::acquire(path, mode, timeout, strategy))
             .map(|ticket| Self(std::sync::Mutex::new(Some(ticket))))
             .map_err(translate)
     }
@@ -630,14 +630,13 @@ impl Session {
         ))
     }
 
-    fn sample_time(&self, py: Python<'_>) -> PyResult<(u64, u8, Duration)> {
-        let (budget, at) = self.call(py, Door::sample_time)?;
-        Ok((budget.remaining.as_secs(), budget.source as u8, at))
-    }
-
-    fn effective_time(&self, py: Python<'_>) -> PyResult<(u64, u8)> {
-        let budget = self.call(py, Door::effective_time)?;
-        Ok((budget.remaining.as_secs(), budget.source as u8))
+    fn time_budget(&self, py: Python<'_>) -> PyResult<(u64, u8, Duration)> {
+        let budget = self.call(py, Door::time_budget)?;
+        Ok((
+            budget.remaining.as_secs(),
+            budget.source as u8,
+            budget.sampled_at,
+        ))
     }
     fn set_silent(&self, py: Python<'_>, silent: bool) -> PyResult<()> {
         self.call(py, |d| d.set_silent(silent))
@@ -699,9 +698,7 @@ impl Session {
     ) -> PyResult<()> {
         let frame = frame.active()?;
         let target = destination(target)?;
-        self.call(py, |d| {
-            d.present_at(frame, target, canvas_mode(mode), origin)
-        })
+        self.call(py, |d| d.present(frame, target, canvas_mode(mode), origin))
     }
     fn print_batch(&self, py: Python<'_>, runs: Vec<(String, u8)>) -> PyResult<()> {
         let batch: Vec<_> = runs
@@ -1183,7 +1180,15 @@ impl Session {
     ) -> PyResult<char> {
         let options = read_options((false, false, false, 0, 0, after.0, after.1), deadline);
         self.call(py, |d| {
-            d.pause_with(message, enter_only, options, style.0, style.1)
+            d.pause(
+                message,
+                od::PauseOptions {
+                    enter_only,
+                    read: options,
+                    inline: !style.0,
+                    attribute: style.1,
+                },
+            )
         })
     }
     #[allow(clippy::too_many_arguments)]
@@ -1231,10 +1236,10 @@ impl Session {
         deadline: Option<Duration>,
         attribute: Option<u8>,
     ) -> PyResult<Option<i32>> {
-        let options = read_options(display, deadline);
-        self.call(py, |d| match attribute {
-            Some(attr) => d.read_int_styled(bounds.0..=bounds.1, default, invalid, attr, options),
-            None => d.read_int(bounds.0..=bounds.1, default, invalid, options),
+        let mut options = read_options(display, deadline);
+        options.invalid_attribute = attribute;
+        self.call(py, |d| {
+            d.read_int(bounds.0..=bounds.1, default, invalid, options)
         })
     }
     #[pyo3(signature = (capacity, utf8, display, keys, default, deadline))]
@@ -1648,11 +1653,6 @@ fn writeback_info() -> Option<(i32, u8, Option<PathBuf>, Option<i32>)> {
 }
 
 #[pyfunction]
-fn writeback_error() -> Option<i32> {
-    od::writeback_error()
-}
-
-#[pyfunction]
 fn exit_info() -> Option<(u8, i32, bool, i16, bool, bool)> {
     od::exit_info().map(|info| {
         (
@@ -1685,7 +1685,6 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("API_REVISION", od::API_REVISION)?;
     m.add("HEADER_VERSION", od::HEADER_VERSION)?;
     m.add("USAGE", od::USAGE)?;
-    m.add_function(wrap_pyfunction!(writeback_error, m)?)?;
     m.add_function(wrap_pyfunction!(writeback_info, m)?)?;
     m.add_function(wrap_pyfunction!(exit_info, m)?)?;
     m.add_function(wrap_pyfunction!(encode, m)?)?;

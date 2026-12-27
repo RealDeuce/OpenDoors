@@ -53,7 +53,7 @@ class Sessions(unittest.TestCase):
         path.write_bytes(b"0\nunused\n0\nBBS\n2147483647\nRen\x82e\nRealDeuce\n42\n50\n1\n7\n")
         self.child("""
             from opendoors import DropFileFormat, DropRecord
-            record = DropRecord.inspect("DOOR32.SYS", DropFileFormat.DOOR32)
+            record = DropRecord.detect("DOOR32.SYS", DropFileFormat.DOOR32)
             assert record.number == "2147483647"
             assert record.name == "Renée" and record.name_bytes == b"Ren\\x82e"
             assert record.alias == "RealDeuce"
@@ -137,12 +137,12 @@ class Sessions(unittest.TestCase):
                 from opendoors import TimeSource
                 door.set_door_messages("Warning", "End")
                 door.set_door_deadline(timedelta(seconds=30))
-                assert door.effective_time().source == TimeSource.DOOR
+                assert door.time_budget().source == TimeSource.DOOR
                 door.clear_door_deadline()
                 door.set_silent(False)
                 assert not door.launch_settings.silent
                 door.set_silent(True)
-            assert door.writeback_error == 0
+            assert door.writeback_info.code == 0
             assert door.writeback_info.code == 0 and door.writeback_info.path is None
             info = door.exit_info
             assert seen == [info] and info == exit_info()
@@ -266,8 +266,8 @@ class Sessions(unittest.TestCase):
             from opendoors import Door, Inactivity, Connection, Encoding
             with Door(silent=True, node=0, encoding=Encoding.CP437) as d:
                 assert d.launch_info.local
-                budget, when = d.sample_time()
-                assert when <= d.elapsed and budget.source == d.effective_time().source
+                budget = d.time_budget()
+                assert budget.sampled_at <= d.elapsed and budget.source == d.time_budget().source
                 user = d.user
                 assert d.system.node == 0
                 assert d.terminal.columns == 80 and d.terminal.encoding == Encoding.CP437
@@ -301,7 +301,7 @@ class Sessions(unittest.TestCase):
                         import opendoors as od
                         import os
                         os.environ["DOORDROP_INI"] = os.path.abspath("DOORDROP.INI")
-                        record = od.DropRecord.inspect("DOORDROP.INI") if {saved} else None
+                        record = od.DropRecord.detect("DOORDROP.INI") if {saved} else None
                         with od.Door(silent=True, record=record) as d:
                             info = d.launch_info
                             assert info.source_number == {number!r}, info
@@ -711,7 +711,7 @@ class Sessions(unittest.TestCase):
                         with Door(silent=True, **opts) as d:
                             assert d.time_remaining == timedelta(minutes=5)
                             d.time_remaining = timedelta(minutes=4)
-                        assert d.writeback_error == 0
+                        assert d.writeback_info.code == 0
                     """))
                     self.assertEqual(path.read_text().splitlines()[index].strip(), expected)
 
@@ -770,7 +770,7 @@ class Sessions(unittest.TestCase):
                             (node / "SYSINFO.DAT.od-new").write_bytes(b"busy")
                 except NativeError:
                     info = d.writeback_info
-                    assert info.path == companion and info.code == d.writeback_error, info
+                    assert info.path == companion and info.code != 0, info
                     assert info.issue == (WritebackIssue.STALE if stale else WritebackIssue.IO), info
                     if not stale:
                         assert info.system_error == errno.EEXIST, info
@@ -808,12 +808,12 @@ class Sessions(unittest.TestCase):
                         d.time_remaining = timedelta(minutes=26)
                 except NativeError as e:
                     assert e.operation == "shutdown"
-                    assert d.writeback_error
+                    assert d.writeback_info.code != 0
                     import errno
                     from opendoors import WritebackIssue
                     info = d.writeback_info
                     assert info.issue == WritebackIssue.STALE, info
-                    assert info.path == primary and info.code == d.writeback_error
+                    assert info.path == primary and info.code != 0
                     assert info.system_error == (errno.ENOENT if missing else None), info
                 else:
                     raise AssertionError("silent accounting failure")

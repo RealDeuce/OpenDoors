@@ -38,7 +38,7 @@ __all__ = [
     "Disconnected", "DisplayStyle", "Door", "DoorError", "DropFileError", "DropIssue", "DropFileFormat", "DropFileInfo", "DropRecord", "DropSource", "DropTransport", "LaunchInfo", "InvalidInput",
     "EditAction", "EditedField", "EditedText", "Encoding", "EventStatus", "ExitInfo", "ExitLevels",
     "WritebackInfo", "WritebackIssue", "writeback_info",
-    "ExitReason", "TimeSource", "TimeBudget", "exit_info", "writeback_error", "add_arguments", "fit_text", "is_stream_socket",
+    "ExitReason", "TimeSource", "TimeBudget", "exit_info", "add_arguments", "fit_text", "is_stream_socket",
     "EofPolicy", "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
     "ChoicePage", "Pager", "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "API_REVISION", "Selection", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
     "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
@@ -1012,11 +1012,6 @@ class DropRecord:
         return self._saved.source()
 
     @classmethod
-    def inspect(cls, path: Path, expected: DropFileFormat | None = None, *, allow_blank_account: bool = False) -> Self:
-        """Parse without starting a session or adopting a descriptor."""
-        return cls.detect(path, expected, allow_blank_account=allow_blank_account)
-
-    @classmethod
     def detect(cls, path: Path, expected: DropFileFormat | None = None, *, allow_blank_account: bool = False) -> Self:
         """Recognize a filename or search for a unique matching file."""
         saved = _native.SavedCaller(path, "detect", [expected or DropFileFormat.NONE], allow_blank_account)
@@ -1109,6 +1104,7 @@ class TimeBudget:
     """Whole seconds rounded up. Check source before interpreting zero."""
     remaining: timedelta
     source: TimeSource
+    sampled_at: timedelta
 
 
 class ExitReason(IntEnum):
@@ -1159,11 +1155,6 @@ def writeback_info() -> WritebackInfo | None:
         return None
     code, issue, path, reason = result
     return WritebackInfo(code, WritebackIssue(issue), FilePath(path) if path else None, reason)
-
-
-def writeback_error() -> int | None:
-    """Native writeback error after shutdown, zero on success or skip, None until ready."""
-    return _native.writeback_error()
 
 
 def exit_info() -> ExitInfo | None:
@@ -1464,7 +1455,6 @@ class _Startup(TypedDict, total=False):
     initial_rip_clear: bool
     local_stdio: bool
     eof_policy: EofPolicy
-    disconnect_on_eof: bool
     host_managed_sighup: bool
     copyright: str
     legacy: LegacySettings
@@ -1579,9 +1569,7 @@ class Door:
         if unknown:
             raise TypeError(f"unexpected option {min(unknown)!r}")
         if "eof_policy" in options:
-            if "disconnect_on_eof" in options:
-                raise ValueError("choose eof_policy or disconnect_on_eof")
-            options["disconnect_on_eof"] = EofPolicy(options.pop("eof_policy")) == EofPolicy.DISCONNECT
+            options["eof_policy"] = EofPolicy(options["eof_policy"]) == EofPolicy.DISCONNECT
         if "overrides" in options and not isinstance(options["overrides"], LaunchOverrides):
             raise TypeError("overrides must be LaunchOverrides")
         if "socket" in options and not isinstance(options["socket"], Socket):
@@ -1723,11 +1711,6 @@ class Door:
         return writeback_info() if self._owner is not None and self._owner[0] == os.getpid() else None
 
     @property
-    def writeback_error(self) -> int | None:
-        """Read the writeback result even after SessionEnded."""
-        return writeback_error() if self._owner is not None and self._owner[0] == os.getpid() else None
-
-    @property
     def exit_info(self) -> ExitInfo | None:
         """The saved shutdown snapshot, or None before shutdown starts."""
         return exit_info() if self._owner is not None and self._owner[0] == os.getpid() else None
@@ -1764,15 +1747,10 @@ class Door:
         fmt, local, ident, number, keyed = self._active.launch_info()
         return LaunchInfo(DropFileFormat(fmt), local, ident, number, keyed)
 
-    def sample_time(self) -> tuple[TimeBudget, timedelta]:
-        """Return the budget and the session time used to calculate it."""
-        seconds, source, at = self._active.sample_time()
-        return TimeBudget(timedelta(seconds=seconds), TimeSource(source)), at
-
-    def effective_time(self) -> TimeBudget:
-        """Compare active limits without polling."""
-        seconds, source = self._active.effective_time()
-        return TimeBudget(timedelta(seconds=seconds), TimeSource(source))
+    def time_budget(self) -> TimeBudget:
+        """Compare active limits and record the elapsed session time of the sample."""
+        seconds, source, at = self._active.time_budget()
+        return TimeBudget(timedelta(seconds=seconds), TimeSource(source), at)
 
     def set_silent(self, silent: bool) -> None:
         """Change silent mode without repeating startup or opening a new display."""

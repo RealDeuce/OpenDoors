@@ -6,14 +6,14 @@ import opendoors
 # Rust's backend disposition table in rust/contract.tsv owns the C mapping.
 # Each group names an installed-wheel test and the operations it exercises.
 OWNERS = {
-    "Sessions.test_exit_snapshot": "exit_info writeback_error writeback_info set_silent set_door_time_limit set_door_deadline "
-                                   "effective_time set_door_messages clear_door_deadline",
+    "Sessions.test_exit_snapshot": "exit_info writeback_info set_silent set_door_time_limit set_door_deadline "
+                                   "time_budget set_door_messages clear_door_deadline",
     "Sessions.test_application_args": "from_namespace",
     "Sessions.test_local": "from_args user println poll",
     "Sessions.test_thread": "close hangup notify_hangup",
     "Sessions.test_cursor_resize": "try_set_cursor",
     "Sessions.test_geometry": "geometry physical_size screen_generation",
-    "Sessions.test_data": "launch_info sample_time system terminal connection time_remaining inactivity",
+    "Sessions.test_data": "launch_info system terminal connection time_remaining inactivity",
     "Sessions.test_screen": "cell clear_line clear_screen cursor draw_box print scroll "
                             "set_attribute set_color set_cursor write_emulated write_encoded",
     "Sessions.test_wait": "poll_input key_pending clear_input read_event read_key reset_inactivity sleep",
@@ -65,7 +65,7 @@ class Surface(unittest.TestCase):
             ColorWord CommMethod Communications ConfigKeyword Connection ConsolePersonality
             CustomLine CustomLogin Destination Disconnected DisplayStyle Door DoorError
             DropFileError DropIssue DropFileFormat DropFileInfo DropRecord DropSource DropTransport LaunchInfo InvalidInput EditAction EditedField EditedText Encoding EventStatus
-            ExitInfo ExitReason TimeSource TimeBudget exit_info writeback_error writeback_info WritebackInfo WritebackIssue add_arguments fit_text is_stream_socket ExitLevels EofPolicy ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Geometry SizeSource Graphics GraphicsMode
+            ExitInfo ExitReason TimeSource TimeBudget exit_info writeback_info WritebackInfo WritebackIssue add_arguments fit_text is_stream_socket ExitLevels EofPolicy ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Geometry SizeSource Graphics GraphicsMode
             HEADER_VERSION API_REVISION Selection Inactivity InitializationError InputEvent InputMode InputSource Key
             KeyKind LaunchOverrides LaunchSettings LegacySettings LineSettings ListingColors LocalScreen LocalTerminal LogMessage
             MenuAction MenuResult MissingFile MouseButtons MultilineOptions NativeError
@@ -134,7 +134,7 @@ class Surface(unittest.TestCase):
         self.assertIn("cp437_only", inspect.signature(opendoors.Door.read_char).parameters)
         self.assertIn("controls", inspect.signature(opendoors.Door.read_char).parameters)
         startup = set(opendoors._Startup.__annotations__)
-        self.assertTrue({"wildcat_companions", "drop_file_writeback", "initial_rip_clear", "local_stdio", "disconnect_on_eof"} <= startup)
+        self.assertTrue({"wildcat_companions", "drop_file_writeback", "initial_rip_clear", "local_stdio", "eof_policy"} <= startup)
         options = startup | set(inspect.signature(opendoors.Door).parameters)
         manual = (root / "docs/reference/python/startup.md").read_text(encoding="utf-8")
         for name in startup:
@@ -150,9 +150,7 @@ class Surface(unittest.TestCase):
             "PersonalityContext.set_status_text": "PersonalityContext.status_text",
             "AsyncDoor.print_literal": "AsyncDoor.print",
             "Door.print_literal": "Door.print",
-            "Door.pause_with": "Door.pause",
             "Door.answer_with": "Door.answer",
-            "Door.read_int_styled": "Door.read_int",
             "Door.builder": "Door", "Door.finish": "Door.close",
             "Door.with_window": "Door.window", "Door.with_popup": "Door.popup",
             "Door.open_bitmap": "Door.bitmap", "Door.scroll_with": "Door.scroll",
@@ -169,11 +167,8 @@ class Surface(unittest.TestCase):
             "Terminal.fit_text": "fit_text",
             "Encoding.encode": "Encoding.encode_text", "Encoding.decode": "Encoding.decode_bytes",
             "Encoding.encode_with": "Encoding.encode_text",
-            "Door.present_at": "Door.present",
-            "LocalTerminal.present_at": "LocalTerminal.present",
             "LocalTerminal.open": "LocalTerminal",
-            "FileLock.try_acquire_with": "FileLock.try_acquire",
-            "FileLock.acquire": "FileLock", "FileLock.acquire_with": "FileLock", "FileLock.release": "FileLock.close",
+            "FileLock.acquire": "FileLock", "FileLock.release": "FileLock.close",
             "Reservation.wait_timeout": "Reservation.wait", "Reservation.end": "Door.request_reservation",
             "Bitmap.close": "Door.bitmap", "UserId.as_bytes": "User.id",
             "BitmapMode.new": "Door.bitmap", "BitmapMode.aspect": "Door.bitmap",
@@ -184,7 +179,7 @@ class Surface(unittest.TestCase):
             with self.subTest(method=page.stem):
                 path = equivalents.get(f"{owner}.{method}")
                 if owner == "DropOptions":
-                    methods = ("read", "detect", "find", "inspect") if method == "allow_blank_account" else (method,)
+                    methods = ("read", "detect", "find") if method == "allow_blank_account" else (method,)
                     for name in methods:
                         self.assertIn("allow_blank_account", inspect.signature(getattr(opendoors.DropRecord, name)).parameters)
                     continue
@@ -248,6 +243,12 @@ class Surface(unittest.TestCase):
                 actual.discard("self")
                 expected.remove("no_edit")
                 expected.add("edit")
+                expected.remove("invalid_attribute")
+                self.assertIn("invalid_fg", inspect.signature(opendoors.Door.read_int).parameters)
+            elif name == "PauseOptions":
+                actual = set(inspect.signature(opendoors.Door.pause).parameters) - {"self", "message"}
+                self.assertEqual(expected, {"enter_only", "attribute", "inline", "read"})
+                expected = {"enter_only", "fg", "bg", "newline", "deadline"}
             elif name == "SendError":
                 error = opendoors.SendError(1, b"b")
                 actual = set(vars(error))
