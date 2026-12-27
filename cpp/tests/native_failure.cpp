@@ -152,8 +152,9 @@ extern "C" void ODCALL od_set_input_utf8(BOOL enabled)
 }
 extern "C" void ODCALL od_kernel()
 {
-    CHECK(scenario == "poll_lost");
-    control.od_before_exit();
+    CHECK(scenario != "manual_lost");
+    if (scenario == "poll_lost")
+        control.od_before_exit();
 }
 extern "C" const tODExitInfo* ODCALL od_get_exit_info()
 {
