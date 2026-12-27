@@ -490,6 +490,7 @@ static BOOL ScreenMatches(INT column, INT row, const char *text,
    INT attribute)
 {
    static unsigned char cells[128];
+   char detail[128];
    size_t length;
    size_t index;
 
@@ -497,13 +498,21 @@ static BOOL ScreenMatches(INT column, INT row, const char *text,
    if(length == 0 || length > sizeof(cells) / 2)
       return(FALSE);
    if(!od_gettext(column, row, column + (INT)length - 1, row, cells))
-      return(FALSE);
+   {
+      sprintf(detail, "od_gettext at (%d,%d), error %d",
+         column, row, (int)od_control.od_error);
+      return(ODTestCheck(0, __FILE__, __LINE__, detail));
+   }
    for(index = 0; index < length; ++index)
    {
-      if(cells[index * 2] != (unsigned char)text[index])
-         return(FALSE);
-      if(attribute >= 0 && cells[index * 2 + 1] != (unsigned char)attribute)
-         return(FALSE);
+      if(cells[index * 2] != (unsigned char)text[index]
+         || (attribute >= 0 && cells[index * 2 + 1] != (unsigned char)attribute))
+      {
+         sprintf(detail, "cell (%d,%d) expected char %d attr %d, got char %d attr %d",
+            column + (INT)index, row, (unsigned char)text[index], attribute,
+            cells[index * 2], cells[index * 2 + 1]);
+         return(ODTestCheck(0, __FILE__, __LINE__, detail));
+      }
    }
    return(TRUE);
 }

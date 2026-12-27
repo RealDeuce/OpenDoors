@@ -14,7 +14,7 @@ static int ODTestCheck(int condition, const char *file, int line,
    fprintf(stderr, "%s:%d: check failed: %s\n", file, line, expression);
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
    {
-      FILE *failure = fopen("ODFAIL.TXT", "w");
+      FILE *failure = fopen("ODFAIL.TXT", "a");
       if(failure != NULL)
       {
          fprintf(failure, "%s:%d: check failed: %s\n",
