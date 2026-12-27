@@ -3,13 +3,13 @@ package opendoors
 import "testing"
 
 func TestRecordEncoding(t *testing.T) {
-	if FitText(" A\000BC ", 2) != "AB" {
+	if FitText(" A\000BC ", 2, 0) != "AB" {
 		t.Fatal("ASCII")
 	}
-	if FitTextWith("李明", 1, '?') != "?" {
+	if FitText("李明", 1, '?') != "?" {
 		t.Fatal("replacement")
 	}
-	if FitText(" é🔑\x00Z", 2) != "éZ" || FitText("X", -1) != "" {
+	if FitText(" é🔑\x00Z", 2, 0) != "éZ" || FitText("X", -1, 0) != "" {
 		t.Fatal("fit")
 	}
 	if got := EncodeCP437("é🔑\x00!", '*'); string(got) != "\x82*\x00!" {

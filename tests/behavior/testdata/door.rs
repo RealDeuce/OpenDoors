@@ -262,15 +262,15 @@ fn main() -> Result<()> {
         assert_eq!(info.format, opendoors::DropFileFormat::Door32);
         assert!(!info.local && !info.has_source_key && info.source_number == "65553" && info.source_id == info.source_number);
         assert_eq!(
-            opendoors::Terminal::fit_text_with("Rene\u{301}e李", 6, Some(b'?')),
+            opendoors::Terminal::fit_text("Rene\u{301}e李", 6, Some(b'?')),
             "Renée?"
         );
         assert_eq!(
-            opendoors::Terminal::fit_text("Rene\u{301}e", 5),
+            opendoors::Terminal::fit_text("Rene\u{301}e", 5, None),
             "Renée"
         );
         assert_eq!(
-            opendoors::Terminal::fit_text(" \x1bR\0enée\x7f🔑! ", 5),
+            opendoors::Terminal::fit_text(" \x1bR\0enée\x7f🔑! ", 5, None),
             "Renée"
         );
         assert_eq!(u.display_name(), "Mixedcase");

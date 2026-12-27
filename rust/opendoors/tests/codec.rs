@@ -1,9 +1,9 @@
 use opendoors::{Encoding, Result, Terminal};
 #[test]
 fn legacy_records_round_trip() -> Result<()> {
-    assert_eq!(Terminal::fit_text(" A\0BC ", 2), "AB");
-    assert_eq!(Terminal::fit_text_with("李明", 1, Some(b'?')), "?");
-    assert_eq!(Terminal::fit_text(" é🔑\0Z", 2), "éZ");
+    assert_eq!(Terminal::fit_text(" A\0BC ", 2, None), "AB");
+    assert_eq!(Terminal::fit_text("李明", 1, Some(b'?')), "?");
+    assert_eq!(Terminal::fit_text(" é🔑\0Z", 2, None), "éZ");
     let bytes: Vec<u8> = (0..=255).collect();
     let text = Encoding::Cp437.decode(&bytes)?;
     assert_eq!(Encoding::Cp437.encode(&text)?, bytes);

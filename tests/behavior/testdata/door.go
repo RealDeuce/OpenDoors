@@ -262,10 +262,10 @@ func main() {
 			}
 		}
 		if scenario == "identity" {
-			if od.FitTextWith("Rene\u0301e李", 6, '?') != "Renée?" || od.FitText("Rene\u0301e", 5) != "Renée" {
+			if od.FitText("Rene\u0301e李", 6, '?') != "Renée?" || od.FitText("Rene\u0301e", 5, 0) != "Renée" {
 				panic("accent")
 			}
-			if od.FitText(" \033R\000enée\177🔑! ", 5) != "Renée" || u.DisplayName() != "Mixedcase" || !t.Fits(80, 23) || t.Fits(80, 24) {
+			if od.FitText(" \033R\000enée\177🔑! ", 5, 0) != "Renée" || u.DisplayName() != "Mixedcase" || !t.Fits(80, 23) || t.Fits(80, 24) {
 				panic("text")
 			}
 			info := value(d.LaunchInfo())
