@@ -72,7 +72,7 @@ pub(super) unsafe fn startup(ptr: *mut sys::tODControl, config: &DoorBuilder) {
         }
         #[cfg(unix)]
         if config.disconnect_on_eof {
-            (*ptr).od_disable |= sys::DIS_KEEP_ON_EOF as u16;
+            (*ptr).od_disable |= sys::OD_EOF_DISCONNECT as u16;
         }
         for &(feature, on) in &config.features {
             (*ptr).od_disable = toggle((*ptr).od_disable, feature, on);

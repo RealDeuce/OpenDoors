@@ -310,12 +310,8 @@ const (
 	DisableWriteback   // Leave all primary and companion updates to the door.
 	DisableRIPClear    // Keep RIP capabilities but omit the startup clear.
 	DisableRemoteStdio // Unix only. Classify the standard streams as local.
-	DisableKeepOnEOF   // Unix stdio only. Disconnect after draining input even for local callers.
+	EOFDisconnect      // Unix stdio only. Disconnect after draining input even for local callers.
 )
-
-// EOFDisconnect opts Unix stdio into disconnecting after the last buffered key.
-// Clear this bit to use the connection default.
-const EOFDisconnect DisableFlags = DisableKeepOnEOF
 
 // CommunicationMethod identifies the session transport.
 type CommunicationMethod byte

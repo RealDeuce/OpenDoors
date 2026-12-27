@@ -233,7 +233,7 @@ function	adapter	bridge	Source fields before initialization and overrides	TestDe
 function	adapter	bridge	Typed transport before overrides	TestDetectDropFile	od_get_dropfile_transport
 type	adapter	bridge	Source fields before initialization and overrides	TestDetectDropFile	tODDropSource
 type	adapter	bridge	Typed transport before overrides	TestDetectDropFile	tODTransport
-constant	adapter	bridge	Independent startup and writeback switches	TestSettings	DIS_WILDCAT DIS_WRITEBACK DIS_RIP_CLEAR DIS_REMOTE_STDIO DIS_KEEP_ON_EOF OD_EOF_DISCONNECT
+constant	adapter	bridge	Independent startup and writeback switches	TestSettings	DIS_WILDCAT DIS_WRITEBACK DIS_RIP_CLEAR DIS_REMOTE_STDIO OD_EOF_DISCONNECT
 function	adapter	bridge	Set an absolute door deadline	TestSettings	od_set_door_deadline
 function	adapter	bridge	Remove a runtime deadline	TestSettings	od_clear_door_deadline
 function	adapter	bridge	Copy custom door warning and expiry messages	TestSettings	od_set_door_messages

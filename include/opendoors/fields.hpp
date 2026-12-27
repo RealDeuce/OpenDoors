@@ -15,8 +15,7 @@ enum class feature : unsigned short {
     baud_setting = DIS_BPS_SETTING, local_input = DIS_LOCAL_INPUT,
     sysop_keys = DIS_SYSOP_KEYS, dtr_disable = DIS_DTR_DISABLE, name_prompt = DIS_NAME_PROMPT,
     sighup = DIS_SIGHUP, wildcat = DIS_WILDCAT, writeback = DIS_WRITEBACK,
-    rip_clear = DIS_RIP_CLEAR, remote_stdio = DIS_REMOTE_STDIO,
-    keep_on_eof = DIS_KEEP_ON_EOF
+    rip_clear = DIS_RIP_CLEAR, remote_stdio = DIS_REMOTE_STDIO
 };
 
 struct disabled_features {

@@ -55,7 +55,7 @@ int main(int argc, char **argv)
    od_control.od_disable = DIS_NAME_PROMPT | DIS_TIMEOUT | DIS_BPS_SETTING
       | DIS_LOCAL_INPUT;
    if(local) od_control.od_disable |= DIS_REMOTE_STDIO;
-   if(disconnect) od_control.od_disable |= DIS_KEEP_ON_EOF | DIS_CARRIERDETECT;
+   if(disconnect) od_control.od_disable |= OD_EOF_DISCONNECT | DIS_CARRIERDETECT;
    if(manual) od_control.od_disable |= DIS_CARRIERDETECT;
    od_control.od_silent_mode = TRUE;
    od_control.od_nocopyright = TRUE;

@@ -252,7 +252,6 @@ pub const DIS_WRITEBACK: u32 = 2048;
 pub const DIS_RIP_CLEAR: u32 = 4096;
 pub const DIS_REMOTE_STDIO: u32 = 8192;
 pub const OD_EOF_DISCONNECT: u32 = 16384;
-pub const DIS_KEEP_ON_EOF: u32 = 16384;
 pub const OD_OVERRIDE_USERNAME: u32 = 1;
 pub const OD_OVERRIDE_LOCATION: u32 = 2;
 pub const OD_OVERRIDE_BBSNAME: u32 = 4;
