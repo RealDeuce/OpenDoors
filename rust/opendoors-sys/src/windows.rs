@@ -3,7 +3,6 @@
 pub const OD_VERSION: u32 = 1616;
 pub const FALSE: u32 = 0;
 pub const TRUE: u32 = 1;
-pub const OD_API_REVISION: u32 = 9;
 pub const OD_BITMAP_MOUSE_LEFT: u32 = 1;
 pub const OD_BITMAP_MOUSE_MIDDLE: u32 = 2;
 pub const OD_BITMAP_MOUSE_RIGHT: u32 = 4;

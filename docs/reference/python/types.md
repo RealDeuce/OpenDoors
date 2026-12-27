@@ -402,12 +402,6 @@ Both navigation and selection return nonempty tuples and are truthy.
 Check for `None` first. If `selected` is true, `index` identifies the chosen
 record. Otherwise it is the offset of the requested page.
 
-## API_REVISION
-
-The [SDK revision](../constants/general.md#od_api_revision) used to build
-the binding. Check `API_REVISION` when a door requires features from
-a development checkout that shares its package version with a release.
-
 ## InvalidInput
 
 A `ValueError` subclass for invalid caller responses, including a rejected

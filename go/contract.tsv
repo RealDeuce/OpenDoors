@@ -250,7 +250,6 @@ function	adapter	bridge	Select one page of numbered text on demand	TestInput	od_
 constant	adapter	bridge	Selection navigation	TestInput	OD_READ_PAGE
 function	adapter	bridge	Query local physical geometry independently	TestCaller	od_physical_size
 function	adapter	bridge	Track output and resize per destination	TestCaller	od_screen_generation
-constant	native	native	C header feature detection	native	OD_API_REVISION
 function	adapter	bridge	Native lock strategy and operating system failures	TestFileLock	od_lock_file
 type	adapter	bridge	Native lock paths and failure information	TestFileLock	tODPathChar
 type	adapter	bridge	Native lock paths and failure information	TestFileLock	tODLockError

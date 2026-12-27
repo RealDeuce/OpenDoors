@@ -1682,7 +1682,6 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<LocalScreen>()?;
     m.add_class::<ChatControl>()?;
     m.add_class::<PersonalityContext>()?;
-    m.add("API_REVISION", od::API_REVISION)?;
     m.add("HEADER_VERSION", od::HEADER_VERSION)?;
     m.add("USAGE", od::USAGE)?;
     m.add_function(wrap_pyfunction!(writeback_info, m)?)?;

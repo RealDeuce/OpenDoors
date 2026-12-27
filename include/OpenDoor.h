@@ -299,9 +299,6 @@ typedef char               BOOL;           /* Boolean value, at least 1 bit. */
 #define TRUE 1
 #endif /* !TRUE */
 
-/* Cumulative SDK surface, independent of the release version. */
-#define OD_API_REVISION 9
-
 
 /* ========================================================================= */
 /* OpenDoors complex data types and defines.                                 */

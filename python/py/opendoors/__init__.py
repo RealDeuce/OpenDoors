@@ -24,7 +24,7 @@ from . import _native
 from ._native import (
     SavedScreen as SavedScreen, LocalScreen as LocalScreen,
     ChatControl as ChatControl, SectionNotFound as SectionNotFound,
-    API_REVISION as API_REVISION, HEADER_VERSION as HEADER_VERSION, USAGE as USAGE, PersonalityContext as PersonalityContext,
+    HEADER_VERSION as HEADER_VERSION, USAGE as USAGE, PersonalityContext as PersonalityContext,
     InvalidInput as InvalidInput, DoorError as DoorError, OwnershipError as OwnershipError,
     InitializationError as InitializationError, SessionEnded as SessionEnded,
     Disconnected as Disconnected, TimeExpired as TimeExpired,
@@ -40,7 +40,7 @@ __all__ = [
     "WritebackInfo", "WritebackIssue", "writeback_info",
     "ExitReason", "TimeSource", "TimeBudget", "exit_info", "add_arguments", "fit_text", "is_stream_socket",
     "EofPolicy", "ExitPolicy", "Feature", "FieldOptions", "FifoTrigger", "FileDisplay", "FlowControl",
-    "ChoicePage", "Pager", "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "API_REVISION", "Selection", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
+    "ChoicePage", "Pager", "Geometry", "SizeSource", "Graphics", "GraphicsMode", "HEADER_VERSION", "Selection", "Inactivity", "InitializationError", "InputEvent", "InputMode", "TimedInput",
     "InputSource", "Key", "KeyKind", "LaunchOverrides", "LaunchSettings", "LegacySettings", "LineSettings",
     "ListingColors", "Canvas", "CanvasCapabilities", "CanvasMode", "Glyph", "LocalScreen", "LocalTerminal", "LogMessage", "MenuAction", "MenuResult", "MissingFile",
     "MouseButtons", "MultilineOptions", "NativeError", "Notification", "NotificationKind",

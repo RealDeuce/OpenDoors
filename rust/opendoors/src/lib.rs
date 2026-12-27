@@ -106,9 +106,6 @@ pub use transport::{SuppressedDoor, TelnetBinary, TelnetStatus};
 /// This compile-time value does not query the library loaded at runtime.
 pub const HEADER_VERSION: (u8, u8, u8) = backend::HEADER_VERSION;
 
-/// Cumulative OpenDoors interface revision, independent of the release version.
-pub const API_REVISION: u32 = opendoors_sys::OD_API_REVISION;
-
 /// Exclusive ownership of the process's single OpenDoors session.
 ///
 /// A door stays on one application thread. Shutdown consumes it.

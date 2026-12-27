@@ -389,7 +389,7 @@ fn main() -> Result<()> {
         use opendoors::SizeSource;
         let g = d.geometry()?;
         assert!(g.fits(g.columns,g.rows) && !g.fits(0,1));
-        assert!(opendoors::API_REVISION >= 3);
+        assert!(opendoors::HEADER_VERSION >= (6, 5, 0));
         let want = if scenario == "geometry" {
             (100, 23, SizeSource::Supplied)
         } else {

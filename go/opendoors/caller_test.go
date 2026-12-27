@@ -331,7 +331,7 @@ func TestDetectDropFile(t *testing.T) {
 
 func TestSDKGeometry(t *testing.T) {
 	g := od.Geometry{Columns: 80, Rows: 25, PageLength: 23}
-	if od.APIRevision < 9 || !g.Fits(80, 24) || g.Fits(0, 0) || g.Fits(80, 26) {
+	if !g.Fits(80, 24) || g.Fits(0, 0) || g.Fits(80, 26) {
 		t.Fatal(g)
 	}
 }

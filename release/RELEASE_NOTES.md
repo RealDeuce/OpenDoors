@@ -2,7 +2,7 @@
 
 OpenDoors 6.50 adds caller inspection, session time budgets, configurable
 prompts, independent file locks and retained terminal rendering to C,
-C++20, Go, Python and Rust. The development interface level is SDK revision 9.
+C++20, Go, Python and Rust.
 
 ## Upgrading from 6.4
 

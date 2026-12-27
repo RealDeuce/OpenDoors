@@ -848,7 +848,6 @@ function	od_select_page	windows,unix,dos16,dos32	adapter	Select one page of numb
 constant	OD_READ_PAGE	windows,unix,dos16,dos32	adapter	Selection navigation	check_abi.py,input.rs
 function	od_physical_size	windows,unix,dos16,dos32	adapter	Query local physical geometry independently	check_abi.py,caller.rs
 function	od_screen_generation	windows,unix,dos16,dos32	adapter	Track output and resize per destination	check_abi.py,caller.rs
-constant	OD_API_REVISION	windows,unix,dos16,dos32	native	Native header feature detection	surface.constants
 type	tODPathChar	windows,unix,dos16,dos32	adapter	Native lock paths and failure information	check_abi.py,services.rs
 type	tODLockError	windows,unix,dos16,dos32	adapter	Native lock paths and failure information	check_abi.py,services.rs
 constant	OD_LOCK_PORTABLE	windows,unix,dos16,dos32	adapter	File locking strategy	check_abi.py,services.rs

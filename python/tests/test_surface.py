@@ -66,7 +66,7 @@ class Surface(unittest.TestCase):
             CustomLine CustomLogin Destination Disconnected DisplayStyle Door DoorError
             DropFileError DropIssue DropFileFormat DropFileInfo DropRecord DropSource DropTransport LaunchInfo InvalidInput EditAction EditedField EditedText Encoding EventStatus
             ExitInfo ExitReason TimeSource TimeBudget exit_info writeback_info WritebackInfo WritebackIssue add_arguments fit_text is_stream_socket ExitLevels EofPolicy ExitPolicy Feature FieldOptions FifoTrigger FileDisplay FlowControl Geometry SizeSource Graphics GraphicsMode
-            HEADER_VERSION API_REVISION Selection Inactivity InitializationError InputEvent InputMode InputSource Key
+            HEADER_VERSION Selection Inactivity InitializationError InputEvent InputMode InputSource Key
             KeyKind LaunchOverrides LaunchSettings LegacySettings LineSettings ListingColors LocalScreen LocalTerminal LogMessage
             MenuAction MenuResult MissingFile MouseButtons MultilineOptions NativeError
             Notification NotificationKind OperatorKey OperatorKeys OwnershipError PageKeys

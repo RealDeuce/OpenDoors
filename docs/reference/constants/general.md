@@ -28,17 +28,11 @@ The project follows the compatibility rules in
 
 ## SDK feature checks
 
-### `OD_API_REVISION`
-
-`OD_API_REVISION` is the cumulative development interface level in
-[`OpenDoor.h`](../api/index.md). This checkout defines it as `9`. A missing macro identifies
-a header without revision information. Check the minimum level your door
-requires and link the functions you use, such as the
-[sampled time budget](../api/od_get_time_budget.md).
-
-The [C++ probe](../../guides/cpp.md#build-hello) also checks the independent
-`opendoors::api_revision` constant. Always install headers and libraries
-from the same build. A revision check cannot identify every mixed installation.
+For OpenDoors 6.5 or later, check `OD_VERSION >= 0x650` and link the
+functions you use, such as the [sampled time budget](../api/od_get_time_budget.md).
+The [C++ probe](../../guides/cpp.md#build-hello) also checks the signatures
+of the binding methods. Install the headers and libraries together from
+the same build.
 
 ## Native path definitions
 

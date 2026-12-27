@@ -6,12 +6,6 @@
 
 These names are exported by `opendoors`. Field types follow the field name. For a variant such as `Wheel.horizontal`, match the enclosing enum and destructure the named field. Durations use `std::time::Duration`.
 
-## API_REVISION
-
-Cumulative OpenDoors interface revision, independent of the release version.
-
-`const API_REVISION: u32`
-
 ## AsyncDoor
 
 Executor-independent asynchronous access to a single [`Door`](#door).  Enable the `async` feature. Construct the session and any non-Send hooks inside [`AsyncDoor::open`](AsyncDoor-open.md). The worker polls the kernel while the application awaits other work. Dropping the handle requests background cleanup. Await [`AsyncDoor::finish`](AsyncDoor-finish.md) to observe shutdown errors.

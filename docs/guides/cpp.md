@@ -62,22 +62,21 @@ if(CMAKE_C_COMPILER_LOADED)
     unset(OPENDOORS_NATIVE_SDK CACHE)
     check_c_source_compiles([=[
         #include <OpenDoor.h>
-        #if !defined(OD_API_REVISION) || OD_API_REVISION < 9
+        #if !defined(OD_VERSION) || OD_VERSION < 0x650
         #error Older native SDK
         #endif
         int main(void) { return od_get_time_budget(NULL, NULL, NULL) + od_check_wildcat(NULL, NULL, TRUE, NULL, 0, NULL); }
     ]=] OPENDOORS_NATIVE_SDK)
     if(NOT OPENDOORS_NATIVE_SDK)
-        message(FATAL_ERROR "OpenDoors SDK revision 9 or later required")
+        message(FATAL_ERROR "OpenDoors SDK 6.5 or later required")
     endif()
 endif()
 unset(OPENDOORS_SDK_FEATURES CACHE)
 check_cxx_source_compiles([=[
     #include <opendoors.hpp>
-    #if !defined(OD_API_REVISION) || OD_API_REVISION < 9
+    #if !defined(OD_VERSION) || OD_VERSION < 0x650
     #error Missing OpenDoors SDK features
     #endif
-    static_assert(opendoors::api_revision == OD_API_REVISION);
     static_assert(std::is_member_function_pointer_v<decltype(&opendoors::door::read_char)>);
     static_assert(std::is_member_function_pointer_v<decltype(&opendoors::door::read_line_with)>);
     static_assert(std::is_member_function_pointer_v<decltype(&opendoors::door::read_cp437)>);
@@ -104,16 +103,13 @@ check_cxx_source_compiles([=[
 ]=] OPENDOORS_SDK_FEATURES)
 cmake_pop_check_state()
 if(NOT OPENDOORS_SDK_FEATURES)
-    message(FATAL_ERROR "Requires matching OpenDoors C++ and C SDK revision 9 or later")
+    message(FATAL_ERROR "Requires matching OpenDoors C++ and C SDK 6.5 or later")
 endif()
 add_executable(hello hello.cpp)
 target_link_libraries(hello PRIVATE OpenDoors::${variant})
 ```
 
-The [SDK revision](../reference/constants/general.md#od_api_revision)
-identifies the available interfaces within a release line.
-The C++ headers declare `opendoors::api_revision` independently.
-The probe checks the C and C++ revisions, both CP437 scalar helpers, record
+The probe checks the native header version, both CP437 scalar helpers, record
 assignment, temporary string ownership and the three unambiguous reader
 signatures. It links the time budget, writeback and companion queries
 without running the program. A link check cannot detect older libraries

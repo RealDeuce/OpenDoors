@@ -32,9 +32,9 @@ The three components have the following meanings:
   It also identifies the native binary ABI generation.
 - The **patch** number identifies a compatible maintenance release for fixes.
 
-Use the [SDK feature checks](../reference/constants/general.md#sdk-feature-checks)
-when building against a development checkout. The package version alone
-cannot establish which unreleased interfaces are present.
+Use the release version to select the minimum supported SDK. When using
+an installed SDK, [compile and link a feature check](../reference/constants/general.md#sdk-feature-checks)
+to catch mismatched headers and libraries.
 
 Windows DLL names contain the major and minor digits, such as
 `ODoors65.dll`. Unix and macOS shared libraries use the same `6.5` ABI line

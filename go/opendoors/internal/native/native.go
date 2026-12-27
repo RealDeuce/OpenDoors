@@ -14,7 +14,6 @@ import (
 )
 
 const (
-	APIRevision       = C.OD_API_REVISION
 	ReasonExplicit    = C.OD_EXIT_EXPLICIT
 	ReasonCarrierLost = C.OD_EXIT_CARRIER_LOST
 	ReasonHangup      = C.OD_EXIT_HANGUP

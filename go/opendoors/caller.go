@@ -115,9 +115,6 @@ type Geometry struct {
 	ColumnSource, RowSource, PageSource SizeSource
 }
 
-// APIRevision identifies the cumulative native interface used by this binding.
-const APIRevision = native.APIRevision
-
 // Fits checks a positive rectangle against the terminal, independent of paging.
 func (g Geometry) Fits(columns, rows int) bool {
 	return columns > 0 && rows > 0 && columns <= g.Columns && rows <= g.Rows
