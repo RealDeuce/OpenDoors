@@ -914,13 +914,10 @@ class LaunchInfo:
 
 
 class Selection(NamedTuple):
-    """An absolute record selection or a request for the page starting at index."""
+    """Check selected to distinguish a chosen item from a requested page offset."""
 
     index: int  # type: ignore[assignment]  # shadows tuple.index
     selected: bool
-
-    def __bool__(self) -> bool:
-        return self.selected
 
 
 class DropTransport(StrEnum):

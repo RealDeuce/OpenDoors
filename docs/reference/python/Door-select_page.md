@@ -34,8 +34,9 @@ so database code needs no access to an active library callback.
 ## Return value
 
 Cancellation returns `None`. A [Selection](types.md#selection) has an
-absolute `index` and a `selected` flag. A navigation request is false in a
-Boolean test. Check for `None` separately. Tuple unpacking still works.
+absolute `index` and a `selected` flag. Both navigation and selection
+produce truthy tuples. Check `result is None` for cancellation, then
+`result.selected` before acting on the record. Tuple unpacking still works.
 
 ## Errors
 

@@ -397,9 +397,10 @@ Choose `CONNECTION_DEFAULT` for the connection’s normal carrier handling or
 
 ## Selection
 
-A pair of `index` and `selected`. Navigation returns a false-valued pair
-with the requested next offset. Cancellation returns `None`. Check for
-`None` before testing `selected` or unpacking the result.
+A named tuple of `index` and `selected`. Cancellation returns `None`.
+Both navigation and selection return nonempty tuples and are truthy.
+Check for `None` first. If `selected` is true, `index` identifies the chosen
+record. Otherwise it is the offset of the requested page.
 
 ## API_REVISION
 

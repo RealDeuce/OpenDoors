@@ -32,14 +32,17 @@ class Sessions(unittest.TestCase):
         self.assertEqual(result.returncode, status, result)
         return result
 
-    def test_revision_four(self):
+    def test_selection(self):
         self.child("""
             import opendoors as od
             assert od.API_REVISION >= 4
             assert od.Geometry(80,25,23,*([od.SizeSource.ASSUMED]*3)).fits(80,24)
             assert not od.Geometry(80,25,23,*([od.SizeSource.ASSUMED]*3)).fits(0,0)
             page = od.Selection(8, False)
-            assert not page and page.index == 8 and tuple(page) == (8, False)
+            assert page and not page.selected and page.index == 8
+            assert tuple(page) == (8, False)
+            choice = od.Selection(0, True)
+            assert choice and choice.selected and tuple(choice) == (0, True)
             with od.Door(local=True,silent=True) as d:
                 assert not d.launch_info.has_source_key
                 assert not d.launch_info.source_number
