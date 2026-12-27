@@ -66,7 +66,8 @@ static int ODTestMain(void)
    od_control.od_time_msg_func = TimeMessage;
    od_control.od_time_warning = (char *)"%d";
    od_control.user_timelimit = 2;
-   nNextTimeDeductTime = time(NULL);
+   /* Schedule the deduction immediately in session time. */
+   nNextTimeDeductTime = 0;
    od_control.od_ker_exec = NULL;
    od_kernel();
    CHECK(bTimerCallbackOnOwner);
