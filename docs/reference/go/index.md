@@ -94,7 +94,6 @@ Pass a pointer if the helper also registers flags.
 | [`cfg.RunWith(options Setup, fn func(*Door) error) error`](Config-RunWith.md) | Start a session with native launcher settings and callbacks. |
 | [`d.Hangup() error`](Door-Hangup.md) | Disconnect early. Return from the callback for normal shutdown. |
 | [`d.ExitInfo()`](Door-ExitInfo.md), [`LastExitInfo()`](Door-ExitInfo.md) | Read the saved `(ExitInfo, bool)` even after shutdown. |
-| [`Door.WritebackError`](Door-WritebackError.md) | Synchronous drop-file result after automatic or explicit shutdown. |
 | [`Door.WritebackInfo`](Door-WritebackInfo.md) | Read the accounting result with file and error details. |
 | [`d.SetSilent(silent bool) error`](Door-SetSilent.md) | Change silent mode during the session. |
 | [`d.Poll() error`](Door-Poll.md), [`d.Sleep(duration time.Duration) error`](Door-Sleep.md) | Service the kernel during computation or a delay. |
@@ -163,6 +162,7 @@ that return a boolean, check the error before using that boolean.
 | [`System() (System, error)`](Door-System.md) | `Name`, `Sysop` and `Node`. |
 | [`Terminal() (Terminal, error)`](Door-Terminal.md) | `Columns`, `Rows`, `ANSI`, `RIP` and `Encoding`. |
 | [`Connection() (Connection, error)`](Door-Connection.md) | Carrier check returning `Local`, `Connected` or `Disconnected`. |
+| [`TimeBudget()`](Door-TimeBudget.md) | Read the effective remaining time, limiting source and sample timestamp together. |
 | [`TimeRemaining() (TimeRemaining, error)`](Door-TimeRemaining.md) | Check `AtMaximum` before interpreting `Duration`. |
 | [`SetTimeRemaining(t time.Duration) error`](Door-SetTimeRemaining.md) | Set the live balance in whole minutes below 32767. |
 | [`Inactivity() (Inactivity, error)`](Door-Inactivity.md), [`SetInactivity(i Inactivity) error`](Door-SetInactivity.md) | Read or set `Warning` and `Timeout` durations. |

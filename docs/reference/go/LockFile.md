@@ -1,38 +1,40 @@
 # `LockFile` (Go)
 
-Reserve a resource independently of a door.
+Choose the lock convention for a native path.
 
 ## Synopsis
 
 ```go
-func LockFile(path string, mode LockMode, timeout time.Duration) (*FileLock, error)
+func LockFile(path string, mode LockMode, timeout time.Duration, strategy LockStrategy) (*FileLock, error)
 ```
 
 ## Description
 
-Choose a dedicated file for each resource. Multiple readers may share it.
-A writer needs exclusive access. Each acquisition survives disconnect and
-shutdown. The wait never starts or services a door session.
+Use one convention for every participant. Portable locks retain OpenDoors
+byte ranges. Native locks use `flock` and reject a final symlink on Unix.
+On Windows they lock the first byte in shared or exclusive mode.
+Use a dedicated persistent file per resource. A poll waits zero milliseconds.
+No session starts or receives service while waiting.
 
-Use SharedLock for a reader or ExclusiveLock for a writer. Zero polls once
-and WaitForever retries indefinitely. Always close a successful acquisition.
+Choose `PortableLock` or `NativeLock`. Use `WaitForever` for unlimited retries.
+Windows takes UTF-8 paths. Unix accepts raw path bytes.
 
 ## Return value
 
-One owned ticket on success.
+One ticket on success. Call `Close` once done.
 
 ## Errors
 
-Contention returns ErrTimeout. System errors return an `*os.PathError` matching `ErrNative`. See [LockFileWith](LockFileWith.md) to change strategy.
+Contention returns `ErrTimeout`. OS failures return an `*os.PathError` matching both `ErrNative` and the underlying system error. Invalid arguments return a validation error.
 
 ## Example
 
 ```go
-lock, err := od.LockFile("scores.lck", od.ExclusiveLock, time.Second)
+lock, err := od.LockFile("Ω.lock", od.SharedLock, 0, od.NativeLock)
 if err != nil { return err }
 defer lock.Close()
 ```
 
 ## See also
 
-[File lock rules](../../guides/multinode.md#independent-file-locks), [FileLock.Close](FileLock-Close.md)
+[File lock rules](../../guides/multinode.md#independent-file-locks)

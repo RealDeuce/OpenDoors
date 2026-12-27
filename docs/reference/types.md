@@ -207,13 +207,13 @@ pointers refer to terminated strings. Missing source fields are empty.
 
 ### `tODPathChar`
 
-A filesystem path unit for [od_lock_file_ex](api/od_lock_file_ex.md).
+A filesystem path unit for [od_lock_file](api/od_lock_file.md).
 Use `wchar_t` on Windows and `char` elsewhere.
 
 ### `tODLockError`
 
 The `operation` field points to a static string or is null. `code` holds
-the OS error number or zero when unavailable. See [od_lock_file_ex](api/od_lock_file_ex.md).
+the OS error number or zero when unavailable. See [od_lock_file](api/od_lock_file.md).
 
 ### `tODCanvas`
 

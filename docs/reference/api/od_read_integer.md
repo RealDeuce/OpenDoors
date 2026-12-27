@@ -6,10 +6,14 @@ Read a signed 32-bit decimal integer.
 
 ```c
 INT od_read_integer(INT32 *result, INT32 minimum, INT32 maximum,
-    const char *invalid, const tODReadOptions *options);
+    const char *invalid, const tODReadOptions *options, INT attribute);
 ```
 
 ## Description
+
+The PC attribute applies only to the literal retry text. The previous
+attribute is restored before input resumes. Plain terminals receive the
+same text without color. Use -1 to inherit the current attribute, or 0 through 255.
 
 Accept an optional sign and decimal digits within the inclusive bounds.
 The line holds at most 11 characters including the sign. Leading zeroes
@@ -43,12 +47,10 @@ INT32 price;
 tODReadOptions options = {0};
 options.flags = OD_READ_DEFAULT | OD_READ_ECHO | OD_READ_NEWLINE;
 options.default_value = 11;
-if(od_read_integer(&price, 5, 20, "Enter 5 to 20. ", &options) == OD_READ_OK)
+if(od_read_integer(&price, 5, 20, "Enter 5 to 20. ", &options, 14) == OD_READ_OK)
    save_price(price);
 ```
 
 ## See also
-
-[Styled retry messages](od_read_integer_styled.md)
 
 [`od_read_prompt()`](od_read_prompt.md)

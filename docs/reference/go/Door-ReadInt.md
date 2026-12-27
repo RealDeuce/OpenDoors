@@ -23,6 +23,9 @@ are independent and both default to off.
 
 `IntOptions` embeds `ReadOptions`. A nil `Default` or `Invalid` pointer omits that option.
 
+Use `IntOptions.InvalidAttribute` for a temporary PC attribute on the retry message.
+Omit it to inherit the current color. Plain terminals receive literal text.
+
 ## Return value
 
 Returns the integer and a nil error on success.
@@ -41,7 +44,5 @@ price, err := d.ReadInt(5, 20, opendoors.IntOptions{
 ```
 
 ## See also
-
-[Styled retry messages](Door-ReadIntStyled.md)
 
 [`od_read_integer()`](../api/od_read_integer.md)

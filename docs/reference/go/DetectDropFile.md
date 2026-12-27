@@ -1,11 +1,11 @@
-# `InspectDropFile` (Go)
+# `DetectDropFile` (Go)
 
 Validate a caller file without starting a session or adopting a handle.
 
 ## Synopsis
 
 ```go
-func InspectDropFile(path string, expected DropFormat) (*DropRecord, error)
+func DetectDropFile(path string, expected DropFormat) (*DropRecord, error)
 ```
 
 ## Description
@@ -35,7 +35,7 @@ system error. Invalid, ambiguous or mismatched records match
 ## Example
 
 ```go
-record, err := od.InspectDropFile("DOOR32.SYS", od.DropDoor32)
+record, err := od.DetectDropFile("DOOR32.SYS", od.DropDoor32)
 if err != nil { return err }
 cfg := od.ConfigEx{Record: record}
 return cfg.Run(play)

@@ -117,8 +117,8 @@ can use different origins for the same canvas.
 d.present(frame, od::destination::remote, {true, true, false}, {40, 12});
 ```
 
-Use [positioned presentation in C](../reference/api/od_canvas_present_at.md),
-[Go](../reference/go/Door-PresentAt.md) or [Rust](../reference/rust/Door-present_at.md).
+Use [positioned presentation in C](../reference/api/od_canvas_present.md),
+[Go](../reference/go/Door-Present.md) or [Rust](../reference/rust/Door-present.md).
 Python accepts `origin=(40, 12)` on both presentation methods.
 
 ## Shared presentation interface

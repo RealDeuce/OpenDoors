@@ -16,7 +16,7 @@ Cumulative OpenDoors interface revision, independent of the release version.
 
 Executor-independent asynchronous access to a single [`Door`](#door).  Enable the `async` feature. Construct the session and any non-Send hooks inside [`AsyncDoor::open`](AsyncDoor-open.md). The worker polls the kernel while the application awaits other work. Dropping the handle requests background cleanup. Await [`AsyncDoor::finish`](AsyncDoor-finish.md) to observe shutdown errors.
 
-Methods · [`call`](AsyncDoor-call.md) · [`clear_door_deadline`](AsyncDoor-clear_door_deadline.md) · [`clear_input`](AsyncDoor-clear_input.md) · [`clear_screen`](AsyncDoor-clear_screen.md) · [`connection`](AsyncDoor-connection.md) · [`drain_notifications`](AsyncDoor-drain_notifications.md) · [`effective_time`](AsyncDoor-effective_time.md) · [`elapsed`](AsyncDoor-elapsed.md) · [`exit_info`](AsyncDoor-exit_info.md) · [`finish`](AsyncDoor-finish.md) · [`hangup`](AsyncDoor-hangup.md) · [`inactivity`](AsyncDoor-inactivity.md) · [`open`](AsyncDoor-open.md) · [`poll`](AsyncDoor-poll.md) · [`poll_event`](AsyncDoor-poll_event.md) · [`poll_input`](AsyncDoor-poll_input.md) · [`print`](AsyncDoor-print.md) · [`print_literal`](AsyncDoor-print_literal.md) · [`println`](AsyncDoor-println.md) · [`read_event`](AsyncDoor-read_event.md) · [`read_event_timeout`](AsyncDoor-read_event_timeout.md) · [`read_event_until`](AsyncDoor-read_event_until.md) · [`read_key`](AsyncDoor-read_key.md) · [`read_line`](AsyncDoor-read_line.md) · [`reset_inactivity`](AsyncDoor-reset_inactivity.md) · [`set_door_deadline`](AsyncDoor-set_door_deadline.md) · [`set_door_messages`](AsyncDoor-set_door_messages.md) · [`set_door_time_limit`](AsyncDoor-set_door_time_limit.md) · [`set_silent`](AsyncDoor-set_silent.md) · [`shutdown`](AsyncDoor-shutdown.md) · [`sleep`](AsyncDoor-sleep.md) · [`system`](AsyncDoor-system.md) · [`terminal`](AsyncDoor-terminal.md) · [`time_remaining`](AsyncDoor-time_remaining.md) · [`user`](AsyncDoor-user.md) · [`writeback_error`](AsyncDoor-writeback_error.md) · [`writeback_info`](AsyncDoor-writeback_info.md)
+Methods · [`call`](AsyncDoor-call.md) · [`clear_door_deadline`](AsyncDoor-clear_door_deadline.md) · [`clear_input`](AsyncDoor-clear_input.md) · [`clear_screen`](AsyncDoor-clear_screen.md) · [`connection`](AsyncDoor-connection.md) · [`drain_notifications`](AsyncDoor-drain_notifications.md) · [`elapsed`](AsyncDoor-elapsed.md) · [`exit_info`](AsyncDoor-exit_info.md) · [`finish`](AsyncDoor-finish.md) · [`hangup`](AsyncDoor-hangup.md) · [`inactivity`](AsyncDoor-inactivity.md) · [`open`](AsyncDoor-open.md) · [`poll`](AsyncDoor-poll.md) · [`poll_event`](AsyncDoor-poll_event.md) · [`poll_input`](AsyncDoor-poll_input.md) · [`print`](AsyncDoor-print.md) · [`print_literal`](AsyncDoor-print_literal.md) · [`println`](AsyncDoor-println.md) · [`read_event`](AsyncDoor-read_event.md) · [`read_event_timeout`](AsyncDoor-read_event_timeout.md) · [`read_event_until`](AsyncDoor-read_event_until.md) · [`read_key`](AsyncDoor-read_key.md) · [`read_line`](AsyncDoor-read_line.md) · [`reset_inactivity`](AsyncDoor-reset_inactivity.md) · [`set_door_deadline`](AsyncDoor-set_door_deadline.md) · [`set_door_messages`](AsyncDoor-set_door_messages.md) · [`set_door_time_limit`](AsyncDoor-set_door_time_limit.md) · [`set_silent`](AsyncDoor-set_silent.md) · [`shutdown`](AsyncDoor-shutdown.md) · [`sleep`](AsyncDoor-sleep.md) · [`system`](AsyncDoor-system.md) · [`terminal`](AsyncDoor-terminal.md) · [`time_budget`](AsyncDoor-time_budget.md) · [`time_remaining`](AsyncDoor-time_remaining.md) · [`user`](AsyncDoor-user.md) · [`writeback_info`](AsyncDoor-writeback_info.md)
 
 ## Bitmap
 
@@ -484,7 +484,7 @@ Methods · [`allow_blank_account`](DropOptions-allow_blank_account.md) · [`dete
 
 Original fields captured before name normalization or session overrides. The immutable fields and the native record are captured together.
 
-Methods · [`baud_rate`](DropRecord-baud_rate.md) · [`detect`](DropRecord-detect.md) · [`find`](DropRecord-find.md) · [`handle`](DropRecord-handle.md) · [`inspect`](DropRecord-inspect.md) · [`read`](DropRecord-read.md) · [`source`](DropRecord-source.md) · [`transport`](DropRecord-transport.md)
+Methods · [`baud_rate`](DropRecord-baud_rate.md) · [`detect`](DropRecord-detect.md) · [`find`](DropRecord-find.md) · [`handle`](DropRecord-handle.md) · [`read`](DropRecord-read.md) · [`source`](DropRecord-source.md) · [`transport`](DropRecord-transport.md)
 
 ## DropSource
 
@@ -784,7 +784,7 @@ Related types · [`ListingColors`](#listingcolors)
 
 A file reservation independent of any terminal session. Drop releases it.
 
-Methods · [`acquire`](FileLock-acquire.md) · [`acquire_with`](FileLock-acquire_with.md) · [`release`](FileLock-release.md) · [`try_acquire`](FileLock-try_acquire.md) · [`try_acquire_with`](FileLock-try_acquire_with.md)
+Methods · [`acquire`](FileLock-acquire.md) · [`release`](FileLock-release.md) · [`try_acquire`](FileLock-try_acquire.md)
 
 ## FlowControl
 
@@ -1061,7 +1061,7 @@ A legacy snapshot of the operator's 80-column text window. Restore it with [`Doo
 
 An exclusive console for local editing before door startup.
 
-Methods · [`canvas_capabilities`](LocalTerminal-canvas_capabilities.md) · [`close`](LocalTerminal-close.md) · [`open`](LocalTerminal-open.md) · [`poll`](LocalTerminal-poll.md) · [`present`](LocalTerminal-present.md) · [`present_at`](LocalTerminal-present_at.md) · [`size`](LocalTerminal-size.md)
+Methods · [`canvas_capabilities`](LocalTerminal-canvas_capabilities.md) · [`close`](LocalTerminal-close.md) · [`open`](LocalTerminal-open.md) · [`poll`](LocalTerminal-poll.md) · [`present`](LocalTerminal-present.md) · [`size`](LocalTerminal-size.md)
 
 ## LockMode
 
@@ -1267,6 +1267,19 @@ Related types · [`PagePolicy`](#pagepolicy) · [`StatusLine`](#statusline)
 | `beep: Duration` | Whole seconds, up to 255. |
 | `status: Option<StatusLine>` | None keeps the current status line while paging. |
 
+## PauseOptions
+
+Controls a pause. By default any key resumes and the prompt ends with CRLF.
+
+Related types · [`ReadOptions`](#readoptions)
+
+| Member | Meaning |
+| --- | --- |
+| `enter_only: bool` | Wait specifically for Enter. |
+| `inline: bool` | Suppress the trailing CRLF. |
+| `attribute: Option<u8>` | Optional temporary PC attribute for the prompt. |
+| `read: ReadOptions` | Only the deadline and line-ending state apply. |
+
 ## Personality
 
 V6 console personalities. Registered names are case insensitive.
@@ -1402,6 +1415,7 @@ Editing and display policy for an individual prompt. The default is silent. This
 | `mask: u8` | Printable CP437 echo mask. Zero echoes the input itself. |
 | `cancel: u32` | Character code which cancels the response. Zero disables cancellation. |
 | `deadline: Option<Duration>` | Absolute deadline in [`Door::elapsed`](Door-elapsed.md) time. |
+| `invalid_attribute: Option<u8>` | Optional temporary PC attribute for [`Door::read_int`](Door-read_int.md) retry messages. |
 
 ## Rect
 
@@ -1598,7 +1612,7 @@ Related types · [`TelnetBinary`](#telnetbinary)
 
 BBS-reported terminal capabilities. A local window can be smaller. This struct is non-exhaustive.
 
-Methods · [`fit_text`](Terminal-fit_text.md) · [`fit_text_with`](Terminal-fit_text_with.md) · [`fits`](Terminal-fits.md)
+Methods · [`fit_text`](Terminal-fit_text.md) · [`fits`](Terminal-fits.md)
 
 Related types · [`Encoding`](#encoding)
 
@@ -1634,6 +1648,7 @@ Related types · [`TimeSource`](#timesource)
 | --- | --- |
 | `remaining: Duration` | Remaining time rounded up to seconds. Zero for unlimited. |
 | `source: TimeSource` | Check this before interpreting zero as expiration. |
+| `sampled_at: Duration` | Elapsed session time used to compute this budget. |
 
 ## TimeMessageHook
 
@@ -1836,7 +1851,7 @@ Related types · [`WritebackIssue`](#writebackissue)
 
 | Member | Meaning |
 | --- | --- |
-| `code: i32` | Native code, as returned by [`writeback_error`](#writeback_error). |
+| `code: i32` | Native code. Zero includes skipped updates. |
 | `issue: WritebackIssue` | Failure category. |
 | `path: Option<std::path::PathBuf>` | Affected host path when available. |
 | `system_error: Option<i32>` | C runtime errno when available. |
@@ -1857,14 +1872,6 @@ Read the process's shutdown snapshot, including from a before-exit hook or after
 
 ```rust
 pub fn exit_info() -> Option<ExitInfo>
-```
-
-## writeback_error
-
-Native drop-file error number after shutdown, including carrier loss. Returns None until accounting finishes. Zero means no failure, including skipped writeback. This is independent of [`exit_info`](#exit_info).
-
-```rust
-pub fn writeback_error() -> Option<i32>
 ```
 
 ## writeback_info

@@ -72,11 +72,8 @@ nav:
               - od_inspect_dropfile: reference/api/od_inspect_dropfile.md
               - od_get_dropfile_source: reference/api/od_get_dropfile_source.md
               - od_get_dropfile_transport: reference/api/od_get_dropfile_transport.md
-              - od_inspect_dropfile_detailed: reference/api/od_inspect_dropfile_detailed.md
-              - od_inspect_dropfile_ex: reference/api/od_inspect_dropfile_ex.md
               - od_control_get: reference/api/od_control_get.md
               - od_check_wildcat: reference/api/od_check_wildcat.md
-              - od_get_writeback_error: reference/api/od_get_writeback_error.md
               - od_get_writeback_info: reference/api/od_get_writeback_info.md
               - od_get_exit_info: reference/api/od_get_exit_info.md
               - od_set_door_time_limit: reference/api/od_set_door_time_limit.md
@@ -133,7 +130,6 @@ nav:
               - od_get_input: reference/api/od_get_input.md
               - od_poll_input: reference/api/od_poll_input.md
               - od_canvas_present: reference/api/od_canvas_present.md
-              - od_canvas_present_at: reference/api/od_canvas_present_at.md
               - od_canvas_capabilities: reference/api/od_canvas_capabilities.md
               - od_canvas_invalidate: reference/api/od_canvas_invalidate.md
               - od_canvas_put: reference/api/od_canvas_put.md
@@ -143,18 +139,15 @@ nav:
               - od_terminal_size: reference/api/od_terminal_size.md
               - od_terminal_close: reference/api/od_terminal_close.md
               - od_terminal_open: reference/api/od_terminal_open.md
-              - od_lock_file_ex: reference/api/od_lock_file_ex.md
               - od_screen_generation: reference/api/od_screen_generation.md
               - od_physical_size: reference/api/od_physical_size.md
               - od_select_page: reference/api/od_select_page.md
               - od_fit_utf8: reference/api/od_fit_utf8.md
               - od_print_batch: reference/api/od_print_batch.md
               - od_finish_page: reference/api/od_finish_page.md
-              - od_effective_time: reference/api/od_effective_time.md
               - od_get_launch_info: reference/api/od_get_launch_info.md
               - od_local_stdio_compatible: reference/api/od_local_stdio_compatible.md
-              - od_get_launch_info_ex: reference/api/od_get_launch_info_ex.md
-              - od_sample_time: reference/api/od_sample_time.md
+              - od_get_time_budget: reference/api/od_get_time_budget.md
               - od_set_door_messages: reference/api/od_set_door_messages.md
               - od_clear_door_deadline: reference/api/od_clear_door_deadline.md
               - od_set_door_deadline: reference/api/od_set_door_deadline.md
@@ -171,7 +164,6 @@ nav:
               - od_input_str: reference/api/od_input_str.md
               - od_read_prompt: reference/api/od_read_prompt.md
               - od_read_integer: reference/api/od_read_integer.md
-              - od_read_integer_styled: reference/api/od_read_integer_styled.md
               - od_select: reference/api/od_select.md
               - od_pause: reference/api/od_pause.md
               - od_edit_str: reference/api/od_edit_str.md
@@ -312,17 +304,14 @@ nav:
                   - door::finish: reference/cpp/door-finish.md
                   - door::hangup: reference/cpp/door-hangup.md
                   - door::exit_info: reference/cpp/door-exit_info.md
-                  - door::writeback_error: reference/cpp/door-writeback_error.md
                   - door::writeback_info: reference/cpp/door-writeback_info.md
                   - door::set_door_time_limit: reference/cpp/door-set_door_time_limit.md
-                  - door::effective_time: reference/cpp/door-effective_time.md
                   - door::launch_info: reference/cpp/door-launch_info.md
-                  - door::sample_time: reference/cpp/door-sample_time.md
+                  - door::time_budget: reference/cpp/door-time_budget.md
                   - door::set_door_messages: reference/cpp/door-set_door_messages.md
                   - door::clear_door_deadline: reference/cpp/door-clear_door_deadline.md
                   - door::set_door_deadline: reference/cpp/door-set_door_deadline.md
                   - door::read_int: reference/cpp/door-read_int.md
-                  - door::read_int_styled: reference/cpp/door-read_int_styled.md
                   - door::select: reference/cpp/door-select.md
                   - door::select_page: reference/cpp/door-select_page.md
                   - door::pause: reference/cpp/door-pause.md
@@ -513,7 +502,7 @@ nav:
                   - LauncherSpecified: reference/go/LauncherSpecified.md
                   - Config.Validate: reference/go/Config-Validate.md
                   - Config.Run: reference/go/Config-Run.md
-                  - InspectDropFile: reference/go/InspectDropFile.md
+                  - DetectDropFile: reference/go/DetectDropFile.md
                   - DropOptions.Detect: reference/go/DropOptions-Detect.md
                   - DropRecord.Source: reference/go/DropRecord-Source.md
                   - DropRecord.BaudRate: reference/go/DropRecord-BaudRate.md
@@ -530,21 +519,17 @@ nav:
                   - Door.Hangup: reference/go/Door-Hangup.md
                   - Door.Finish: reference/go/Door-Finish.md
                   - Door.ExitInfo: reference/go/Door-ExitInfo.md
-                  - Door.WritebackError: reference/go/Door-WritebackError.md
                   - Door.WritebackInfo: reference/go/Door-WritebackInfo.md
                   - Door.SetDoorTimeLimit: reference/go/Door-SetDoorTimeLimit.md
-                  - Door.EffectiveTime: reference/go/Door-EffectiveTime.md
                   - Door.LaunchInfo: reference/go/Door-LaunchInfo.md
-                  - Door.SampleTime: reference/go/Door-SampleTime.md
+                  - Door.TimeBudget: reference/go/Door-TimeBudget.md
                   - Door.SetDoorMessages: reference/go/Door-SetDoorMessages.md
                   - Door.ClearDoorDeadline: reference/go/Door-ClearDoorDeadline.md
                   - Door.SetDoorDeadline: reference/go/Door-SetDoorDeadline.md
                   - Door.ReadInt: reference/go/Door-ReadInt.md
-                  - Door.ReadIntStyled: reference/go/Door-ReadIntStyled.md
                   - Door.Select: reference/go/Door-Select.md
                   - Door.SelectPage: reference/go/Door-SelectPage.md
                   - Door.Pause: reference/go/Door-Pause.md
-                  - Door.PauseWith: reference/go/Door-PauseWith.md
                   - Door.AnswerWith: reference/go/Door-AnswerWith.md
                   - Door.ReadChar: reference/go/Door-ReadChar.md
                   - Door.ReadCP437: reference/go/Door-ReadCP437.md
@@ -604,7 +589,6 @@ nav:
                   - Encoding.Encode: reference/go/Encoding-Encode.md
                   - EncodeCP437: reference/go/EncodeCP437.md
                   - FitText: reference/go/FitText.md
-                  - FitTextWith: reference/go/FitTextWith.md
                   - IsStreamSocket: reference/go/IsStreamSocket.md
                   - Encoding.Decode: reference/go/Encoding-Decode.md
               - Display streams and files:
@@ -707,15 +691,11 @@ nav:
                   - OpenLocalTerminal: reference/go/OpenLocalTerminal.md
                   - LocalTerminal.Present: reference/go/LocalTerminal-Present.md
                   - LocalTerminal.CanvasCapabilities: reference/go/LocalTerminal-CanvasCapabilities.md
-                  - LocalTerminal.PresentAt: reference/go/LocalTerminal-PresentAt.md
                   - Door.Present: reference/go/Door-Present.md
                   - Door.CanvasCapabilities: reference/go/Door-CanvasCapabilities.md
-                  - Door.PresentAt: reference/go/Door-PresentAt.md
                   - Canvas.Invalidate: reference/go/Canvas-Invalidate.md
                   - Canvas.Put: reference/go/Canvas-Put.md
                   - NewCanvas: reference/go/NewCanvas.md
-                  - LockFileWith: reference/go/LockFileWith.md
-                  - TryLockFileWith: reference/go/TryLockFileWith.md
               - Child programs:
                   - Door.RunProgram: reference/go/Door-RunProgram.md
                   - Door.StartProgram: reference/go/Door-StartProgram.md
@@ -755,12 +735,10 @@ nav:
                   - Door.close: reference/python/Door-close.md
                   - Door.hangup: reference/python/Door-hangup.md
                   - Door.exit_info: reference/python/Door-exit_info.md
-                  - Door.writeback_error: reference/python/Door-writeback_error.md
                   - Door.writeback_info: reference/python/Door-writeback_info.md
                   - Door.set_door_time_limit: reference/python/Door-set_door_time_limit.md
-                  - Door.effective_time: reference/python/Door-effective_time.md
                   - Door.launch_info: reference/python/Door-launch_info.md
-                  - Door.sample_time: reference/python/Door-sample_time.md
+                  - Door.time_budget: reference/python/Door-time_budget.md
                   - Door.set_door_messages: reference/python/Door-set_door_messages.md
                   - Door.clear_door_deadline: reference/python/Door-clear_door_deadline.md
                   - Door.set_door_deadline: reference/python/Door-set_door_deadline.md
@@ -954,10 +932,9 @@ nav:
                   - AsyncDoor::open: reference/rust/AsyncDoor-open.md
                   - AsyncDoor::call: reference/rust/AsyncDoor-call.md
                   - AsyncDoor::exit_info: reference/rust/AsyncDoor-exit_info.md
-                  - AsyncDoor::writeback_error: reference/rust/AsyncDoor-writeback_error.md
                   - AsyncDoor::writeback_info: reference/rust/AsyncDoor-writeback_info.md
                   - AsyncDoor::set_door_time_limit: reference/rust/AsyncDoor-set_door_time_limit.md
-                  - AsyncDoor::effective_time: reference/rust/AsyncDoor-effective_time.md
+                  - AsyncDoor::time_budget: reference/rust/AsyncDoor-time_budget.md
                   - AsyncDoor::set_door_messages: reference/rust/AsyncDoor-set_door_messages.md
                   - AsyncDoor::clear_door_deadline: reference/rust/AsyncDoor-clear_door_deadline.md
                   - AsyncDoor::set_door_deadline: reference/rust/AsyncDoor-set_door_deadline.md
@@ -999,7 +976,6 @@ nav:
                   - DoorBuilder::silent: reference/rust/DoorBuilder-silent.md
                   - DoorBuilder::drop_file: reference/rust/DoorBuilder-drop_file.md
                   - DoorBuilder::drop_record: reference/rust/DoorBuilder-drop_record.md
-                  - DropRecord::inspect: reference/rust/DropRecord-inspect.md
                   - DropRecord::source: reference/rust/DropRecord-source.md
                   - DropRecord::baud_rate: reference/rust/DropRecord-baud_rate.md
                   - DropRecord::handle: reference/rust/DropRecord-handle.md
@@ -1020,7 +996,6 @@ nav:
                   - DoorBuilder::node: reference/rust/DoorBuilder-node.md
                   - DoorBuilder::enable: reference/rust/DoorBuilder-enable.md
                   - DoorBuilder::disable: reference/rust/DoorBuilder-disable.md
-                  - DoorBuilder::disconnect_on_eof: reference/rust/DoorBuilder-disconnect_on_eof.md
                   - DoorBuilder::eof_policy: reference/rust/DoorBuilder-eof_policy.md
                   - DoorBuilder::local_stdio: reference/rust/DoorBuilder-local_stdio.md
                   - DoorBuilder::initial_rip_clear: reference/rust/DoorBuilder-initial_rip_clear.md
@@ -1081,21 +1056,17 @@ nav:
                   - Door::set_encoding: reference/rust/Door-set_encoding.md
                   - Door::hangup: reference/rust/Door-hangup.md
                   - Door::exit_info: reference/rust/Door-exit_info.md
-                  - Door::writeback_error: reference/rust/Door-writeback_error.md
                   - Door::writeback_info: reference/rust/Door-writeback_info.md
                   - Door::set_door_time_limit: reference/rust/Door-set_door_time_limit.md
-                  - Door::effective_time: reference/rust/Door-effective_time.md
                   - Door::launch_info: reference/rust/Door-launch_info.md
-                  - Door::sample_time: reference/rust/Door-sample_time.md
+                  - Door::time_budget: reference/rust/Door-time_budget.md
                   - Door::set_door_messages: reference/rust/Door-set_door_messages.md
                   - Door::clear_door_deadline: reference/rust/Door-clear_door_deadline.md
                   - Door::set_door_deadline: reference/rust/Door-set_door_deadline.md
                   - Door::read_int: reference/rust/Door-read_int.md
-                  - Door::read_int_styled: reference/rust/Door-read_int_styled.md
                   - Door::select: reference/rust/Door-select.md
                   - Door::select_page: reference/rust/Door-select_page.md
                   - Door::pause: reference/rust/Door-pause.md
-                  - Door::pause_with: reference/rust/Door-pause_with.md
                   - Door::answer_with: reference/rust/Door-answer_with.md
                   - Door::read_char: reference/rust/Door-read_char.md
                   - Door::read_cp437: reference/rust/Door-read_cp437.md
@@ -1128,7 +1099,6 @@ nav:
                   - Terminal::fits: reference/rust/Terminal-fits.md
                   - Geometry::fits: reference/rust/Geometry-fits.md
                   - Terminal::fit_text: reference/rust/Terminal-fit_text.md
-                  - Terminal::fit_text_with: reference/rust/Terminal-fit_text_with.md
                   - Door::feature_enabled: reference/rust/Door-feature_enabled.md
                   - Door::set_feature_enabled: reference/rust/Door-set_feature_enabled.md
                   - Door::input_capacity: reference/rust/Door-input_capacity.md
@@ -1337,15 +1307,11 @@ nav:
                   - LocalTerminal::open: reference/rust/LocalTerminal-open.md
                   - LocalTerminal::present: reference/rust/LocalTerminal-present.md
                   - LocalTerminal::canvas_capabilities: reference/rust/LocalTerminal-canvas_capabilities.md
-                  - LocalTerminal::present_at: reference/rust/LocalTerminal-present_at.md
                   - Door::present: reference/rust/Door-present.md
                   - Door::canvas_capabilities: reference/rust/Door-canvas_capabilities.md
-                  - Door::present_at: reference/rust/Door-present_at.md
                   - Canvas::invalidate: reference/rust/Canvas-invalidate.md
                   - Canvas::put: reference/rust/Canvas-put.md
                   - Canvas::new: reference/rust/Canvas-new.md
-                  - FileLock::acquire_with: reference/rust/FileLock-acquire_with.md
-                  - FileLock::try_acquire_with: reference/rust/FileLock-try_acquire_with.md
           - Raw C bindings: reference/rust/sys.md
   - Development:
       - Threading and session ownership: development/threading.md

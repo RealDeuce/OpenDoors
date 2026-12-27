@@ -164,16 +164,16 @@ Use 256-color foreground and background indices. See [od_canvas_present](../api/
 
 ### `OD_LOCK_PORTABLE`
 
-Select the historical OpenDoors byte ranges in [od_lock_file_ex](../api/od_lock_file_ex.md).
+Select the historical OpenDoors byte ranges in [od_lock_file](../api/od_lock_file.md).
 
 ### `OD_LOCK_NATIVE`
 
 Select Unix `flock` or a Windows shared or exclusive first byte in
-[od_lock_file_ex](../api/od_lock_file_ex.md).
+[od_lock_file](../api/od_lock_file.md).
 
 ## Effective time
 
-[Compare active time limits](../api/od_effective_time.md) before deciding
+[Compare active time limits](../api/od_get_time_budget.md) before deciding
 whether to start another round.
 
 ### `OD_TIME_ERROR`
@@ -562,10 +562,6 @@ Skip only the initial RIP screen clear. Detection, reported capabilities and sub
 
 Set this bit in [`od_control.od_disable`](../control/customization.md#od_disable) to request a disconnect even for a
 local Unix stream. Clear the bit to restore normal carrier handling.
-
-### `DIS_KEEP_ON_EOF`
-
-Compatibility spelling of `OD_EOF_DISCONNECT`.
 
 On Unix stdio, disconnect after EOF once the input queue and decoder are empty. This applies even in local mode or with carrier detection disabled. It leaves modem detection, session classification and descriptor ownership unchanged.
 

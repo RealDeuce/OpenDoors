@@ -7,7 +7,7 @@ Read a bounded signed 32-bit integer.
 ```cpp
 std::optional<std::int32_t> read_int(std::int32_t minimum, std::int32_t maximum,
     std::optional<std::int32_t> fallback = {}, std::optional<std::string_view> invalid = {},
-    read_options options = {});
+    read_options options = {}, std::optional<unsigned char> invalid_attribute = {});
 ```
 
 ## Description
@@ -25,6 +25,9 @@ are independent and both default to off.
 
 Pass `std::nullopt` to omit the fallback or the retry message.
 
+Use `invalid_attribute` for a temporary PC attribute on the retry message.
+Omit it to inherit the current color. Plain terminals receive literal text.
+
 ## Return value
 
 Returns the integer or `std::nullopt` on cancellation.
@@ -40,7 +43,5 @@ auto price = d.read_int(5, 20, 11, "Enter 5 to 20. ");
 ```
 
 ## See also
-
-[Styled retry messages](door-read_int_styled.md)
 
 [`od_read_integer()`](../api/od_read_integer.md)

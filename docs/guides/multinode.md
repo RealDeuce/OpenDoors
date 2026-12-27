@@ -26,10 +26,10 @@ On Windows they lock the first byte in shared or exclusive mode.
 Use a dedicated persistent file per resource. A poll waits zero milliseconds.
 No session starts or receives service while waiting.
 
-Use [od_lock_file_ex](../reference/api/od_lock_file_ex.md),
+Use [od_lock_file](../reference/api/od_lock_file.md),
 [C++ file_lock](../reference/cpp/file_lock.md),
-[LockFileWith](../reference/go/LockFileWith.md),
-[FileLock::acquire_with](../reference/rust/FileLock-acquire_with.md)
+[LockFile](../reference/go/LockFile.md),
+[FileLock::acquire](../reference/rust/FileLock-acquire.md)
 or [Python FileLock](../reference/python/types.md#filelock) for native paths.
 
 Use a **separate persistent file** per resource. Never delete or replace
@@ -63,10 +63,10 @@ itself may block. No caller session is required or serviced.
 
 | API | Contention result |
 | --- | --- |
-| [C](../reference/api/od_lock_file_ex.md) with timeout zero | [`OD_RESERVE_PENDING`](../reference/types.md#todreserveresult) |
+| [C](../reference/api/od_lock_file.md) with timeout zero | [`OD_RESERVE_PENDING`](../reference/types.md#todreserveresult) |
 | [C++ file_lock::try_lock](../reference/cpp/file_lock-try_lock.md) | `std::nullopt` |
-| [Go TryLockFile](../reference/go/TryLockFile.md) or [TryLockFileWith](../reference/go/TryLockFileWith.md) | `nil, false, nil` |
-| [Rust FileLock::try_acquire](../reference/rust/FileLock-try_acquire.md) or [try_acquire_with](../reference/rust/FileLock-try_acquire_with.md) | `Ok(None)` |
+| [Go TryLockFile](../reference/go/TryLockFile.md) or [TryLockFile](../reference/go/TryLockFile.md) | `nil, false, nil` |
+| [Rust FileLock::try_acquire](../reference/rust/FileLock-try_acquire.md) or [try_acquire](../reference/rust/FileLock-try_acquire.md) | `Ok(None)` |
 | [Python FileLock.try_acquire](../reference/python/types.md#filelock) | `None` |
 
 Filesystem failures still report errors. The existing timed calls keep

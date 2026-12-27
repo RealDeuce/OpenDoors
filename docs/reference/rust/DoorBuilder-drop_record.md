@@ -27,10 +27,10 @@ Startup errors are reported at initialization.
 ## Example
 
 ```rust
-let record = DropRecord::inspect("BBSDEV.DRP", None)?;
+let record = DropRecord::detect("BBSDEV.DRP", None)?;
 let door = Door::builder().drop_record(record).init()?;
 ```
 
 ## See also
 
-[Inspecting a caller](../../guides/launcher-options.md#inspecting-a-caller), [DropRecord::inspect](DropRecord-inspect.md)
+[Inspecting a caller](../../guides/launcher-options.md#inspecting-a-caller), [DropRecord::detect](DropRecord-detect.md)

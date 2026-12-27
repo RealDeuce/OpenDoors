@@ -1,11 +1,11 @@
-# `od_sample_time()`
+# `od_get_time_budget()`
 
 Read the effective budget and its session timestamp together.
 
 ## Synopsis
 
 ```c
-INT od_sample_time(DWORD *seconds, DWORD *sample_seconds,
+INT od_get_time_budget(DWORD *seconds, DWORD *sample_seconds,
     WORD *sample_milliseconds);
 ```
 
@@ -22,7 +22,17 @@ seconds and the fractional part in milliseconds (0 through 999).
 
 ## Return value
 
-The same source and remaining seconds as the effective time query, plus the sample time. Unlimited time reports zero with a distinct source.
+Read the current balance and deadlines without polling or changing
+the caller's balance. Remaining time rounds up to seconds. Whole-second
+ties favor the host, then the minute balance, then the runtime deadline.
+A startup cap is reported while minutes are withheld. A disabled minute
+timeout is omitted. A deadline-free launcher with the maximum counter
+has unlimited time unless another limit applies. Unlimited returns zero
+with a distinct source. Inactivity is independent of this budget.
+
+See the [source definitions](../constants/session.md#effective-time).
+This is a snapshot. Operator adjustments and later clock ticks can change
+the next result.
 
 ## Errors
 
@@ -33,9 +43,9 @@ Requires an active session. A null remaining-time pointer or unavailable session
 ```c
 DWORD remaining, at;
 WORD ms;
-INT source = od_sample_time(&remaining, &at, &ms);
+INT source = od_get_time_budget(&remaining, &at, &ms);
 ```
 
 ## See also
 
-[Budget rules](od_effective_time.md), [Sherlock](../../guides/porting-6.5.md#sherlock)
+[Sherlock](../../guides/porting-6.5.md#sherlock)

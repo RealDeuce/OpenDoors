@@ -1,39 +1,44 @@
 # `FileLock::acquire` (Rust)
 
-Acquire a standalone file lock.
+Choose the lock convention for a native path.
 
 ## Synopsis
 
 ```rust
-pub fn acquire(path: impl AsRef<Path>, mode: LockMode, timeout: Option<Duration>) -> Result<Self>
+pub fn acquire(path: impl AsRef<Path>, mode: LockMode,
+    timeout: Option<Duration>, strategy: LockStrategy) -> Result<Self>
 ```
 
-Related types · [`FileLock`](types.md#filelock) · [`LockMode`](types.md#lockmode)
+Related types · [`FileLock`](types.md#filelock) · [`LockMode`](types.md#lockmode) · [`LockStrategy`](types.md#lockstrategy)
 
 ## Description
 
-Choose a dedicated file for each resource. Multiple readers may share it.
-A writer needs exclusive access. Each acquisition survives disconnect and
-shutdown. The wait never starts or services a door session.
+Use one convention for every participant. Portable locks retain OpenDoors
+byte ranges. Native locks use `flock` and reject a final symlink on Unix.
+On Windows they lock the first byte in shared or exclusive mode.
+Use a dedicated persistent file per resource. A poll waits zero milliseconds.
+No session starts or receives service while waiting.
 
-Choose LockMode::Shared or LockMode::Exclusive. None waits indefinitely
-and Some(Duration::ZERO) polls once. Drop attempts release.
+Use `LockStrategy::Portable` or `LockStrategy::Native`. Supply `None` to wait
+indefinitely.
 
 ## Return value
 
-An owned FileLock.
+An owned ticket. Drop it or call `release`.
 
 ## Errors
 
-Contention at expiry gives Error::Timeout. Invalid paths or filesystem failures return an error.
+Contention returns `Error::Timeout`. An OS failure returns `Error::FileLock` with the operation, path and source. Invalid arguments return a validation error.
 
 ## Example
 
 ```rust
-let lock = FileLock::acquire("scores.lck", LockMode::Exclusive, Some(Duration::ZERO))?;
-lock.release()?;
+use opendoors::{FileLock, LockMode, LockStrategy};
+let ticket = FileLock::acquire("Ω.lock", LockMode::Shared,
+    Some(std::time::Duration::ZERO), LockStrategy::Native)?;
+ticket.release()?;
 ```
 
 ## See also
 
-[File lock rules](../../guides/multinode.md#independent-file-locks), [FileLock::release](FileLock-release.md)
+[File lock rules](../../guides/multinode.md#independent-file-locks)

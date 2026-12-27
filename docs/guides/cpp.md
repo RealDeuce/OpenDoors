@@ -62,20 +62,20 @@ if(CMAKE_C_COMPILER_LOADED)
     unset(OPENDOORS_NATIVE_SDK CACHE)
     check_c_source_compiles([=[
         #include <OpenDoor.h>
-        #if !defined(OD_API_REVISION) || OD_API_REVISION < 7
+        #if !defined(OD_API_REVISION) || OD_API_REVISION < 8
         #error Older native SDK
         #endif
-        int main(void) { return od_get_writeback_info(NULL, NULL, NULL) + od_check_wildcat(NULL, NULL, TRUE, NULL, 0, NULL); }
+        int main(void) { return od_get_time_budget(NULL, NULL, NULL) + od_check_wildcat(NULL, NULL, TRUE, NULL, 0, NULL); }
     ]=] OPENDOORS_NATIVE_SDK)
     if(NOT OPENDOORS_NATIVE_SDK)
-        message(FATAL_ERROR "OpenDoors SDK revision 7 or later required")
+        message(FATAL_ERROR "OpenDoors SDK revision 8 or later required")
     endif()
 endif()
 unset(OPENDOORS_SDK_FEATURES CACHE)
 check_cxx_source_compiles([=[
     #include <opendoors.hpp>
-    #if !defined(OD_API_REVISION) || OD_API_REVISION < 7
-    #error Incompatible OpenDoors SDK
+    #if !defined(OD_API_REVISION) || OD_API_REVISION < 8
+    #error Missing OpenDoors SDK features
     #endif
     static_assert(opendoors::api_revision == OD_API_REVISION);
     static_assert(std::is_copy_assignable_v<opendoors::drop_record>);
@@ -86,33 +86,30 @@ check_cxx_source_compiles([=[
         tODTransport info;
         auto glyph = opendoors::cp437_to_unicode(0x82);
         auto byte = opendoors::unicode_to_cp437(glyph);
-        static_assert(std::is_same_v<decltype(opendoors::door::writeback_error()),
-                                     std::optional<int>>);
+        static_assert(std::is_same_v<decltype(std::declval<opendoors::door&>().time_budget()),
+                                     opendoors::time_budget>);
         static_assert(std::is_same_v<decltype(opendoors::door::writeback_info()),
                                      std::optional<opendoors::writeback_info>>);
         od_set_input_pending(FALSE);
-        return od_get_dropfile_transport(nullptr, &info) + od_sample_time(&s, nullptr, nullptr)
+        return od_get_dropfile_transport(nullptr, &info) + od_get_time_budget(&s, nullptr, nullptr)
             + od_get_writeback_info(nullptr, nullptr, nullptr)
-            + od_get_writeback_error() + byte.value_or(0)
+            + byte.value_or(0)
             + od_check_wildcat(nullptr, nullptr, TRUE, nullptr, 0, nullptr)
             + od_local_stdio_compatible(nullptr, TRUE)
-            + od_try_set_cursor(1, 1) + od_get_launch_info_ex(nullptr, nullptr, nullptr, nullptr);
+            + od_try_set_cursor(1, 1) + od_get_launch_info(nullptr, nullptr, nullptr, nullptr);
     }
 ]=] OPENDOORS_SDK_FEATURES)
 cmake_pop_check_state()
 if(NOT OPENDOORS_SDK_FEATURES)
-    message(FATAL_ERROR "Requires matching OpenDoors C++ and C SDK revision 7 or later")
+    message(FATAL_ERROR "Requires matching OpenDoors C++ and C SDK revision 8 or later")
 endif()
-add_executable(hello hello.cpp)
-target_compile_features(hello PRIVATE cxx_std_20)
-target_link_libraries(hello PRIVATE OpenDoors::${variant})
 ```
 
 The [SDK revision](../reference/constants/general.md#od_api_revision)
 identifies the development API even while the release number stays at
 6.4.0. The C++ headers declare `opendoors::api_revision` independently.
 The probe checks the C and C++ revisions, both CP437 scalar helpers, record
-assignment and temporary string ownership. It links the revision 7 writeback
+assignment and temporary string ownership. It links the revision 8 budget query along with the writeback
 and companion queries without running the program. Use a clean configuration when changing
 SDKs so that CMake resolves the intended package.
 The exported library keeps the C99 build requirement private.

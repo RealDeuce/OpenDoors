@@ -19,8 +19,7 @@ after `Run` returns.
 ## Return value
 
 The query gives a false second result until accounting finishes, including in
-the exit hook. A completed result contains the same code as
-[WritebackError](Door-WritebackError.md). Zero includes skipped updates.
+the exit hook. A completed result includes the native status code. Zero includes skipped updates.
 The category distinguishes a missing or changed host record from other
 I/O errors. The path identifies the affected file, which can be the primary
 even when writing a companion. The system error is the C runtime errno

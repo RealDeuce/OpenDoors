@@ -5,16 +5,15 @@ Try to acquire a file lock without retries.
 ## Synopsis
 
 ```rust
-pub fn try_acquire(path: impl AsRef<Path>, mode: LockMode) -> Result<Option<Self>>
+pub fn try_acquire(path: impl AsRef<Path>, mode: LockMode, strategy: LockStrategy) -> Result<Option<Self>>
 ```
 
-Related types · [`FileLock`](types.md#filelock) · [`LockMode`](types.md#lockmode)
+Related types · [`FileLock`](types.md#filelock) · [`LockMode`](types.md#lockmode) · [`LockStrategy`](types.md#lockstrategy)
 
 ## Description
 
 Make a single acquisition attempt. Choose a dedicated persistent
-lock file and use the same convention in every process. The portable
-strategy is the default. Native locking uses Unix flock or a Windows
+lock file and use the same convention in every process. Choose the portable strategy for OpenDoors byte ranges. Native locking uses Unix flock or a Windows
 byte-zero lock. A poll never retries contention. A filesystem operation
 itself may block. No caller session is required or serviced.
 
@@ -29,7 +28,7 @@ Invalid arguments and filesystem failures return an error. OS diagnostics retain
 ## Example
 
 ```rust
-if let Some(lock) = FileLock::try_acquire("game.lck", LockMode::Shared)? {
+if let Some(lock) = FileLock::try_acquire("game.lck", LockMode::Shared, LockStrategy::Native)? {
     lock.release()?;
 }
 ```

@@ -8,9 +8,12 @@ traditional OpenDoors notation.
 
 The shared release target for the C library and all four bindings is 6.5.0.
 
-- SDK revision 7 adds an independent writeback diagnostic with the affected
-  path, failure category and runtime error. Existing integer queries remain
-  available. A changed Wildcat companion can now return native error 4
+- SDK revision 8 consolidates the development interfaces for inspection,
+  launch identity, accounting, time budgets, prompts, presentation, text
+  fitting and file locks. Rebuild all components together. See the
+  [migration table](docs/guides/porting-6.5.md#updating-from-sdk-revision-7).
+- The independent writeback diagnostic includes the affected path,
+  failure category, native code and runtime error. A changed Wildcat companion can now return native error 4
   where SDK 6 returned 8. See the [upgrade notes](docs/guides/porting-6.5.md#updating-from-sdk-revision-6).
 - Check Wildcat companions for C++ `fields::info_path` and Go native
   arguments. Separate Unix startup error messages from the failing path.
@@ -36,7 +39,7 @@ The shared release target for the C library and all four bindings is 6.5.0.
 - Skip the carrier wait when a transport cannot lower DTR.
 - SDK revision 4 restores standalone Go `Config` launches with a drop path.
   Use `LaunchOverrides.Mode` for explicit `ConfigEx` launcher selection.
-- Added `od_get_launch_info_ex` for explicit key provenance. DOORDROP callers
+- Added explicit key provenance to `od_get_launch_info`. DOORDROP callers
   without a key now use the original number when available.
 - Drain queued and replayed input before automatic carrier loss on an
   orderly Telnet or raw socket close.

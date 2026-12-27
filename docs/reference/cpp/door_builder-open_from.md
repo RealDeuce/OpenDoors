@@ -30,7 +30,7 @@ Normal startup errors apply. A moved-from record gives errc::invalid_argument.
 ## Example
 
 ```cpp
-opendoors::drop_record caller("BBSDEV.DRP");
+auto caller = opendoors::drop_record::detect("BBSDEV.DRP");
 auto d = opendoors::door::builder().open_from(caller);
 ```
 

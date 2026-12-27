@@ -20,7 +20,7 @@ The snapshot preserves the session graphics flags before any callback edits
 or drop-file restoration. Its [reason](../constants/session.md#shutdown-reasons)
 is independent of the requested errorlevel. Later cleanup errors do not change it.
 
-When shutdown returns to the application, check [od_get_writeback_error](od_get_writeback_error.md)
+When shutdown returns to the application, check [od_get_writeback_info](od_get_writeback_info.md)
 for a separate drop-file error, including after carrier loss.
 
 ## Return value

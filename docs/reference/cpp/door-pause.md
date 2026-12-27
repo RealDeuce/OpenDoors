@@ -6,9 +6,8 @@ Pause for any key or wait specifically for Enter.
 
 ```cpp
 char32_t pause(std::string_view message = {}, bool enter_only = false,
-    read_options options = {});
-char32_t pause(std::string_view message, bool enter_only, read_options options,
-    bool newline, std::optional<unsigned char> attribute = {});
+    read_options options = {}, bool newline = true,
+    std::optional<unsigned char> attribute = {});
 ```
 
 ## Description

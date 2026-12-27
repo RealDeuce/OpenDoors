@@ -22,7 +22,7 @@ An owned record for startup.
 
 ## Errors
 
-The same errors as [the default operation](InspectDropFile.md).
+The same errors as [the default operation](DetectDropFile.md).
 
 ## Example
 
@@ -34,4 +34,4 @@ return (od.ConfigEx{Record: record}).Run(play)
 
 ## See also
 
-[Default behavior](InspectDropFile.md) · [Inspecting a caller](../../guides/launcher-options.md#inspecting-a-caller)
+[Default behavior](DetectDropFile.md) · [Inspecting a caller](../../guides/launcher-options.md#inspecting-a-caller)

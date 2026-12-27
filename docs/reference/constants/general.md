@@ -28,54 +28,38 @@ The project follows the compatibility rules in
 
 ## SDK feature checks
 
-The following macros expand to 1 when the installed header provides
-the feature. Use them to distinguish a development SDK from the last
-release with the same version number. The [C++ build](../cpp/index.md)
-checks the cumulative revision and links the [local stream preflight](../api/od_local_stdio_compatible.md).
-
 ### `OD_API_REVISION`
+
+Revision 8 consolidates the development APIs. Rebuild all components
+with matching sources. Check for a value of at least 8 and link
+[the sampled time budget](../api/od_get_time_budget.md) to reject an older
+library with newer headers. See the [C++ probe](../../guides/cpp.md#build-hello)
+for the independent binding check. Use the package version to select a
+release.
 
 Revision 7 adds the [writeback diagnostic](../api/od_get_writeback_info.md)
 with the affected path, failure category and runtime error.
 
 Revision 6 adds [Wildcat companion checks](../api/od_check_wildcat.md)
-and the [writeback result](../api/od_get_writeback_error.md).
+and the [writeback result](../api/od_get_writeback_info.md).
 
 Revision 5 adds [local stream preflight](../api/od_local_stdio_compatible.md),
 owning string results on temporary C++ records and scripted socket half-close.
 
-Revision 4 adds [explicit source-key provenance](../api/od_get_launch_info_ex.md).
+Revision 4 adds [explicit source-key provenance](../api/od_get_launch_info.md).
 The C++ binding reports its own revision as `opendoors::api_revision`.
 
 Revision 3 includes the widened Unicode prompt cancellation field,
 [adapter replay state](../api/od_set_input_pending.md) and
-[detailed inspection](../api/od_inspect_dropfile_detailed.md). Rebuild
+[detailed inspection](../api/od_inspect_dropfile.md). Rebuild
 consumers of earlier development revisions with matching headers and library.
 
 Revision 2 adds [resize-safe cursor placement](../api/od_try_set_cursor.md)
-and [disconnect on Unix EOF](session.md#dis_keep_on_eof).
+and [disconnect on Unix EOF](session.md#od_eof_disconnect).
 
-Revision 1 includes the four features below, positioned canvases, rendering
-capability queries, nonblocking locks, typed transport and active source
-identity. Test for a minimum revision. An undefined macro denotes a header
-from before this scheme. Use the package version for release selection
-and link a required entry point to check the installed library.
-
-### `OD_HAS_DROP_INSPECTION`
-
-The SDK can [inspect a caller](../api/od_inspect_dropfile.md) before initialization.
-
-### `OD_HAS_INCREMENTAL_INPUT`
-
-The SDK supports [incremental polling](../api/od_poll_input.md).
-
-### `OD_HAS_TERMINAL_GEOMETRY`
-
-The SDK exposes [terminal geometry](../api/od_get_geometry.md).
-
-### `OD_HAS_FILE_LOCK`
-
-The SDK supports [independent file locks](../api/od_lock_file.md).
+Revision 1 includes caller inspection, incremental input, terminal geometry,
+independent file locks, positioned canvases and active source identity.
+Headers before this scheme leave the revision undefined.
 
 ## Native path definitions
 

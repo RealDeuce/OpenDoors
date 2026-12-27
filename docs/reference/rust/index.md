@@ -94,7 +94,6 @@ diagnostics. [Read](Door-session_policy.md) and
 | [`builder.run(application)`](DoorBuilder-run.md) | `Result<T>`. Call `FnOnce(&mut Door) -> Result<T>` and check shutdown. |
 | [`door.finish()`](Door-finish.md), [`door.hangup()`](Door-hangup.md) | Consume the owner and return `Result<()>`. Return to the BBS or disconnect. |
 | [`door.exit_info()`](Door-exit_info.md), [`opendoors::exit_info()`](Door-exit_info.md) | `Option<ExitInfo>`. Read the shutdown snapshot, including from the exit hook. |
-| [`Door::writeback_error`](Door-writeback_error.md) | Synchronous drop-file result after automatic or explicit shutdown. |
 | [`Door::writeback_info`](Door-writeback_info.md) | Read the accounting result with file and error details. |
 | [`door.set_silent(true)`](Door-set_silent.md) | `Result<()>`. Change silent mode during the session. |
 | [`door.poll()`](Door-poll.md), [`door.sleep(duration)`](Door-sleep.md) | `Result<()>`. Service the kernel during work or a delay. |
@@ -147,6 +146,7 @@ success type shown.
 | [`set_carrier_detection(bool)`](Door-set_carrier_detection.md), [`set_dtr(bool)`](Door-set_dtr.md) | `()` after changing carrier policy or DTR. Lowering DTR can disconnect the caller. |
 | [`elapsed()`](Door-elapsed.md) | Elapsed session time as a `Duration`, for [input deadlines](Door-read_event_until.md). |
 | [`connection()`](Door-connection.md) | `Connection::Local`, `Connected` or `Disconnected`. |
+| [`time_budget()`](Door-time_budget.md) | Read the effective remaining time, limiting source and sample timestamp together. |
 | [`time_remaining()`](Door-time_remaining.md), [`set_time_remaining(Duration)`](Door-set_time_remaining.md) | `TimeRemaining::Finite(Duration)` or `AtMaximum` on read, `()` on write. |
 | [`inactivity()`](Door-inactivity.md), [`set_inactivity(Inactivity)`](Door-set_inactivity.md) | `Inactivity` on read, `()` on write. Construct with [`Inactivity::new(timeout, warning)`](Inactivity-new.md). |
 

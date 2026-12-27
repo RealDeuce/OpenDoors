@@ -5,12 +5,16 @@ Present changes to one display.
 ## Synopsis
 
 ```go
-func (d *Door) Present(frame *Canvas, target Destination, mode CanvasMode) error
+func (d *Door) Present(frame *Canvas, target Destination, mode CanvasMode, left, top int) error
 ```
 
 ## Description
 
-This uses origin (0, 0). See [positioned presentation](Door-PresentAt.md) to offset the frame.
+The origin is a zero-based column and row, each from 0 to 65535.
+Only the part inside the viewport is painted. A clipped wide glyph
+becomes a blank. Moving the origin repaints the visible cells on this
+destination. The application owns any area left behind. An entirely
+offscreen frame succeeds without writing.
 
 Send changed runs since the last successful frame for this destination.
 Use one target at a time. Select UTF-8, indexed color and wide glyphs
@@ -31,7 +35,7 @@ Returns an error for invalid options, an unavailable destination or output failu
 ## Example
 
 ```go
-err := door.Present(frame, od.OutputRemote, od.CanvasMode{UTF8: true})
+err := door.Present(frame, od.OutputRemote, od.CanvasMode{UTF8: true}, 40, 12)
 ```
 
 ## See also

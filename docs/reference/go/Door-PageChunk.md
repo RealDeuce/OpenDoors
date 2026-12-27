@@ -46,7 +46,7 @@ for len(data) > 0 {
     n, err := d.PageChunk(&page, data)
     if err != nil { return err }
     if n == 0 {
-        key, err := d.Pause("More?", false, od.ReadOptions{})
+        key, err := d.Pause("More?", od.PauseOptions{})
         if err != nil || key == 'q' { return err }
         page.Lines = 0
         if key == '=' { page.Rows = 0 }

@@ -57,12 +57,36 @@ Both are available for application trials in all five languages.
 
 ## Phase 3. Release criteria
 
-**6.5.0 is blocked.** Keep the shared release under Unreleased until all
-four ports have tried the new APIs and we have reviewed their feedback.
-Every change we decide belongs in OpenDoors blocks 6.5.0 until it is
-implemented, documented and verified across the applicable interfaces.
-This includes small refinements even when the reporting door can ship
-without them.
+All four ports recommended freezing the API after their SDK 7 trials on
+FreeBSD. The remaining review covers the consolidated SDK 8 interfaces,
+consumer migrations and platform qualification. Keep 6.5.0 under Unreleased.
+Plan for fixes only after 6.5 in the 6.x series. Reserve the broader API
+redesign for 7.x.
+
+### SDK revision 8
+
+Keep the released 6.4.0 interfaces. Consolidate development operations
+when the difference is an optional input, extra output or duplicate name.
+Retain separate operations where the caller chooses different behavior,
+such as detection versus explicit parsing, or polling versus waiting for
+a lock. See the [migration table](../guides/porting-6.5.md#updating-from-sdk-revision-7).
+
+The initial checks below used updated tests with the previous implementation
+in private builds. Native owner checks used
+`python3 unit/tools/run.py --coverage --function NAME --build PRIVATE_BUILD`.
+
+| Initial failing check | What the old implementation did |
+| --- | --- |
+| [`od_get_launch_info`](../reference/api/od_get_launch_info.md), [`od_inspect_dropfile`](../reference/api/od_inspect_dropfile.md), [`od_read_integer`](../reference/api/od_read_integer.md), [`od_canvas_present`](../reference/api/od_canvas_present.md) | Accepted three, three, five and three arguments respectively. The combined calls require four, nine, six and five. |
+| [`od_check_wildcat`](../reference/api/od_check_wildcat.md), [`od_local_stdio_compatible`](../reference/api/od_local_stdio_compatible.md), [`od_get_writeback_info`](../reference/api/od_get_writeback_info.md) | The inspection and accounting mock expectations still depended on the superseded queries. |
+| [`od_lock_file`](../reference/api/od_lock_file.md), `ODFileLockWait` | The old lock calls used separate path arguments and a seven-argument wait helper. |
+| `c++ -Iinclude -std=c++20 -fsyntax-only cpp/tests/lifecycle.cpp` | The session lacked the combined time budget. |
+| `go test ./go/opendoors -run TestSettings` and `-run TestFileLock` | The inspection and positioned presentation calls failed to compile. |
+| `cargo test --manifest-path rust/Cargo.toml --offline --locked -p opendoors --test input --test services --no-run` and `--test output --no-run` | Missing pause options and extra lock strategy and canvas arguments. |
+| `python3 -m unittest discover -s python/tests -p test_surface.py` | The module exposed the superseded entry points. |
+| `python3 rust/tools/test_contract.py Contract.test_sdk8_symbols` | The generated FFI missed the Wildcat preflight or the required budget symbol. |
+| `go test ./go/opendoors -run TestRecordEncoding` and `cargo test --manifest-path rust/Cargo.toml --locked --offline -p opendoors --test codec` | Both text fitting functions rejected a third argument. |
+| `python3 tools/check_public_contract.py` | The old EOF bit alias remained public after removing it from the reviewed contract. The kernel cases passed before and after the spelling change. |
 
 ### SDK revision 7
 
@@ -93,7 +117,7 @@ tests. For each native owner, run
 | --- | --- |
 | `ODLegacySeconds`, `ODLegacyPort`, `ODLaunchDoor32` | `+309.75` lost its remaining 975 hundredths. A space after port 01 and a balance of -3 minutes were rejected. |
 | `ODLaunchLines`, `ODHostMatches`, `ODWildcatLine`, `ODMergeReturn` | A byte 0x1A ended a record before physical EOF. |
-| `ODWriteWildcat`, [od_get_writeback_error](../reference/api/od_get_writeback_error.md), [od_exit](../reference/api/od_exit.md) | A missing primary snapshot skipped the failure report. No independent writeback result survived shutdown. |
+| `ODWriteWildcat`, [od_get_writeback_info](../reference/api/od_get_writeback_info.md), [od_exit](../reference/api/od_exit.md) | A missing primary snapshot skipped the failure report. No independent writeback result survived shutdown. |
 | `ODExitCompanion`, `ODWildcatPath`, `ODLoadWildcat`, `ODReadWildcat`, [od_check_wildcat](../reference/api/od_check_wildcat.md) | Errors could lose their path or system code during directory cleanup. Independent routing, validation and diagnostics were missing. |
 | `go test ./go/opendoors -run 'TestOperatorHooks\|TestCompanionPreflight'` | The status query was absent and validation accepted a conflicting companion. |
 | `cargo test --offline --locked --manifest-path rust/Cargo.toml -p opendoors --test policy` and `--test caller companion_preflight` | The writeback query was missing and a malformed companion terminated the process. |
@@ -134,7 +158,7 @@ producer-specific format questions remain part of the separate drop-file review.
 | `go test ./go/opendoors -run TestLegacyLocalIgnoresDropFile` and `-run TestLifecycle/legacy` | Local startup passed the ignored path to native code. A valid file selected account 17 and a missing file exited before cleanup. |
 | `go test ./go/opendoors -run TestDirectLocalTelnet` | Local stream validation inspected a discarded default Telnet path. |
 | `go test ./go/opendoors -run TestLaunchMode` | The development override lacked a single explicit launcher choice. |
-| `python3 unit/tools/run.py --coverage --function NAME` with [`od_get_launch_info`](../reference/api/od_get_launch_info.md) and [`od_get_launch_info_ex`](../reference/api/od_get_launch_info_ex.md) | Empty allocated key storage hid the original number. The optional key flag had no native owner. |
+| `python3 unit/tools/run.py --coverage --function NAME` with [`od_get_launch_info`](../reference/api/od_get_launch_info.md) and [`od_get_launch_info`](../reference/api/od_get_launch_info.md) | Empty allocated key storage hid the original number. The optional key flag had no native owner. |
 | `python -m unittest discover -s python/tests -p test_session.py -k doordrop_identity` | Direct and saved DOORDROP launches reported an explicit key with neither field or only a number. |
 | `ctest --test-dir BUILD -R acceptance.telnet_binary` | A second poll after half-close ended the session before the queued keys at both 38400 and zero baud. |
 | `cargo test --manifest-path rust/Cargo.toml --locked --offline -p opendoors --test input socket_half_close` | The new loopback test against the installed revision 3 SDK returned `SessionEnded` during the Telnet command. It also checks raw sockets. |
@@ -156,13 +180,13 @@ Run Cargo tests from `rust/` and other commands from the project root.
 | --- | --- |
 | `ODLegacyGets`, `ODInitReadSFDoorsDAT`, [`od_init`](../reference/api/od_init.md) and `ctest -R 'dropfiles.*(boundary\|wildcat-extra)'` | A 255-byte argument discarded the last account digit. Account 17 became 1. An overlong line was accepted and a DOOR.SYS continuation disappeared. |
 | `ODFindLaunch`, `ctest -R 'dropfiles.door32$'` | The metadata scan skipped an inaccessible preferred symlink and opened the second caller. |
-| [`od_inspect_dropfile_ex`](../reference/api/od_inspect_dropfile_ex.md), [`od_inspect_dropfile_detailed`](../reference/api/od_inspect_dropfile_detailed.md), `cargo test -p opendoors --test caller inspect_before_init` | Missing diagnostic entry point, lost errno and unstructured inspection errors. A vanished selected file also reported a missing match. |
+| [`od_inspect_dropfile`](../reference/api/od_inspect_dropfile.md), [`od_inspect_dropfile`](../reference/api/od_inspect_dropfile.md), `cargo test -p opendoors --test caller inspect_before_init` | Missing diagnostic entry point, lost errno and unstructured inspection errors. A vanished selected file also reported a missing match. |
 | [`od_read_prompt`](../reference/api/od_read_prompt.md) and `python3 tests/behavior/check.py --case prompt` | Cancelling CR lost the pairing state and a Unicode cancel code narrowed to a byte. |
 | `go test ./go/opendoors -run TestExplicitLaunchPriority` | Explicit false selected Sysop. A local override retained the previous file. |
 | [`od_init_from`](../reference/api/od_init_from.md), [`od_set_overrides`](../reference/api/od_set_overrides.md), `cargo test -p opendoors --lib launch_tests`, `go test ./go/opendoors -run TestDirectLocalTelnet` | Known local stream conflicts reached startup or passed preflight. |
 | `python3 tests/behavior/check.py --case identity --case gap` | An intermediate check rejected a saved record when the same launcher also supplied a path. |
 | `ODInputExhausted`, [`od_set_input_pending`](../reference/api/od_set_input_pending.md), `cargo test -p opendoors --test input replay_before_disconnect` | No adapter replay slot. Poll ended a session before returning q after C3 71. |
-| `c++ -std=c++20 -Iinclude -Icpp/tests -fsyntax-only cpp/tests/caller.cpp`, `go test ./go/opendoors -run 'TestInspectDropFile\|TestSDKGeometry'` | Mutable caller copies, missing source provenance, revision and geometry checks. |
+| `c++ -std=c++20 -Iinclude -Icpp/tests -fsyntax-only cpp/tests/caller.cpp`, `go test ./go/opendoors -run 'TestDetectDropFile\|TestSDKGeometry'` | Mutable caller copies, missing source provenance, revision and geometry checks. |
 | `cc -Iinclude -fsyntax-only tests/behavior/testdata/door.c` and equivalent C++20 probe | Positive EOF policy names were unavailable. |
 | `python -m unittest python.tests.test_testing.Callers.test_door_sys python.tests.test_session.Sessions.test_revision_three python.tests.test_session.Sessions.test_inspect_dropfile` | Missing DOOR.SYS fixture and SDK constant. A replaced Python record could disagree with its saved account. The revision test also caught an unopened AsyncDoor returning another door’s snapshot. |
 
@@ -185,7 +209,7 @@ before deciding whether to stabilize.
 | Disconnect on Unix stdio EOF when requested | The kernel owner and `python3 tests/behavior/check.py --case local-eof` first lacked the option. The native acceptance case checks queued input and descriptor ownership. |
 | Optional cursor placement | The new [cursor owner](../reference/api/od_try_set_cursor.md) first had no definition. The screen acceptance binary failed to link. The Python pseudoterminal case shrinks the window between measurement and placement. |
 | Blank DOOR32 fixtures | `python -m unittest python.tests.test_testing.Callers.test_door32_accounts` initially raised ValueError for an empty account. |
-| Three Sherlock examples | Run the [launch classification](../reference/go/Door-LaunchInfo.md#example), [deadline comparison](../reference/go/Door-SampleTime.md#example) and [synchronized disconnect](../reference/python/testing.md#synchronize-a-disconnect) examples. These are documentation changes. |
+| Three Sherlock examples | Run the [launch classification](../reference/go/Door-LaunchInfo.md#example), [deadline comparison](../reference/go/Door-TimeBudget.md#example) and [synchronized disconnect](../reference/python/testing.md#synchronize-a-disconnect) examples. These are documentation changes. |
 
 ### Previous trials of 2ae99de
 
@@ -216,7 +240,7 @@ Python commands use the private environment containing the extension.
 | `python3 tests/behavior/check.py --case identity` | The four bindings disagreed with the native caller on a CP437 placeholder. |
 | `python -m unittest python.tests.test_testing.Callers.test_plain_clear_after_color`, owner [`od_clr_scr`](../reference/api/od_clr_scr.md) | The form feed reached the caller but the operation reported an error. |
 | `python -m unittest python.tests.test_session.Sessions.test_cursor_resize`, owners [`od_set_cursor`](../reference/api/od_set_cursor.md), `ODScrnSyncLocal` | A cursor in the enlarged 96×30 viewport failed validation. |
-| Owners [`od_get_launch_info`](../reference/api/od_get_launch_info.md), [`od_get_dropfile_transport`](../reference/api/od_get_dropfile_transport.md), [`od_sample_time`](../reference/api/od_sample_time.md), [`od_read_integer_styled`](../reference/api/od_read_integer_styled.md), `ODApplyDoor32`, `ODDropApply`, `ODInitReadSFDoorsDAT`, `ODInitPartTwo` | New definitions, original account storage and type-1 tracking were absent. |
+| Owners [`od_get_launch_info`](../reference/api/od_get_launch_info.md), [`od_get_dropfile_transport`](../reference/api/od_get_dropfile_transport.md), [`od_get_time_budget`](../reference/api/od_get_time_budget.md), [`od_read_integer`](../reference/api/od_read_integer.md), `ODApplyDoor32`, `ODDropApply`, `ODInitReadSFDoorsDAT`, `ODInitPartTwo` | New definitions, original account storage and type-1 tracking were absent. |
 | In `tests/behavior/testdata`, compile `door.cpp` with C++20, `go build door.go` and `rustc --edition=2021` with the local crate for `door.rs`. Try `from opendoors import InvalidInput` and `DropRecord.transport`. | Missing accessors and retry options, deleted optional lock assignment and missing response exception. |
 | `python -m unittest discover -s python/tests -p test_testing.py` | Missing Reply and extensions keyword. |
 | `cmake -S cpp -B BUILD -DCMAKE_PREFIX_PATH=PREFIX` and the equivalent mixed C/C++ probe | The old header lacks the revision. The old CMake export also caused a C compiler feature error during the C++ link check. |
@@ -262,7 +286,7 @@ previous behavior.
   trial uses a pseudoterminal in all five clients. Retry local and
   remote reservation identities and EOF in Iron Ox.
 * DOOR32. The same owner command for `ODLaunchDoor32` and
-  [od_inspect_dropfile_ex](../reference/api/od_inspect_dropfile_ex.md)
+  [od_inspect_dropfile](../reference/api/od_inspect_dropfile.md)
   rejected a twelfth line and the new mode bit. The shared `identity`
   case checks both extension lines and blank accounts. Check that a
   missing account remains distinct from account zero in game records.
@@ -414,7 +438,7 @@ pass on FreeBSD. The focused `deadline`, `limit`, `hostcut` and
 after adding the missing binding operations. Rust policy and async
 tests and Go settings tests also pass.
 
-The isolated [effective time](../reference/api/od_effective_time.md)
+The isolated [effective time](../reference/api/od_get_time_budget.md)
 test also reproduced a distant BBSDEV cutoff wrapping to one second.
 The query caps that duration at the largest unsigned 32-bit value.
 Watcom's header expands `difftime` as a macro. The generator test

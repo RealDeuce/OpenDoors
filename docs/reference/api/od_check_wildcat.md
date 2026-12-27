@@ -20,7 +20,7 @@ is disabled.
 
 This checks companions only. A missing or invalid primary, an unresolved
 directory search or another format can leave nothing to check. Use
-[inspection](od_inspect_dropfile_detailed.md) to validate the primary.
+[inspection](od_inspect_dropfile.md) to validate the primary.
 No connection is adopted, files remain untouched and the initialization
 attempt stays available. Startup reads the companions again. Changes between
 the check and startup can still cause a fatal native initialization error.

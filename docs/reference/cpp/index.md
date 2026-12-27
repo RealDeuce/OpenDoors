@@ -48,7 +48,6 @@ Use native path bytes on Unix and ASCII on Windows.
 | [`builder.run(work)`](door_builder-run.md) | Invoke `work(door&)`, check shutdown and return the result by value, or return `void` for a void callable. |
 | [`door.finish()`](door-finish.md), [`door.hangup()`](door-hangup.md) | Return to the BBS or request disconnection. Both return `void`. |
 | [`door::exit_info()`](door-exit_info.md) | Read the shutdown snapshot, including after cleanup. |
-| [`door::writeback_error`](door-writeback_error.md) | Synchronous drop-file result after automatic or explicit shutdown. |
 | [`door::writeback_info`](door-writeback_info.md) | Read the accounting result with file and error details. |
 | [`door.set_silent(enabled)`](door-set_silent.md) | Change silent mode during the session. |
 | [`door.poll()`](door-poll.md), [`door.sleep(duration)`](door-sleep.md) | Service the kernel during computation or a delay. Both return `void`. |
@@ -99,6 +98,7 @@ retain progress on a failed write.
 | [`system()`](door-system.md) | `system_info` with `name`, `sysop` and `node`. |
 | [`terminal()`](door-terminal.md) | `terminal_info` with `columns`, `rows`, `ansi`, `rip` and `charset`. |
 | [`connection()`](door-connection.md) | `connection::local`, `connected` or `disconnected`. |
+| [`time_budget()`](door-time_budget.md) | Read the effective remaining time, limiting source and sample timestamp together. |
 | [`time_remaining()`](door-time_remaining.md), [`set_time_remaining(minutes)`](door-set_time_remaining.md) | Read a `time_balance` or set whole `std::chrono::minutes`. |
 | [`inactivity()`](door-inactivity.md), [`set_inactivity(policy)`](door-set_inactivity.md) | Read or replace an `inactivity_policy{timeout, warning}`. |
 | [`reset_inactivity()`](door-reset_inactivity.md) | Restart the inactivity timer after meaningful activity. |

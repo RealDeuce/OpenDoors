@@ -48,7 +48,7 @@ let mut rest = data.as_slice();
 while !rest.is_empty() {
     let n = d.page_chunk(&mut page, rest)?;
     if n == 0 {
-        match d.pause("More?", false, ReadOptions::default())? {
+        match d.pause("More?", opendoors::PauseOptions::default())? {
             'q' => break,
             '=' => page.rows = 0,
             _ => {}

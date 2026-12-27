@@ -426,22 +426,21 @@ DOOR32 inspection validates the first eleven lines. Trailing lines
 must still fit the text reader's limits of 64 lines and 254 bytes per
 line. By default the account must be a decimal number. Opting in permits
 only an empty field as an alternative. The original ID and number stay
-empty, distinct from `"0"`. The legacy session projects both to numeric zero. Pass `allow_blank_account=True` as a keyword to `inspect`, `detect`, `read` or `find` to opt in.
+empty, distinct from `"0"`. The legacy session projects both to numeric zero. Pass `allow_blank_account=True` as a keyword to `detect`, `read` or `find` to opt in.
 
-`DropRecord.detect(path, expected=None)` is equivalent to `inspect`.
 Use `DropRecord.read(path, format)` for a nonstandard filename and
 `DropRecord.find(directory, order)` to provide a sequence of formats in
 preference order. GAP, Wildcat and DoorWay share the rank of the first
 requested DOOR.SYS layout. Any listed layout can match the contents.
 Only an absent match permits fallback.
 
-`DropRecord.inspect(path, expected=None)` validates a file without
+`DropRecord.detect(path, expected=None)` validates a file without
 initializing a session. Specify a `DropFileFormat` to restrict the source.
 Invalid input raises `ValueError`. Use `record=` on `Door` or
 `Door.from_args` to select the saved caller.
 
 ```python
-record = DropRecord.inspect("DOOR32.SYS", DropFileFormat.DOOR32)
+record = DropRecord.detect("DOOR32.SYS", DropFileFormat.DOOR32)
 account = (record.format, record.number)
 with Door(record=record) as door:
     play(door, account)
@@ -527,11 +526,6 @@ and `system_error: int | None`. Unavailable paths and runtime errors are `None`.
 | `OK = 0` | No failure reported, including skipped updates. |
 | `STALE = 1` | A host record changed or disappeared. |
 | `IO = 2` | Other failure returning the file. |
-
-## writeback_error
-
-Call [`writeback_error()`](Door-writeback_error.md) for the process-wide
-drop-file result after shutdown. It returns an integer or `None`.
 
 ## exit_info
 
@@ -1389,13 +1383,14 @@ See [ownership and exceptions](index.md#ownership-and-errors).
 
 ## TimeBudget
 
+`sampled_at` is the elapsed session time used for this calculation.
 The `remaining` duration is rounded up to seconds. Check `source` before
 interpreting zero as expiration.
 
 ## TimeSource
 
 `UNLIMITED`, `BBS`, `STARTUP`, `HOST` and `DOOR` identify the
-[active limit](Door-effective_time.md).
+[active limit](Door-time_budget.md).
 
 ## TimeRemaining
 

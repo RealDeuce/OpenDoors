@@ -14,7 +14,7 @@ Available on Unix. Pass `true` before initialization to keep OpenDoors from
 blocking, checking or consuming `SIGHUP`. Arrange delivery in the host and
 forward each hangup with [`Door::notify_hangup`](Door-notify_hangup.md).
 The default is `false`. Signal handling leaves the
-[stdio EOF policy](DoorBuilder-disconnect_on_eof.md) unchanged.
+[stdio EOF policy](DoorBuilder-eof_policy.md) unchanged.
 
 ## Return value
 

@@ -4,17 +4,47 @@ Build the library and bindings from the same checkout. These additions are
 under **Unreleased**. The version files still say 6.4.0. An older installed
 library lacks the new entry points.
 
-For the next trial, use SDK revision 7 and the matching library. Compare
-against `423ca907d2b0` with disposable copies of the same caller records.
+For the next trial, use SDK revision 8 and the matching library. Compare
+against `e0ae6cb372cc` with disposable copies of the same caller records.
 Test normal exit and disconnect. Record unexpected changes to both the
 caller transcript and the returned file.
 
+## Updating from SDK revision 7
+
+Revision 8 consolidates operations added during 6.5.0 development. Released
+6.4.0 callers keep their interfaces. Development callers must rebuild the
+native library, headers, binding and application together. Some C symbols
+kept their names while their parameter lists changed. Mixing objects can
+link successfully and still pass the wrong arguments.
+
+Check [`OD_API_REVISION`](../reference/constants/general.md#od_api_revision)
+instead of the four development feature macros. The [installed SDK probe](cpp.md#build-hello)
+also checks `opendoors::api_revision` independently and links a call to
+[od_get_time_budget](../reference/api/od_get_time_budget.md).
+
+| SDK 7 use | SDK 8 migration |
+| --- | --- |
+| Simple or detailed inspection | Use [od_inspect_dropfile](../reference/api/od_inspect_dropfile.md) with a mode and optional diagnostics. Replace the C++ path constructor and Rust or Python `inspect` with `detect`. Go uses `DetectDropFile`. Keep `read` for a known format and `find` for ordered discovery. |
+| C launch query with or without key provenance | [od_get_launch_info](../reference/api/od_get_launch_info.md) takes a fourth output for key presence. Pass `NULL` to omit it. |
+| Integer writeback error | Read the completed writeback diagnostic below and use `code` (Go `Code`). In C the function returns the native code. Pass three null pointers to request only the code. Check availability before interpreting zero. |
+| Effective time or separate clock sample | Use `time_budget()` (Go [TimeBudget](../reference/go/Door-TimeBudget.md)). Read `sampled_at` (Go `SampledAt`) from the same result as the remaining duration and limiting source. C accepts null timestamp outputs. |
+| Styled integer retry | Use [od_read_integer](../reference/api/od_read_integer.md) with final attribute `-1` to inherit. C++ takes an optional final attribute. Go uses `IntOptions.InvalidAttribute` and Rust uses `ReadOptions.invalid_attribute`. Python keeps `invalid_fg`. |
+| Pause variants | Use `PauseOptions` in [Go](../reference/go/Door-Pause.md) and [Rust](../reference/rust/Door-pause.md). Set `Inline` or `inline` to suppress the newline. C++ accepts optional newline and attribute arguments. |
+| Positioned canvas | Use [od_canvas_present](../reference/api/od_canvas_present.md) or `Present` in Go with final column and row. Rust `present` takes a final tuple. Pass zeroes for the upper left. C++ and Python still default to that origin. |
+| Simple or native file lock | [od_lock_file](../reference/api/od_lock_file.md) takes a native path, strategy and optional diagnostic. Windows C paths are wide strings. C++ accepts a filesystem path. Pass the strategy last in Go `LockFile` and `TryLockFile` or Rust `FileLock::acquire` and `try_acquire`. Choose portable for the former default. |
+| Text fitting with or without substitution | Use [FitText](../reference/go/FitText.md) with a replacement byte in Go and [Terminal::fit_text](../reference/rust/Terminal-fit_text.md) with an optional byte in Rust. Pass `0` or `None` respectively to omit unrepresentable characters. |
+| Unix EOF switch | Use [OD_EOF_DISCONNECT](../reference/constants/session.md#od_eof_disconnect) in C, `EOFDisconnect` in Go, or the explicit EOF policy in C++, Rust and Python. Clearing the bit restores connection-dependent handling. |
+
+For this trial keep the same game policies and fixtures. Compare the
+original save keys, caller output, last queued command, shutdown reason
+and returned files. Include an accounting failure during disconnect and
+verify that both outcomes remain visible. Record which source edits were
+necessary and flag any behavior you could only recover with a workaround.
+
 ## Updating from SDK revision 6
 
-Keep existing integer writeback checks if they suffice. To log why a BBS
-update failed, read the diagnostic after shutdown returns. The code agrees
-with the integer query. Check the category to distinguish a stale file
-from an I/O failure. A changed primary can prevent a companion update.
+To log why a BBS update failed, read the diagnostic after shutdown
+returns. Check the category to distinguish a stale file from an I/O failure. A changed primary can prevent a companion update.
 Log the affected path and system error when available. Preserve the
 original shutdown reason alongside the diagnostic.
 
@@ -69,18 +99,11 @@ before changing account policy.
 | BBSGolf32 | Catch ambiguous, inaccessible and malformed companion errors on direct and saved launches. Retry after correction. Try the [SDK probe](cpp.md#build-hello) with an older text.hpp alone. |
 | Potshop | Disconnect after replacing a primary. Check both carrier loss and a nonzero writeback error. Compare direct and inspected startup with identical physical records. |
 
-The [writeback result](../reference/api/od_get_writeback_error.md) is separate
-from the exit reason. It becomes available after accounting, later than the
-exit hook. Zero means no reported failure, including disabled writeback.
-A positive value is a native error code. Preserve both outcomes in logs.
-
-| Language | Query | Pending |
-| --- | --- | --- |
-| C | [`od_get_writeback_error()`](../reference/api/od_get_writeback_error.md) | `-1` |
-| C++ | `door::writeback_error()` | `std::nullopt` |
-| Go | `d.WritebackError()` or `LastWritebackError()` | Second result is false |
-| Rust | `door.writeback_error()` or `opendoors::writeback_error()` | `None` |
-| Python | `door.writeback_error` or `opendoors.writeback_error()` | `None` |
+The [writeback result](../reference/api/od_get_writeback_info.md) is separate
+from the exit reason. The result is pending until shutdown finishes. C
+returns -1, Go returns false for the second value, and C++, Rust and
+Python return an empty optional or `None`. A completed code of zero
+includes intentionally skipped updates.
 
 Legacy line-oriented inspection and writeback use physical file boundaries.
 An embedded byte 0x1A is data. The existing DOORDROP.INI reader retains its own end-of-file rules. Keep records within their line limits.
@@ -142,7 +165,7 @@ interfaces remain available. Two development interfaces have changed.
   USER_NUMBER=42 alone, neither field, and USER_KEY=42 with the same
   number. Expect source IDs "42", "", "42" and key flags false, false,
   true. Check legacy IDs separately. C callers can request the flag
-  alone with [the extended launch query](../reference/api/od_get_launch_info_ex.md).
+  alone with [the launch query](../reference/api/od_get_launch_info.md).
 * **Iron Ox** — on a DOOR32 type-2 socket send `xq` and immediately
   half-close the peer's write side. Poll between reads. Check both keys
   arrive once and automatic carrier loss follows the last key if the
@@ -187,10 +210,9 @@ for an executable in any of these languages.
 
 | Task | C | C++ | Go | Rust | Python |
 | --- | --- | --- | --- | --- | --- |
-| Active source account | [od_get_launch_info_ex](../reference/api/od_get_launch_info_ex.md) | [launch_info](../reference/cpp/door-launch_info.md) | [LaunchInfo](../reference/go/Door-LaunchInfo.md) | [launch_info](../reference/rust/Door-launch_info.md) | [launch_info](../reference/python/Door-launch_info.md) |
+| Active source account | [od_get_launch_info](../reference/api/od_get_launch_info.md) | [launch_info](../reference/cpp/door-launch_info.md) | [LaunchInfo](../reference/go/Door-LaunchInfo.md) | [launch_info](../reference/rust/Door-launch_info.md) | [launch_info](../reference/python/Door-launch_info.md) |
 | Declared transport | [od_get_dropfile_transport](../reference/api/od_get_dropfile_transport.md) | [transport](../reference/cpp/drop_record.md) | [Transport](../reference/go/DropRecord-Transport.md) | [transport](../reference/rust/DropRecord-transport.md) | [transport](../reference/python/types.md#droprecord) |
-| Sampled budget | [od_sample_time](../reference/api/od_sample_time.md) | [sample_time](../reference/cpp/door-sample_time.md) | [SampleTime](../reference/go/Door-SampleTime.md) | [sample_time](../reference/rust/Door-sample_time.md) | [sample_time](../reference/python/Door-sample_time.md) |
-| Styled retry | [od_read_integer_styled](../reference/api/od_read_integer_styled.md) | [read_int_styled](../reference/cpp/door-read_int_styled.md) | [ReadIntStyled](../reference/go/Door-ReadIntStyled.md) | [read_int_styled](../reference/rust/Door-read_int_styled.md) | [read_int](../reference/python/Door-read_int.md) |
+| Sampled budget | [od_get_time_budget](../reference/api/od_get_time_budget.md) | [time_budget](../reference/cpp/door-time_budget.md) | [TimeBudget](../reference/go/Door-TimeBudget.md) | [time_budget](../reference/rust/Door-time_budget.md) | [time_budget](../reference/python/Door-time_budget.md) |
 | Door allowance | [od_set_door_time_limit](../reference/api/od_set_door_time_limit.md) | [set_door_time_limit](../reference/cpp/door-set_door_time_limit.md) | [SetDoorTimeLimit](../reference/go/Door-SetDoorTimeLimit.md) | [set_door_time_limit](../reference/rust/Door-set_door_time_limit.md) | [set_door_time_limit](../reference/python/Door-set_door_time_limit.md) |
 | Line of text | [od_read_prompt](../reference/api/od_read_prompt.md) | [read_line_with](../reference/cpp/door-read_line_with.md) | [ReadLineWith](../reference/go/Door-ReadLineWith.md) | [read_line_with](../reference/rust/Door-read_line_with.md) | [read_line_with](../reference/python/Door-read_line_with.md) |
 | CP437 line | [od_read_prompt](../reference/api/od_read_prompt.md) | [read_cp437](../reference/cpp/door-read_cp437.md) | [ReadCP437](../reference/go/Door-ReadCP437.md) | [read_cp437](../reference/rust/Door-read_cp437.md) | [read_cp437](../reference/python/Door-read_cp437.md) |
@@ -198,9 +220,9 @@ for an executable in any of these languages.
 | Menu default | [od_read_prompt](../reference/api/od_read_prompt.md) | [answer_with](../reference/cpp/door-answer_with.md) | [AnswerWith](../reference/go/Door-AnswerWith.md) | [answer_with](../reference/rust/Door-answer_with.md) | [answer](../reference/python/Door-answer.md) |
 | Bounded integer | [od_read_integer](../reference/api/od_read_integer.md) | [read_int](../reference/cpp/door-read_int.md) | [ReadInt](../reference/go/Door-ReadInt.md) | [read_int](../reference/rust/Door-read_int.md) | [read_int](../reference/python/Door-read_int.md) |
 | Independent lock | [od_lock_file](../reference/api/od_lock_file.md) | [file_lock](../reference/cpp/file_lock.md) | [LockFile](../reference/go/LockFile.md) | [acquire](../reference/rust/FileLock-acquire.md) | [FileLock](../reference/python/types.md#filelock) |
-| Inspect a caller | [od_inspect_dropfile](../reference/api/od_inspect_dropfile.md) | [drop_record](../reference/cpp/drop_record.md) | [InspectDropFile](../reference/go/InspectDropFile.md) | [inspect](../reference/rust/DropRecord-inspect.md) | [DropRecord](../reference/python/types.md#droprecord) |
+| Inspect a caller | [od_inspect_dropfile](../reference/api/od_inspect_dropfile.md) | [drop_record](../reference/cpp/drop_record.md) | [DetectDropFile](../reference/go/DetectDropFile.md) | [detect](../reference/rust/DropRecord-detect.md) | [DropRecord](../reference/python/types.md#droprecord) |
 | Literal color | [od_write_literal](../reference/api/od_write_literal.md) | [print_literal](../reference/cpp/door-print_literal.md) | [PrintLiteral](../reference/go/Door-PrintLiteral.md) | [print_literal](../reference/rust/Door-print_literal.md) | [print](../reference/python/Door-print.md) |
-| Fit text | [od_fit_text](../reference/api/od_fit_text.md) | [fit_text](../reference/cpp/fit_text.md) | [FitText](../reference/go/FitText.md) | [fit_text](../reference/rust/Terminal-fit_text.md) | [fit_text](../reference/python/types.md#fit_text) |
+| Fit text | [CP437](../reference/api/od_fit_text.md) or [UTF-8](../reference/api/od_fit_utf8.md) | [fit_text](../reference/cpp/fit_text.md) | [FitText](../reference/go/FitText.md) | [fit_text](../reference/rust/Terminal-fit_text.md) | [fit_text](../reference/python/types.md#fit_text) |
 | Color support | [od_supports_color](../reference/api/od_supports_color.md) | [supports_color](../reference/cpp/door-supports_color.md) | [SupportsColor](../reference/go/Door-SupportsColor.md) | [supports_color](../reference/rust/Door-supports_color.md) | [supports_color](../reference/python/Door-supports_color.md) |
 | Optional cursor placement | [od_try_set_cursor](../reference/api/od_try_set_cursor.md) | [try_set_cursor](../reference/cpp/door-try_set_cursor.md) | [TrySetCursor](../reference/go/Door-TrySetCursor.md) | [try_set_cursor](../reference/rust/Door-try_set_cursor.md) | [try_set_cursor](../reference/python/Door-try_set_cursor.md) |
 | Cursor support | [od_supports_cursor](../reference/api/od_supports_cursor.md) | [supports_cursor](../reference/cpp/door-supports_cursor.md) | [SupportsCursor](../reference/go/Door-SupportsCursor.md) | [supports_cursor](../reference/rust/Door-supports_cursor.md) | [supports_cursor](../reference/python/Door-supports_cursor.md) |
@@ -317,10 +339,10 @@ answer. Repeat with a Unicode cancel rune. Use the sampled elapsed time
 and budget from the same call for deadline comparisons.
 
 Check that a plain clear after emulated SGR succeeds and sends a form feed.
-Use `budget, at, err := d.SampleTime()` to associate remaining seconds
+Use `budget, err := d.TimeBudget()` and `budget.SampledAt` to associate remaining seconds
 with the session clock, and `d.LaunchInfo()` to get locality and format.
 Check [standalone versus BBS console](../reference/go/Door-LaunchInfo.md#example)
-and [rounded time comparisons](../reference/go/Door-SampleTime.md#example).
+and [rounded time comparisons](../reference/go/Door-TimeBudget.md#example).
 Try a [synchronized disconnect](../reference/python/testing.md#synchronize-a-disconnect)
 during an investigation and verify the interrupted attempt is saved once.
 
@@ -343,7 +365,7 @@ if err := d.SetDoorMessages(&notice, &done); err != nil {
 return d.SetDoorDeadline(allowance, warning)
 ```
 
-Use [EffectiveTime](../reference/go/Door-EffectiveTime.md) to decide
+Use [TimeBudget](../reference/go/Door-TimeBudget.md) to decide
 whether another round will fit. [ClearDoorDeadline](../reference/go/Door-ClearDoorDeadline.md)
 removes the runtime limit. Check `Source` before interpreting a zero
 duration. Test a shorter BBSDEV deadline and a DOORDROP limit in seconds.
@@ -362,7 +384,7 @@ duration. Test a shorter BBSDEV deadline and a DOORDROP limit in seconds.
   preserves the answer, including masked and hidden input. If your
   message moves the cursor, include any needed cursor restoration.
 * Start a `Pager` with the header's line count. In the continuation handler
-  use [PauseWith](../reference/go/Door-PauseWith.md) with `newline=false`
+  use [Pause](../reference/go/Door-Pause.md) with `newline=false`
   for an inline prompt. To accept nonzero control keys and skip extended
   keys, use `ReadChar` with `Controls`. Choose abort, advance or nonstop
   in the game.

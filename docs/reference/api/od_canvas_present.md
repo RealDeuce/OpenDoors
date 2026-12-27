@@ -5,12 +5,16 @@ Present changes to one display.
 ## Synopsis
 
 ```c
-BOOL od_canvas_present(tODCanvas *canvas, tODTerminal *terminal, WORD flags);
+BOOL od_canvas_present(tODCanvas *canvas, tODTerminal *terminal, WORD flags, WORD left, WORD top);
 ```
 
 ## Description
 
-This uses origin (0, 0). See [positioned presentation](od_canvas_present_at.md) to offset the frame.
+The origin is a zero-based column and row, each from 0 to 65535.
+Only the part inside the viewport is painted. A clipped wide glyph
+becomes a blank. Moving the origin repaints the visible cells on this
+destination. The application owns any area left behind. An entirely
+offscreen frame succeeds without writing.
 
 Send changed runs since the last successful frame for this destination.
 Use one target at a time. Select UTF-8, indexed color and wide glyphs
@@ -35,7 +39,7 @@ Invalid targets, unsupported modes or output failures return FALSE.
 ## Example
 
 ```c
-BOOL ok = od_canvas_present(frame, NULL, OD_CANVAS_REMOTE | OD_CANVAS_UTF8);
+BOOL ok = od_canvas_present(frame, NULL, OD_CANVAS_REMOTE | OD_CANVAS_UTF8, 40, 12);
 ```
 
 ## See also

@@ -5,19 +5,22 @@ Pause for any key or wait specifically for Enter.
 ## Synopsis
 
 ```go
-func (d *Door) Pause(message string, enterOnly bool, o ReadOptions) (rune, error)
+func (d *Door) Pause(message string, o PauseOptions) (rune, error)
+
+type PauseOptions struct {
+    EnterOnly, Inline bool
+    Attribute *byte
+    Deadline *time.Duration
+}
 ```
 
 ## Description
 
-Print the literal message, wait and finish with CRLF. Pass an empty message to
-use the built-in prompt. Enter-only mode uses the configured press-key
-message by default. A CR, LF or CRLF counts as one Enter.
-
-Only the absolute session deadline and pending CRLF state apply from
-the read options. Input is silent. The kernel continues servicing the session.
-
-See [PauseWith](Door-PauseWith.md) for inline and colored prompts.
+Pass an empty message for the built-in prompt. By default any key resumes
+and the prompt ends with CRLF. Extended keys return zero. Set `EnterOnly`
+to require Enter. Set `Inline` to omit the newline. An optional PC attribute
+temporarily colors the prompt. Plain terminals ignore it. Use `Deadline`
+for an absolute timeout on the session clock.
 
 ## Return value
 
@@ -31,8 +34,8 @@ Expiry reports `ErrTimeout`. Invalid parameters and session failures are errors.
 ## Example
 
 ```go
-key, err := d.Pause("Continue?", false, od.ReadOptions{})
-if err != nil || key == 'q' { return err }
+gold := byte(14)
+key, err := d.Pause("Continue?", od.PauseOptions{Inline: true, Attribute: &gold})
 ```
 
 ## See also

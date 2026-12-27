@@ -32,7 +32,6 @@ All entries below belong to `Door`. Assign new settings to writable properties. 
 | [`page_sysop()`](Door-page_sysop.md) | Prompt the caller for a reason and request an operator page. |
 | [`Door.notify_hangup()`](Door-notify_hangup.md) | Forward a Unix standard I/O hangup from any thread. |
 | [`exit_info`](Door-exit_info.md) | Saved snapshot, also available after shutdown. |
-| [`Door.writeback_error`](Door-writeback_error.md) | Synchronous drop-file result after automatic or explicit shutdown. |
 | [`Door.writeback_info`](Door-writeback_info.md) | Read the accounting result with file and error details. |
 | [`pause()`](Door-pause.md) | Wait for any key or specifically for Enter. |
 | [`poll_input()`](Door-poll_input.md) | Poll without waiting for the rest of an escape sequence. |
@@ -65,6 +64,7 @@ All entries below belong to `Door`. Assign new settings to writable properties. 
 | [`system`](Door-system.md) | Copy BBS information. The active node cannot change. |
 | [`telnet_binary`](Door-telnet_binary.md) | Effective Telnet BINARY directions and source, or None outside Telnet. |
 | [`terminal`](Door-terminal.md) | Copy the screen size, capabilities and wire encoding. |
+| [`time_budget()`](Door-time_budget.md) | Read the effective remaining time, limiting source and sample timestamp together. |
 | [`time_remaining`](Door-time_remaining.md) | Whole-minute balance or TimeRemaining.AT_MAXIMUM. Assign a timedelta. |
 | [`user`](Door-user.md) | Copy the caller profile. Assign a modified snapshot to update it. |
 | [`with_reservation()`](Door-with_reservation.md) | Call work synchronously under a named ticket, with no door calls. |

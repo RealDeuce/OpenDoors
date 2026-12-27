@@ -202,9 +202,9 @@ modification times or take ownership of any connection.
 | --- | --- | --- |
 | C | [od_inspect_dropfile](../reference/api/od_inspect_dropfile.md) | [od_init_from](../reference/api/od_init_from.md) |
 | C++ | [drop_record](../reference/cpp/drop_record.md) | [open_from](../reference/cpp/door_builder-open_from.md) |
-| Go | [InspectDropFile](../reference/go/InspectDropFile.md) | `ConfigEx.Record` |
-| Rust | [DropRecord::inspect](../reference/rust/DropRecord-inspect.md) | [drop_record](../reference/rust/DoorBuilder-drop_record.md) |
-| Python | [DropRecord.inspect](../reference/python/types.md#droprecord) | `Door(record=record)` |
+| Go | [DetectDropFile](../reference/go/DetectDropFile.md) | `ConfigEx.Record` |
+| Rust | [DropRecord::detect](../reference/rust/DropRecord-detect.md) | [drop_record](../reference/rust/DoorBuilder-drop_record.md) |
+| Python | [DropRecord.detect](../reference/python/types.md#droprecord) | `Door(record=record)` |
 
 ### Validate before opening
 
@@ -271,7 +271,7 @@ filename supplies no node.
 
 | Language | Explicit format | Ordered discovery |
 | --- | --- | --- |
-| C | [OD_DROP_READ](../reference/api/od_inspect_dropfile_ex.md) | [`OD_DROP_SEARCH`](../reference/constants/session.md#od_drop_search) |
+| C | [OD_DROP_READ](../reference/api/od_inspect_dropfile.md) | [`OD_DROP_SEARCH`](../reference/constants/session.md#od_drop_search) |
 | C++ | `drop_record::read` | `drop_record::find` |
 | Go | [ReadDropFile](../reference/go/ReadDropFile.md) | [FindDropFile](../reference/go/FindDropFile.md) |
 | Rust | [DropRecord::read](../reference/rust/DropRecord-read.md) | [DropRecord::find](../reference/rust/DropRecord-find.md) |
@@ -286,7 +286,7 @@ record before startup for original spelling.
 
 A winning directory entry that cannot be opened, even a dangling symlink,
 reports an I/O failure. Only retry discovery for a missing match.
-[Detailed inspection](../reference/api/od_inspect_dropfile_detailed.md)
+[Detailed inspection](../reference/api/od_inspect_dropfile.md)
 returns the selected path and system error when available.
 
 
@@ -296,7 +296,7 @@ can supply both a key and a number. Missing strings are empty. The file
 encoding describes names, independently of the terminal's encoding.
 The original DOOR32 number can reach 2147483647. The historical 16-bit
 number, formatted name and [session ID](../reference/api/od_get_user_id.md)
-remain available after startup. [Active source identity](../reference/api/od_get_launch_info_ex.md)
+remain available after startup. [Active source identity](../reference/api/od_get_launch_info.md)
 also gives the original number without a second read. For example,
 `65578` projects to 42. Keep the existing save key unless migrating data.
 

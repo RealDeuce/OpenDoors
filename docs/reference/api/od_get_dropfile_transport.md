@@ -35,4 +35,4 @@ if(od_get_dropfile_transport(caller, &t) && t.has_baud)
 
 ## See also
 
-[Inspect a caller](od_inspect_dropfile_ex.md)
+[Inspect a caller](od_inspect_dropfile.md)

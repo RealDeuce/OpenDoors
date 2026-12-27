@@ -35,16 +35,16 @@ See the [asyncio example](../../guides/python.md#asyncio).
 
 ### Methods and shutdown properties
 
-Await the methods below. Read the three shutdown properties directly,
+Await the methods below. Read both shutdown properties directly,
 even after the worker exits. Durations are `datetime.timedelta`.
 
 | Method or property | Result and behavior |
 | --- | --- |
 | `user()`, `system()`, `terminal()` | Copy a `User`, `SystemInfo` or `Terminal` snapshot. |
+| [`time_budget()`](Door-time_budget.md) | Read the effective remaining time, limiting source and sample timestamp together. |
 | `connection()`, `time_remaining()`, `inactivity()` | Read the corresponding [caller and clock values](index.md#caller-and-clock). |
 | `elapsed()`, `reset_inactivity()` | Read the session clock or restart its idle timer. |
 | [`door.exit_info`](Door-exit_info.md) | Synchronous property with the shutdown reason. |
-| [`door.writeback_error`](Door-writeback_error.md) | Synchronous property with the native writeback code. |
 | [`door.writeback_info`](Door-writeback_info.md) | Synchronous property with the code, category, affected path and available system error. |
 | [`set_silent(silent)`](Door-set_silent.md) | Await to change silent mode. |
 | `poll()`, `sleep(duration)` | Service the kernel now or delay while the worker continues polling. |

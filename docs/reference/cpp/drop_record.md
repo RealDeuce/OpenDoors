@@ -28,18 +28,10 @@ std::string name_bytes() const &&;
 const std::string& alias_bytes() const &;
 std::string alias_bytes() const &&;
 drop_source source() const;
-explicit drop_record(std::string_view filename, drop_format expected = drop_format::none);
-static drop_record detect(std::string_view path, drop_format expected = drop_format::none);
-static drop_record read(std::string_view path, drop_format format);
-static drop_record find(std::string_view directory, std::span<const drop_format> order);
-static drop_record find(std::string_view directory, std::initializer_list<drop_format> order);
-static drop_record detect(std::string_view path, drop_format expected, drop_options options);
-static drop_record read(std::string_view path, drop_format format, drop_options options);
-static drop_record find(std::string_view directory, std::span<const drop_format> order, drop_options options);
-static drop_record find(std::string_view directory, std::initializer_list<drop_format> order, drop_options options);
-drop_transport transport() const;
-std::optional<std::uintptr_t> handle() const;
-std::optional<std::uint32_t> baud_rate() const;
+static drop_record detect(std::string_view path, drop_format expected = drop_format::none, drop_options options = {});
+static drop_record read(std::string_view path, drop_format format, drop_options options = {});
+static drop_record find(std::string_view directory, std::span<const drop_format> order, drop_options options = {});
+static drop_record find(std::string_view directory, std::initializer_list<drop_format> order, drop_options options = {});
 ```
 
 ## Description
@@ -89,7 +81,7 @@ Accessing the moved-from record or passing it to `open_from` or `run_from`
 raises `errc::invalid_argument` before native initialization. Replace or
 reset it before reuse.
 
-The constructor and factories report inspection failures, including
+The factories report inspection failures, including
 invalid paths, through `drop_error`. Check `path()` and `system_error()`
 for the candidate and any available system error. Its
 `kind()` returns `drop_issue::missing`, `ambiguous`, `mismatch`,
@@ -98,7 +90,7 @@ for the candidate and any available system error. Its
 ## Example
 
 ```cpp
-opendoors::drop_record caller("DOOR32.SYS", opendoors::drop_format::door32);
+auto caller = opendoors::drop_record::detect("DOOR32.SYS", opendoors::drop_format::door32);
 ```
 
 ## See also

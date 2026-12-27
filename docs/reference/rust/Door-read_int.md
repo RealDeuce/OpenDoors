@@ -26,6 +26,9 @@ are independent and both default to off.
 
 Pass `None` to omit the default or the retry message.
 
+Use `ReadOptions::invalid_attribute` for a temporary PC attribute on the retry message.
+Omit it to inherit the current color. Plain terminals receive literal text.
+
 ## Return value
 
 Returns `Some` with the value or `None` on cancellation.
@@ -41,7 +44,5 @@ let price = door.read_int(5..=20, Some(11), Some("Enter 5 to 20. "), ReadOptions
 ```
 
 ## See also
-
-[Styled retry messages](Door-read_int_styled.md)
 
 [`od_read_integer()`](../api/od_read_integer.md)

@@ -5,14 +5,18 @@ Present changes to one display.
 ## Synopsis
 
 ```rust
-pub fn present(&mut self, frame: &mut Canvas, target: Destination, mode: CanvasMode) -> Result<()>
+pub fn present(&mut self, frame: &mut Canvas, target: Destination, mode: CanvasMode, origin: (u16, u16)) -> Result<()>
 ```
 
 Related types · [`Canvas`](types.md#canvas) · [`CanvasMode`](types.md#canvasmode) · [`Destination`](types.md#destination)
 
 ## Description
 
-This uses origin (0, 0). See [positioned presentation](Door-present_at.md) to offset the frame.
+The origin is a zero-based column and row, each from 0 to 65535.
+Only the part inside the viewport is painted. A clipped wide glyph
+becomes a blank. Moving the origin repaints the visible cells on this
+destination. The application owns any area left behind. An entirely
+offscreen frame succeeds without writing.
 
 Send changed runs since the last successful frame for this destination.
 Use one target at a time. Select UTF-8, indexed color and wide glyphs
@@ -33,7 +37,7 @@ Returns an error for invalid options, an unavailable destination or output failu
 ## Example
 
 ```rust
-door.present(&mut frame, opendoors::Destination::Remote, Default::default())?;
+door.present(&mut frame, opendoors::Destination::Remote, Default::default(), (40, 12))?;
 ```
 
 ## See also

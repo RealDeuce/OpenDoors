@@ -1,48 +1,40 @@
 # `Terminal::fit_text` (Rust)
 
-Fit a label to a fixed number of text cells.
+Substitute missing glyphs in a bounded CP437 label.
 
 ## Synopsis
 
 ```rust
-pub fn fit_text(text: &str, cells: usize) -> String
+pub fn fit_text(text: &str, cells: usize, replacement: Option<u8>) -> String
 ```
 
 Related type · [`Terminal`](types.md#terminal)
 
 ## Description
 
-The helper drops C0 controls and DEL, removes leading spaces and keeps
-at most the requested number of CP437 cells. It trims trailing spaces
-from the result. Each printable CP437 byte occupies one cell. Printable
-parts of escape sequences remain visible. Use literal output to avoid
-interpretation of color markup.
-Characters outside CP437 are omitted. The result is ordinary Unicode
-text for use with literal printing.
-
 Compose the 31 decomposed Latin accents representable in CP437 before
 limiting the display width. This covers both spellings of Renée. For
 full Unicode normalization, prepare NFC text in the application.
 Unrepresentable characters and malformed UTF-8 use the replacement
-byte, with zero meaning omit. C0 controls and DEL are always removed.
+byte. Pass `None` or `Some(0)` to omit them. C0 controls and DEL are always removed.
 Leading and trailing ASCII spaces are trimmed. Choose the fallback for
 an empty label according to the caller context. Keep the original ID
 and name for storage.
 
 ## Return value
 
-A string of at most the specified width.
+A Unicode string that fits the requested CP437 cells.
 
 ## Errors
 
-A zero width produces an empty string.
+Zero width yields empty text.
 
 ## Example
 
 ```rust
-let label = opendoors::Terminal::fit_text(user.display_name(), 18);
+let label = opendoors::Terminal::fit_text("Rene\u{301}e", 18, Some(b'?'));
 ```
 
 ## See also
 
-[Native text fitting](../api/od_fit_text.md)
+[Fit UTF-8](../api/od_fit_utf8.md)

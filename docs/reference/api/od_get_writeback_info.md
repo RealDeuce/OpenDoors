@@ -33,9 +33,8 @@ by blindly writing the caller's data over the replacement.
 
 ## Return value
 
-Same as [od_get_writeback_error](od_get_writeback_error.md). The call
-returns -1 while pending and leaves outputs untouched. Zero includes skipped
-updates. A positive native error code indicates failure. Use the category
+The call returns -1 while pending and leaves outputs untouched.
+Zero includes skipped updates. A positive native error code indicates failure. Use the category
 to distinguish failures that share the same code.
 
 ## Errors

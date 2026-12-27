@@ -1,14 +1,14 @@
-# `Door::effective_time` (Rust)
+# `AsyncDoor::time_budget` (Rust)
 
 Query the shortest active time limit.
 
 ## Synopsis
 
 ```rust
-pub fn effective_time(&mut self) -> Result<TimeBudget>
+pub async fn time_budget(&mut self) -> Result<TimeBudget>
 ```
 
-Related type · [`TimeBudget`](types.md#timebudget)
+Related types · [`AsyncDoor`](types.md#asyncdoor) · [`TimeBudget`](types.md#timebudget)
 
 ## Description
 
@@ -26,16 +26,16 @@ the next result.
 
 ## Return value
 
-A TimeBudget containing remaining and source.
+A `TimeBudget` containing `remaining`, `source` and the session timestamp `sampled_at`.
 
 ## Errors
 
-Invalid arguments or session end return an error.
+Errors from the owner are returned to the awaiting task.
 
 ## Example
 
 ```rust
-let budget = door.effective_time()?;
+let budget = door.time_budget().await?;
 ```
 
 ## See also

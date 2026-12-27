@@ -5,21 +5,18 @@ Pause for any key or wait specifically for Enter.
 ## Synopsis
 
 ```rust
-pub fn pause(&mut self, message: &str, enter_only: bool, options: ReadOptions) -> Result<char>
+pub fn pause(&mut self, message: &str, options: PauseOptions) -> Result<char>
 ```
 
-Related type · [`ReadOptions`](types.md#readoptions)
+Related type · [`PauseOptions`](types.md#pauseoptions)
 
 ## Description
 
-Print the literal message, wait and finish with CRLF. Pass an empty message to
-use the built-in prompt. Enter-only mode uses the configured press-key
-message by default. A CR, LF or CRLF counts as one Enter.
-
-Only the absolute session deadline and pending CRLF state apply from
-the read options. Input is silent. The kernel continues servicing the session.
-
-See [pause_with](Door-pause_with.md) for inline and colored prompts.
+Pass an empty message for the built-in prompt. By default any key resumes
+and the prompt ends with CRLF. Extended keys return zero. Set `enter_only`
+to require Enter. Set `inline` to omit the newline. An optional PC attribute
+temporarily colors the prompt. Plain terminals ignore it. Use `read.deadline`
+for an absolute timeout on the session clock.
 
 ## Return value
 
@@ -33,7 +30,7 @@ Expiry reports `Error::Timeout`. Invalid parameters and session failures are err
 ## Example
 
 ```rust
-let key = d.pause("Continue?", false, ReadOptions::default())?;
+let key = d.pause("Continue?", opendoors::PauseOptions { inline: true, attribute: Some(14), ..Default::default() })?;
 ```
 
 ## See also

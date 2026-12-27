@@ -109,8 +109,7 @@ with Door(native_args=sys.argv[1:], on_native_option=options.__setitem__) as doo
 | `wildcat_companions` | Set to `False` to disable automatic Wildcat companions. Read and update the primary DOOR.SYS normally. This applies to both direct and saved startup. |
 | `drop_file_writeback` | Set to `False` to opt in. Leave primary and companion files untouched on exit, including disconnect and timeout. The exit snapshot still includes restored minutes. The application owns any BBS updates. |
 | `initial_rip_clear` | Set to `False` to opt in. Skip only the initial RIP screen clear. Detection, reported capabilities and subsequent output remain enabled. |
-| `eof_policy` | Choose `EofPolicy.DISCONNECT` or `EofPolicy.CONNECTION_DEFAULT`. Supply only one EOF option. |
-| `disconnect_on_eof` | Set to `True` to opt in. On Unix stdio, disconnect after EOF once the input queue and decoder are empty. This applies even in local mode or with carrier detection disabled. It leaves modem detection, session classification and descriptor ownership unchanged. |
+| `eof_policy` | Choose `EofPolicy.DISCONNECT` or `EofPolicy.CONNECTION_DEFAULT`. The default follows the connection type. |
 | `local_stdio` | Set to `True` to opt in. Treat an existing Unix stdio connection as local before registering the session. Keep its stream, numbered port, node and caller. By default EOF leaves the local session active. Inherited descriptors remain open and caller-owned. A DOOR32 type-1 endpoint may be a raw stream socket when the file supplies the connection. Forced ports, explicit socket overrides, Telnet and other platforms are incompatible. |
 | `host_managed_sighup` | Set to `True` on Unix to receive `SIGHUP` yourself. Forward it with [`Door.notify_hangup`](Door-notify_hangup.md). Defaults to `False`. |
 | `features` | Mapping from [Feature](types.md#feature) to Boolean. Startup allows all switches. Only a [subset](Door-set_feature_enabled.md) can change later. |
