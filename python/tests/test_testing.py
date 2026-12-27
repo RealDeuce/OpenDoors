@@ -26,16 +26,21 @@ class Callers(unittest.TestCase):
     def test_half_close_and_doordrop(self):
         from opendoors.testing import Reply
         child = program(r"""
-            from opendoors import Door
+            from opendoors import Door, ExitReason, SessionEnded
             with Door.from_args(silent=True) as d:
                 d.print("ready")
                 assert d.read_char() == "x" and d.read_char() == "q"
-                d.print("saved")
+                # Once the queue drains, another terminal write can service EOF.
+                try:
+                    d.read_char()
+                except SessionEnded:
+                    assert d.exit_info.reason == ExitReason.CARRIER_LOST
+                    print("saved")
         """)
         for fmt in ("bbsdev", "doordrop"):
             result = run_door(child, [(b"ready", Reply(b"xq", half_close=True))], drop_format=fmt)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn(b"saved", result.transcript)
+            self.assertIn(b"saved", result.stdout, result.stderr)
         with self.assertRaises(ValueError):
             run_door(child, [(b"", Reply(b"", half_close=True)), (b"", b"")])
 
@@ -52,11 +57,13 @@ class Callers(unittest.TestCase):
 
     def test_environment_stdio_validation(self):
         child = program("""
-            from opendoors import Door
+            import sys
+            from opendoors import Door, Unsupported
+            expected = Unsupported if sys.platform == "win32" else ValueError
             try:
                 with Door.from_args(silent=True, local_stdio=True):
                     raise AssertionError("admitted socket")
-            except ValueError:
+            except expected:
                 print("rejected")
         """)
         result = run_door(child)
