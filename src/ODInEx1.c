@@ -4122,6 +4122,7 @@ static void ODInitPartTwo(void)
    BOOL bLocalDisplayOff;
 #ifdef ODPLAT_NIX
    BOOL bLocalSession = FALSE;
+   BOOL bImplicitStream;
    BOOL bLockedLocalRate;
    struct termios term;
    struct passwd  *uinfo;
@@ -4279,10 +4280,10 @@ static void ODInitPartTwo(void)
    /* A legacy COM0 caller using implicit stdio is local even on a numbered
     * node. Preserve the stream when selecting the local display below.
     * Explicit connections and launcher transports retain their own policy. */
+   bImplicitStream = !bLauncherSession && !od_control.od_open_handle
+      && !od_control.od_use_socket && !od_control.od_com_method;
    if(od_control.od_info_type != NO_DOOR_FILE && od_control.port == -1
-      && nForcedPort == -1 && !od_control.od_force_local
-      && !bLauncherSession && !od_control.od_open_handle
-      && !od_control.od_use_socket && !od_control.od_com_method)
+      && nForcedPort == -1 && !od_control.od_force_local && bImplicitStream)
    {
       od_control.od_force_local = TRUE;
       od_control.od_com_method = COM_STDIO;
@@ -4304,8 +4305,9 @@ static void ODInitPartTwo(void)
             || (S_ISSOCK(info.st_mode) && (!bDoor32Raw ||
                !od_is_stream_socket(od_control.od_open_handle)));
       }
+      if(bLauncherSession && nLauncherComMethod != kComMethodStdIO)
+         invalid = TRUE;
       if(invalid || od_control.od_use_socket || nForcedPort != -1
-         || (bLauncherSession && nLauncherComMethod != kComMethodStdIO)
          || (od_control.od_com_method && od_control.od_com_method != COM_STDIO))
 #endif
       {

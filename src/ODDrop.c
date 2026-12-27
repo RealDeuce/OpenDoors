@@ -1078,6 +1078,7 @@ ODAPIDEF BOOL ODCALL od_get_dropfile_transport(const tODCaller *caller,
    const char *p;
    DWORD n = 0;
    INT i;
+   BOOL hasEndpoint;
 
    if(!caller || !transport) return FALSE;
    if(!od_get_dropfile_source(caller, &source)) return FALSE;
@@ -1089,14 +1090,17 @@ ODAPIDEF BOOL ODCALL od_get_dropfile_transport(const tODCaller *caller,
          break;
       }
    }
-   if(result.method == OD_TRANSPORT_WINSERIAL ||
-      result.method == OD_TRANSPORT_SOCKET ||
-      result.method == OD_TRANSPORT_TELNET ||
-      result.method == OD_TRANSPORT_HANDLE ||
-      (result.method == OD_TRANSPORT_SERIAL &&
-       (caller->format == DOOR32SYS || caller->format == DOORDROPINI ||
-        caller->format == BBSDEVDRP)))
+   /* Older serial files describe a port, not an inherited handle. */
+   if(result.method == OD_TRANSPORT_SERIAL)
+      hasEndpoint = caller->format == DOOR32SYS || caller->format == DOORDROPINI ||
+         caller->format == BBSDEVDRP;
+   else
+      hasEndpoint = result.method == OD_TRANSPORT_WINSERIAL ||
+         result.method == OD_TRANSPORT_SOCKET || result.method == OD_TRANSPORT_TELNET ||
+         result.method == OD_TRANSPORT_HANDLE;
+   if(hasEndpoint)
       result.has_handle = ODParseOpenHandle(caller->endpoint, &result.handle);
+   *transport = result;
 
    /* Some legacy rate fields are padded or include line settings. Only
     * project a complete decimal field, leaving other spellings available. */
@@ -1116,12 +1120,11 @@ ODAPIDEF BOOL ODCALL od_get_dropfile_transport(const tODCaller *caller,
          while(*p == ' ' || *p == '\t') ++p;
          if(!*p)
          {
-            result.baud = n;
-            result.has_baud = TRUE;
+            transport->baud = n;
+            transport->has_baud = TRUE;
          }
       }
    }
-   *transport = result;
    return TRUE;
 }
 

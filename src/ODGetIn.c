@@ -1082,9 +1082,13 @@ ODAPIDEF INT ODCALL od_read_integer(INT32 *result, INT32 minimum,
    INT32 value;
    DWORD magnitude, limit;
 
-   if(!result || !options || minimum > maximum || attribute < -1 || attribute > 255 ||
-      ((options->flags & OD_READ_DEFAULT)
-       && (options->default_value < minimum || options->default_value > maximum)))
+   if(!result || !options || minimum > maximum || attribute < -1 || attribute > 255)
+   {
+      od_control.od_error = ERR_PARAMETER;
+      return OD_READ_ERROR;
+   }
+   if((options->flags & OD_READ_DEFAULT)
+      && (options->default_value < minimum || options->default_value > maximum))
    {
       od_control.od_error = ERR_PARAMETER;
       return OD_READ_ERROR;
