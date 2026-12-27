@@ -16,6 +16,14 @@ from turbo_generate import turbo_ast_flags  # noqa: E402
 
 
 class TurboShardTests(unittest.TestCase):
+    def test_sdk_batches_preserve_distinct_string_literals(self):
+        scripts = Path(__file__).resolve().parents[2] / "tools" / "turboc"
+        for path in scripts.glob("*.BAT"):
+            with self.subTest(batch=path.name):
+                for line in path.read_text(encoding="ascii").splitlines():
+                    if line.startswith("TCC "):
+                        self.assertNotIn("-d", line.split())
+
     def test_tsr_fixtures_follow_dos16_configuration_scope(self):
         manifest = {"tests": [{
             "source": "sample.c", "function": "sample",
@@ -72,6 +80,10 @@ class TurboShardTests(unittest.TestCase):
             sharded = turbo_compile_batch([("U1234567", "U1234567", 1, model)])
             self.assertIn("-DUT_TURBO_SHARD=1", sharded)
             self.assertNotIn("TCC -ml -S -O", sharded)
+            # Turbo C 2.01 can merge a one-space literal with the middle
+            # of a longer string, losing the terminating NUL.
+            for batch in (compile_batch, sharded, link_batch):
+                self.assertNotIn("-d", batch.split())
             self.assertIn("C:\\SRC\\TRIO", compile_batch)
             self.assertNotIn("-DFEATURE=1", compile_batch)
             self.assertNotIn("-UDISABLED", compile_batch)

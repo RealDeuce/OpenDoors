@@ -37,10 +37,10 @@ def turbo_compile_batch(runs: list[tuple[str, str, int, Path]]) -> str:
         "IF EXIST C:\\UNITCC.OK DEL C:\\UNITCC.OK",
         "IF EXIST C:\\UNITDONE.OK DEL C:\\UNITDONE.OK",
         "CD \\UNITSRC",
-        "TCC -ml -O -G -Z -d -w -c "
+        "TCC -ml -O -G -Z -w -c "
         "-I.;C:\\SRC;C:\\SRC\\TRIO;C:\\TC\\INCLUDE "
         "UT.C >>C:\\TCUNIT.LOG",
-        "TCC -ms -O -G -Z -d -w -eASMFIX.EXE "
+        "TCC -ms -O -G -Z -w -eASMFIX.EXE "
         "-I.;C:\\TC\\INCLUDE -LC:\\TC\\LIB ASMFIX.C "
         ">>C:\\TCUNIT.LOG",
         "IF ERRORLEVEL 1 GOTO ALLDONE",
@@ -62,7 +62,7 @@ def turbo_compile_batch(runs: list[tuple[str, str, int, Path]]) -> str:
             f"DEL C:\\UNITASM\\{stem}.ASM",
             "CD \\UNITSRC",
             "TCC -ml -S "
-            f"{option_text}-d -w "
+            f"{option_text}-w "
             "-I.;C:\\SRC;C:\\SRC\\TRIO;C:\\TC\\INCLUDE "
             "-LC:\\TC\\LIB "
             f"{source_stem}.C "
@@ -105,7 +105,7 @@ def turbo_link_batch(runs: list[tuple[str, str, int, Path]],
         lines.extend([
             f"IF EXIST {stem}.BAD GOTO NEXT{index}",
             "CD \\UNITSRC",
-            "TCC -ml -O -G -Z -d -w -LC:\\TC\\LIB "
+            "TCC -ml -O -G -Z -w -LC:\\TC\\LIB "
             f"-eC:\\UNITOUT\\{stem}.EXE UT.OBJ {stem}.OBJ"
             f"{assembly_object} "
             ">>C:\\TCUNIT.LOG",

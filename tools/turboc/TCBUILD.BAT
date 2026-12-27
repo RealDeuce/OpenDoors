@@ -105,13 +105,13 @@ call C:\TCACTEST.BAT
 if exist C:\TCFAIL.TXT goto failed
 echo.>>C:\TCBUILD.LOG
 echo ==== LINKTEST.C ====>>C:\TCBUILD.LOG
-TCC -ml -O -G -Z -d -w -IC:\SRC;C:\TC\INCLUDE -LC:\OUT;C:\TC\LIB -eC:\OUT\LINKTEST.EXE C:\SRC\LINKTEST.C C:\OUT\ODOORL.LIB >>C:\TCBUILD.LOG
+TCC -ml -O -G -Z -w -IC:\SRC;C:\TC\INCLUDE -LC:\OUT;C:\TC\LIB -eC:\OUT\LINKTEST.EXE C:\SRC\LINKTEST.C C:\OUT\ODOORL.LIB >>C:\TCBUILD.LOG
 if errorlevel 1 goto linkfail
 C:\OUT\LINKTEST.EXE
 if errorlevel 1 goto runfail
 echo.>>C:\TCBUILD.LOG
 echo ==== APITEST.C ====>>C:\TCBUILD.LOG
-TCC -ml -O -G -Z -d -w -IC:\SRC;C:\TC\INCLUDE -LC:\OUT;C:\TC\LIB -eC:\OUT\APITEST.EXE C:\SRC\APITEST.C C:\OUT\ODOORL.LIB >>C:\TCBUILD.LOG
+TCC -ml -O -G -Z -w -IC:\SRC;C:\TC\INCLUDE -LC:\OUT;C:\TC\LIB -eC:\OUT\APITEST.EXE C:\SRC\APITEST.C C:\OUT\ODOORL.LIB >>C:\TCBUILD.LOG
 if errorlevel 1 goto apilinkfail
 C:\OUT\APITEST.EXE
 if errorlevel 1 goto apirunfail
