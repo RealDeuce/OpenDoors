@@ -13,7 +13,7 @@
 namespace opendoors {
 
 // Version of these C++ headers, independent of the selected C SDK.
-inline constexpr unsigned api_revision = 8;
+inline constexpr unsigned api_revision = 9;
 
 enum class writeback_issue { none, stale, io };
 

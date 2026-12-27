@@ -30,10 +30,12 @@ The project follows the compatibility rules in
 
 ### `OD_API_REVISION`
 
-Revision 8 consolidates the development APIs. Rebuild all components
-with matching sources. Check for a value of at least 8 and link
-[the sampled time budget](../api/od_get_time_budget.md) to reject an older
-library with newer headers. See the [C++ probe](../../guides/cpp.md#build-hello)
+Revision 9 updates binding input handling, C++ reader signatures and
+Python selection results. Check for a value of at least 9. Revision 8
+consolidated the development APIs. The two revisions share the native
+calling conventions. Rebuild from matching sources and link
+[the sampled time budget](../api/od_get_time_budget.md) to reject a library
+from before revision 8. See the [C++ probe](../../guides/cpp.md#build-hello)
 for the independent binding check. Use the package version to select a
 release.
 

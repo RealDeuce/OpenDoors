@@ -35,7 +35,7 @@ class Sessions(unittest.TestCase):
     def test_selection(self):
         self.child("""
             import opendoors as od
-            assert od.API_REVISION >= 4
+            assert od.API_REVISION >= 9
             assert od.Geometry(80,25,23,*([od.SizeSource.ASSUMED]*3)).fits(80,24)
             assert not od.Geometry(80,25,23,*([od.SizeSource.ASSUMED]*3)).fits(0,0)
             page = od.Selection(8, False)

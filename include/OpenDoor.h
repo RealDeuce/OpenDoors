@@ -300,7 +300,7 @@ typedef char               BOOL;           /* Boolean value, at least 1 bit. */
 #endif /* !TRUE */
 
 /* Cumulative SDK surface, independent of the release version. */
-#define OD_API_REVISION 8
+#define OD_API_REVISION 9
 
 
 /* ========================================================================= */
