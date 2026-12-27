@@ -185,7 +185,8 @@ int main(int argc, char** argv)
         d.print("close");
         try { d.read_event_for(2s); CHECK(false); }
         catch (const error& e) {
-            CHECK(e.code() == errc::session_ended || e.code() == errc::disconnected);
+            CHECK(e.code() == errc::session_ended);
+            CHECK(d.exit_info() && d.exit_info()->reason == exit_reason::carrier_lost);
         }
     } else {
         for (int i = 0; i < 3; ++i) {

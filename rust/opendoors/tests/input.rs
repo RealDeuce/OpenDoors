@@ -39,7 +39,7 @@ fn child() -> Result<()> {
         assert_eq!(d.read_key()?, Key::Char('q'));
         assert!(matches!(
             d.read_event_timeout(Duration::from_secs(2)),
-            Err(Error::Disconnected | Error::SessionEnded)
+            Err(Error::SessionEnded)
         ));
         assert_eq!(
             opendoors::exit_info().unwrap().reason,
@@ -317,17 +317,27 @@ fn child() -> Result<()> {
             peer.write_all("AéZ\r".as_bytes())?;
             assert_eq!(d.read_line(3)?, "Aé");
         }
-        "lost" => {
+        "lost" | "manual_lost" => {
+            let manual = case == "manual_lost";
+            if manual {
+                d.set_carrier_detection(false)?;
+            }
             let closer = std::thread::spawn(move || {
                 std::thread::sleep(Duration::from_millis(30));
                 drop(peer);
             });
             let result = d.read_event_timeout(Duration::from_secs(1));
             closer.join().unwrap();
-            assert!(
-                matches!(result, Err(Error::Disconnected | Error::SessionEnded)),
-                "{result:?}"
-            );
+            if manual {
+                assert!(matches!(result, Err(Error::Disconnected)), "{result:?}");
+                assert!(d.exit_info().is_none());
+            } else {
+                assert!(matches!(result, Err(Error::SessionEnded)), "{result:?}");
+                assert_eq!(
+                    d.exit_info().unwrap().reason,
+                    opendoors::ExitReason::CarrierLost
+                );
+            }
         }
         _ => unreachable!(),
     }
@@ -347,7 +357,15 @@ fn socket_half_close() {
 #[test]
 fn timed_and_blocking() {
     for case in [
-        "local", "modes", "keys", "time", "utf8", "lossy", "lost", "lines",
+        "local",
+        "modes",
+        "keys",
+        "time",
+        "utf8",
+        "lossy",
+        "lost",
+        "manual_lost",
+        "lines",
     ] {
         let f = Fixture::new(case);
         let mut child = f.command(case);

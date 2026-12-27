@@ -35,7 +35,7 @@ func awaitKey(t *testing.T, d *od.Door) {
 }
 
 func TestInput(t *testing.T) {
-	for _, scenario := range []string{"local", "keys", "lines", "timed", "strict", "replace", "lost", "idle"} {
+	for _, scenario := range []string{"local", "keys", "lines", "timed", "strict", "replace", "lost", "manual_lost", "idle"} {
 		t.Run(scenario, func(t *testing.T) {
 			bbsdev := scenario != "local"
 			isolated(t, "TestInput", scenario, bbsdev, func(t *testing.T) {
@@ -54,7 +54,14 @@ func TestInput(t *testing.T) {
 				if scenario == "idle" {
 					cfg.Inactivity = &od.Inactivity{Timeout: time.Second}
 				}
-				must(t, cfg.Run(func(d *od.Door) error {
+				var setup od.Setup
+				if scenario == "manual_lost" {
+					setup.BeforeInit = func(s *od.Settings) error {
+						s.Options.Disabled |= od.DisableCarrierDetection
+						return nil
+					}
+				}
+				must(t, cfg.RunWith(setup, func(d *od.Door) error {
 					switch scenario {
 					case "local":
 						if _, ok, err := d.PollInput(); ok || err != nil {
@@ -271,10 +278,16 @@ func TestInput(t *testing.T) {
 							scenario == "replace" && (line != "☃" || err != nil) {
 							t.Fatal(line, err)
 						}
-					case "lost":
+					case "lost", "manual_lost":
 						must(t, peer.Close())
-						if _, _, err := d.ReadEventTimeout(time.Second); !errors.Is(err, od.ErrDisconnected) && !errors.Is(err, od.ErrSessionEnded) {
-							t.Fatal(err)
+						_, _, err := d.ReadEventTimeout(time.Second)
+						exit, ended := d.ExitInfo()
+						if scenario == "manual_lost" {
+							if !errors.Is(err, od.ErrDisconnected) || ended {
+								t.Fatal(err, exit, ended)
+							}
+						} else if !errors.Is(err, od.ErrSessionEnded) || !ended || exit.Reason != od.ReasonCarrierLost {
+							t.Fatal(err, exit, ended)
 						}
 					case "idle":
 						if _, _, err := d.ReadEventTimeout(5 * time.Second); !errors.Is(err, od.ErrSessionEnded) {
