@@ -107,7 +107,7 @@ class Discovery(unittest.TestCase):
         self.assertTrue(files)
         for path in files:
             path.write_bytes(b"!<arch>\n")
-        self.check_build("cannot link required OpenDoors transport symbols")
+            self.check_build("cannot link required OpenDoors startup and transport symbols")
 
     def test_wrong_architecture(self):
         cmake = self.prefix / "lib/cmake/OpenDoors/OpenDoorsConfigVersion.cmake"
