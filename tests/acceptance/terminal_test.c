@@ -141,6 +141,12 @@ int main(int argc, char **argv)
 
 #ifdef ODPLAT_NIX
    OD_TEST_CHECK(tcgetattr(fd, &now) == 0);
+#if defined(__APPLE__) && defined(PENDIN)
+   /* Darwin marks pending input for reprocessing on returning to canonical
+    * mode. PENDIN reports kernel state, independent of the saved settings. */
+   now.c_lflag &= ~PENDIN;
+   saved.c_lflag &= ~PENDIN;
+#endif
    if(now.c_lflag != saved.c_lflag)
       fprintf(stderr, "local flags changed from %lx to %lx\n",
          (unsigned long)saved.c_lflag, (unsigned long)now.c_lflag);
