@@ -48,7 +48,9 @@ def turbo_compile_batch(runs: list[tuple[str, str, int, Path]]) -> str:
     ]
     for index, (stem, source_stem, shard, unused_model) in enumerate(runs):
         model = json.loads(unused_model.read_text(encoding="utf-8"))
-        options = []
+        # The optimizer exhausts conventional memory on the instrumented
+        # initializer before it reaches even the first shard's scenarios.
+        options = [] if shard else ["-O", "-G", "-Z"]
         if shard:
             options.append(f"-DUT_TURBO_SHARD={shard}")
         option_text = "".join(value + " " for value in options)
@@ -59,8 +61,8 @@ def turbo_compile_batch(runs: list[tuple[str, str, int, Path]]) -> str:
             f"IF EXIST C:\\UNITASM\\{stem}.ASM "
             f"DEL C:\\UNITASM\\{stem}.ASM",
             "CD \\UNITSRC",
-            "TCC -ml -S -O -G -Z -d -w "
-            f"{option_text}"
+            "TCC -ml -S "
+            f"{option_text}-d -w "
             "-I.;C:\\SRC;C:\\SRC\\TRIO;C:\\TC\\INCLUDE "
             "-LC:\\TC\\LIB "
             f"{source_stem}.C "

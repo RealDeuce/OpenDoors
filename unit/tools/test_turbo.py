@@ -68,7 +68,10 @@ class TurboShardTests(unittest.TestCase):
             runs = [("U1234567", "U1234567", 0, model)]
             compile_batch = turbo_compile_batch(runs)
             link_batch = turbo_link_batch(runs, ["FOSSILTS.COM"])
-            self.assertIn("TCC -ml -S", compile_batch)
+            self.assertIn("TCC -ml -S -O", compile_batch)
+            sharded = turbo_compile_batch([("U1234567", "U1234567", 1, model)])
+            self.assertIn("-DUT_TURBO_SHARD=1", sharded)
+            self.assertNotIn("TCC -ml -S -O", sharded)
             self.assertIn("C:\\SRC\\TRIO", compile_batch)
             self.assertNotIn("-DFEATURE=1", compile_batch)
             self.assertNotIn("-UDISABLED", compile_batch)
