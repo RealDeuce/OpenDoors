@@ -13,7 +13,7 @@ There is no separate C++ binary or package version.
 - [ ] Run `python3 cpp/tools/verify.py` with installed tools and no downloads.
       On MSVC add `--static-mt`. Run `--sanitize` with a supported Clang
       toolchain. Record target, architecture, compiler, standard library,
-      configuration, linkage, warnings and results in [verification](VERIFICATION.md).
+      configuration, linkage, warnings and results with the candidate artifacts.
 - [ ] Review native CI execution on FreeBSD, Linux GCC and Clang, macOS
       Apple Clang, and Windows MSVC and MinGW console builds. Record
       cross-linking separately. Resolve skipped, timed-out and failing

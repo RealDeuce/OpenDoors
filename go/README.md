@@ -117,9 +117,8 @@ wrong architecture. Check imports with the target's `objdump -p`.
 
 ## Maintainers
 
-Run `python3 go/tools/verify.py` from the repository root. The
-[verification record](VERIFICATION.md) lists the installed prerequisites
-for the full rehearsal. [contract.tsv](contract.tsv) groups C names by
+Run `python3 go/tools/verify.py` from the repository root. See the
+[prerequisites](RELEASING.md#prepare-a-candidate) for the full check. [contract.tsv](contract.tsv) groups C names by
 kind, Rust layer, Go treatment and test owner. A native owner delegates
 to the named evidence in the public acceptance contract. The bridge
 checker compares native function calls and control fields with this map.

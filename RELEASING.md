@@ -20,6 +20,10 @@ Pushing either tag also publishes that Go module version immediately,
 even if the GitHub release workflow later fails. Rust and Python registry
 uploads are separate.
 
+Keep verification logs, checksums and platform results with the candidate
+artifacts. In the repository, maintain the steps to reproduce the checks
+and the support limits that apply to the current code.
+
 ## 1. Prepare the release commit
 
 - [ ] Compare the changes since the last final tag against the

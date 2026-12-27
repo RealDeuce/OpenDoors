@@ -10,19 +10,18 @@ no registry credentials.
 ## Prepare a candidate
 
 - [ ] Match the Python distribution version in [Cargo.toml](Cargo.toml)
-  to [VERSION](../VERSION) (`6.4.0`). [pyproject.toml](pyproject.toml) takes
+  to [VERSION](../VERSION). [pyproject.toml](pyproject.toml) takes
   the version from that manifest. The private extension crate stays
   `publish = false`. Check the distribution name `opendoors`, the
   `opendoors._native` module, Python minimum, PyO3 features and metadata.
 - [ ] Use the C sources, both Rust crates and Python extension from the
-  same commit. The published native `v6.3.0` predates required transport
-  APIs. Match the raw crate to [VERSION](../VERSION) and check the safe
+  same commit. Match the raw crate to [VERSION](../VERSION) and check the safe
   crate's dependency floor per the [Cargo checklist](../rust/RELEASING.md).
   Refresh and review both [Python](Cargo.lock) and [Rust](../rust/Cargo.lock)
   lockfiles after version changes. The staged source distribution includes
   both crates, so Python packaging can run before crates.io publication.
 - [ ] Review the [README](README.md), [door guide](../docs/guides/python.md),
-  examples, release notes and [verification record](VERIFICATION.md).
+  examples and release notes.
   Record the commit, versions and intended platforms. Use a fresh output
   directory so files from earlier runs cannot enter this candidate.
 
@@ -64,12 +63,11 @@ environment. Keep this local wheel separate from the eventual upload set.
 
 ## Collect the reviewed files
 
-For 6.4.0, select one `opendoors-6.4.0.tar.gz` source distribution and
-four `opendoors-6.4.0-cp311-abi3-<platform>.whl` files. Use the Linux
+Select one `opendoors-<version>.tar.gz` source distribution and four
+`opendoors-<version>-cp311-abi3-<platform>.whl` files. Use the Linux
 source archive if its payload matches the reviewed staged files and the
 other platforms' source archives. Compare extracted contents when hashes
-differ. The [rehearsal record](VERIFICATION.md#640-wheel-rehearsal)
-explains the observed Windows line endings.
+differ. Check Windows line endings as part of that comparison.
 
 | Target | Required platform tag | Check on each candidate |
 | --- | --- | --- |

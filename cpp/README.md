@@ -49,5 +49,4 @@ For an offline check with an installed compiler, CMake, Python 3 and a
 symbol inspection tool, run `python3 cpp/tools/verify.py` from a full checkout.
 This builds temporary SDKs and applications, runs both linkage modes
 and exercises the other bindings' Python fixtures without building
-those bindings. See [verification](VERIFICATION.md) and the
-[release checklist](RELEASING.md).
+those bindings. See the [release checklist](RELEASING.md).

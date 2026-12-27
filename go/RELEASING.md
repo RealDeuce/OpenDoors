@@ -1,18 +1,12 @@
 # Releasing OpenDoors for Go
 
 Start with the [repository release checklist](../RELEASING.md). Run the
-commands from the repository root in a POSIX shell. Use the reviewed native
-6.4.0 commit for the first Go release. The first module version is `v6.4.0`.
+commands from the repository root in a POSIX shell.
+Build the Go package and native library from the same candidate commit.
 Local preparation and version checks work offline. Review CI separately.
 
-| Item | First candidate |
-| --- | --- |
-| Shared native and Go tag | `v6.4.0` (first RC `v6.4.0-rc1`) |
-| Native ABI | `6.4` |
-| Module declared in [go.mod](../go.mod) | `github.com/RealDeuce/OpenDoors/v6` |
-| Package imported by doors | `github.com/RealDeuce/OpenDoors/v6/go/opendoors` |
-
-The root module includes the canonical C sources.
+Import `github.com/RealDeuce/OpenDoors/v6/go/opendoors` from the module
+declared in [go.mod](../go.mod). The root module includes the canonical C sources.
 [Go's major version rules](https://go.dev/ref/mod#major-version-suffixes)
 require the `/v6` path suffix. Keep `go.mod` at the repository root.
 The `go` directive sets the minimum toolchain version. The native release
@@ -20,10 +14,9 @@ tag supplies the module version.
 
 ## Prepare a candidate
 
-- [ ] Confirm the candidate includes the 6.4 ABI change. The MinGW layout
-  of `tODControl` changed after 6.3.0. Rebuild dependent binaries and keep
-  the SDK headers, import library and runtime together. The Go bridge
-  accepts 6.4.x headers and checks layout and transport symbols.
+- [ ] Check the ABI expected by the Go bridge against the candidate headers,
+  layout and transport symbols. Rebuild dependent binaries and keep the
+  SDK headers, import library and runtime together.
 - [ ] Review the [Go API](opendoors/), [guide](../docs/guides/go.md),
   [contract](contract.tsv), [examples](examples/) and release notes.
   The [version fixture](tools/test_versions.py) and
@@ -36,8 +29,10 @@ tag supplies the module version.
   and review both objects before freezing the commit. The verifier checks
   reproducibility with both MinGW windres tools.
 
-Use the [verification prerequisites](VERIFICATION.md#reproduce-the-checks)
-including the cached Rust dependencies and both MinGW cross-compilers.
+Put the Go toolchain on `PATH`. The standard verifier uses Git, Python 3,
+CMake, Ninja, pkg-config, a C compiler and Go with cgo. The full run below
+also uses Rust with cached dependencies and the i686 and x86_64 MinGW
+toolchains including windres and objdump.
 Stop on any failure. Record the full commit ID and keep it for publication.
 
 ```sh
@@ -67,17 +62,12 @@ Run `python3 go/tools/test_versions.py -v` to repeat just the offline
 routing and resolution tests. The Git fixture uses file-only transport.
 The second check uses a local file proxy and an empty module cache.
 
-| Query | Expected result |
-| --- | --- |
-| Unsuffixed path before the module exists | Git selects `v6.3.0+incompatible` for latest. |
-| Historical `v6.3.0-rc1` and `v6.3.0` | Git resolves both with `+incompatible` on the unsuffixed path and rejects both on `/v6`. |
-| Exact `v6.4.0-rc1` and `v6.4.0` | Git and the local proxy resolve both on `/v6`. Git rejects both on the unsuffixed path. |
-| Latest on `/v6` after the final tag | Git and the local proxy select `v6.4.0`. |
+Check that the Git and proxy fixtures resolve the candidate and final
+tags on the `/v6` module path and reject pre-module tags there. Confirm
+that the unsuffixed import path rejects tags with a `/v6` module declaration.
 
-For the first candidate, request
-`github.com/RealDeuce/OpenDoors/v6/go/opendoors@v6.4.0-rc1` explicitly.
-Before the final tag exists, a direct Git lookup for `@latest` can select
-the older stable `v6.3.0` tag, which lacks a module declaration.
+Request the exact candidate tag when testing a prerelease. A lookup for
+`@latest` can select an earlier stable release.
 
 The [native workflow](../.github/workflows/release.yml) handles the shared
 `v6.*` tags and branch rehearsals.
@@ -88,8 +78,8 @@ Review the **Go bindings** run for the recorded SHA. Run missing jobs on
 the candidate branch before tagging. Check Linux with the race detector,
 macOS and Windows x64. For Windows x86 and the full FreeBSD run, select
 the matching dispatch inputs on trusted builders. Record actual runtime
-results separately from cross-link checks. Check the [verification record](VERIFICATION.md)
-for outstanding platform evidence.
+results separately from cross-link checks. Keep the platform results
+with the candidate artifacts.
 
 ## Publish when authorized
 

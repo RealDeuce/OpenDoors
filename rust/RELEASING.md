@@ -1,17 +1,15 @@
 # Releasing OpenDoors for Cargo
 
-Start with the [repository release checklist](../RELEASING.md). For the
-first publication, pair `opendoors 6.4.0` with `opendoors-sys 6.4.0`
-from the final `v6.4.0` commit. The 6.4 ABI accounts for the MinGW
-control block layout change.
+Start with the [repository release checklist](../RELEASING.md).
+Build `opendoors` and `opendoors-sys` from the same commit and match both
+versions to [VERSION](../VERSION).
 Publication is manual. The CI workflow has read-only repository access
 and contains no publishing step. No registry credentials are needed to
 prepare and test the packages.
 
 ## Prepare a candidate
 
-Use a clean, reviewed revision that includes the native fixes documented
-in [the verification record](VERIFICATION.md). Confirm that the tests pass
+Use a clean, reviewed checkout. Confirm that the tests pass
 on the intended targets. Review the [platform table](README.md#target-and-runtime-coverage)
 and describe any unverified targets explicitly.
 
