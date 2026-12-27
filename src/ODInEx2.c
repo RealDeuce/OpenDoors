@@ -481,18 +481,13 @@ static _Atomic int writebackError = -1;
 static INT writebackError = -1;
 #endif
 
-ODAPIDEF INT ODCALL od_get_writeback_error(void)
-{
-#ifdef ODPLAT_WIN32
-   return (INT)InterlockedCompareExchange(&writebackError, -1, -1);
-#else
-   return writebackError;
-#endif
-}
-
 ODAPIDEF INT ODCALL od_get_writeback_info(const char **path, INT *issue, INT *reason)
 {
-   INT code = od_get_writeback_error();
+#ifdef ODPLAT_WIN32
+   INT code = (INT)InterlockedCompareExchange(&writebackError, -1, -1);
+#else
+   INT code = writebackError;
+#endif
    if(code < 0) return code;
    if(path) *path = writebackPath;
    if(issue) *issue = writebackIssue;

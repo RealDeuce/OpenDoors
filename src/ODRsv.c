@@ -1123,6 +1123,7 @@ static tODFileLock *fileLocks;
  * entire region. A reader needs just one slot. Unix readers can share
  * a slot as well. No participant writes data into the locked region. */
 #define OD_FILE_LOCK_SLOTS 256L
+#ifndef ODPLAT_WIN32
 static tODReserveResult ODFileLockRange(tODFileLock *ticket)
 {
    tODReserveLockResult rc;
@@ -1140,7 +1141,7 @@ static tODReserveResult ODFileLockRange(tODFileLock *ticket)
    return OD_RESERVE_PENDING;
 }
 
-#ifdef ODPLAT_WIN32
+#else
 /* Use a synchronous, non-inheritable wide handle. Portable readers
  * take exclusive slots, native readers share byte zero. */
 static tODReserveResult ODWinLockTry(const tODPathChar *path, BOOL shared,
@@ -1201,6 +1202,7 @@ static tODReserveResult ODWinLockTry(const tODPathChar *path, BOOL shared,
 }
 #endif
 
+#ifndef ODPLAT_WIN32
 static tODReserveResult ODFileLockTry(const char *path, BOOL shared,
    INT strategy, tODFileLock **result, tODLockError *error)
 {
@@ -1256,8 +1258,6 @@ static tODReserveResult ODFileLockTry(const char *path, BOOL shared,
          return OD_RESERVE_ERROR;
       }
    }
-#elif defined(ODPLAT_WIN32)
-   flags |= _O_NOINHERIT;
 #endif
    ticket = (tODFileLock *)malloc(sizeof(*ticket));
    if(!ticket)
@@ -1274,9 +1274,6 @@ static tODReserveResult ODFileLockTry(const char *path, BOOL shared,
    }
    ticket->shared = shared;
    ticket->native = strategy == OD_LOCK_NATIVE;
-#ifdef ODPLAT_WIN32
-   ticket->handle = NULL;
-#endif
 #ifdef ODPLAT_NIX
    if(fstat(ticket->file, &info) != 0)
    {
@@ -1320,8 +1317,10 @@ failed:
    return rc;
 }
 
-static tODReserveResult ODFileLockWait(const char *legacy,
-   const tODPathChar *path, BOOL shared, tODMilliSec timeout, INT strategy,
+#endif
+
+static tODReserveResult ODFileLockWait(const tODPathChar *path,
+   BOOL shared, tODMilliSec timeout, INT strategy,
    tODFileLock **result, tODLockError *error)
 {
    tODReserveResult rc;
@@ -1337,10 +1336,9 @@ static tODReserveResult ODFileLockWait(const char *legacy,
       pthread_mutex_lock(&fileLockMutex);
 #endif
 #ifdef ODPLAT_WIN32
-      if(path) rc = ODWinLockTry(path, shared, strategy, result, error);
-      else rc = ODFileLockTry(legacy, shared, strategy, result, error);
+      rc = ODWinLockTry(path, shared, strategy, result, error);
 #else
-      rc = ODFileLockTry(legacy ? legacy : path, shared, strategy, result, error);
+      rc = ODFileLockTry(path, shared, strategy, result, error);
 #endif
 #ifdef ODPLAT_NIX
       pthread_mutex_unlock(&fileLockMutex);
@@ -1360,17 +1358,7 @@ static tODReserveResult ODFileLockWait(const char *legacy,
    }
 }
 
-ODAPIDEF tODReserveResult ODCALL od_lock_file(const char *path, BOOL shared,
-   tODMilliSec timeout, tODFileLock **result)
-{
-   tODLockError error;
-   if(!result) return OD_RESERVE_ERROR;
-   *result = NULL;
-   if(!path || !*path) return OD_RESERVE_ERROR;
-   return ODFileLockWait(path, NULL, shared, timeout, OD_LOCK_PORTABLE, result, &error);
-}
-
-ODAPIDEF tODReserveResult ODCALL od_lock_file_ex(const tODPathChar *path,
+ODAPIDEF tODReserveResult ODCALL od_lock_file(const tODPathChar *path,
    BOOL shared, tODMilliSec timeout, INT strategy, tODFileLock **result,
    tODLockError *error)
 {
@@ -1385,7 +1373,7 @@ ODAPIDEF tODReserveResult ODCALL od_lock_file_ex(const tODPathChar *path,
 #if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
    if(strategy == OD_LOCK_NATIVE) return OD_RESERVE_ERROR;
 #endif
-   return ODFileLockWait(NULL, path, shared, timeout, strategy, result, error);
+   return ODFileLockWait(path, shared, timeout, strategy, result, error);
 }
 
 ODAPIDEF BOOL ODCALL od_unlock_file(tODFileLock *ticket)
@@ -1407,15 +1395,10 @@ ODAPIDEF BOOL ODCALL od_unlock_file(tODFileLock *ticket)
    *link = ticket->next;
 #endif
 #ifdef ODPLAT_WIN32
-   if(ticket->handle)
-   {
-      ok = UnlockFile(ticket->handle, (DWORD)ticket->slot, 0,
-         ticket->native || ticket->shared ? 1 : OD_FILE_LOCK_SLOTS, 0);
-      if(!CloseHandle(ticket->handle)) ok = FALSE;
-      free(ticket);
-      return ok;
-   }
-#endif
+   ok = UnlockFile(ticket->handle, (DWORD)ticket->slot, 0,
+      ticket->native || ticket->shared ? 1 : OD_FILE_LOCK_SLOTS, 0);
+   if(!CloseHandle(ticket->handle)) ok = FALSE;
+#else
 #ifdef ODPLAT_NIX
    /* A flock is released with the final descriptor. */
    if(ticket->native) ok = TRUE;
@@ -1424,6 +1407,7 @@ ODAPIDEF BOOL ODCALL od_unlock_file(tODFileLock *ticket)
       ok = ODReserveRangeUnlock(ticket->file, ticket->slot,
          ticket->shared ? 1L : OD_FILE_LOCK_SLOTS);
    if(OD_RESERVE_CLOSE(ticket->file) != 0) ok = FALSE;
+#endif
    free(ticket);
 #ifdef ODPLAT_NIX
    pthread_mutex_unlock(&fileLockMutex);

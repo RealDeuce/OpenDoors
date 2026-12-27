@@ -37,7 +37,7 @@ void utm_ODSessionTimeGet(DWORD *s, WORD *ms){*s=100;*ms=850;}
 static void expect(INT kind,DWORD seconds)
 {
    DWORD n=999;
-   UT_ASSERT_EQ_INT(kind,utt_od_sample_time(&n,&at,&ms));
+   UT_ASSERT_EQ_INT(kind,utt_od_get_time_budget(&n,&at,&ms));
    UT_ASSERT_EQ_UINT(seconds,n);
    UT_ASSERT(at==100 && ms==850);
    UT_ASSERT_EQ_INT(0,depth);
@@ -46,12 +46,12 @@ static void exercise(void)
 {
    DWORD n;
    eODLifecycleState = kODLifecycleNeverStarted;
-   UT_ASSERT_EQ_INT(OD_TIME_ERROR,utt_od_sample_time(&n,&at,&ms));
+   UT_ASSERT_EQ_INT(OD_TIME_ERROR,utt_od_get_time_budget(&n,&at,&ms));
    eODLifecycleState = kODLifecycleActive;
    closing=TRUE;
-   UT_ASSERT_EQ_INT(OD_TIME_ERROR,utt_od_sample_time(&n,&at,&ms));
+   UT_ASSERT_EQ_INT(OD_TIME_ERROR,utt_od_get_time_budget(&n,&at,&ms));
    closing=FALSE;
-   UT_ASSERT_EQ_INT(OD_TIME_ERROR,utt_od_sample_time(NULL,NULL,NULL));
+   UT_ASSERT_EQ_INT(OD_TIME_ERROR,utt_od_get_time_budget(NULL,NULL,NULL));
    od_control.user_timelimit=3;
    nNextTimeDeductTime=112;
    expect(OD_TIME_BBS,132);
@@ -71,7 +71,7 @@ static void exercise(void)
    expect(OD_TIME_HOST,0);
    dwTimeLeft=112;
    expect(OD_TIME_HOST,12);
-   UT_ASSERT_EQ_INT(OD_TIME_HOST,utt_od_sample_time(&n,NULL,NULL));
+   UT_ASSERT_EQ_INT(OD_TIME_HOST,utt_od_get_time_budget(&n,NULL,NULL));
    od_control.od_info_type=BBSDEVDRP;
    nBBSDevDeadline=820;
    expect(OD_TIME_STARTUP,12);

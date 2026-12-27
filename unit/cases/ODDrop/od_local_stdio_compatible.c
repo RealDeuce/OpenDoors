@@ -2,7 +2,7 @@
 #define UT_CUSTOM_MOCK_ODLaunchType
 #define UT_CUSTOM_MOCK_ODFileAccessMode
 #define UT_CUSTOM_MOCK_ODBBSDevAbsolutePath
-#define UT_CUSTOM_MOCK_od_inspect_dropfile_ex
+#define UT_CUSTOM_MOCK_od_inspect_dropfile
 #define UT_CUSTOM_MOCK_od_get_dropfile_transport
 #define UT_CUSTOM_MOCK_od_free_dropfile
 static char *bbs, *ini;
@@ -13,7 +13,8 @@ char *utm_getenv(const char *p) {return *p=='B'?bbs:ini;}
 static INT utm_ODLaunchType(const char *p) {return type;}
 BOOL utm_ODFileAccessMode(const char *p,int mode) {return absent;}
 BOOL utm_ODBBSDevAbsolutePath(const char *p) {return !relative;}
-const char * ODCALL utm_od_inspect_dropfile_ex(const char *path,INT mode,const INT *formats,WORD count,const tODCaller **r,INT *category)
+const char * ODCALL utm_od_inspect_dropfile(const char *path,INT mode,const INT *formats,WORD count,const tODCaller **r,INT *category,
+   char *failed, size_t capacity, INT *reason)
 {
    *r=&caller; seen=*formats;
    return invalid?"invalid":NULL;

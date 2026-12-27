@@ -1073,12 +1073,6 @@ invalid:
 }
 
 ODAPIDEF INT ODCALL od_read_integer(INT32 *result, INT32 minimum,
-   INT32 maximum, const char *invalid, const tODReadOptions *options)
-{
-   return od_read_integer_styled(result, minimum, maximum, invalid, options, -1);
-}
-
-ODAPIDEF INT ODCALL od_read_integer_styled(INT32 *result, INT32 minimum,
    INT32 maximum, const char *invalid, const tODReadOptions *options, INT attribute)
 {
    tODReadOptions line;

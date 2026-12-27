@@ -5,7 +5,19 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef _WIN32
+#define LOCK_PATH(name) L##name
+#else
+#define LOCK_PATH(name) name
+#endif
+
 /* The holder and contenders use different participant slots and processes. */
+static const char *DetectCaller(const char *path, INT format, const tODCaller **record)
+{
+   return od_inspect_dropfile(path, OD_DROP_DETECT, &format, 1, record,
+      NULL, NULL, 0, NULL);
+}
+
 static int hold_ticket(void)
 {
    od_control.od_force_local = TRUE;
@@ -65,7 +77,7 @@ int main(int argc, char **argv)
       tODGlyph star = {0x2654,1,14,213,4};
       assert(od_canvas_put(frame,0,0,&star));
       assert(od_canvas_capabilities(frame,t,OD_CANVAS_UTF8)==(OD_CANVAS_AVAILABLE|OD_CANVAS_UTF8));
-      assert(od_canvas_present_at(frame,t,OD_CANVAS_UTF8|OD_CANVAS_INDEXED,4,2));
+      assert(od_canvas_present(frame,t,OD_CANVAS_UTF8|OD_CANVAS_INDEXED,4,2));
       od_canvas_free(frame);
       assert(t && od_terminal_size(t,&w,&h) && w==80 && h==24);
       for(i=0;i<2;++i)
@@ -89,21 +101,21 @@ int main(int argc, char **argv)
 #else
       const tODPathChar *file = "\xce\xa9.lck";
 #endif
-      assert(od_lock_file_ex(file, TRUE, 0, OD_LOCK_NATIVE, &temp, NULL) == OD_RESERVE_ACQUIRED);
+      assert(od_lock_file(file, TRUE, 0, OD_LOCK_NATIVE, &temp, NULL) == OD_RESERVE_ACQUIRED);
       assert(od_unlock_file(temp));
-      assert(od_lock_file("game.lck", TRUE, 0, &held) == OD_RESERVE_ACQUIRED);
+      assert(od_lock_file(LOCK_PATH("game.lck"), TRUE, 0, OD_LOCK_PORTABLE, &held, NULL) == OD_RESERVE_ACQUIRED);
       fputs("ready\n", stderr);
       getchar();
       return 1;
    }
    if(lost)
    {
-      assert(od_lock_file("game.lck", TRUE, 0, &held) == OD_RESERVE_ACQUIRED);
+      assert(od_lock_file(LOCK_PATH("game.lck"), TRUE, 0, OD_LOCK_PORTABLE, &held, NULL) == OD_RESERVE_ACQUIRED);
       assert(od_unlock_file(held));
-      assert(od_lock_file("game.lck", FALSE, 0, &temp) == OD_RESERVE_PENDING && !temp);
-      assert(od_lock_file("game.lck", FALSE, 25, &temp) == OD_RESERVE_PENDING && !temp);
-      assert(od_lock_file("player.lck", FALSE, 0, &held) == OD_RESERVE_ACQUIRED);
-      assert(od_lock_file("scores.lck", FALSE, 0, &other) == OD_RESERVE_ACQUIRED);
+      assert(od_lock_file(LOCK_PATH("game.lck"), FALSE, 0, OD_LOCK_PORTABLE, &temp, NULL) == OD_RESERVE_PENDING && !temp);
+      assert(od_lock_file(LOCK_PATH("game.lck"), FALSE, 25, OD_LOCK_PORTABLE, &temp, NULL) == OD_RESERVE_PENDING && !temp);
+      assert(od_lock_file(LOCK_PATH("player.lck"), FALSE, 0, OD_LOCK_PORTABLE, &held, NULL) == OD_RESERVE_ACQUIRED);
+      assert(od_lock_file(LOCK_PATH("scores.lck"), FALSE, 0, OD_LOCK_PORTABLE, &other, NULL) == OD_RESERVE_ACQUIRED);
    }
    if(!strcmp(scenario, "holder")) return hold_ticket();
    if(!strcmp(scenario, "services"))
@@ -194,7 +206,7 @@ int main(int argc, char **argv)
    {
       const tODCaller *r = NULL;
       int dor = !strcmp(scenario, "dorinfo");
-      assert(!od_inspect_dropfile(argv[1], dor ? DORINFO1 : DOORSYS_GAP, &r));
+      assert(!DetectCaller(argv[1], dor ? DORINFO1 : DOORSYS_GAP, &r));
       assert(od_check_wildcat(r, NULL, TRUE, NULL, 0, NULL) == OD_DROP_OK);
       assert(!strcmp(r->node, dor ? "10" : "7"));
       assert(!strcmp(r->name, dor ? "CaLLeR" : "Caller"));
@@ -208,33 +220,33 @@ int main(int argc, char **argv)
       tODDropSource source;
       tODTransport transport;
       assert(od_local_stdio_compatible(argv[1], TRUE) == (strcmp(scenario, "identity") != 0));
-      assert(od_inspect_dropfile(argv[1], DORINFO1, &caller) && !caller);
+      assert(DetectCaller(argv[1], DORINFO1, &caller) && !caller);
       if(!strcmp(scenario, "identity"))
       {
          INT category;
          INT order[] = {DORINFO1, DOOR32SYS, BBSDEVDRP};
-         const char *why = od_inspect_dropfile(".", NO_DOOR_FILE, &caller);
+         const char *why = DetectCaller(".", NO_DOOR_FILE, &caller);
          assert(why && strstr(why, "ambiguous") && !caller);
-         assert(od_inspect_dropfile_ex("blank.dat", OD_DROP_READ, order + 1, 1, &caller, &category));
+         assert(od_inspect_dropfile("blank.dat", OD_DROP_READ, order + 1, 1, &caller, &category, NULL, 0, NULL));
          assert(category == OD_DROP_INVALID);
-         assert(!od_inspect_dropfile_ex("blank.dat", OD_DROP_READ | OD_DROP_ALLOW_BLANK_ACCOUNT,
-            order + 1, 1, &caller, &category));
+         assert(!od_inspect_dropfile("blank.dat", OD_DROP_READ | OD_DROP_ALLOW_BLANK_ACCOUNT,
+            order + 1, 1, &caller, &category, NULL, 0, NULL));
          assert(!*caller->id && !*caller->number);
          od_free_dropfile(caller);
-         assert(od_inspect_dropfile_ex(".", OD_DROP_SEARCH, order, 1, &caller, &category));
+         assert(od_inspect_dropfile(".", OD_DROP_SEARCH, order, 1, &caller, &category, NULL, 0, NULL));
          assert(category == OD_DROP_MISSING);
          order[0] = BBSDEVDRP;
-         assert(od_inspect_dropfile_ex(".", OD_DROP_SEARCH, order, 2, &caller, &category));
+         assert(od_inspect_dropfile(".", OD_DROP_SEARCH, order, 2, &caller, &category, NULL, 0, NULL));
          assert(category == OD_DROP_INVALID);
          order[0] = DORINFO1;
-         assert(!od_inspect_dropfile_ex(".", OD_DROP_SEARCH, order, 3, &caller, &category));
+         assert(!od_inspect_dropfile(".", OD_DROP_SEARCH, order, 3, &caller, &category, NULL, 0, NULL));
          assert(category == OD_DROP_OK);
          assert(strstr(caller->path, "door32.sys"));
       }
       else
       {
          INT format = !strcmp(scenario, "bbsdev") ? BBSDEVDRP : DOORDROPINI;
-         assert(!od_inspect_dropfile_ex("caller.data", OD_DROP_READ, &format, 1, &caller, NULL));
+         assert(!od_inspect_dropfile("caller.data", OD_DROP_READ, &format, 1, &caller, NULL, NULL, 0, NULL));
          assert(!remove("caller.data"));
       }
       assert(!strcmp(caller->node, "7"));
@@ -310,8 +322,8 @@ int main(int argc, char **argv)
    {
       BOOL local, keyed;
       const char *id, *number;
-      assert(od_get_launch_info(&local, &id, &number) == DOOR32SYS);
-      assert(od_get_launch_info_ex(NULL, NULL, NULL, &keyed) == DOOR32SYS && !keyed);
+      assert(od_get_launch_info(&local, &id, &number, NULL) == DOOR32SYS);
+      assert(od_get_launch_info(NULL, NULL, NULL, &keyed) == DOOR32SYS && !keyed);
       assert(!local && !strcmp(id,"65553") && !strcmp(number,id));
       char utf[]="Rene\314\201e\346\235\216";
       assert(od_fit_utf8(utf,sizeof(utf)-1,6,'?')==6);
@@ -516,25 +528,25 @@ int main(int argc, char **argv)
       assert(c && od_canvas_put(c,0,0,&g));
       g.scalar=0x4e01;g.width=2;
       assert(od_canvas_put(c,1,0,&g));
-      assert(od_canvas_present(c,NULL,style));
-      assert(od_canvas_present(c,NULL,style));
-      assert(od_canvas_present_at(c,NULL,style,40,12));
-      assert(od_canvas_present_at(c,NULL,style,40,12));
-      assert(od_canvas_present_at(c,NULL,style,98,39));
-      assert(od_canvas_present_at(c,NULL,style,65535,65535));
-      assert(od_canvas_present(c,NULL,style));
+      assert(od_canvas_present(c,NULL,style, 0, 0));
+      assert(od_canvas_present(c,NULL,style, 0, 0));
+      assert(od_canvas_present(c,NULL,style,40,12));
+      assert(od_canvas_present(c,NULL,style,40,12));
+      assert(od_canvas_present(c,NULL,style,98,39));
+      assert(od_canvas_present(c,NULL,style,65535,65535));
+      assert(od_canvas_present(c,NULL,style, 0, 0));
       g.scalar='X';g.width=1;
       assert(od_canvas_put(c,1,0,&g));
-      assert(od_canvas_present(c,NULL,style));
+      assert(od_canvas_present(c,NULL,style, 0, 0));
       g.scalar=160;
       assert(od_canvas_put(c,0,0,&g));
-      assert(od_canvas_present(c,NULL,OD_CANVAS_REMOTE));
+      assert(od_canvas_present(c,NULL,OD_CANVAS_REMOTE, 0, 0));
       od_canvas_invalidate(c,FALSE);
-      assert(od_canvas_present(c,NULL,OD_CANVAS_REMOTE));
+      assert(od_canvas_present(c,NULL,OD_CANVAS_REMOTE, 0, 0));
       od_canvas_invalidate(c,TRUE);
-      assert(od_canvas_present(c,NULL,OD_CANVAS_REMOTE));
+      assert(od_canvas_present(c,NULL,OD_CANVAS_REMOTE, 0, 0));
       od_disp("!",1,TRUE);
-      assert(od_canvas_present(c,NULL,OD_CANVAS_REMOTE));
+      assert(od_canvas_present(c,NULL,OD_CANVAS_REMOTE, 0, 0));
       od_canvas_free(c);
    }
    if(!strcmp(scenario,"batch") || !strcmp(scenario,"batch-plain"))
@@ -567,12 +579,12 @@ int main(int argc, char **argv)
    {
       tODReadOptions o = {0};
       INT32 value;
-      assert(od_read_integer_styled(&value, 5, 20, "!", &o, 14) == OD_READ_OK && value == 18);
+      assert(od_read_integer(&value, 5, 20, "!", &o, 14) == OD_READ_OK && value == 18);
       o.default_value = 11;
       o.flags = OD_READ_DEFAULT;
-      assert(od_read_integer(&value, 5, 20, NULL, &o) == OD_READ_OK && value == 11);
+      assert(od_read_integer(&value, 5, 20, NULL, &o, -1) == OD_READ_OK && value == 11);
       o.flags = 0;
-      assert(od_read_integer(&value, -2147483647L-1, 0, NULL, &o) == OD_READ_OK && value == -2147483647L-1);
+      assert(od_read_integer(&value, -2147483647L-1, 0, NULL, &o, -1) == OD_READ_OK && value == -2147483647L-1);
    }
    if(strstr(scenario, "-warning"))
    {
@@ -758,7 +770,7 @@ int main(int argc, char **argv)
       int limit = !strcmp(scenario, "limit");
       DWORD seconds;
       WORD ms;
-      assert(od_effective_time(&seconds) == (limit ? OD_TIME_STARTUP : OD_TIME_HOST));
+      assert(od_get_time_budget(&seconds, NULL, NULL) == (limit ? OD_TIME_STARTUP : OD_TIME_HOST));
       assert(od_set_door_time_limit(10, 0));
       assert(od_clear_door_deadline());
       if(*policy)
@@ -769,7 +781,7 @@ int main(int argc, char **argv)
       }
       else assert(od_set_door_time_limit(limit ? 2 : 10, 1));
       DWORD sample;
-      assert(od_sample_time(&seconds, &sample, &ms) == (limit ? OD_TIME_DOOR : OD_TIME_HOST));
+      assert(od_get_time_budget(&seconds, &sample, &ms) == (limit ? OD_TIME_DOOR : OD_TIME_HOST));
       assert(ms < 1000);
       assert(seconds == (limit ? 2 : 1));
       assert(od_control.user_timelimit == (limit ? 20 : 1));
@@ -827,14 +839,14 @@ int main(int argc, char **argv)
       }
       od_exit(0, FALSE);
    }
-   assert(od_get_writeback_error() == ERR_NONE);
+   assert(od_get_writeback_info(NULL, NULL, NULL) == ERR_NONE);
    assert(od_get_writeback_info(NULL,NULL,NULL) == ERR_NONE);
    info = od_get_exit_info();
    assert(info);
    if(lost)
    {
-      assert(od_lock_file("player.lck", TRUE, 0, &temp) == OD_RESERVE_PENDING);
-      assert(od_lock_file("game.lck", FALSE, 250, &temp) == OD_RESERVE_ACQUIRED);
+      assert(od_lock_file(LOCK_PATH("player.lck"), TRUE, 0, OD_LOCK_PORTABLE, &temp, NULL) == OD_RESERVE_PENDING);
+      assert(od_lock_file(LOCK_PATH("game.lck"), FALSE, 250, OD_LOCK_PORTABLE, &temp, NULL) == OD_RESERVE_ACQUIRED);
       assert(od_unlock_file(temp) && od_unlock_file(other) && od_unlock_file(held));
    }
    fprintf(stderr, "@exit %d|%d|%d|%d|%d%d\n", info->reason, info->errorlevel,

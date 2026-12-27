@@ -38,10 +38,10 @@ static int native_lock(void)
    int pipefd[2], status;
    pid_t child;
    char signal_byte;
-   OD_TEST_CHECK(od_lock_file_ex("missing/path", TRUE, 0, OD_LOCK_PORTABLE,
+   OD_TEST_CHECK(od_lock_file("missing/path", TRUE, 0, OD_LOCK_PORTABLE,
       &reader, &reason)==OD_RESERVE_ERROR);
    OD_TEST_CHECK(reason.code==ENOENT && !strcmp(reason.operation,"open"));
-   OD_TEST_CHECK(od_lock_file_ex(path,TRUE,0,OD_LOCK_NATIVE,&reader,&reason)==OD_RESERVE_ACQUIRED);
+   OD_TEST_CHECK(od_lock_file(path,TRUE,0,OD_LOCK_NATIVE,&reader,&reason)==OD_RESERVE_ACQUIRED);
    OD_TEST_CHECK(pipe(pipefd)==0);
    child=fork();
    OD_TEST_CHECK(child>=0);
@@ -72,14 +72,14 @@ static int native_lock(void)
    close(pipefd[1]);
    OD_TEST_CHECK(read(pipefd[0],&signal_byte,1)==1);
    close(pipefd[0]);
-   status=od_lock_file_ex(path,TRUE,20,OD_LOCK_NATIVE,&reader,&reason);
+   status=od_lock_file(path,TRUE,20,OD_LOCK_NATIVE,&reader,&reason);
    OD_TEST_CHECK(kill(child,SIGKILL)==0);
    OD_TEST_CHECK(status==OD_RESERVE_PENDING);
    OD_TEST_CHECK(waitpid(child,&status,0)==child && WIFSIGNALED(status));
    OD_TEST_CHECK(symlink(path,"alias.lock")==0);
-   OD_TEST_CHECK(od_lock_file_ex("alias.lock",TRUE,0,OD_LOCK_NATIVE,&reader,&reason)==OD_RESERVE_ERROR);
+   OD_TEST_CHECK(od_lock_file("alias.lock",TRUE,0,OD_LOCK_NATIVE,&reader,&reason)==OD_RESERVE_ERROR);
    OD_TEST_CHECK(reason.code!=0 && remove("alias.lock")==0);
-   OD_TEST_CHECK(od_lock_file_ex(path,FALSE,0,OD_LOCK_NATIVE,&writer,&reason)==OD_RESERVE_ACQUIRED);
+   OD_TEST_CHECK(od_lock_file(path,FALSE,0,OD_LOCK_NATIVE,&writer,&reason)==OD_RESERVE_ACQUIRED);
    OD_TEST_CHECK(od_unlock_file(writer) && remove(path)==0);
 #else
    const wchar_t *path = path_native;
@@ -93,12 +93,12 @@ static int native_lock(void)
    sprintf(command, "peer %s", name);
    ready = CreateEventA(NULL, TRUE, FALSE, name);
    OD_TEST_CHECK(ready && GetModuleFileNameA(NULL, program, sizeof(program)));
-   OD_TEST_CHECK(od_lock_file_ex(path,TRUE,0,OD_LOCK_NATIVE,&reader,&reason)==OD_RESERVE_ACQUIRED);
+   OD_TEST_CHECK(od_lock_file(path,TRUE,0,OD_LOCK_NATIVE,&reader,&reason)==OD_RESERVE_ACQUIRED);
    OD_TEST_CHECK(CreateProcessA(program, command, NULL, NULL, FALSE, 0, NULL,
       NULL, &startup, &process));
    OD_TEST_CHECK(WaitForSingleObject(ready, 10000) == WAIT_OBJECT_0);
    OD_TEST_CHECK(od_unlock_file(reader));
-   OD_TEST_CHECK(od_lock_file_ex(path,FALSE,0,OD_LOCK_NATIVE,&writer,&reason)==OD_RESERVE_PENDING);
+   OD_TEST_CHECK(od_lock_file(path,FALSE,0,OD_LOCK_NATIVE,&writer,&reason)==OD_RESERVE_PENDING);
    OD_TEST_CHECK(TerminateProcess(process.hProcess, 1));
    OD_TEST_CHECK(WaitForSingleObject(process.hProcess, 5000) == WAIT_OBJECT_0);
    CloseHandle(process.hThread);
@@ -108,9 +108,9 @@ static int native_lock(void)
       NULL,OPEN_EXISTING,0,NULL);
    OD_TEST_CHECK(file!=INVALID_HANDLE_VALUE);
    OD_TEST_CHECK(LockFile(file,0,0,1,0));
-   OD_TEST_CHECK(od_lock_file_ex(path,TRUE,0,OD_LOCK_NATIVE,&reader,&reason)==OD_RESERVE_PENDING);
+   OD_TEST_CHECK(od_lock_file(path,TRUE,0,OD_LOCK_NATIVE,&reader,&reason)==OD_RESERVE_PENDING);
    OD_TEST_CHECK(CloseHandle(file));
-   OD_TEST_CHECK(od_lock_file_ex(path,FALSE,0,OD_LOCK_NATIVE,&writer,&reason)==OD_RESERVE_ACQUIRED);
+   OD_TEST_CHECK(od_lock_file(path,FALSE,0,OD_LOCK_NATIVE,&writer,&reason)==OD_RESERVE_ACQUIRED);
    OD_TEST_CHECK(od_unlock_file(writer) && DeleteFileW(path));
 #endif
    return 0;
@@ -118,7 +118,7 @@ static int native_lock(void)
 
 int main(int argc, char **argv)
 {
-   const char *path = "ODLOCK.LCK";
+   const tODPathChar path[] = {'O','D','L','O','C','K','.','L','C','K',0};
    tODFileLock *first, *second, *writer;
 #ifdef ODPLAT_WIN32
    if(argc == 2) return peer(argv[1]);
@@ -126,17 +126,17 @@ int main(int argc, char **argv)
    (void)argc;
    (void)argv;
 #endif
-   OD_TEST_CHECK(od_lock_file(path, TRUE, 0, &first) == OD_RESERVE_ACQUIRED);
-   OD_TEST_CHECK(od_lock_file(path, TRUE, 0, &second) == OD_RESERVE_ACQUIRED);
+   OD_TEST_CHECK(od_lock_file(path, TRUE, 0, OD_LOCK_PORTABLE, &first, NULL) == OD_RESERVE_ACQUIRED);
+   OD_TEST_CHECK(od_lock_file(path, TRUE, 0, OD_LOCK_PORTABLE, &second, NULL) == OD_RESERVE_ACQUIRED);
    OD_TEST_CHECK(od_unlock_file(first));
-   OD_TEST_CHECK(od_lock_file(path, FALSE, 15, &writer) == OD_RESERVE_PENDING);
+   OD_TEST_CHECK(od_lock_file(path, FALSE, 15, OD_LOCK_PORTABLE, &writer, NULL) == OD_RESERVE_PENDING);
    OD_TEST_CHECK(writer == NULL);
    OD_TEST_CHECK(od_unlock_file(second));
-   OD_TEST_CHECK(od_lock_file(path, FALSE, 0, &writer) == OD_RESERVE_ACQUIRED);
-   OD_TEST_CHECK(od_lock_file(path, TRUE, 0, &first) == OD_RESERVE_PENDING);
+   OD_TEST_CHECK(od_lock_file(path, FALSE, 0, OD_LOCK_PORTABLE, &writer, NULL) == OD_RESERVE_ACQUIRED);
+   OD_TEST_CHECK(od_lock_file(path, TRUE, 0, OD_LOCK_PORTABLE, &first, NULL) == OD_RESERVE_PENDING);
    OD_TEST_CHECK(od_unlock_file(writer));
    OD_TEST_CHECK(native_lock()==0);
    OD_TEST_CHECK(od_get_exit_info() == NULL);
-   OD_TEST_CHECK(remove(path) == 0);
+   OD_TEST_CHECK(remove("ODLOCK.LCK") == 0);
    return 0;
 }

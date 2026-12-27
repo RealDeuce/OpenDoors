@@ -110,10 +110,7 @@ EXPORTS
    od_set_silent @103
    od_set_door_time_limit @104
    od_read_prompt @105
-   od_read_integer @106
-   od_lock_file @107
    od_unlock_file @108
-   od_inspect_dropfile @109
    od_free_dropfile @110
    od_init_from @111
    od_supports_color @112
@@ -130,19 +127,17 @@ EXPORTS
    od_can_page @123
    od_is_stream_socket @124
    od_get_input_time @125
-   od_inspect_dropfile_ex @126
    od_get_dropfile_source @127
    od_set_door_deadline @128
    od_clear_door_deadline @129
    od_set_door_messages @130
-   od_effective_time @131
    od_finish_page @132
    od_print_batch @133
    od_fit_utf8 @134
    od_select_page @135
    od_physical_size @136
    od_screen_generation @137
-   od_lock_file_ex @138
+   od_lock_file @138
    od_terminal_open @139
    od_terminal_close @140
    od_terminal_size @141
@@ -151,18 +146,15 @@ EXPORTS
    od_canvas_free @144
    od_canvas_put @145
    od_canvas_invalidate @146
-   od_canvas_present @147
-   od_canvas_present_at @148
+   od_canvas_present @148
    od_canvas_capabilities @149
-   od_sample_time @150
-   od_get_launch_info @151
-   od_read_integer_styled @152
+   od_get_time_budget @150
+   od_read_integer @152
    od_get_dropfile_transport @153
    od_try_set_cursor @154
    od_set_input_pending @155
-   od_inspect_dropfile_detailed @156
-   od_get_launch_info_ex @157
+   od_inspect_dropfile @156
+   od_get_launch_info @157
    od_local_stdio_compatible @158
-   od_get_writeback_error @159
    od_check_wildcat @160
    od_get_writeback_info @161

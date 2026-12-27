@@ -1088,12 +1088,7 @@ ODAPIDEF BOOL ODCALL od_set_door_messages(const char *warning, const char *expir
 
 /* Inspect only. No kernel pass, warning, deduction or change to the BBS
  * balance. Resolve whole-second ties in kernel order, host first. */
-ODAPIDEF INT ODCALL od_effective_time(DWORD *seconds)
-{
-   return od_sample_time(seconds, NULL, NULL);
-}
-
-ODAPIDEF INT ODCALL od_sample_time(DWORD *seconds, DWORD *sample_seconds,
+ODAPIDEF INT ODCALL od_get_time_budget(DWORD *seconds, DWORD *sample_seconds,
    WORD *sample_milliseconds)
 {
    DWORD now, left = 0, candidate;

@@ -349,12 +349,7 @@ ODAPIDEF WORD ODCALL od_canvas_capabilities(tODCanvas *c, tODTerminal *t, WORD f
    return ODCanvasTarget(c,t,flags,&width,&height);
 }
 
-ODAPIDEF BOOL ODCALL od_canvas_present(tODCanvas *c, tODTerminal *t, WORD flags)
-{
-   return od_canvas_present_at(c,t,flags,0,0);
-}
-
-ODAPIDEF BOOL ODCALL od_canvas_present_at(tODCanvas *c, tODTerminal *t,
+ODAPIDEF BOOL ODCALL od_canvas_present(tODCanvas *c, tODTerminal *t,
    WORD flags, WORD left, WORD top)
 {
    BOOL remote = (flags & OD_CANVAS_REMOTE) != 0;

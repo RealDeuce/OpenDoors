@@ -10,8 +10,9 @@ static int loaded,released,env;
 static INT code;
 char *utm_getenv(const char *s) {return env?"other":NULL;}
 static INT utm_ODLaunchType(const char *p) {return *p=='D'?DOORSYS_GAP:DOOR32SYS;}
-const char * ODCALL utm_od_inspect_dropfile(const char *p,INT type,const tODCaller **r)
-{if(p[1]=='X') return "file"; *r=&record; return NULL;}
+const char * ODCALL utm_od_inspect_dropfile(const char *p, INT mode, const INT *formats, WORD count,
+   const tODCaller **r, INT *issue, char *failed, size_t capacity, INT *reason)
+{UT_ASSERT(mode==OD_DROP_DETECT && count==1 && *formats==NO_DOOR_FILE); if(p[1]=='X') return "file"; *r=&record; return NULL;}
 void ODCALL utm_od_free_dropfile(const tODCaller *r) { UT_ASSERT_EQ_PTR(&record,r); ++released; }
 void utm_free(void *p) { (void)p; }
 static INT utm_ODLoadWildcat(const char *p,const char *name,tODWildcat *wc,

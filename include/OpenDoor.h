@@ -299,13 +299,8 @@ typedef char               BOOL;           /* Boolean value, at least 1 bit. */
 #define TRUE 1
 #endif /* !TRUE */
 
-/* Test individual SDK capabilities independently of the release version. */
-#define OD_HAS_DROP_INSPECTION 1
-#define OD_HAS_INCREMENTAL_INPUT 1
-#define OD_HAS_TERMINAL_GEOMETRY 1
-#define OD_HAS_FILE_LOCK 1
 /* Cumulative SDK surface, independent of the release version. */
-#define OD_API_REVISION 7
+#define OD_API_REVISION 8
 
 
 /* ========================================================================= */
@@ -788,7 +783,7 @@ typedef char od_check_enum_widths[
 #define OD_EXIT_RETURN_TO_BBS  5
 #define OD_EXIT_DOOR_LIMIT     6
 
-/* Limiting source returned by od_effective_time(). */
+/* Limiting source returned by od_get_time_budget(). */
 #define OD_TIME_ERROR             (-1)
 #define OD_TIME_UNLIMITED         0
 #define OD_TIME_BBS               1
@@ -1437,8 +1432,7 @@ od_control;
  *    od_sleep()              - Yield to other processes
  *    od_get_time()           - Gets elapsed session time
  *    od_is_stream_socket()  - Probes a borrowed inherited handle
- *    od_lock_file_ex()       - Uses native paths with a chosen lock strategy
- *    od_lock_file()          - Acquires a session-independent file lock
+ *    od_lock_file()       - Uses native paths with a chosen lock strategy
  *    od_unlock_file()        - Releases a session-independent file lock
  *    od_reserve_configure()  - Selects a shared reservation registry
  *    od_reserve_request()    - Enters a named reservation queue
@@ -1467,18 +1461,14 @@ ODAPIDEF BYTE ODCALL   od_color_config(char *pszColorDesc);
 ODAPIDEF tODControl *  ODCALL od_control_get(void);
 ODAPIDEF const tODExitInfo * ODCALL od_get_exit_info(void);
 /* -1 until host returns finish, ERR_NONE or the native writeback error. */
-ODAPIDEF INT ODCALL od_get_writeback_error(void);
-/* Same result with optional outputs. The path is owned by OpenDoors. */
+/* All outputs are optional. The path is owned by OpenDoors. */
 ODAPIDEF INT ODCALL od_get_writeback_info(const char **path, INT *issue, INT *reason);
 ODAPIDEF BOOL ODCALL   od_set_door_deadline(DWORD seconds, WORD millis, DWORD warningSeconds);
 ODAPIDEF BOOL ODCALL   od_clear_door_deadline(void);
 ODAPIDEF BOOL ODCALL   od_set_door_messages(const char *warning, const char *expiry);
-ODAPIDEF INT ODCALL    od_effective_time(DWORD *seconds);
-ODAPIDEF INT ODCALL    od_sample_time(DWORD *seconds, DWORD *sample_seconds,
+ODAPIDEF INT ODCALL    od_get_time_budget(DWORD *seconds, DWORD *sample_seconds,
                           WORD *sample_milliseconds);
 ODAPIDEF INT ODCALL    od_get_launch_info(BOOL *local, const char **id,
-                          const char **number);
-ODAPIDEF INT ODCALL    od_get_launch_info_ex(BOOL *local, const char **id,
                           const char **number, BOOL *has_source_key);
 ODAPIDEF BOOL ODCALL   od_set_door_time_limit(DWORD seconds, DWORD warningSeconds);
 ODAPIDEF BOOL ODCALL   od_set_silent(BOOL silent);
@@ -1511,9 +1501,8 @@ ODAPIDEF void ODCALL od_canvas_free(tODCanvas *canvas);
 ODAPIDEF BOOL ODCALL od_canvas_put(tODCanvas *canvas, WORD column, WORD row,
                                    const tODGlyph *glyph);
 ODAPIDEF WORD ODCALL od_canvas_capabilities(tODCanvas *canvas, tODTerminal *terminal, WORD flags);
-ODAPIDEF BOOL ODCALL od_canvas_present_at(tODCanvas *canvas, tODTerminal *terminal,
+ODAPIDEF BOOL ODCALL od_canvas_present(tODCanvas *canvas, tODTerminal *terminal,
                             WORD flags, WORD left, WORD top);
-ODAPIDEF BOOL ODCALL od_canvas_present(tODCanvas *canvas, tODTerminal *terminal, WORD flags);
 ODAPIDEF void ODCALL od_canvas_invalidate(tODCanvas *canvas, BOOL remote);
 ODAPIDEF tODTerminal * ODCALL od_terminal_open(void);
 ODAPIDEF INT ODCALL    od_terminal_poll(tODTerminal *terminal, DWORD *key, BOOL *extended);
@@ -1570,12 +1559,7 @@ ODAPIDEF BOOL ODCALL   od_gettext(INT nLeft, INT nTop, INT nRight,
 ODAPIDEF char ODCALL   od_hotkey_menu(char *pszFileName, char *pszHotKeys,
                           BOOL bWait);
 ODAPIDEF void ODCALL   od_init(void);
-ODAPIDEF const char * ODCALL od_inspect_dropfile(const char *path,
-                          INT format, const tODCaller **result);
-ODAPIDEF const char * ODCALL od_inspect_dropfile_ex(const char *path, INT mode,
-                          const INT *formats, WORD count,
-                          const tODCaller **result, INT *category);
-ODAPIDEF const char * ODCALL od_inspect_dropfile_detailed(const char *path, INT mode,
+ODAPIDEF const char * ODCALL od_inspect_dropfile(const char *path, INT mode,
                           const INT *formats, WORD count, const tODCaller **result,
                           INT *category, char *failed, size_t capacity, INT *reason);
 ODAPIDEF BOOL ODCALL   od_get_dropfile_source(const tODCaller *caller,
@@ -1597,12 +1581,9 @@ ODAPIDEF INT ODCALL    od_select_page(DWORD *index, const char *const *items,
                           const tODReadOptions *options);
 ODAPIDEF INT ODCALL    od_select(WORD *index, const char *const *items,
                           WORD count, WORD page_size, const tODReadOptions *options);
-ODAPIDEF INT ODCALL    od_read_integer_styled(INT32 *result, INT32 minimum,
-                          INT32 maximum, const char *invalid,
-                          const tODReadOptions *options, INT attribute);
 ODAPIDEF INT ODCALL    od_read_integer(INT32 *result, INT32 minimum,
                           INT32 maximum, const char *invalid,
-                          const tODReadOptions *options);
+                          const tODReadOptions *options, INT attribute);
 ODAPIDEF INT ODCALL    od_read_prompt(char *buffer, WORD size,
                           const char *choices, const tODReadOptions *options);
 ODAPIDEF void ODCALL   od_input_str(char *pszInput, INT nMaxLength,
@@ -1629,11 +1610,9 @@ ODAPIDEF void ODCALL   od_putch(char chToDisplay);
 ODAPIDEF BOOL ODCALL   od_puttext(INT nLeft, INT nTop, INT nRight,
                           INT nBottom, void *pBlock);
 ODAPIDEF void ODCALL   od_repeat(char chValue, BYTE btTimes);
-ODAPIDEF tODReserveResult ODCALL od_lock_file_ex(const tODPathChar *path, BOOL shared,
+ODAPIDEF tODReserveResult ODCALL od_lock_file(const tODPathChar *path, BOOL shared,
                           tODMilliSec timeout, INT strategy, tODFileLock **result,
                           tODLockError *error);
-ODAPIDEF tODReserveResult ODCALL od_lock_file(const char *path, BOOL shared,
-                          tODMilliSec timeout, tODFileLock **result);
 ODAPIDEF BOOL ODCALL   od_unlock_file(tODFileLock *ticket);
 ODAPIDEF BOOL ODCALL   od_reserve_configure(const char *pszPath);
 ODAPIDEF BOOL ODCALL   od_reserve_request(const char *pszName);

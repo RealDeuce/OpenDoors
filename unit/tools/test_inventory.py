@@ -169,7 +169,7 @@ void second(void) { }
             "ODGetInputWaitUntil", "ODSequenceRecent", "ODTerminalKey", "ODGetInputCore",
             "ODReadInput", "od_get_input_time", "od_poll_input", "od_get_input",
             "od_get_input_until", "ODPromptEncode", "ODPromptChoice", "ODPromptExcess",
-            "od_read_prompt", "od_read_integer", "od_read_integer_styled", "ODLongestFullCode",
+            "od_read_prompt", "od_read_integer", "ODLongestFullCode",
             "ODHaveStartOfSequence", "ODGetCodeIfLongest", "ODShiftSeq",
             "od_pause", "od_select_page", "od_select",
         ])

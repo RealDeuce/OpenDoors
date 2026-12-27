@@ -6,6 +6,12 @@
 #include <unistd.h>
 #endif
 
+static const char *DetectCaller(const char *path, INT format, const tODCaller **record)
+{
+   return od_inspect_dropfile(path, OD_DROP_DETECT, &format, 1, record,
+      NULL, NULL, 0, NULL);
+}
+
 static int WriteLines(const char *name, const char *const *lines, size_t count)
 {
    FILE *file;
@@ -44,7 +50,7 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
       int i;
       for(i = 0; i < 2; ++i)
       {
-         if(od_inspect_dropfile_ex(".", OD_DROP_SEARCH, order, 2, &picked, NULL))
+         if(od_inspect_dropfile(".", OD_DROP_SEARCH, order, 2, &picked, NULL, NULL, 0, NULL))
             return 0;
          if(picked->format != type) return 0;
          od_free_dropfile(picked);
@@ -56,7 +62,7 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
    if(inspect)
    {
       const tODCaller *record;
-      const char *issue = od_inspect_dropfile(name, type, &record);
+      const char *issue = DetectCaller(name, type, &record);
       if(issue)
       {
          fprintf(stderr, "%s: inspection failed on %s\n", name, issue);
@@ -90,8 +96,8 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
    {
       const char *account;
       BOOL keyed;
-      if(od_get_launch_info(NULL,NULL,&account) != type ||
-         od_get_launch_info_ex(NULL,NULL,NULL,&keyed) != type || keyed ||
+      if(od_get_launch_info(NULL,NULL,&account, NULL) != type ||
+         od_get_launch_info(NULL,NULL,NULL,&keyed) != type || keyed ||
          strcmp(account,padded) || od_control.user_num != 17)
       {
          fprintf(stderr,"padded 17 became %u\n",od_control.user_num);
@@ -118,7 +124,7 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
    if(type == DOORSYS_DRWY)
    {
       const tODCaller *written;
-      if(od_inspect_dropfile(name, type, &written)) return 0;
+      if(DetectCaller(name, type, &written)) return 0;
       if(strcmp(written->connection, "local") ||
          (doorway_marker && strcmp(written->endpoint, "-1"))) return 0;
       od_free_dropfile(written);
@@ -127,7 +133,7 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
    {
       const tODCaller *written;
       tODDropSource source;
-      const char *issue = od_inspect_dropfile(name, type, &written);
+      const char *issue = DetectCaller(name, type, &written);
       if(issue)
       {
          fprintf(stderr, "%s: reinspection failed on %s\n", name, issue);
@@ -143,7 +149,7 @@ static int RunDropFile(const char *name, BYTE type, const char *user,
       const tODCaller *written;
       const char *expected = *padded ? padded : type == TRIBBSSYS ? "65536" :
          type == CHAINTXT ? "00017" : "65578";
-      if(od_inspect_dropfile(name, type, &written)) return 0;
+      if(DetectCaller(name, type, &written)) return 0;
       if(strcmp(written->number, expected))
       {
          fprintf(stderr, "%s: account %s became %s\n", name, expected, written->number);
@@ -442,7 +448,7 @@ static int TestDoor32(void)
    {
       copy[2] = rates[i];
       if(!WriteLines("door32.sys",copy,11) ||
-         od_inspect_dropfile("door32.sys", DOOR32SYS, &record) ||
+         DetectCaller("door32.sys", DOOR32SYS, &record) ||
          remove("door32.sys") || !od_get_dropfile_source(record, &source) ||
          !od_get_dropfile_transport(record, &transport) ||
          transport.method != OD_TRANSPORT_LOCAL || transport.has_handle ||
@@ -454,16 +460,16 @@ static int TestDoor32(void)
    memcpy(copy,lines,sizeof(copy));
    if(*padded) copy[4] = padded;
    if(!WriteLines("door32.sys", copy, 11)) return 0;
-   if(od_inspect_dropfile("door32.sys", DOOR32SYS, &record)) return 0;
+   if(DetectCaller("door32.sys", DOOR32SYS, &record)) return 0;
    if(strcmp(record->number, copy[4]) || strcmp(record->alias, "Fixture Alias"))
       return 0;
    od_free_dropfile(record);
    {
       INT format = DOOR32SYS, category;
-      if(!od_inspect_dropfile_ex("door32.sys", OD_DROP_SEARCH, &format, 1,
-            &record,&category) || category != OD_DROP_IO) return 0;
-      if(!od_inspect_dropfile_ex("absent.dir", OD_DROP_SEARCH, &format, 1,
-            &record,&category) || category != OD_DROP_MISSING) return 0;
+      if(!od_inspect_dropfile("door32.sys", OD_DROP_SEARCH, &format, 1,
+            &record,&category, NULL, 0, NULL) || category != OD_DROP_IO) return 0;
+      if(!od_inspect_dropfile("absent.dir", OD_DROP_SEARCH, &format, 1,
+            &record,&category, NULL, 0, NULL) || category != OD_DROP_MISSING) return 0;
    }
 #ifdef ODPLAT_NIX
    {
@@ -482,7 +488,7 @@ static int TestDoor32(void)
       probe = fopen("BBSDEV.DRP", "r");
       readable = probe != NULL;
       if(probe) fclose(probe);
-      issue = od_inspect_dropfile_ex(".", OD_DROP_SEARCH, order, 2, &record, &category);
+      issue = od_inspect_dropfile(".", OD_DROP_SEARCH, order, 2, &record, &category, NULL, 0, NULL);
       if(remove("BBSDEV.DRP")) return 0;
       if(readable ? (issue || record->format != BBSDEVDRP) :
          (!issue || category != OD_DROP_IO)) return 0;
@@ -493,7 +499,7 @@ static int TestDoor32(void)
       probe = fopen("BBSDEV.DRP","r");
       readable = probe != NULL;
       if(probe) fclose(probe);
-      issue = od_inspect_dropfile_ex(".", OD_DROP_SEARCH, order, 2, &record, &category);
+      issue = od_inspect_dropfile(".", OD_DROP_SEARCH, order, 2, &record, &category, NULL, 0, NULL);
       if(chmod("private",0700) || remove("BBSDEV.DRP") ||
          remove("private/record") || rmdir("private")) return 0;
       if(readable ? (issue || record->format != BBSDEVDRP) :
@@ -669,7 +675,7 @@ static int TestWidths(char **argv)
    strcpy(od_control.info_path, path);
    if(!strcmp(argv[2], "saved"))
    {
-      if(od_inspect_dropfile(path, NO_DOOR_FILE, &record)) return 0;
+      if(DetectCaller(path, NO_DOOR_FILE, &record)) return 0;
       if(strcmp(name, record->name) || strcmp(alias, record->alias)) return 0;
       od_init_from(record);
       od_free_dropfile(record);

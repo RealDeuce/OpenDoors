@@ -1617,12 +1617,6 @@ finished:
 /* The active legacy ID still uses the projected WORD. Return the
  * independent spelling captured before normalization or caller edits. */
 ODAPIDEF INT ODCALL od_get_launch_info(BOOL *local, const char **id,
-   const char **number)
-{
-   return od_get_launch_info_ex(local, id, number, NULL);
-}
-
-ODAPIDEF INT ODCALL od_get_launch_info_ex(BOOL *local, const char **id,
    const char **number, BOOL *has_source_key)
 {
    BOOL keyed;

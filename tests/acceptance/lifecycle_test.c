@@ -8,7 +8,7 @@ static int sleep_kernel_calls;
 static void ODCALLBACK BeforeExit(void)
 {
    if(od_get_writeback_info(NULL,NULL,NULL) != -1) ++before_exit_calls;
-   if(od_get_writeback_error() != -1) ++before_exit_calls;
+   if(od_get_writeback_info(NULL, NULL, NULL) != -1) ++before_exit_calls;
    observed = od_get_exit_info();
    ++before_exit_calls;
    od_control.od_noexit = TRUE;
@@ -110,7 +110,7 @@ int main(int argc, char **argv)
       BOOL original = od_control.od_silent_mode;
       OD_TEST_CHECK(od_set_door_messages("Time: 10%", "Done"));
       OD_TEST_CHECK(od_set_door_deadline(30, 500, 3));
-      OD_TEST_CHECK(od_effective_time(&seconds) == OD_TIME_DOOR && seconds <= 31);
+      OD_TEST_CHECK(od_get_time_budget(&seconds, NULL, NULL) == OD_TIME_DOOR && seconds <= 31);
       OD_TEST_CHECK(od_clear_door_deadline());
       OD_TEST_CHECK(od_set_door_messages(NULL, NULL));
       OD_TEST_CHECK(od_set_door_time_limit(60, 10));
@@ -169,7 +169,7 @@ int main(int argc, char **argv)
    }
    OD_TEST_CHECK(kernel_exit_calls == 1);
    OD_TEST_CHECK(before_exit_calls == 1);
-   OD_TEST_CHECK(od_get_writeback_error() == ERR_NONE);
+   OD_TEST_CHECK(od_get_writeback_info(NULL, NULL, NULL) == ERR_NONE);
    OD_TEST_CHECK(observed != NULL && observed == od_get_exit_info());
    OD_TEST_CHECK(observed->reason == OD_EXIT_EXPLICIT && observed->errorlevel == 23);
    OD_TEST_CHECK(!observed->hangup && observed->ansi && !observed->rip);

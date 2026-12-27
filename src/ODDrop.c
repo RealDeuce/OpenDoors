@@ -1134,19 +1134,7 @@ ODAPIDEF void ODCALL od_free_dropfile(const tODCaller *caller)
    free(launch);
 }
 
-ODAPIDEF const char * ODCALL od_inspect_dropfile(const char *path,
-   INT format, const tODCaller **result)
-{
-   return od_inspect_dropfile_ex(path, OD_DROP_DETECT, &format, 1, result, NULL);
-}
-
-ODAPIDEF const char * ODCALL od_inspect_dropfile_ex(const char *path, INT mode,
-   const INT *formats, WORD count, const tODCaller **result, INT *category)
-{
-   return od_inspect_dropfile_detailed(path,mode,formats,count,result,category,NULL,0,NULL);
-}
-
-ODAPIDEF const char * ODCALL od_inspect_dropfile_detailed(const char *path, INT mode,
+ODAPIDEF const char * ODCALL od_inspect_dropfile(const char *path, INT mode,
    const INT *formats, WORD count, const tODCaller **result, INT *category,
    char *failed, size_t capacity, INT *reason)
 {
@@ -1323,8 +1311,8 @@ ODAPIDEF BOOL ODCALL od_local_stdio_compatible(const char *path, BOOL explicitPa
       }
    }
    if(!path || !*path) return TRUE;
-   if(od_inspect_dropfile_ex(path,mode | OD_DROP_ALLOW_BLANK_ACCOUNT,
-      &format,1,&caller,NULL)) return format == NO_DOOR_FILE;
+   if(od_inspect_dropfile(path,mode | OD_DROP_ALLOW_BLANK_ACCOUNT,
+      &format,1,&caller,NULL,NULL,0,NULL)) return format == NO_DOOR_FILE;
    ok = od_get_dropfile_transport(caller,&transport) &&
       transport.method != OD_TRANSPORT_SOCKET && transport.method != OD_TRANSPORT_TELNET;
    od_free_dropfile(caller);
@@ -1568,13 +1556,14 @@ ODAPIDEF INT ODCALL od_check_wildcat(const tODCaller *caller, const char *path,
    const tODCaller *owned = NULL;
    tODWildcat wc = {0};
    tODHostImage image = {0};
-   INT status = OD_DROP_OK, why = 0;
+   INT status = OD_DROP_OK, why = 0, format = NO_DOOR_FILE;
    if(failed && capacity) failed[0] = 0;
    if(!caller)
    {
       if(!path || ODLaunchType(path) != DOORSYS_GAP ||
          (!explicitPath && getenv("BBSDEV_DRP")) ||
-         od_inspect_dropfile(path,NO_DOOR_FILE,&owned))
+         od_inspect_dropfile(path, OD_DROP_DETECT, &format, 1, &owned,
+            NULL, NULL, 0, NULL))
       {
          if(reason) *reason = 0;
          return OD_DROP_OK;

@@ -1,14 +1,19 @@
 #define UT_CUSTOM_MOCK_free
-#define UT_CUSTOM_MOCK_ODReserveRangeUnlock
+
 static tODFileLock ticket;
-static int frees, closes, close_result;
+static int frees;
+#ifndef ODPLAT_WIN32
+#define UT_CUSTOM_MOCK_ODReserveRangeUnlock
+static int closes, close_result;
 static BOOL unlock_ok;
 
+#endif
 void utm_free(void *ptr)
 {
    UT_ASSERT(ptr == &ticket);
    ++frees;
 }
+#ifndef ODPLAT_WIN32
 BOOL utm_ODReserveRangeUnlock(int fd,long start,long length)
 {
    UT_ASSERT_EQ_INT(12,fd);
@@ -23,6 +28,7 @@ static int depth;
 int utm_pthread_mutex_lock(pthread_mutex_t *m) { ++depth; return 0; }
 int utm_pthread_mutex_unlock(pthread_mutex_t *m) { --depth; return 0; }
 #endif
+#endif
 #ifdef ODPLAT_WIN32
 #define UT_CUSTOM_MOCK_UnlockFile
 #define UT_CUSTOM_MOCK_CloseHandle
@@ -34,17 +40,15 @@ BOOL WINAPI utm_UnlockFile(HANDLE h,DWORD lo,DWORD hi,DWORD len,DWORD upper)
    return TRUE;
 }
 BOOL WINAPI utm_CloseHandle(HANDLE h) {return win_ok;}
-#define UT_CUSTOM_MOCK__close
-int utm__close(int fd)
 #else
 #define UT_CUSTOM_MOCK_close
 int utm_close(int fd)
-#endif
 {
    UT_ASSERT_EQ_INT(12,fd);
    ++closes;
    return close_result;
 }
+#endif
 static void release(void)
 {
 #ifdef ODPLAT_NIX
@@ -59,6 +63,7 @@ static void release(void)
    UT_ASSERT_EQ_INT(0,depth);
 #endif
    UT_ASSERT(!utt_od_unlock_file(NULL));
+#ifndef ODPLAT_WIN32
    ticket.file = 12;
    ticket.shared = TRUE;
    ticket.slot = 5;
@@ -87,7 +92,8 @@ static void release(void)
    ticket.native=TRUE; ticket.refs=1;
    fileLocks=&ticket; close_result=0; unlock_ok=FALSE;
    UT_ASSERT(utt_od_unlock_file(&ticket));
-#elif defined(ODPLAT_WIN32)
+#endif
+#else
    ticket.handle=(HANDLE)1;
    win_ok=TRUE;
    ticket.shared=FALSE; ticket.native=TRUE;

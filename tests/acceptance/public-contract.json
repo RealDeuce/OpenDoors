@@ -3610,58 +3610,6 @@
     },
     {
       "kind": "constant",
-      "name": "OD_HAS_DROP_INSPECTION",
-      "platforms": [
-        "windows",
-        "unix",
-        "dos16",
-        "dos32"
-      ],
-      "evidence": [
-        "surface.constants"
-      ]
-    },
-    {
-      "kind": "constant",
-      "name": "OD_HAS_FILE_LOCK",
-      "platforms": [
-        "windows",
-        "unix",
-        "dos16",
-        "dos32"
-      ],
-      "evidence": [
-        "surface.constants"
-      ]
-    },
-    {
-      "kind": "constant",
-      "name": "OD_HAS_INCREMENTAL_INPUT",
-      "platforms": [
-        "windows",
-        "unix",
-        "dos16",
-        "dos32"
-      ],
-      "evidence": [
-        "surface.constants"
-      ]
-    },
-    {
-      "kind": "constant",
-      "name": "OD_HAS_TERMINAL_GEOMETRY",
-      "platforms": [
-        "windows",
-        "unix",
-        "dos16",
-        "dos32"
-      ],
-      "evidence": [
-        "surface.constants"
-      ]
-    },
-    {
-      "kind": "constant",
       "name": "OD_IMPORT",
       "platforms": [
         "windows",
@@ -9454,20 +9402,6 @@
     },
     {
       "kind": "function",
-      "name": "od_canvas_present_at",
-      "platforms": [
-        "windows",
-        "unix",
-        "dos16",
-        "dos32"
-      ],
-      "evidence": [
-        "symbols.exports",
-        "terminal.screen"
-      ]
-    },
-    {
-      "kind": "function",
       "name": "od_canvas_put",
       "platforms": [
         "windows",
@@ -9716,20 +9650,6 @@
       "evidence": [
         "symbols.exports",
         "input.interactive"
-      ]
-    },
-    {
-      "kind": "function",
-      "name": "od_effective_time",
-      "platforms": [
-        "windows",
-        "unix",
-        "dos16",
-        "dos32"
-      ],
-      "evidence": [
-        "symbols.exports",
-        "lifecycle.defaults"
       ]
     },
     {
@@ -10014,20 +9934,6 @@
     },
     {
       "kind": "function",
-      "name": "od_get_launch_info_ex",
-      "platforms": [
-        "windows",
-        "unix",
-        "dos16",
-        "dos32"
-      ],
-      "evidence": [
-        "symbols.exports",
-        "dropfiles.all"
-      ]
-    },
-    {
-      "kind": "function",
       "name": "od_get_telnet_binary",
       "platforms": [
         "windows",
@@ -10050,6 +9956,20 @@
       "evidence": [
         "symbols.exports",
         "input.interactive"
+      ]
+    },
+    {
+      "kind": "function",
+      "name": "od_get_time_budget",
+      "platforms": [
+        "windows",
+        "unix",
+        "dos16",
+        "dos32"
+      ],
+      "evidence": [
+        "symbols.exports",
+        "lifecycle.defaults"
       ]
     },
     {
@@ -10078,20 +9998,6 @@
       "evidence": [
         "symbols.exports",
         "dropfiles.all"
-      ]
-    },
-    {
-      "kind": "function",
-      "name": "od_get_writeback_error",
-      "platforms": [
-        "windows",
-        "unix",
-        "dos16",
-        "dos32"
-      ],
-      "evidence": [
-        "symbols.exports",
-        "lifecycle.defaults"
       ]
     },
     {
@@ -10181,34 +10087,6 @@
     {
       "kind": "function",
       "name": "od_inspect_dropfile",
-      "platforms": [
-        "windows",
-        "unix",
-        "dos16",
-        "dos32"
-      ],
-      "evidence": [
-        "symbols.exports",
-        "dropfiles.all"
-      ]
-    },
-    {
-      "kind": "function",
-      "name": "od_inspect_dropfile_detailed",
-      "platforms": [
-        "windows",
-        "unix",
-        "dos16",
-        "dos32"
-      ],
-      "evidence": [
-        "symbols.exports",
-        "dropfiles.all"
-      ]
-    },
-    {
-      "kind": "function",
-      "name": "od_inspect_dropfile_ex",
       "platforms": [
         "windows",
         "unix",
@@ -10377,20 +10255,6 @@
     {
       "kind": "function",
       "name": "od_lock_file",
-      "platforms": [
-        "windows",
-        "unix",
-        "dos16",
-        "dos32"
-      ],
-      "evidence": [
-        "symbols.exports",
-        "reservation.file"
-      ]
-    },
-    {
-      "kind": "function",
-      "name": "od_lock_file_ex",
       "platforms": [
         "windows",
         "unix",
@@ -10636,20 +10500,6 @@
     },
     {
       "kind": "function",
-      "name": "od_read_integer_styled",
-      "platforms": [
-        "windows",
-        "unix",
-        "dos16",
-        "dos32"
-      ],
-      "evidence": [
-        "symbols.exports",
-        "input.interactive"
-      ]
-    },
-    {
-      "kind": "function",
       "name": "od_read_prompt",
       "platforms": [
         "windows",
@@ -10786,20 +10636,6 @@
       "evidence": [
         "symbols.exports",
         "terminal.screen"
-      ]
-    },
-    {
-      "kind": "function",
-      "name": "od_sample_time",
-      "platforms": [
-        "windows",
-        "unix",
-        "dos16",
-        "dos32"
-      ],
-      "evidence": [
-        "symbols.exports",
-        "lifecycle.defaults"
       ]
     },
     {

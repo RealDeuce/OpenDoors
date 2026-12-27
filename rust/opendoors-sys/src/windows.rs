@@ -3,11 +3,7 @@
 pub const OD_VERSION: u32 = 1600;
 pub const FALSE: u32 = 0;
 pub const TRUE: u32 = 1;
-pub const OD_HAS_DROP_INSPECTION: u32 = 1;
-pub const OD_HAS_INCREMENTAL_INPUT: u32 = 1;
-pub const OD_HAS_TERMINAL_GEOMETRY: u32 = 1;
-pub const OD_HAS_FILE_LOCK: u32 = 1;
-pub const OD_API_REVISION: u32 = 7;
+pub const OD_API_REVISION: u32 = 8;
 pub const OD_BITMAP_MOUSE_LEFT: u32 = 1;
 pub const OD_BITMAP_MOUSE_MIDDLE: u32 = 2;
 pub const OD_BITMAP_MOUSE_RIGHT: u32 = 4;
@@ -901,17 +897,14 @@ unsafe extern "system" {
     pub fn od_control_get() -> *mut tODControl;
 }
 unsafe extern "system" {
-    pub fn od_get_writeback_error() -> INT;
+    pub fn od_get_exit_info() -> *const tODExitInfo;
 }
-unsafe extern "C" {
+unsafe extern "system" {
     pub fn od_get_writeback_info(
         path: *mut *const ::std::os::raw::c_char,
         issue: *mut INT,
         reason: *mut INT,
     ) -> INT;
-}
-unsafe extern "system" {
-    pub fn od_get_exit_info() -> *const tODExitInfo;
 }
 unsafe extern "system" {
     pub fn od_set_door_deadline(seconds: DWORD, millis: WORD, warningSeconds: DWORD) -> BOOL;
@@ -926,10 +919,7 @@ unsafe extern "system" {
     ) -> BOOL;
 }
 unsafe extern "system" {
-    pub fn od_effective_time(seconds: *mut DWORD) -> INT;
-}
-unsafe extern "system" {
-    pub fn od_sample_time(
+    pub fn od_get_time_budget(
         seconds: *mut DWORD,
         sample_seconds: *mut DWORD,
         sample_milliseconds: *mut WORD,
@@ -937,13 +927,6 @@ unsafe extern "system" {
 }
 unsafe extern "system" {
     pub fn od_get_launch_info(
-        local: *mut BOOL,
-        id: *mut *const ::std::os::raw::c_char,
-        number: *mut *const ::std::os::raw::c_char,
-    ) -> INT;
-}
-unsafe extern "system" {
-    pub fn od_get_launch_info_ex(
         local: *mut BOOL,
         id: *mut *const ::std::os::raw::c_char,
         number: *mut *const ::std::os::raw::c_char,
@@ -1050,19 +1033,12 @@ unsafe extern "system" {
     ) -> WORD;
 }
 unsafe extern "system" {
-    pub fn od_canvas_present_at(
+    pub fn od_canvas_present(
         canvas: *mut tODCanvas,
         terminal: *mut tODTerminal,
         flags: WORD,
         left: WORD,
         top: WORD,
-    ) -> BOOL;
-}
-unsafe extern "system" {
-    pub fn od_canvas_present(
-        canvas: *mut tODCanvas,
-        terminal: *mut tODTerminal,
-        flags: WORD,
     ) -> BOOL;
 }
 unsafe extern "system" {
@@ -1245,23 +1221,6 @@ unsafe extern "system" {
 unsafe extern "system" {
     pub fn od_inspect_dropfile(
         path: *const ::std::os::raw::c_char,
-        format: INT,
-        result: *mut *const tODCaller,
-    ) -> *const ::std::os::raw::c_char;
-}
-unsafe extern "system" {
-    pub fn od_inspect_dropfile_ex(
-        path: *const ::std::os::raw::c_char,
-        mode: INT,
-        formats: *const INT,
-        count: WORD,
-        result: *mut *const tODCaller,
-        category: *mut INT,
-    ) -> *const ::std::os::raw::c_char;
-}
-unsafe extern "system" {
-    pub fn od_inspect_dropfile_detailed(
-        path: *const ::std::os::raw::c_char,
         mode: INT,
         formats: *const INT,
         count: WORD,
@@ -1274,16 +1233,6 @@ unsafe extern "system" {
 }
 unsafe extern "system" {
     pub fn od_get_dropfile_source(caller: *const tODCaller, source: *mut tODDropSource) -> BOOL;
-}
-unsafe extern "system" {
-    pub fn od_check_wildcat(
-        caller: *const tODCaller,
-        path: *const ::std::os::raw::c_char,
-        explicitPath: BOOL,
-        failed: *mut ::std::os::raw::c_char,
-        capacity: usize,
-        reason: *mut INT,
-    ) -> INT;
 }
 unsafe extern "system" {
     pub fn od_local_stdio_compatible(
@@ -1343,22 +1292,13 @@ unsafe extern "system" {
     ) -> INT;
 }
 unsafe extern "system" {
-    pub fn od_read_integer_styled(
-        result: *mut INT32,
-        minimum: INT32,
-        maximum: INT32,
-        invalid: *const ::std::os::raw::c_char,
-        options: *const tODReadOptions,
-        attribute: INT,
-    ) -> INT;
-}
-unsafe extern "system" {
     pub fn od_read_integer(
         result: *mut INT32,
         minimum: INT32,
         maximum: INT32,
         invalid: *const ::std::os::raw::c_char,
         options: *const tODReadOptions,
+        attribute: INT,
     ) -> INT;
 }
 unsafe extern "system" {
@@ -1434,21 +1374,13 @@ unsafe extern "system" {
     pub fn od_repeat(chValue: ::std::os::raw::c_char, btTimes: BYTE);
 }
 unsafe extern "system" {
-    pub fn od_lock_file_ex(
+    pub fn od_lock_file(
         path: *const tODPathChar,
         shared: BOOL,
         timeout: tODMilliSec,
         strategy: INT,
         result: *mut *mut tODFileLock,
         error: *mut tODLockError,
-    ) -> tODReserveResult;
-}
-unsafe extern "system" {
-    pub fn od_lock_file(
-        path: *const ::std::os::raw::c_char,
-        shared: BOOL,
-        timeout: tODMilliSec,
-        result: *mut *mut tODFileLock,
     ) -> tODReserveResult;
 }
 unsafe extern "system" {

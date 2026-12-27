@@ -1,6 +1,11 @@
-#define UT_CUSTOM_MOCK_od_get_writeback_error
-static INT code;
-INT ODCALL utm_od_get_writeback_error(void) { return code; }
+#ifdef ODPLAT_WIN32
+#define UT_CUSTOM_MOCK_InterlockedCompareExchange
+#define UT_CUSTOM_MOCK__InterlockedCompareExchange
+long utm_InterlockedCompareExchange(volatile long *p,long v,long c)
+{ long prev=*p; if(prev==c) *p=v; return prev; }
+long utm__InterlockedCompareExchange(volatile long *p,long v,long c)
+{ return utm_InterlockedCompareExchange(p,v,c); }
+#endif
 static void outcome(void)
 {
    const char *path=NULL;
@@ -8,16 +13,16 @@ static void outcome(void)
    writebackPath="primary";
    writebackIssue=OD_WRITEBACK_STALE;
    writebackReason=ENOENT;
-   code=-1;
+   writebackError=-1;
    UT_ASSERT_EQ_INT(-1,utt_od_get_writeback_info(&path,&issue,&reason));
    UT_ASSERT_NULL(path);
    UT_ASSERT_EQ_INT(-1,issue);
-   code=ERR_FILEOPEN;
-   UT_ASSERT_EQ_INT(code,utt_od_get_writeback_info(&path,&issue,&reason));
+   writebackError=ERR_FILEOPEN;
+   UT_ASSERT_EQ_INT(writebackError,utt_od_get_writeback_info(&path,&issue,&reason));
    UT_ASSERT_EQ_PTR(writebackPath,path);
    UT_ASSERT_EQ_INT(OD_WRITEBACK_STALE,issue);
    UT_ASSERT_EQ_INT(ENOENT,reason);
-   code=0;
+   writebackError=0;
    UT_ASSERT_EQ_INT(0,utt_od_get_writeback_info(NULL,NULL,NULL));
 }
 static const UTTestCase ut_cases[]={{"published result",outcome}};

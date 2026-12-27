@@ -1,8 +1,8 @@
 cases	native functions	Boundary of shared evidence or missing comparison
 primary readonly readonly-lost readonly-limit local-stream local-serial local-raw legacy handle identity gap bbsdev doordrop stdio lost	od_set_dropfile_path od_set_overrides od_init	Explicit long paths, connection, node, caller, time and graphics. C supplies the equivalent settings in code.
-identity bbsdev	od_get_user_id od_get_launch_info od_get_launch_info_ex od_local_stdio_compatible	Local stdio preflight for Telnet versus stdio, then legacy ID versus opaque launcher ID despite a display override.
+identity bbsdev	od_get_user_id od_get_launch_info od_local_stdio_compatible	Local stdio preflight for Telnet versus stdio, then legacy ID versus opaque launcher ID despite a display override.
 limit hostcut	od_set_door_time_limit	A warning, expiry in paging, restored minutes and an earlier host cutoff.
-legacy lost gap local-eof	od_check_wildcat od_get_exit_info od_get_writeback_error od_get_writeback_info od_exit od_kernel od_set_silent	Returning explicit exit, carrier loss, silent state, restored time and final graphics. Excludes terminating exit and callback order.
+legacy lost gap local-eof	od_check_wildcat od_get_exit_info od_get_writeback_info od_exit od_kernel od_set_silent	Returning explicit exit, carrier loss, silent state, restored time and final graphics. Excludes terminating exit and callback order.
 lines	od_get_time od_get_input_until	Expired deadline with an empty queue followed by successful input. No fragmented escape timing claim.
 lines lf	od_input_str od_get_answer	Compare native line input with decoded readers. LF differs. Only printable ASCII choices in this comparison.
 legacy stdio bbsdev	od_disp_str od_disp	Literal prompt, encoded accent, no newline, no markup and no answer echo. No arbitrary control-byte safety claim.
@@ -34,12 +34,12 @@ isolated	ODMPSEnable od_add_personality pdef_od_onerow pdef_opendoors pdef_pcboa
 isolated	ODScrnDisplayBuffer ODScrnDisplayChar ODScrnDisplayString ODScrnGetText ODScrnPrintf ODScrnPutText ODScrnSetAttribute ODScrnSetCursorPos	Personality SDK local drawing, including static console restrictions.
 isolated	ODStatAddKey ODStatForceStatusUpdate ODStatGetUserAge ODStatRemoveKey	Personality SDK status updates, age and key registration.
 edit-warning mask-warning silent-warning prompt	od_read_prompt	Echo, mask, split CRLF, UTF-8 and CP437, Enter default, extended keys, deadline and cancellation.
-integer	od_read_integer od_read_integer_styled	Full decimal input, overflow, editing, retries, blank default and minimum signed value.
-lost	od_lock_file	Dedicated file lock, shared admission with a C process, multiple exclusive locks, timeout and crash recovery.
+integer	od_read_integer	Full decimal input, overflow, editing, retries, blank default and minimum signed value.
+lost	od_lock_file	Native and portable file locks, shared admission with a C process, multiple exclusive locks, timeout and crash recovery.
 lost	od_unlock_file	Release a shared lock before initialization and independent exclusive locks after disconnect.
-identity dorinfo gap	od_inspect_dropfile	Inspect DOOR32 names and number, remove the file, then initialize from the saved caller.
-identity	od_free_dropfile	Inspect DOOR32 names and number, remove the file, then initialize from the saved caller.
-identity	od_init_from	Inspect DOOR32 names and number, remove the file, then initialize from the saved caller.
+identity dorinfo gap bbsdev doordrop	od_inspect_dropfile	Check ordered discovery and diagnostics. Inspect DOOR32 names and number, remove the file, then initialize from the saved caller.
+identity	od_free_dropfile	Check ordered discovery and diagnostics. Inspect DOOR32 names and number, remove the file, then initialize from the saved caller.
+identity	od_init_from	Check ordered discovery and diagnostics. Inspect DOOR32 names and number, remove the file, then initialize from the saved caller.
 literal fallback	od_supports_color	AVATAR restoration and plain fallback with literal markup and CP437
 literal fallback	od_supports_cursor	AVATAR restoration and plain fallback with literal markup and CP437
 literal fallback	od_write_literal	AVATAR restoration and plain fallback with literal markup and CP437
@@ -54,27 +54,24 @@ pager page-raw page-nvt page-binary	od_page_chunk	Header, split CRLF, form feed,
 chat	od_can_page	Check disabled and all-day hours before prompting
 handle	od_is_stream_socket	Probe a borrowed stream and pipe before explicit device startup
 frame	od_get_input_time	Preserve queue arrival through decoded input replay
-identity bbsdev doordrop	od_inspect_dropfile_detailed od_inspect_dropfile_ex	Read by format or ordered discovery with structured errors
 identity bbsdev doordrop	od_get_dropfile_source od_get_dropfile_transport	Source fields before initialization and overrides
 deadline limit hostcut	od_set_door_deadline	Set an absolute door deadline
 deadline limit hostcut	od_clear_door_deadline	Remove a runtime deadline
 deadline limit hostcut	od_set_door_messages	Copy custom door warning and expiry messages
-deadline limit hostcut	od_effective_time od_sample_time	Query the effective time and limiting source
+deadline limit hostcut	od_get_time_budget	Query the effective time and limiting source
 page-raw page-nvt page-binary	od_finish_page	Flush a pending carriage return
 batch batch-plain	od_print_batch	Batch literal text in temporary colors
 identity	od_fit_utf8	Fit decomposed UTF-8 labels with optional substitution
 on-demand	od_select_page	Select one page of numbered text on demand
 bbsdev	od_physical_size	Query local physical geometry independently
 bbsdev	od_screen_generation	Track output and resize per destination
-lost	od_lock_file_ex	Native lock strategy and operating system failures
 editor	od_terminal_open	Independent local terminal open
 editor	od_terminal_close	Independent local terminal close
 editor	od_terminal_size	Independent local terminal size
 editor	od_terminal_poll	Independent local terminal poll
-canvas editor	od_canvas_create	Retained Unicode and indexed VT frames
-canvas editor	od_canvas_free	Retained Unicode and indexed VT frames
-canvas editor	od_canvas_put	Retained Unicode and indexed VT frames
-canvas editor	od_canvas_invalidate	Retained Unicode and indexed VT frames
-canvas editor	od_canvas_present	Retained Unicode and indexed VT frames
-canvas editor	od_canvas_present_at	Place a clipped canvas at a zero-based origin
+canvas editor	od_canvas_create	Retained Unicode and indexed VT frames at clipped origins
+canvas editor	od_canvas_free	Retained Unicode and indexed VT frames at clipped origins
+canvas editor	od_canvas_put	Retained Unicode and indexed VT frames at clipped origins
+canvas editor	od_canvas_invalidate	Retained Unicode and indexed VT frames at clipped origins
+canvas editor	od_canvas_present	Retained Unicode and indexed VT frames at clipped origins
 canvas editor	od_canvas_capabilities	Effective canvas rendering capabilities
