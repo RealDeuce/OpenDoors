@@ -11,7 +11,9 @@ const char *od_inspect_dropfile_ex(const char *path, INT mode,
 
 ## Description
 
-DOOR32 inspection validates the first eleven lines. Trailing lines
+DOOR32 inspection validates the first eleven lines. See
+[line 9 minute syntax](../../guides/launcher-options.md#door32-minute-syntax)
+for padding, signs and range limits. Trailing lines
 must still fit the text reader's limits of 64 lines and 254 bytes per
 line. By default the account must be a decimal number. Opting in permits
 only an empty field as an alternative. The original ID and number stay

@@ -29,7 +29,7 @@ own [access rules](callbacks.md).
 
 | Field | Default and use |
 | --- | --- |
-| `Arguments []string` | Nil skips parsing. Supply arguments without the executable name. `os.Args[1:]` works for a console program using the [native option grammar](../api/od_parse_cmd_line.md). |
+| `Arguments []string` | Nil skips parsing. Supply arguments without the executable name. See [native `-N` and portable `--node`](../../guides/go.md#which-node-wins). `os.Args[1:]` works for a console program using the [native option grammar](../api/od_parse_cmd_line.md). |
 | `GUICommandLine *string` | Raw WinMain argument text without the executable, for a Windows GUI executable only. Mutually exclusive with a non-nil `Arguments`. |
 | `ConfigFile string` | Explicit trusted native configuration filename. Setting it enables configuration processing. |
 | `UseDefaultConfig bool` | Enable native configuration with the default `door.cfg` name if no name was given. |

@@ -242,6 +242,22 @@ if (saved.local_display == false) disable_local_preview();
 Startup uses the same read-only record. See [all source fields](../reference/types.md#toddropsource)
 for the original units and representations.
 
+### DOOR32 minute syntax
+
+Line 9 holds whole minutes from `-32768` through `32767`. OpenDoors accepts
+one or more decimal digits with an optional minus sign immediately before
+the first digit. Spaces and horizontal tabs may surround the entire value.
+A nonpositive balance follows normal timeout policy.
+
+| Line 9 (quoted, with `\t` denoting a tab) | Result |
+| --- | --- |
+| `"\t-3 "` | Accepted as −3 minutes |
+| `" 0045\t"` | Accepted as 45 minutes |
+| `"+3"`, `"- 3"`, `"3.0"`, `""` | Invalid syntax |
+| `"-32769"`, `"32768"` | Outside the supported range |
+
+The optional blank account on line 5 has no effect on these rules.
+
 ### Choosing a format
 
 Search ranks recognized filenames by the first matching format.

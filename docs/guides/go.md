@@ -140,6 +140,29 @@ including `--node` and `--drop` as defaults.
 | `--silent` | Suppress the name prompt and request silent local presentation. |
 | `--telnet-binary` | Supply an inherited fallback of `none`, `rx`, `tx` or `both`. |
 
+### Which node wins?
+
+`Setup.Arguments` passes [native options](../reference/api/od_parse_cmd_line.md)
+to OpenDoors. Native `-N 4` sets a starting node. The environment can
+change it during discovery, and the selected caller record can supply
+the session node. The portable `--node` flag registered by
+`ConfigEx.RegisterFlags` overrides both sources during discovery and play.
+An explicit `cfg.Overrides.Node` takes priority over that flag.
+
+For example, suppose DOOR32.SYS names node 3 and the application also
+passes `Setup{Arguments: []string{"-N", "4"}}` to `ConfigEx.RunWith`.
+
+| Additional selection | Session node |
+| --- | --- |
+| None | 3 from DOOR32.SYS |
+| Portable `--node 5` | 5 |
+| Portable `--node 5` and `cfg.Overrides.Node = new(uint16(7))` | 7 |
+
+The older `Config.RegisterFlags` stores `--node` as a default. Use
+`ConfigEx.RegisterFlags` when the command line must win over a file.
+
+### Local and remote launches
+
 As in 6.4.0, `Config{Local: true}` ignores `DropFile` on every node.
 Use `ConfigEx` for an explicit `--node 0 --drop file` combination.
 Its `Overrides.Mode` defaults to `LaunchInherit`. Set `LaunchStandalone`
