@@ -33,9 +33,14 @@ A disconnect can coincide with a failed return.
 
 ## Example
 
+When `Run` returns, check both outcomes before handling its error.
+
 ```go
+if session, ok := opendoors.LastExitInfo(); ok && session.Reason == opendoors.ReasonCarrierLost {
+    fmt.Fprintln(os.Stderr, "Caller disconnected")
+}
 if info, ready := opendoors.LastWritebackInfo(); ready && info.Code != 0 {
-    fmt.Fprintln(os.Stderr, info.Path, info.Issue, info.SystemError)
+    fmt.Fprintln(os.Stderr, info.Path, info.Issue, info.Code, info.SystemError)
 }
 ```
 

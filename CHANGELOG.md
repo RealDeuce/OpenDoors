@@ -10,7 +10,8 @@ The shared release target for the C library and all four bindings is 6.5.0.
 
 - SDK revision 7 adds an independent writeback diagnostic with the affected
   path, failure category and runtime error. Existing integer queries remain
-  available. See the [upgrade notes](docs/guides/porting-6.5.md#updating-from-sdk-revision-6).
+  available. A changed Wildcat companion can now return native error 4
+  where SDK 6 returned 8. See the [upgrade notes](docs/guides/porting-6.5.md#updating-from-sdk-revision-6).
 - Check Wildcat companions for C++ `fields::info_path` and Go native
   arguments. Separate Unix startup error messages from the failing path.
 - Accept padded DOOR32 minute balances and preserve sub-minute time with

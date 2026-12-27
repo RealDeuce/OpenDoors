@@ -63,8 +63,11 @@ directory, may be inaccessible to the current user, or may be locked in a mode
 incompatible with the requested operation. Record the door's working directory
 when diagnosing relative paths.
 
-`ERR_FILEOPEN` says that an open or initial file-discovery step failed. The
-current display-file functions do not distinguish a later `fgets()` failure
+During [host writeback](../api/od_exit.md#wildcat-writeback), this code
+can also mean that a file changed before the update. Check the
+[writeback diagnostic](../api/od_get_writeback_info.md) for the category and path.
+
+The current display-file functions do not distinguish a later `fgets()` failure
 from end of file and therefore do not change the error to `ERR_FILEREAD`.
 [`od_exit()`](../api/od_exit.md) assigns `ERR_FILEOPEN` when it cannot open a
 supported text door-information file for rewriting or cannot reopen a binary

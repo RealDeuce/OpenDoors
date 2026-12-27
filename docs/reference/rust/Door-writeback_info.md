@@ -32,10 +32,20 @@ A disconnect can coincide with a failed return.
 
 ## Example
 
+After a session-ending operation or explicit shutdown,
+check both outcomes independently.
+
 ```rust
+if let Some(session) = opendoors::exit_info() {
+    if session.reason == opendoors::ExitReason::CarrierLost {
+        eprintln!("Caller disconnected");
+    }
+}
+
 if let Some(info) = opendoors::writeback_info() {
     if info.code != 0 {
-        eprintln!("{:?} failed with {:?}", info.path, info.issue);
+        eprintln!("{:?} failed with {:?} (native {}, errno {:?})",
+                  info.path, info.issue, info.code, info.system_error);
     }
 }
 ```

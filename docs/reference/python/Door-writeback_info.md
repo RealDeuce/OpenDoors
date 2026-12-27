@@ -32,12 +32,20 @@ A disconnect can coincide with a failed return.
 
 ## Example
 
+After leaving the context and handling any `SessionEnded` exception,
+check both outcomes independently.
+
 ```python
+import sys
 import opendoors
 
+session = opendoors.exit_info()
+if session is not None and session.reason is opendoors.ExitReason.CARRIER_LOST:
+    print("Caller disconnected", file=sys.stderr)
+
 info = opendoors.writeback_info()
-if info and info.code:
-    print(info.path, info.issue.name, info.system_error)
+if info is not None and info.code:
+    print(info.path, info.issue.name, info.code, info.system_error, file=sys.stderr)
 ```
 
 ## See also

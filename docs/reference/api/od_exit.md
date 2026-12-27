@@ -153,7 +153,10 @@ if 25 minutes remain after two minutes of play, the companion receives 27.
 
 The same [host update checks](#host-updates) apply to the companion.
 A host edit during play causes refusal, even in a field OpenDoors would
-otherwise leave untouched.
+otherwise leave untouched. A changed companion detected before writing
+can return [`ERR_FILEOPEN`](../constants/errors.md#err_fileopen) (4) where SDK 6 returned [`ERR_GENERALFAILURE`](../constants/errors.md#err_generalfailure) (8).
+Use the [writeback diagnostic](od_get_writeback_info.md) to identify the
+stale file even when the shutdown reason is carrier loss.
 
 ## Examples
 

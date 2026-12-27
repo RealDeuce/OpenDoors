@@ -31,9 +31,18 @@ A disconnect can coincide with a failed return.
 
 ## Example
 
+After handling a session-ending exception or returning from `finish()`,
+check both outcomes independently.
+
 ```cpp
-if (auto result = opendoors::door::writeback_info(); result && result->code)
-    std::cerr << result->path << " failed with " << result->code << '\n';
+auto session = opendoors::door::exit_info();
+if (session && session->reason == opendoors::exit_reason::carrier_lost)
+    std::cerr << "Caller disconnected\n";
+
+auto result = opendoors::door::writeback_info();
+if (result && result->code)
+    std::cerr << result->path << " failed (issue " << static_cast<int>(result->issue)
+              << ", native " << result->code << ", errno " << result->system_error << ")\n";
 ```
 
 ## See also

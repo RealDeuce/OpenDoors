@@ -40,6 +40,9 @@ if let Some(info) = opendoors::writeback_info() {
 }
 ```
 
+See the [combined shutdown example](Door-writeback_info.md#example)
+to log both carrier loss and an accounting failure.
+
 ## See also
 
 [Native accounting result](../api/od_get_writeback_info.md)

@@ -26,6 +26,17 @@ original shutdown reason alongside the diagnostic.
 | Rust | [opendoors::writeback_info or Door::writeback_info](../reference/rust/Door-writeback_info.md) |
 | Python | [opendoors.writeback_info or door.writeback_info](../reference/python/Door-writeback_info.md) |
 
+**Wildcat compatibility.** If the host replaces an active `SYSINFO.DAT` or
+`USERINFO.DAT` during play, SDK 7 can detect the change before it prepares
+the return. SDK 6 reported native code 8
+([`ERR_GENERALFAILURE`](../reference/constants/errors.md#err_generalfailure)).
+SDK 7 reports code 4
+([`ERR_FILEOPEN`](../reference/constants/errors.md#err_fileopen)) when this
+earlier check catches the change. Both preserve the replacement.
+A changed primary can still give either code depending on when it changed.
+Use the structured category and path to identify a stale file. See the
+[combined disconnect and writeback example](../reference/api/od_get_writeback_info.md#example).
+
 ### Consumer checklist
 
 * **Golf** — compare `set(fields::info_path, ...)` with `drop_file()`.
@@ -37,8 +48,8 @@ original shutdown reason alongside the diagnostic.
 * **Iron Ox** — check space- and tab-padded negative DOOR32 minutes.
   Debit one minute from tab-prefixed 3609 seconds and expect 3549.
   Repeat with a fractional CHAIN balance.
-* **Potshop** — retry the same context after correcting a companion
-  preflight failure. Check continuation bytes and distinguish a busy staging
+* **Potshop** — retry the same synchronous `Door` after correcting a companion
+  preflight failure. Use a fresh `AsyncDoor` for an asynchronous retry. Check continuation bytes and distinguish a busy staging
   file from a replaced primary after disconnect.
 
 Keep the existing Wildcat companion and save-key policies. Test with
@@ -73,7 +84,8 @@ A positive value is a native error code. Preserve both outcomes in logs.
 
 Legacy line-oriented inspection and writeback use physical file boundaries.
 An embedded byte 0x1A is data. The existing DOORDROP.INI reader retains its own end-of-file rules. Keep records within their line limits.
-DOOR32 accepts signed 16-bit minute balances. A nonpositive value follows
+DOOR32 accepts [signed 16-bit minute balances](launcher-options.md#door32-minute-syntax).
+A nonpositive value follows
 normal timeout policy.
 
 ## Updating from SDK revision 4

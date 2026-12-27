@@ -22,6 +22,11 @@ Once published, the result remains available for the process session.
 * `reason` receives the C runtime error number when available, otherwise zero.
   A content mismatch can have no runtime error.
 
+For example, a changed Wildcat companion detected before writing can give
+native code 4. A change detected during the final comparison can give
+code 8. Both can report [`OD_WRITEBACK_STALE`](../constants/session.md#od_writeback_stale)
+with no system error.
+
 A replaced primary can prevent a companion update. In that case check the
 primary path in the result before investigating the companion. Never retry
 by blindly writing the caller's data over the replacement.
@@ -40,10 +45,17 @@ separately to see why the session ended.
 
 ## Example
 
+Once shutdown has returned to the application,
+check both outcomes independently.
+
 ```c
+const tODExitInfo *session = od_get_exit_info();
 const char *path;
 INT issue, reason;
 INT code = od_get_writeback_info(&path, &issue, &reason);
+
+if(session && session->reason == OD_EXIT_CARRIER_LOST)
+   fputs("Caller disconnected\n", stderr);
 if(code > 0)
    fprintf(stderr, "%s failed (issue %d, native %d, errno %d)\n",
            path ? path : "Host update", issue, code, reason);
