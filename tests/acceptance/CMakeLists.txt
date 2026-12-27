@@ -246,7 +246,7 @@ foreach(format IN ITEMS door32 tribbs)
     endforeach()
 endforeach()
 
-foreach(format IN ITEMS dorinfo sysinfo userinfo chain chain-negative wildcat-extra sfdoors doorway doorway-local gap wildcat callinfo
+foreach(format IN ITEMS dorinfo sysinfo userinfo occupied chain chain-negative wildcat-extra sfdoors doorway doorway-local gap wildcat callinfo
         tribbs door32 custom exitinfo qbbs275 ra1 ra2)
     add_test(NAME "acceptance.dropfiles.${format}"
         COMMAND opendoors_acceptance_dropfiles "${format}")

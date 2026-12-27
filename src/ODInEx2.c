@@ -97,6 +97,9 @@ typedef unsigned long tODPrintUInt32;
 #include "ODUtil.h"
 #ifdef ODPLAT_WIN32
 #include "ODFrame.h"
+#include <fcntl.h>
+#include <io.h>
+#include <sys/stat.h>
 #endif
 #ifdef ODPLAT_NIX
 #include <sys/stat.h>
@@ -275,7 +278,23 @@ BOOL ODCommitReturn(const char *path, const tODHostImage *image,
    }
    output = ODFileAccessMode(temp,0) ? fopen(temp,"wb") : NULL;
 #else
+#ifdef ODPLAT_WIN32
+   /* The legacy Microsoft CRT does not implement the C11 "x" mode. */
+   {
+      int fd = _open(temp, _O_WRONLY|_O_BINARY|_O_CREAT|_O_EXCL,
+         _S_IREAD|_S_IWRITE);
+      output = fd < 0 ? NULL : _fdopen(fd,"wb");
+      if(!output && fd >= 0)
+      {
+         reason = errno;
+         _close(fd);
+         remove(temp);
+         errno = reason;
+      }
+   }
+#else
    output = fopen(temp,"wbx");
+#endif
 #endif
    if(!output) { reason = errno; free(temp); errno = reason; return FALSE; }
 #ifdef ODPLAT_NIX

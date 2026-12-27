@@ -1,3 +1,4 @@
+#include <errno.h>
 #include <stdlib.h>
 
 #include "test_support.h"
@@ -268,6 +269,32 @@ static void FillGap(const char **lines, size_t count)
    lines[23] = "plain protocol";
    lines[24] = "01-02-24";
    lines[25] = *padded ? padded : "65578";
+}
+
+static int TestOccupiedStage(void)
+{
+   const char *primary[52];
+   const char *marker[] = {"occupied"};
+   FILE *file;
+   char data[20];
+   INT issue, reason;
+   FillGap(primary, 52);
+   if(!WriteLines("door.sys",primary,52) ||
+      !WriteLines("door.sys.od-new",marker,1)) return 0;
+   ODTestConfigureLocal();
+   od_control.od_force_local = FALSE;
+   od_control.od_disable &= ~DIS_INFOFILE;
+   strcpy(od_control.info_path,"door.sys");
+   od_init();
+   ++od_control.user_timelimit;
+   od_exit(0,FALSE);
+   if(od_get_writeback_info(NULL,&issue,&reason) <= 0 ||
+      issue != OD_WRITEBACK_IO || reason != EEXIST) return 0;
+   file = fopen("door.sys.od-new","r");
+   if(!file) return 0;
+   if(!fgets(data,sizeof(data),file)) data[0] = 0;
+   fclose(file);
+   return !strcmp(data,"occupied\n");
 }
 
 static int TestSysInfo(void)
@@ -633,6 +660,7 @@ typedef struct
 
 static void Cleanup(void)
 {
+   remove("door.sys.od-new");
    remove("SYSINFO.DAT");
    remove("USERINFO.DAT");
    remove("dorinfo1.def");
@@ -709,6 +737,7 @@ int main(int argc, char **argv)
 #endif
       { "dorinfo", TestDorinfo },
       { "sysinfo", TestSysInfo },
+      { "occupied", TestOccupiedStage },
       { "userinfo", TestUserInfo },
       { "chain", TestChain },
       { "chain-negative", TestChain },

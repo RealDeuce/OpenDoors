@@ -28,6 +28,26 @@ int utm_fchmod(int fd,mode_t mode) { saved_mode=mode; return fail==14; }
 #endif
 static char temp[40], backup[40];
 #ifdef ODPLAT_WIN32
+#include <fcntl.h>
+#include <sys/stat.h>
+#define UT_CUSTOM_MOCK__open
+#define UT_CUSTOM_MOCK__fdopen
+#define UT_CUSTOM_MOCK__close
+static int closed;
+int utm__open(const char *name,int flags,...)
+{
+   UT_ASSERT_EQ_INT(_O_WRONLY|_O_BINARY|_O_CREAT|_O_EXCL,flags);
+   if(fail==5) { errno=EEXIST; return -1; }
+   return 42;
+}
+FILE *utm__fdopen(int fd,const char *mode)
+{
+   UT_ASSERT_EQ_INT(42,fd);
+   UT_ASSERT(!strcmp(mode,"wb"));
+   if(fail==19) { errno=ENOMEM; return NULL; }
+   return (FILE *)temp;
+}
+int utm__close(int fd) { closed=fd; return 0; }
 #define UT_CUSTOM_MOCK_MoveFileExA
 BOOL WINAPI utm_MoveFileExA(LPCSTR a,LPCSTR b,DWORD mode) { ++replaced;return fail!=7; }
 #endif
@@ -82,7 +102,15 @@ static void commit(void)
       }
       UT_ASSERT_EQ_INT(!fail||fail==7||fail==11,replaced);
    }
-#if defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
+#if defined(ODPLAT_WIN32)
+   fail=5;
+   UT_ASSERT(!utt_ODCommitReturn("a.bbs",&odPrimary,f,f,FALSE));
+   UT_ASSERT_EQ_INT(EEXIST,errno);
+   fail=19;
+   UT_ASSERT(!utt_ODCommitReturn("a.bbs",&odPrimary,f,f,FALSE));
+   UT_ASSERT_EQ_INT(42,closed);
+   UT_ASSERT_EQ_INT(ENOMEM,errno);
+#elif defined(ODPLAT_DOS) || defined(ODPLAT_DOS32)
    for(fail=15;fail<=18;++fail)
       UT_ASSERT(!utt_ODCommitReturn("a.bbs",&odPrimary,f,f,FALSE));
    fail=0;
