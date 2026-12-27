@@ -353,7 +353,7 @@ func TestLaunchPreflight(t *testing.T) {
 	if err := os.WriteFile(file, []byte("2\n7\n57600\nBBS\n17\nAda\nAda\n42\n60\n1\n3\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	rec, err := InspectDropFile(file, DropDoor32)
+	rec, err := DetectDropFile(file, DropDoor32)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -402,7 +402,7 @@ func TestCompanionPreflight(t *testing.T) {
 	if err := os.WriteFile(bad, []byte("short"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	r, err := InspectDropFile(file, DropNone)
+	r, err := DetectDropFile(file, DropNone)
 	if err != nil {
 		t.Fatal(err)
 	}

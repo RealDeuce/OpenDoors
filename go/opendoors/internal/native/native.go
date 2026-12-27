@@ -44,8 +44,6 @@ func WritebackInfo() (int, int, string, int) {
 	return int(code), int(issue), C.GoString(path), int(reason)
 }
 
-func WritebackError() int { return int(C.od_get_writeback_error()) }
-
 func SetDoorTimeLimit(limit, warning uint32) int {
 	return int(C.odgo_boolean(C.int(C.od_set_door_time_limit(C.DWORD(limit), C.DWORD(warning)))))
 }
@@ -61,22 +59,17 @@ const (
 func LaunchInfo() (int, bool, string, string, bool) {
 	var local, keyed C.BOOL
 	var id, number *C.char
-	format := C.od_get_launch_info_ex(&local, &id, &number, &keyed)
+	format := C.od_get_launch_info(&local, &id, &number, &keyed)
 	return int(format), local != 0, C.GoString(id), C.GoString(number), keyed != 0
 }
 
 func SampleTime() (int, uint32, uint32, uint16, int) {
 	var seconds, at C.DWORD
 	var ms C.WORD
-	source := C.od_sample_time(&seconds, &at, &ms)
+	source := C.od_get_time_budget(&seconds, &at, &ms)
 	return int(source), uint32(seconds), uint32(at), uint16(ms), int(C.odgo_boolean(C.int(flag(source != C.OD_TIME_ERROR))))
 }
 
-func EffectiveTime() (int, uint32, int) {
-	var seconds C.DWORD
-	source := C.od_effective_time(&seconds)
-	return int(source), uint32(seconds), int(C.odgo_boolean(C.int(flag(source != C.OD_TIME_ERROR))))
-}
 func SetDoorDeadline(w Wait, warning uint32) int {
 	return int(C.odgo_boolean(C.int(C.od_set_door_deadline(w.seconds, w.fraction, C.DWORD(warning)))))
 }
@@ -256,7 +249,7 @@ func Inspect(path string, mode int, formats []byte) (*Record, int, string, strin
 	var code C.INT
 	var reason C.INT
 	failed := make([]C.char, len(path)+16)
-	if why := C.od_inspect_dropfile_detailed(s, C.INT(mode), &list[0], C.WORD(len(list)), &r, &code, &failed[0], C.size_t(len(failed)), &reason); why != nil {
+	if why := C.od_inspect_dropfile(s, C.INT(mode), &list[0], C.WORD(len(list)), &r, &code, &failed[0], C.size_t(len(failed)), &reason); why != nil {
 		var cause error
 		if reason != 0 {
 			cause = syscall.Errno(reason)

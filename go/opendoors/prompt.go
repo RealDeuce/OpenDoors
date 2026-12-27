@@ -34,27 +34,31 @@ type ReadOptions struct {
 // original deadline. A nil Default rejects an empty response.
 type IntOptions struct {
 	ReadOptions
-	Default *int32
-	Invalid *string
-	_       struct{}
+	Default          *int32
+	Invalid          *string
+	InvalidAttribute *byte // Optional temporary PC attribute for retry messages.
+	_                struct{}
 }
 
-// Pause prints a literal prompt and waits for a key or just Enter.
-// Empty text selects the built-in prompt. Extended keys return zero.
-// Only the deadline in o applies.
-func (d *Door) Pause(message string, enterOnly bool, o ReadOptions) (rune, error) {
-	return d.PauseWith(message, enterOnly, o, true, nil)
+// PauseOptions controls a single pause. The zero value waits for any key
+// and prints a trailing newline using the current colors.
+type PauseOptions struct {
+	EnterOnly bool
+	Inline    bool           // Suppress the trailing newline.
+	Attribute *byte          // Temporary prompt attribute on color terminals.
+	Deadline  *time.Duration // Absolute session time, as returned by Elapsed.
+	_         struct{}
 }
 
-// PauseWith lets a pause omit CRLF and temporarily set the prompt attribute.
-// A nil attribute uses the current colors. Plain terminals ignore colors.
-func (d *Door) PauseWith(message string, enterOnly bool, o ReadOptions, newline bool, attribute *byte) (rune, error) {
+// Pause prints a literal prompt and waits for input. Empty text selects
+// the built-in prompt. Extended keys return zero.
+func (d *Door) Pause(message string, o PauseOptions) (rune, error) {
 	s, err := d.enter()
 	if err != nil {
 		return 0, err
 	}
 	defer s.mu.Unlock()
-	opts, err := s.prepareRead(o)
+	opts, err := s.prepareRead(ReadOptions{Deadline: o.Deadline})
 	if err != nil {
 		return 0, err
 	}
@@ -62,7 +66,7 @@ func (d *Door) PauseWith(message string, enterOnly bool, o ReadOptions, newline 
 	if err != nil {
 		return 0, err
 	}
-	key, status, code := native.Pause(text, enterOnly, opts, newline, attribute)
+	key, status, code := native.Pause(text, o.EnterOnly, opts, !o.Inline, o.Attribute)
 	return key, s.promptResult(status, code)
 }
 
@@ -138,15 +142,10 @@ func (d *Door) Select(items []string, pageSize int, o ReadOptions) (int, error) 
 
 // ReadInt accepts an optional sign and decimal digits in the inclusive range.
 func (d *Door) ReadInt(minimum, maximum int32, o IntOptions) (int32, error) {
-	return d.readInt(minimum, maximum, o, -1)
-}
-
-// ReadIntStyled uses a temporary PC attribute for Invalid retry messages.
-func (d *Door) ReadIntStyled(minimum, maximum int32, o IntOptions, attribute byte) (int32, error) {
-	return d.readInt(minimum, maximum, o, int(attribute))
-}
-
-func (d *Door) readInt(minimum, maximum int32, o IntOptions, attribute int) (int32, error) {
+	attribute := -1
+	if o.InvalidAttribute != nil {
+		attribute = int(*o.InvalidAttribute)
+	}
 	s, err := d.enter()
 	if err != nil {
 		return 0, err

@@ -132,14 +132,14 @@ func TestInput(t *testing.T) {
 							}
 						}
 						send(t, peer, "0200\r\n\r\nx2")
-						if _, err := d.ReadIntStyled(5, 20, od.IntOptions{}, 14); !errors.Is(err, od.ErrInvalidInput) {
+						if _, err := d.ReadInt(5, 20, od.IntOptions{InvalidAttribute: new(byte(14))}); !errors.Is(err, od.ErrInvalidInput) {
 							t.Fatal(err)
 						}
 						zero := int32(0)
 						if n, err := d.ReadInt(0, 20, od.IntOptions{Default: &zero}); n != 0 || err != nil {
 							t.Fatal(n, err)
 						}
-						if k, err := d.Pause("", false, od.ReadOptions{}); k != 'x' || err != nil {
+						if k, err := d.Pause("", od.PauseOptions{}); k != 'x' || err != nil {
 							t.Fatal(k, err)
 						}
 						if i, err := d.Select([]string{"a", "b"}, 2, od.ReadOptions{}); i != 1 || err != nil {

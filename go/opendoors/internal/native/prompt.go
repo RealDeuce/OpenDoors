@@ -163,12 +163,7 @@ func Integer(minimum, maximum int32, fallback *int32, invalid *string, options P
 	_, _, _, _, utf := Terminal()
 	C.odgo_begin()
 	C.od_set_input_utf8(C.BOOL(flag(utf)))
-	var status C.INT
-	if attr < 0 {
-		status = C.od_read_integer(&value, C.INT32(minimum), C.INT32(maximum), msg, &o)
-	} else {
-		status = C.od_read_integer_styled(&value, C.INT32(minimum), C.INT32(maximum), msg, &o, C.INT(attr))
-	}
+	status := C.od_read_integer(&value, C.INT32(minimum), C.INT32(maximum), msg, &o, C.INT(attr))
 	C.od_set_input_utf8(0)
 	if status == C.OD_READ_ERROR {
 		return 0, 0, int(C.odgo_boolean(0))

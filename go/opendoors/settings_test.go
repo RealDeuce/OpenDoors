@@ -14,14 +14,14 @@ func TestSettings(t *testing.T) {
 		isolated(t, "TestSettings", "records", true, func(t *testing.T) {
 			cfg, _ := remote(t, false, "UTF-8", true)
 			must(t, cfg.Run(func(d *od.Door) error {
-				budget, at, err := d.SampleTime()
+				budget, err := d.TimeBudget()
 				must(t, err)
 				now, err := d.Elapsed()
 				must(t, err)
-				effective, err := d.EffectiveTime()
+				effective, err := d.TimeBudget()
 				must(t, err)
-				if at > now || budget.Source != effective.Source {
-					t.Fatal(budget, at, now, effective)
+				if budget.SampledAt > now || budget.Source != effective.Source {
+					t.Fatal(budget, now, effective)
 				}
 				original, err := d.Settings()
 				must(t, err)
@@ -110,9 +110,6 @@ func TestOperatorHooks(t *testing.T) {
 				if _, ready := od.LastWritebackInfo(); ready {
 					panic("premature result")
 				}
-				if _, ready := od.LastWritebackError(); ready {
-					panic("early writeback")
-				}
 				saved, ok = od.LastExitInfo()
 				if !ok || saved.MinutesRemaining != balance || saved.Reason != od.ReasonExplicit || saved.Hangup {
 					panic("missing exit snapshot")
@@ -148,9 +145,6 @@ func TestOperatorHooks(t *testing.T) {
 			}
 			if info, ok := od.LastWritebackInfo(); !ok || info != (od.WritebackInfo{Issue: od.WritebackOK}) {
 				t.Fatalf("writeback: %+v", info)
-			}
-			if code, ok := od.LastWritebackError(); !ok || code != 0 {
-				t.Fatal(code, ok)
 			}
 			if balance != 60 {
 				t.Fatal(balance)

@@ -262,41 +262,41 @@ func waitFile(t *testing.T, path string) {
 
 func TestFileLock(t *testing.T) {
 	missing := filepath.Join(t.TempDir(), "absent", "Ω.lock")
-	_, err := od.LockFile(missing, od.SharedLock, 0)
+	_, err := od.LockFile(missing, od.SharedLock, 0, od.PortableLock)
 	var problem *os.PathError
 	if !errors.As(err, &problem) || problem.Op != "open" || problem.Path != missing || !errors.Is(err, os.ErrNotExist) || !errors.Is(err, od.ErrNative) {
 		t.Fatalf("missing lock: %v", err)
 	}
 	name := filepath.Join(t.TempDir(), "Ω.lock")
-	if ticket, ok, err := od.TryLockFile(missing, od.SharedLock); ticket != nil || ok || !errors.As(err, &problem) || !errors.Is(err, os.ErrNotExist) {
+	if ticket, ok, err := od.TryLockFile(missing, od.SharedLock, od.PortableLock); ticket != nil || ok || !errors.As(err, &problem) || !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("missing: %v", err)
 	}
-	writer, ok, err := od.TryLockFileWith(name, od.ExclusiveLock, od.NativeLock)
+	writer, ok, err := od.TryLockFile(name, od.ExclusiveLock, od.NativeLock)
 	if err != nil || writer == nil || !ok {
 		t.Fatal(err)
 	}
-	if ticket, ok, err := od.TryLockFileWith(name, od.SharedLock, od.NativeLock); ticket != nil || ok || err != nil {
+	if ticket, ok, err := od.TryLockFile(name, od.SharedLock, od.NativeLock); ticket != nil || ok || err != nil {
 		t.Fatalf("busy: %v", err)
 	}
 	if err = writer.Close(); err != nil {
 		t.Fatal(err)
 	}
-	reader, err := od.LockFileWith(name, od.SharedLock, 0, od.NativeLock)
+	reader, err := od.LockFile(name, od.SharedLock, 0, od.NativeLock)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer reader.Close()
-	if _, err := od.LockFileWith(name, od.ExclusiveLock, 0, od.NativeLock); !errors.Is(err, od.ErrTimeout) {
+	if _, err := od.LockFile(name, od.ExclusiveLock, 0, od.NativeLock); !errors.Is(err, od.ErrTimeout) {
 		t.Fatal(err)
 	}
 
 	path := filepath.Join(t.TempDir(), "game.lock")
-	first, err := od.LockFile(path, od.SharedLock, 0)
+	first, err := od.LockFile(path, od.SharedLock, 0, od.PortableLock)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer first.Close()
-	second, err := od.LockFile(path, od.SharedLock, 0)
+	second, err := od.LockFile(path, od.SharedLock, 0, od.PortableLock)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -308,12 +308,12 @@ func TestFileLock(t *testing.T) {
 	if err := first.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := od.LockFile(path, od.ExclusiveLock, 0); !errors.Is(err, od.ErrTimeout) {
+	if _, err := od.LockFile(path, od.ExclusiveLock, 0, od.PortableLock); !errors.Is(err, od.ErrTimeout) {
 		t.Fatal(err)
 	}
 	result := make(chan error, 1)
 	go func() {
-		writer, err := od.LockFile(path, od.ExclusiveLock, 2*time.Second)
+		writer, err := od.LockFile(path, od.ExclusiveLock, 2*time.Second, od.PortableLock)
 		if err == nil {
 			err = writer.Close()
 		}
@@ -334,7 +334,7 @@ func TestCanvas(t *testing.T) {
 	}
 	defer c.Close()
 	var d od.Door
-	if err = d.PresentAt(c, od.OutputRemote, od.CanvasMode{}, -1, 0); !errors.Is(err, od.ErrInvalidParameter) {
+	if err = d.Present(c, od.OutputRemote, od.CanvasMode{}, -1, 0); !errors.Is(err, od.ErrInvalidParameter) {
 		t.Fatal(err)
 	}
 	g := od.Glyph{Character: '丁', Width: 2}

@@ -114,13 +114,13 @@ func (o DropOptions) Find(directory string, order ...DropFormat) (*DropRecord, e
 	return inspectDropFile(directory, o.mode(native.DropSearch), order...)
 }
 
-// InspectDropFile validates one file or a unique match in a directory before startup.
+// DetectDropFile validates one file or a unique match in a directory before startup.
 // Pass DropNone to accept any recognized format. Set ConfigEx.Record to use it.
-func InspectDropFile(path string, expected DropFormat) (*DropRecord, error) {
+func DetectDropFile(path string, expected DropFormat) (*DropRecord, error) {
 	return DropOptions{}.Detect(path, expected)
 }
 
-// Detect applies these options to InspectDropFile.
+// Detect applies these options to DetectDropFile.
 func (o DropOptions) Detect(path string, expected DropFormat) (*DropRecord, error) {
 	return inspectDropFile(path, o.mode(native.DropDetect), expected)
 }

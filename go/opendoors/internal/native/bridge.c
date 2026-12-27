@@ -149,7 +149,6 @@ int odgo_start(const odgo_config *cfg)
     REQUIRE_API(od_pause);
     REQUIRE_API(od_poll_input);
     REQUIRE_API(od_canvas_present);
-    REQUIRE_API(od_canvas_present_at);
     REQUIRE_API(od_canvas_capabilities);
     REQUIRE_API(od_canvas_invalidate);
     REQUIRE_API(od_canvas_put);
@@ -159,15 +158,14 @@ int odgo_start(const odgo_config *cfg)
     REQUIRE_API(od_terminal_size);
     REQUIRE_API(od_terminal_close);
     REQUIRE_API(od_terminal_open);
-    REQUIRE_API(od_lock_file_ex);
+    REQUIRE_API(od_lock_file);
     REQUIRE_API(od_screen_generation);
     REQUIRE_API(od_physical_size);
     REQUIRE_API(od_select_page);
     REQUIRE_API(od_fit_utf8);
     REQUIRE_API(od_print_batch);
     REQUIRE_API(od_finish_page);
-    REQUIRE_API(od_effective_time);
-    REQUIRE_API(od_sample_time);
+    REQUIRE_API(od_get_time_budget);
     REQUIRE_API(od_set_door_messages);
     REQUIRE_API(od_clear_door_deadline);
     REQUIRE_API(od_set_door_deadline);
@@ -185,11 +183,8 @@ int odgo_start(const odgo_config *cfg)
     REQUIRE_API(od_get_dropfile_source);
     REQUIRE_API(od_get_dropfile_transport);
     REQUIRE_API(od_try_set_cursor);
-    REQUIRE_API(od_inspect_dropfile_ex);
     REQUIRE_API(od_unlock_file);
-    REQUIRE_API(od_lock_file);
     REQUIRE_API(od_read_integer);
-    REQUIRE_API(od_read_integer_styled);
     REQUIRE_API(od_read_prompt);
     REQUIRE_API(od_send);
     REQUIRE_API(od_reset_inactivity);

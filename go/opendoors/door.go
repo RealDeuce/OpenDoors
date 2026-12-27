@@ -283,7 +283,7 @@ const (
 
 // WritebackInfo is a copy of the final accounting result.
 type WritebackInfo struct {
-	Code        int // Same native code as LastWritebackError.
+	Code        int // Native status code, zero for success or skipped updates.
 	Issue       WritebackIssue
 	Path        string // Affected host path, empty if unavailable.
 	SystemError int    // C runtime errno, zero when unavailable.
@@ -304,25 +304,6 @@ func (d *Door) WritebackInfo() (WritebackInfo, bool) {
 		return WritebackInfo{}, false
 	}
 	return LastWritebackInfo()
-}
-
-// LastWritebackError returns the native error number from drop-file writeback.
-// The second result becomes true after accounting finishes, even on carrier loss.
-// Zero then means no failure, including when writeback was disabled.
-func LastWritebackError() (int, bool) {
-	code := native.WritebackError()
-	if code < 0 {
-		return 0, false
-	}
-	return code, true
-}
-
-// WritebackError reports the result even after ErrSessionEnded.
-func (d *Door) WritebackError() (int, bool) {
-	if d == nil || d.state == nil {
-		return 0, false
-	}
-	return LastWritebackError()
 }
 
 // SetSilent changes silent mode for subsequent local activity.

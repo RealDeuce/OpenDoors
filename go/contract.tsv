@@ -64,7 +64,7 @@ constant	adapter	go	Console and PersonalityOperation	TestPersonality	PEROP_UPDAT
 constant	adapter	go	Console and PersonalityOperation	TestPersonality	STATUS_ALTERNATE_6 STATUS_ALTERNATE_7 STATUS_NONE STATUS_NORMAL
 constant	adapter	native	Private ABI guard only	native	OD_VERSION
 constant	adapter	bridge	LaunchOverrides	TestLauncherFlags	OD_OVERRIDE_BBSNAME OD_OVERRIDE_COLUMNS OD_OVERRIDE_CONNECTION OD_OVERRIDE_DROP OD_OVERRIDE_ENCODING OD_OVERRIDE_GRAPHICS OD_OVERRIDE_LOCAL OD_OVERRIDE_LOCATION OD_OVERRIDE_NODE OD_OVERRIDE_ROWS OD_OVERRIDE_SECURITY OD_OVERRIDE_SILENT OD_OVERRIDE_TIME OD_OVERRIDE_TIMELEFT OD_OVERRIDE_USERNAME
-function	adapter	bridge	Door.ExitInfo, Door.SetSilent	TestOperatorHooks	od_get_exit_info od_get_writeback_error od_get_writeback_info od_set_silent
+function	adapter	bridge	Door.ExitInfo, Door.SetSilent	TestOperatorHooks	od_get_exit_info od_get_writeback_info od_set_silent
 function	adapter	bridge	Door.SetDoorTimeLimit	TestOperatorHooks	od_set_door_time_limit
 function	adapter	bridge	Config.DropFile	TestExplicitDrop	od_get_dropfile_path od_set_dropfile_path
 function	adapter	bridge	ConfigEx.RunWith	TestLauncherFlags	od_set_overrides
@@ -161,8 +161,7 @@ function	adapter	bridge	ReadCells and WriteCells	TestCapabilities	od_gettext od_
 function	adapter	bridge	Scroll and ScrollWithoutClear	TestCapabilities	od_scroll
 function	adapter	bridge	TelnetBinary	TestTransport	od_get_telnet_binary od_set_telnet_binary_fallback
 function	adapter	bridge	User, System and Terminal	TestCaller	od_get_user_id
-function	raw	go	Equivalent query via LaunchInfo	TestCaller	od_get_launch_info
-function	adapter	bridge	LaunchInfo	TestCaller	od_get_launch_info_ex
+function	adapter	bridge	LaunchInfo	TestCaller	od_get_launch_info
 function	adapter	bridge	CheckWildcat	TestCompanionPreflight	od_check_wildcat
 function	adapter	bridge	LocalStdioCompatible	TestLaunchPreflight	od_local_stdio_compatible
 function	adapter	bridge	WithReservation	TestReservation	od_reserve_configure
@@ -209,13 +208,10 @@ function	adapter	bridge	ReadLineWith, ReadCP437, ReadChar, AnswerWith	TestInput	
 constant	adapter	bridge	ReadLineWith, ReadCP437, ReadChar, AnswerWith	TestInput	OD_READ_ECHO OD_READ_NEWLINE OD_READ_NO_EDIT OD_READ_UTF8 OD_READ_DEADLINE OD_READ_DEFAULT OD_READ_ERROR OD_READ_OK OD_READ_TIMEOUT OD_READ_CANCELLED OD_READ_INVALID OD_READ_LOCAL_CR OD_READ_REMOTE_CR
 type	adapter	bridge	ReadLineWith, ReadCP437, ReadChar, AnswerWith	TestInput	tODReadOptions
 function	adapter	bridge	ReadInt	TestInput	od_read_integer
-function	adapter	bridge	ReadIntStyled	TestInput	od_read_integer_styled
 function	adapter	bridge	LockFile and FileLock.Close	TestFileLock	od_unlock_file
-function	adapter	go	LockFile and FileLock.Close	TestFileLock	od_lock_file
 type	adapter	bridge	LockFile and FileLock.Close	TestFileLock	tODFileLock
-function	adapter	bridge	InspectDropFile and ConfigEx.Record	TestInspectDropFile	od_free_dropfile od_init_from
-function	raw	go	Equivalent filter via InspectDropFile	TestInspectDropFile	od_inspect_dropfile
-type	adapter	bridge	InspectDropFile and ConfigEx.Record	TestInspectDropFile	tODCaller
+function	adapter	bridge	DetectDropFile and ConfigEx.Record	TestDetectDropFile	od_free_dropfile od_init_from
+type	adapter	bridge	DetectDropFile and ConfigEx.Record	TestDetectDropFile	tODCaller
 function	adapter	bridge	Literal display and terminal capabilities	TestOutput	od_supports_color od_supports_cursor od_write_literal
 function	adapter	bridge	Fit counted text to CP437 cells	TestRecordEncoding	od_fit_text
 function	raw	go	Owned snapshot method	TestCaller	od_display_name
@@ -230,19 +226,18 @@ type	adapter	bridge	Incremental CP437 pagination	TestOutput	tODPager
 function	adapter	bridge	Live operator paging availability	TestServices	od_can_page
 function	adapter	bridge	Classify an inherited stream socket before startup	TestLaunchFlags	od_is_stream_socket
 function	adapter	bridge	Preserve queue arrival through decoded input replay	TestInput	od_get_input_time
-function	adapter	bridge	Read by format or ordered discovery with structured errors	TestInspectDropFile	od_inspect_dropfile_detailed
-constant	adapter	bridge	Inspection modes and failure categories	TestInspectDropFile	OD_DROP_DETECT OD_DROP_READ OD_DROP_SEARCH OD_DROP_OK OD_DROP_MISSING OD_DROP_AMBIGUOUS OD_DROP_MISMATCH OD_DROP_INVALID OD_DROP_IO
-constant	adapter	bridge	Transport codes	TestInspectDropFile	OD_TRANSPORT_UNKNOWN OD_TRANSPORT_LOCAL OD_TRANSPORT_STDIO OD_TRANSPORT_SERIAL OD_TRANSPORT_WINSERIAL OD_TRANSPORT_SOCKET OD_TRANSPORT_TELNET OD_TRANSPORT_HANDLE OD_TRANSPORT_UART OD_TRANSPORT_FOSSIL
-function	adapter	bridge	Source fields before initialization and overrides	TestInspectDropFile	od_get_dropfile_source
-function	adapter	bridge	Typed transport before overrides	TestInspectDropFile	od_get_dropfile_transport
-type	adapter	bridge	Source fields before initialization and overrides	TestInspectDropFile	tODDropSource
-type	adapter	bridge	Typed transport before overrides	TestInspectDropFile	tODTransport
+function	adapter	bridge	Read by format or ordered discovery with structured errors	TestDetectDropFile	od_inspect_dropfile
+constant	adapter	bridge	Inspection modes and failure categories	TestDetectDropFile	OD_DROP_DETECT OD_DROP_READ OD_DROP_SEARCH OD_DROP_OK OD_DROP_MISSING OD_DROP_AMBIGUOUS OD_DROP_MISMATCH OD_DROP_INVALID OD_DROP_IO
+constant	adapter	bridge	Transport codes	TestDetectDropFile	OD_TRANSPORT_UNKNOWN OD_TRANSPORT_LOCAL OD_TRANSPORT_STDIO OD_TRANSPORT_SERIAL OD_TRANSPORT_WINSERIAL OD_TRANSPORT_SOCKET OD_TRANSPORT_TELNET OD_TRANSPORT_HANDLE OD_TRANSPORT_UART OD_TRANSPORT_FOSSIL
+function	adapter	bridge	Source fields before initialization and overrides	TestDetectDropFile	od_get_dropfile_source
+function	adapter	bridge	Typed transport before overrides	TestDetectDropFile	od_get_dropfile_transport
+type	adapter	bridge	Source fields before initialization and overrides	TestDetectDropFile	tODDropSource
+type	adapter	bridge	Typed transport before overrides	TestDetectDropFile	tODTransport
 constant	adapter	bridge	Independent startup and writeback switches	TestSettings	DIS_WILDCAT DIS_WRITEBACK DIS_RIP_CLEAR DIS_REMOTE_STDIO DIS_KEEP_ON_EOF OD_EOF_DISCONNECT
 function	adapter	bridge	Set an absolute door deadline	TestSettings	od_set_door_deadline
 function	adapter	bridge	Remove a runtime deadline	TestSettings	od_clear_door_deadline
 function	adapter	bridge	Copy custom door warning and expiry messages	TestSettings	od_set_door_messages
-function	adapter	bridge	Query the effective time and limiting source	TestSettings	od_effective_time
-function	adapter	bridge	Sample time with the effective budget	TestSettings	od_sample_time
+function	adapter	bridge	Sample time with the effective budget	TestSettings	od_get_time_budget
 constant	adapter	bridge	Effective time sources	TestSettings	OD_TIME_ERROR OD_TIME_UNLIMITED OD_TIME_BBS OD_TIME_STARTUP OD_TIME_HOST OD_TIME_DOOR
 constant	adapter	bridge	Prompt overflow and control policy	TestInput	OD_READ_DISCARD OD_READ_CONTROLS
 function	adapter	bridge	Flush a pending carriage return	TestOutput	od_finish_page
@@ -255,8 +250,8 @@ function	adapter	bridge	Select one page of numbered text on demand	TestInput	od_
 constant	adapter	bridge	Selection navigation	TestInput	OD_READ_PAGE
 function	adapter	bridge	Query local physical geometry independently	TestCaller	od_physical_size
 function	adapter	bridge	Track output and resize per destination	TestCaller	od_screen_generation
-constant	native	native	C header feature detection	native	OD_HAS_DROP_INSPECTION OD_HAS_INCREMENTAL_INPUT OD_HAS_TERMINAL_GEOMETRY OD_HAS_FILE_LOCK OD_API_REVISION
-function	adapter	bridge	Native lock strategy and operating system failures	TestFileLock	od_lock_file_ex
+constant	native	native	C header feature detection	native	OD_API_REVISION
+function	adapter	bridge	Native lock strategy and operating system failures	TestFileLock	od_lock_file
 type	adapter	bridge	Native lock paths and failure information	TestFileLock	tODPathChar
 type	adapter	bridge	Native lock paths and failure information	TestFileLock	tODLockError
 constant	adapter	bridge	File locking strategy	TestFileLock	OD_LOCK_PORTABLE OD_LOCK_NATIVE
@@ -273,10 +268,8 @@ function	adapter	bridge	Retained Unicode and indexed VT frames	TestCanvas	od_can
 type	adapter	bridge	Retained Unicode and indexed VT frames	TestCanvas	tODCanvas
 type	adapter	bridge	Retained Unicode and indexed VT frames	TestCanvas	tODGlyph
 constant	adapter	bridge	Retained Unicode and indexed VT frames	TestCanvas	OD_CANVAS_REMOTE OD_CANVAS_UTF8 OD_CANVAS_INDEXED OD_CANVAS_WIDE
-constant	adapter	bridge	Allow an empty DOOR32 account field	TestInspectDropFile	OD_DROP_ALLOW_BLANK_ACCOUNT
+constant	adapter	bridge	Allow an empty DOOR32 account field	TestDetectDropFile	OD_DROP_ALLOW_BLANK_ACCOUNT
 constant	adapter	bridge	Filter single characters before echo	TestInput	OD_READ_CP437_ONLY
-function	adapter	bridge	Place a clipped canvas at a zero-based origin	TestCanvas	od_canvas_present_at
 function	adapter	bridge	Effective canvas rendering capabilities	TestCanvas	od_canvas_capabilities
 constant	adapter	bridge	Effective canvas output flags	TestCanvas	OD_CANVAS_AVAILABLE OD_CANVAS_BMP_ONLY
-function	raw	go	Equivalent inspection through the detailed entry point	TestInspectDropFile	od_inspect_dropfile_ex
 constant	adapter	bridge	Door.WritebackInfo	TestOperatorHooks	OD_WRITEBACK_OK OD_WRITEBACK_STALE OD_WRITEBACK_IO

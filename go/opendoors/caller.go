@@ -288,6 +288,7 @@ const (
 type TimeBudget struct {
 	Remaining time.Duration
 	Source    TimeSource
+	SampledAt time.Duration // Elapsed session time sampled with Remaining.
 }
 
 // LaunchInfo reports the active format, locality and original account fields.
@@ -313,32 +314,18 @@ func (d *Door) LaunchInfo() (LaunchInfo, error) {
 	return LaunchInfo{DropFormat(format), local, id, number, keyed}, nil
 }
 
-// SampleTime returns the effective budget and the elapsed session time used to compute it.
-func (d *Door) SampleTime() (TimeBudget, time.Duration, error) {
+// TimeBudget returns the effective budget and the elapsed session time used to compute it.
+func (d *Door) TimeBudget() (TimeBudget, error) {
 	s, err := d.enter()
 	if err != nil {
-		return TimeBudget{}, 0, err
+		return TimeBudget{}, err
 	}
 	defer s.mu.Unlock()
 	source, seconds, at, ms, code := native.SampleTime()
 	if err = s.result("sample time", code); err != nil {
-		return TimeBudget{}, 0, err
-	}
-	return TimeBudget{time.Duration(seconds) * time.Second, TimeSource(source)}, time.Duration(at)*time.Second + time.Duration(ms)*time.Millisecond, nil
-}
-
-// EffectiveTime compares the minute balance and active deadlines without polling.
-func (d *Door) EffectiveTime() (TimeBudget, error) {
-	s, err := d.enter()
-	if err != nil {
 		return TimeBudget{}, err
 	}
-	defer s.mu.Unlock()
-	source, seconds, code := native.EffectiveTime()
-	if err = s.result("effective time", code); err != nil {
-		return TimeBudget{}, err
-	}
-	return TimeBudget{time.Duration(seconds) * time.Second, TimeSource(source)}, nil
+	return TimeBudget{time.Duration(seconds) * time.Second, TimeSource(source), time.Duration(at)*time.Second + time.Duration(ms)*time.Millisecond}, nil
 }
 
 // SetDoorDeadline uses the same clock as Elapsed. An elapsed deadline expires

@@ -282,7 +282,7 @@ func caller(t *testing.T, scenario string) {
 	}
 }
 
-func TestInspectDropFile(t *testing.T) {
+func TestDetectDropFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "DOOR32.SYS")
 	save := func(account string) {
 		t.Helper()
@@ -291,7 +291,7 @@ func TestInspectDropFile(t *testing.T) {
 		}
 	}
 	save("2147483648")
-	if _, err := od.InspectDropFile(path, od.DropDoor32); !errors.Is(err, od.ErrInvalidParameter) || !strings.Contains(err.Error(), "account number") {
+	if _, err := od.DetectDropFile(path, od.DropDoor32); !errors.Is(err, od.ErrInvalidParameter) || !strings.Contains(err.Error(), "account number") {
 		t.Fatal(err)
 	}
 	save("2147483647")
@@ -302,7 +302,7 @@ func TestInspectDropFile(t *testing.T) {
 	if _, err := od.ReadDropFile(path+".missing", od.DropDoor32); !errors.As(err, &problem) || problem.Kind != od.DropMissing || !errors.Is(err, os.ErrNotExist) || problem.Path != path+".missing" {
 		t.Fatalf("missing file: %v", err)
 	}
-	r, err := od.InspectDropFile(path, od.DropDoor32)
+	r, err := od.DetectDropFile(path, od.DropDoor32)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -331,7 +331,7 @@ func TestInspectDropFile(t *testing.T) {
 
 func TestSDKGeometry(t *testing.T) {
 	g := od.Geometry{Columns: 80, Rows: 25, PageLength: 23}
-	if od.APIRevision < 3 || !g.Fits(80, 24) || g.Fits(0, 0) || g.Fits(80, 26) {
+	if od.APIRevision < 8 || !g.Fits(80, 24) || g.Fits(0, 0) || g.Fits(80, 26) {
 		t.Fatal(g)
 	}
 }
@@ -365,7 +365,7 @@ func TestNativeArgumentCompanions(t *testing.T) {
 				}
 				c := od.ConfigEx{Config: od.Config{Silent: true, DropFile: "DOOR.SYS"}}
 				if scenario == "saved" {
-					r, err := od.InspectDropFile("DOOR.SYS", od.DropNone)
+					r, err := od.DetectDropFile("DOOR.SYS", od.DropNone)
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -404,7 +404,7 @@ func TestStaleAccounting(t *testing.T) {
 				must(t, os.WriteFile(path, []byte(strings.Join(fields, "\n")), 0600))
 				original := "Station\nLOCAL\n8\nN\nN\n27\n" + strings.Repeat("0\n", 13)
 				must(t, os.WriteFile("SYSINFO.DAT", []byte(original), 0600))
-				record, err := od.InspectDropFile(path, od.DropNone)
+				record, err := od.DetectDropFile(path, od.DropNone)
 				must(t, err)
 				replace := func() { must(t, os.WriteFile(path, []byte("new primary"), 0600)) }
 				if scenario == "before" {
@@ -418,9 +418,8 @@ func TestStaleAccounting(t *testing.T) {
 					return d.SetTimeRemaining(26 * time.Minute)
 				})
 				info, ready := od.LastWritebackInfo()
-				code, ok := od.LastWritebackError()
-				if err == nil || !ready || !ok || code == 0 || info.Code != code || info.Issue != od.WritebackStale || info.Path != path || info.SystemError != 0 {
-					t.Fatalf("shutdown %v, diagnostic %+v, code %d", err, info, code)
+				if err == nil || !ready || info.Code == 0 || info.Issue != od.WritebackStale || info.Path != path || info.SystemError != 0 {
+					t.Fatalf("shutdown %v, diagnostic %+v", err, info)
 				}
 				for name, want := range map[string]string{path: "new primary", "SYSINFO.DAT": original} {
 					got, err := os.ReadFile(name)

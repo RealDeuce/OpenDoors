@@ -43,15 +43,10 @@ type fileLockState struct {
 	ticket native.FileTicket
 }
 
-// TryLockFile polls once using portable locks. Only contention returns nil, false, nil.
-func TryLockFile(path string, mode LockMode) (*FileLock, bool, error) {
-	return TryLockFileWith(path, mode, PortableLock)
-}
-
-// TryLockFileWith polls once using the selected convention. An acquired lock
+// TryLockFile polls once using the selected convention. An acquired lock
 // must be closed. Filesystem errors retain the path and operation.
-func TryLockFileWith(path string, mode LockMode, strategy LockStrategy) (*FileLock, bool, error) {
-	lock, err := LockFileWith(path, mode, 0, strategy)
+func TryLockFile(path string, mode LockMode, strategy LockStrategy) (*FileLock, bool, error) {
+	lock, err := LockFile(path, mode, 0, strategy)
 	if err == ErrTimeout {
 		return nil, false, nil
 	}
@@ -61,13 +56,9 @@ func TryLockFileWith(path string, mode LockMode, strategy LockStrategy) (*FileLo
 // LockFile locks a dedicated, persistent lock file. All participants must use
 // the same path. Zero polls, WaitForever waits indefinitely, and a timed-out
 // attempt returns ErrTimeout. This never starts or services a door session.
-func LockFile(path string, mode LockMode, timeout time.Duration) (*FileLock, error) {
-	return LockFileWith(path, mode, timeout, PortableLock)
-}
-
-// LockFileWith accepts native paths. Acquisition failures with OS diagnostics
+// Use the same strategy for every participant. Acquisition failures with OS diagnostics
 // return an *os.PathError matching ErrNative and the underlying system error.
-func LockFileWith(path string, mode LockMode, timeout time.Duration, strategy LockStrategy) (*FileLock, error) {
+func LockFile(path string, mode LockMode, timeout time.Duration, strategy LockStrategy) (*FileLock, error) {
 	if path == "" || strings.IndexByte(path, 0) >= 0 || (strategy != PortableLock && strategy != NativeLock) {
 		return nil, ErrInvalidParameter
 	}

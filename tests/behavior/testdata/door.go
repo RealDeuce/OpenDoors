@@ -54,7 +54,7 @@ func main() {
 		if !value(t.CanvasCapabilities(frame, od.CanvasMode{Indexed: true})).Indexed {
 			panic("editor palette")
 		}
-		check(t.PresentAt(frame, od.CanvasMode{UTF8: true, Indexed: true}, 4, 2))
+		check(t.Present(frame, od.CanvasMode{UTF8: true, Indexed: true}, 4, 2))
 		read := func() od.Key {
 			for {
 				k, ready, e := t.Poll()
@@ -77,16 +77,16 @@ func main() {
 	}
 	var held, other *od.FileLock
 	if scenario == "lost" {
-		check(value(od.LockFileWith("Ω.lck", od.SharedLock, 0, od.NativeLock)).Close())
-		if ticket, ok, err := od.TryLockFile("game.lck", od.ExclusiveLock); ticket != nil || ok || err != nil {
+		check(value(od.LockFile("Ω.lck", od.SharedLock, 0, od.NativeLock)).Close())
+		if ticket, ok, err := od.TryLockFile("game.lck", od.ExclusiveLock, od.PortableLock); ticket != nil || ok || err != nil {
 			panic("exclusive contention")
 		}
-		check(value(od.LockFile("game.lck", od.SharedLock, 0)).Close())
-		if _, err := od.LockFile("game.lck", od.ExclusiveLock, 25*time.Millisecond); !errors.Is(err, od.ErrTimeout) {
+		check(value(od.LockFile("game.lck", od.SharedLock, 0, od.PortableLock)).Close())
+		if _, err := od.LockFile("game.lck", od.ExclusiveLock, 25*time.Millisecond, od.PortableLock); !errors.Is(err, od.ErrTimeout) {
 			panic(err)
 		}
-		held = value(od.LockFile("player.lck", od.ExclusiveLock, 0))
-		other = value(od.LockFile("scores.lck", od.ExclusiveLock, 0))
+		held = value(od.LockFile("player.lck", od.ExclusiveLock, 0, od.PortableLock))
+		other = value(od.LockFile("scores.lck", od.ExclusiveLock, 0, od.PortableLock))
 	}
 	var cfg od.ConfigEx
 	if scenario == "application" {
@@ -106,12 +106,12 @@ func main() {
 	}
 	if scenario == "identity" || scenario == "bbsdev" || scenario == "doordrop" {
 		path := os.Args[3]
-		if _, err := od.InspectDropFile(path, od.DropDORINFO); err == nil {
+		if _, err := od.DetectDropFile(path, od.DropDORINFO); err == nil {
 			panic("accepted wrong format")
 		}
 		var r *od.DropRecord
 		if scenario == "identity" {
-			if _, err := od.InspectDropFile(".", od.DropNone); err == nil || !strings.Contains(err.Error(), "ambiguous") {
+			if _, err := od.DetectDropFile(".", od.DropNone); err == nil || !strings.Contains(err.Error(), "ambiguous") {
 				panic("ambiguity")
 			}
 			blank := value(od.DropOptions{AllowBlankAccount: true}.Read("blank.dat", od.DropDoor32))
@@ -184,7 +184,7 @@ func main() {
 		if scenario == "gap" {
 			format, node, name = od.DropGAP, "7", "Caller"
 		}
-		r := value(od.InspectDropFile(os.Args[3], format))
+		r := value(od.DetectDropFile(os.Args[3], format))
 		if r.Node() != node || r.Name() != name {
 			panic("legacy source")
 		}
@@ -399,7 +399,6 @@ func main() {
 		}
 		if scenario == "pager" {
 			page := od.Pager{Rows: 2, Lines: 1}
-			o := od.ReadOptions{}
 			rest := value(os.ReadFile("ref.txt"))
 			if value(d.PageChunk(&page, []byte("A\r"))) != 2 {
 				panic("header")
@@ -407,7 +406,7 @@ func main() {
 			for len(rest) > 0 {
 				n := value(d.PageChunk(&page, rest))
 				if n == 0 {
-					k := value(d.Pause("More?", false, o))
+					k := value(d.Pause("More?", od.PauseOptions{}))
 					if k == 'q' {
 						break
 					}
@@ -422,7 +421,7 @@ func main() {
 				panic("nonstop")
 			}
 			page = od.Pager{Rows: 1}
-			if value(d.PageChunk(&page, []byte("E\nskip"))) != 2 || value(d.Pause("End?", false, o)) != 'q' {
+			if value(d.PageChunk(&page, []byte("E\nskip"))) != 2 || value(d.Pause("End?", od.PauseOptions{})) != 'q' {
 				panic("abort")
 			}
 		}
@@ -448,7 +447,7 @@ func main() {
 		if scenario == "choices" {
 			items := []string{"One", "Two", "Three"}
 			o := od.ReadOptions{}
-			if value(d.Pause("Any?", false, o)) != 0 || value(d.Pause("Enter?", true, o)) != 13 {
+			if value(d.Pause("Any?", od.PauseOptions{})) != 0 || value(d.Pause("Enter?", od.PauseOptions{EnterOnly: true})) != 13 {
 				panic("pause")
 			}
 			if value(d.Select(items, 2, o)) != 2 {
@@ -515,23 +514,23 @@ func main() {
 			}
 			check(c.Put(0, 0, od.Glyph{'é', 1, 14, 213, 4}))
 			check(c.Put(1, 0, od.Glyph{'丁', 2, 14, 213, 4}))
-			check(d.Present(c, od.OutputRemote, mode))
-			check(d.Present(c, od.OutputRemote, mode))
-			check(d.PresentAt(c, od.OutputRemote, mode, 40, 12))
-			check(d.PresentAt(c, od.OutputRemote, mode, 40, 12))
-			check(d.PresentAt(c, od.OutputRemote, mode, 98, 39))
-			check(d.PresentAt(c, od.OutputRemote, mode, 65535, 65535))
-			check(d.Present(c, od.OutputRemote, mode))
+			check(d.Present(c, od.OutputRemote, mode, 0, 0))
+			check(d.Present(c, od.OutputRemote, mode, 0, 0))
+			check(d.Present(c, od.OutputRemote, mode, 40, 12))
+			check(d.Present(c, od.OutputRemote, mode, 40, 12))
+			check(d.Present(c, od.OutputRemote, mode, 98, 39))
+			check(d.Present(c, od.OutputRemote, mode, 65535, 65535))
+			check(d.Present(c, od.OutputRemote, mode, 0, 0))
 			check(c.Put(1, 0, od.Glyph{'X', 1, 14, 213, 4}))
-			check(d.Present(c, od.OutputRemote, mode))
+			check(d.Present(c, od.OutputRemote, mode, 0, 0))
 			check(c.Put(0, 0, od.Glyph{160, 1, 14, 213, 4}))
-			check(d.Present(c, od.OutputRemote, od.CanvasMode{}))
+			check(d.Present(c, od.OutputRemote, od.CanvasMode{}, 0, 0))
 			check(c.Invalidate(od.OutputLocal))
-			check(d.Present(c, od.OutputRemote, od.CanvasMode{}))
+			check(d.Present(c, od.OutputRemote, od.CanvasMode{}, 0, 0))
 			check(c.Invalidate(od.OutputRemote))
-			check(d.Present(c, od.OutputRemote, od.CanvasMode{}))
+			check(d.Present(c, od.OutputRemote, od.CanvasMode{}, 0, 0))
 			check(d.Print("!"))
-			check(d.Present(c, od.OutputRemote, od.CanvasMode{}))
+			check(d.Present(c, od.OutputRemote, od.CanvasMode{}, 0, 0))
 		}
 		if scenario == "batch" || scenario == "batch-plain" {
 			if value(d.SupportsColor()) {
@@ -560,14 +559,14 @@ func main() {
 			}
 			check(d.PrintLiteral("\x60red\x60%é", od.Red, od.Black))
 			attr := byte(4)
-			if value(d.PauseWith("Go?", false, od.ReadOptions{}, false, &attr)) != 'x' {
+			if value(d.Pause("Go?", od.PauseOptions{Inline: true, Attribute: &attr})) != 'x' {
 				panic("pause")
 			}
 			check(d.Print("!"))
 		}
 		if scenario == "integer" {
 			retry, defaultPrice := "!", int32(11)
-			if value(d.ReadIntStyled(5, 20, od.IntOptions{Invalid: &retry}, 14)) != 18 {
+			if value(d.ReadInt(5, 20, od.IntOptions{Invalid: &retry, InvalidAttribute: new(byte(14))})) != 18 {
 				panic("retry")
 			}
 			if value(d.ReadInt(5, 20, od.IntOptions{Default: &defaultPrice})) != 11 {
@@ -784,9 +783,9 @@ func main() {
 			} else {
 				check(d.SetDoorTimeLimit(limit, time.Second))
 			}
-			budget, at, err := d.SampleTime()
+			budget, err := d.TimeBudget()
 			check(err)
-			if at > value(d.Elapsed()) {
+			if budget.SampledAt > value(d.Elapsed()) {
 				panic("future sample")
 			}
 			if scenario == "limit" && (budget.Source != od.TimeDoor || budget.Remaining != limit) ||
@@ -853,14 +852,14 @@ func main() {
 		return nil
 	}))
 	if held != nil {
-		if _, err := od.LockFile("player.lck", od.SharedLock, 0); !errors.Is(err, od.ErrTimeout) {
+		if _, err := od.LockFile("player.lck", od.SharedLock, 0, od.PortableLock); !errors.Is(err, od.ErrTimeout) {
 			panic(err)
 		}
-		check(value(od.LockFile("game.lck", od.ExclusiveLock, 250*time.Millisecond)).Close())
+		check(value(od.LockFile("game.lck", od.ExclusiveLock, 250*time.Millisecond, od.PortableLock)).Close())
 		check(held.Close())
 		check(other.Close())
 	}
-	if code, ok := od.LastWritebackError(); !ok || code != 0 {
+	if info, ok := od.LastWritebackInfo(); !ok || info.Code != 0 {
 		panic("writeback")
 	}
 	x, ok := od.LastExitInfo()

@@ -264,12 +264,7 @@ func (c Canvas) Capabilities(t Editor, remote, utf8, indexed, wide bool) (unicod
 
 func (c Canvas) Present(t Editor, remote, utf8, indexed, wide bool, left, top int) int {
 	flags := canvasFlags(remote, utf8, indexed, wide)
-	var ok C.BOOL
-	if left == 0 && top == 0 {
-		ok = C.od_canvas_present(c.ptr, t.ptr, flags)
-	} else {
-		ok = C.od_canvas_present_at(c.ptr, t.ptr, flags, C.WORD(left), C.WORD(top))
-	}
+	ok := C.od_canvas_present(c.ptr, t.ptr, flags, C.WORD(left), C.WORD(top))
 	if t.Valid() {
 		if ok == 0 {
 			return Unsupported

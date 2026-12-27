@@ -134,13 +134,8 @@ func (c *Canvas) Close() error {
 	return nil
 }
 
-// Present draws changed runs on a single session destination.
-func (d *Door) Present(frame *Canvas, target Destination, mode CanvasMode) error {
-	return d.PresentAt(frame, target, mode, 0, 0)
-}
-
-// PresentAt offsets and clips the frame. The application owns vacated cells.
-func (d *Door) PresentAt(frame *Canvas, target Destination, mode CanvasMode, left, top int) error {
+// Present offsets and clips the frame. The application owns vacated cells.
+func (d *Door) Present(frame *Canvas, target Destination, mode CanvasMode, left, top int) error {
 	if left < 0 || top < 0 || left > 65535 || top > 65535 {
 		return ErrInvalidParameter
 	}
@@ -157,13 +152,8 @@ func (d *Door) PresentAt(frame *Canvas, target Destination, mode CanvasMode, lef
 	})
 }
 
-// Present paints the current editor viewport without starting a door.
-func (t *LocalTerminal) Present(frame *Canvas, mode CanvasMode) error {
-	return t.PresentAt(frame, mode, 0, 0)
-}
-
-// PresentAt offsets and clips the frame. The application owns vacated cells.
-func (t *LocalTerminal) PresentAt(frame *Canvas, mode CanvasMode, left, top int) error {
+// Present offsets and clips the frame. The application owns vacated cells.
+func (t *LocalTerminal) Present(frame *Canvas, mode CanvasMode, left, top int) error {
 	if left < 0 || top < 0 || left > 65535 || top > 65535 {
 		return ErrInvalidParameter
 	}

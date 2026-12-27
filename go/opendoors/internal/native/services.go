@@ -112,7 +112,7 @@ func LockFile(path string, shared bool, ms uint32, native bool) (FileTicket, boo
 	}
 	var reason C.tODLockError
 	var ticket FileTicket
-	status := C.od_lock_file_ex(p, C.BOOL(flag(shared)), C.tODMilliSec(ms), strategy, &ticket.ptr, &reason)
+	status := C.od_lock_file(p, C.BOOL(flag(shared)), C.tODMilliSec(ms), strategy, &ticket.ptr, &reason)
 	return ticket, status == C.OD_RESERVE_PENDING, C.GoString(reason.operation), uint32(reason.code)
 }
 
