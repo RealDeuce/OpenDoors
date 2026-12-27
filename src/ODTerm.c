@@ -190,6 +190,7 @@ ODAPIDEF INT ODCALL od_terminal_poll(tODTerminal *t, DWORD *key, BOOL *extended)
       used = ODTerminalKey(t->bytes, t->count, &t->stamp, key, extended);
    if(!used)
    {
+      if(t->count >= sizeof(t->bytes)) return -1;
       /* VMIN and VTIME are both zero, so an incomplete key never waits. */
       n = read(t->fd, t->bytes + t->count, sizeof(t->bytes) - t->count);
       if(n < 0) return errno == EINTR ? 0 : -1;

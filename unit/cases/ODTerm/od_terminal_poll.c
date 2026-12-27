@@ -16,7 +16,11 @@ int utm_ODTerminalKey(const BYTE *s,unsigned n,const tODInputDeadline *stamp,DWO
    return used;
 }
 void utm_ODSessionTimeGet(DWORD *s,WORD *ms) {*s=42;*ms=15;}
-ssize_t utm_read(int fd,void *buf,size_t len){return bytes;}
+ssize_t utm_read(int fd,void *buf,size_t len)
+{
+   UT_ASSERT(len && len <= sizeof(editor.bytes));
+   return bytes;
+}
 void *utm_memmove(void *a,const void *b,size_t n){return memmove(a,b,n);}
 #elif defined(ODPLAT_WIN32)
 #define UT_CUSTOM_MOCK_GetNumberOfConsoleInputEvents
@@ -59,6 +63,12 @@ static void poll_keys(void)
    UT_ASSERT_EQ_INT(0,POLL());
    bytes=1;
    UT_ASSERT_EQ_INT(0,POLL());
+   editor.count=sizeof(editor.bytes);
+   UT_ASSERT_EQ_INT(-1,POLL());
+   used=1;
+   UT_ASSERT_EQ_INT(1,POLL());
+   UT_ASSERT_EQ_UINT(sizeof(editor.bytes)-1,editor.count);
+   editor.count=4;
    used=2;
    UT_ASSERT_EQ_INT(1,POLL());
    UT_ASSERT_EQ_UINT(2,editor.count);
