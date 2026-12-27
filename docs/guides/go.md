@@ -20,7 +20,7 @@ the major version.
 
 ```sh
 go mod init example.org/greeting
-go get github.com/RealDeuce/OpenDoors/v6/go/opendoors@v6.4.0
+go get github.com/RealDeuce/OpenDoors/v6/go/opendoors@v6.5.0
 ```
 
 To test a local checkout, run
@@ -85,9 +85,8 @@ Point `PKG_CONFIG_PATH` at the SDK's `lib/pkgconfig` directory. Keep
 or `DYLD_LIBRARY_PATH` on macOS. Put the matching Windows `bin` on
 `PATH`. Use the target's MinGW compiler and import library for the DLL.
 
-Use the [6.4 ABI](versioning.md#upgrading-from-63-to-64). The MinGW control
-block layout changed after 6.3.0. Rebuild with matching headers and
-libraries and keep the 6.3 runtime for older applications.
+Use the [6.5 ABI](versioning.md#upgrading-to-65). Rebuild with matching headers
+and libraries and retain the previous runtime for older applications.
 Check the **loaded** library as well as the headers. Force
 `go build -a -tags opendoors_system .` after replacing an SDK.
 A default build ignores the SDK and needs no source download, CMake

@@ -50,7 +50,7 @@ set(variant Static)
 if(WIN32)
     set(variant StaticConsole)
 endif()
-find_package(OpenDoors 6.4 CONFIG REQUIRED COMPONENTS ${variant})
+find_package(OpenDoors 6.5 CONFIG REQUIRED COMPONENTS ${variant})
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(CheckCXXSourceCompiles)
@@ -109,8 +109,8 @@ endif()
 ```
 
 The [SDK revision](../reference/constants/general.md#od_api_revision)
-identifies the development API even while the release number stays at
-6.4.0. The C++ headers declare `opendoors::api_revision` independently.
+identifies the available interfaces within a release line.
+The C++ headers declare `opendoors::api_revision` independently.
 The probe checks the C and C++ revisions, both CP437 scalar helpers, record
 assignment, temporary string ownership and the three unambiguous reader
 signatures. It links the time budget, writeback and companion queries

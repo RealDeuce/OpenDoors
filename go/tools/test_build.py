@@ -73,10 +73,10 @@ class Build(unittest.TestCase):
 
         if sys.platform.startswith(("freebsd", "linux")):
             deps = self.command("ldd", str(self.exe))
-            self.assertEqual("libODoors.so.6.4" in deps, "opendoors_system" in flags, deps)
+            self.assertEqual("libODoors.so.6.5" in deps, "opendoors_system" in flags, deps)
         elif sys.platform == "darwin":
             deps = self.command("otool", "-L", str(self.exe))
-            self.assertEqual("libODoors.6.4.dylib" in deps, "opendoors_system" in flags, deps)
+            self.assertEqual("libODoors.6.5.dylib" in deps, "opendoors_system" in flags, deps)
 
     @unittest.skipUnless(os.environ.get("GO_WINDOWS_SDKS"), "set GO_WINDOWS_SDKS for MinGW")
     def test_cross_windows(self):
@@ -90,14 +90,14 @@ class Build(unittest.TestCase):
                     self.go("build", "-tags", tag, "-o", str(self.exe), ".")
                     dump = self.command(prefix + "objdump", "-p", str(self.exe))
                     if tag:
-                        self.assertIn("odoors64.dll", dump.lower())
+                        self.assertIn("odoors65.dll", dump.lower())
                         symbol = "od_control_get" + ("@0" if arch == "386" else "")
                         self.assertIn(symbol, dump)
                         symbols = self.command(prefix + "objdump", "-p",
-                                               str(sdk / "bin/ODoors64.dll"))
+                                               str(sdk / "bin/ODoors65.dll"))
                         self.assertIn(symbol, symbols)
                     else:
-                        self.assertNotIn("odoors64.dll", dump.lower())
+                        self.assertNotIn("odoors65.dll", dump.lower())
                         self.assertTrue("&Door".encode("utf-16-le") in self.exe.read_bytes(),
                                         "missing OpenDoors menu")
             # Switching only the SDK path would allow a cached successful link.
@@ -210,7 +210,7 @@ class Build(unittest.TestCase):
         self.env = sdk_env
         header = (ROOT / "include/OpenDoor.h").read_bytes()
         for source, replacement, diagnostic in [
-            (re.search(rb"(?m)^#define OD_VERSION (0x[0-9A-F]+)", header)[1], b"0x630", "OD_VERSION"),
+            (re.search(rb"(?m)^#define OD_VERSION (0x[0-9A-F]+)", header)[1], b"0x640", "OD_VERSION"),
             (b"char          info_path[60]", b"char          info_path[61]", "layout"),
             (b"od_send(", b"old_send(", "od_send"),
             (b"od_get_telnet_binary(", b"old_get_telnet_binary(", "od_get_telnet_binary"),

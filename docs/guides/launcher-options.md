@@ -3,8 +3,8 @@
 Use the portable command line in C++ `parse_args`, Go `ConfigEx.RegisterFlags`,
 Rust `args` or `parse_args`, and Python `Door.from_args` or `AsyncDoor.from_args`.
 The [native C parser](../reference/api/od_parse_cmd_line.md) uses the spellings
-in the second column and retains its 6.4.0 precedence. The new portable options
-and override APIs target 6.5.0. Use an SDK built from the matching source.
+in the second column and retains its 6.4.0 precedence. The portable options
+and override APIs require 6.5.0 or later. Use an SDK built from the matching source.
 Pass each value as a separate argument and quote text containing spaces in the shell.
 
 | Portable option | C option | Effect |

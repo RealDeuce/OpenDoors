@@ -47,7 +47,7 @@ dependencies = [
 
 [[package]]
 name = "opendoors"
-version = "6.4.0"
+version = "6.5.0"
 dependencies = [
  "opendoors-sys",
  "time",
@@ -55,7 +55,7 @@ dependencies = [
 
 [[package]]
 name = "opendoors-sys"
-version = "6.4.0"
+version = "6.5.0"
 dependencies = [
  "cc",
 ]

@@ -12,7 +12,7 @@ For method signatures and return values, see the [Python API reference](../refer
 Install the wheel from PyPI in a virtual environment.
 
 ```sh
-python -m pip install --only-binary=:all: opendoors==6.4.0
+python -m pip install --only-binary=:all: opendoors==6.5.0
 ```
 
 For an offline installation, append `--no-index --find-links "$WHEEL_DIR"`

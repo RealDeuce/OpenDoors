@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased
+## 6.5.0
 
-The native library and the C++, Go, Python and Rust bindings share the
-6.5.0 release target. Rebuild them from the same checkout. See the
+Rebuild the native library and the C++, Go, Python and Rust bindings
+from the same release. See the
 [API table and examples](docs/guides/common-tasks.md) for each language.
 
 ### Upgrading an existing door

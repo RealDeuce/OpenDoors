@@ -81,7 +81,7 @@
 /* ========================================================================= */
 
 /* OpenDoors API version number. */
-#define OD_VERSION 0x640
+#define OD_VERSION 0x650
 
 #define DIRSEP		'\\'
 #define DIRSEP_STR	"\\"

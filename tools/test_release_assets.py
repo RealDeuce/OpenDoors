@@ -14,7 +14,7 @@ class ReleaseAssets(unittest.TestCase):
         work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)
         self.dist = Path(work.name)
-        self.tag = "v6.4.0-rc1"
+        self.tag = "v6.5.0-rc1"
         self.version = self.tag[1:]
         self.names = release.archives(self.version)
         self.assertEqual(len(self.names), 13)

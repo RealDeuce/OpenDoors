@@ -9,13 +9,13 @@ Update them together whenever any component changes.
 
 ## Reading an OpenDoors version
 
-The traditional version `6.40` and the release version `6.4.0` identify the
+The traditional version `6.50` and the release version `6.5.0` identify the
 same source. The traditional form omits the dot between the minor and patch
 digits:
 
 | Meaning | Release form | Traditional form | [`OD_VERSION`](../reference/constants/general.md) |
 | --- | --- | --- | --- |
-| OpenDoors 6, ABI generation 4, maintenance release 0 | `6.4.0` | `6.40` | `0x640` |
+| OpenDoors 6, ABI generation 5, maintenance release 0 | `6.5.0` | `6.50` | `0x650` |
 
 Each component is represented by one hexadecimal digit in
 [`OD_VERSION`](../reference/constants/general.md). A future version that
@@ -37,15 +37,28 @@ when building against a development checkout. The package version alone
 cannot establish which unreleased interfaces are present.
 
 Windows DLL names contain the major and minor digits, such as
-`ODoors64.dll`. Unix and macOS shared libraries use the same `6.4` ABI line
+`ODoors65.dll`. Unix and macOS shared libraries use the same `6.5` ABI line
 in their SONAME or compatibility version. Patch releases within that line do
 not change the ABI name.
 
-## Upgrading from 6.3 to 6.4
+## Upgrading to 6.5
 
-Recompile doors and plugins with the 6.4 headers and matching libraries.
+Rebuild with the 6.5 headers, bindings and libraries together. Keep the
+6.4 runtime installed for existing binaries. The new entry points require
+the 6.5 SDK even though the 6.4 control and input record layouts still
+apply. Use `ODoors65.dll` for both x86 and x64, matching the architecture
+and runtime of the application. The `65` identifies the ABI.
+
+Review [caller identity and save keys](common-tasks.md#choose-a-caller-and-save-key)
+before deploying to existing players. Check for account numbers that
+overflowed the previous conversion and for Wildcat companion files that
+supply a different name or alias. Preserve the original files until you
+have verified both account lookup and writeback.
+
+### Applications built with 6.3 or earlier
+
 On every platform [`tODInputEvent`](../reference/types.md#todinputevent)
-now includes `btFlags` and the 32-bit `dwCodePoint`. Passing a 6.3 event buffer to the 6.4 input
+now includes `btFlags` and the 32-bit `dwCodePoint`. Passing a 6.3 event buffer to the 6.5 input
 functions can overwrite adjacent memory. BBSDEV.DRP UTF-8 sessions now
 convert remote input to CP437 by default. Doors with their own UTF-8
 decoder can call [`od_set_input_utf8(FALSE)`](../reference/api/od_set_input_utf8.md)
@@ -64,12 +77,8 @@ The Windows header now requests byte packing for MinGW as well as MSVC.
 A MinGW binary compiled against 6.3 reads several control fields at the
 wrong offsets with the new layout. The size of
 [`tODControl`](../reference/control/index.md) changed from 5,836 to 5,796 bytes on x86 and from 6,256 to 6,192 bytes on x64.
-The `64` in `ODoors64.dll` identifies the ABI on **both** architectures.
-Keep the DLL appropriate to the compiler, architecture and runtime with
-the door. Keep `ODoors63.dll` available for existing 6.3 applications.
-
-On Unix-like systems keep the 6.3 runtime installed for older doors.
-Configure a fresh build directory and select the 6.4 SDK for new builds.
+Keep the corresponding 6.3 runtime available for existing 6.3 applications.
+Configure a fresh build directory and select the 6.5 SDK for new builds.
 Rebuild static consumers too. Never rename an older library to satisfy
 a dependency on a newer ABI.
 
@@ -95,10 +104,10 @@ for account lookups.
 
 ## Tags and package versions
 
-OpenDoors displays `6.40` in its status line and sign-on text. CMake, the
-C++ SDK, both Rust crates and the Python distribution use `6.4.0`.
+OpenDoors displays `6.50` in its status line and sign-on text. CMake, the
+C++ SDK, both Rust crates and the Python distribution use `6.5.0`.
 
-The Git tag `v6.4.0` identifies both the GitHub release and the Go module
+The Git tag `v6.5.0` identifies both the GitHub release and the Go module
 `github.com/RealDeuce/OpenDoors/v6`. Go requires the major version suffix
 on the module path. Import the [Go package](go.md) as
 `github.com/RealDeuce/OpenDoors/v6/go/opendoors`.

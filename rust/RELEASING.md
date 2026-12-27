@@ -15,12 +15,12 @@ and describe any unverified targets explicitly.
 
 Use the same revision for the staged archives, installed SDK tests and
 bundled sources. Check both Telnet BINARY accessors in the SDK headers
-and exports. Verify that installed mode rejects 6.3 headers.
+and exports. Verify that installed mode rejects 6.4 headers.
 
 1. Keep both crate versions synchronized with `VERSION`. Regenerate
    bindings after header changes and review the ABI and declaration table.
    Set the safe crate's dependency floor to the first raw crate providing
-   every API it uses (for example, `~6.4.0` for a 6.4.0 minimum).
+   every API it uses (for example, `~6.5.0` for a 6.5.0 minimum).
    Review the minimum compiler policy and update both crate READMEs
    when it changes. Refresh the Rust and Python lockfiles.
 2. Verify both names on crates.io, including any underscore variants.

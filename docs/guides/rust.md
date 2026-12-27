@@ -1,6 +1,6 @@
 # Writing a Rust door
 
-OpenDoors 6.4 has an optional Rust workspace under `rust/`. Use
+OpenDoors 6.5 has an optional Rust workspace under `rust/`. Use
 `opendoors` for an application and [`opendoors-sys`](../reference/rust/sys.md)
 for direct C integration.
 Both compile the native console library by default. Existing C examples,
@@ -18,7 +18,7 @@ include the Windows SDK resource tools for MSVC or windres for MinGW.
 In an existing project, add the [safe crate](https://crates.io/crates/opendoors).
 
 ```sh
-cargo add opendoors@6.4.0
+cargo add opendoors@6.5.0
 ```
 
 For development, use `cargo add --path /path/to/OpenDoors/rust/opendoors`
@@ -75,10 +75,7 @@ SDK prefix for Windows, cross builds or a private installation. Set
 selects the installed SDK even if another dependency enables bundling.
 
 Use a matching SDK with the correct architecture and runtime for the Rust target.
-For the unreleased 6.5.0 bindings build the SDK from the same checkout.
-The released 6.4.0 library lacks the new symbols even though both packages
-currently report that version.
-The 6.3 ABI is incompatible. In installed mode Cargo checks the declarations and
+Use a 6.5 SDK. In installed mode Cargo checks the declarations and
 links a small target program without running it. The default static bundle
 skips SDK discovery and this probe. For shared linking, make the matching
 library visible to the runtime
@@ -115,7 +112,7 @@ the feature adds no runtime dependency. A worker starts only when you await
 
 ```toml
 [dependencies]
-opendoors = { version = "6.4.0", features = ["async"] }
+opendoors = { version = "6.5.0", features = ["async"] }
 ```
 
 ```rust

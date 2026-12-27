@@ -46,7 +46,7 @@ The `/v6` suffix belongs to the module path.
 
 ```sh
 go mod init example.org/greeting
-go get github.com/RealDeuce/OpenDoors/v6/go/opendoors@v6.4.0
+go get github.com/RealDeuce/OpenDoors/v6/go/opendoors@v6.5.0
 go run .
 ```
 
@@ -83,8 +83,8 @@ go run -tags opendoors_system .
 
 Use `DYLD_LIBRARY_PATH` for macOS or place the Windows SDK's `bin`
 directory on `PATH`. Use the target's `opendoors-shared.pc` and matching
-headers and libraries. Use a 6.4.x SDK and rebuild for the
-[6.4 ABI](../docs/guides/versioning.md#upgrading-from-63-to-64).
+headers and libraries. Use a 6.5.x SDK and rebuild for the
+[6.5 ABI](../docs/guides/versioning.md#upgrading-to-65).
 After replacing an installed SDK, force a fresh build with
 `go build -a -tags opendoors_system .` and verify the loader path.
 
@@ -110,7 +110,7 @@ CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC=x86_64-w64-mingw32-gcc \
 Use `GOARCH=386` with `i686-w64-mingw32-gcc` for x86. For shared
 cross-builds clear host `PKG_CONFIG_PATH` and set `PKG_CONFIG_LIBDIR`
 to the target SDK's pkg-config directory. Link against the matching
-`libODoorW.dll.a` and ship or locate `ODoors64.dll` at runtime.
+`libODoorW.dll.a` and ship or locate `ODoors65.dll` at runtime.
 Check `go env GOOS GOARCH CC CGO_ENABLED` if the private native package
 has no buildable files. A DLL import failure can mean a stale SDK or the
 wrong architecture. Check imports with the target's `objdump -p`.

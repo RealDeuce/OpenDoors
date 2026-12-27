@@ -1,4 +1,4 @@
-//! Raw OpenDoors 6.4 bindings. See the installed OpenDoor.h for the C contract.
+//! Raw OpenDoors 6.5 bindings. See the installed OpenDoor.h for the C contract.
 //!
 //! Windows static console builds also include ODStat.h functions and
 //! szStatusText. They are absent when linking the Windows DLL.

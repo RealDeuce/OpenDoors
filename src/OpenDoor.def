@@ -3,8 +3,8 @@
 ;
 ; Keep every historical decorated and undecorated ordinal stable.  New
 ; exports must be appended after ordinal 145.
-LIBRARY ODOORS64
-VERSION 6.4
+LIBRARY ODOORS65
+VERSION 6.5
 EXPORTS
    ODConfigInit=ODConfigInit @1
    ODLogEnable=ODLogEnable @2

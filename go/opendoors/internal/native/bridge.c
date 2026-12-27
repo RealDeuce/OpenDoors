@@ -5,8 +5,8 @@
 #include <OpenDoor.h>
 #include "bridge.h"
 
-#if OD_VERSION < 0x640 || OD_VERSION >= 0x650
-#error OpenDoors headers must match the 6.4 ABI (OD_VERSION)
+#if OD_VERSION < 0x650 || OD_VERSION >= 0x660
+#error OpenDoors headers must match the 6.5 ABI (OD_VERSION)
 #endif
 
 /* The public control block is packed only on Windows. Check the beginning,

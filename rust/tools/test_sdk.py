@@ -47,11 +47,11 @@ class Discovery(unittest.TestCase):
     def test_abi_change(self):
         # Keep the transport declarations intact so a successful link alone
         # cannot hide an SDK from the previous or next ABI generation.
-        self.set_version((6, 3, 0))
+        self.set_version((6, 4, 0))
         self.check_build("OD_VERSION")
-        self.set_version((6, 5, 0))
+        self.set_version((6, 6, 0))
         self.check_build("OD_VERSION")
-        self.set_version((6, 4, 15))
+        self.set_version((6, 5, 15))
         self.check_build()
 
     def test_missing_library(self):
@@ -69,8 +69,8 @@ class Discovery(unittest.TestCase):
         self.check_build("outside OPENDOORS_PREFIX")
 
     def test_mixed_patch_versions(self):
-        self.set_version((6, 4, 0))
-        self.set_version((6, 4, 1), metadata_only=True)
+        self.set_version((6, 5, 0))
+        self.set_version((6, 5, 1), metadata_only=True)
         self.check_build("header and metadata versions differ")
 
     def test_stale_header(self):

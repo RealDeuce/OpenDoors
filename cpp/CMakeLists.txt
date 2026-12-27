@@ -11,7 +11,7 @@ endif()
 if(MSVC AND OPENDOORS_VARIANT STREQUAL "StaticMT")
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
-find_package(OpenDoors 6.4 CONFIG REQUIRED COMPONENTS ${component})
+find_package(OpenDoors 6.5 CONFIG REQUIRED COMPONENTS ${component})
 
 # Unreleased SDKs may report the same package version as the last release.
 set(CMAKE_CXX_STANDARD 20)

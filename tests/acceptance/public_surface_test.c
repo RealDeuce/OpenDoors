@@ -113,8 +113,8 @@ int main(void)
    OD_TEST_CHECK(OD_RESERVE_ERROR == -1);
    OD_TEST_CHECK(OD_RESERVE_PENDING == 0);
    OD_TEST_CHECK(OD_RESERVE_ACQUIRED == 1);
-   /* Compare the current 6.4 development layout with the SDK probes. */
-   OD_TEST_CHECK((OD_VERSION & 0xff0) == 0x640);
+   /* Compare the current 6.5 layout with the SDK probes. */
+   OD_TEST_CHECK((OD_VERSION & 0xff0) == 0x650);
 #ifdef ODPLAT_WIN32
    OD_TEST_CHECK(sizeof(tODControl) == (sizeof(void *) == 8 ? 6192 : 5796));
    OD_TEST_CHECK(offsetof(tODControl, user_name) == (sizeof(void *) == 8 ? 295 : 291));

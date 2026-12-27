@@ -30,7 +30,7 @@ cmake -S . -B build \
 
 The example above builds only the shared library. With both variants
 enabled, Unix-like systems produce `libODoors.so` (`libODoors.dylib` on macOS)
-and `libODoors.a`. On Windows, MSVC and MinGW both produce `ODoors64.dll`.
+and `libODoors.a`. On Windows, MSVC and MinGW both produce `ODoors65.dll`.
 MSVC names the import and static libraries `ODoorW.lib` and
 `ODoors-static.lib`. MinGW names them `libODoorW.dll.a` and
 `libODoors-static.a`.
@@ -39,11 +39,11 @@ The install step installs the selected libraries, [`OpenDoor.h`](../reference/ap
 [`ODStat.h`](../reference/personality/index.md), the license, and
 CMake package files. CMake desktop SDKs also include the [C++20 interface](../reference/cpp/index.md)
 `opendoors.hpp` and its supporting headers. When upgrading from 6.3,
-[rebuild against the new ABI](versioning.md#upgrading-from-63-to-64).
+[rebuild against the new ABI](versioning.md#upgrading-to-65).
 A downstream CMake project can request either installed library variant.
 
 ```cmake
-find_package(OpenDoors 6.4 CONFIG REQUIRED COMPONENTS Static)
+find_package(OpenDoors 6.5 CONFIG REQUIRED COMPONENTS Static)
 target_link_libraries(mydoor PRIVATE OpenDoors::Static)
 ```
 

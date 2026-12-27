@@ -1578,7 +1578,7 @@ class Sessions(unittest.TestCase):
             from pathlib import Path
             import os
             from opendoors import *
-            assert HEADER_VERSION[:2] == (6, 4)
+            assert HEADER_VERSION[:2] == (6, 5)
             Path("game.cfg").write_text("Title Test BBS\\nExtra value\\n")
             lines = []
             options = dict(config_file="game.cfg", copyright="2026",

@@ -109,14 +109,14 @@ fn main() {
     let version =
         version.and_then(|v| u32::from_str_radix(v.trim().trim_start_matches("0x"), 16).ok());
     assert!(
-        matches!(version, Some(0x640..=0x64f)) && value("Version:").starts_with("6.4."),
-        "expected OpenDoors 6.4 OD_VERSION in {}",
+        matches!(version, Some(0x650..=0x65f)) && value("Version:").starts_with("6.5."),
+        "expected OpenDoors 6.5 OD_VERSION in {}",
         includedir.display()
     );
 
     assert_eq!(
         value("Version:"),
-        format!("6.4.{}", version.unwrap() & 0xf),
+        format!("6.5.{}", version.unwrap() & 0xf),
         "OpenDoors header and metadata versions differ"
     );
 
@@ -125,7 +125,7 @@ fn main() {
             header
                 .lines()
                 .any(|line| line.starts_with("ODAPIDEF ") && line.contains(&format!(" {name}("))),
-            "missing declaration {name} in {}. Rebuild the 6.4 SDK or use bundled OpenDoors",
+            "missing declaration {name} in {}. Rebuild the 6.5 SDK or use bundled OpenDoors",
             includedir.join("OpenDoor.h").display()
         );
     }
@@ -307,7 +307,7 @@ fn check_symbols(target: &str, library: &Path, libs: &[String], windows_dll: boo
         .output()
         .expect("cannot invoke rustc for SDK link check");
     assert!(result.status.success(),
-        "cannot link required OpenDoors startup and transport symbols {REQUIRED_SYMBOLS:?} for {target} in {}. Check the target linker and rebuild the 6.4 SDK or use bundled OpenDoors.\n{}",
+        "cannot link required OpenDoors startup and transport symbols {REQUIRED_SYMBOLS:?} for {target} in {}. Check the target linker and rebuild the 6.5 SDK or use bundled OpenDoors.\n{}",
         library.display(), String::from_utf8_lossy(&result.stderr));
 }
 

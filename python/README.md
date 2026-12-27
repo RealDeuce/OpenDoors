@@ -3,10 +3,10 @@
 Build a BBS door as a standalone Python script. The extension uses the
 safe OpenDoors Rust library and bundles the native console code. A wheel
 requires CPython 3.11 or later with the GIL. Install from
-[PyPI](https://pypi.org/project/opendoors/6.4.0/) in a virtual environment.
+[PyPI](https://pypi.org/project/opendoors/6.5.0/) in a virtual environment.
 
 ```sh
-python -m pip install --only-binary=:all: opendoors==6.4.0
+python -m pip install --only-binary=:all: opendoors==6.5.0
 ```
 
 ```python
