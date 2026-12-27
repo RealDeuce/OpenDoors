@@ -34,7 +34,12 @@ static int native_lock(void)
    tODFileLock *reader, *writer;
    tODLockError reason;
 #ifdef ODPLAT_NIX
+#ifdef __APPLE__
+   /* APFS requires a well-formed UTF-8 filename. */
+   const char *path = "Lock-\xce\xa9";
+#else
    const char *path = "Lock-\xff";
+#endif
    int pipefd[2], status;
    pid_t child;
    char signal_byte;

@@ -18,7 +18,7 @@ int main(int argc, char **argv)
    BOOL extended;
    int i, result;
 #ifdef ODPLAT_NIX
-   struct termios saved, now;
+   struct termios saved = {0}, now = {0};
    int fd, pair[2];
    DWORD remote;
    BOOL both = argc > 1 && !strcmp(argv[1], "both");
@@ -141,10 +141,16 @@ int main(int argc, char **argv)
 
 #ifdef ODPLAT_NIX
    OD_TEST_CHECK(tcgetattr(fd, &now) == 0);
-   OD_TEST_CHECK(now.c_lflag == saved.c_lflag && now.c_iflag == saved.c_iflag &&
-      now.c_cflag == saved.c_cflag && now.c_oflag == saved.c_oflag &&
-      !memcmp(now.c_cc, saved.c_cc, sizeof(now.c_cc)) &&
-      cfgetispeed(&now) == cfgetispeed(&saved) && cfgetospeed(&now) == cfgetospeed(&saved));
+   if(now.c_lflag != saved.c_lflag)
+      fprintf(stderr, "local flags changed from %lx to %lx\n",
+         (unsigned long)saved.c_lflag, (unsigned long)now.c_lflag);
+   OD_TEST_CHECK(now.c_lflag == saved.c_lflag);
+   OD_TEST_CHECK(now.c_iflag == saved.c_iflag);
+   OD_TEST_CHECK(now.c_cflag == saved.c_cflag);
+   OD_TEST_CHECK(now.c_oflag == saved.c_oflag);
+   OD_TEST_CHECK(!memcmp(now.c_cc, saved.c_cc, sizeof(now.c_cc)));
+   OD_TEST_CHECK(cfgetispeed(&now) == cfgetispeed(&saved));
+   OD_TEST_CHECK(cfgetospeed(&now) == cfgetospeed(&saved));
    close(fd);
    OD_TEST_CHECK(getchar() == 'X');
 #else
