@@ -804,6 +804,18 @@ int main(int argc, char **argv)
       assert(!od_get_key(TRUE));
       assert(od_get_exit_info());
    }
+   else if(!strcmp(scenario, "poll-close"))
+   {
+      tODInputEvent event;
+      int count = 0;
+      while(!od_get_exit_info())
+         if(od_poll_input(&event, GETIN_UNICODE, NULL, NULL))
+         {
+            assert(count < 2 && event.dwCodePoint == (count ? 27 : 'x'));
+            ++count;
+         }
+      assert(count == 2);
+   }
    else if(lost || notify || !strcmp(policy, "local-eof"))
    {
       while(!od_get_exit_info()) od_kernel();

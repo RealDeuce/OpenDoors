@@ -814,6 +814,24 @@ func main() {
 			if _, err := d.ReadKey(); !errors.Is(err, od.ErrSessionEnded) {
 				panic(fmt.Sprintf("read after expiry: %v", err))
 			}
+		} else if scenario == "poll-close" {
+			want := []rune{'x', '\x1b'}
+			for {
+				input, ok, err := d.PollInput()
+				if errors.Is(err, od.ErrSessionEnded) {
+					break
+				}
+				check(err)
+				if ok {
+					if len(want) == 0 || input.Event.Key.Rune != want[0] {
+						panic("unexpected final key")
+					}
+					want = want[1:]
+				}
+			}
+			if len(want) != 0 {
+				panic("missing final key")
+			}
 		} else if scenario == "lost" || scenario == "notify" || policy == "local-eof" {
 			for {
 				if err := d.Poll(); err != nil {

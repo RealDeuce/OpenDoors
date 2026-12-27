@@ -18,6 +18,7 @@ from build import HERE, ROOT, build
 # Name, graphics, username/UTF-8 override, live minutes, restored minutes.
 CASES = [
     ("editor", "off", False, 0, 0),
+    ("poll-close", "off", False, 20, 45),
     ("frame", "off", True, 20, 45),
     ("geometry", "off", False, 20, 45),
     ("canvas", "ansi", False, 20, 45),
@@ -280,6 +281,11 @@ def exchange(cmd, root, scenario, stream, peer, prompt, holder, policy, serial):
                 equal("holder shutdown", holder.returncode, 0)
             if scenario == "lost":
                 peer.close()
+            elif scenario == "poll-close":
+                # A final Escape stays in the incremental decoder until its
+                # inter-byte deadline, even after the socket reaches EOF.
+                peer.sendall(b"x\x1b")
+                peer.shutdown(socket.SHUT_WR)
             elif policy == "local-eof":
                 peer.shutdown(socket.SHUT_WR)
             elif serial:
@@ -410,10 +416,10 @@ def exercise(language, program, case, root):
         # od_input_str uses the historical LF filter. Decoded editors accept LF.
         line = "ab" if language == "C" else "a"
         expected.append("@lf " + line)
-    if not lost and not eof and scenario not in ("deadline", "idle", "expired", "limit", "hostcut"):
+    if not lost and not eof and scenario not in ("poll-close", "deadline", "idle", "expired", "limit", "hostcut"):
         expected.append("@answer P")
     cause = {"deadline": 6, "limit": 6, "hostcut": 3, "lost": 1, "notify": 1, "expired": 3, "idle": 4}.get(scenario, 0)
-    if eof:
+    if eof or scenario == "poll-close":
         cause = 1
     level = 3 if cause == 6 else cause
     expected.append(f"@exit {cause}|{level}|{int(cause == 4)}|{restored}|{bits[0]}{bits[2]}")

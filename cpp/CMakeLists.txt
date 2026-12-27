@@ -116,7 +116,7 @@ if(BUILD_TESTING)
         "$<TARGET_PROPERTY:OpenDoors::${component},INTERFACE_INCLUDE_DIRECTORIES>")
     target_compile_definitions(native_failure PRIVATE OD_WIN32_STATIC OD_WINDOWS_CONSOLE)
     target_link_libraries(native_failure PRIVATE Threads::Threads)
-    door_tests(session native_failure startup shutdown both stale disconnect carrier_error lost partial interrupted log_open bitmap callbacks chat_filter interleaved window_late window_callback)
+    door_tests(session native_failure startup shutdown both stale disconnect carrier_error lost poll_lost manual_lost partial interrupted log_open bitmap callbacks chat_filter interleaved window_late window_callback)
 
     door_program(caller tests/caller.cpp)
     door_tests(session caller config door32 node_zero gap bbsdev doordrop deadline cleanup double_failure run_from run_from_failure)

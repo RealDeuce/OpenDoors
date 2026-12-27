@@ -562,6 +562,19 @@ try {
         } catch (const error& e) {
             if (e.code() != errc::session_ended) throw;
         }
+    } else if (scenario == "poll-close") {
+        unsigned count = 0;
+        try {
+            for (;;) {
+                if (auto input = d.poll_input()) {
+                    assert(count < 2 && input->event.value == key(count ? U'\x1b' : U'x'));
+                    ++count;
+                }
+            }
+        } catch (const error& e) {
+            if (e.code() != errc::session_ended) throw;
+        }
+        assert(count == 2);
     } else if (scenario == "lost" || scenario == "notify" || policy == "local-eof") {
         try {
             for (;;) d.poll();

@@ -24,6 +24,13 @@ time can precede consumption and can follow transmission by the caller.
 A key replayed after malformed UTF-8 keeps its original arrival time.
 Zero is a valid arrival time at the start of a session.
 
+With automatic carrier detection, keep polling after an empty result.
+The peer can close while the decoder is still waiting to distinguish a
+final Escape from an extended key. The kernel delivers pending input
+before reporting `SessionEnded` with a carrier-loss exit reason.
+With carrier detection disabled, an empty read that observes a lost
+remote carrier can report `Disconnected` while the session remains active.
+
 ## Return value
 
 A [TimedInput](types.md#timedinput) or None.

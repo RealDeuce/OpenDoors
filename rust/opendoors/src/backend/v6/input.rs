@@ -547,7 +547,12 @@ impl Session {
                 return Err(failure("input", code));
             }
             if self.connection()? == Connection::Disconnected {
-                return Err(Error::Disconnected);
+                if !self.line_settings()?.carrier_detection {
+                    return Err(Error::Disconnected);
+                }
+                // Only the kernel knows whether a final sequence still needs
+                // decoding before it can record carrier loss.
+                self.poll()?;
             }
             return Ok(None);
         }

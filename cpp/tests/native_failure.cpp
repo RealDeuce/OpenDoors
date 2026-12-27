@@ -22,6 +22,8 @@ extern "C" BOOL ODCALL od_get_input(tODInputEvent* input, tODMilliSec, WORD)
 extern "C" BOOL ODCALL od_poll_input(tODInputEvent* input, WORD flags, DWORD* seconds, WORD* fraction)
 {
     CHECK(flags == GETIN_RAWCTRL);
+    if (scenario == "poll_lost" || scenario == "manual_lost")
+        return false; // Carrier drops between the empty poll and the status check.
     *seconds = stamp;
     *fraction = stamp ? 17 : 0;
     return od_get_input(input, 0, flags);
@@ -148,10 +150,15 @@ extern "C" void ODCALL od_set_input_utf8(BOOL enabled)
 {
     CHECK(starts == 1 && !enabled);
 }
-extern "C" void ODCALL od_kernel() {}
+extern "C" void ODCALL od_kernel()
+{
+    CHECK(scenario == "poll_lost");
+    control.od_before_exit();
+}
 extern "C" const tODExitInfo* ODCALL od_get_exit_info()
 {
-    static const tODExitInfo info{};
+    static tODExitInfo info{};
+    if (scenario == "poll_lost") info.reason = OD_EXIT_CARRIER_LOST;
     return &info;
 }
 extern "C" void ODCALL od_exit(INT status, BOOL hangup)
@@ -339,6 +346,17 @@ int main(int argc, char** argv)
     } else if (scenario == "log_open") {
         auto e = expect(errc::native, [&] { cfg.log_file("missing/log").open(); });
         CHECK(e.native_code() == ERR_FILEOPEN && exits == 1);
+    } else if (scenario == "poll_lost" || scenario == "manual_lost") {
+        auto d = door::builder().open();
+        control.baud = 9600;
+        if (scenario == "manual_lost") {
+            control.od_disable |= DIS_CARRIERDETECT;
+            expect(errc::disconnected, [&] { d.poll_input(); });
+            CHECK(!d.exit_info());
+        } else {
+            expect(errc::session_ended, [&] { d.poll_input(); });
+            CHECK(d.exit_info()->reason == exit_reason::carrier_lost);
+        }
     } else if (scenario == "carrier_error" || scenario == "lost") {
         auto d = door::builder().notifications().telnet_binary_fallback(telnet_binary::receive).open();
         control.baud = 9600;
@@ -386,6 +404,6 @@ int main(int argc, char** argv)
     }
     expect(errc::already_initialized, [&] { cfg.open(); });
     CHECK(starts == 1);
-    CHECK(exits == (scenario == "startup" || scenario == "disconnect" || scenario == "interrupted" ? 0 : 1));
+    CHECK(exits == (scenario == "startup" || scenario == "disconnect" || scenario == "interrupted" || scenario == "poll_lost" ? 0 : 1));
     std::cout << "completed\n";
 }

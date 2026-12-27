@@ -798,6 +798,20 @@ fn main() -> Result<()> {
             d.set_time_remaining(Duration::ZERO)?;
         }
         assert!(matches!(d.read_key(), Err(Error::SessionEnded)));
+    } else if scenario == "poll-close" {
+        let mut expected = ['x', '\x1b'].into_iter();
+        loop {
+            match d.poll_input() {
+                Err(Error::SessionEnded) => break,
+                Err(err) => return Err(err),
+                Ok(None) => (),
+                Ok(Some(input)) => assert_eq!(
+                    input.event.key,
+                    opendoors::Key::Char(expected.next().unwrap())
+                ),
+            }
+        }
+        assert!(expected.next().is_none());
     } else if scenario == "lost" || scenario == "notify" || policy == "local-eof" {
         loop {
             match d.poll() {

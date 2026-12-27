@@ -159,7 +159,13 @@ func (s *session) sample(wait native.Wait, raw bool) (native.Sample, bool, error
 			return native.Sample{}, false, err
 		}
 		if conn == Disconnected {
-			return native.Sample{}, false, ErrDisconnected
+			disabled, _ := native.Lookup("od_disable")
+			if DisableFlags(disabled.Number())&DisableCarrierDetection != 0 {
+				return native.Sample{}, false, ErrDisconnected
+			}
+			// The kernel defers shutdown while the decoder still holds
+			// a final sequence. An empty poll can race with socket EOF.
+			return native.Sample{}, false, s.result("poll", native.Poll())
 		}
 	}
 	return sample, ok, nil

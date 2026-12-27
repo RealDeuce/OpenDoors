@@ -519,6 +519,15 @@ with config as door:
             pass
         else:
             raise AssertionError("expected shutdown during read")
+    elif scenario == "poll-close":
+        received = []
+        try:
+            while True:
+                event = door.poll_input()
+                if event is not None:
+                    received.append(event.event.key.char)
+        except SessionEnded:
+            assert received == ["x", "\x1b"], received
     elif scenario in ("lost", "notify") or policy == "local-eof":
         try:
             while True:

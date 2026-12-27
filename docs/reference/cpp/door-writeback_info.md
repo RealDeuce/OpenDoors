@@ -31,7 +31,11 @@ A disconnect can coincide with a failed return.
 ## Example
 
 After handling a session-ending exception or returning from `finish()`,
-check both outcomes independently.
+check both outcomes independently. Automatic carrier detection lets the
+kernel finish pending input and record carrier loss. If you disable it
+and handle `errc::disconnected` yourself, the snapshot reflects how you
+subsequently closed the session. If cleanup also fails, inspect
+`cleanup_error::application()` for the original exception.
 
 ```cpp
 auto session = opendoors::door::exit_info();

@@ -81,8 +81,15 @@ inline std::optional<sample> read_sample(const session& native, wait limit, WORD
     if (!ok) {
         if (code)
             throw failure("input", code);
-        if (carrier(native) == connection::disconnected)
-            throw error(errc::disconnected, "carrier lost");
+        if (carrier(native) == connection::disconnected) {
+            // EOF can follow an empty poll while a final Escape is pending.
+            // Let the kernel drain it and record the actual shutdown reason.
+            native.call([](const auto& c) {
+                if (c.od_disable & DIS_CARRIERDETECT)
+                    throw error(errc::disconnected, "carrier lost");
+                od_kernel();
+            });
+        }
         return {};
     }
     return sample{input.bFromRemote != 0, input.EventType == EVENT_EXTENDED_KEY,
