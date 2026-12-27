@@ -27,6 +27,12 @@ def dos_text(text: str) -> bytes:
     return normalized.replace("\n", "\r\n").encode("latin-1")
 
 
+def compilation_units(runs: list[tuple[str, str, int, Path]]) -> list[tuple[str, str, int, Path]]:
+    """Share the same Turbo assembly and host WASM path for subjects and fixtures."""
+    subjects = {"S" + source[1:]: model for _, source, shard, model in runs if shard}
+    return [(stem, stem, 0, model) for stem, model in subjects.items()] + runs
+
+
 def turbo_compile_batch(runs: list[tuple[str, str, int, Path]]) -> str:
     lines = [
         "@ECHO OFF",
@@ -46,18 +52,8 @@ def turbo_compile_batch(runs: list[tuple[str, str, int, Path]]) -> str:
         "IF ERRORLEVEL 1 GOTO ALLDONE",
         "CD \\UNITOUT",
     ]
-    for subject in sorted({source for _, source, shard, _ in runs if shard}):
-        # The subject is pure C. Compile it once, without the large fixture,
-        # then link the same instrumented object into every test shard.
-        lines.extend([
-            "CD \\UNITSRC",
-            "TCC -ml -c -w -I.;C:\\SRC;C:\\SRC\\TRIO;C:\\TC\\INCLUDE "
-            f"S{subject[1:]}.C >>C:\\TCUNIT.LOG",
-            "IF ERRORLEVEL 1 GOTO ALLDONE",
-            "CD \\UNITOUT",
-        ])
-    for index, (stem, source_stem, shard, _) in enumerate(runs):
-        options = [] if shard else ["-O", "-G", "-Z"]
+    for index, (stem, source_stem, shard, _) in enumerate(compilation_units(runs)):
+        options = [] if shard or stem.startswith("S") else ["-O", "-G", "-Z"]
         if shard:
             options.append(f"-DUT_TURBO_SHARD={shard}")
         option_text = "".join(value + " " for value in options)
@@ -215,11 +211,11 @@ def stage_sources(units: list[tuple[str, Path, Path]],
     source_directory.mkdir(parents=True, exist_ok=True)
     assembly_directory.mkdir(parents=True, exist_ok=True)
     output_directory.mkdir(parents=True, exist_ok=True)
-    for path in source_directory.glob("U???????.C"):
+    for path in source_directory.glob("[US]???????.C"):
         path.unlink()
-    for path in source_directory.glob("U???????.OBJ"):
+    for path in source_directory.glob("[US]???????.OBJ"):
         path.unlink()
-    for path in assembly_directory.glob("U???????.ASM"):
+    for path in assembly_directory.glob("[US]???????.ASM"):
         path.unlink()
     sharded = {source for _, source, shard, _ in runs if shard}
     for stem, source, unused_model in units:
@@ -281,9 +277,13 @@ def assemble_units(runs: list[tuple[str, str, int, Path]], stage: Path,
     log = stage / "WASM.LOG"
     with log.open("wb") as output:
         assembled_auxiliary = set()
-        for stem, unused_source_stem, unused_shard, unused_model in runs:
-            del unused_shard
+        for stem, source_stem, shard, unused_model in compilation_units(runs):
             failure = output_directory / (stem + ".BAD")
+            if shard:
+                subject_failure = output_directory / ("S" + source_stem[1:] + ".BAD")
+                if subject_failure.is_file() and subject_failure.stat().st_size:
+                    shutil.copyfile(subject_failure, failure)
+                    continue
             if failure.is_file() and failure.stat().st_size:
                 continue
             assembly = assembly_directory / (stem + ".ASM")
@@ -301,7 +301,7 @@ def assemble_units(runs: list[tuple[str, str, int, Path]], stage: Path,
             metadata = json.loads(unused_model.read_text(encoding="utf-8"))
             if Path(metadata["source"]).suffix.lower() != ".asm":
                 continue
-            auxiliary_stem = dos_aux_stem(unused_source_stem)
+            auxiliary_stem = dos_aux_stem(source_stem)
             if auxiliary_stem in assembled_auxiliary:
                 continue
             assembled_auxiliary.add(auxiliary_stem)

@@ -105,7 +105,9 @@ class TurboShardTests(unittest.TestCase):
             runs = [("U0000001", "U1234567", 1, model),
                     ("U0000002", "U1234567", 2, model)]
             batch = turbo_compile_batch(runs)
-            self.assertEqual(batch.count("S1234567.C"), 1)
+            self.assertEqual(batch.split().count("S1234567.C"), 1)
+            self.assertIn("ASMFIX S1234567.ASM", batch)
+            self.assertEqual(batch.count("TCC -ml -S "), 3)
             self.assertEqual(batch.count("-DUT_TURBO_SHARD="), 2)
             linked = turbo_link_batch(runs)
             for stem, _, _, _ in runs:
