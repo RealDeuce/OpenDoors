@@ -29,9 +29,7 @@ class canvas {
     {
         if (origin.column > 65535 || origin.row > 65535)
             throw error(errc::invalid_argument, "canvas origin");
-        if (origin.column == 0 && origin.row == 0)
-            return od_canvas_present(handle_.get(), terminal, mode);
-        return od_canvas_present_at(handle_.get(), terminal, mode,
+        return od_canvas_present(handle_.get(), terminal, mode,
             static_cast<WORD>(origin.column), static_cast<WORD>(origin.row));
     }
 
@@ -166,7 +164,7 @@ class file_lock {
             throw error(errc::invalid_argument, "file lock");
         auto ms = timeout ? detail::milliseconds(*timeout) : tODMilliSec(OD_NO_TIMEOUT);
         tODLockError reason{};
-        auto rc = od_lock_file_ex(path.c_str(), mode == lock_mode::shared, ms,
+        auto rc = od_lock_file(path.c_str(), mode == lock_mode::shared, ms,
             strategy == lock_strategy::native ? OD_LOCK_NATIVE : OD_LOCK_PORTABLE, &ticket_, &reason);
         if (rc == OD_RESERVE_PENDING) return false;
         if (reason.code)
@@ -177,19 +175,8 @@ class file_lock {
     }
 
 public:
-    explicit file_lock(std::string_view path, lock_mode mode = lock_mode::exclusive,
-                       std::optional<duration> timeout = {})
-    {
-        detail::check_path(path);
-        if (mode != lock_mode::exclusive && mode != lock_mode::shared)
-            throw error(errc::invalid_argument, "lock mode");
-        auto ms = timeout ? detail::milliseconds(*timeout) : tODMilliSec(OD_NO_TIMEOUT);
-        auto rc = od_lock_file(std::string(path).c_str(), mode == lock_mode::shared, ms, &ticket_);
-        if (rc == OD_RESERVE_PENDING) throw error(errc::timeout, "file lock");
-        if (rc != OD_RESERVE_ACQUIRED) throw error(errc::native, "file lock");
-    }
-    file_lock(const std::filesystem::path& path, lock_mode mode,
-              std::optional<duration> timeout, lock_strategy strategy)
+    explicit file_lock(const std::filesystem::path& path, lock_mode mode = lock_mode::exclusive,
+                       std::optional<duration> timeout = {}, lock_strategy strategy = lock_strategy::portable)
     {
         if (!acquire(path, mode, timeout, strategy)) throw error(errc::timeout, "file lock");
     }

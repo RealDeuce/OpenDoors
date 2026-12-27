@@ -70,11 +70,6 @@ inline bool door::completed_read(int status)
     return status != OD_READ_CANCELLED;
 }
 
-inline char32_t door::pause(std::string_view message, bool enter_only, read_options options)
-{
-    return pause(message, enter_only, options, true);
-}
-
 inline char32_t door::pause(std::string_view message, bool enter_only, read_options options,
     bool newline, std::optional<unsigned char> attribute)
 {
@@ -157,14 +152,8 @@ inline std::optional<std::size_t> door::select(std::span<const std::string_view>
 }
 
 inline std::optional<std::int32_t> door::read_int(std::int32_t minimum, std::int32_t maximum,
-    std::optional<std::int32_t> fallback, std::optional<std::string_view> invalid, read_options options)
-{
-    return read_int_styled(minimum, maximum, fallback, invalid, -1, options);
-}
-
-inline std::optional<std::int32_t> door::read_int_styled(std::int32_t minimum, std::int32_t maximum,
     std::optional<std::int32_t> fallback, std::optional<std::string_view> invalid,
-    int attribute, read_options options)
+    read_options options, std::optional<unsigned char> invalid_attribute)
 {
     auto o = prepare_read(options);
     if (fallback) {
@@ -178,8 +167,8 @@ inline std::optional<std::int32_t> door::read_int_styled(std::int32_t minimum, s
     auto status = native_.call([&](auto& c) {
         od_set_input_utf8(c.od_cp437_to_utf8_out);
         auto text = invalid ? message.c_str() : nullptr;
-        auto rc = attribute == -1 ? od_read_integer(&value, minimum, maximum, text, &o)
-                                  : od_read_integer_styled(&value, minimum, maximum, text, &o, attribute);
+        auto rc = od_read_integer(&value, minimum, maximum, text, &o,
+                                  invalid_attribute ? *invalid_attribute : -1);
         od_set_input_utf8(false);
         return rc;
     });

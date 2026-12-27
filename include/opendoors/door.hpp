@@ -46,6 +46,7 @@ struct launch_info {
 struct time_budget {
     std::chrono::seconds remaining;
     time_source source;
+    std::chrono::milliseconds sampled_at;
 };
 
 struct pager {
@@ -298,19 +299,15 @@ public:
     std::string read_line(std::size_t capacity);
     std::optional<std::string> read_line_with(std::size_t capacity, read_options options = {});
     std::optional<std::string> read_cp437(std::size_t capacity, read_options options = {});
-    char32_t pause(std::string_view message, bool enter_only, read_options options,
-        bool newline, std::optional<unsigned char> attribute = {});
-    char32_t pause(std::string_view message = {}, bool enter_only = false, read_options options = {});
+    char32_t pause(std::string_view message = {}, bool enter_only = false,
+        read_options options = {}, bool newline = true, std::optional<unsigned char> attribute = {});
     std::optional<std::pair<std::uint32_t, bool>> select_page(
         std::span<const std::string_view> items, const choice_page& page, read_options options = {});
     std::optional<std::size_t> select(std::span<const std::string_view> items,
         std::size_t page_size = 9, read_options options = {});
     std::optional<std::int32_t> read_int(std::int32_t minimum, std::int32_t maximum,
         std::optional<std::int32_t> fallback = {}, std::optional<std::string_view> invalid = {},
-        read_options options = {});
-    std::optional<std::int32_t> read_int_styled(std::int32_t minimum, std::int32_t maximum,
-        std::optional<std::int32_t> fallback, std::optional<std::string_view> invalid,
-        int attribute, read_options options = {});
+        read_options options = {}, std::optional<unsigned char> invalid_attribute = {});
     std::optional<char32_t> read_char(read_options options = {});
     std::optional<std::string> read_line_with(std::size_t capacity, read_options options, line_policy policy);
     std::optional<std::string> read_cp437(std::size_t capacity, read_options options, line_policy policy);
@@ -350,12 +347,6 @@ public:
         if (code < 0) return std::nullopt;
         return opendoors::writeback_info{code, static_cast<writeback_issue>(issue),
                                          path ? path : "", reason};
-    }
-    static std::optional<int> writeback_error() noexcept
-    {
-        const int code = od_get_writeback_error();
-        if (code < 0) return std::nullopt;
-        return code;
     }
     void set_door_time_limit(std::chrono::seconds limit, std::chrono::seconds warning = {})
     {
@@ -400,32 +391,22 @@ public:
         const char *id{}, *number{};
         INT format{};
         native_.checked("launch info", [&] {
-            format = od_get_launch_info_ex(&local, &id, &number, &keyed);
+            format = od_get_launch_info(&local, &id, &number, &keyed);
             return format >= 0;
         });
         return {static_cast<drop_format>(format), local != 0, id, number, keyed != 0};
     }
-    std::pair<time_budget, duration> sample_time() const
+    opendoors::time_budget time_budget() const
     {
         DWORD seconds{}, now{};
         WORD ms{};
         INT source{};
         native_.checked("sample time", [&] {
-            source = od_sample_time(&seconds, &now, &ms);
+            source = od_get_time_budget(&seconds, &now, &ms);
             return source != OD_TIME_ERROR;
         });
-        return {{std::chrono::seconds(seconds), static_cast<time_source>(source)},
-                std::chrono::seconds(now) + duration(ms)};
-    }
-    time_budget effective_time() const
-    {
-        DWORD seconds{};
-        INT source{};
-        native_.checked("effective time", [&] {
-            source = od_effective_time(&seconds);
-            return source != OD_TIME_ERROR;
-        });
-        return {std::chrono::seconds(seconds), static_cast<time_source>(source)};
+        return {std::chrono::seconds(seconds), static_cast<time_source>(source),
+                std::chrono::seconds(now) + std::chrono::milliseconds(ms)};
     }
     void set_silent(bool silent)
     {
@@ -554,45 +535,22 @@ public:
     const std::string& alias_bytes() const & { return saved().alias_bytes; }
     std::string alias_bytes() const && { return saved().alias_bytes; }
 
-    explicit drop_record(std::string_view filename, drop_format expected = drop_format::none)
-        : drop_record(filename, OD_DROP_DETECT, std::span(&expected, 1), {}) {}
-
-    static drop_record detect(std::string_view path, drop_format expected = drop_format::none)
-    {
-        return detect(path, expected, {});
-    }
-
-    static drop_record detect(std::string_view path, drop_format expected, drop_options options)
+    static drop_record detect(std::string_view path, drop_format expected = drop_format::none, drop_options options = {})
     {
         return drop_record(path, OD_DROP_DETECT, std::span(&expected, 1), options);
     }
 
-    static drop_record read(std::string_view path, drop_format format)
-    {
-        return read(path, format, {});
-    }
-
-    static drop_record read(std::string_view path, drop_format format, drop_options options)
+    static drop_record read(std::string_view path, drop_format format, drop_options options = {})
     {
         return drop_record(path, OD_DROP_READ, std::span(&format, 1), options);
     }
 
-    static drop_record find(std::string_view directory, std::span<const drop_format> order)
-    {
-        return find(directory, order, {});
-    }
-
-    static drop_record find(std::string_view directory, std::span<const drop_format> order, drop_options options)
+    static drop_record find(std::string_view directory, std::span<const drop_format> order, drop_options options = {})
     {
         return drop_record(directory, OD_DROP_SEARCH, order, options);
     }
 
-    static drop_record find(std::string_view directory, std::initializer_list<drop_format> order)
-    {
-        return find(directory, order, {});
-    }
-
-    static drop_record find(std::string_view directory, std::initializer_list<drop_format> order, drop_options options)
+    static drop_record find(std::string_view directory, std::initializer_list<drop_format> order, drop_options options = {})
     {
         return find(directory, std::span(order), options);
     }
@@ -656,7 +614,7 @@ private:
         const tODCaller* raw{};
         INT code{}, reason{};
         if (options.allow_blank_account) mode |= OD_DROP_ALLOW_BLANK_ACCOUNT;
-        if (auto why = od_inspect_dropfile_detailed(path.c_str(), mode, formats.data(),
+        if (auto why = od_inspect_dropfile(path.c_str(), mode, formats.data(),
                 static_cast<WORD>(formats.size()), &raw, &code, failed.data(), failed.size(), &reason))
             throw drop_error(static_cast<drop_issue>(code), why, failed[0] ? failed.data() : path, reason);
         return std::shared_ptr<const tODCaller>(raw, od_free_dropfile);

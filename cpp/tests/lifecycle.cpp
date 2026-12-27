@@ -35,8 +35,8 @@ int main(int argc, char** argv)
 #endif
     if (scenario == "handoff") {
         auto d = local.notifications().open();
-        auto [budget, at] = d.sample_time();
-        CHECK(at <= d.elapsed() && budget.source == d.effective_time().source);
+        auto budget = d.time_budget();
+        CHECK(budget.sampled_at <= d.elapsed() && budget.source == d.time_budget().source);
         auto w = d.open_window({0, 0, 16, 5});
         std::thread([&] {
             d.poll();

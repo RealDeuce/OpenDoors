@@ -106,13 +106,13 @@ try {
     std::optional<drop_record> source;
     if (scenario == "identity" || scenario == "bbsdev" || scenario == "doordrop") {
         const char* path = argv[3];
-        try { drop_record wrong(path, drop_format::dorinfo); assert(false); }
+        try { (void)drop_record::detect(path, drop_format::dorinfo); assert(false); }
         catch (const error& e) { assert(e.code() == errc::invalid_argument); }
         if (scenario == "identity") {
             auto blank = drop_record::read("blank.dat", drop_format::door32, {.allow_blank_account = true});
             assert(blank.id().empty() && blank.source().number.empty());
             assert(blank.endpoint() == "\xc3\xa9" && blank.source().endpoint == blank.endpoint());
-            try { drop_record ambiguous("."); assert(false); }
+            try { (void)drop_record::detect("."); assert(false); }
             catch (const error& e) { assert(e.operation().find("ambiguous") != std::string_view::npos); }
             try { (void)drop_record::find(".", {drop_format::bbsdev, drop_format::door32}); assert(false); }
             catch (const drop_error& e) { assert(e.kind() == drop_issue::invalid); }
@@ -147,7 +147,7 @@ try {
     }
     if (scenario == "dorinfo" || scenario == "gap") {
         bool dor = scenario == "dorinfo";
-        auto& r = source.emplace(argv[3], dor ? drop_format::dorinfo : drop_format::gap);
+        auto& r = source.emplace(drop_record::detect(argv[3], dor ? drop_format::dorinfo : drop_format::gap));
         assert(r.node() == (dor ? "10" : "7") && r.name() == (dor ? "CaLLeR" : "Caller"));
         if (dor) assert(!std::remove(argv[3]));
     }
@@ -271,7 +271,7 @@ try {
     if (scenario == "geometry" || scenario == "identity") {
         auto g = d.geometry();
         assert(g.fits(g.columns, g.rows) && !g.fits(0, 1));
-        static_assert(OD_API_REVISION >= 3);
+        static_assert(OD_API_REVISION >= 8);
         constexpr canvas_origin corner{.column=4, .row=2};
         static_assert(corner.column == 4);
         bool supplied = scenario == "geometry";
@@ -394,7 +394,7 @@ try {
         d.print("!");
     }
     if (scenario == "integer") {
-        assert(d.read_int_styled(5, 20, {}, "!", 14) == 18);
+        assert(d.read_int(5, 20, {}, "!", {}, 14) == 18);
         assert(d.read_int(5, 20, 11) == 11);
         assert(d.read_int(INT32_MIN, 0) == INT32_MIN);
     }
@@ -531,13 +531,13 @@ try {
         bool limit = scenario == "limit";
         d.set_door_time_limit(10s);
         d.clear_door_deadline();
-        assert(d.effective_time().source == (limit ? time_source::startup : time_source::host));
+        assert(d.time_budget().source == (limit ? time_source::startup : time_source::host));
         if (!policy.empty()) {
             d.set_door_messages("5% left", "Out!");
             d.set_door_deadline(d.elapsed() + 2s, 1s);
         } else d.set_door_time_limit(limit ? 2s : 10s, 1s);
-        auto [budget, at] = d.sample_time();
-        assert(at <= d.elapsed());
+        auto budget = d.time_budget();
+        assert(budget.sampled_at <= d.elapsed());
         assert(budget.source == (limit ? time_source::door : time_source::host));
         assert(budget.remaining == (limit ? 2s : 1s));
         assert(std::get<std::chrono::minutes>(d.time_remaining()) == (limit ? 20min : 1min));
@@ -588,7 +588,7 @@ try {
         if (scenario == "gap") d.set_time_remaining(15min);
     }
     d.finish();
-    assert(door::writeback_error() == 0);
+    assert(door::writeback_info()->code == 0);
     auto x = door::exit_info().value();
     if (held) {
         try { file_lock("player.lck", lock_mode::shared, 0ms); assert(false); }
