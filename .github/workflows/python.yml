@@ -58,7 +58,9 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends libx11-dev xvfb xauth
+          # The C and C++ comparison programs use the full X11 SDK.
+          sudo apt-get install --yes --no-install-recommends \
+            libx11-dev libxrender-dev libxrandr-dev libxinerama-dev xvfb xauth
       - name: Prepare build tools and locked dependencies
         run: |
           python -m pip install "maturin>=1.14,<2" mypy -r docs/requirements.txt

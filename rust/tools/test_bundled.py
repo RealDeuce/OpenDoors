@@ -93,6 +93,8 @@ class Bundled(unittest.TestCase):
                 self.assertIn("libx11-dev", workflow)
                 if name == "python":
                     self.assertIn("xvfb xauth", workflow)
+                    for extension in ("xrender", "xrandr", "xinerama"):
+                        self.assertIn(f"lib{extension}-dev", workflow)
 
     def test_selection(self):
         with tempfile.TemporaryDirectory() as temp:
