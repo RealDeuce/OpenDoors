@@ -43,6 +43,10 @@ Use only the verifier's staged distributions. [Python staging](tools/stage.py)
 uses [Rust staging](../rust/tools/stage.py) to bring the native sources and
 Rust crates inside the archive and adds license files for the wheel.
 A direct checkout build uses sibling paths and lacks the staged notices.
+The verifier enables `local-display` for both wheel builds. Use a C17
+toolchain with atomics and X11 headers on Linux or FreeBSD. Confirm the
+SyncTERM and Unicode licenses are in the wheel. On macOS, distribute the
+Quartz text helper separately.
 
 Check that the verifier rebuilt a wheel from the unpacked source, installed
 both wheels separately and passed the external consumer and example tests.

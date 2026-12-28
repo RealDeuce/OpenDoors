@@ -12,6 +12,8 @@ LICENSE_FILES = {
     "LICENSE": ROOT/"LICENSE",
     "TRIO-NOTICE": ROOT/"third_party/trio/NOTICE",
     "RUST-NOTICES": PACKAGE/"RUST-NOTICES",
+    "SYNCTERM-LICENSE": ROOT/"third_party/st_console/LICENSE",
+    "UNICODE-LICENSE": ROOT/"third_party/st_console/src/text/unicode_text/LICENSE.UNICODE",
 }
 
 

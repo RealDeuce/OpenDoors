@@ -599,19 +599,22 @@ def audit(programs, work):
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--x11", action="store_true", help="also exercise an X11 window on DISPLAY")
+    display = parser.add_mutually_exclusive_group()
+    display.add_argument("--bundled-x11", action="store_true",
+                         help="exercise bundled Rust, Go and Python X11 windows on DISPLAY")
+    display.add_argument("--x11", action="store_true", help="also exercise an X11 window on DISPLAY")
     parser.add_argument("--case", action="append", choices=[case[0] for case in [*CASES, X11]],
                         help="limit session tests to this case (repeatable)")
     args = parser.parse_args()
     check_scope()
-    if args.x11:
+    if args.x11 or args.bundled_x11:
         CASES.append(X11)
     elif args.case and "bitmap" in args.case:
-        parser.error("--case bitmap requires --x11")
+        parser.error("--case bitmap requires --x11 or --bundled-x11")
     if args.case:
         CASES = [case for case in CASES if case[0] in args.case]
     if os.name != "posix" or not __debug__:
         sys.exit("Run with a POSIX Python interpreter without -O")
     with tempfile.TemporaryDirectory(prefix="opendoors-audit-") as directory:
         work = Path(directory).resolve()
-        audit(build(work, x11=args.x11), work)
+        audit(build(work, x11=args.x11 or args.bundled_x11, bundled=args.bundled_x11), work)

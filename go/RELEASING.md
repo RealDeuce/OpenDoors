@@ -50,10 +50,14 @@ The verifier builds a fresh SDK, checks the wrappers and exercises bundled
 and `-tags opendoors_system` builds. Check the external consumer, archive,
 vendored tree, cache invalidation, Hello, Vote, Ski and Binary results.
 The bundled executable should have no external OpenDoors dependency.
+The vendored consumer also builds with `-tags opendoors_local_display`.
+Use a C17 compiler and X11 headers on Linux or FreeBSD. After changing
+`tools/local-display/bundled`, regenerate the cgo wrappers with
+`python3 go/tools/display.py` and check them with `--check`.
 For shared builds check the actual loader selection with `ldd`, `otool -L`
-or MinGW `objdump -p`. Expect `libODoors.so.6.5` on FreeBSD and Linux,
-`libODoors.6.5.dylib` on macOS and `ODoors65.dll` on Windows.
-A 6.4 runtime cannot substitute for 6.5. After changing external SDKs use
+or MinGW `objdump -p`. Expect `libODoors.so.6.6` on FreeBSD and Linux,
+`libODoors.6.6.dylib` on macOS and `ODoors66.dll` on Windows.
+A 6.5 runtime cannot substitute for 6.6. After changing external SDKs use
 a fresh cache or rebuild the consumer with `go build -a -tags opendoors_system .`.
 
 ## Check version selection and CI

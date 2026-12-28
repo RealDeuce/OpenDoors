@@ -13,7 +13,7 @@ if(NOT OPENDOORS_EXAMPLE_VARIANT STREQUAL "Shared" AND
         "OPENDOORS_EXAMPLE_VARIANT must be Shared, Static, or StaticMT")
 endif()
 
-find_package(OpenDoors 6.5 CONFIG REQUIRED
+find_package(OpenDoors 6.6 CONFIG REQUIRED
     COMPONENTS ${OPENDOORS_EXAMPLE_VARIANT})
 
 function(opendoors_example name)

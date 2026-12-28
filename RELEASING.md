@@ -12,8 +12,8 @@ from the selected ref, even when started manually.
 | Ref | Result after all release checks pass |
 | --- | --- |
 | Branch selected with Run workflow | Downloadable Actions artifacts with `-dry-run` in the names |
-| `v6.5.0-rc1` | Public GitHub prerelease with attested archives |
-| `v6.5.0` | Public GitHub release with attested archives |
+| `v6.6.0-rc1` | Public GitHub prerelease with attested archives |
+| `v6.6.0` | Public GitHub release with attested archives |
 
 The versions above are examples. Ordinary branch pushes run CI separately.
 Pushing either tag also publishes that Go module version immediately,
@@ -26,18 +26,24 @@ and the support limits that apply to the current code.
 
 ## 1. Prepare the release commit
 
+**6.6.0 is unreleased.** Keep all compatible features and fixes in the
+open 6.6.0 section until that release ships. Compare with the last final
+tag, v6.5.0. A second feature in this cycle does not start 6.7.0.
+Remove the unreleased labels from the changelog, release notes and
+documentation when preparing the release.
+
 - [ ] Compare the changes since the last final tag against the
   [compatibility rules](docs/guides/versioning.md). Increment the major
   version for source breaks, minor for new functionality or ABI changes
   and patch for compatible fixes. Check structure layouts, calling
   conventions, DLL ordinals and existing binaries. Follow the
-  [upgrade instructions](docs/guides/versioning.md#upgrading-to-65)
+  [upgrade instructions](docs/guides/versioning.md#upgrading-to-66)
   when testing consumers of an earlier SDK.
 - [ ] Set [VERSION](VERSION) to the dotted base version, including for an RC.
-  For example, `6.5.0` means `OD_VERSION 0x650` in `include/OpenDoor.h` and
-  `6.50` in `src/ODGen.h`, `src/ODRes.rc` and `release/FILE_ID.DIZ`.
-  Each component must fit in one hexadecimal digit. For 6.5.x keep
-  `ODOORS65`, the `6.5` shared library ABI and the version in all three
+  For example, `6.6.0` means `OD_VERSION 0x660` in `include/OpenDoor.h` and
+  `6.60` in `src/ODGen.h`, `src/ODRes.rc` and `release/FILE_ID.DIZ`.
+  Each component must fit in one hexadecimal digit. For 6.6.x keep
+  `ODOORS66`, the `6.6` shared library ABI and the version in all three
   `src/OpenDoor*.def` files. Review these names and export lists on ABI changes.
 - [ ] Check the ABI baselines in `tests/acceptance/public_surface_test.c`
   and SDK rejection tests in `rust/tools/test_sdk.py` and `go/tools/test_build.py`.

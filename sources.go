@@ -10,3 +10,8 @@ import "embed"
 
 //go:embed src/*.c src/*.h include/*.h
 var files embed.FS
+
+// Keep the optional display inputs in vendored modules as well.
+//
+//go:embed tools/local-display/bundled third_party/st_console
+var displayFiles embed.FS

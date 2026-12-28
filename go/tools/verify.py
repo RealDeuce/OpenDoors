@@ -69,6 +69,7 @@ def verify(work, options):
     changed = run("gofmt", "-l", "sources.go", "go", capture=True)
     if changed:
         raise SystemExit(f"Run gofmt on\n{changed}")
+    run(sys.executable, TOOLS / "display.py", "--check")
     run(sys.executable, TOOLS / "check_contract.py")
     run(sys.executable, TOOLS / "test_versions.py", "-v")
     sdk(work)

@@ -36,6 +36,13 @@ class Bundled(unittest.TestCase):
                 self.assertEqual(package["metadata"]["docs"]["rs"]["targets"],
                                  ["x86_64-unknown-linux-gnu"])
 
+    def test_local_display(self):
+        metadata = json.loads(subprocess.check_output(
+            ["cargo", "metadata", "--offline", "--no-deps", "--format-version", "1"], cwd=RUST))
+        features = {p["name"]: p["features"] for p in metadata["packages"]}
+        self.assertIn("bundled", features["opendoors-sys"].get("local-display", []))
+        self.assertIn("opendoors-sys/local-display", features["opendoors"].get("local-display", []))
+
     def test_native_inputs(self):
         cmake = (ROOT / "src/CMakeLists.txt").read_text()
         common = re.search(r"set\(OPENDOORS_SOURCES([^)]+)\)", cmake)[1].split()

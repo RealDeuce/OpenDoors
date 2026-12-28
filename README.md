@@ -1,5 +1,8 @@
 # OpenDoors
 
+**6.6.0 is unreleased.** This checkout tracks development since 6.5.0.
+Use this tree for the new [bundled window options](docs/guides/building.md#bundled-operator-windows).
+
 [![Build and smoke integration](https://github.com/RealDeuce/OpenDoors/actions/workflows/build.yml/badge.svg?branch=master)](https://github.com/RealDeuce/OpenDoors/actions/workflows/build.yml)
 [![Unit Tests](https://github.com/RealDeuce/OpenDoors/actions/workflows/unit-tests.yml/badge.svg?branch=master)](https://github.com/RealDeuce/OpenDoors/actions/workflows/unit-tests.yml)
 [![Regression tests](https://github.com/RealDeuce/OpenDoors/actions/workflows/regression.yml/badge.svg?branch=master)](https://github.com/RealDeuce/OpenDoors/actions/workflows/regression.yml)
@@ -31,7 +34,7 @@ source is maintained under `docs/`. The [common tasks guide](docs/guides/common-
 compares the five APIs with examples for launching a caller, managing
 deadlines, prompting for input and updating the screen.
 
-Review the [6.5.0 changes](CHANGELOG.md) before upgrading. Use headers,
+Review the [development changes](CHANGELOG.md) before upgrading. Use headers,
 libraries and bindings from the same release. Until the packages are
 published, build from this checkout.
 
@@ -51,8 +54,8 @@ python tools/check_api_docs.py
 mkdocs serve
 ```
 
-Release and package versions use `6.5.0` for the traditional OpenDoors
-version `6.50`. The [versioning guide](https://realdeuce.github.io/OpenDoors/guides/versioning/)
+Release and package versions use `6.6.0` for the traditional OpenDoors
+version `6.60`. The [versioning guide](https://realdeuce.github.io/OpenDoors/guides/versioning/)
 documents the compatibility guarantees and the `OD_VERSION` encoding.
 For build rehearsals, release candidates and publication, see the
 [release checklist](https://github.com/RealDeuce/OpenDoors/blob/master/RELEASING.md).
@@ -72,18 +75,18 @@ See [Writing a C++ door](docs/guides/cpp.md) and the
 Use [`opendoors`](https://crates.io/crates/opendoors) for the safe Rust API
 or [`opendoors-sys`](https://crates.io/crates/opendoors-sys) for raw bindings.
 The [Rust workspace](rust/README.md) builds OpenDoors from source by default
-and can also link an installed 6.5 SDK.
+and can also link an installed 6.6 SDK.
 Its [Hello, Vote, Ski and Binary examples](rust/opendoors/examples/) accompany the
 existing C programs. Native and DOS builds remain independent of Cargo.
 
 The optional [Python package](python/README.md) includes a PyO3 extension
 over the safe Rust crate. See [Writing a Python door](docs/guides/python.md)
-and the [example scripts](python/examples/). Install a [PyPI wheel](https://pypi.org/project/opendoors/)
+and the [example scripts](python/examples/). For 6.5.0, install a [PyPI wheel](https://pypi.org/project/opendoors/)
 with `python -m pip install --only-binary=:all: opendoors==6.5.0`.
 
 The [Go module](go/README.md) builds the console sources with
 cgo by default. Use `-tags opendoors_system` for a matching shared SDK.
-Install the [package](https://pkg.go.dev/github.com/RealDeuce/OpenDoors/v6/go/opendoors)
+Install the 6.5.0 [package](https://pkg.go.dev/github.com/RealDeuce/OpenDoors/v6/go/opendoors)
 with `go get github.com/RealDeuce/OpenDoors/v6/go/opendoors@v6.5.0`.
 See [Writing a Go door](docs/guides/go.md) and the [examples](go/examples/).
 
@@ -104,13 +107,13 @@ Both library variants are built by default. Set `OPENDOORS_BUILD_SHARED` or
 remain enabled. An installed package can be consumed with:
 
 ```cmake
-find_package(OpenDoors 6.5 CONFIG REQUIRED COMPONENTS Shared)
+find_package(OpenDoors 6.6 CONFIG REQUIRED COMPONENTS Shared)
 target_link_libraries(mydoor PRIVATE OpenDoors::Shared)
 ```
 
 On Unix-like systems the libraries are `libODoors.so`/`libODoors.a` (or the
 macOS `.dylib` equivalent). With MSVC, the shared build produces
-`ODoors65.dll` and `ODoorW.lib`; the static build produces
+`ODoors66.dll` and `ODoorW.lib`; the static build produces
 `ODoors-static.lib`. `OpenDoors::Static` supplies
 [`OD_WIN32_STATIC`](https://realdeuce.github.io/OpenDoors/guides/building/)
 automatically; consumers linking the Windows static library without the CMake

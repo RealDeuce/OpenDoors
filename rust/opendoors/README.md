@@ -1,9 +1,14 @@
 # opendoors
 
+The `local-display` feature enables bundled operator windows in the
+6.6.0 development tree. Use C17 with atomics, X11 headers on Linux or
+FreeBSD, or GDI on Windows. Set `OPENDOORS_LOCAL_DISPLAY=window` at
+runtime. macOS text windows require the separate Quartz helper.
+
 A Rust 2021 interface for writing a BBS door. Use Rust 1.100+
 and a native C compiler with the platform SDK. On Windows include
 the resource tools. Run `cargo add opendoors` in your application.
-The default `bundled` feature builds and statically links OpenDoors 6.5.
+The default `bundled` feature builds and statically links OpenDoors 6.6.
 Use `--no-default-features` to discover an installed SDK instead.
 Setting `OPENDOORS_PREFIX` or `OPENDOORS_LINK` selects an installed SDK
 even when bundling is enabled. See the

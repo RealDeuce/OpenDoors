@@ -54,6 +54,7 @@ def consumer(work, env, source):
     if os.name != "nt" and b"Hello," not in result.stdout:
         raise AssertionError(result.stdout)
     if not source:
+        run(app, env, "cargo", "build", "--locked", "--features", "opendoors/local-display")
         # A second dependency can disable its own defaults without overriding
         # the safe crate's request for the same bundled native library.
         run(app, env, "cargo", "add", "opendoors-sys", "--no-default-features")

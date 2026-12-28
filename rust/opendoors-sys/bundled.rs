@@ -1,4 +1,4 @@
-//! Static console build. The release staging tool copies the native inputs
+//! Static bundled build. The release staging tool copies the native inputs
 //! into the crate, while path and Git dependencies use the canonical tree.
 use std::env;
 use std::path::{Path, PathBuf};
@@ -53,6 +53,51 @@ pub fn compile(target: &str) {
         build.flag_if_supported("-fvisibility=hidden");
         if target.ends_with("-apple-darwin") {
             build.define("__unix__", None);
+        }
+    }
+    #[cfg(feature = "local-display")]
+    {
+        let profile = root.join("tools/local-display/bundled");
+        let windows = target.contains("-windows-");
+        let x11 = !windows && !target.ends_with("-apple-darwin");
+        let platform = if windows { "windows" } else { "unix" };
+        for path in [&profile, &root.join("third_party/st_console")] {
+            println!("cargo:rerun-if-changed={}", path.display());
+        }
+        for dir in std::fs::read_to_string(profile.join("includes.txt"))
+            .unwrap()
+            .lines()
+        {
+            build.include(root.join(dir));
+        }
+        for line in std::fs::read_to_string(profile.join("sources.txt"))
+            .unwrap()
+            .lines()
+        {
+            let (os, path) = line.split_once(' ').unwrap();
+            if os == "common" || os == platform || (os == "x11" && x11) {
+                build.file(root.join(path));
+            }
+        }
+        if target.ends_with("-msvc") {
+            build
+                .std("c17")
+                .flag("/U__STDC_NO_ATOMICS__")
+                .flag("/experimental:c11atomics");
+        } else {
+            build.std("gnu17");
+        }
+        if windows {
+            build.define("OD_WINDOWS_LOCAL_DISPLAY", "1");
+        } else {
+            build.define("OD_UNIX_LOCAL_DISPLAY", "1");
+            if target.ends_with("-freebsd") {
+                build.include("/usr/local/include");
+            } else if target.contains("-linux-") {
+                build.define("_GNU_SOURCE", None);
+                println!("cargo:rustc-link-lib=dl");
+                println!("cargo:rustc-link-lib=rt");
+            }
         }
     }
     build.compile("ODoors");

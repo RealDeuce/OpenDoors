@@ -1,6 +1,6 @@
 [package]
 name = "opendoors"
-version = "6.5.0"
+version = "6.6.0"
 description = "A safe Rust interface for writing OpenDoors BBS doors"
 edition.workspace = true
 license.workspace = true
@@ -23,9 +23,10 @@ async = []
 binding = []
 default = ["bundled"]
 bundled = ["opendoors-sys/bundled"]
+local-display = ["bundled", "opendoors-sys/local-display"]
 
 [dependencies]
-opendoors-sys = { version = "~6.5.0", path = "../opendoors-sys", default-features = false }
+opendoors-sys = { version = "~6.6.0", path = "../opendoors-sys", default-features = false }
 
 [dev-dependencies]
 time = { version = "0.3.55", features = ["local-offset"] }

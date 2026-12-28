@@ -15,7 +15,7 @@ example, it prints two lines and waits for one key before returning to the BBS.
 go run ./go/examples/hello --local --silent
 ```
 
-For your own module, start in a new directory. The `/v6` suffix identifies
+For the 6.5.0 release, start in a new directory. The `/v6` suffix identifies
 the major version.
 
 ```sh
@@ -76,6 +76,12 @@ Use disposable caller files when testing. Only accept trusted launcher
 paths and inherited handles. Run `go doc github.com/RealDeuce/OpenDoors/v6/go/opendoors.Door`
 inside the application module for the method list.
 
+## Bundled operator window
+
+For the 6.6.0 development tree, use `go build -tags opendoors_local_display .`
+and set `OPENDOORS_LOCAL_DISPLAY=window` at runtime. See the
+[display prerequisites](building.md#bundled-operator-windows).
+
 ## Choose a shared library
 
 Use `go build -tags opendoors_system .` with a matching CMake SDK from
@@ -85,7 +91,7 @@ Point `PKG_CONFIG_PATH` at the SDK's `lib/pkgconfig` directory. Keep
 or `DYLD_LIBRARY_PATH` on macOS. Put the matching Windows `bin` on
 `PATH`. Use the target's MinGW compiler and import library for the DLL.
 
-Use the [6.5 ABI](versioning.md#upgrading-to-65). Rebuild with matching headers
+Use the [6.6 ABI](versioning.md#upgrading-to-66). Rebuild with matching headers
 and libraries and retain the previous runtime for older applications.
 Check the **loaded** library as well as the headers. Force
 `go build -a -tags opendoors_system .` after replacing an SDK.

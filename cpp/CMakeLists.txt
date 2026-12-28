@@ -11,7 +11,7 @@ endif()
 if(MSVC AND OPENDOORS_VARIANT STREQUAL "StaticMT")
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
-find_package(OpenDoors 6.5 CONFIG REQUIRED COMPONENTS ${component})
+find_package(OpenDoors 6.6 CONFIG REQUIRED COMPONENTS ${component})
 
 # Check the installed headers and library together, including the C++ reader signatures.
 set(CMAKE_CXX_STANDARD 20)
@@ -25,19 +25,19 @@ if(CMAKE_C_COMPILER_LOADED)
     unset(OPENDOORS_NATIVE_SDK CACHE)
     check_c_source_compiles([=[
         #include <OpenDoor.h>
-        #if !defined(OD_VERSION) || OD_VERSION < 0x650
+        #if !defined(OD_VERSION) || OD_VERSION < 0x660
         #error Older native SDK
         #endif
         int main(void) { return od_get_time_budget(NULL, NULL, NULL) + od_check_wildcat(NULL, NULL, TRUE, NULL, 0, NULL); }
     ]=] OPENDOORS_NATIVE_SDK)
     if(NOT OPENDOORS_NATIVE_SDK)
-        message(FATAL_ERROR "OpenDoors SDK 6.5 or later required")
+        message(FATAL_ERROR "OpenDoors SDK 6.6 or later required")
     endif()
 endif()
 unset(OPENDOORS_SDK_FEATURES CACHE)
 check_cxx_source_compiles([=[
     #include <opendoors.hpp>
-    #if !defined(OD_VERSION) || OD_VERSION < 0x650
+    #if !defined(OD_VERSION) || OD_VERSION < 0x660
     #error Missing OpenDoors SDK features
     #endif
     static_assert(std::is_member_function_pointer_v<decltype(&opendoors::door::read_char)>);
@@ -66,7 +66,7 @@ check_cxx_source_compiles([=[
 ]=] OPENDOORS_SDK_FEATURES)
 cmake_pop_check_state()
 if(NOT OPENDOORS_SDK_FEATURES)
-    message(FATAL_ERROR "Requires matching OpenDoors C++ and C SDK 6.5 or later")
+    message(FATAL_ERROR "Requires matching OpenDoors C++ and C SDK 6.6 or later")
 endif()
 
 function(door_program name)

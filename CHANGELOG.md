@@ -1,5 +1,18 @@
 # Changelog
 
+## 6.6.0 (Unreleased)
+
+This is the open development release. Add further compatible features and
+fixes here until 6.6.0 ships. Compare changes with the last release, 6.5.0.
+
+### Operator display
+
+- Build the optional operator window directly with Rust, Go and Python
+  without first installing an OpenDoors SDK.
+- Keep the graphical window's text grid intact when `od_set_cursor()` or
+  `od_try_set_cursor()` runs from a terminal with different dimensions.
+  This fixes misplaced rows and incorrect cursor bounds.
+
 ## 6.5.0
 
 Rebuild the native library and the C++, Go, Python and Rust bindings

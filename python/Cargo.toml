@@ -2,7 +2,7 @@
 name = "opendoors-python"
 description = "Private Python extension for OpenDoors"
 repository = "https://github.com/RealDeuce/OpenDoors"
-version = "6.5.0"
+version = "6.6.0"
 edition = "2021"
 rust-version = "1.100"
 publish = false
@@ -11,6 +11,9 @@ license = "LGPL-2.0-or-later"
 [lib]
 name = "_native"
 crate-type = ["cdylib"]
+
+[features]
+local-display = ["opendoors/local-display"]
 
 [dependencies]
 opendoors = { path = "../rust/opendoors", features = ["binding", "async"] }

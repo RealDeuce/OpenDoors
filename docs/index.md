@@ -1,5 +1,8 @@
 # OpenDoors Reference
 
+**6.6.0 is in development.** The new [bundled window options](guides/building.md#bundled-operator-windows)
+require this checkout. The latest released version is 6.5.0.
+
 OpenDoors handles caller connections, terminal output, keyboard input and
 session limits for bulletin-board system (BBS) doors. The [introduction](introduction.md)
 explains how a door interacts with the BBS, the remote caller and the local
@@ -33,7 +36,7 @@ zero. The C screen API uses one-based coordinates.
 - [Build the SDK](guides/building.md) or write a [DOS personality](reference/personality/index.md)
   with [`ODStat.h`](reference/personality/index.md).
 - Check [versioning and compatibility](guides/versioning.md) for the relationship
-  between OpenDoors 6.50 and package version 6.5.0.
+  between OpenDoors 6.60 and package version 6.6.0.
 
 The reference covers this source tree. Low-level screen, communications
 and kernel modules are internal implementation interfaces.

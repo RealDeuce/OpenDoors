@@ -1,6 +1,6 @@
 # Writing a Rust door
 
-OpenDoors 6.5 has an optional Rust workspace under `rust/`. Use
+OpenDoors 6.6.0 (unreleased) has an optional Rust workspace under `rust/`. Use
 `opendoors` for an application and [`opendoors-sys`](../reference/rust/sys.md)
 for direct C integration.
 Both compile the native console library by default. Existing C examples,
@@ -15,7 +15,7 @@ the same build settings you use for the door.
 
 Use Rust 1.100 or later and a C toolchain for the target. On Windows
 include the Windows SDK resource tools for MSVC or windres for MinGW.
-In an existing project, add the [safe crate](https://crates.io/crates/opendoors).
+For the 6.5.0 release, add the [safe crate](https://crates.io/crates/opendoors).
 
 ```sh
 cargo add opendoors@6.5.0
@@ -67,7 +67,7 @@ fn main() -> Result<()> {
 
 ## Installed libraries
 
-For a system package or the optional graphical display use
+For a system package or native Wayland support use
 `cargo add opendoors --no-default-features`. Native Unix builds discover
 the shared SDK with pkg-config. Set `OPENDOORS_PREFIX` to the absolute
 SDK prefix for Windows, cross builds or a private installation. Set
@@ -75,7 +75,7 @@ SDK prefix for Windows, cross builds or a private installation. Set
 selects the installed SDK even if another dependency enables bundling.
 
 Use a matching SDK with the correct architecture and runtime for the Rust target.
-Use a 6.5 SDK. In installed mode Cargo checks the declarations and
+Use a 6.6 SDK with this checkout. In installed mode Cargo checks the declarations and
 links a small target program without running it. The default static bundle
 skips SDK discovery and this probe. For shared linking, make the matching
 library visible to the runtime
@@ -296,11 +296,17 @@ redacts its debug output, but the decoded string is ordinary plaintext.
 
 ## Local graphics
 
-Run `cargo run -p opendoors --example bitmap -- --local` from the Rust
-workspace with a local-display SDK selected. The example displays a
+From the Rust workspace, enable the [bundled window](building.md#bundled-operator-windows)
+and run the bitmap example on X11 or Windows GDI.
+
+```sh
+OPENDOORS_LOCAL_DISPLAY=window cargo run -p opendoors --features local-display --example bitmap -- --local
+```
+
+The example displays a
 four-color pattern for five seconds or until a key or close request.
 It falls back to text when the operator display is unavailable, including
-with the bundled build. A remote caller can keep using the terminal while
+with the default console build. A remote caller can keep using the terminal while
 [the operator window shows graphics](../reference/rust/terminal.md#local-bitmap-display).
 
 ## Output and input

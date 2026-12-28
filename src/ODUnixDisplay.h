@@ -42,6 +42,7 @@ int ODUnixDisplayStartLocal(unsigned width, unsigned height);
 int ODUnixDisplayReadKey(unsigned short *key);
 void ODUnixDisplayPoll(void);
 int ODUnixDisplayIsTTY(void);
+int ODUnixDisplayIsWindow(void);
 /* Release an interactive terminal for a blocking child. A positive result
  * requires restarting the local display. A negative result means it is busy. */
 int ODUnixDisplaySuspendTerminal(void);

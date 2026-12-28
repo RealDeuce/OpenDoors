@@ -10,7 +10,8 @@ func (d *Door) WithBitmap(mode BitmapMode, work func(*Bitmap) error) error
 
 ## Description
 
-Use a window-capable SDK with the `opendoors_system` build tag. A local
+Use [`opendoors_local_display`](../../guides/building.md#bundled-operator-windows)
+for bundled X11 or GDI, or `opendoors_system` with a window-capable SDK. A local
 or remote session can use the operator window. The remote display remains
 a terminal. Supported backends include in-process X11, Wayland and Windows console GDI. A silent or console-only session has no bitmap window.
 

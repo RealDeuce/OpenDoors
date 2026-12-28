@@ -20,7 +20,7 @@ and exports. Verify that installed mode rejects 6.4 headers.
 1. Keep both crate versions synchronized with `VERSION`. Regenerate
    bindings after header changes and review the ABI and declaration table.
    Set the safe crate's dependency floor to the first raw crate providing
-   every API it uses (for example, `~6.5.0` for a 6.5.0 minimum).
+   every API it uses (for example, `~6.6.0` for a 6.6.0 minimum).
    Refresh the Rust and Python lockfiles.
 2. Run [Rust MSRV](../.github/workflows/rust-msrv.yml) manually on the
    candidate branch and confirm the run's commit SHA. Record the run URL
@@ -59,7 +59,10 @@ The original checkout keeps the native sources outside the crate, where
 Cargo would omit them from a direct package. Inspect the two archives
 under `target/package` (or `CARGO_TARGET_DIR/package`). Confirm the raw
 archive contains the source, private and public headers, icons, bitmap,
-resource script, Trio files and notices. Check for unexpected or local files.
+resource script, Trio files, the bundled display profile, SyncTERM sources
+and both SyncTERM and Unicode licenses. Build a packaged consumer with
+`--features opendoors/local-display` using C17 and X11 headers on Unix
+except macOS. Check for unexpected or local files.
 
 The consumer checks use Cargo's unpacked archives as a directory source
 alongside the three cached build dependencies. Cargo resolves the public

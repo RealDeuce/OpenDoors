@@ -13,6 +13,8 @@ import zipfile
 
 from stage import LICENSE_FILES, PACKAGE, ROOT, stage
 
+WHEEL_FEATURES = ("local-display",)
+
 
 def run(*args, cwd=ROOT, env=None, timeout=600):
     print("+", *args, flush=True)
@@ -116,7 +118,8 @@ def verify(work, dist):
     run("maturin", "sdist", "-o", candidate, cwd=source, env=build_env)
     archive, = candidate.glob("*.tar.gz")
     tree = unpack(archive, source, work/"unpacked")
-    flags = ["--release", "--locked", "--offline", "-i", sys.executable]
+    flags = ["--release", "--locked", "--offline", "-i", sys.executable,
+             "--features", ",".join(WHEEL_FEATURES)]
     run("maturin", "build", *flags, "-o", candidate, cwd=source, env=build_env)
     wheel, = candidate.glob("*.whl")
     consumer(wheel, work/"primary")

@@ -35,7 +35,7 @@ class Sessions(unittest.TestCase):
     def test_selection(self):
         self.child("""
             import opendoors as od
-            assert od.HEADER_VERSION >= (6, 5, 0)
+            assert od.HEADER_VERSION >= (6, 6, 0)
             assert od.Geometry(80,25,23,*([od.SizeSource.ASSUMED]*3)).fits(80,24)
             assert not od.Geometry(80,25,23,*([od.SizeSource.ASSUMED]*3)).fits(0,0)
             page = od.Selection(8, False)
@@ -1578,7 +1578,7 @@ class Sessions(unittest.TestCase):
             from pathlib import Path
             import os
             from opendoors import *
-            assert HEADER_VERSION[:2] == (6, 5)
+            assert HEADER_VERSION[:2] == (6, 6)
             Path("game.cfg").write_text("Title Test BBS\\nExtra value\\n")
             lines = []
             options = dict(config_file="game.cfg", copyright="2026",

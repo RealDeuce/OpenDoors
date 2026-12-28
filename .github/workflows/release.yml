@@ -87,6 +87,8 @@ jobs:
             -B build/release-msvc `
             -A '${{ matrix.cmake_architecture }}' `
             -DOPENDOORS_BUILD_MSVC_STATIC_MT=ON `
+            -DOPENDOORS_BUILD_LOCAL_DISPLAY=ON `
+            -DSYNCTERM_DEPENDENCY_DOWNLOADS=OFF `
             -DOPENDOORS_BUILD_EXAMPLES=OFF `
             -DOPENDOORS_WARNINGS_AS_ERRORS=ON `
             -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL
@@ -184,6 +186,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DBUILD_TESTING=ON \
             -DPython3_EXECUTABLE="$MINGW_PYTHON" \
+            -DOPENDOORS_BUILD_LOCAL_DISPLAY=ON -DSYNCTERM_DEPENDENCY_DOWNLOADS=OFF \
             -DOPENDOORS_BUILD_EXAMPLES=OFF \
             -DOPENDOORS_WARNINGS_AS_ERRORS=ON
           cmake --build build/release-mingw --parallel
@@ -267,6 +270,8 @@ jobs:
           cmake \
             -S . \
             -B build/release-macos \
+            -DOPENDOORS_BUILD_LOCAL_DISPLAY=ON -DST_CONSOLE_SDL=OFF \
+            -DSYNCTERM_DEPENDENCY_DOWNLOADS=OFF \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_OSX_ARCHITECTURES=${{ matrix.architecture }} \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=${{ matrix.deployment }} \
@@ -293,6 +298,7 @@ jobs:
           dylib="$stage/lib/libODoors.$version.dylib"
           test -s "$dylib"
           test -s "$stage/lib/libODoors.a"
+          test -x "$stage/bin/opendoors-local-display"
           lipo "$dylib" -verify_arch '${{ matrix.architecture }}'
           vtool -show-build "$dylib" | tee build/macos-build-version.txt
           grep -Eq \

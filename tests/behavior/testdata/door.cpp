@@ -271,7 +271,7 @@ try {
     if (scenario == "geometry" || scenario == "identity") {
         auto g = d.geometry();
         assert(g.fits(g.columns, g.rows) && !g.fits(0, 1));
-        static_assert(OD_VERSION >= 0x650);
+        static_assert(OD_VERSION >= 0x660);
         constexpr canvas_origin corner{.column=4, .row=2};
         static_assert(corner.column == 4);
         bool supplied = scenario == "geometry";

@@ -25,6 +25,10 @@ an unrestricted output window with the console before checking coordinates.
 An application subwindow retains its own bounds. Re-query the physical
 size when centering a canvas and invalidate the frame after resizing.
 
+Graphical operator windows keep the text grid they opened with. A cursor
+move leaves that grid unchanged even when the launching terminal reports a
+different size through [od_physical_size()](od_physical_size.md).
+
 Both coordinates must be at least 1 and must not exceed the current window
 dimensions. In a remote session those dimensions are the virtual session
 window and need not match the local console. The local cursor follows the

@@ -316,8 +316,8 @@ shell on Unix. Never concatenate caller input into a shell command.
 [`Bitmap.Wait`](Bitmap-Wait.md) ·
 [`Bitmap.SetPointerVisible`](Bitmap-SetPointerVisible.md)
 
-Use `WithBitmap(mode, work)` with a window-capable [SDK](../../guides/building.md)
-and the `opendoors_system` build tag. The default bundled console build,
+Use [`opendoors_local_display`](../../guides/building.md#bundled-operator-windows)
+for bundled X11 or GDI, or `opendoors_system` with a window-capable SDK. The default bundled console build,
 silent sessions and unavailable windows return `ErrUnsupported`. The
 window returns to text mode when work returns or panics. All copies of
 the bitmap expire together. Remote terminal output remains available.

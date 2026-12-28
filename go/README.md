@@ -64,6 +64,12 @@ the process, so call `log.Fatal` only after `Run` returns.
 
 ## Selecting the native library
 
+In the unreleased 6.6.0 checkout, `go build -tags opendoors_local_display .`
+bundles the [operator display](../docs/guides/building.md#bundled-operator-windows).
+Use a C17 compiler and X11 headers on FreeBSD or Linux. Windows uses GDI.
+Set `OPENDOORS_LOCAL_DISPLAY=window` before launching the door.
+The `opendoors_system` tag takes precedence when both tags are present.
+
 By default cgo compiles the console sources in `src/` directly. An
 installed SDK has no effect on this choice. Each small C file in
 `opendoors/internal/native/` includes one translation unit. Keep these
@@ -83,8 +89,8 @@ go run -tags opendoors_system .
 
 Use `DYLD_LIBRARY_PATH` for macOS or place the Windows SDK's `bin`
 directory on `PATH`. Use the target's `opendoors-shared.pc` and matching
-headers and libraries. Use a 6.5.x SDK and rebuild for the
-[6.5 ABI](../docs/guides/versioning.md#upgrading-to-65).
+headers and libraries. Use a 6.6.x SDK and rebuild for the
+[6.6 ABI](../docs/guides/versioning.md#upgrading-to-66).
 After replacing an installed SDK, force a fresh build with
 `go build -a -tags opendoors_system .` and verify the loader path.
 
@@ -110,7 +116,7 @@ CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC=x86_64-w64-mingw32-gcc \
 Use `GOARCH=386` with `i686-w64-mingw32-gcc` for x86. For shared
 cross-builds clear host `PKG_CONFIG_PATH` and set `PKG_CONFIG_LIBDIR`
 to the target SDK's pkg-config directory. Link against the matching
-`libODoorW.dll.a` and ship or locate `ODoors65.dll` at runtime.
+`libODoorW.dll.a` and ship or locate `ODoors66.dll` at runtime.
 Check `go env GOOS GOARCH CC CGO_ENABLED` if the private native package
 has no buildable files. A DLL import failure can mean a stale SDK or the
 wrong architecture. Check imports with the target's `objdump -p`.

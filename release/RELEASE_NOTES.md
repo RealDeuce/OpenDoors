@@ -1,42 +1,27 @@
-# OpenDoors 6.5.0
+# OpenDoors 6.6.0
 
-OpenDoors 6.50 adds caller inspection, session time budgets, configurable
-prompts, independent file locks and retained terminal rendering to C,
-C++20, Go, Python and Rust.
+**Unreleased** — Development continues against the 6.5.0 baseline.
+Further features and fixes will be included in 6.6.0.
 
-## Upgrading from 6.4
+## Operator display
 
-- Rebuild with matching headers, bindings and libraries. Install the
-  entire include tree in a fresh prefix and reconfigure CMake consumers.
-  Use `ODoors65.dll` on Windows and the 6.5 shared library on Unix and
-  macOS. Keep the previous runtime for existing binaries.
-- Check existing save keys. Legacy decimal accounts retain the original
-  spelling in launch information and project to the low 16 bits in the
-  control record. Previously overflowing numbers can select a different
-  legacy ID. Compare the source account with saved records before migration.
-- Full Wildcat DOOR.SYS layouts check SYSINFO.DAT and USERINFO.DAT.
-  Companion values can change a name, alias or graphics setting. Disable
-  companion lookup if your door depends on primary-only values.
-- When using automatic carrier detection, poll until the session ends so
-  queued input survives a socket half-close. Check the independent writeback
-  diagnostic for accounting failures, including after carrier loss.
-- Inherited raw and Telnet sockets remain nonblocking at handoff. If
-  the BBS needs blocking I/O, it must restore it before resuming.
+Rust, Go and Python can build the optional operator window directly from
+the bundled sources. Select `local-display` for Cargo or maturin and
+`opendoors_local_display` for Go. The candidate wheels include this feature.
+Set `OPENDOORS_LOCAL_DISPLAY=window` at runtime. X11 and Windows GDI
+support bitmaps. macOS text windows require the Quartz helper.
 
-## Highlights
+C and C++ use `OPENDOORS_BUILD_LOCAL_DISPLAY=ON`. The desktop SDK
+workflow enables this option for MSVC, MinGW and macOS. The extra MSVC
+static-CRT library and legacy toolchains keep their original displays.
 
-- Inspect a drop file, validate the original identity and connection, then
-  start from the saved record. Use ordered discovery or specify a format
-  for an arbitrary filename. Long paths and explicit overrides work across
-  the five languages.
-- Preserve untouched legacy fields and sub-minute balances when returning
-  caller data. Refuse stale host files and report the affected path.
-- Set a deadline after login without charging unused BBS time. Configure
-  warnings, edit prompts and page text during the session.
-- Draw changed cells with Unicode and indexed colors, query terminal size
-  and poll timestamped input. Run a local editor before starting a door.
-- Coordinate gameplay and maintenance with shared and exclusive file locks.
-  Test executables using scripted loopback callers and synchronized nodes.
+Cursor positioning now respects the graphical window's original text
+grid even when the launching terminal is larger or smaller. Local text
+terminals still follow console resizes.
+
+Build all components from the same revision. The new ABI line uses
+`ODoors66.dll` on Windows and 6.6 on Unix and macOS. Keep the 6.5
+runtime for existing applications.
 
 ## Language bindings
 
@@ -44,7 +29,7 @@ C++20, Go, Python and Rust.
 - **Go** — Import `github.com/RealDeuce/OpenDoors/v6/go/opendoors`.
   The module shares the native Git tag. Request the exact tag when
   testing a release candidate.
-- **Python** — The `opendoors` extension bundles the native console code.
+- **Python** — Candidate `opendoors` wheels bundle the operator display.
   It requires GIL-enabled CPython 3.11 or later.
 - **Rust** — `opendoors` provides the safe API and `opendoors-sys` provides
   the raw C bindings. Both support bundled builds and installed SDKs.
@@ -58,7 +43,7 @@ The C and DOS builds do not require the binding toolchains.
 Use `OpenDoors-<version>-src.tar.gz` for C and C++ packaging. It includes
 the native build files, DOS support, C++20 headers, examples, tests and
 third-party sources. The archive extracts into `OpenDoors-<version>/`.
-The release includes an attested `SHA256SUMS` file for all 13 archives.
+The release workflow generates an attested `SHA256SUMS` file for all 13 archives.
 GitHub's automatic source downloads contain the full repository.
 
 ## SDKs

@@ -30,7 +30,7 @@ cmake -S . -B build \
 
 The example above builds only the shared library. With both variants
 enabled, Unix-like systems produce `libODoors.so` (`libODoors.dylib` on macOS)
-and `libODoors.a`. On Windows, MSVC and MinGW both produce `ODoors65.dll`.
+and `libODoors.a`. On Windows, MSVC and MinGW both produce `ODoors66.dll`.
 MSVC names the import and static libraries `ODoorW.lib` and
 `ODoors-static.lib`. MinGW names them `libODoorW.dll.a` and
 `libODoors-static.a`.
@@ -38,12 +38,12 @@ MSVC names the import and static libraries `ODoorW.lib` and
 The install step installs the selected libraries, [`OpenDoor.h`](../reference/api/index.md),
 [`ODStat.h`](../reference/personality/index.md), the license, and
 CMake package files. CMake desktop SDKs also include the [C++20 interface](../reference/cpp/index.md)
-`opendoors.hpp` and its supporting headers. When upgrading from 6.3,
-[rebuild against the new ABI](versioning.md#upgrading-to-65).
+`opendoors.hpp` and its supporting headers. When upgrading from an earlier ABI,
+[rebuild against the new ABI](versioning.md#upgrading-to-66).
 A downstream CMake project can request either installed library variant.
 
 ```cmake
-find_package(OpenDoors 6.5 CONFIG REQUIRED COMPONENTS Static)
+find_package(OpenDoors 6.6 CONFIG REQUIRED COMPONENTS Static)
 target_link_libraries(mydoor PRIVATE OpenDoors::Static)
 ```
 
@@ -107,6 +107,43 @@ The response file links `lib/ODWin32.lib` and Winsock 1 and embeds
 convention (`-3r`) throughout the door. See the SDK's `README.TXT` for the
 included GUI example and [Windows programming](windows.md#console-character-encoding)
 for console encoding on each system.
+
+## Bundled operator windows
+
+In the unreleased 6.6.0 tree, Go, Rust and Python can compile the operator
+display directly. Use a C17 compiler with atomics and the usual binding
+prerequisites. FreeBSD and Linux need X11 development headers at build time
+and a working X11 display with libX11 at runtime. Windows console programs
+use GDI. Both support indexed bitmap graphics.
+
+Choose the build for your language. Start in the repository root with
+`OPENDOORS_PREFIX` and `OPENDOORS_LINK` unset. Export
+`OPENDOORS_LOCAL_DISPLAY=window` before starting the door. In PowerShell
+use `$env:OPENDOORS_LOCAL_DISPLAY = "window"`. Omit `--silent`.
+
+| Language | Build or run from this checkout |
+| --- | --- |
+| Rust | `cargo run --manifest-path rust/Cargo.toml -p opendoors --features local-display --example bitmap -- --local` |
+| Go | `go run -tags opendoors_local_display ./go/examples/hello --local` |
+| Python | In a virtual environment, run `maturin develop --manifest-path python/Cargo.toml --features local-display` and then `python python/examples/bitmap.py --local`. |
+| C and C++ | Build the native library with `-DOPENDOORS_BUILD_LOCAL_DISPLAY=ON` and link the door to that library. |
+
+Without the build option, the Go and Rust bundles use the console.
+The runtime variable only selects a backend already in the executable or
+library. The Go `opendoors_system` tag and the Rust or Python SDK environment
+settings take precedence over bundled options. Use an installed SDK for
+native Wayland support. XWayland can also run the bundled X11 backend.
+
+On macOS, the bundled clients use a separate Quartz helper for text and
+keyboard input. From the checkout, build the helper with CMake 3.22 or later
+and set its path before starting the door. Quartz has no indexed bitmap mode.
+
+```sh
+cmake -S . -B build/display -DOPENDOORS_BUILD_LOCAL_DISPLAY=ON \
+  -DSYNCTERM_DEPENDENCY_DOWNLOADS=OFF -DST_CONSOLE_SDL=OFF -DBUILD_TESTING=OFF
+cmake --build build/display --target opendoors-local-display
+export OPENDOORS_LOCAL_DISPLAY_HELPER="$PWD/build/display/bin/opendoors-local-display"
+```
 
 ## Unix operator display
 

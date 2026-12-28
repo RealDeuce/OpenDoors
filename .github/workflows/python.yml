@@ -12,6 +12,8 @@ on:
       - 'tests/behavior/**'
       - 'rust/**'
       - 'src/**'
+      - 'third_party/st_console/**'
+      - 'tools/local-display/bundled/**'
       - 'include/**'
       - 'third_party/trio/**'
       - 'examples/**'
@@ -59,7 +61,9 @@ jobs:
           cargo fetch --locked --manifest-path rust/Cargo.toml
       - name: Compare public C, C++, Go, Rust and Python door behavior
         if: runner.os == 'Linux'
-        run: python tests/behavior/check.py
+        run: |
+          python tests/behavior/check.py
+          xvfb-run -a python tests/behavior/check.py --bundled-x11 --case bitmap
       - name: Verify source rebuild and installed packages
         if: runner.os != 'Windows'
         run: python python/tools/verify.py --offline

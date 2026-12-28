@@ -12,6 +12,14 @@ class BindingVersions(unittest.TestCase):
         with patch("sys.argv", ["check_version.py"]):
             check_version.main()
 
+    def test_release_status(self):
+        version = check_version.read("VERSION").strip()
+        changelog = check_version.read("CHANGELOG.md")
+        notes = check_version.read("release/RELEASE_NOTES.md")
+        heading = next(line for line in changelog.splitlines() if line.startswith("## "))
+        self.assertIn(f"## {version}", heading)
+        self.assertEqual("Unreleased" in heading, "Unreleased" in notes)
+
     def test_drift(self):
         read = check_version.read
         for path in ("rust/opendoors-sys/Cargo.toml", "rust/opendoors/Cargo.toml",

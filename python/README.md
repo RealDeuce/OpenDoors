@@ -34,6 +34,15 @@ and [types and fields](https://realdeuce.github.io/OpenDoors/reference/python/ty
 Use keyword arguments to configure a door, `dataclasses.replace` to edit a
 caller profile and `with` blocks for windows, menus and file reservations.
 
+## Operator window in 6.6.0 (unreleased)
+
+The release verifier builds wheels with `local-display`. For a local source
+build add `--features local-display` to the maturin build below. Use C17
+with atomics and X11 headers on FreeBSD or Linux. Windows uses GDI.
+Set `OPENDOORS_LOCAL_DISPLAY=window` and run `python examples/bitmap.py --local`
+with the rebuilt wheel. See the [operator display guide](https://realdeuce.github.io/OpenDoors/guides/building/#bundled-operator-windows)
+for the separate macOS text helper and SDK selection.
+
 ## Building from the source distribution
 
 Use an environment with maturin 1.14 or newer in the 1.x series, Rust

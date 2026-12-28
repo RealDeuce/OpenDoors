@@ -11,28 +11,31 @@ ROOT = HERE.parents[1]
 PROBES = HERE / "testdata"
 
 
-def build(work, *, x11=False):
+def build(work, *, x11=False, bundled=False):
     env = dict(os.environ, CARGO_NET_OFFLINE="true", GOTOOLCHAIN="local", GOPROXY="off",
                GOWORK="off", GOCACHE=str(work / "go-cache"), PYO3_PYTHON=sys.executable,
                CARGO_TARGET_DIR=str(work / "cargo"))
 
-    # Use the same window-enabled SDK in all clients for the optional X11 test.
+    # C and C++ always use the native build. Other clients can bundle their windows.
     prefix = work / "install"
-    if x11:
+    if x11 and not bundled:
         env.update(OPENDOORS_PREFIX=str(prefix), OPENDOORS_LINK="shared",
                    PKG_CONFIG_PATH=str(prefix / "lib/pkgconfig"))
-        paths = [str(prefix / "lib"), os.environ.get("LD_LIBRARY_PATH")]
-        os.environ["LD_LIBRARY_PATH"] = os.pathsep.join(p for p in paths if p)
     else:
         for key in ("OPENDOORS_PREFIX", "OPENDOORS_LINK"):
             env.pop(key, None)
+    if x11:
+        paths = [str(prefix / "lib"), os.environ.get("LD_LIBRARY_PATH")]
+        os.environ["LD_LIBRARY_PATH"] = os.pathsep.join(p for p in paths if p)
 
     def run(*args, **kwargs):
         return subprocess.run(args, check=True, cwd=ROOT, env=env, **kwargs)
 
     sdk = work / "sdk"
-    run("cmake", "-S", ".", "-B", sdk, "-DBUILD_TESTING=OFF",
+    display = ["-DST_CONSOLE_X11=ON", "-DST_CONSOLE_WAYLAND=OFF", "-DST_CONSOLE_SDL=OFF"] if x11 else []
+    run("cmake", "-S", ".", "-B", sdk, *display, "-DBUILD_TESTING=OFF",
         "-DOPENDOORS_BUILD_EXAMPLES=OFF", f"-DCMAKE_INSTALL_PREFIX={prefix}",
+        "-DSYNCTERM_DEPENDENCY_DOWNLOADS=OFF", "-DCMAKE_INSTALL_LIBDIR=lib",
         f"-DOPENDOORS_BUILD_SHARED={int(x11)}", f"-DOPENDOORS_BUILD_LOCAL_DISPLAY={int(x11)}")
     run("cmake", "--build", sdk, "--parallel", "4")
     if x11:
@@ -49,18 +52,20 @@ def build(work, *, x11=False):
         run(compiler, "-std=" + standard, "-Iinclude", example,
             *libraries, "-pthread", "-o", work / ("hello-" + lang))
 
-    tags = ["-tags", "opendoors_system"] if x11 else []
+    tag = "opendoors_local_display" if bundled else "opendoors_system"
+    tags = ["-tags", tag] if x11 else []
     run("go", "build", *tags, "-o", work / "go-door", PROBES / "door.go")
     run("go", "build", *tags, "-o", work / "hello-go", "./go/examples/hello")
     # Ask Cargo for actual artifact paths, including the Rust library used by Python.
-    result = run("cargo", "build", "--offline", "--locked", "--manifest-path",
+    features = ["--features", "local-display"] if bundled else []
+    result = run("cargo", "build", *features, "--offline", "--locked", "--manifest-path",
                  "python/Cargo.toml", "--message-format=json-render-diagnostics",
                  stdout=subprocess.PIPE)
     artifacts = {item["target"]["name"]: Path(item["filenames"][0])
                  for item in map(json.loads, result.stdout.splitlines())
                  if item["reason"] == "compiler-artifact"}
     rust = artifacts["opendoors"]
-    native = ["-L", f"native={prefix / 'lib'}"] if x11 else []
+    native = ["-L", f"native={prefix / 'lib'}"] if x11 and not bundled else []
     run("rustc", "--edition=2021", *native, "--extern", f"opendoors={rust}",
         "-L", f"dependency={artifacts['opendoors_sys'].parent}", PROBES / "door.rs", "-o", work / "rust")
     env["CARGO_PKG_VERSION"] = (ROOT / "VERSION").read_text().strip()

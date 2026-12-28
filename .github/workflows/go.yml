@@ -9,6 +9,8 @@ on:
       - 'sources.go'
       - 'include/**'
       - 'src/**'
+      - 'third_party/st_console/**'
+      - 'tools/local-display/bundled/**'
       - 'cmake/**'
       - 'CMakeLists.txt'
       - 'VERSION'

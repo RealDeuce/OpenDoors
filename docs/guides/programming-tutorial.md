@@ -35,7 +35,7 @@ shared and static targets. A minimal project is:
 cmake_minimum_required(VERSION 3.20)
 project(MyDoor LANGUAGES C)
 
-find_package(OpenDoors 6.5 CONFIG REQUIRED COMPONENTS Static)
+find_package(OpenDoors 6.6 CONFIG REQUIRED COMPONENTS Static)
 
 add_executable(mydoor mydoor.c)
 target_link_libraries(mydoor PRIVATE OpenDoors::Static)

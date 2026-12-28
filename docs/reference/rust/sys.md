@@ -3,7 +3,7 @@
 [Rust guide](../../guides/rust.md) · [Session and errors](index.md) · [Display and input](terminal.md) · [Binary I/O and services](services.md)
 
 The `opendoors-sys` package exposes unsafe declarations under
-`opendoors_sys`. Use it for direct integration with the 6.5 C ABI.
+`opendoors_sys`. Use it for direct integration with the 6.6 C ABI.
 For application code with checked ownership and cleanup, see the
 [safe crate](index.md).
 

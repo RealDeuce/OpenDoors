@@ -87,7 +87,7 @@ fn child() -> Result<()> {
 
 #[test]
 fn header_version() {
-    assert_eq!(opendoors::HEADER_VERSION, (6, 5, 0));
+    assert_eq!(opendoors::HEADER_VERSION, (6, 6, 0));
 }
 
 #[test]

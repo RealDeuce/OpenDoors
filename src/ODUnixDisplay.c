@@ -359,6 +359,11 @@ int ODUnixDisplayIsTTY(void)
    return(pLocalConsole != NULL && (bRestoreDisplayTerminal || bOutputOnlyTerminal));
 }
 
+int ODUnixDisplayIsWindow(void)
+{
+   return(DisplayChild != 0 || (pLocalConsole != NULL && !ODUnixDisplayIsTTY()));
+}
+
 int ODUnixDisplaySuspendTerminal(void)
 {
    if(!bRestoreDisplayTerminal)

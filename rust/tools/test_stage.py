@@ -26,8 +26,11 @@ class Release(unittest.TestCase):
                          "opendoors/examples/hello.rs", "opendoors-sys/bundled.rs",
                          "opendoors-sys/src/windows_console.rs"):
                 self.assertEqual((dest / item).read_bytes(), (RUST / item).read_bytes())
-            self.assertFalse((bundled / "third_party/st_console").exists())
-            self.assertFalse((bundled / "src/ODDisplayConsole.c").exists())
+            for item in ("src/ODDisplayConsole.c", "src/ODUnixDisplay.c",
+                         "third_party/st_console/src/console/console.c",
+                         "third_party/st_console/LICENSE",
+                         "third_party/st_console/src/text/unicode_text/LICENSE.UNICODE"):
+                self.assertEqual((bundled / item).read_bytes(), (ROOT / item).read_bytes())
             self.assertFalse((dest / "target").exists())
             result = subprocess.run(command, capture_output=True)
             self.assertNotEqual(result.returncode, 0)

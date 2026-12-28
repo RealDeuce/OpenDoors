@@ -24,6 +24,10 @@ temporary directory for all five clients.
 python3 tests/behavior/check.py --x11
 ```
 
+Use `python3 tests/behavior/check.py --bundled-x11 --case bitmap` to run
+the same bitmap exercise with Go, Rust and Python built from bundled sources.
+Only C and C++ link to the temporary SDK in that run.
+
 Each consumer in `tests/behavior/testdata` uses the public API. The runner
 starts a new process for each session, waits for the actual prompt before
 sending input, compares wire bytes and session observations with explicit

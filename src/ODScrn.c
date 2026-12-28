@@ -87,6 +87,9 @@
 #ifdef OD_UNIX_LOCAL_DISPLAY
 #include "ODUnixDisplay.h"
 #endif
+#ifdef OD_WINDOWS_LOCAL_DISPLAY
+#include "ODDisplayConsole.h"
+#endif
 #ifdef ODPLAT_WIN32
 #include "ODConsole.h"
 #include "ODKrnl.h"
@@ -3128,6 +3131,13 @@ void ODScrnSyncLocal(void)
    WORD columns, rows;
    INT width, height, oldWidth, oldHeight, x, y;
    BYTE *old, *cells, color;
+   /* Graphical presenters keep the cell stride they opened with, even
+    * when the launching terminal has a different size. */
+#ifdef OD_UNIX_LOCAL_DISPLAY
+   if(!bSessionScreenAvailable && ODUnixDisplayIsWindow()) return;
+#elif defined(OD_WINDOWS_LOCAL_DISPLAY)
+   if(!bSessionScreenAvailable && ODDisplayConsoleBitmapDisplay() != NULL) return;
+#endif
    if(!od_physical_size(&columns, &rows)) return;
    if(bSessionScreenAvailable)
    {

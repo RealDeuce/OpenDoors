@@ -1,0 +1,1 @@
+#define ST_CONSOLE_TEST 0

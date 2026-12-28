@@ -9,7 +9,9 @@ For method signatures and return values, see the [Python API reference](../refer
 
 ## Run Hello
 
-Install the wheel from PyPI in a virtual environment.
+For the unreleased 6.6.0 [operator window](building.md#bundled-operator-windows),
+build from this checkout with `maturin develop --manifest-path python/Cargo.toml --features local-display`
+in a virtual environment. For the 6.5.0 console release use PyPI.
 
 ```sh
 python -m pip install --only-binary=:all: opendoors==6.5.0

@@ -5,17 +5,24 @@ also presenting releases in the three-component form expected by current
 build and package tools.
 
 The C library and C++, Go, Python and Rust bindings share a release version.
-Update them together whenever any component changes.
+Update them together when opening a new release line.
+
+## Current development release
+
+**6.6.0 is unreleased.** The last final release is 6.5.0. Choose the
+version once for the cumulative changes since the last final tag. Add
+further compatible features and fixes to 6.6.0 until it ships. A new
+feature during this cycle does not require 6.7.0.
 
 ## Reading an OpenDoors version
 
-The traditional version `6.50` and the release version `6.5.0` identify the
-same source. The traditional form omits the dot between the minor and patch
+The traditional version `6.60` and the release version `6.6.0` identify the
+same development source. The traditional form omits the dot between the minor and patch
 digits:
 
 | Meaning | Release form | Traditional form | [`OD_VERSION`](../reference/constants/general.md) |
 | --- | --- | --- | --- |
-| OpenDoors 6, ABI generation 5, maintenance release 0 | `6.5.0` | `6.50` | `0x650` |
+| OpenDoors 6, ABI generation 6, maintenance release 0 | `6.6.0` | `6.60` | `0x660` |
 
 Each component is represented by one hexadecimal digit in
 [`OD_VERSION`](../reference/constants/general.md). A future version that
@@ -37,9 +44,15 @@ an installed SDK, [compile and link a feature check](../reference/constants/gene
 to catch mismatched headers and libraries.
 
 Windows DLL names contain the major and minor digits, such as
-`ODoors65.dll`. Unix and macOS shared libraries use the same `6.5` ABI line
+`ODoors66.dll`. Unix and macOS shared libraries use the same `6.6` ABI line
 in their SONAME or compatibility version. Patch releases within that line do
 not change the ABI name.
+
+## Upgrading to 6.6
+
+Build matching headers, libraries and bindings from this checkout. Keep
+the 6.5 runtime for existing binaries. The new shared library names use
+the 6.6 ABI generation even though the first change only adds build options.
 
 ## Upgrading to 6.5
 
@@ -104,10 +117,11 @@ for account lookups.
 
 ## Tags and package versions
 
-OpenDoors displays `6.50` in its status line and sign-on text. CMake, the
-C++ SDK, both Rust crates and the Python distribution use `6.5.0`.
+The current development build displays `6.60` in its status line and
+sign-on text. CMake, the C++ SDK, both Rust crates and the Python
+distribution use `6.6.0`. A version in the tree does not imply publication.
 
-The Git tag `v6.5.0` identifies both the GitHub release and the Go module
+The previous release tag `v6.5.0` identifies both the GitHub release and the Go module
 `github.com/RealDeuce/OpenDoors/v6`. Go requires the major version suffix
 on the module path. Import the [Go package](go.md) as
 `github.com/RealDeuce/OpenDoors/v6/go/opendoors`.

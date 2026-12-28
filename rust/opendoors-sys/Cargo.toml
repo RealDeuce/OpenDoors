@@ -1,6 +1,6 @@
 [package]
 name = "opendoors-sys"
-version = "6.5.0"
+version = "6.6.0"
 links = "ODoors"
 description = "Raw native bindings for the OpenDoors BBS toolkit"
 edition.workspace = true
@@ -19,6 +19,7 @@ targets = ["x86_64-unknown-linux-gnu"]
 [features]
 default = ["bundled"]
 bundled = ["dep:cc"]
+local-display = ["bundled"]
 
 [build-dependencies]
 cc = { version = "1.2", optional = true }

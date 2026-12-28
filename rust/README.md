@@ -1,7 +1,7 @@
 # OpenDoors for Rust
 
 This optional workspace has two Rust 2021 crates.
-`opendoors-sys` provides unsafe declarations for the OpenDoors 6.5 ABI.
+`opendoors-sys` provides unsafe declarations for the OpenDoors 6.6 ABI.
 `opendoors` owns a session and isolates the native interface in its private
 backend. Start with [Writing a Rust door](../docs/guides/rust.md).
 
@@ -53,8 +53,11 @@ application that depends on `opendoors` does not inherit this dependency.
 To prepare the workspace for offline builds or the offline verifier, run
 `cargo fetch --locked --manifest-path rust/Cargo.toml` while online.
 
-The build script itself performs no downloads. The optional graphical
-display is available through an installed SDK. Before distributing a
+The build script performs no downloads. For the unreleased 6.6.0
+[bundled window](../docs/guides/building.md#bundled-operator-windows), add
+`--features local-display` and use a C17 compiler with atomics. Install
+X11 headers on FreeBSD or Linux. Windows uses GDI. Run the door with
+`OPENDOORS_LOCAL_DISPLAY=window` and omit `--silent`. Before distributing a
 linked executable, review the [license and relinking notes](RELEASING.md#redistribution).
 
 ## Using an installed SDK
@@ -75,7 +78,7 @@ Both crates follow the same selection rules.
 Use a CMake installation of OpenDoors built for the same architecture,
 operating system and runtime as the Rust target. The example uses the shared
 library on FreeBSD or Linux. Build from this checkout.
-Installed builds require the 6.5 ABI. Rebuild applications using 6.3
+Installed builds require the 6.6 ABI. Rebuild applications using 6.3
 headers, especially on MinGW where the control block layout changed.
 
 ```sh
@@ -100,7 +103,7 @@ MSVC and a matching MinGW runtime for GNU. Static MSVC with a static CRT
 selects the extra `opendoors-static-mt` variant.
 
 Both Rust crates use the native release version.
-The safe crate depends on the matching raw crate ABI line (`~6.5.0`).
+The safe crate depends on the matching raw crate ABI line (`~6.6.0`).
 The build script checks the SDK version, path and link mode.
 Installed mode also checks the header and uses the target
 Rust linker to resolve `od_send`, `od_reset_inactivity`,

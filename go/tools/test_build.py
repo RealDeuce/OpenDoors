@@ -73,10 +73,10 @@ class Build(unittest.TestCase):
 
         if sys.platform.startswith(("freebsd", "linux")):
             deps = self.command("ldd", str(self.exe))
-            self.assertEqual("libODoors.so.6.5" in deps, "opendoors_system" in flags, deps)
+            self.assertEqual("libODoors.so.6.6" in deps, "opendoors_system" in flags, deps)
         elif sys.platform == "darwin":
             deps = self.command("otool", "-L", str(self.exe))
-            self.assertEqual("libODoors.6.5.dylib" in deps, "opendoors_system" in flags, deps)
+            self.assertEqual("libODoors.6.6.dylib" in deps, "opendoors_system" in flags, deps)
 
     @unittest.skipUnless(os.environ.get("GO_WINDOWS_SDKS"), "set GO_WINDOWS_SDKS for MinGW")
     def test_cross_windows(self):
@@ -90,14 +90,14 @@ class Build(unittest.TestCase):
                     self.go("build", "-tags", tag, "-o", str(self.exe), ".")
                     dump = self.command(prefix + "objdump", "-p", str(self.exe))
                     if tag:
-                        self.assertIn("odoors65.dll", dump.lower())
+                        self.assertIn("odoors66.dll", dump.lower())
                         symbol = "od_control_get" + ("@0" if arch == "386" else "")
                         self.assertIn(symbol, dump)
                         symbols = self.command(prefix + "objdump", "-p",
-                                               str(sdk / "bin/ODoors65.dll"))
+                                               str(sdk / "bin/ODoors66.dll"))
                         self.assertIn(symbol, symbols)
                     else:
-                        self.assertNotIn("odoors65.dll", dump.lower())
+                        self.assertNotIn("odoors66.dll", dump.lower())
                         self.assertTrue("&Door".encode("utf-16-le") in self.exe.read_bytes(),
                                         "missing OpenDoors menu")
             # Switching only the SDK path would allow a cached successful link.
@@ -128,6 +128,21 @@ class Build(unittest.TestCase):
             directory.mkdir(parents=True)
             (directory / "sample.go").write_text("package sample\n")
         self.assertCountEqual(self.go("list", "./...").splitlines(), [MODULE, PACKAGE])
+
+    def test_local_display(self):
+        package = PACKAGE + "/internal/native"
+        for target in ("linux", "freebsd", "darwin", "windows"):
+            with self.subTest(target=target):
+                self.env.update(GOOS=target, GOARCH="amd64")
+                files = self.go("list", "-tags", "opendoors_local_display", "-f",
+                                '{{join .CFiles " "}}', package).split()
+                self.assertIn("ODDisplayConsole.c", files)
+                self.assertEqual("ODUnixDisplay.c" in files, target != "windows")
+                self.assertEqual("console_x11.c" in files, target in ("linux", "freebsd"))
+                self.assertEqual("console_gdi.c" in files, target == "windows")
+                system = self.go("list", "-tags", "opendoors_local_display,opendoors_system",
+                                 "-f", '{{join .CFiles " "}}', package).split()
+                self.assertNotIn("ODDisplayConsole.c", system)
 
     def test_manifest(self):
         manifest = (ROOT / "src/CMakeLists.txt").read_text()
@@ -166,7 +181,7 @@ class Build(unittest.TestCase):
             ["git", "ls-files", "-z", "--cached"], cwd=ROOT).decode().split("\0")
         paths += subprocess.check_output(
             ["git", "ls-files", "-z", "--others", "--exclude-standard", "--",
-             "go", "go.mod", "sources.go"], cwd=ROOT).decode().split("\0")
+             "go", "go.mod", "sources.go", "tools/local-display/bundled"], cwd=ROOT).decode().split("\0")
         with zipfile.ZipFile(index / (VERSION + ".zip"), "w", zipfile.ZIP_DEFLATED) as archive:
             for name in paths:
                 path = ROOT / name
@@ -182,6 +197,7 @@ class Build(unittest.TestCase):
         self.env.update(GOPROXY="off", GOMODCACHE=str(self.work / "empty"))
         self.build_and_run("-mod=vendor", "-tags", "opendoors_system")
         self.build_and_run("-mod=vendor")
+        self.build_and_run("-mod=vendor", "-tags", "opendoors_local_display")
         # Exercise the vendored dependency graph with a warm cache.
         tree = self.app / "vendor" / MODULE
         for arch in ("386", "amd64"):
@@ -210,7 +226,7 @@ class Build(unittest.TestCase):
         self.env = sdk_env
         header = (ROOT / "include/OpenDoor.h").read_bytes()
         for source, replacement, diagnostic in [
-            (re.search(rb"(?m)^#define OD_VERSION (0x[0-9A-F]+)", header)[1], b"0x640", "OD_VERSION"),
+            (re.search(rb"(?m)^#define OD_VERSION (0x[0-9A-F]+)", header)[1], b"0x650", "OD_VERSION"),
             (b"char          info_path[60]", b"char          info_path[61]", "layout"),
             (b"od_send(", b"old_send(", "od_send"),
             (b"od_get_telnet_binary(", b"old_get_telnet_binary(", "od_get_telnet_binary"),
