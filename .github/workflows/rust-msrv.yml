@@ -1,0 +1,71 @@
+name: Rust MSRV
+
+on:
+  push:
+    paths: &inputs
+      - 'rust/**'
+      - 'python/**'
+      - 'VERSION'
+      - 'include/**'
+      - 'src/**'
+      - 'third_party/trio/**'
+      - 'third_party/st_console/**'
+      - 'tools/local-display/bundled/**'
+      - '.github/workflows/rust-msrv.yml'
+  pull_request:
+    paths: *inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Check declared minimum (${{ matrix.project }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [rust, python]
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Select the minimum compiler for this workspace
+        run: |
+          version=$(cargo metadata --locked --no-deps --format-version 1 |
+            jq -er '[.packages[].rust_version] | unique | select(length == 1) | .[0]')
+          # rustup resolves a two-component version to the latest patch.
+          if [[ "$version" =~ ^[0-9]+\.[0-9]+$ ]]; then version+=.0; fi
+          rustup toolchain install "$version" --profile minimal
+          echo "RUSTUP_TOOLCHAIN=$version" >> "$GITHUB_ENV"
+      - name: Check locked dependencies, bindings, tests and examples
+        run: |
+          rustc -V
+          cargo fetch --locked
+          cargo check --locked --offline --workspace --all-features --all-targets
+
+  discover:
+    name: Find minimum compilers for the release candidate
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install cargo-msrv
+        run: cargo install cargo-msrv --version 0.19.6 --locked
+      - name: Find the Rust workspace minimum
+        working-directory: rust
+        run: &find_msrv |
+          cargo fetch --locked
+          cargo msrv find -- cargo check --locked --offline --workspace --all-features --all-targets --ignore-rust-version
+      - name: Find the Python extension minimum
+        working-directory: python
+        run: *find_msrv

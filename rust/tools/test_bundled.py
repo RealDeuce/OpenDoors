@@ -61,6 +61,23 @@ class Bundled(unittest.TestCase):
         self.assertIn("github.event_name == 'workflow_dispatch'", workflow)
         self.assertNotIn("cargo publish", workflow)
 
+    def test_msrv_ci(self):
+        workflow = ROOT / ".github/workflows/rust-msrv.yml"
+        self.assertTrue(workflow.is_file(), "missing Linux MSRV workflow")
+        checks, discovery = workflow.read_text().split("\n  discover:\n")
+        for project in ("rust", "python"):
+            self.assertIn(f"'{project}/**'", checks)
+            self.assertIn(f"working-directory: {project}", discovery)
+        self.assertIn("rust_version", checks)
+        self.assertNotIn("--ignore-rust-version", checks)
+        self.assertNotIn("cargo msrv find", checks)
+        self.assertIn("if: github.event_name == 'workflow_dispatch'", discovery)
+        self.assertIn("cargo msrv find", discovery)
+        self.assertIn("--ignore-rust-version", discovery)
+        for section in (checks, discovery):
+            for option in ("--locked", "--all-features", "--all-targets"):
+                self.assertIn(option, section)
+
     def test_selection(self):
         with tempfile.TemporaryDirectory() as temp:
             work = Path(temp)

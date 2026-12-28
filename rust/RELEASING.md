@@ -21,14 +21,25 @@ and exports. Verify that installed mode rejects 6.4 headers.
    bindings after header changes and review the ABI and declaration table.
    Set the safe crate's dependency floor to the first raw crate providing
    every API it uses (for example, `~6.5.0` for a 6.5.0 minimum).
-   Review the minimum compiler policy and update both crate READMEs
-   when it changes. Refresh the Rust and Python lockfiles.
-2. Verify both names on crates.io, including any underscore variants.
+   Refresh the Rust and Python lockfiles.
+2. Run [Rust MSRV](../.github/workflows/rust-msrv.yml) manually on the
+   candidate branch and confirm the run's commit SHA. Record the run URL
+   and the minimum versions found for the Rust workspace and Python
+   extension. The Linux search checks all features and targets, including
+   examples, with each project's locked dependencies.
+
+   Review any difference from the declared minimum. Discovery ignores
+   `rust-version` constraints, including those of dependencies. Confirm
+   both **Check declared minimum** jobs pass with those constraints enforced.
+   If the policy changes, update `rust/Cargo.toml`, `python/Cargo.toml`,
+   the binding READMEs, Rust guide and Python release prerequisites as
+   applicable. Rerun the workflow on the revised candidate.
+3. Verify both names on crates.io, including any underscore variants.
    A missing index entry reserves nothing. For subsequent releases check
    the owner list for each crate and confirm the release account can publish.
    Review the repository URL, license texts, project notices and changes
    since the previous release.
-3. From the repository root run the following with all locked dependencies
+4. From the repository root run the following with all locked dependencies
    cached. Pick a new staging directory for each candidate.
 
 ```sh
