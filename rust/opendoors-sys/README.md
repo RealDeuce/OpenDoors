@@ -5,7 +5,8 @@ The `local-display` feature enables bundled operator windows in the
 FreeBSD, or GDI on Windows. Set `OPENDOORS_LOCAL_DISPLAY=window` at
 runtime. macOS text windows require the separate Quartz helper.
 
-Raw Rust 2021 declarations for the OpenDoors 6.6 C API. Prefer the
+Raw Rust 2021 declarations for the OpenDoors 6.6 C API. Use Rust 1.88
+or later. Prefer the
 `opendoors` crate for writing a door. The default `bundled` feature builds
 the static console library using a C compiler and, on Windows, resource
 tools. Use `cargo add opendoors-sys --no-default-features` for system

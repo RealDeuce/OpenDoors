@@ -26,7 +26,7 @@ no registry credentials.
   directory so files from earlier runs cannot enter this candidate.
 
 Prepare GIL-enabled CPython 3.11 or later, pip with `--python` support,
-maturin 1.14 or later in the 1.x series, mypy, Rust 1.100 or later with
+maturin 1.14 or later in the 1.x series, mypy, Rust 1.88 or later with
 rustfmt and Clippy, a C toolchain, CMake, platform SDK tools and the
 [documentation prerequisites](../docs/requirements.txt). Both Cargo
 lockfiles must resolve offline. A populated Cargo directory source works.

@@ -82,8 +82,17 @@ class Bundled(unittest.TestCase):
         self.assertIn("cargo msrv find", discovery)
         self.assertIn("--ignore-rust-version", discovery)
         for section in (checks, discovery):
+            self.assertIn("libx11-dev", section)
             for option in ("--locked", "--all-features", "--all-targets"):
                 self.assertIn(option, section)
+
+    def test_linux_display_ci(self):
+        for name in ("rust", "go", "python"):
+            with self.subTest(workflow=name):
+                workflow = (ROOT / f".github/workflows/{name}.yml").read_text()
+                self.assertIn("libx11-dev", workflow)
+                if name == "python":
+                    self.assertIn("xvfb xauth", workflow)
 
     def test_selection(self):
         with tempfile.TemporaryDirectory() as temp:

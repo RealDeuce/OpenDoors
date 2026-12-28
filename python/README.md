@@ -46,7 +46,7 @@ for the separate macOS text helper and SDK selection.
 ## Building from the source distribution
 
 Use an environment with maturin 1.14 or newer in the 1.x series, Rust
-1.100 or newer, a C99 compiler and archiver, and the dependencies in
+1.88 or newer, a C99 compiler and archiver, and the dependencies in
 Cargo.lock cached for offline builds. On Windows use MSVC and the Windows
 SDK resource tools. Clear OPENDOORS_PREFIX and OPENDOORS_LINK to bundle
 the C console library. From the unpacked archive run

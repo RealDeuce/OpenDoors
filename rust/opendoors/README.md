@@ -5,7 +5,7 @@ The `local-display` feature enables bundled operator windows in the
 FreeBSD, or GDI on Windows. Set `OPENDOORS_LOCAL_DISPLAY=window` at
 runtime. macOS text windows require the separate Quartz helper.
 
-A Rust 2021 interface for writing a BBS door. Use Rust 1.100+
+A Rust 2021 interface for writing a BBS door. Use Rust 1.88+
 and a native C compiler with the platform SDK. On Windows include
 the resource tools. Run `cargo add opendoors` in your application.
 The default `bundled` feature builds and statically links OpenDoors 6.6.

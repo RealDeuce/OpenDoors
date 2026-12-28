@@ -5,6 +5,11 @@
 This is the open development release. Add further compatible features and
 fixes here until 6.6.0 ships. Compare changes with the last release, 6.5.0.
 
+### Build requirements
+
+- Lower the minimum Rust version from 1.100 to 1.88 for both Rust crates
+  and for building the Python extension from source.
+
 ### Operator display
 
 - Build the optional operator window directly with Rust, Go and Python

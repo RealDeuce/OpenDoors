@@ -13,7 +13,8 @@ the same build settings you use for the door.
 
 ## Add the dependency
 
-Use Rust 1.100 or later and a C toolchain for the target. On Windows
+Use Rust 1.88 or later for OpenDoors 6.6. The 6.5.0 crates require
+Rust 1.100. Use a C toolchain for the target. On Windows
 include the Windows SDK resource tools for MSVC or windres for MinGW.
 For the 6.5.0 release, add the [safe crate](https://crates.io/crates/opendoors).
 

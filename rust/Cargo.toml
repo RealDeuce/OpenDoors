@@ -4,7 +4,7 @@ resolver = "2"
 
 [workspace.package]
 edition = "2021"
-rust-version = "1.100"
+rust-version = "1.88"
 homepage = "https://realdeuce.github.io/OpenDoors/guides/rust/"
 keywords = ["bbs", "door", "opendoors", "terminal"]
 categories = ["command-line-interface"]

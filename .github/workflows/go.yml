@@ -61,6 +61,11 @@ jobs:
         with:
           go-version: '1.26.x'
           cache: false
+      - name: Prepare X11 headers
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends libx11-dev
       - run: python3 go/tools/verify.py
 
   windows:
