@@ -157,6 +157,12 @@ cmake --build build --parallel
 cmake --install build
 ```
 
+On Linux and FreeBSD, you can build the terminal backend on a headless
+server without installing graphical development headers. CMake detects
+Wayland, X11, SDL2 and the X11 extensions independently. To require a
+particular backend, pass `-DST_CONSOLE_WAYLAND=ON`, `-DST_CONSOLE_X11=ON`
+or `-DST_CONSOLE_SDL=ON`. Use `OFF` to skip a backend.
+
 The terminal, Wayland, and X11 backends run inside the door process. Quartz
 and SDL run in `opendoors-local-display` so they can use its main thread.
 For those backends, bundle the helper next to the door executable. OpenDoors

@@ -15,7 +15,9 @@ if(APPLE AND (NOT DEFINED ST_CONSOLE_SDL OR ST_CONSOLE_SDL STREQUAL "AUTO"))
         set(ST_CONSOLE_SDL ON)
     endif()
 endif()
-if(UNIX)
+# Explicit dependency settings make st_console require the headers, even
+# for AUTO backends. Only macOS needs overrides to get runtime loading.
+if(APPLE)
     foreach(dependency IN ITEMS WAYLAND XKBCOMMON X11 XINERAMA XRANDR XRENDER TERMINFO)
         set(ST_DEP_${dependency}_SOURCE INSTALLED)
         set(ST_DEP_${dependency}_LINKAGE RUNTIME)

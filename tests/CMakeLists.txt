@@ -27,6 +27,24 @@ add_test(NAME vote_cast COMMAND opendoors_vote_cast_test)
 set_tests_properties(vote_cast PROPERTIES
     WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/vote_cast")
 
+if(UNIX AND NOT APPLE AND NOT CMAKE_CROSSCOMPILING
+   AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.22 AND "c_std_17" IN_LIST CMAKE_C_COMPILE_FEATURES)
+    # Leave the backends on AUTO but hide any SDKs installed on the test host.
+    set(headless_dir "${CMAKE_CURRENT_BINARY_DIR}/headless")
+    file(MAKE_DIRECTORY "${headless_dir}/empty")
+    set(headless_options)
+    foreach(dep IN ITEMS WAYLAND XKBCOMMON X11 SDL2 TERMINFO)
+        list(APPEND headless_options "-DST_DEP_${dep}_ROOT=${headless_dir}/empty")
+    endforeach()
+    add_test(NAME local_display_headless
+        COMMAND "${CMAKE_CTEST_COMMAND}" --build-and-test
+            "${PROJECT_SOURCE_DIR}" "${headless_dir}/build"
+            --build-generator "${CMAKE_GENERATOR}" --build-target opendoors_static
+            --build-options "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
+            -DBUILD_TESTING=OFF -DOPENDOORS_BUILD_LOCAL_DISPLAY=ON
+            -DSYNCTERM_DEPENDENCY_DOWNLOADS=OFF ${headless_options})
+endif()
+
 if((UNIX OR MINGW) AND NOT IS_ABSOLUTE "${CMAKE_INSTALL_LIBDIR}")
     find_program(OPENDOORS_PKG_CONFIG_EXECUTABLE pkg-config)
     if(OPENDOORS_PKG_CONFIG_EXECUTABLE)
