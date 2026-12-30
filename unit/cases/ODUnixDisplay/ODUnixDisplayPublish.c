@@ -16,17 +16,28 @@ int *utm___error(void) { return(&ut_errno); }
 #define UT_CUSTOM_MOCK_memcpy
 
 #define UT_CUSTOM_MOCK_ODDisplayConsoleRender
+#define UT_CUSTOM_MOCK_ODDisplayConsoleResizeTTY
 #define UT_CUSTOM_MOCK_ODDisplayConsoleClose
 #define UT_CUSTOM_MOCK_ODBitmapShutdown
-static int ut_render_error;
-static unsigned ut_renders, ut_console_closes;
-static unsigned char ut_direct_screen[80 * 25 * 2];
+static int ut_render_error, ut_resize_error;
+static unsigned ut_renders, ut_console_closes, ut_resizes;
+static unsigned char ut_direct_screen[125 * 59 * 2];
+
+int utm_ODDisplayConsoleResizeTTY(tODDisplayConsole *console, unsigned width, unsigned height)
+{
+   UT_ASSERT_EQ_PTR(pLocalConsole, console);
+   UT_ASSERT_EQ_UINT(125, width);
+   UT_ASSERT_EQ_UINT(59, height);
+   ++ut_resizes;
+   return(ut_resize_error);
+}
 
 int utm_ODDisplayConsoleRender(tODDisplayConsole *console, const unsigned char *cells,
    unsigned column, unsigned row, int visible)
 {
    UT_ASSERT_EQ_PTR(pLocalConsole, console);
    UT_ASSERT_EQ_PTR(ut_direct_screen, cells);
+   UT_ASSERT_EQ_UINT(bRestoreDisplayTerminal ? 1 : 0, ut_resizes);
    UT_ASSERT_EQ_UINT(2, column);
    UT_ASSERT_EQ_UINT(3, row);
    UT_ASSERT_EQ_INT(1, visible);
@@ -40,7 +51,7 @@ void utm_ODBitmapShutdown(void) { ++ut_bitmap_stops; }
 void utm_ODDisplayConsoleClose(tODDisplayConsole *console, int output_only_terminal)
 {
    UT_ASSERT_EQ_PTR(pLocalConsole, console);
-   UT_ASSERT_EQ_INT(1, output_only_terminal);
+   UT_ASSERT_EQ_INT(bOutputOnlyTerminal, output_only_terminal);
    ++ut_console_closes;
 }
 
@@ -146,6 +157,24 @@ static void publishes_directly_to_the_in_process_display(void)
    UT_ASSERT_EQ_PTR(NULL, pLocalConsole);
 }
 
+static void synchronizes_interactive_tty_before_rendering(void)
+{
+   bDisplayAttempted = bInteractiveDisplay = bRestoreDisplayTerminal = 1;
+   bOutputOnlyTerminal = ut_render_error = 0;
+   ut_renders = ut_console_closes = 0;
+   pLocalConsole = (tODDisplayConsole *)1;
+   utt_ODUnixDisplayPublish(ut_direct_screen, 125, 59, 2, 3, 1);
+   UT_ASSERT_EQ_UINT(1, ut_resizes);
+   UT_ASSERT_EQ_UINT(1, ut_renders);
+   ut_resize_error = 1;
+   utt_ODUnixDisplayPublish(ut_direct_screen, 125, 59, 2, 3, 1);
+   UT_ASSERT_EQ_UINT(2, ut_resizes);
+   UT_ASSERT_EQ_UINT(1, ut_renders);
+   UT_ASSERT_EQ_UINT(1, ut_console_closes);
+   UT_ASSERT_NULL(pLocalConsole);
+   bInteractiveDisplay = bRestoreDisplayTerminal = 0;
+}
+
 static void publishes_an_expanded_frame_to_the_helper(void)
 {
    static unsigned char cells[100 * 30 * 2];
@@ -166,6 +195,7 @@ static void publishes_an_expanded_frame_to_the_helper(void)
 
 static const UTTestCase ut_cases[] = {
    {"in-process publication", publishes_directly_to_the_in_process_display},
+   {"interactive TTY frame size", synchronizes_interactive_tty_before_rendering},
    {"complete publication", publishes_two_complete_frames_and_handles_child_exit},
    {"external reaper", handles_child_reaped_by_application},
    {"expanded helper frame", publishes_an_expanded_frame_to_the_helper}

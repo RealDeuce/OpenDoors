@@ -66,7 +66,7 @@ static int RunLocalSession(const char *scenario)
       OD_TEST_CHECK(od_control_get() == NULL);
       return(0);
    }
-   if(wide)
+   if(wide || strcmp(scenario, "local-auto-wide") == 0)
    {
       INT row, column;
       BYTE cells[2];

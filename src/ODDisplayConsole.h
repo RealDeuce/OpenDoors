@@ -21,6 +21,9 @@ typedef enum {
 
 tODDisplayConsole *ODDisplayConsoleOpen(tODDisplayBackend backend, int interactive,
    unsigned width, unsigned height);
+#ifdef ODPLAT_NIX
+int ODDisplayConsoleResizeTTY(tODDisplayConsole *console, unsigned width, unsigned height);
+#endif
 /* A null screen retries pending output on an output-only terminal. */
 int ODDisplayConsoleRender(tODDisplayConsole *console, const unsigned char *screen,
    unsigned column, unsigned row, int visible);

@@ -8334,7 +8334,7 @@
           "name": "ODUnixDisplayPublish",
           "signature_line": 373,
           "body_line": 377,
-          "end_line": 421,
+          "end_line": 422,
           "platforms": [
             "unix"
           ],
@@ -8342,9 +8342,9 @@
         },
         {
           "name": "ODUnixDisplayStop",
-          "signature_line": 421,
-          "body_line": 424,
-          "end_line": 462,
+          "signature_line": 422,
+          "body_line": 425,
+          "end_line": 463,
           "platforms": [
             "unix"
           ],
@@ -8402,10 +8402,20 @@
           "test": null
         },
         {
-          "name": "ODDisplayConsoleRender",
+          "name": "ODDisplayConsoleResizeTTY",
           "signature_line": 197,
-          "body_line": 201,
-          "end_line": 282,
+          "body_line": 203,
+          "end_line": 227,
+          "platforms": [
+            "unix"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODDisplayConsoleRender",
+          "signature_line": 227,
+          "body_line": 232,
+          "end_line": 313,
           "platforms": [
             "unix",
             "windows"
@@ -8414,19 +8424,8 @@
         },
         {
           "name": "ODDisplayConsoleKey",
-          "signature_line": 282,
-          "body_line": 285,
-          "end_line": 320,
-          "platforms": [
-            "unix",
-            "windows"
-          ],
-          "test": null
-        },
-        {
-          "name": "ODDisplayConsoleReadKey",
-          "signature_line": 320,
-          "body_line": 324,
+          "signature_line": 313,
+          "body_line": 316,
           "end_line": 351,
           "platforms": [
             "unix",
@@ -8435,10 +8434,21 @@
           "test": null
         },
         {
-          "name": "ODDisplayConsoleClose",
+          "name": "ODDisplayConsoleReadKey",
           "signature_line": 351,
-          "body_line": 354,
-          "end_line": 385,
+          "body_line": 355,
+          "end_line": 382,
+          "platforms": [
+            "unix",
+            "windows"
+          ],
+          "test": null
+        },
+        {
+          "name": "ODDisplayConsoleClose",
+          "signature_line": 382,
+          "body_line": 385,
+          "end_line": 416,
           "platforms": [
             "unix",
             "windows"

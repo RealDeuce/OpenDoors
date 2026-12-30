@@ -569,6 +569,7 @@
     {"source":"src/ODDisplayConsole.c","function":"terminal_write","case":"unit/cases/ODDisplayConsole/terminal_write.c","platforms":["unix"]},
     {"source":"src/ODDisplayConsole.c","function":"terminal_flush","case":"unit/cases/ODDisplayConsole/terminal_flush.c","platforms":["unix"]},
     {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleOpen","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleOpen.c","platforms":["unix","windows"]},
+    {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleResizeTTY","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleResizeTTY.c","platforms":["unix"]},
     {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleRender","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleRender.c","platforms":["unix","windows"]},
     {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleKey","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleKey.c","platforms":["unix","windows"]},
     {"source":"src/ODDisplayConsole.c","function":"ODDisplayConsoleReadKey","case":"unit/cases/ODDisplayConsole/ODDisplayConsoleReadKey.c","platforms":["unix","windows"]},

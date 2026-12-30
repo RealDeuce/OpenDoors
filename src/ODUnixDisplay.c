@@ -385,7 +385,8 @@ void ODUnixDisplayPublish(const void *cells, unsigned width, unsigned height,
    }
    if(pLocalConsole != NULL)
    {
-      if(ODDisplayConsoleRender(pLocalConsole, cells, column, row, visible) != 0)
+      if((bRestoreDisplayTerminal && ODDisplayConsoleResizeTTY(pLocalConsole, width, height) != 0)
+         || ODDisplayConsoleRender(pLocalConsole, cells, column, row, visible) != 0)
       {
          ODBitmapShutdown();
          ODDisplayConsoleClose(pLocalConsole, bOutputOnlyTerminal);

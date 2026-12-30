@@ -196,6 +196,37 @@ failed:
    return(NULL);
 }
 
+#ifdef ODPLAT_NIX
+/* Cursor placement can resize the local screen after the TTY opens. Keep
+ * the conversion buffer and the ANSI grid in step with the source stride. */
+int ODDisplayConsoleResizeTTY(tODDisplayConsole *console, unsigned width, unsigned height)
+{
+   size_t count = (size_t)width * height;
+   uint32_t columns, rows;
+
+   /* The ANSI backend detects the host grid independently at startup.
+    * A short terminal may have fewer rows than the minimum 80x25 buffer. */
+   if(st_console_size(console->console, &columns, &rows) != 0)
+      return(1);
+   if(width == console->width && height == console->height
+      && columns >= width && rows >= height)
+      return(0);
+   if(count > (size_t)console->width * console->height)
+   {
+      struct st_console_cell *cells = realloc(console->cells, count * sizeof(*cells));
+      if(cells == NULL)
+         return(1);
+      console->cells = cells;
+   }
+   if((columns != width || rows != height)
+      && st_console_resize(console->console, width, height) != 0)
+      return(1);
+   console->width = width;
+   console->height = height;
+   return(0);
+}
+#endif
+
 int ODDisplayConsoleRender(tODDisplayConsole *display_console, const unsigned char *screen,
    unsigned column, unsigned row, int visible)
 {
