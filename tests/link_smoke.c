@@ -47,6 +47,10 @@ typedef char check_editor[offsetof(tODEditOptions, pfMenuCallback)
    == (sizeof(void *) == 8 ? 24 : 20) ? 1 : -1];
 static OD_COMPONENT * volatile component = ODConfigInit;
 static OD_PERSONALITY_PROC * volatile personality = pdef_opendoors;
+static tODTerminal * (ODCALL * volatile pTerminalOpen)(void) = od_terminal_open;
+static tODCanvas * (ODCALL * volatile pCanvasCreate)(WORD, WORD) = od_canvas_create;
+static int (ODCALL * volatile pBitmapOpen)(const tODBitmapMode *, tODBitmap **) =
+    od_local_bitmap_open;
 #endif
 
 #include "ODStat.h"
@@ -61,7 +65,8 @@ static BOOL (ODCALL * volatile pRestoreScreenEx)(const void *, DWORD) =
 int main(void)
 {
 #if defined(ODPLAT_NIX) || defined(ODPLAT_WIN32)
-    if (!component || !personality) return 1;
+    if (!component || !personality || !pTerminalOpen || !pCanvasCreate
+        || !pBitmapOpen) return 1;
 #endif
     return od_control_get() == &od_control && pSaveScreenSize != NULL
         && pSaveScreenEx != NULL && pRestoreScreenEx != NULL ? 0 : 1;

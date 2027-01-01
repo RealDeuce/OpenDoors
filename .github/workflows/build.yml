@@ -485,6 +485,13 @@ jobs:
           -R '^(shared_link_smoke|static_link_smoke|acceptance\.)'
           --output-on-failure
 
+      - name: Build with GNU Make and test the static library
+        if: matrix.configuration == 'Release'
+        run: |
+          make -j2
+          cc -Iinclude tests/link_smoke.c "libs-$(uname)/libODoors.a" -pthread -o build/make-smoke
+          build/make-smoke
+
   package:
     name: Installed package (${{ matrix.variant }})
     runs-on: ubuntu-latest

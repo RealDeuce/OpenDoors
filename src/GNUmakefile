@@ -234,7 +234,9 @@ HEADERS= ${HEADERDIR}ODCom.h\
 # Build DLL from objects.
 #
 OBJECTS := ${OBJDIR}ODAuto${OBJFILE}\
+         ${OBJDIR}ODBitmap${OBJFILE}\
          ${OBJDIR}ODBlock${OBJFILE}\
+         ${OBJDIR}ODCanvas${OBJFILE}\
          ${OBJDIR}ODCFile${OBJFILE}\
          ${OBJDIR}ODCmdLn${OBJFILE}\
          ${OBJDIR}ODCom${OBJFILE}\
@@ -268,13 +270,14 @@ OBJECTS := ${OBJDIR}ODAuto${OBJFILE}\
          ${OBJDIR}ODStat${OBJFILE}\
          ${OBJDIR}ODStr${OBJFILE}\
          ${OBJDIR}ODSync${OBJFILE}\
+         ${OBJDIR}ODTerm${OBJFILE}\
          ${OBJDIR}ODUtil${OBJFILE}\
          ${OBJDIR}ODWCat${OBJFILE}\
 	 ${OBJDIR}ODWin${OBJFILE}\
 #         ${OBJDIR}odsys${OBJFILE}\	this file is missing
 
 ifdef win
-	OBJECTS += ${OBJDIR}ODFrame${OBJFILE} ${LIBDIR}ODoor.res
+	OBJECTS += ${OBJDIR}ODConsole${OBJFILE} ${OBJDIR}ODFrame${OBJFILE} ${LIBDIR}ODoor.res
 endif
 
 ${OBJDIR}:
