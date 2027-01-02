@@ -163,7 +163,8 @@ else
   EXE_SUFFIX	:= .exe
  else
   SHLIB		?=	.so
-  SHFLAGS	+=	-Wl,-Bsymbolic
+  # Keep od_control interposable so ELF copy relocations give the library
+  # and its caller the same address.
   SHFLAGS	+=	-Wl,-soname,$(SHLIB_PREFIX)ODoors$(SHLIB)$(LIB_SUFFIX)
  endif
 endif
@@ -295,7 +296,7 @@ $(OBJDIR)%$(OBJFILE) : $(SOURCEDIR)%.c |  ${OBJDIR}
 $(LIBDIR)ODoor.res : $(SOURCEDIR)ODRes.rc | ${LIBDIR}
 	$(WINDRES) $(WINDRESFLAGS) -I $(SOURCEDIR) -O coff -i $< -o $@
 
-${ODOORS_SHLIB}${LIB_SUFFIX} : ${OBJECTS} | ${LIBDIR}
+${ODOORS_SHLIB}${LIB_SUFFIX} : ${OBJECTS} src/GNUmakefile | ${LIBDIR}
 	$(CC) $(SHFLAGS) -o ${ODOORS_SHLIB}${LIB_SUFFIX} ${OBJECTS} ${EXTRA_LIBS}
 
 ifdef win

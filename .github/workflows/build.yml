@@ -485,12 +485,16 @@ jobs:
           -R '^(shared_link_smoke|static_link_smoke|acceptance\.)'
           --output-on-failure
 
-      - name: Build with GNU Make and test the static library
+      - name: Build with GNU Make and test both libraries
         if: matrix.configuration == 'Release'
         run: |
           make -j2
-          cc -Iinclude tests/link_smoke.c "libs-$(uname)/libODoors.a" -pthread -o build/make-smoke
-          build/make-smoke
+          libdir="$PWD/libs-$(uname)"
+          cc -Iinclude tests/link_smoke.c "$libdir/libODoors.a" -pthread -o build/make-static
+          build/make-static
+          # Use the consumer compiler defaults to exercise ELF copy relocations.
+          cc -Iinclude tests/link_smoke.c -L"$libdir" -lODoors -Wl,-rpath,"$libdir" -o build/make-shared
+          build/make-shared
 
   package:
     name: Installed package (${{ matrix.variant }})
